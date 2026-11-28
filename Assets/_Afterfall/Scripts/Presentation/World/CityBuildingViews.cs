@@ -34,7 +34,17 @@ namespace Afterfall.Presentation
 
             /// <summary>The floor a lift ride is taking the survivor to (its floors are kept while it gets ready), or -1.</summary>
             public int Ride = -1;
+
+            /// <summary>The floor being built (worked out on a worker, then made in slices, hidden until whole), or -1.</summary>
+            public int Building = -1;
+            public Task<PlanBuilder.FloorWork> Prep;
+            public GameObject Pending;
+            public int Slices;
+            public float SlowestSlice;
         }
+
+        /// <summary>Main-thread time per frame for making a floor's objects (ms).</summary>
+        public const float SliceBudgetMs = 3f;
 
         private GameController _gc;
         private WorldLayout _layout;
@@ -213,7 +223,7 @@ namespace Afterfall.Presentation
             _gc.Chunks.Rebuild(e.Chunk);
         }
 
-        /// <summary>The slowest floor build since <see cref="ResetTimings"/>, in ms, and what it spent (performance checks).</summary>
+        /// <summary>The longest main-thread step of a floor build since <see cref="ResetTimings"/>, in ms, and what it spent (performance checks).</summary>
         public float SlowestFloorMs { get; private set; }
 
         public string SlowestFloor { get; private set; } = "";
@@ -224,12 +234,18 @@ namespace Afterfall.Presentation
             SlowestFloor = "";
         }
 
-        /// <summary>Builds or drops one floor towards the wanted range; returns true if it did any work.</summary>
+        /// <summary>
+        /// Drops floors out of range, or builds the nearest missing one: its geometry and colliders are
+        /// worked out on a worker, then made into objects <see cref="SliceBudgetMs"/> at a time, hidden until
+        /// the floor is whole. Returns true if it did main-thread work.
+        /// </summary>
         private bool Step(Entry e)
         {
             BuildingPlan plan = e.Placed.Plan;
-            // Drop floors out of range first (cheap), then build the nearest missing floor. During a lift
-            // ride nothing is dropped: the survivor still stands on the floor they are leaving.
+            // A floor still being built that is no longer wanted is abandoned.
+            if (e.Building >= 0 && e.Ride < 0 && (e.Building < e.WantFrom || e.Building > e.WantTo)) CancelBuild(e);
+            // Drop floors out of range first (cheap). During a lift ride nothing is dropped: the survivor
+            // still stands on the floor they are leaving.
             foreach (KeyValuePair<int, GameObject> kv in e.Floors)
                 if (e.Ride < 0 && (kv.Key < e.WantFrom || kv.Key > e.WantTo))
                 {
@@ -238,35 +254,79 @@ namespace Afterfall.Presentation
                     Reshell(e);
                     return true;
                 }
+            if (e.Building >= 0)
+            {
+                if (!e.Prep.IsCompleted) return false;
+                if (e.Prep.IsFaulted)
+                {
+                    Debug.LogException(e.Prep.Exception);
+                    CancelBuild(e);
+                    return false;
+                }
+                PlanBuilder.FloorWork work = e.Prep.Result;
+                var slice = System.Diagnostics.Stopwatch.StartNew();
+                bool whole = PlanBuilder.Realize(e.Pending.transform, work, SliceBudgetMs);
+                e.Slices++;
+                e.SlowestSlice = Mathf.Max(e.SlowestSlice, (float)slice.Elapsed.TotalMilliseconds);
+                if (whole) Finish(e, work);
+                return true;
+            }
             // The floor in the middle of the range (the survivor's, or a lift's destination) first.
             int mid = e.Ride >= 0 ? e.Ride : (e.WantFrom + e.WantTo) / 2;
             for (int k = 0; k <= 2 * (e.WantTo - e.WantFrom + 1); k++)
             {
                 int f = mid + (k % 2 == 0 ? k / 2 : -(k + 1) / 2);
                 if (f < e.WantFrom || f > e.WantTo || e.Floors.ContainsKey(f)) continue;
-                var sw = System.Diagnostics.Stopwatch.StartNew();
-                var go = new GameObject($"Floor {f}");
-                go.transform.SetParent(e.Root.transform, false);
-                PlanBuilder.BuildFloor(go.transform, plan, f);
-                AddLifts(go.transform, e, f);
-                Shapes.SetLayerRecursive(go, Layers.Prop);
-                e.Floors[f] = go;
-                float build = (float)sw.Elapsed.TotalMilliseconds;
-                int seeded = _gc.Session.City.SeedFloors(e.Placed, f, f);
-                float seed = (float)sw.Elapsed.TotalMilliseconds - build;
-                Reshell(e);
-                float total = (float)sw.Elapsed.TotalMilliseconds;
-                if (total > SlowestFloorMs)
-                {
-                    SlowestFloorMs = total;
-                    SlowestFloor = $"{plan.Name} floor {f}: {total:0.0} ms (meshes {build:0.0}, {seeded} fittings {seed:0.0}, shell {total - build - seed:0.0})";
-                }
-                Vec3 o = e.Placed.Origin;
-                float r = Mathf.Max(plan.Width, plan.Depth);
-                _gc.MarkNavDirty(new Rect(o.X - r, o.Z - r, 2f * r, 2f * r));
-                return true;
+                e.Building = f;
+                e.Slices = 0;
+                e.SlowestSlice = 0f;
+                e.Pending = new GameObject($"Floor {f}");
+                e.Pending.SetActive(false);
+                e.Pending.transform.SetParent(e.Root.transform, false);
+                int floor = f;
+                e.Prep = Task.Run(() => PlanBuilder.PrepareFloor(plan, floor));
+                return false;
             }
             return false;
+        }
+
+        /// <summary>A floor made whole: lifts, layer, shown; its fittings seeded, the shell redrawn around it, the NavMesh told.</summary>
+        private void Finish(Entry e, PlanBuilder.FloorWork work)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            BuildingPlan plan = e.Placed.Plan;
+            int f = e.Building;
+            GameObject go = e.Pending;
+            AddLifts(go.transform, e, f);
+            Shapes.SetLayerRecursive(go, Layers.Prop);
+            go.SetActive(true);
+            e.Floors[f] = go;
+            e.Building = -1;
+            e.Pending = null;
+            e.Prep = null;
+            float show = (float)sw.Elapsed.TotalMilliseconds;
+            int seeded = _gc.Session.City.SeedFloors(e.Placed, f, f);
+            float seed = (float)sw.Elapsed.TotalMilliseconds - show;
+            Reshell(e);
+            float finish = (float)sw.Elapsed.TotalMilliseconds;
+            float worst = Mathf.Max(e.SlowestSlice, finish);
+            if (worst > SlowestFloorMs)
+            {
+                SlowestFloorMs = worst;
+                SlowestFloor = $"{plan.Name} floor {f}: worked out in {work.PrepareMs:0.0} ms on a worker, made in {e.Slices} slices ({work.RealizeMs:0.0} ms, the longest {e.SlowestSlice:0.0}), " +
+                               $"then shown {show:0.0} ms, {seeded} fittings {seed:0.0} ms, shell {finish - show - seed:0.0} ms";
+            }
+            Vec3 o = e.Placed.Origin;
+            float r = Mathf.Max(plan.Width, plan.Depth);
+            _gc.MarkNavDirty(new Rect(o.X - r, o.Z - r, 2f * r, 2f * r));
+        }
+
+        private static void CancelBuild(Entry e)
+        {
+            if (e.Pending != null) DestroyBuilt(e.Pending);
+            e.Pending = null;
+            e.Prep = null;
+            e.Building = -1;
         }
 
         /// <summary>The outside around the built floors (they are always a run of consecutive floors).</summary>
@@ -323,7 +383,7 @@ namespace Afterfall.Presentation
 
         private static void DestroyBuilt(GameObject go)
         {
-            foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>()) Destroy(mf.sharedMesh);
+            foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>(true)) Destroy(mf.sharedMesh);
             Destroy(go);
         }
 

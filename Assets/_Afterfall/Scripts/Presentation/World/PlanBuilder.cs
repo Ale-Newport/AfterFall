@@ -18,46 +18,222 @@ namespace Afterfall.Presentation
     {
         private const float Bevel = 0.01f;
 
-        private static Material Mat(Surface s, Color c, float? smooth = null, float? metal = null) =>
-            MaterialLibrary.Surface(s, c, smooth, metal, true, 1f, 0f, null, false);
+        private static M Mat(Surface s, Color c, float? smooth = null, float? metal = null) => new M(s, c, smooth, metal, false);
 
-        private static Material Brick => Mat(Surface.Brick, new Color(0.6f, 0.36f, 0.28f));
-        private static Material Plaster => Mat(Surface.Plaster, new Color(0.8f, 0.77f, 0.7f));
-        private static Material Concrete => Mat(Surface.Concrete, new Color(0.56f, 0.55f, 0.52f));
-        private static Material Tiles => Mat(PropSurfaces.FloorTiles, new Color(0.74f, 0.72f, 0.67f), 0.35f);
-        private static Material Planks => Mat(Surface.Planks, new Color(0.56f, 0.41f, 0.27f));
-        private static Material Ceiling => Mat(PropSurfaces.CeilingTiles, new Color(0.84f, 0.82f, 0.77f));
-        private static Material Glass => Mat(Surface.Glass, new Color(0.17f, 0.21f, 0.23f), 0.9f);
-        private static Material Steel => Mat(Surface.Metal, new Color(0.5f, 0.52f, 0.52f), 0.35f, 0.65f);
-        private static Material Trim => Mat(Surface.PaintedMetal, new Color(0.72f, 0.7f, 0.64f));
-        private static Material Wood => Mat(Surface.Wood, new Color(0.46f, 0.34f, 0.23f));
-        private static Material Fabric => Mat(Surface.Fabric, new Color(0.36f, 0.42f, 0.5f));
-        private static Material Porcelain => Mat(Surface.PaintedMetal, new Color(0.88f, 0.87f, 0.83f), 0.6f);
+        private static M Brick => Mat(Surface.Brick, new Color(0.6f, 0.36f, 0.28f));
+        private static M Plaster => Mat(Surface.Plaster, new Color(0.8f, 0.77f, 0.7f));
+        private static M Concrete => Mat(Surface.Concrete, new Color(0.56f, 0.55f, 0.52f));
+        private static M Tiles => Mat(PropSurfaces.FloorTiles, new Color(0.74f, 0.72f, 0.67f), 0.35f);
+        private static M Planks => Mat(Surface.Planks, new Color(0.56f, 0.41f, 0.27f));
+        private static M Ceiling => Mat(PropSurfaces.CeilingTiles, new Color(0.84f, 0.82f, 0.77f));
+        private static M Glass => Mat(Surface.Glass, new Color(0.17f, 0.21f, 0.23f), 0.9f);
+        private static M Steel => Mat(Surface.Metal, new Color(0.5f, 0.52f, 0.52f), 0.35f, 0.65f);
+        private static M Trim => Mat(Surface.PaintedMetal, new Color(0.72f, 0.7f, 0.64f));
+        private static M Wood => Mat(Surface.Wood, new Color(0.46f, 0.34f, 0.23f));
+        private static M Fabric => Mat(Surface.Fabric, new Color(0.36f, 0.42f, 0.5f));
+        private static M Porcelain => Mat(Surface.PaintedMetal, new Color(0.88f, 0.87f, 0.83f), 0.6f);
+
+        private static readonly Dictionary<string, List<PropKit.Piece>> Cache = new Dictionary<string, List<PropKit.Piece>>();
 
         public static void Build(Transform t, BuildingPlan plan)
         {
             if (plan == null) return;
-            List<PropKit.Piece> pieces = PropKit.Cached("plan:" + plan.Id, kit => Visuals(kit, plan, -1));
+            string key = "plan:" + plan.Id;
+            if (!Cache.TryGetValue(key, out List<PropKit.Piece> pieces) || !pieces.TrueForAll(x => x.Mesh != null && x.Material != null))
+            {
+                var kit = new PlanKit();
+                Visuals(kit, plan, -1);
+                Cache[key] = pieces = kit.Bake(key);
+            }
             PropKit.Spawn(t, pieces);
             Colliders(t, plan, -1);
         }
 
         /// <summary>
         /// One floor of a building (a city building is built a floor or three at a time around the
-        /// survivor): its slab, walls, rooms, stair up, rails and furniture, with colliders. The meshes
-        /// are not cached: destroy them with the floor.
+        /// survivor): its slab, walls, rooms, stair up, rails and furniture, with colliders, all at once.
+        /// The meshes are not cached: destroy them with the floor.
         /// </summary>
         public static void BuildFloor(Transform t, BuildingPlan plan, int floor)
         {
-            List<PropKit.Piece> pieces = PropKit.Fresh($"{plan.Name} floor {floor}", kit => Visuals(kit, plan, floor));
-            PropKit.Spawn(t, pieces);
-            Colliders(t, plan, floor);
+            FloorWork work = PrepareFloor(plan, floor);
+            while (!Realize(t, work, float.MaxValue)) { }
+        }
+
+        /// <summary>A floor's geometry and colliders worked out off the main thread, then made into objects in steps.</summary>
+        public sealed class FloorWork
+        {
+            internal string Name;
+            internal PlanKit Kit;
+            internal BoxList Boxes;
+            internal int NextGroup, NextBox;
+            internal Transform Colliders;
+
+            /// <summary>Time spent working it out (off the main thread) and making it (on it), in ms.</summary>
+            public float PrepareMs, RealizeMs;
+        }
+
+        /// <summary>
+        /// Works out a floor's meshes and colliders. Touches no Unity object, so it runs on a worker
+        /// thread: materials are keys resolved when the floor is made.
+        /// </summary>
+        public static FloorWork PrepareFloor(BuildingPlan plan, int floor)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            var work = new FloorWork { Name = $"{plan.Name} floor {floor}", Kit = new PlanKit() };
+            Visuals(work.Kit, plan, floor);
+            work.Boxes = ColliderSpecs(plan, floor);
+            work.PrepareMs = (float)sw.Elapsed.TotalMilliseconds;
+            return work;
+        }
+
+        /// <summary>
+        /// Makes a prepared floor's meshes, renderers and colliders under <paramref name="t"/>, stopping once
+        /// <paramref name="budgetMs"/> is spent (main thread). True when the whole floor is made.
+        /// </summary>
+        public static bool Realize(Transform t, FloorWork work, float budgetMs)
+        {
+            var sw = System.Diagnostics.Stopwatch.StartNew();
+            try
+            {
+                while (work.NextGroup < work.Kit.Count)
+                {
+                    PropKit.Piece piece = work.Kit.BakeGroup(work.NextGroup++, work.Name);
+                    if (piece != null) Shapes.Mesh(t, piece.Name, piece.Mesh, piece.Material, piece.Position, piece.Rotation, piece.Shadows);
+                    if (sw.Elapsed.TotalMilliseconds > budgetMs) return false;
+                }
+                if (work.Colliders == null)
+                {
+                    work.Colliders = new GameObject("Colliders").transform;
+                    work.Colliders.SetParent(t, false);
+                }
+                while (work.NextBox < work.Boxes.Count)
+                {
+                    work.Boxes.Make(work.Colliders, work.NextBox++);
+                    if ((work.NextBox & 15) == 0 && sw.Elapsed.TotalMilliseconds > budgetMs) return false;
+                }
+                return true;
+            }
+            finally
+            {
+                work.RealizeMs += (float)sw.Elapsed.TotalMilliseconds;
+            }
+        }
+
+        // ------------------------------------------------------------ materials as keys, kits and collider lists
+
+        /// <summary>A material by what it is (surface, tint, finish, facade or not), so geometry can be built off the main thread.</summary>
+        internal readonly struct M : IEquatable<M>
+        {
+            public readonly Surface Surface;
+            public readonly Color Tint;
+            public readonly float Smooth, Metal; // NaN: the surface's own
+            public readonly bool Facade;
+
+            public M(Surface surface, Color tint, float? smooth, float? metal, bool facade)
+            {
+                Surface = surface;
+                Tint = tint;
+                Smooth = smooth ?? float.NaN;
+                Metal = metal ?? float.NaN;
+                Facade = facade;
+            }
+
+            /// <summary>The material itself (main thread: it may be made now).</summary>
+            public Material Resolve() => Facade
+                ? MaterialLibrary.Facade(Surface, Tint)
+                : MaterialLibrary.Surface(Surface, Tint, float.IsNaN(Smooth) ? (float?)null : Smooth, float.IsNaN(Metal) ? (float?)null : Metal, true, 1f, 0f, null, false);
+
+            public bool Equals(M o) => ReferenceEquals(Surface, o.Surface) && Tint == o.Tint && Facade == o.Facade
+                && (Smooth == o.Smooth || (float.IsNaN(Smooth) && float.IsNaN(o.Smooth))) && (Metal == o.Metal || (float.IsNaN(Metal) && float.IsNaN(o.Metal)));
+
+            public override bool Equals(object obj) => obj is M o && Equals(o);
+
+            public override int GetHashCode() => (Surface != null ? Surface.GetHashCode() : 0) ^ Tint.GetHashCode() ^ (Facade ? 1 : 0);
+        }
+
+        /// <summary>Mesh builders by material key; baked into pieces on the main thread.</summary>
+        internal sealed class PlanKit
+        {
+            private readonly List<(M Key, MeshBuilder Builder)> _groups = new List<(M, MeshBuilder)>();
+
+            public MeshBuilder this[M key]
+            {
+                get
+                {
+                    foreach ((M k, MeshBuilder b) in _groups)
+                        if (k.Equals(key)) return b;
+                    var builder = new MeshBuilder();
+                    _groups.Add((key, builder));
+                    return builder;
+                }
+            }
+
+            public int Count => _groups.Count;
+
+            /// <summary>One group as a piece (mesh and material), or null when it is empty (main thread).</summary>
+            public PropKit.Piece BakeGroup(int i, string name)
+            {
+                (M key, MeshBuilder b) = _groups[i];
+                if (b.VertexCount == 0) return null;
+                return new PropKit.Piece { Name = "Mesh", Material = key.Resolve(), Mesh = b.Build(name), Position = Vector3.zero, Rotation = Quaternion.identity, Shadows = true };
+            }
+
+            public List<PropKit.Piece> Bake(string name)
+            {
+                var pieces = new List<PropKit.Piece>();
+                for (int i = 0; i < _groups.Count; i++)
+                {
+                    PropKit.Piece piece = BakeGroup(i, name);
+                    if (piece != null) pieces.Add(piece);
+                }
+                return pieces;
+            }
+        }
+
+        /// <summary>Box colliders to make: name, centre, size, turn, and whether nobody may stand on it.</summary>
+        internal sealed class BoxList
+        {
+            private readonly List<(string Name, Vector3 Center, Vector3 Size, Quaternion Rotation, bool NotWalkable)> _boxes =
+                new List<(string, Vector3, Vector3, Quaternion, bool)>();
+
+            public int Count => _boxes.Count;
+
+            public int Add(string name, Vector3 center, Vector3 size)
+            {
+                _boxes.Add((name, center, size, Quaternion.identity, false));
+                return _boxes.Count - 1;
+            }
+
+            public void Rotate(int i, Quaternion rotation)
+            {
+                var b = _boxes[i];
+                b.Rotation = rotation;
+                _boxes[i] = b;
+            }
+
+            public void NotWalkable(int i)
+            {
+                var b = _boxes[i];
+                b.NotWalkable = true;
+                _boxes[i] = b;
+            }
+
+            public void Make(Transform parent, int i)
+            {
+                var b = _boxes[i];
+                GameObject go = Box(parent, b.Name, b.Center, b.Size);
+                go.transform.localRotation = b.Rotation;
+                if (b.NotWalkable) Shapes.NotWalkable(go);
+            }
         }
 
         /// <summary>True for a city building, whose outer walls wear its facade texture (painted windows fall in the real openings).</summary>
         private static bool FacadeWalls(BuildingPlan p) => CitySurfaces.FacadeOf(p.Facade) != null && p.Id.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal);
 
-        public static Material FacadeMaterial(BuildingPlan p) => MaterialLibrary.Facade(CitySurfaces.FacadeOf(p.Facade), Color.white);
+        public static Material FacadeMaterial(BuildingPlan p) => FacadeKey(p).Resolve();
+
+        private static M FacadeKey(BuildingPlan p) => new M(CitySurfaces.FacadeOf(p.Facade), Color.white, null, null, true);
 
         /// <summary>The facade's colour (a vertex colour) for a building's finish and tint, shared with the far views.</summary>
         public static Color FacadeTint(string facade, int tint)
@@ -79,10 +255,10 @@ namespace Afterfall.Presentation
         /// </summary>
         public static void BuildShell(Transform t, BuildingPlan p, int from, int to)
         {
-            List<PropKit.Piece> pieces = PropKit.Fresh($"{p.Name} shell", kit =>
+            var kit = new PlanKit();
             {
                 float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
-                Material face = FacadeMaterial(p);
+                M face = FacadeKey(p);
                 Color tint = FacadeTint(p.Facade, p.FacadeTint);
                 var spans = new List<(float Y0, float Y1)>();
                 if (from > 0) spans.Add((-0.75f, p.FloorY(from) - p.SlabThickness));
@@ -111,8 +287,8 @@ namespace Afterfall.Presentation
                 if (to < p.Floors - 1) slab.Box(new Vector3(0f, p.FloorY(to + 1) + 0.12f, 0f), new Vector3(p.Width - 0.1f, 0.24f, p.Depth - 0.1f));
                 if (from > 0) slab.Box(new Vector3(0f, p.FloorY(from) - p.SlabThickness - 0.12f, 0f), new Vector3(p.Width - 0.1f, 0.24f, p.Depth - 0.1f));
                 Roof(kit, p);
-            });
-            PropKit.Spawn(t, pieces);
+            }
+            PropKit.Spawn(t, kit.Bake($"{p.Name} shell"));
             var root = new GameObject("Colliders").transform;
             root.SetParent(t, false);
             float hx2 = p.Width * 0.5f, hz2 = p.Depth * 0.5f;
@@ -220,7 +396,7 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------ visuals
 
-        private static void Visuals(PropKit kit, BuildingPlan p, int only)
+        private static void Visuals(PlanKit kit, BuildingPlan p, int only)
         {
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             bool facade = FacadeWalls(p);
@@ -251,7 +427,7 @@ namespace Afterfall.Presentation
             {
                 if (only >= 0 && room.Floor != only) continue;
                 Rect area = Rect.MinMaxRect(Mathf.Min(room.X0, room.X1), Mathf.Min(room.Z0, room.Z1), Mathf.Max(room.X0, room.X1), Mathf.Max(room.Z0, room.Z1));
-                Material finish = room.Finish == "tiles" ? Tiles : room.Finish == "concrete" ? Concrete : room.Finish == "carpet" ? Carpet(room.Floor + (int)(room.X0 * 7f)) : room.Finish == "lino" ? Lino : Planks;
+                M finish = room.Finish == "tiles" ? Tiles : room.Finish == "concrete" ? Concrete : room.Finish == "carpet" ? Carpet(room.Floor + (int)(room.X0 * 7f)) : room.Finish == "lino" ? Lino : Planks;
                 MeshBuilder fb = kit[finish];
                 fb.Color = new Color(1f, 1f, 1f, 0.9f);
                 float y = p.FloorY(room.Floor);
@@ -312,9 +488,9 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The outer face of a city building's wall piece in its facade texture (UVs from the building's corner, up from its base).</summary>
-        private static void FacadeFace(PropKit kit, BuildingPlan p, PlanWall w, Piece pc)
+        private static void FacadeFace(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc)
         {
-            MeshBuilder f = kit[FacadeMaterial(p)];
+            MeshBuilder f = kit[FacadeKey(p)];
             f.Color = FacadeTint(p.Facade, p.FacadeTint);
             float o = Outward(w), face = w.Thickness * 0.5f + 0.004f;
             if (w.AlongX)
@@ -331,7 +507,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static Material WallMaterial(BuildingPlan p)
+        private static M WallMaterial(BuildingPlan p)
         {
             switch (p.Facade)
             {
@@ -343,18 +519,18 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static Material Lino => Mat(CitySurfaces.Lino, new Color(0.66f, 0.68f, 0.62f), 0.5f);
+        private static M Lino => Mat(CitySurfaces.Lino, new Color(0.66f, 0.68f, 0.62f), 0.5f);
 
         private static readonly Color[] Fabrics =
         {
             new Color(0.36f, 0.42f, 0.5f), new Color(0.55f, 0.32f, 0.28f), new Color(0.42f, 0.48f, 0.34f), new Color(0.6f, 0.52f, 0.4f), new Color(0.3f, 0.3f, 0.34f), new Color(0.58f, 0.44f, 0.52f)
         };
 
-        private static Material Carpet(int variant) => Mat(CitySurfaces.Carpet, Color.Lerp(Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length], Color.white, 0.25f));
+        private static M Carpet(int variant) => Mat(CitySurfaces.Carpet, Color.Lerp(Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length], Color.white, 0.25f));
 
-        private static Material FabricOf(int variant) => Mat(Surface.Fabric, Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length]);
+        private static M FabricOf(int variant) => Mat(Surface.Fabric, Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length]);
 
-        private static void OpeningTrim(PropKit kit, BuildingPlan p, PlanWall w, PlanOpening o)
+        private static void OpeningTrim(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o)
         {
             float floor = p.FloorY(w.Floor);
             var pc = new Piece { U0 = o.Center - o.Width * 0.5f, U1 = o.Center + o.Width * 0.5f, V0 = floor + o.Bottom, V1 = floor + o.Top };
@@ -392,7 +568,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void Stair(PropKit kit, BuildingPlan p, PlanStair s)
+        private static void Stair(PlanKit kit, BuildingPlan p, PlanStair s)
         {
             int steps = Mathf.Max(8, Mathf.RoundToInt(p.FloorHeight / 0.19f));
             float y0 = p.FloorY(s.FromFloor), rise = p.FloorHeight / steps;
@@ -426,7 +602,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void SlopedRail(PropKit kit, Vector3 a, Vector3 b)
+        private static void SlopedRail(PlanKit kit, Vector3 a, Vector3 b)
         {
             MeshBuilder steel = kit[Steel];
             steel.Color = new Color(0.9f, 0.9f, 0.9f, 1f);
@@ -441,7 +617,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void Rail(PropKit kit, float y, Vector3 a, Vector3 b)
+        private static void Rail(PlanKit kit, float y, Vector3 a, Vector3 b)
         {
             a.y = y;
             b.y = y;
@@ -453,7 +629,7 @@ namespace Afterfall.Presentation
             steel.Box((a + b) * 0.5f + Vector3.up * 0.5f, new Vector3(0.03f, 0.03f, d.magnitude), Quaternion.LookRotation(d.normalized, Vector3.up));
         }
 
-        private static void Roof(PropKit kit, BuildingPlan p)
+        private static void Roof(PlanKit kit, BuildingPlan p)
         {
             float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             MeshBuilder tar = kit[Concrete];
@@ -476,7 +652,7 @@ namespace Afterfall.Presentation
             kit[Brick].Box(new Vector3(-6.2f, y + 1.1f, -1.5f), new Vector3(3.0f, 2.2f, 3.0f), null, Bevel);
         }
 
-        private static void Entrance(PropKit kit, BuildingPlan p)
+        private static void Entrance(PlanKit kit, BuildingPlan p)
         {
             // A small concrete canopy and step over the front door(s) on the ground floor.
             foreach (PlanWall w in p.Walls)
@@ -499,12 +675,12 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------ decoration
 
-        private static void Decor(PropKit kit, BuildingPlan p, PlanDecor d)
+        private static void Decor(PlanKit kit, BuildingPlan p, PlanDecor d)
         {
             float y = p.FloorY(d.Floor);
             Quaternion r = Quaternion.Euler(0f, d.Yaw, 0f);
             Vector3 o = new Vector3(d.X, y, d.Z);
-            void Box(Material m, Vector3 local, Vector3 size, float bevel = 0.01f, float shade = 1f)
+            void Box(M m, Vector3 local, Vector3 size, float bevel = 0.01f, float shade = 1f)
             {
                 MeshBuilder b = kit[m];
                 b.Color = new Color(shade, shade, shade, 0.95f);
@@ -514,7 +690,7 @@ namespace Afterfall.Presentation
             {
                 case "sofa":
                 {
-                    Material cloth = d.Variant == 0 ? Fabric : FabricOf(d.Variant);
+                    M cloth = d.Variant == 0 ? Fabric : FabricOf(d.Variant);
                     Box(cloth, new Vector3(0f, 0.22f, 0f), new Vector3(2.0f, 0.44f, 0.85f), 0.06f);
                     Box(cloth, new Vector3(0f, 0.6f, -0.33f), new Vector3(2.0f, 0.5f, 0.2f), 0.06f, 0.9f);
                     Box(cloth, new Vector3(-0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
@@ -523,7 +699,7 @@ namespace Afterfall.Presentation
                 }
                 case "armchair":
                 {
-                    Material cloth = FabricOf(d.Variant + 2);
+                    M cloth = FabricOf(d.Variant + 2);
                     Box(cloth, new Vector3(0f, 0.22f, 0f), new Vector3(0.85f, 0.44f, 0.8f), 0.06f);
                     Box(cloth, new Vector3(0f, 0.62f, -0.3f), new Vector3(0.85f, 0.55f, 0.2f), 0.06f, 0.9f);
                     Box(cloth, new Vector3(-0.36f, 0.55f, 0f), new Vector3(0.14f, 0.28f, 0.8f), 0.04f, 0.92f);
@@ -670,7 +846,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void Chair(Action<Material, Vector3, Vector3, float, float> box, Vector3 at, float yaw)
+        private static void Chair(Action<M, Vector3, Vector3, float, float> box, Vector3 at, float yaw)
         {
             Quaternion r = Quaternion.Euler(0f, yaw, 0f);
             box(Wood, at + r * new Vector3(0f, 0.45f, 0f), new Vector3(0.44f, 0.05f, 0.44f), 0.01f, 1f);
@@ -684,8 +860,16 @@ namespace Afterfall.Presentation
 
         private static void Colliders(Transform t, BuildingPlan p, int only)
         {
+            BoxList boxes = ColliderSpecs(p, only);
             var root = new GameObject("Colliders").transform;
             root.SetParent(t, false);
+            for (int i = 0; i < boxes.Count; i++) boxes.Make(root, i);
+        }
+
+        /// <summary>The colliders of a building, or of one floor (no Unity objects: safe off the main thread).</summary>
+        private static BoxList ColliderSpecs(BuildingPlan p, int only)
+        {
+            var boxes = new BoxList();
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             for (int f = 0; f <= p.Floors; f++)
             {
@@ -694,9 +878,9 @@ namespace Afterfall.Presentation
                 int i = 0;
                 foreach (Rect r in Subtract(Rect.MinMaxRect(-hx, -hz, hx, hz), HolesOn(p, f)))
                 {
-                    GameObject slab = Box(root, $"Slab{f}_{i++}", new Vector3(r.center.x, (top + bottom) * 0.5f, r.center.y), new Vector3(r.width, top - bottom, r.height));
+                    int slab = boxes.Add($"Slab{f}_{i++}", new Vector3(r.center.x, (top + bottom) * 0.5f, r.center.y), new Vector3(r.width, top - bottom, r.height));
                     // Nobody is placed on, or routed over, the roof.
-                    if (f == p.Floors) Shapes.NotWalkable(slab);
+                    if (f == p.Floors) boxes.NotWalkable(slab);
                 }
             }
             int n = 0;
@@ -706,15 +890,15 @@ namespace Afterfall.Presentation
                 foreach (Piece pc in Pieces(p, w))
                 {
                     WallBox(w, pc, 0f, w.Thickness, out Vector3 c, out Vector3 s);
-                    GameObject wall = Box(root, "Wall" + n++, c, s);
-                    if (pc.V1 >= p.RoofY + 0.1f) Shapes.NotWalkable(wall); // parapet tops
+                    int wall = boxes.Add("Wall" + n++, c, s);
+                    if (pc.V1 >= p.RoofY + 0.1f) boxes.NotWalkable(wall); // parapet tops
                 }
                 foreach (PlanOpening o in w.Openings)
                 {
                     if (o.Kind != PlanOpeningKind.Window) continue;
                     float floor = p.FloorY(w.Floor);
                     WallBox(w, new Piece { U0 = o.Center - o.Width * 0.5f, U1 = o.Center + o.Width * 0.5f, V0 = floor + o.Bottom, V1 = floor + o.Top }, 0f, 0.1f, out Vector3 c, out Vector3 s);
-                    Box(root, "Glass" + n++, c, s);
+                    boxes.Add("Glass" + n++, c, s);
                 }
             }
             foreach (PlanStair s in p.Stairs)
@@ -729,8 +913,7 @@ namespace Afterfall.Presentation
                 Quaternion rot = Quaternion.Euler(dir > 0 ? -angle : angle, 0f, 0f);
                 Vector3 normal = rot * Vector3.up;
                 Vector3 mid = new Vector3((xa + xb) * 0.5f, y0 + p.FloorHeight * 0.5f, (s.ZStart + s.ZEnd) * 0.5f) - normal * 0.1f;
-                GameObject ramp = Box(root, "Stair" + s.FromFloor, mid, new Vector3(xb - xa, 0.2f, len));
-                ramp.transform.localRotation = rot;
+                boxes.Rotate(boxes.Add("Stair" + s.FromFloor, mid, new Vector3(xb - xa, 0.2f, len)), rot);
                 float inner = p.Width * 0.5f - 0.35f;
                 foreach (float x in new[] { xa, xb })
                 {
@@ -746,7 +929,7 @@ namespace Afterfall.Presentation
                         float h0 = p.FloorHeight * d0 / run, h1 = p.FloorHeight * d1 / run;
                         float bottom = y0 + h0 - 0.05f, top = y0 + h1 + 1.0f;
                         float zc = s.ZStart + dir * (d0 + d1) * 0.5f;
-                        Box(root, "StairRail", new Vector3(x, (bottom + top) * 0.5f, zc), new Vector3(0.06f, top - bottom, step));
+                        boxes.Add("StairRail", new Vector3(x, (bottom + top) * 0.5f, zc), new Vector3(0.06f, top - bottom, step));
                     }
                 }
             }
@@ -756,7 +939,7 @@ namespace Afterfall.Presentation
                 Vector3 a = new Vector3(r.X0, p.FloorY(r.Floor) + 0.5f, r.Z0), b = new Vector3(r.X1, p.FloorY(r.Floor) + 0.5f, r.Z1);
                 Vector3 d = b - a;
                 Vector3 size = Mathf.Abs(d.x) > Mathf.Abs(d.z) ? new Vector3(Mathf.Abs(d.x), 1f, 0.06f) : new Vector3(0.06f, 1f, Mathf.Abs(d.z));
-                Box(root, "Rail", (a + b) * 0.5f, size);
+                boxes.Add("Rail", (a + b) * 0.5f, size);
             }
             foreach (PlanDecor d in p.Decor)
             {
@@ -786,9 +969,9 @@ namespace Afterfall.Presentation
                     case "sideboard": size = new Vector3(1.6f, 0.8f, 0.45f); break;
                     default: continue;
                 }
-                GameObject c = Box(root, "Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size);
-                c.transform.localRotation = Quaternion.Euler(0f, d.Yaw, 0f);
+                boxes.Rotate(boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size), Quaternion.Euler(0f, d.Yaw, 0f));
             }
+            return boxes;
         }
 
         private static GameObject Box(Transform parent, string name, Vector3 center, Vector3 size)
