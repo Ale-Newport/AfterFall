@@ -93,7 +93,10 @@ namespace Afterfall.Presentation
         private bool _seated;
         private float _seatFootDrop, _seatFootForward;
         private float _phase;
-        private float _gait;
+        private float _gait, _crouchGait, _limpGait, _turnPhase, _idleT;
+
+        /// <summary>How fast the body turns (deg/s, smoothed; positive to the right), for stepping round on the spot.</summary>
+        private float _turnRate, _lastYaw = float.NaN;
         private float _time;
         private float _swing = -1f;
         private float _deathT;
@@ -132,6 +135,7 @@ namespace Afterfall.Presentation
             _fallForward = shambling || p.Backpack;
             _variant = ((p.Variant % 3) + 3) % 3;
             _time = p.Variant * 1.7f;
+            _idleT = p.Variant * 2.3f; // people standing together do not shift their weight in step
             _hipX = CharacterLayout.HipX(p);
             float shoulderX = CharacterLayout.ShoulderX(p, shambling);
             // A skinned MPFB model when the assets are present; otherwise the sculpted procedural body.
@@ -342,6 +346,11 @@ namespace Afterfall.Presentation
             }
             _crouch = Mathf.MoveTowards(_crouch, crouching ? 1f : 0f, dt * 5f);
             _air = Mathf.MoveTowards(_air, grounded ? 0f : 1f, dt * 6f);
+            // The body's turning (its local rotation is reset every frame, so this is its parent's).
+            float yaw = transform.eulerAngles.y;
+            if (dt > 0f && !float.IsNaN(_lastYaw))
+                _turnRate = Mathf.Lerp(_turnRate, Mathf.Clamp(Mathf.DeltaAngle(_lastYaw, yaw) / dt, -360f, 360f), Mathf.Clamp01(dt * 6f));
+            _lastYaw = yaw;
 
             Pose pose = _seated ? SeatedPose() : _shambling ? Shamble(speed, dt) : Locomotion(speed, dt);
             if (_swing >= 0f)
@@ -413,13 +422,34 @@ namespace Afterfall.Presentation
             pose.ForeL = -(elbow + 14f * Mathf.Max(0f, -s) * stride + _crouch * 25f);
             pose.ForeR = -(elbow + 14f * Mathf.Max(0f, s) * stride + _crouch * 25f);
 
-            // Motion capture: the walk and run cycles, played by distance so a planted foot stays put.
-            // Standing, crouching and jumping stay procedural; the mocap fades in with speed.
+            // Motion capture: the walk and run cycles, played by distance so a planted foot stays put, and a
+            // creeping walk while crouched; standing still, the captured weight shifts, or stepping round on
+            // the spot when turning. Jumping and standing crouched stay procedural.
             if (GaitClips.Available && !_shambling)
             {
                 if (speed > 0.05f) _gait = Mathf.Repeat(_gait + speed * dt / GaitClips.Stride(speed), 1f);
                 float k = Mathf.Clamp01((speed - 0.2f) / 0.6f) * (1f - _crouch) * (1f - _air);
                 if (k > 0f) pose = Blend(pose, MocapPose(GaitClips.At(_gait, GaitClips.RunWeight(speed)), run, spread, breath), k);
+
+                GaitClips.Clip creep = GaitClips.Crouch;
+                if (creep != null)
+                {
+                    if (speed > 0.05f) _crouchGait = Mathf.Repeat(_crouchGait + speed * dt / creep.stride, 1f);
+                    float kc = Mathf.Clamp01((speed - 0.15f) / 0.4f) * _crouch * (1f - _air);
+                    if (kc > 0f) pose = Blend(pose, CreepPose(GaitClips.At(creep, _crouchGait), spread, breath), kc);
+                }
+
+                float still = (1f - Mathf.Clamp01((speed - 0.05f) / 0.5f)) * (1f - _crouch) * (1f - _air);
+                GaitClips.Clip turn = _turnRate > 0f ? GaitClips.TurnRight : GaitClips.TurnLeft;
+                float kt = turn != null ? Mathf.Clamp01((Mathf.Abs(_turnRate) - 25f) / 45f) * still : 0f;
+                if (kt > 0f) _turnPhase = Mathf.Repeat(_turnPhase + Mathf.Abs(_turnRate) * dt / Mathf.Abs(turn.degrees), 1f);
+                GaitClips.Clip stand = GaitClips.Idle;
+                if (stand != null && still > 0f)
+                {
+                    _idleT += dt;
+                    pose = Blend(pose, StandPose(GaitClips.At(stand, _idleT / stand.duration), spread, breath), still * (1f - kt));
+                }
+                if (kt > 0f) pose = Blend(pose, StandPose(GaitClips.At(turn, _turnPhase), spread, breath), kt);
             }
             if (holding)
             {
@@ -449,7 +479,7 @@ namespace Afterfall.Presentation
             pose.HeadRot = new Vector3(-26f + loll * 4f, sway * 10f, 10f + loll * 9f);
 
             float spread = _hipX + 0.035f;
-            // The left leg drags: shorter step, barely lifted, toes scraping.
+            // The left leg drags: shorter step, barely lifted, toes scraping (procedural, under the captured limp below).
             pose.FootL = new Vector3(-spread, CharacterLayout.AnkleY + 0.012f * stride * Mathf.Max(0f, c), amp * 0.7f * s);
             pose.FootR = new Vector3(spread, CharacterLayout.AnkleY + 0.075f * stride * Mathf.Max(0f, -c), -amp * s);
             pose.FootPitchL = 14f * stride + 6f;
@@ -477,7 +507,51 @@ namespace Afterfall.Presentation
                     pose.ForeR = -24f;
                     break;
             }
+
+            // The captured limp carries the legs and hips (mirrored for one variant, so not every infected
+            // drags the same leg); the hunch, the lolling head and the reaching arms stay their own.
+            GaitClips.Clip limp = GaitClips.Limp;
+            if (limp != null)
+            {
+                if (speed > 0.05f) _limpGait = Mathf.Repeat(_limpGait + speed * dt / limp.stride, 1f);
+                float kl = Mathf.Clamp01((speed - 0.15f) / 0.4f) * (1f - Mathf.Clamp01((speed - 2.2f) / 0.8f)) * (1f - _air);
+                if (kl > 0f)
+                {
+                    GaitClips.Sample g = GaitClips.At(limp, _limpGait);
+                    if (_variant == 1) g = Mirror(g);
+                    Pose legs = pose;
+                    legs.Pelvis = new Vector3(g.Pelvis.x * 0.8f + sway * 0.01f, CharacterLayout.PelvisY - 0.06f + g.Pelvis.y, -0.02f + g.Pelvis.z);
+                    legs.PelvisRot = new Vector3(12f + g.PelvisRot.x, g.PelvisRot.y, g.PelvisRot.z + sway * 2f);
+                    legs.ChestRot = pose.ChestRot + g.ChestRot * 0.5f;
+                    legs.FootL = new Vector3(-spread + g.FootL.x, g.FootL.y, g.FootL.z);
+                    legs.FootR = new Vector3(spread + g.FootR.x, g.FootR.y, g.FootR.z);
+                    legs.FootPitchL = g.PitchL;
+                    legs.FootPitchR = g.PitchR;
+                    pose = Blend(pose, legs, kl);
+                }
+            }
             return pose;
+        }
+
+        /// <summary>A captured sample seen in a mirror: left and right swapped.</summary>
+        private static GaitClips.Sample Mirror(GaitClips.Sample g)
+        {
+            Vector3 M(Vector3 r) => new Vector3(r.x, -r.y, -r.z);
+            return new GaitClips.Sample
+            {
+                Pelvis = new Vector3(-g.Pelvis.x, g.Pelvis.y, g.Pelvis.z),
+                PelvisRot = M(g.PelvisRot),
+                ChestRot = M(g.ChestRot),
+                HeadRot = M(g.HeadRot),
+                ArmL = M(g.ArmR),
+                ArmR = M(g.ArmL),
+                ForeL = g.ForeR,
+                ForeR = g.ForeL,
+                FootL = new Vector3(-g.FootR.x, g.FootR.y, g.FootR.z),
+                FootR = new Vector3(-g.FootL.x, g.FootL.y, g.FootL.z),
+                PitchL = g.PitchR,
+                PitchR = g.PitchL
+            };
         }
 
         private static float Ease(float t) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t));
@@ -544,6 +618,31 @@ namespace Afterfall.Presentation
                 ForeL = g.ForeL,
                 ForeR = g.ForeR
             };
+            p.HeadRot = new Vector3(-(p.PelvisRot.x + p.ChestRot.x) * 0.75f + g.HeadRot.x, -(p.PelvisRot.y + p.ChestRot.y) * 0.8f, 0f);
+            return p;
+        }
+
+        /// <summary>
+        /// Standing (the captured weight shifts, or stepping round on the spot): the hips sway half as far as
+        /// captured, the hands stay clear of the hips, and the eyes wander as in the procedural idle.
+        /// </summary>
+        private Pose StandPose(GaitClips.Sample g, float spread, float breath)
+        {
+            Pose p = MocapPose(g, 0f, spread, breath);
+            p.Pelvis.x *= 0.5f;
+            p.ArmL.z = Mathf.Min(p.ArmL.z, -3f);
+            p.ArmR.z = Mathf.Max(p.ArmR.z, 3f);
+            p.HeadRot.y += Mathf.Sin(_time * 0.37f) * 4f;
+            return p;
+        }
+
+        /// <summary>The captured creeping walk at the rig's crouch: hips lowered and leaning forward, the steps and arms captured.</summary>
+        private static Pose CreepPose(GaitClips.Sample g, float spread, float breath)
+        {
+            Pose p = MocapPose(g, 0f, spread, breath);
+            p.Pelvis = new Vector3(g.Pelvis.x * 0.5f, CharacterLayout.PelvisY - 0.004f - 0.33f + g.Pelvis.y, 0.02f + g.Pelvis.z);
+            p.PelvisRot.x += 12f;
+            p.ChestRot.x += 18f;
             p.HeadRot = new Vector3(-(p.PelvisRot.x + p.ChestRot.x) * 0.75f + g.HeadRot.x, -(p.PelvisRot.y + p.ChestRot.y) * 0.8f, 0f);
             return p;
         }

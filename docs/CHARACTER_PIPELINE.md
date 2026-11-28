@@ -8,7 +8,7 @@ The repository is public on GitHub under the MIT license, so every committed ass
 | Source | Can it be committed here? |
 |---|---|
 | MakeHuman system assets (base mesh, proxies, skins, eyes, brows, lashes, hair, clothes, rigs) through the MPFB Blender extension | **Yes.** MPFB's LICENSE.md puts all of its data and assets (base mesh, proxies, targets, rigs and weights, textures, clothes) under CC0 1.0, and the MakeHuman team claims nothing over exported models. MPFB's code is GPL-3.0, but it is only a tool here: none of it ships. |
-| CMU motion capture | Yes, with credit (not used yet; see below) |
+| CMU motion capture | Yes, with credit (used: see "Motion capture" below and ASSET_LICENSES.md) |
 | Mixamo, Unity Asset Store, Fab, CGTrader | No: their licenses forbid redistributing the files, and a public repository is redistribution |
 | Bandai Namco motion dataset | No: non-commercial, no derivatives |
 | Poly Haven, Kenney, Quaternius | Poly Haven has no people; the others are stylised low-poly |
@@ -61,10 +61,16 @@ Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, 
 
 - `CharacterModels.Instantiate` adds a `LODGroup`: full parts until the model is 11 % of the screen high, the `_lod1` parts (no shadows) down to 0.6 %, then nothing.
 - `CharacterFace` blinks every 2–6 s and mixes the expressions: survivors smile now and then and wince when hit, the infected snarl, groan and gape when they lunge, the dead close their eyes. Only faces on screen are updated.
-- **Motion capture**: `GaitClips` holds a walk and a run from the CMU database (subject 35), converted by `tools/mocap/convert_cmu.py` into the procedural rig's own pose parameters (pelvis bob, sway and swing, chest and head swing, upper arms and elbows, ankle targets for the leg IK, foot pitch), one full cycle each, scaled to the rig's legs and in a frame moving with the body. `HumanoidRig.Locomotion` plays them by distance travelled (one cycle per stride, 1.37 m walking and 2.22 m running), mixes walk and run between 2 and 3.6 m/s, and fades them in above 0.2 m/s; standing, crouching, jumping, the infected's shamble and every other pose stay procedural. `-afterfall-procedural-gait` turns them off.
+- **Motion capture**: `GaitClips` holds seven clips from the CMU database, converted by `tools/mocap/convert_cmu.py` into the procedural rig's own pose parameters (pelvis bob, sway and swing, chest and head swing, upper arms and elbows, ankle targets for the leg IK, foot pitch), scaled to the rig's legs:
+  - **walk and run** (subject 35): one gait cycle each in a frame moving with the body, played by distance travelled (one cycle per stride, 1.37 m walking and 2.22 m running), mixed between 2 and 3.6 m/s and faded in above 0.2 m/s;
+  - **creeping walk** (subject 77, 0.83 m per cycle) for moving while crouched: its steps and arms at the rig's crouch height and forward lean;
+  - **limp** (subject 77, 0.72 m per cycle) for the infected: it carries their legs and hips under the procedural hunch, lolling head and reaching arms, mirrored for one of the three variants so they do not all drag the same leg, and fades out above 2.2 m/s;
+  - **standing** (subject 77, a 7 s loop played by time, each person starting at a different moment): the captured weight shifts with the hips' sway halved, the hands kept clear of the hips and the eyes wandering;
+  - **stepping round on the spot** to the left and right (subject 69, about 100° per cycle, in a frame turning with the body), played by the angle turned when a standing character turns faster than 25°/s (full at 70°/s).
+  The converter's `--window` picks the steady part of a take and `--mode loop|turn` makes the idle loop (its end blended into its start) and the turns. Jumping, standing crouched, sitting, swings, flinches and the death fall stay procedural. `-afterfall-procedural-gait` turns all the clips off.
 
-Checked in the model gallery (`tools/gallery.sh characters`): the line-up, every character front and back, walking, action poses (death, crouch, jump, claw, tool swing) and held items.
+Checked in the model gallery (`tools/gallery.sh characters`): the line-up, every character front and back, walking, the walk and run cycles, the creeping walk, the infected's limp (as captured and mirrored), the turn and the standing loop (six moments each), action poses (death, crouch, jump, claw, tool swing) and held items.
 
 ## Not done yet
-- Motion capture covers walking and running only (one cycle each); idles, turns, crouch-walks and the infected's shamble are procedural.
+- Motion capture has one clip per movement (no variety between people beyond the idle's start and the mirrored limp); running infected, jumps, climbing and reaching for things are procedural.
 - Torn clothing and wounds for the infected; more bodies per role.

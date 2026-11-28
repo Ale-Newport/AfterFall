@@ -1,14 +1,27 @@
-"""Converts CMU motion capture (ASF skeleton + AMC motion) into AFTERFALL gait clips.
+"""Converts CMU motion capture (ASF skeleton + AMC motion) into AFTERFALL motion clips.
 
-    python3 tools/mocap/convert_cmu.py <subject.asf> <trial.amc> <name> <out.json> [--fps 120]
+    python3 tools/mocap/convert_cmu.py <subject.asf> <trial.amc> <name> <out.json>
+        [--fps 120] [--window <from s> <to s>] [--mode gait|loop|turn]
 
-The clip is one full gait cycle (left heel strike to the next), resampled to 48 frames and
+Only the part of the take between the --window times is used (the whole take by default).
+
+gait (default): one full gait cycle (left heel strike to the next), resampled to 48 frames and
 expressed in the parameters the procedural rig already uses (HumanoidRig.Pose): pelvis offset and
 rotation, chest and head rotation relative to their parents, upper-arm angles and elbow bend,
 ankle targets for the leg IK and foot pitch. Positions are scaled so the capture's legs are as
 long as the rig's (thigh + shin = 0.83 m) and given in a frame that moves with the body at its
 average speed (x right, y up, z forward, like Unity), so planted feet slide back at exactly that
 speed. The game plays a clip at the speed the character moves: one cycle per `stride` metres.
+
+loop: standing still (an idle): the window resampled to 96 frames in a frame fixed on the body's
+mean place and facing, its end blended into its start so it loops; played by time (`duration`).
+
+turn: turning on the spot: one stepping cycle (left foot lift to the next), in a frame turning at
+the body's mean rate, so planted feet turn back at exactly that rate; played by angle turned, one
+cycle per `degrees` (Unity's sign: positive turns right, clockwise seen from above).
+
+Every clip also gives `height`, the pelvis's mean height above the ground in the rig's metres, so
+clips of one subject can be compared (how much lower a creep is than standing).
 
 Source data: the CMU Graphics Lab Motion Capture Database, http://mocap.cs.cmu.edu (see
 docs/ASSET_LICENSES.md). Only the converted cycles are kept in the repository.
@@ -147,13 +160,19 @@ def basis_from(right, up):
     return np.column_stack([right, up, fwd])
 
 
-def convert(asf, amc, name, fps):
+def convert(asf, amc, name, fps, mode="gait", window=None):
     bones, parent, hierarchy = parse_asf(asf)
     frames = parse_amc(amc)
+    if window:
+        frames = frames[int(window[0] * fps):int(window[1] * fps)]
     P = [pose(bones, parent, hierarchy, f) for f in frames]
     n = len(P)
     up = np.array([0.0, 1.0, 0.0])
     root = np.array([p[0]["root"] for p in P])
+    leg = bones["lfemur"]["len"] + bones["ltibia"]["len"]
+    scale = RIG_LEG / leg
+    if mode != "gait":
+        return convert_still(P, name, fps, mode, scale, asf, amc, window)
     travel = root[-1] - root[0]
     travel[1] = 0.0
     f = travel / np.linalg.norm(travel)
@@ -162,8 +181,6 @@ def convert(asf, amc, name, fps):
     p0 = P[n // 2][0]
     if np.dot(p0["lhipjoint"] - p0["rhipjoint"], right) > 0:
         right = -right
-    leg = bones["lfemur"]["len"] + bones["ltibia"]["len"]
-    scale = RIG_LEG / leg
 
     def to_unity(v):
         return np.array([np.dot(v, right), np.dot(v, up), np.dot(v, f)])
@@ -261,26 +278,176 @@ def convert(asf, amc, name, fps):
         for r in rows:
             r["foot" + s][0] -= mx
     duration = span / fps
+    height = float(np.mean([(rootU[i][1] - ground) * scale for i in range(a, b)])) + 0.08
     return {
-        "name": name, "source": f"CMU mocap {asf.split('/')[-1].split('.')[0]}: {amc.split('/')[-1]}",
+        "name": name, "kind": "gait", "source": source(asf, amc, window),
         "stride": round(float(stride), 4), "duration": round(duration, 4), "speed": round(float(stride / duration), 3),
+        "height": round(height, 4), "degrees": 0.0,
         "frames": [{k: (round(v, 4) if isinstance(v, float) else [round(x, 4) for x in v]) for k, v in r.items()} for r in rows],
+    }
+
+
+def source(asf, amc, window):
+    w = f", {window[0]:g}-{window[1]:g} s" if window else ""
+    return f"CMU mocap {asf.split('/')[-1].split('.')[0]}: {amc.split('/')[-1]}{w}"
+
+
+def horizontal(v):
+    v = np.array([v[0], 0.0, v[2]])
+    return v / np.linalg.norm(v)
+
+
+def convert_still(P, name, fps, mode, scale, asf, amc, window):
+    """An idle loop or a turn on the spot, in a frame on the body's place that faces (or turns) with it."""
+    n = len(P)
+    up = np.array([0.0, 1.0, 0.0])
+    root = np.array([p[0]["root"] for p in P])
+    # Facing from the hips: right = towards the right hip, forward = up x right (the CMU frame is right-handed).
+    rights = [horizontal(p[0]["rhipjoint"] - p[0]["lhipjoint"]) for p in P]
+    yaw = np.unwrap([math.atan2(r[0], r[2]) for r in rights])
+    # Smooth the facing over a quarter second: the hips rock with every step.
+    k = max(1, int(fps * 0.25))
+    yaw_s = np.array([np.mean(yaw[max(0, i - k):min(n, i + k + 1)]) for i in range(n)])
+
+    if mode == "loop":
+        a, b = 0, n - 1
+        rate = 0.0
+    else:
+        # One stepping cycle in the middle of the turn: from one lift of the left ankle to the next.
+        ly = np.array([p[0]["ltibia"][1] for p in P])
+        lifts = [i for i in range(2, n - 2) if ly[i] >= ly[i - 1] and ly[i] >= ly[i + 1] and ly[i] > np.percentile(ly, 85)]
+        merged = []
+        for s in lifts:
+            if not merged or s - merged[-1] > fps * 0.35:
+                merged.append(s)
+        if len(merged) < 2:
+            raise SystemExit("no stepping cycle found")
+        mid = len(merged) // 2
+        a, b = merged[mid - 1], merged[mid]
+        rate = (yaw_s[b] - yaw_s[a]) / (b - a)
+    span = b - a
+    centre = np.mean(root[a:b + 1], axis=0)
+    base = yaw_s[a] if mode == "turn" else float(np.mean(yaw_s))
+
+    def frame_at(t):
+        """The body frame at time t (frames): right, up and forward axes in capture space."""
+        ang = base + rate * (t - a)
+        right = np.array([math.sin(ang), 0.0, math.cos(ang)])
+        fwd = np.cross(up, right)
+        return right, fwd
+
+    ankles = {s: np.array([p[0][s + "tibia"] for p in P]) for s in "lr"}
+    ground = min(ankles["l"][a:b + 1, 1].min(), ankles["r"][a:b + 1, 1].min())
+    count = 96 if mode == "loop" else FRAMES
+    rows = []
+    heights = []
+    for kf in range(count):
+        t = a + span * kf / count
+        i0 = int(math.floor(t))
+        w = t - i0
+        i1 = min(i0 + 1, n - 1)
+        right, fwd = frame_at(t)
+
+        def U(v):
+            return np.array([np.dot(v, right), np.dot(v, up), np.dot(v, fwd)])
+
+        def J(nm):
+            return U(P[i0][0][nm]) * (1 - w) + U(P[i1][0][nm]) * w
+
+        origin = U(centre)
+        pel = J("root")
+        heights.append((pel[1] - U(np.array([0.0, ground, 0.0]))[1]) * scale + 0.08)
+        lhip, rhip = J("lhipjoint"), J("rhipjoint")
+        upper, neck, head = J("upperback"), J("lowerneck"), J("head")
+        lsh, rsh = J("lclavicle"), J("rclavicle")
+        pelvisR = basis_from(rhip - lhip, upper - pel)
+        chestR = basis_from(rsh - lsh, neck - upper)
+        headR = basis_from(rsh - lsh, head - neck)
+        row = {
+            "pelvis": ((pel - origin) * scale).tolist(),
+            "pelvisRot": unity_euler_from_matrix(pelvisR),
+            "chestRot": unity_euler_from_matrix(pelvisR.T @ chestR),
+            "headRot": unity_euler_from_matrix(chestR.T @ headR),
+        }
+        for s, side in (("l", "L"), ("r", "R")):
+            sh, el, wr = J(s + "clavicle"), J(s + "humerus"), J(s + "radius")
+            d = chestR.T @ ((el - sh) / np.linalg.norm(el - sh))
+            row["arm" + side] = [math.degrees(math.atan2(-d[2], -d[1])), 0.0, math.degrees(math.asin(max(-1.0, min(1.0, d[0]))))]
+            u = (el - sh) / np.linalg.norm(el - sh)
+            v = (wr - el) / np.linalg.norm(wr - el)
+            row["fore" + side] = -math.degrees(math.acos(max(-1.0, min(1.0, float(np.dot(u, v))))))
+            ank, toe = J(s + "tibia"), J(s + "foot")
+            foot = (ank - origin) * scale
+            foot[1] = 0.08 + (ank[1] - U(np.array([0.0, ground, 0.0]))[1]) * scale
+            row["foot" + side] = foot.tolist()
+            fv = toe - ank
+            row["pitch" + side] = math.degrees(math.atan2(-fv[1], fv[2]))
+        rows.append(row)
+
+    for s in "LR":
+        flat = sorted(r["pitch" + s] for r in rows)[len(rows) // 4]
+        for r in rows:
+            r["pitch" + s] -= flat
+    for key in ("pelvisRot", "chestRot", "headRot"):
+        m = np.mean([r[key] for r in rows], axis=0)
+        for r in rows:
+            r[key] = [r[key][0] - m[0], r[key][1] - m[1], r[key][2] - m[2]]
+    mean = np.mean([r["pelvis"] for r in rows], axis=0)
+    for r in rows:
+        r["pelvis"] = [r["pelvis"][0] - mean[0], r["pelvis"][1] - mean[1], r["pelvis"][2] - mean[2]]
+    for s in "LR":
+        mx = np.mean([r["foot" + s][0] for r in rows])
+        mz = np.mean([r["foot" + s][2] for r in rows])
+        for r in rows:
+            r["foot" + s][0] -= mx
+            r["foot" + s][2] -= mz
+    if mode == "loop":
+        # Blend the last eighth into the start so the loop has no seam.
+        m = count // 8
+        for j in range(m):
+            wgt = (j + 1) / (m + 1)
+            r, first = rows[count - m + j], rows[j]
+            for key, val in r.items():
+                if isinstance(val, list):
+                    r[key] = [x * (1 - wgt) + y * wgt for x, y in zip(val, first[key])]
+                else:
+                    r[key] = val * (1 - wgt) + first[key] * wgt
+    # Unity yaw is clockwise from above, the capture's is the other way round (its frame is right-handed).
+    degrees = -math.degrees(rate * span)
+    duration = span / fps
+    return {
+        "name": name, "kind": mode, "source": source(asf, amc, window),
+        "stride": 0.0, "duration": round(duration, 4), "speed": 0.0, "height": round(float(np.mean(heights)), 4),
+        "degrees": round(degrees, 2),
+        "frames": [{kk: (round(v, 4) if isinstance(v, float) else [round(x, 4) for x in v]) for kk, v in r.items()} for r in rows],
     }
 
 
 def main():
     args = sys.argv[1:]
     fps = 120.0
+    mode = "gait"
+    window = None
     if "--fps" in args:
         i = args.index("--fps")
         fps = float(args[i + 1])
         del args[i:i + 2]
-    if len(args) != 4:
+    if "--mode" in args:
+        i = args.index("--mode")
+        mode = args[i + 1]
+        del args[i:i + 2]
+    if "--window" in args:
+        i = args.index("--window")
+        window = (float(args[i + 1]), float(args[i + 2]))
+        del args[i:i + 3]
+    if len(args) != 4 or mode not in ("gait", "loop", "turn"):
         raise SystemExit(__doc__)
-    clip = convert(args[0], args[1], args[2], fps)
+    clip = convert(args[0], args[1], args[2], fps, mode, window)
     with open(args[3], "w") as fh:
         json.dump(clip, fh, separators=(",", ":"))
-    print(f"{clip['name']}: stride {clip['stride']} m in {clip['duration']} s ({clip['speed']} m/s), {len(clip['frames'])} frames")
+    print(f"{clip['name']} ({clip['kind']}): stride {clip['stride']} m, {clip['degrees']} deg in {clip['duration']} s, "
+          f"pelvis {clip['height']} m up, {len(clip['frames'])} frames")
 
 
-main()
+if __name__ == "__main__":
+    main()

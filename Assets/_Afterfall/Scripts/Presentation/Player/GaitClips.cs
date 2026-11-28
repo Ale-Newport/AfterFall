@@ -4,11 +4,13 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Motion-captured gait cycles (a walk and a run from the CMU Graphics Lab Motion Capture
-    /// Database, converted by tools/mocap/convert_cmu.py) in the rig's own pose parameters: pelvis
-    /// offset and swing, chest and head swing, upper arms and elbows, ankle targets and foot pitch.
-    /// One cycle covers <see cref="Clip.stride"/> metres, so a clip played by distance travelled keeps
-    /// the planted foot still at any speed. The <c>-afterfall-procedural-gait</c> flag turns them off.
+    /// Motion-captured clips from the CMU Graphics Lab Motion Capture Database, converted by
+    /// tools/mocap/convert_cmu.py into the rig's own pose parameters (pelvis offset and swing, chest and
+    /// head swing, upper arms and elbows, ankle targets and foot pitch): a walk, a run, a creeping walk
+    /// for crouching and a limp for the infected (gait cycles of <see cref="Clip.stride"/> metres, played
+    /// by distance so a planted foot stays still at any speed); standing (a loop played by time); and
+    /// stepping round on the spot to the left and right (one cycle per <see cref="Clip.degrees"/>, played
+    /// by the angle turned). The <c>-afterfall-procedural-gait</c> flag turns them all off.
     /// </summary>
     public static class GaitClips
     {
@@ -23,8 +25,11 @@ namespace Afterfall.Presentation
         [Serializable]
         public sealed class Clip
         {
-            public string name = "", source = "";
-            public float stride, duration, speed;
+            public string name = "", source = "", kind = "gait";
+            public float stride, duration, speed, degrees;
+
+            /// <summary>The pelvis's mean height above the ground (rig metres): compares clips of one subject.</summary>
+            public float height;
             public Frame[] frames = Array.Empty<Frame>();
         }
 
@@ -38,7 +43,7 @@ namespace Afterfall.Presentation
         public static bool Enabled = Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-procedural-gait") < 0;
 
         private static bool _loaded;
-        private static Clip _walk, _run;
+        private static Clip _walk, _run, _idle, _crouch, _limp, _turnLeft, _turnRight;
 
         public static Clip Walk
         {
@@ -60,12 +65,37 @@ namespace Afterfall.Presentation
 
         public static bool Available => Enabled && Walk != null && Run != null;
 
+        /// <summary>Standing (a loop), or null when off or missing.</summary>
+        public static Clip Idle => Get(ref _idle);
+
+        /// <summary>A careful creeping walk, for moving while crouched.</summary>
+        public static Clip Crouch => Get(ref _crouch);
+
+        /// <summary>A walk with a limp, for the infected.</summary>
+        public static Clip Limp => Get(ref _limp);
+
+        /// <summary>Stepping round on the spot (to the left: negative degrees; to the right: positive).</summary>
+        public static Clip TurnLeft => Get(ref _turnLeft);
+
+        public static Clip TurnRight => Get(ref _turnRight);
+
+        private static Clip Get(ref Clip c)
+        {
+            Load();
+            return Enabled ? c : null;
+        }
+
         private static void Load()
         {
             if (_loaded) return;
             _loaded = true;
             _walk = Read("walk");
             _run = Read("run");
+            _idle = Read("idle");
+            _crouch = Read("crouch");
+            _limp = Read("limp");
+            _turnLeft = Read("turn_left");
+            _turnRight = Read("turn_right");
         }
 
         private static Clip Read(string name)
@@ -73,7 +103,13 @@ namespace Afterfall.Presentation
             var text = Resources.Load<TextAsset>("Characters/Motion/" + name);
             if (text == null) return null;
             Clip c = JsonUtility.FromJson<Clip>(text.text);
-            return c != null && c.frames.Length > 1 && c.stride > 0.1f ? c : null;
+            if (c == null || c.frames.Length < 2) return null;
+            switch (c.kind)
+            {
+                case "loop": return c.duration > 0.5f ? c : null;
+                case "turn": return Mathf.Abs(c.degrees) > 10f ? c : null;
+                default: return c.stride > 0.1f ? c : null;
+            }
         }
 
         /// <summary>How much of the run is mixed in at a speed (m/s): all walk below 2 m/s, all run above 3.6.</summary>
@@ -105,7 +141,8 @@ namespace Afterfall.Presentation
             };
         }
 
-        private static Sample At(Clip c, float phase)
+        /// <summary>One clip at <paramref name="phase"/> (0..1 through its cycle or loop).</summary>
+        public static Sample At(Clip c, float phase)
         {
             int n = c.frames.Length;
             float f = Mathf.Repeat(phase, 1f) * n;

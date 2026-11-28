@@ -348,6 +348,40 @@ namespace Afterfall.Presentation
             }
             Line($"Gait: {(GaitClips.Available ? $"motion capture (walk {GaitClips.Walk.stride:0.00} m, run {GaitClips.Run.stride:0.00} m per cycle)" : "procedural")}");
 
+            // The other captured clips, six moments each: a creeping walk crouched (0.7 m/s), the infected's
+            // limp (1 m/s, both variants: as captured and mirrored), stepping round to the left (90°/s), and standing.
+            foreach ((string label, int kind) in new[] { ("creep", 0), ("limp", 1), ("limp_mirrored", 2), ("turn", 3), ("idle", 4) })
+            {
+                GameObject strip = Subject("clip_" + label);
+                for (int i = 0; i < 6; i++)
+                {
+                    var holder = new GameObject(label + i).transform;
+                    holder.SetParent(strip.transform, false);
+                    holder.localPosition = new Vector3(0f, 0f, i * 1.1f);
+                    bool shambling = kind == 1 || kind == 2;
+                    // Variant 1 is the mirrored limp; 0 the limp as captured.
+                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? 1 : 0) : ColonistView.PaletteFor(3), shambling);
+                    GaitClips.Clip clip = kind == 0 ? GaitClips.Crouch : shambling ? GaitClips.Limp : kind == 3 ? GaitClips.TurnLeft : GaitClips.Idle;
+                    float speed = kind == 0 ? 0.7f : shambling ? 1f : 0f, dt = 0.02f;
+                    // One full cycle to settle, then i sixths of the next.
+                    float cycle = clip == null ? 1.5f : kind == 3 ? Mathf.Abs(clip.degrees) / 90f : kind == 4 ? clip.duration : clip.stride / speed;
+                    int steps = Mathf.RoundToInt(cycle * (i / 6f + 1f) / dt);
+                    for (int k = 0; k < steps; k++)
+                    {
+                        if (kind == 3) holder.localRotation = Quaternion.Euler(0f, -90f * k * dt, 0f);
+                        rig.Animate(speed, kind == 0, true, dt);
+                    }
+                    holder.localRotation = Quaternion.identity; // photographed side on, as the others
+                    rig.Animate(speed, kind == 0, true, 0f);
+                }
+                yield return Shoot("characters/_clip_" + label, strip, 90f, 4f);
+                Destroy(strip);
+            }
+            Line($"Other clips: {(GaitClips.Crouch != null ? $"creep {GaitClips.Crouch.stride:0.00} m" : "no creep")}, " +
+                 $"{(GaitClips.Limp != null ? $"limp {GaitClips.Limp.stride:0.00} m" : "no limp")}, " +
+                 $"{(GaitClips.TurnLeft != null && GaitClips.TurnRight != null ? $"turns {GaitClips.TurnLeft.degrees:0}° and {GaitClips.TurnRight.degrees:0}° per cycle" : "no turns")}, " +
+                 $"{(GaitClips.Idle != null ? $"standing loop {GaitClips.Idle.duration:0.0} s" : "no idle")}");
+
             // Action poses: mid swing, infected claw, crouch, airborne, dead.
             GameObject poses = Subject("poses");
             HumanoidRig Pose(string name, HumanoidRig.Palette palette, bool infected, float x)
