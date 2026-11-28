@@ -90,6 +90,7 @@ namespace Afterfall.Presentation
             yield return BasinInteriors(gc, l);
             yield return CityTowers(gc, l);
             yield return RoadRoute(gc, l);
+            yield return TownSurvivor(gc, l);
             float wait = Time.realtimeSinceStartup + P(30f);
             while (!gc.Maps.Ready && Time.realtimeSinceStartup < wait) yield return null;
             Check(gc.Maps.Ready, $"The basin's world map was drawn ({gc.Maps.OverviewSize}×{gc.Maps.OverviewSize} px for {l.Size / 1000f:0} km)");
@@ -181,6 +182,53 @@ namespace Afterfall.Presentation
                 Check(!outside.Contains("Desk") && inside.Contains("Locker"),
                     $"Interaction needs a clear line of sight: outside the office wall the prompt is \"{outside}\"; facing the hall locker it is \"{inside}\"");
             }
+        }
+
+        /// <summary>
+        /// A survivor on Kingsmoor's square, made when the town's chunk is seeded: walk up, read the prompt
+        /// and ask them to join (with no bed yet, they say what they need).
+        /// </summary>
+        private IEnumerator TownSurvivor(GameController gc, WorldLayout l)
+        {
+            PoiInfo town = l.Pois.First(p => p.Id == "kingsmoor");
+            ChunkContent c = l.EnsureChunk(WorldLayout.ChunkOf(town.Center.X), WorldLayout.ChunkOf(town.Center.Z));
+            SurvivorSeed seed = c?.Survivors.FirstOrDefault(x => x.Key == "survivor:kingsmoor");
+            if (seed == null)
+            {
+                Line("FAIL: no survivor on Kingsmoor's square");
+                yield break;
+            }
+            Vec3 stand = seed.Position + new Vec3(0f, 0f, 2.2f);
+            gc.TeleportTo(new Vec3(stand.X, l.HeightAt(stand.X, stand.Z), stand.Z).ToUnity(), town.Name, false);
+            yield return null;
+            float wait = Time.realtimeSinceStartup + P(60f);
+            while (gc.Teleporting && Time.realtimeSinceStartup < wait) yield return null;
+            Afterfall.Domain.Colony.ColonistState survivor = null;
+            wait = Time.realtimeSinceStartup + P(20f);
+            while (Time.realtimeSinceStartup < wait)
+            {
+                survivor = gc.Session.World.Colonists.Values.FirstOrDefault(x => x.SeedKey == seed.Key);
+                if (survivor != null && gc.Sync.ColonistViewOf(survivor.Id) != null) break;
+                yield return null;
+            }
+            yield return Seconds(2f);
+            if (survivor == null)
+            {
+                Line($"FAIL: {seed.Name} was not met on Kingsmoor's square");
+                yield break;
+            }
+            Vector3 to = survivor.Position.ToUnity() - gc.Player.transform.position;
+            float yaw = Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg;
+            gc.Player.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
+            gc.CameraRig.Look(yaw, 8f);
+            float until = Time.realtimeSinceStartup + P(3f);
+            while ((gc.CurrentPrompt == null || !gc.CurrentPrompt.Contains(survivor.Name)) && Time.realtimeSinceStartup < until) yield return null;
+            string prompt = gc.CurrentPrompt ?? "none";
+            OpResult r = gc.Session.Recruit(survivor.Id);
+            int met = gc.Session.World.Colonists.Count;
+            Check(prompt.Contains("Talk to " + survivor.Name) && !r.Ok && r.Message.Contains(survivor.Story),
+                $"Met {survivor.Name} on Kingsmoor's square ({met} survivors met so far in the basin): the prompt says \"{prompt}\"; asked to join with no bed: \"{r.Message}\"");
+            yield return Capture("99s0_basin_town_survivor");
         }
 
         /// <summary>The heading (degrees) with the most room in front of the survivor at chest height, for a look round a room.</summary>

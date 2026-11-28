@@ -181,8 +181,11 @@ namespace Afterfall.Presentation
         {
             if (!gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return null;
             if (c.Activity == ColonistActivity.Down) return $"{c.Name} (dead)";
-            if (!c.Recruited) return $"[E] Talk to {c.Name} — invite them to your settlement (needs a free bedroll)";
-            return $"[E] {c.Name}: {c.Status}  · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}%";
+            if (!c.Recruited)
+                return c.WantsItem.Length > 0 && c.WantsCount > 0
+                    ? $"[E] Talk to {c.Name} — they ask for {c.WantsCount} × {gc.Session.Content.Items.NameOf(c.WantsItem)} and a free bedroll"
+                    : $"[E] Talk to {c.Name} — invite them to your settlement (needs a free bedroll)";
+            return $"[E] {c.Name}: {c.Status}  · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}% · morale {c.Morale:0} ({MoraleRules.Describe(c.Morale)})";
         }
 
         public void Interact(GameController gc)

@@ -125,7 +125,20 @@ namespace Afterfall.Domain.World
             PlacePlan(l, BuildingPlans.Get(BuildingPlans.EastgateApartmentsId), "eastgate", EastgateApartments.X, EastgateApartments.Z, EastgateApartments.Y);
             PlaceVehicles(l);
             PlaceRegionVehicles(l);
+            // Added after everything else so earlier content and random streams are unchanged.
+            PlaceRegionSurvivors(l, seed);
             return l;
+        }
+
+        /// <summary>Five more survivors around the region, each asking for something different (keyed, so old saves get them).</summary>
+        private static void PlaceRegionSurvivors(WorldLayout l, int seed)
+        {
+            foreach ((string poi, string where, float x, float z) in new[]
+            {
+                ("ashford", "in Ashford", 918f, 444f), ("eastgate", "in Eastgate", 1700f, 618f), ("pinecrest", "in Pinecrest", 536f, 1630f),
+                ("lodge", "in the Thornwood", 714f, 884f), ("millerfarm", "at Miller Farm", 1460f, 210f)
+            })
+                l.Survivors.Add(SurvivorSeeds.Make(seed, "survivor:" + poi, SurvivorSeeds.ClearSpot(l, new Vec3(x, 0f, z)), poi, where));
         }
 
         // ------------------------------------------------------------------ landmarks and roads

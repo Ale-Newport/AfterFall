@@ -159,6 +159,28 @@ namespace Afterfall.Domain.Colony
         public bool HasMoveTarget { get; set; }
         public float Morale { get; set; } = 60f;
 
+        /// <summary>Morale has fallen so low that the colonist refuses work (saved).</summary>
+        public bool Striking { get; set; }
+
+        /// <summary>Things that happened and still colour the colonist's mood (saved).</summary>
+        public List<MoraleMemory> MoraleMemories { get; } = new List<MoraleMemory>();
+
+        /// <summary>The mood morale is heading for and why, largest reasons first (derived each tick; not saved).</summary>
+        public float MoraleTarget { get; set; } = 60f;
+
+        public List<(string Reason, float Points)> MoraleReasons { get; } = new List<(string, float)>();
+
+        /// <summary>The layout survivor this colonist was made from ("" for the valley's first two); keyed survivors are made once.</summary>
+        public string SeedKey { get; set; } = "";
+
+        /// <summary>What a survivor asks for before joining ("" for nothing but a bed), and how many.</summary>
+        public string WantsItem { get; set; } = "";
+
+        public int WantsCount { get; set; }
+
+        /// <summary>What the survivor says about themself when you talk to them.</summary>
+        public string Story { get; set; } = "";
+
         /// <summary>Earliest simulation time of the next job assignment (saved so a loaded game assigns on the same beat).</summary>
         public double NextAssignAt { get; set; }
 

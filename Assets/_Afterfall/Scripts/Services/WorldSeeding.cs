@@ -16,6 +16,30 @@ namespace Afterfall.Services
     /// </summary>
     public static class WorldSeeding
     {
+        /// <summary>
+        /// Creates the keyed survivors of <paramref name="seeds"/> that the world does not have yet (a chunk's when it
+        /// is first seeded, or the layout's in a save made before they existed); returns how many.
+        /// </summary>
+        public static int SeedSurvivors(WorldState world, ContentDatabase content, List<SurvivorSeed> seeds)
+        {
+            if (seeds.Count == 0) return 0;
+            var present = new HashSet<string>(StringComparer.Ordinal);
+            foreach (Afterfall.Domain.Colony.ColonistState c in world.Colonists.Values)
+                if (c.SeedKey.Length > 0) present.Add(c.SeedKey);
+            int created = 0;
+            foreach (SurvivorSeed seed in seeds)
+            {
+                if (string.IsNullOrEmpty(seed.Key) || present.Contains(seed.Key)) continue;
+                Afterfall.Domain.Colony.ColonySystem.NewSurvivor(world, content, seed);
+                present.Add(seed.Key);
+                created++;
+            }
+            return created;
+        }
+
+        /// <summary>The layout's keyed survivors missing from a loaded world.</summary>
+        public static int EnsureSurvivors(WorldState world, ContentDatabase content) => SeedSurvivors(world, content, world.Layout.Survivors);
+
         /// <summary>Returns how many fixtures were created.</summary>
         public static int EnsureFixtures(WorldState world, ContentDatabase content) =>
             SeedFixtures(world, content, world.Layout.Fixtures, world.Layout.Vehicles);

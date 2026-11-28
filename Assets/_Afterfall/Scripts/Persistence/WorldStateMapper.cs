@@ -73,8 +73,10 @@ namespace Afterfall.Persistence
                 {
                     Id = c.Id.Value, Name = c.Name, Recruited = c.Recruited, Position = c.Position, Yaw = c.Yaw, Vitals = c.Vitals, Carry = ToDto(c.Carry),
                     CurrentJob = c.CurrentJob.Value, Activity = c.Activity.ToString(), Status = c.Status, HomeBed = c.HomeBed.Value,
-                    MoveTarget = c.MoveTarget, HasMoveTarget = c.HasMoveTarget, Morale = c.Morale, NextAssignAt = c.NextAssignAt, RecentFailures = new List<string>(c.RecentFailures)
+                    MoveTarget = c.MoveTarget, HasMoveTarget = c.HasMoveTarget, Morale = c.Morale, NextAssignAt = c.NextAssignAt, RecentFailures = new List<string>(c.RecentFailures),
+                    Striking = c.Striking, SeedKey = c.SeedKey, WantsItem = c.WantsItem, WantsCount = c.WantsCount, Story = c.Story
                 };
+                foreach (MoraleMemory m in c.MoraleMemories) cd.MoraleMemories.Add(new MoraleMemoryDto { Reason = m.Reason, Amount = m.Amount, Until = m.Until });
                 foreach (KeyValuePair<JobType, float> kv in c.Skills) cd.Skills[kv.Key.ToString()] = kv.Value;
                 foreach (KeyValuePair<JobType, int> kv in c.Work.Priorities) cd.Work[kv.Key.ToString()] = kv.Value;
                 dto.Colonists.Add(cd);
@@ -386,8 +388,11 @@ namespace Afterfall.Persistence
                     Id = new EntityId(cd.Id), Name = cd.Name ?? "", Recruited = cd.Recruited, Position = cd.Position, Yaw = cd.Yaw,
                     Vitals = cd.Vitals ?? new Domain.Survival.SurvivalState(), CurrentJob = new EntityId(cd.CurrentJob),
                     Activity = Enum.TryParse(cd.Activity, out ColonistActivity act) ? act : ColonistActivity.Idle, Status = cd.Status ?? "",
-                    HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt
+                    HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt,
+                    Striking = cd.Striking, SeedKey = cd.SeedKey ?? "", WantsItem = cd.WantsItem ?? "", WantsCount = cd.WantsCount, Story = cd.Story ?? ""
                 };
+                foreach (MoraleMemoryDto m in cd.MoraleMemories ?? new List<MoraleMemoryDto>())
+                    c.MoraleMemories.Add(new MoraleMemory { Reason = m.Reason ?? "", Amount = m.Amount, Until = m.Until });
                 c.Carry = FromDto(cd.Carry, content, null, warnings) ?? new Inventory(w.Ids.Allocate(), content.Items, ColonySystem.CarrySlots, ColonySystem.CarryKg, null, c.Name + "'s pack");
                 foreach (KeyValuePair<string, float> kv in cd.Skills ?? new Dictionary<string, float>())
                     if (Enum.TryParse(kv.Key, out JobType jt)) c.Skills[jt] = kv.Value;

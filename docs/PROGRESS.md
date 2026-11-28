@@ -7,8 +7,8 @@ _Last updated: 2026-11-28 (session 8: the 64 km Kessel Basin and its follow-ups 
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-11-28: **230/230 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-11-28: **230/230 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-11-28: **237/237 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-11-28: **237/237 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-11-28: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-11-28: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
 | Last scripted tour of the build | 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
@@ -108,7 +108,7 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Partially implemented
 - **Strategic orders:** machine recipes, on/off, cables, colonist work priorities, gathering areas and storage designation (which item categories each crate takes) work.
-- **Colony:** Haul, Build, Farm, Gather, Eat, Rest and Warm up, and the Guard, Mechanic and Medic professions work. Morale effects and more than two survivors are not done.
+- **Colony:** Haul, Build, Farm, Gather, Eat, Rest and Warm up, and the Guard, Mechanic and Medic professions work. Morale (needs, comforts, company, memories; work pace and strikes) and survivors around the larger worlds are in.
 - **Accessibility:** rebinding, UI scale, sensitivity, FOV, invert Y, camera shake, captions and text-based status are done. A colour-blind review and a tactical pause toggle (the setting exists in difficulty presets but has no UI) are not.
 - **Survival:** health, stamina, hunger, thirst, carry weight and body warmth are done. Fatigue, injuries and infection are not.
 
@@ -118,6 +118,11 @@ Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, 
 ## The Kessel Basin (session 8, 2026-11-28)
 - World version 3: 64 × 64 km generated in chunks on demand (`BasinWorld`, `TiledHeightField`, `ChunkStreaming`), Greater Millbrook in its corner, biomes (mountains with snow, moor, lakes, badlands, farmland, marsh, coast), twelve villages and towns, rivers, roads and rail with bridges, and Kesselmouth, a London-sized city of towers, mansion blocks, terraces, semis, docks and parks. Spatial indexes, compact saves (untouched nodes are not saved), streamed views, merged city meshes, a skyline, far terrain, snow and sand layers, a local detail map. See WORLD_GENERATION.md.
 - Tests: 215 headless (4 new `BasinTests`); the basin tour in the macOS build: 0 failures, 0 errors, 8.3–8.4 ms average at every stop.
+
+## Survivors and morale (session 8, continued)
+- **More survivors**: besides Mara and Eli in the valley, the 2 km region has five more (Ashford, Eastgate, Pinecrest, the Thornwood lodge, Miller Farm), and in the basin every town and village has one on its square and about one railway station in three has someone in its ticket hall (10 of 23). Each has a name, two trades they are good at, a line about themself and, for some, something they ask for before joining (two cans of food, clean water, bandages, a medkit, snack bars) on top of a free bed; it is taken from your backpack when they join. They are keyed, made once when their chunk is first seeded, and a save from before they existed gets them on load. Their views exist only within 400 m until they join.
+- **Morale** (0–100, `MoraleRules`): needs (fed, thirsty, warm or cold, hurt), comforts (a bed of their own, under a roof), company, food in store and memories (a death in the settlement −20 for two days, a new member +4, finding a home +10, a hot meal, a night's sleep in a bed, being attacked) set the mood it heads for at 6 points per game hour. Work goes at 0.7× (no morale) to 1.15× (cheerful) speed; below 15 a colonist refuses work (they still eat, sleep and warm up) until back above 30, with a notice either way. The colony panel shows each colonist's morale, where it is heading and the main reasons; the prompt over a colonist shows it too. Saved with its memories.
+- Verified: 237 headless tests (new `MoraleTests`, 8: the rules, a strike and its end, grief and saved memories, pace at work, a survivor's request, the region's seven survivors and an old save getting them, the basin's town and station survivors); Unity EditMode 237/237 and PlayMode 7/7; the full tour (Mara's morale in the colony panel: 60, heading for 68) and the basin tour (Wes Yates on Kingsmoor's square, 11 survivors met across the basin by then), both with 0 failures and 0 errors.
 
 ## Real city buildings and routes by road (session 8, continued)
 - **Every Kesselmouth building is real**: each city block (towers up to 72 floors, mansion blocks, terraces, semis, wharf sheds, churches) is a building you can walk into, with a stair up from every floor, a lift in towers and tall blocks (pick the floor), and every floor laid out and furnished for its use: lobbies, open-plan offices, meeting rooms and staff kitchens, flats with a bedroom, bathroom corner, living room and kitchen, hotel rooms, shops, cafés, warehouses with racking and pallets, a nave with pews. No glass-only facades: the windows drawn from afar are the real windows, in the same bays.
@@ -304,7 +309,7 @@ Bugs that only showed up in the engine, all fixed:
 ## Next development tasks
 0. **World expansion follow-ups**: more motion capture (idles, turns, crouch-walk); colonists driving.
 1. **Playtest the acceptance scenario** ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.
-2. Morale; more than two recruitable survivors; weapon wear for guards.
+2. Weapon wear for guards; survivors with their own routines before they are found (now they wait in place); colonists leaving a miserable settlement.
 3. Conveyors (automation level 3) between storage and machines.
 4. Recorded audio where licensed assets are available; skinned characters to hide joint seams.
 5. Play the Windows build on a real PC ([#2](https://github.com/Ale-Newport/AfterFall/issues/2)); a WebGL demo ([#8](https://github.com/Ale-Newport/AfterFall/issues/8)).

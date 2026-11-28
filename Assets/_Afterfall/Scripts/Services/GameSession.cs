@@ -682,7 +682,7 @@ namespace Afterfall.Services
 
         // ================================================================== colony
 
-        public OpResult Recruit(EntityId colonistId) => Colony.Recruit(colonistId, Player.Position);
+        public OpResult Recruit(EntityId colonistId) => Colony.Recruit(colonistId, Player.Position, Player.Inventory);
 
         public OpResult SetWorkPriority(EntityId colonistId, JobType type, int priority)
         {

@@ -460,6 +460,8 @@ namespace Afterfall.Presentation
             gc.CameraRig.Tactical.Focus(town.Site, 20f);
             yield return Seconds(1.5f);
             yield return Capture("14_colony_panel");
+            Check(survivor.MoraleReasons.Count > 0 && survivor.Morale > 0f && !survivor.Striking,
+                $"{survivor.Name}'s morale: {survivor.Morale:0} ({MoraleRules.Describe(survivor.Morale)}), heading for {survivor.MoraleTarget:0}: {string.Join(", ", survivor.MoraleReasons.Select(m => $"{m.Reason} {m.Points:+0;-0}"))}");
             gc.SetTactical(false);
             StandAndLook(gc, plotA.Position.ToUnity() + new Vector3(-3f, 0f, -4f), (plotA.Position.ToUnity() + plotB.Position.ToUnity()) * 0.5f);
             yield return Seconds(1f);

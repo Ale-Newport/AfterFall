@@ -45,6 +45,9 @@ namespace Afterfall.Domain.World
         public List<ContainerSeed> Containers { get; } = new List<ContainerSeed>();
         public List<FixtureSeed> Fixtures { get; } = new List<FixtureSeed>();
         public List<VehicleSeed> Vehicles { get; } = new List<VehicleSeed>();
+
+        /// <summary>Survivors met in this chunk (keyed; made when the chunk is first seeded).</summary>
+        public List<SurvivorSeed> Survivors { get; } = new List<SurvivorSeed>();
         public List<Vec3> ZombieSpawns { get; } = new List<Vec3>();
         public List<RoadPath> Streets { get; } = new List<RoadPath>();
         public List<PlacedPlan> Plans { get; } = new List<PlacedPlan>();

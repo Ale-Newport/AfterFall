@@ -18,8 +18,8 @@ namespace Afterfall.Presentation.UI
         private readonly GameController _gc;
         private readonly VisualElement _list;
         private readonly Label _summary;
-        private readonly Dictionary<EntityId, (Label Status, Label Needs, Label Failures, Dictionary<JobType, Button> Buttons)> _rows =
-            new Dictionary<EntityId, (Label, Label, Label, Dictionary<JobType, Button>)>();
+        private readonly Dictionary<EntityId, (Label Status, Label Needs, Label Mood, Label Failures, Dictionary<JobType, Button> Buttons)> _rows =
+            new Dictionary<EntityId, (Label, Label, Label, Label, Dictionary<JobType, Button>)>();
         private int _builtCount = -1;
 
         public VisualElement Root { get; }
@@ -43,7 +43,9 @@ namespace Afterfall.Presentation.UI
             foreach (Job j in _gc.Session.World.Jobs.Values)
                 if (j.State == JobState.Open) openJobs++;
             _summary.text = colonists.Count == 0
-                ? "No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bedroll."
+                ? (_gc.Session.World.Layout.Version >= 2
+                    ? "No colonists yet. Survivors are hiding around the world (two near the start, at Dawson Farm and Hartley's Workshop) — talk to them once you have a spare bedroll; some ask for something first."
+                    : "No colonists yet. Survivors are hiding at Dawson Farm and Hartley's Workshop — talk to them once you have a spare bedroll.")
                 : $"{colonists.Count} colonist(s) · {openJobs} job(s) waiting. Colonists haul, build, stock machines and eat from your storage crates.";
             if (colonists.Count != _builtCount) Rebuild(colonists);
             foreach (ColonistState c in colonists)
@@ -52,6 +54,8 @@ namespace Afterfall.Presentation.UI
                 string activity = c.Activity.ToString();
                 row.Status.text = c.Activity == ColonistActivity.Down || c.Status.StartsWith(activity, System.StringComparison.OrdinalIgnoreCase) ? c.Status : $"{activity}: {c.Status}";
                 row.Needs.text = $"Health {c.Vitals.Health:0} · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}% · warmth {c.Vitals.Warmth:0}% · carrying {c.Carry.TotalWeight:0.#} kg";
+                row.Mood.text = MoodLine(c);
+                UiKit.SetClass(row.Mood, "warn", c.Striking || c.Morale < 30f);
                 row.Failures.text = c.RecentFailures.Count > 0 ? "Recent problem: " + c.RecentFailures[0] : "";
                 foreach (JobType t in WorkTypes)
                 {
@@ -81,6 +85,7 @@ namespace Afterfall.Presentation.UI
                 }, "btn--small"));
                 Label status = box.Put(UiKit.Text("", "wrap"));
                 Label needs = box.Put(UiKit.Text("", "muted"));
+                Label mood = box.Put(UiKit.Text("", "wrap"));
                 Label failures = box.Put(UiKit.Text("", "warn"));
                 var buttons = new Dictionary<JobType, Button>();
                 var row = box.Put(UiKit.Div("row"));
@@ -97,8 +102,22 @@ namespace Afterfall.Presentation.UI
                         _gc.Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
                     }, "btn--small"));
                 }
-                _rows[id] = (status, needs, failures, buttons);
+                _rows[id] = (status, needs, mood, failures, buttons);
             }
+        }
+
+        /// <summary>"Morale 62, content (heading for 70): a bed under a roof +8, well fed +6, Mara died −20".</summary>
+        private static string MoodLine(ColonistState c)
+        {
+            var parts = new List<string>();
+            foreach ((string reason, float points) in c.MoraleReasons)
+            {
+                if (parts.Count >= 4) break;
+                parts.Add($"{reason} {(points > 0 ? "+" : "−")}{System.Math.Abs(points):0}");
+            }
+            string trend = System.Math.Abs(c.MoraleTarget - c.Morale) < 1f ? "" : $" (heading for {c.MoraleTarget:0})";
+            string strike = c.Striking ? " — refuses to work until morale is back above 30" : "";
+            return $"Morale {c.Morale:0}, {MoraleRules.Describe(c.Morale)}{trend}{strike}" + (parts.Count > 0 ? ": " + string.Join(", ", parts) : "");
         }
     }
 }

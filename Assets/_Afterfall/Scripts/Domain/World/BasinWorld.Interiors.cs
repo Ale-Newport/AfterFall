@@ -251,6 +251,12 @@ namespace Afterfall.Domain.World
                 Size = new Vec3(PlatformWidth, 1.2f, PlatformLength), Variant = s.Side.X * s.Along.Z - s.Side.Z * s.Along.X > 0f ? 1 : 0, // 1: the building on the platform's right (+X), the track on its left
                 PoiId = "kesselmouth"
             });
+            // Someone sheltering in the ticket hall of about one station in three.
+            if (DeterministicRandom.Derive(_seed, "station survivor:" + s.Uid).NextFloat() < 0.35f)
+            {
+                var placed = new PlacedPlan { Plan = plan, Origin = new Vec3(sc.X, ground, sc.Z), Yaw = yaw };
+                c.Survivors.Add(SurvivorSeeds.Make(_seed, "survivor:station:" + s.Uid, placed.ToWorld(-2f, 2.5f, 0), "kesselmouth", "at " + s.Name));
+            }
         }
 
         /// <summary>A planned building in a chunk: its shell as a prop, its doors and furniture as keyed fixtures.</summary>

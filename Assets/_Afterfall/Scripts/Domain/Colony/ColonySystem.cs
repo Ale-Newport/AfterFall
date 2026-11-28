@@ -110,6 +110,21 @@ namespace Afterfall.Domain.Colony
 
         // ================================================================== recruitment
 
+        /// <summary>A survivor from a layout or chunk seed, with their story and what they ask for.</summary>
+        public static ColonistState NewSurvivor(WorldState world, ContentDatabase content, SurvivorSeed seed)
+        {
+            var c = new ColonistState
+            {
+                Id = world.Ids.Allocate(), Name = seed.Name, Position = seed.Position, Status = "Waiting to be found",
+                SeedKey = seed.Key ?? "", WantsItem = seed.WantsItem ?? "", WantsCount = seed.WantsCount, Story = seed.Story ?? ""
+            };
+            c.Carry = new Inventory(world.Ids.Allocate(), content.Items, CarrySlots, CarryKg, null, seed.Name + "'s pack");
+            foreach (KeyValuePair<string, float> kv in seed.Skills)
+                if (Enum.TryParse(kv.Key, out JobType jt)) c.Skills[jt] = kv.Value;
+            world.AddColonist(c);
+            return c;
+        }
+
         public ColonistState CreateSurvivor(string name, Vec3 position, Dictionary<JobType, float> skills)
         {
             var c = new ColonistState { Id = _world.Ids.Allocate(), Name = name, Position = position, Status = "Waiting to be found" };
@@ -134,13 +149,34 @@ namespace Afterfall.Domain.Colony
             return null;
         }
 
-        public OpResult Recruit(EntityId colonistId, Vec3 recruiterPosition)
+        /// <summary>
+        /// Invites a survivor to the settlement: they need a free bed, and some first ask for something,
+        /// which is taken from <paramref name="pack"/> (the player's backpack) once both are there.
+        /// </summary>
+        public OpResult Recruit(EntityId colonistId, Vec3 recruiterPosition, Inventory pack = null)
         {
             if (!_world.Colonists.TryGetValue(colonistId, out ColonistState c)) return OpResult.Fail("missing", "There is nobody here.");
             if (c.Recruited) return OpResult.Fail("already", $"{c.Name} already lives in your settlement.");
             if (Vec3.Distance(c.Position, recruiterPosition) > 4f) return OpResult.Fail("too_far", "Move closer to talk.");
+            if (c.WantsItem.Length > 0 && c.WantsCount > 0)
+            {
+                int have = pack?.Available(c.WantsItem) ?? 0;
+                if (have < c.WantsCount)
+                    return OpResult.Fail("wants", $"{c.Name}: \"{c.Story}\" (You have {have} of {c.WantsCount} {_content.Items.NameOf(c.WantsItem)}.)");
+            }
             Structure bed = FreeBed();
-            if (bed == null) return OpResult.Fail("no_bed", $"{c.Name}: \"I'll come if you have a bed for me.\" Build a bedroll first.");
+            if (bed == null)
+                return OpResult.Fail("no_bed", c.Story.Length > 0 ? $"{c.Name}: \"{c.Story}\" Build a bedroll for them first." : $"{c.Name}: \"I'll come if you have a bed for me.\" Build a bedroll first.");
+            if (c.WantsItem.Length > 0 && c.WantsCount > 0)
+            {
+                if (pack == null || !pack.TryRemove(c.WantsItem, c.WantsCount)) return OpResult.Fail("wants", $"{c.Name} needs {c.WantsCount} {_content.Items.NameOf(c.WantsItem)}.");
+                c.WantsItem = "";
+                c.WantsCount = 0;
+            }
+            double now = _world.Clock.ElapsedSeconds, hour = _world.Clock.SecondsPerGameHour;
+            foreach (ColonistState o in _world.Colonists.Values)
+                if (o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} joined", 4f, now, hour, 24f);
+            MoraleRules.Remember(c, "found a home", 10f, now, hour, 24f);
             c.Recruited = true;
             c.HomeBed = bed.Id;
             c.Status = "Joined the settlement";
@@ -159,13 +195,19 @@ namespace Afterfall.Domain.Colony
                 _world.ColonyNextPlanAt = now + PlanInterval;
                 PlanJobs(now);
             }
+            _moraleClock += dt;
+            if (_moraleClock >= MoraleInterval)
+            {
+                UpdateMorale(now, _moraleClock);
+                _moraleClock = 0;
+            }
             foreach (EntityId id in SortedColonists())
             {
                 ColonistState c = _world.Colonists[id];
                 if (!c.Recruited || c.Activity == ColonistActivity.Down) continue;
                 Needs(c, dt);
                 if (c.Activity == ColonistActivity.Down) continue;
-                if (Guard(c, (float)dt)) continue;
+                if (!c.Striking && Guard(c, (float)dt)) continue;
                 if (Flee(c, (float)dt)) continue;
                 if ((!c.CurrentJob.IsValid || !_world.Jobs.ContainsKey(c.CurrentJob)) && now >= c.NextAssignAt)
                 {
@@ -196,11 +238,66 @@ namespace Afterfall.Domain.Colony
                 {
                     c.Activity = ColonistActivity.Idle;
                     c.HasMoveTarget = false;
-                    if (c.Status.Length == 0 || c.Activity == ColonistActivity.Idle) c.Status = "Idle — no work available";
+                    c.Status = c.Striking ? StrikeStatus(c) : "Idle — no work available";
                 }
             }
             PruneFinishedJobs(now);
         }
+
+        // ================================================================== morale
+
+        /// <summary>Seconds between morale updates.</summary>
+        public const double MoraleInterval = 1.0;
+
+        private double _moraleClock;
+
+        private static string StrikeStatus(ColonistState c)
+        {
+            string worst = null;
+            foreach ((string reason, float points) in c.MoraleReasons)
+                if (points < 0f)
+                {
+                    worst = reason;
+                    break;
+                }
+            return worst != null ? $"Refuses to work ({worst})" : "Refuses to work";
+        }
+
+        /// <summary>Moves every colonist's morale toward what their life at the settlement points to.</summary>
+        private void UpdateMorale(double now, double dt)
+        {
+            int living = 0, food = 0;
+            foreach (ColonistState o in _world.Colonists.Values)
+                if (o.Recruited && o.Activity != ColonistActivity.Down) living++;
+            if (living == 0) return;
+            foreach (Structure st in PlayerStorages())
+                foreach (KeyValuePair<string, int> kv in st.Storage.Totals())
+                    if (_content.Items.Get(kv.Key)?.Consumable?.Hunger > 0f) food += kv.Value;
+            foreach (EntityId id in SortedColonists())
+            {
+                ColonistState c = _world.Colonists[id];
+                if (!c.Recruited || c.Activity == ColonistActivity.Down) continue;
+                var at = new MoraleCircumstances { Companions = living - 1, StoredFood = food };
+                if (c.HomeBed.IsValid && _world.Structures.TryGetValue(c.HomeBed, out Structure bed))
+                {
+                    at.HasBed = true;
+                    at.BedSheltered = Climate.IsSheltered(_world, _content, bed.Position + new Vec3(0f, 0.5f, 0f));
+                }
+                bool was = c.Striking;
+                c.MoraleTarget = MoraleRules.Step(c, at, now, dt, _world.Clock.SecondsPerGameHour, c.MoraleReasons);
+                if (c.Striking && !was)
+                {
+                    if (c.CurrentJob.IsValid && _world.Jobs.TryGetValue(c.CurrentJob, out Job j) && !IsPersonal(j.Type)) Fail(c, j, $"{c.Name} refuses to work");
+                    _bus?.Publish(new Notification($"{c.Name} is too unhappy to work ({StrikeStatus(c).Replace("Refuses to work (", "").TrimEnd(')')}). Look after them in the strategic view.", Severity.Warning));
+                }
+                else if (was && !c.Striking) _bus?.Publish(new Notification($"{c.Name} is back at work.", Severity.Info));
+            }
+        }
+
+        private static bool IsPersonal(JobType t) => t == JobType.Eat || t == JobType.Rest || t == JobType.WarmUp;
+
+        /// <summary>How fast a colonist works: their skill at it and their morale.</summary>
+        private static float Pace(ColonistState c, JobType t) => c.Skill(t) * MoraleRules.WorkFactor(c.Morale);
 
         private void Needs(ColonistState c, double dt)
         {
@@ -229,6 +326,9 @@ namespace Afterfall.Domain.Colony
             c.Carry.ClearAll();
             if (stacks.Count > 0) _construction.CreateDrop(stacks, c.Position, $"{c.Name}'s belongings", false);
             _bus?.Publish(new Notification($"{c.Name} has died ({cause}).", Severity.Danger));
+            double now = _world.Clock.ElapsedSeconds;
+            foreach (ColonistState o in _world.Colonists.Values)
+                if (o != c && o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} died", -20f, now, _world.Clock.SecondsPerGameHour, 48f);
         }
 
         /// <summary>The best weapon (highest damage) a colonist carries, or null; its slot.</summary>
@@ -361,7 +461,7 @@ namespace Afterfall.Domain.Colony
             }
             if (!MoveTo(c, s.Position, dt, 2.5f + FootprintRadius(s))) return;
             c.Activity = ColonistActivity.Working;
-            j.Progress += dt * c.Skill(JobType.Mechanic);
+            j.Progress += dt * Pace(c, JobType.Mechanic);
             if (j.Progress < RepairSeconds) return;
             OpResult r = _construction.Repair(s, c.Carry);
             if (!r.Ok)
@@ -466,7 +566,7 @@ namespace Afterfall.Domain.Colony
             }
             if (!MoveTo(c, at, dt, ArriveDistance)) return;
             c.Activity = ColonistActivity.Working;
-            j.Progress += dt;
+            j.Progress += dt * MoraleRules.WorkFactor(c.Morale);
             if (j.Progress < 2f) return;
             ItemDefinition item = _content.Items.Get(j.ItemId);
             float before = patient.Health;
@@ -570,6 +670,7 @@ namespace Afterfall.Domain.Colony
         {
             if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return;
             if (SurvivalRules.Damage(c.Vitals, amount)) Down(c, source);
+            else if (c.Recruited) MoraleRules.Remember(c, $"attacked by {source}", -6f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 6f);
         }
 
         // ================================================================== planning
@@ -775,7 +876,7 @@ namespace Afterfall.Domain.Colony
                 Fail(c, j, $"no {HarvestRules.ToolName(def.RequiredTool)} to work with");
                 return;
             }
-            j.Progress += dt * c.Skill(JobType.Gather);
+            j.Progress += dt * Pace(c, JobType.Gather);
             float action = HarvestRules.ActionSeconds(def, tool) * GatherSlowdown;
             if (j.Progress < action) return;
             j.Progress -= action;
@@ -962,6 +1063,11 @@ namespace Afterfall.Domain.Colony
         {
             c.CurrentJob = EntityId.None;
             if (TryPersonalJob(c, now)) return;
+            if (c.Striking)
+            {
+                c.Status = StrikeStatus(c);
+                return;
+            }
 
             Job best = null;
             int bestPersonal = int.MaxValue;
@@ -1158,7 +1264,7 @@ namespace Afterfall.Domain.Colony
                     }
                     if (!MoveTo(c, bp.Position, dt, 2.5f + FootprintRadius(bp))) return;
                     c.Activity = ColonistActivity.Working;
-                    OpResult r = _construction.Work(bp, dt * c.Skill(JobType.Build), c.Carry);
+                    OpResult r = _construction.Work(bp, dt * Pace(c, JobType.Build), c.Carry);
                     if (!r.Ok)
                     {
                         Fail(c, j, r.Message);
@@ -1198,7 +1304,11 @@ namespace Afterfall.Domain.Colony
                     if (!MoveTo(c, bed.Position, dt, 1.2f)) return;
                     c.Activity = ColonistActivity.Resting;
                     c.Status = "Sleeping";
-                    if (!_world.Clock.IsNight) Complete(c, j);
+                    if (!_world.Clock.IsNight)
+                    {
+                        MoraleRules.Remember(c, "a night's sleep in a bed", 4f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 12f);
+                        Complete(c, j);
+                    }
                     break;
             }
         }
@@ -1355,6 +1465,8 @@ namespace Afterfall.Domain.Colony
             c.Activity = ColonistActivity.Eating;
             ItemDefinition food = _content.Items.Get(j.ItemId);
             SurvivalRules.Apply(c.Vitals, food.Consumable);
+            bool hot = food.Consumable != null && food.Consumable.Warmth > 0f;
+            MoraleRules.Remember(c, hot ? "a hot meal" : "a meal", hot ? 5f : 2f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 8f);
             if (!string.IsNullOrEmpty(food.Consumable?.Returns) && !c.Carry.TryAdd(food.Consumable.Returns, 1))
                 _construction.CreateDrop(new List<ItemStack> { new ItemStack(food.Consumable.Returns, 1) }, c.Position, "Empty bottle", false);
             Complete(c, j);

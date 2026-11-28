@@ -124,7 +124,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>In a large world, views of the world's structures and parked vehicles exist only this near the survivor.</summary>
-        public const float StructureViewRadius = 350f, VehicleViewRadius = 700f;
+        public const float StructureViewRadius = 350f, VehicleViewRadius = 700f, SurvivorViewRadius = 400f;
 
         private bool InRange(Vec3 p, float radius)
         {
@@ -175,6 +175,17 @@ namespace Afterfall.Presentation
                 Destroy(_vehicles[id].gameObject);
                 _vehicles.Remove(id);
             }
+            // Survivors waiting to be found, the same way (colonists always have a view).
+            far.Clear();
+            foreach (KeyValuePair<EntityId, ColonistView> kv in _colonists)
+                if (kv.Value != null && w.Colonists.TryGetValue(kv.Key, out var sv) && !sv.Recruited && !InRange(sv.Position, SurvivorViewRadius + 50f)) far.Add(kv.Key);
+            foreach (EntityId id in far)
+            {
+                Destroy(_colonists[id].gameObject);
+                _colonists.Remove(id);
+            }
+            foreach (Afterfall.Domain.Colony.ColonistState c in w.Colonists.Values)
+                if (!_colonists.ContainsKey(c.Id) && (c.Recruited || InRange(c.Position, SurvivorViewRadius))) _colonists[c.Id] = ColonistView.Create(_colonistsRoot, c, _gc);
             foreach (Afterfall.Domain.Vehicles.VehicleState v in w.Vehicles.Values)
             {
                 if (_vehicles.ContainsKey(v.Id) || !InRange(v.Position, VehicleViewRadius)) continue;
@@ -251,7 +262,7 @@ namespace Afterfall.Presentation
             // Survivors and colonists
             RemoveMissing(_colonists, w.Colonists);
             foreach (ColonistState c in w.Colonists.Values)
-                if (!_colonists.ContainsKey(c.Id)) _colonists[c.Id] = ColonistView.Create(_colonistsRoot, c, _gc);
+                if (!_colonists.ContainsKey(c.Id) && (c.Recruited || InRange(c.Position, SurvivorViewRadius))) _colonists[c.Id] = ColonistView.Create(_colonistsRoot, c, _gc);
 
             // Vehicles: new ones get a body; one moved by a command (not by its own physics) is placed there.
             RemoveMissing(_vehicles, w.Vehicles);

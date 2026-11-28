@@ -237,8 +237,23 @@ namespace Afterfall.Persistence
         public Vec3 MoveTarget { get; set; }
         public bool HasMoveTarget { get; set; }
         public float Morale { get; set; }
+        public bool Striking { get; set; }
+        public List<MoraleMemoryDto> MoraleMemories { get; set; } = new List<MoraleMemoryDto>();
         public double NextAssignAt { get; set; }
         public List<string> RecentFailures { get; set; } = new List<string>();
+
+        /// <summary>Survivors met in the world: their layout key, what they ask for and their story (older saves: empty).</summary>
+        public string SeedKey { get; set; } = "";
+        public string WantsItem { get; set; } = "";
+        public int WantsCount { get; set; }
+        public string Story { get; set; } = "";
+    }
+
+    public sealed class MoraleMemoryDto
+    {
+        public string Reason { get; set; } = "";
+        public float Amount { get; set; }
+        public double Until { get; set; }
     }
 
     public sealed class JobDto

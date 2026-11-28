@@ -295,9 +295,20 @@ namespace Afterfall.Domain.World
     /// <summary>A survivor who can be recruited, placed by the generator.</summary>
     public sealed class SurvivorSeed
     {
+        /// <summary>Unique key: a survivor with a key is made once per world, also in saves made before they existed ("" for the valley's first two).</summary>
+        public string Key { get; set; } = "";
+
         public string Name { get; set; } = "";
         public Vec3 Position { get; set; }
         public string PoiId { get; set; } = "";
+
+        /// <summary>What they ask for before joining ("" for nothing but a bed), and how many.</summary>
+        public string WantsItem { get; set; } = "";
+
+        public int WantsCount { get; set; }
+
+        /// <summary>What they say about themself.</summary>
+        public string Story { get; set; } = "";
 
         /// <summary>Job type name → skill multiplier (e.g. Build 1.4).</summary>
         public Dictionary<string, float> Skills { get; } = new Dictionary<string, float>();

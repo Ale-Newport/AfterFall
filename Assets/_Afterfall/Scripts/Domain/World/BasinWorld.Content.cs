@@ -230,6 +230,9 @@ namespace Afterfall.Domain.World
                     KeyInIgnition = rng.NextFloat() < 0.4f
                 });
             }
+            // A survivor on the square of every town and village (their own random stream: nothing above moves).
+            if (v.Kind == "town" || v.Kind == "village")
+                c.Survivors.Add(SurvivorSeeds.Make(_seed, "survivor:" + v.Id, SurvivorSeeds.ClearSpot(layout, new Vec3(v.Center.X - 3f, 0f, v.Center.Z + 3f), c.Props), v.Id, "in " + v.Name));
         }
 
         internal static Vec3 SizeOf(string kind)

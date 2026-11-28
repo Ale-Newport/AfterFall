@@ -41,6 +41,8 @@ namespace Afterfall.Services
         /// <summary>Chunks whose resource nodes are in the world now.</summary>
         public int ActiveChunks => _nodesActive.Count;
 
+        private readonly HashSet<long> _survivorsChecked = new HashSet<long>();
+
         public void Update(double dt)
         {
             if (Layout == null || !Layout.IsChunked) return;
@@ -72,7 +74,12 @@ namespace Afterfall.Services
                 ChunkContent c = l.EnsureChunk(x, z);
                 if (c == null) return;
                 if (!World.SeededChunks.Contains(c.Key)) Seed(c);
-                else if (World.DormantChunks.Contains(c.Key)) Wake(c);
+                else
+                {
+                    if (World.DormantChunks.Contains(c.Key)) Wake(c);
+                    // Survivors added to the world after this chunk was seeded in an older save.
+                    if (c.Survivors.Count > 0 && _survivorsChecked.Add(c.Key)) WorldSeeding.SeedSurvivors(World, _session.Content, c.Survivors);
+                }
                 ActivateNodes(c);
             });
             DropFarNodes(p);
@@ -113,6 +120,7 @@ namespace Afterfall.Services
                 w.AddStructure(fire);
             }
             WorldSeeding.SeedFixtures(w, content, c.Fixtures, c.Vehicles);
+            WorldSeeding.SeedSurvivors(w, content, c.Survivors);
             var zr = DeterministicRandom.Derive(w.Seed, "zombies:" + c.Key);
             Vec3 player = w.Player != null ? w.Player.Position : Layout.PlayerSpawn;
             foreach (Vec3 sp in c.ZombieSpawns)
