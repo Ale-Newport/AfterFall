@@ -160,6 +160,103 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void AMiserableColonist_WarnsThenLeaves_AndCanBeTalkedRound()
+        {
+            GameSession s = Base(out ColonistState c, out Structure crate);
+            Vec3 p = s.Player.Position;
+            s.ReportPlayerTransform(new Vec3(p.X + 200, p.Y, p.Z), 0, new PlayerActivity());
+            var warnings = new List<string>();
+            s.Events.Subscribe<Afterfall.Domain.Events.Notification>(n => warnings.Add(n.Message));
+            Structure bed = s.World.Structures[c.HomeBed];
+            // Something awful keeps them on strike.
+            c.Morale = 5f;
+            MoraleRules.Remember(c, "a terrible fright", -80f, s.World.Clock.ElapsedSeconds, s.World.Clock.SecondsPerGameHour, 72f);
+            crate.Storage.TryAdd("canned_food", 20);
+            crate.Storage.TryAdd("water_bottle", 20);
+            c.MiserableHours = MoraleRules.LeaveWarnHours - 0.5f;
+            TestSupport.Run(s, Hours(s, 1f), 0.25);
+            Assert.IsTrue(c.Striking);
+            Assert.IsTrue(warnings.Any(w => w.Contains("I'm leaving")), "a warning halfway");
+            Assert.IsTrue(c.Recruited && !c.Leaving);
+
+            // Short steps: once gone, they are out of sight within half a minute.
+            for (int i = 0; i < 2000 && !c.Leaving; i++) TestSupport.Run(s, 2, 0.25);
+            Assert.IsTrue(c.Leaving, $"after {MoraleRules.LeaveAfterHours} hours on strike they go ({c.MiserableHours:0.0} h)");
+            Assert.IsFalse(c.HomeBed.IsValid);
+            Assert.AreSame(bed, s.Colony.FreeBed(), "their bed is free again");
+
+            // Saved halfway out.
+            string text = SaveSerializer.Serialize(s.World, "t", 1);
+            ColonistState half = SaveSerializer.Deserialize(text, TestSupport.Content, new List<string>()).Colonists[c.Id];
+            Assert.IsTrue(half.Leaving && half.Anchored);
+            Assert.AreEqual(c.Anchor.X, half.Anchor.X, 1e-3f);
+
+            for (int i = 0; i < 400 && c.Recruited; i++) TestSupport.Run(s, 1, 0.1);
+            Assert.IsFalse(c.Recruited, "out of sight of the settlement they are a survivor again");
+            Assert.Greater(Vec3.DistanceXZ(c.Position, bed.Position), ColonySystem.LeaveDistance - 5f);
+            StringAssert.Contains("another try", c.Story);
+
+            // Talked round: a free bed is enough.
+            s.ReportPlayerTransform(c.Position + new Vec3(1f, 0f, 0f), 0, new PlayerActivity());
+            Assert.IsTrue(s.Recruit(c.Id).Ok);
+            Assert.IsTrue(c.Recruited && !c.Leaving && c.MiserableHours == 0f);
+            Assert.AreEqual(bed.Id, c.HomeBed);
+
+            // What a leaving colonist carries is left behind where they stood.
+            Assert.IsTrue(c.Carry.TryAdd("wood", 3));
+            s.Colony.Leave(c);
+            Assert.IsTrue(c.Leaving);
+            Assert.AreEqual(0, c.Carry.Count("wood"));
+            Assert.IsTrue(s.World.Drops.Values.Any(d => d.Label.Contains(c.Name) && d.Contents.Count("wood") == 3), "what they carried is left behind");
+        }
+
+        [Test]
+        public void Survivors_GoAboutTheirDay_AroundTheirHideout()
+        {
+            GameSession s = TestSupport.NewSession(7070);
+            s.Threats.SpawningEnabled = false;
+            foreach (EntityId id in s.World.Zombies.Keys.ToList()) s.World.Zombies.Remove(id);
+            ColonistState c = s.World.Colonists.Values.First(x => !x.Recruited);
+            Vec3 hideout = c.Position;
+            Vec3 p = c.Position;
+            // Morning, the survivor 30 m away.
+            while (s.World.Clock.IsNight || s.World.Clock.Hours24 > 12.0) s.World.Clock.Advance(600);
+            s.ReportPlayerTransform(new Vec3(p.X + 30, p.Y, p.Z), 0, new PlayerActivity());
+            float furthest = 0f;
+            var doing = new HashSet<string>();
+            for (int i = 0; i < 400; i++)
+            {
+                TestSupport.Run(s, 2, 0.25);
+                furthest = System.Math.Max(furthest, Vec3.DistanceXZ(c.Position, hideout));
+                doing.Add(c.Status);
+            }
+            Assert.IsTrue(c.Anchored);
+            Assert.AreEqual(hideout.X, c.Anchor.X, 1e-3f, "their hideout is where they were found");
+            Assert.Greater(furthest, 1.5f, "they move about");
+            Assert.LessOrEqual(furthest, ColonySystem.RoutineRadius + 1f, "but stay near their hideout");
+            Assert.Greater(doing.Count, 2, string.Join(", ", doing));
+
+            // Night: back at the hideout.
+            while (!s.World.Clock.IsNight) s.World.Clock.Advance(300);
+            TestSupport.Run(s, 30, 0.25);
+            Assert.Less(Vec3.DistanceXZ(c.Position, hideout), 1.2f);
+            Assert.AreEqual("Holed up for the night", c.Status);
+
+            // Someone comes to talk: they stop.
+            s.ReportPlayerTransform(c.Position + new Vec3(2f, 0f, 0f), 0, new PlayerActivity());
+            TestSupport.Run(s, 1, 0.25);
+            Assert.AreEqual("Talking to you", c.Status);
+
+            // Far from the survivor they wait where they are.
+            while (s.World.Clock.IsNight) s.World.Clock.Advance(300);
+            s.ReportPlayerTransform(new Vec3(p.X + 400, p.Y, p.Z), 0, new PlayerActivity());
+            Vec3 at = c.Position;
+            TestSupport.Run(s, 200, 0.25);
+            Assert.AreEqual(at.X, c.Position.X, 1e-4f);
+            Assert.AreEqual(at.Z, c.Position.Z, 1e-4f);
+        }
+
+        [Test]
         public void SomeSurvivors_AskForSomethingFirst()
         {
             var settings = GameSettings.FromPreset(DifficultyPreset.Survival);

@@ -1,14 +1,14 @@
 # Progress log
 
-_Last updated: 2026-11-28 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions)._
+_Last updated: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-11-28: **237/237 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-11-28: **237/237 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-11-29: **240/240 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-11-29: **240/240 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-11-28: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-11-28: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
 | Last scripted tour of the build | 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
@@ -108,7 +108,7 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Partially implemented
 - **Strategic orders:** machine recipes, on/off, cables, colonist work priorities, gathering areas and storage designation (which item categories each crate takes) work.
-- **Colony:** Haul, Build, Farm, Gather, Eat, Rest and Warm up, and the Guard, Mechanic and Medic professions work. Morale (needs, comforts, company, memories; work pace and strikes) and survivors around the larger worlds are in.
+- **Colony:** Haul, Build, Farm, Gather, Eat, Rest and Warm up, and the Guard, Mechanic and Medic professions work. Morale (needs, comforts, company, memories; work pace, strikes and leaving), survivors around the larger worlds with their own days before they are found, and weapon wear for guards are in.
 - **Accessibility:** rebinding, UI scale, sensitivity, FOV, invert Y, camera shake, captions and text-based status are done. A colour-blind review and a tactical pause toggle (the setting exists in difficulty presets but has no UI) are not.
 - **Survival:** health, stamina, hunger, thirst, carry weight and body warmth are done. Fatigue, injuries and infection are not.
 
@@ -136,6 +136,13 @@ Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, 
 - **Fix found by the tour**: taking the lift could leave the survivor a floor below the one chosen: the periodic scan, still seeing them on the floor they were leaving, could drop the destination floor while the lift got it ready. During a ride the destination's floors are kept and built first.
 - Measured in the basin tour (verified with PlayMode 7/7, the full tour and the basin tour, 0 failures and 0 errors each, after reruns of runs that iCloud's file provider had slowed to 40 fps): the slowest floor to build (an office floor of desks) took 28 ms on the main thread in one frame; it is now worked out on a worker (25.6 ms there) and made in 3 ms slices, and the longest main-thread step of a floor build is the shell's 4.5 ms. Frames settle at 8.3–8.4 ms average inside a 60-floor tower.
 - Verified: 230 headless tests (new: `RouteTests` 6; houses, stairs per house and pictures in `BasinTests`); Unity EditMode 230/230 and PlayMode 7/7; the full tour; the basin tour: through a tower's front door, the lift to floors 30 and 59 with a NavMesh path from the lift to the corridor, inside a terrace house, a 15 km route to Ashby Cross drawn on the map and the minimap.
+
+## Leaving, survivors' days, worn weapons and the shell in parts (session 8, continued)
+- **Colonists leave a miserable settlement**: hours on strike add up (and wear off twice as fast back at work). At 12 game hours the colonist warns "If nothing changes, I'm leaving" (the colony panel then shows the hours left); at 24 they leave: their job fails cleanly, what they carry is left in a drop, their bed is free again, and they walk 70 m away from it, where they become a survivor again who can be talked round with a free bed. The others remember it (−6 for a day). Saved (`MiserableHours`, `Leaving`, `Anchor`).
+- **Survivors' own days before they are found**: around their hideout (where they were met, saved as `Anchor`) they search for food, look for anything useful and keep watch within 6 m, an errand every 90 game seconds from the seed, their id and the time; at night, or with infected hunting within 20 m, they stay at the hideout; they stop for someone who comes within 5 m to talk. Only near the survivor (150 m) and where their body stands on the NavMesh (`IColonistMovement.CanWalk`), so nobody walks through walls unseen; elsewhere they wait.
+- **Weapon wear for guards**: every blow wears the guard's weapon (`WearPerUse`); a broken one is gone with a notice and the guard fetches the next from storage; one worn below 20 % is swapped for a fresh one of the same strength and the worn one goes back into storage.
+- **The shell in parts**: a city building's outside is three parts (the roof, the facade below the built floors, the facade above), and adding or dropping a floor redraws only the part that changed: 0.2 ms in the basin tour instead of 4.5 ms for the whole shell.
+- Verified: 240 headless tests (new: a colonist warning and leaving, saved halfway, and talked round; survivors' days, nights, a talk and waiting far away; a guard's machete wearing out and a worn one swapped); Unity EditMode 240/240 and PlayMode 7/7; the full tour (0 failures, 0 errors) and the basin tour (Wes Yates keeps watch and goes about their day on the NavMesh, up to 4.6 m from their hideout; 0 failures, 0 errors on its second run). iCloud's file provider again held the load average at 45–86 during parts of these runs (35–45 fps by the clock): the first basin run failed the station's line-of-sight check (its walls not yet built 3 s after the teleport) and a second full-tour run failed five checks timed by the clock; the same build passed each tour once with the machine quieter.
 
 ## Saves, vehicles and colony orders (session 8, continued)
 - **Dormant fittings**: in the basin, a seeded chunk far from the survivor and every colonist (beyond 1.2 km) whose containers and fittings are all untouched (contents, searched, doors, damage) drops them; the save keeps only the chunk's key in `DormantChunks`, and they are remade identically (loot rolls per key) when someone comes back. A seeded structure is marked `Touched` when its contents change. Headless: a save of 1 096 KB in the city falls to 254 KB 20 km away (14 dormant chunks); the untouched container comes back with the same loot; a looted chunk keeps everything.
@@ -311,9 +318,9 @@ Bugs that only showed up in the engine, all fixed:
 - Not yet measured (needs playtests): time to first construction, time to first machine output, playtime without critical bugs.
 
 ## Next development tasks
-0. **World expansion follow-ups**: colonists driving; the shell of a city building redrawn in parts (4.5 ms when a floor is added).
+0. **World expansion follow-ups**: colonists driving.
 1. **Playtest the acceptance scenario** ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.
-2. Weapon wear for guards; survivors with their own routines before they are found (now they wait in place); colonists leaving a miserable settlement.
+2. Repairing worn weapons (a mechanic at a workbench); survivors who travel between places before they are found; tour waits that follow game time rather than the clock, so a loaded machine does not fail them.
 3. Conveyors (automation level 3) between storage and machines.
 4. Recorded audio where licensed assets are available; skinned characters to hide joint seams.
 5. Play the Windows build on a real PC ([#2](https://github.com/Ale-Newport/AfterFall/issues/2)); a WebGL demo ([#8](https://github.com/Ale-Newport/AfterFall/issues/8)).

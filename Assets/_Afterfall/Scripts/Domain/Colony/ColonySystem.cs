@@ -178,6 +178,9 @@ namespace Afterfall.Domain.Colony
                 if (o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} joined", 4f, now, hour, 24f);
             MoraleRules.Remember(c, "found a home", 10f, now, hour, 24f);
             c.Recruited = true;
+            c.Leaving = false;
+            c.Anchored = false;
+            c.MiserableHours = 0f;
             c.HomeBed = bed.Id;
             c.Status = "Joined the settlement";
             _bus?.Publish(new ColonistRecruited(c.Id, c.Name));
@@ -204,9 +207,19 @@ namespace Afterfall.Domain.Colony
             foreach (EntityId id in SortedColonists())
             {
                 ColonistState c = _world.Colonists[id];
-                if (!c.Recruited || c.Activity == ColonistActivity.Down) continue;
+                if (c.Activity == ColonistActivity.Down) continue;
+                if (!c.Recruited)
+                {
+                    Routine(c, now, (float)dt);
+                    continue;
+                }
                 Needs(c, dt);
                 if (c.Activity == ColonistActivity.Down) continue;
+                if (c.Leaving)
+                {
+                    WalkAway(c, (float)dt);
+                    continue;
+                }
                 if (!c.Striking && Guard(c, (float)dt)) continue;
                 if (Flee(c, (float)dt)) continue;
                 if ((!c.CurrentJob.IsValid || !_world.Jobs.ContainsKey(c.CurrentJob)) && now >= c.NextAssignAt)
@@ -268,7 +281,7 @@ namespace Afterfall.Domain.Colony
         {
             int living = 0, food = 0;
             foreach (ColonistState o in _world.Colonists.Values)
-                if (o.Recruited && o.Activity != ColonistActivity.Down) living++;
+                if (o.Recruited && !o.Leaving && o.Activity != ColonistActivity.Down) living++;
             if (living == 0) return;
             foreach (Structure st in PlayerStorages())
                 foreach (KeyValuePair<string, int> kv in st.Storage.Totals())
@@ -276,7 +289,7 @@ namespace Afterfall.Domain.Colony
             foreach (EntityId id in SortedColonists())
             {
                 ColonistState c = _world.Colonists[id];
-                if (!c.Recruited || c.Activity == ColonistActivity.Down) continue;
+                if (!c.Recruited || c.Leaving || c.Activity == ColonistActivity.Down) continue;
                 var at = new MoraleCircumstances { Companions = living - 1, StoredFood = food };
                 if (c.HomeBed.IsValid && _world.Structures.TryGetValue(c.HomeBed, out Structure bed))
                 {
@@ -291,7 +304,165 @@ namespace Afterfall.Domain.Colony
                     _bus?.Publish(new Notification($"{c.Name} is too unhappy to work ({StrikeStatus(c).Replace("Refuses to work (", "").TrimEnd(')')}). Look after them in the strategic view.", Severity.Warning));
                 }
                 else if (was && !c.Striking) _bus?.Publish(new Notification($"{c.Name} is back at work.", Severity.Info));
+                Unhappiness(c, dt / _world.Clock.SecondsPerGameHour);
             }
+        }
+
+        /// <summary>
+        /// Hours on strike add up (and wear off twice as fast once back at work): halfway to
+        /// <see cref="MoraleRules.LeaveAfterHours"/> the colonist warns that they will go, then they go.
+        /// </summary>
+        private void Unhappiness(ColonistState c, double hours)
+        {
+            float before = c.MiserableHours;
+            c.MiserableHours = c.Striking ? before + (float)hours : Math.Max(0f, before - 2f * (float)hours);
+            if (before < MoraleRules.LeaveWarnHours && c.MiserableHours >= MoraleRules.LeaveWarnHours)
+                _bus?.Publish(new Notification($"{c.Name}: \"I can't live like this. If nothing changes, I'm leaving.\" ({StrikeStatus(c).Replace("Refuses to work (", "").TrimEnd(')')})", Severity.Danger));
+            if (c.MiserableHours >= MoraleRules.LeaveAfterHours) Leave(c);
+        }
+
+        /// <summary>Walked off this far from their bed, a colonist who left becomes a survivor again.</summary>
+        public const float LeaveDistance = 70f;
+
+        /// <summary>
+        /// A colonist gives up on the settlement: their job fails cleanly, what they carry is left behind
+        /// as a drop, their bed is free again, and they walk away from it (others take it to heart).
+        /// </summary>
+        public void Leave(ColonistState c)
+        {
+            if (!c.Recruited || c.Leaving) return;
+            if (c.CurrentJob.IsValid && _world.Jobs.TryGetValue(c.CurrentJob, out Job j)) Fail(c, j, $"{c.Name} is leaving the settlement");
+            var stacks = new List<ItemStack>();
+            for (int i = 0; i < c.Carry.SlotCount; i++)
+                if (!c.Carry.GetSlot(i).IsEmpty) stacks.Add(c.Carry.GetSlot(i));
+            c.Carry.ClearAll();
+            if (stacks.Count > 0) _construction.CreateDrop(stacks, c.Position, $"What {c.Name} left behind", false);
+            Vec3 home = c.HomeBed.IsValid && _world.Structures.TryGetValue(c.HomeBed, out Structure bed) ? bed.Position : c.Position;
+            Vec3 away = new Vec3(c.Position.X - home.X, 0f, c.Position.Z - home.Z);
+            if (away.SqrMagnitude < 1f)
+            {
+                // Standing at the bed: a direction of their own.
+                double a = DeterministicRandom.Derive(_world.Seed, "leave:" + c.Id.Value).NextFloat() * Math.PI * 2.0;
+                away = new Vec3((float)Math.Cos(a), 0f, (float)Math.Sin(a));
+            }
+            Vec3 to = home + away.Normalized * LeaveDistance;
+            float edge = _world.Layout != null ? _world.Layout.Size - 8f : float.MaxValue;
+            to = new Vec3(Math.Max(8f, Math.Min(edge, to.X)), home.Y, Math.Max(8f, Math.Min(edge, to.Z)));
+            c.Leaving = true;
+            c.Anchor = to;
+            c.Anchored = true;
+            c.HomeBed = EntityId.None;
+            c.Striking = false;
+            c.Activity = ColonistActivity.Moving;
+            c.Status = "Leaving the settlement";
+            _bus?.Publish(new Notification($"{c.Name} has left your settlement. They left what they carried behind.", Severity.Danger));
+            double now = _world.Clock.ElapsedSeconds;
+            foreach (ColonistState o in _world.Colonists.Values)
+                if (o != c && o.Recruited && !o.Leaving && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} left", -6f, now, _world.Clock.SecondsPerGameHour, 24f);
+        }
+
+        /// <summary>A leaving colonist walks to their spot; there (or if there is no way) they are a survivor again, who may be talked round.</summary>
+        private void WalkAway(ColonistState c, float dt)
+        {
+            bool there = MoveTo(c, c.Anchor, dt, 2f);
+            if (!there && !(c.HasMoveTarget && Movement.CannotReach(c))) return;
+            c.HasMoveTarget = false;
+            c.Leaving = false;
+            c.Recruited = false;
+            c.Anchor = c.Position;
+            c.MiserableHours = 0f;
+            c.MoraleMemories.Clear();
+            c.Morale = 35f;
+            c.Activity = ColonistActivity.Idle;
+            c.Status = "Left your settlement";
+            c.Story = "I couldn't live like that at your place. A bed under a roof and food in store, and I might give it another try.";
+        }
+
+        // ================================================================== survivors not yet found
+
+        /// <summary>Survivors go about their day this far from their hideout, while the survivor is within <see cref="RoutineNear"/>.</summary>
+        public const float RoutineRadius = 6f, RoutineNear = 150f;
+
+        /// <summary>Game seconds per errand (a walk to somewhere near the hideout and a while there).</summary>
+        public const double RoutineSlot = 90.0;
+
+        /// <summary>Infected hunting within this distance send a survivor back to their hideout.</summary>
+        public const float HideRadius = 20f;
+
+        private readonly Dictionary<EntityId, long> _blockedErrand = new Dictionary<EntityId, long>();
+
+        /// <summary>
+        /// A survivor not yet found: by day they search and keep watch around their hideout (an errand
+        /// every <see cref="RoutineSlot"/> seconds, from the world seed, their id and the time), at night or
+        /// with infected about they stay at it, and they stop to hear out someone who comes to talk. Only
+        /// near the survivor and where they can walk; elsewhere they wait where they are.
+        /// </summary>
+        private void Routine(ColonistState c, double now, float dt)
+        {
+            if (!c.Anchored)
+            {
+                c.Anchor = c.Position;
+                c.Anchored = true;
+            }
+            PlayerState player = _world.Player;
+            float toPlayer = player != null ? Vec3.DistanceXZ(player.Position, c.Position) : float.MaxValue;
+            if (toPlayer > RoutineNear || !Movement.CanWalk(c))
+            {
+                c.HasMoveTarget = false;
+                return;
+            }
+            if (toPlayer < 5f)
+            {
+                c.HasMoveTarget = false;
+                c.Activity = ColonistActivity.Idle;
+                c.Status = "Talking to you";
+                return;
+            }
+            bool threat = false;
+            foreach (AI.ZombieState z in _world.Zombies.Values)
+                if (!z.IsDead && (z.Mode == AI.ZombieMode.Chase || z.Mode == AI.ZombieMode.Attack || z.Mode == AI.ZombieMode.Investigate)
+                    && Vec3.DistanceXZ(z.Position, c.Position) < HideRadius) threat = true;
+            long slot = (long)Math.Floor(now / RoutineSlot);
+            Vec3 goal = c.Anchor;
+            string doing, going;
+            bool work = false;
+            if (threat)
+            {
+                doing = "Hiding from the infected";
+                going = "Running back to their hideout";
+            }
+            else if (_world.Clock.IsNight)
+            {
+                doing = "Holed up for the night";
+                going = "Heading back to their hideout";
+            }
+            else
+            {
+                DeterministicRandom rng = DeterministicRandom.Derive(_world.Seed, "routine:" + c.Id.Value + ":" + slot);
+                int errand = rng.Range(0, 4);
+                double a = rng.NextFloat() * Math.PI * 2.0;
+                float r = rng.Range(2f, RoutineRadius);
+                if (errand < 3) goal = new Vec3(c.Anchor.X + (float)Math.Cos(a) * r, c.Anchor.Y, c.Anchor.Z + (float)Math.Sin(a) * r);
+                work = errand <= 1;
+                doing = errand == 0 ? "Searching for food" : errand == 1 ? "Looking for anything useful" : errand == 2 ? "Keeping watch" : "Resting in their hideout";
+                going = "Going about their day";
+            }
+            bool blocked = _blockedErrand.TryGetValue(c.Id, out long b) && b == slot;
+            if (!blocked && Vec3.DistanceXZ(c.Position, goal) > 1f)
+            {
+                c.MoveTarget = goal;
+                c.HasMoveTarget = true;
+                if (Movement.CannotReach(c)) _blockedErrand[c.Id] = slot;
+                else if (!Movement.Step(c, WalkSpeed * (threat ? 1.4f : 0.6f), 0.8f, dt))
+                {
+                    c.Activity = ColonistActivity.Moving;
+                    c.Status = going;
+                    return;
+                }
+            }
+            c.HasMoveTarget = false;
+            c.Activity = work ? ColonistActivity.Working : ColonistActivity.Idle;
+            c.Status = doing;
         }
 
         private static bool IsPersonal(JobType t) => t == JobType.Eat || t == JobType.Rest || t == JobType.WarmUp;
@@ -331,6 +502,15 @@ namespace Afterfall.Domain.Colony
                 if (o != c && o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} died", -20f, now, _world.Clock.SecondsPerGameHour, 48f);
         }
 
+        /// <summary>A guard swaps a weapon worn below this share of its durability for a fresh one of the same kind.</summary>
+        public const float WornBelow = 0.2f;
+
+        private bool Worn(ItemStack s)
+        {
+            ItemDefinition def = _content.Items.Get(s.ItemId);
+            return def != null && def.HasDurability && s.Durability < def.MaxDurability * WornBelow;
+        }
+
         /// <summary>The best weapon (highest damage) a colonist carries, or null; its slot.</summary>
         private ToolStats GuardWeapon(Inventory carry, out int slot)
         {
@@ -354,7 +534,8 @@ namespace Afterfall.Domain.Colony
         /// </summary>
         private bool ArmGuard(ColonistState c, Vec3 post, float dt)
         {
-            ToolStats have = GuardWeapon(c.Carry, out _);
+            ToolStats have = GuardWeapon(c.Carry, out int haveSlot);
+            bool worn = have != null && Worn(c.Carry.GetSlot(haveSlot));
             Structure from = null;
             string item = null;
             float bestDamage = have?.Damage ?? GuardDamage;
@@ -364,7 +545,8 @@ namespace Afterfall.Domain.Colony
                 foreach (KeyValuePair<string, int> kv in st.Storage.Totals())
                 {
                     ToolStats t = _content.Items.Get(kv.Key).Tool;
-                    if (t == null || t.Damage <= bestDamage || st.Storage.Available(kv.Key) - PendingOutgoing(st.Storage.Id, kv.Key) <= 0) continue;
+                    bool better = t != null && (t.Damage > bestDamage || (worn && from == null && t.Damage >= bestDamage));
+                    if (!better || st.Storage.Available(kv.Key) - PendingOutgoing(st.Storage.Id, kv.Key) <= 0) continue;
                     bestDamage = t.Damage;
                     from = st;
                     item = kv.Key;
@@ -376,7 +558,12 @@ namespace Afterfall.Domain.Colony
                 c.Status = $"Guarding: fetching the {_content.Items.NameOf(item)}";
                 return true;
             }
-            var taken = new List<ItemStack>();
+            if (worn)
+            {
+                // The worn one goes back into storage (for the mechanic, or to finish off) if there is room.
+                ItemStack worn1 = c.Carry.GetSlot(haveSlot);
+                if (from.Storage.TryAddStack(worn1)) c.Carry.TakeFromSlot(haveSlot, 1);
+            }
             if (from.Storage.TryRemove(item, 1) && c.Carry.TryAdd(item, 1)) c.Status = $"On guard with the {_content.Items.NameOf(item)}";
             c.Activity = ColonistActivity.Idle;
             return false;
@@ -620,9 +807,16 @@ namespace Afterfall.Domain.Colony
             if (c.GuardCooldown > 0f) return true;
             c.GuardCooldown = GuardHitEvery;
             float skill = c.Skill(JobType.Guard); // 1 to start, better with practice (like every skill)
-            ToolStats weapon = GuardWeapon(c.Carry, out _);
+            ToolStats weapon = GuardWeapon(c.Carry, out int ws);
             if (weapon != null) c.GuardCooldown = Math.Max(0.6f, weapon.Cooldown * 1.3f);
             bool killed = DamageZombie(target.Id, Math.Max(GuardDamage, weapon?.Damage ?? 0f) * skill, c.Position);
+            if (weapon != null)
+            {
+                // Every blow wears the weapon, as the survivor's own do; a broken one is gone.
+                string name = _content.Items.NameOf(c.Carry.GetSlot(ws).ItemId);
+                if (c.Carry.Wear(ws, weapon.WearPerUse))
+                    _bus?.Publish(new Notification($"{c.Name}'s {name} broke. They will look for another in storage.", Severity.Warning));
+            }
             c.Skills[JobType.Guard] = Math.Min(2f, skill + 0.02f);
             c.Status = killed ? "Guarding: put down an infected" : "Guarding: fighting the infected";
             if (killed) _bus?.Publish(new Notification($"{c.Name} put down an infected near the settlement.", Severity.Success));

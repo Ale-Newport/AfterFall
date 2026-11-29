@@ -181,6 +181,20 @@ namespace Afterfall.Domain.Colony
         /// <summary>What the survivor says about themself when you talk to them.</summary>
         public string Story { get; set; } = "";
 
+        /// <summary>
+        /// Where a survivor not yet found lives (their hideout: their day goes on around it), or where a
+        /// colonist who is leaving is walking to. Set once <see cref="Anchored"/> (saved).
+        /// </summary>
+        public Vec3 Anchor { get; set; }
+
+        public bool Anchored { get; set; }
+
+        /// <summary>Game hours a colonist has refused to work in a row; at <see cref="MoraleRules.LeaveAfterHours"/> they leave (saved).</summary>
+        public float MiserableHours { get; set; }
+
+        /// <summary>The colonist has given up on the settlement and is walking away to <see cref="Anchor"/> (saved).</summary>
+        public bool Leaving { get; set; }
+
         /// <summary>Earliest simulation time of the next job assignment (saved so a loaded game assigns on the same beat).</summary>
         public double NextAssignAt { get; set; }
 
@@ -207,6 +221,12 @@ namespace Afterfall.Domain.Colony
 
         /// <summary>True when there is no route to <see cref="ColonistState.MoveTarget"/> (the colonist has stalled short of it).</summary>
         bool CannotReach(ColonistState c);
+
+        /// <summary>
+        /// True when the colonist can walk where they are (in the game: their body stands on the NavMesh).
+        /// Survivors not yet found only go about their day where they can, so nobody walks through walls unseen.
+        /// </summary>
+        bool CanWalk(ColonistState c);
     }
 
     public sealed class DirectColonistMovement : IColonistMovement
@@ -228,5 +248,7 @@ namespace Afterfall.Domain.Colony
         }
 
         public bool CannotReach(ColonistState c) => false;
+
+        public bool CanWalk(ColonistState c) => true;
     }
 }

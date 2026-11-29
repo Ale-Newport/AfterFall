@@ -254,6 +254,12 @@ namespace Afterfall.Presentation
             return v != null && v.OnNavMesh && v.StalledTime > StallLimit;
         }
 
+        public bool CanWalk(ColonistState c)
+        {
+            ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
+            return v != null && v.OnNavMesh;
+        }
+
         /// <summary>Game seconds a colonist may stand at the end of a partial path before the job is given up.</summary>
         public const float StallLimit = 4f;
     }

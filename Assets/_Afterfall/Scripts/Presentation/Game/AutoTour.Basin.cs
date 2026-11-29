@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.World;
@@ -229,6 +230,25 @@ namespace Afterfall.Presentation
             Check(prompt.Contains("Talk to " + survivor.Name) && !r.Ok && r.Message.Contains(survivor.Story),
                 $"Met {survivor.Name} on Kingsmoor's square ({met} survivors met so far in the basin): the prompt says \"{prompt}\"; asked to join with no bed: \"{r.Message}\"");
             yield return Capture("99s0_basin_town_survivor");
+
+            // Stepping away: they go back to their day around their hideout, on the NavMesh.
+            Vector3 back = gc.Player.transform.position - to.normalized * 18f;
+            back.y = gc.GroundHeight(back) + 0.1f;
+            gc.Player.Teleport(back);
+            Vec3 hideout = survivor.Anchor;
+            float furthest = 0f;
+            var doing = new HashSet<string>();
+            until = Time.realtimeSinceStartup + P(10f);
+            while (Time.realtimeSinceStartup < until)
+            {
+                furthest = Mathf.Max(furthest, Vec3.DistanceXZ(survivor.Position, hideout));
+                doing.Add(survivor.Status);
+                yield return null;
+            }
+            ColonistView view = gc.Sync.ColonistViewOf(survivor.Id);
+            bool routine = doing.Any(d => d != "Talking to you" && d != "Waiting to be found");
+            Check(survivor.Anchored && view != null && view.OnNavMesh && routine && furthest <= Afterfall.Domain.Colony.ColonySystem.RoutineRadius + 1.5f,
+                $"Left alone, {survivor.Name} goes about their day on the NavMesh ({string.Join(", ", doing)}; up to {furthest:0.0} m from their hideout)");
         }
 
         /// <summary>The heading (degrees) with the most room in front of the survivor at chest height, for a look round a room.</summary>

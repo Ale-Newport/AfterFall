@@ -94,6 +94,37 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Guard_WearsOutTheirWeapon_AndSwapsAWornOneForAFreshOne()
+        {
+            GameSession s = Base(out ColonistState c, out Structure crate);
+            Vec3 p = s.Player.Position;
+            s.Player.Position = new Vec3(p.X - 60, p.Y, p.Z - 60);
+            Assert.IsTrue(c.Carry.TryAdd("machete", 1, 3));
+            Assert.IsTrue(s.SetWorkPriority(c.Id, JobType.Guard, 1).Ok);
+            var broke = new List<string>();
+            s.Events.Subscribe<Afterfall.Domain.Events.Notification>(n => { if (n.Message.Contains("broke")) broke.Add(n.Message); });
+            var rng = DeterministicRandom.Derive(1, "guard");
+            for (int k = 0; k < 3 && c.Carry.Count("machete") > 0; k++)
+            {
+                ZombieState z = s.Zombies.Spawn(new Vec3(c.Position.X + 5, c.Position.Y, c.Position.Z), "wanderer", rng);
+                z.Mode = ZombieMode.Chase;
+                for (int i = 0; i < 400 && !z.IsDead && c.Activity != ColonistActivity.Down; i++) TestSupport.Run(s, 0.25, 0.05);
+            }
+            Assert.AreEqual(0, c.Carry.Count("machete"), "three blows wore the machete out");
+            Assert.AreEqual(1, broke.Count, string.Join(" | ", broke));
+
+            // A worn weapon is swapped for a fresh one of the same kind, and goes back into storage.
+            Assert.IsTrue(c.Carry.TryAdd("machete", 1, 10));
+            Assert.IsTrue(crate.Storage.TryAdd("machete", 1));
+            TestSupport.Run(s, 20, 0.1);
+            int slot = Enumerable.Range(0, c.Carry.SlotCount).First(i => c.Carry.GetSlot(i).ItemId == "machete");
+            Assert.AreEqual(140, c.Carry.GetSlot(slot).Durability, "the guard took the fresh machete");
+            Assert.AreEqual(1, crate.Storage.Count("machete"), "and put the worn one away");
+            TestSupport.Run(s, 20, 0.1);
+            Assert.AreEqual(140, c.Carry.GetSlot(slot).Durability, "and does not swap back");
+        }
+
+        [Test]
         public void StorageDesignation_FillsDesignatedCratesFirst_AndPutsAwayWhatBelongsThere()
         {
             GameSession s = Base(out ColonistState c, out Structure general);
@@ -265,6 +296,7 @@ namespace Afterfall.Tests
         {
             public bool Step(ColonistState c, float speed, float arriveDistance, float dt) => false;
             public bool CannotReach(ColonistState c) => true;
+            public bool CanWalk(ColonistState c) => true;
         }
 
         [Test]

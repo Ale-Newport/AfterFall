@@ -116,7 +116,9 @@ namespace Afterfall.Presentation.UI
                 parts.Add($"{reason} {(points > 0 ? "+" : "−")}{System.Math.Abs(points):0}");
             }
             string trend = System.Math.Abs(c.MoraleTarget - c.Morale) < 1f ? "" : $" (heading for {c.MoraleTarget:0})";
-            string strike = c.Striking ? " — refuses to work until morale is back above 30" : "";
+            string strike = c.Leaving ? " — has given up on the settlement and is leaving"
+                : c.Striking && c.MiserableHours >= MoraleRules.LeaveWarnHours ? $" — refuses to work, and will leave in about {System.Math.Max(1f, MoraleRules.LeaveAfterHours - c.MiserableHours):0} h unless things improve"
+                : c.Striking ? " — refuses to work until morale is back above 30" : "";
             return $"Morale {c.Morale:0}, {MoraleRules.Describe(c.Morale)}{trend}{strike}" + (parts.Count > 0 ? ": " + string.Join(", ", parts) : "");
         }
     }

@@ -34,7 +34,8 @@ namespace Afterfall.Domain.Colony
     /// Colonist morale (0–100). Needs, comforts, company and things that happened set the mood it is
     /// heading for; it moves there a few points per game hour. High morale makes work go faster, low
     /// morale slower, and a colonist below <see cref="StrikeBelow"/> stops working (eating, sleeping and
-    /// warming up still) until it is back above <see cref="StrikeEndsAbove"/>.
+    /// warming up still) until it is back above <see cref="StrikeEndsAbove"/>. One who stays on strike
+    /// for <see cref="LeaveAfterHours"/> game hours leaves the settlement (with a warning halfway).
     /// </summary>
     public static class MoraleRules
     {
@@ -46,6 +47,9 @@ namespace Afterfall.Domain.Colony
         public const float PointsPerHour = 6f;
 
         public const int MaxMemories = 8;
+
+        /// <summary>Game hours on strike in a row before a colonist says they will leave, and before they do.</summary>
+        public const float LeaveWarnHours = 12f, LeaveAfterHours = 24f;
 
         /// <summary>Work speed: 0.7 at no morale, 1 at 50, 1.15 at 100.</summary>
         public static float WorkFactor(float morale)
