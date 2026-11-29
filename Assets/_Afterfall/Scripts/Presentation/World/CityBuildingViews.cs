@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
             public PropPlacement Block;
             public Task<PlacedPlan> Planning;
             public PlacedPlan Placed;
-            public GameObject Root, Shell;
+            public GameObject Root, Below, Above;
             public readonly Dictionary<int, GameObject> Floors = new Dictionary<int, GameObject>();
             public int From = -1, To = -2, WantFrom = -1, WantTo = -2;
             public bool Leaving;
@@ -218,7 +218,8 @@ namespace Afterfall.Presentation
             _gc.Session.City.Activate(e.Placed);
             e.WantFrom = 0;
             e.WantTo = -1;
-            Shell(e, 0, -1);
+            Part(e, PlanBuilder.ShellPart.Roof, 0, -1);
+            Reshell(e);
             // The stand-in leaves the chunk mesh now the building stands.
             _gc.Chunks.Rebuild(e.Chunk);
         }
@@ -329,7 +330,10 @@ namespace Afterfall.Presentation
             e.Building = -1;
         }
 
-        /// <summary>The outside around the built floors (they are always a run of consecutive floors).</summary>
+        /// <summary>
+        /// The outside around the built floors (always a run of consecutive floors): only the part that
+        /// changed is redrawn, the facade below when the lowest floor changed, above when the highest did.
+        /// </summary>
         private void Reshell(Entry e)
         {
             int from = int.MaxValue, to = int.MinValue;
@@ -343,19 +347,27 @@ namespace Afterfall.Presentation
                 from = 0;
                 to = -1;
             }
-            if (from == e.From && to == e.To && e.Shell != null) return;
-            Shell(e, from, to);
+            if (from != e.From || e.Below == null)
+            {
+                if (e.Below != null) DestroyBuilt(e.Below);
+                e.Below = Part(e, PlanBuilder.ShellPart.Below, from, to);
+                e.From = from;
+            }
+            if (to != e.To || e.Above == null)
+            {
+                if (e.Above != null) DestroyBuilt(e.Above);
+                e.Above = Part(e, PlanBuilder.ShellPart.Above, from, to);
+                e.To = to;
+            }
         }
 
-        private void Shell(Entry e, int from, int to)
+        private GameObject Part(Entry e, PlanBuilder.ShellPart part, int from, int to)
         {
-            if (e.Shell != null) DestroyBuilt(e.Shell);
-            e.Shell = new GameObject("Shell");
-            e.Shell.transform.SetParent(e.Root.transform, false);
-            PlanBuilder.BuildShell(e.Shell.transform, e.Placed.Plan, from, to);
-            Shapes.SetLayerRecursive(e.Shell, Layers.Prop);
-            e.From = from;
-            e.To = to;
+            var go = new GameObject("Shell " + part);
+            go.transform.SetParent(e.Root.transform, false);
+            PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to);
+            Shapes.SetLayerRecursive(go, Layers.Prop);
+            return go;
         }
 
         private void AddLifts(Transform floor, Entry e, int f)

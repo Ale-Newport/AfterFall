@@ -248,66 +248,81 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The parts of a city building's outside, redrawn one at a time as floors come and go.</summary>
+        public enum ShellPart
+        {
+            /// <summary>The roof and its plant (never changes).</summary>
+            Roof,
+
+            /// <summary>The facade below the lowest built floor, with the cap under it.</summary>
+            Below,
+
+            /// <summary>The facade above the highest built floor, with the cap over it and the roof slab.</summary>
+            Above
+        }
+
         /// <summary>
-        /// A city building's outside where its floors are not built: facades (with the texture's
-        /// windows) below <paramref name="from"/> and above <paramref name="to"/>, the roof and its
-        /// plant, plaster inside, and caps closing the built floors off from the empty ones.
+        /// One part of a city building's outside where its floors are not built: facades (with the
+        /// texture's windows) below <paramref name="from"/> or above <paramref name="to"/> with plaster inside
+        /// and a cap closing the built floors off from the empty ones, or the roof. Empty when there is
+        /// nothing to draw (no floors below, or the top floor built).
         /// </summary>
-        public static void BuildShell(Transform t, BuildingPlan p, int from, int to)
+        public static void BuildShellPart(Transform t, BuildingPlan p, ShellPart part, int from, int to)
         {
             var kit = new PlanKit();
-            {
-                float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
-                M face = FacadeKey(p);
-                Color tint = FacadeTint(p.Facade, p.FacadeTint);
-                var spans = new List<(float Y0, float Y1)>();
-                if (from > 0) spans.Add((-0.75f, p.FloorY(from) - p.SlabThickness));
-                if (to < p.Floors - 1) spans.Add((p.FloorY(to + 1) - p.SlabThickness, p.TotalHeight));
-                foreach ((float y0, float y1) in spans)
-                {
-                    MeshBuilder f = kit[face];
-                    f.Color = tint;
-                    float ow = BuildingPlans.BayOffset(p.Width), od = BuildingPlans.BayOffset(p.Depth);
-                    f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.forward, -ow);
-                    f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(hx, 0f, -hz), y0, y1, Vector3.back, -ow);
-                    f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), y0, y1, Vector3.left, -od);
-                    f.FacadeQuad(new Vector3(hx, 0f, -hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.right, -od);
-                    // Plaster behind, so the empty floors read as walls from inside too.
-                    MeshBuilder pl = kit[Plaster];
-                    pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
-                    float h = y1 - y0, c = (y0 + y1) * 0.5f;
-                    pl.Box(new Vector3(0f, c, hz - Ext), new Vector3(p.Width, h, 0.1f));
-                    pl.Box(new Vector3(0f, c, -hz + Ext), new Vector3(p.Width, h, 0.1f));
-                    pl.Box(new Vector3(-hx + Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
-                    pl.Box(new Vector3(hx - Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
-                }
-                // Caps above and below the built floors.
-                MeshBuilder slab = kit[Concrete];
-                slab.Color = new Color(0.85f, 0.85f, 0.85f, 0.9f);
-                if (to < p.Floors - 1) slab.Box(new Vector3(0f, p.FloorY(to + 1) + 0.12f, 0f), new Vector3(p.Width - 0.1f, 0.24f, p.Depth - 0.1f));
-                if (from > 0) slab.Box(new Vector3(0f, p.FloorY(from) - p.SlabThickness - 0.12f, 0f), new Vector3(p.Width - 0.1f, 0.24f, p.Depth - 0.1f));
-                Roof(kit, p);
-            }
-            PropKit.Spawn(t, kit.Bake($"{p.Name} shell"));
-            var root = new GameObject("Colliders").transform;
-            root.SetParent(t, false);
-            float hx2 = p.Width * 0.5f, hz2 = p.Depth * 0.5f;
+            var boxes = new BoxList();
+            float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             void Span(float y0, float y1)
             {
+                MeshBuilder f = kit[FacadeKey(p)];
+                f.Color = FacadeTint(p.Facade, p.FacadeTint);
+                float ow = BuildingPlans.BayOffset(p.Width), od = BuildingPlans.BayOffset(p.Depth);
+                f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.forward, -ow);
+                f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(hx, 0f, -hz), y0, y1, Vector3.back, -ow);
+                f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), y0, y1, Vector3.left, -od);
+                f.FacadeQuad(new Vector3(hx, 0f, -hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.right, -od);
+                // Plaster behind, so the empty floors read as walls from inside too.
+                MeshBuilder pl = kit[Plaster];
+                pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
                 float h = y1 - y0, c = (y0 + y1) * 0.5f;
-                Shapes.NotWalkable(Box(root, "Facade", new Vector3(0f, c, hz2 - Ext * 0.5f), new Vector3(p.Width, h, Ext)));
-                Shapes.NotWalkable(Box(root, "Facade", new Vector3(0f, c, -hz2 + Ext * 0.5f), new Vector3(p.Width, h, Ext)));
-                Shapes.NotWalkable(Box(root, "Facade", new Vector3(-hx2 + Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
-                Shapes.NotWalkable(Box(root, "Facade", new Vector3(hx2 - Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
+                pl.Box(new Vector3(0f, c, hz - Ext), new Vector3(p.Width, h, 0.1f));
+                pl.Box(new Vector3(0f, c, -hz + Ext), new Vector3(p.Width, h, 0.1f));
+                pl.Box(new Vector3(-hx + Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
+                pl.Box(new Vector3(hx - Ext, c, 0f), new Vector3(0.1f, h, p.Depth));
+                boxes.NotWalkable(boxes.Add("Facade", new Vector3(0f, c, hz - Ext * 0.5f), new Vector3(p.Width, h, Ext)));
+                boxes.NotWalkable(boxes.Add("Facade", new Vector3(0f, c, -hz + Ext * 0.5f), new Vector3(p.Width, h, Ext)));
+                boxes.NotWalkable(boxes.Add("Facade", new Vector3(-hx + Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
+                boxes.NotWalkable(boxes.Add("Facade", new Vector3(hx - Ext * 0.5f, c, 0f), new Vector3(Ext, h, p.Depth)));
             }
-            if (from > 0) Span(-0.75f, p.FloorY(from) - p.SlabThickness);
-            if (to < p.Floors - 1)
+            void Cap(float y)
             {
-                Span(p.FloorY(to + 1) - p.SlabThickness, p.TotalHeight);
-                Box(root, "Cap", new Vector3(0f, p.FloorY(to + 1) + 0.12f, 0f), new Vector3(p.Width, 0.24f, p.Depth));
-                Shapes.NotWalkable(Box(root, "Roof", new Vector3(0f, p.RoofY - p.SlabThickness * 0.5f, 0f), new Vector3(p.Width, p.SlabThickness, p.Depth)));
+                MeshBuilder slab = kit[Concrete];
+                slab.Color = new Color(0.85f, 0.85f, 0.85f, 0.9f);
+                slab.Box(new Vector3(0f, y, 0f), new Vector3(p.Width - 0.1f, 0.24f, p.Depth - 0.1f));
+                boxes.Add("Cap", new Vector3(0f, y, 0f), new Vector3(p.Width, 0.24f, p.Depth));
             }
-            if (from > 0) Box(root, "Cap", new Vector3(0f, p.FloorY(from) - p.SlabThickness - 0.12f, 0f), new Vector3(p.Width, 0.24f, p.Depth));
+            switch (part)
+            {
+                case ShellPart.Roof:
+                    Roof(kit, p);
+                    break;
+                case ShellPart.Below:
+                    if (from <= 0) break;
+                    Span(-0.75f, p.FloorY(from) - p.SlabThickness);
+                    Cap(p.FloorY(from) - p.SlabThickness - 0.12f);
+                    break;
+                case ShellPart.Above:
+                    if (to >= p.Floors - 1) break;
+                    Span(p.FloorY(to + 1) - p.SlabThickness, p.TotalHeight);
+                    Cap(p.FloorY(to + 1) + 0.12f);
+                    boxes.NotWalkable(boxes.Add("Roof", new Vector3(0f, p.RoofY - p.SlabThickness * 0.5f, 0f), new Vector3(p.Width, p.SlabThickness, p.Depth)));
+                    break;
+            }
+            PropKit.Spawn(t, kit.Bake($"{p.Name} {part}"));
+            if (boxes.Count == 0) return;
+            var root = new GameObject("Colliders").transform;
+            root.SetParent(t, false);
+            for (int i = 0; i < boxes.Count; i++) boxes.Make(root, i);
         }
 
         private const float Ext = 0.3f;
