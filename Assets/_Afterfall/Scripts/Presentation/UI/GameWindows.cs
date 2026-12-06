@@ -335,10 +335,12 @@ namespace Afterfall.Presentation.UI
         private readonly EntityId _inventoryId;
         private readonly ItemSlot[] _containerSlots, _bagSlots;
         private readonly Label _status;
+        private readonly System.Action _onTake;
 
-        public ContainerWindow(UiManager ui, GameController gc, EntityId inventoryId, string title) : base(ui, gc, title)
+        public ContainerWindow(UiManager ui, GameController gc, EntityId inventoryId, string title, System.Action onTake = null) : base(ui, gc, title)
         {
             _inventoryId = inventoryId;
+            _onTake = onTake;
             Inventory inv = gc.Session.World.FindInventory(inventoryId);
             Root.Add(UiKit.Text("Click a stack to move it to the other side (shift-click moves half).", "muted"));
             var body = Root.Put(UiKit.Div("row"));
@@ -347,7 +349,7 @@ namespace Afterfall.Presentation.UI
             left.style.width = 600;
             var head = left.Put(UiKit.Div("row"));
             head.Add(UiKit.Text(title, "subtitle"));
-            head.Add(UiKit.Btn("Take all", () => Report(Gc.Session.TakeAll(_inventoryId)), "btn--small", "btn--primary"));
+            head.Add(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
             _containerSlots = Grid(left, inv?.SlotCount ?? 0, 0, (s, e) => Move(_inventoryId, Gc.Session.Player.Inventory.Id, s.Index, e.shiftKey));
             var right = body.Put(UiKit.Div("col"));
             right.style.marginLeft = 24;
@@ -365,7 +367,16 @@ namespace Afterfall.Presentation.UI
             if (st.IsEmpty) return;
             OpResult r = Gc.Session.Transfer(from, slot, to, half ? Mathf.Max(1, st.Quantity / 2) : st.Quantity);
             if (!r.Ok || !string.IsNullOrEmpty(r.Message)) Report(r);
+            if (r.Ok && from == _inventoryId) _onTake?.Invoke();
             Refresh();
+        }
+
+        /// <summary>Takes everything that fits into the backpack (the "Take all" button).</summary>
+        public void TakeAll()
+        {
+            OpResult r = Gc.Session.TakeAll(_inventoryId);
+            Report(r);
+            if (r.Ok) _onTake?.Invoke();
         }
 
         public override void Refresh()

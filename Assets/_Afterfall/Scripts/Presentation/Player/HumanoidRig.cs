@@ -462,7 +462,8 @@ namespace Afterfall.Presentation
                 if (stand != null && still > 0f)
                 {
                     _idleT += dt;
-                    pose = Blend(pose, StandPose(GaitClips.At(stand, _idleT / stand.duration), spread, breath), still * (1f - kt));
+                    GaitClips.Sample calm = GaitClips.Mix(GaitClips.Mean(stand), GaitClips.At(stand, _idleT / stand.duration), IdleCalm);
+                    pose = Blend(pose, StandPose(calm, spread, breath), still * (1f - kt));
                 }
                 if (kt > 0f) pose = Blend(pose, StandPose(GaitClips.At(turn, _turnPhase), spread, breath), kt);
             }
@@ -666,8 +667,8 @@ namespace Afterfall.Presentation
         private const float WalkElbowShare = 0.7f;
 
         /// <summary>
-        /// Standing (the captured weight shifts, or stepping round on the spot): the hips sway half as far as
-        /// captured, the hands stay clear of the hips, and the eyes wander as in the procedural idle.
+        /// Standing (the captured weight shifts, calmed by <see cref="IdleCalm"/>, or stepping round on the spot):
+        /// the hips sway half as far as given, the hands stay clear of the hips, and the eyes wander a little.
         /// </summary>
         private Pose StandPose(GaitClips.Sample g, float spread, float breath)
         {
@@ -675,9 +676,16 @@ namespace Afterfall.Presentation
             p.Pelvis.x *= 0.5f;
             p.ArmL.z = Mathf.Min(p.ArmL.z, -3f);
             p.ArmR.z = Mathf.Max(p.ArmR.z, 3f);
-            p.HeadRot.y += Mathf.Sin(_time * 0.37f) * 4f;
+            p.HeadRot.y += Mathf.Sin(_time * 0.37f) * 2.5f;
             return p;
         }
+
+        /// <summary>
+        /// How much of the captured standing motion is kept about its average. As captured the chest swayed
+        /// ±6.5 cm side to side and tilted up to 8° (restless in a game); at 0.35 it is ±2.3 cm and 3°
+        /// (measured by the model gallery). Static so the gallery can measure both.
+        /// </summary>
+        public static float IdleCalm = 0.35f;
 
         /// <summary>The captured creeping walk at the rig's crouch: hips lowered and leaning forward, the steps and arms captured.</summary>
         private static Pose CreepPose(GaitClips.Sample g, float spread, float breath)

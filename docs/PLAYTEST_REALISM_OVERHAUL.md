@@ -54,6 +54,7 @@ The tour drives commands, not the mouse and keyboard, and takes stills, so these
 - Hand IK onto door handles and the steering wheel was added after this report (2026-12-06, docs/ANIMATION.md → Hand IK); the tour measures it.
 - Wrist rotation, finger curl and the reshaped walk and run arm swing were added after that (docs/ANIMATION.md → Wrists and fingers); they were looked at in the gait strips, not by a person moving the survivor.
 - Hand IK for picking up branch piles and dropped bundles was added after that (docs/ANIMATION.md → Hand IK); the tour measures it at the start camp.
+- Taking from shelves and tables and the calmer standing idle came after that; the tour measures the shop's counter and shelf, the gallery the idle's sway.
 - Actions are keyed poses, not captured clips.
 - Interiors have no basements, balconies or irregular rooms; furniture size is not checked, only its position (docs/INTERIORS.md).
 - The fuel pump window is wider than its content needs.

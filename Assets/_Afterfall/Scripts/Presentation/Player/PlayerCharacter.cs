@@ -174,6 +174,42 @@ namespace Afterfall.Presentation
         /// <summary>How far from something on the ground the survivor stands to pick it up (squatting, the hand reaches down in front of the feet).</summary>
         private const float PickStandOff = 0.3f;
 
+        /// <summary>How far from a shelf or table top the survivor stands to take something from it.</summary>
+        private const float TakeStandOff = 0.45f;
+
+        private float _searchAt;
+        private Vector3 _searchPoint;
+
+        /// <summary>
+        /// Takes something from a shelf or a table top at <paramref name="point"/>: steps up when it is out of
+        /// reach, the right hand reaches it palm down, then (with <paramref name="thenSearch"/>, while a window
+        /// is open) the hands search there. Returns the seconds until the hand is on it.
+        /// </summary>
+        public float TakeFrom(Vector3 point, bool thenSearch)
+        {
+            if (Rig == null) return 0f;
+            System.Func<HandHold> hold = () =>
+            {
+                Vector3 away = point - transform.position;
+                away.y = 0f;
+                return new HandHold(point, Vector3.down, away.sqrMagnitude > 1e-4f ? away.normalized : transform.forward);
+            };
+            float walk = Vehicle != null ? 0f : PlanApproach(point, TakeStandOff);
+            if (walk > 0f)
+            {
+                _pendingAct = BodyAction.Reach;
+                _pendingTarget = point;
+                _pendingTrack = hold;
+                _pendingAt = Time.time + walk;
+            }
+            else StartAct(BodyAction.Reach, point, hold);
+            _actFace = point;
+            _actFaceUntil = Time.time + walk + BodyActions.Duration(BodyAction.Reach) * 0.8f;
+            _searchPoint = point;
+            _searchAt = thenSearch ? Time.time + walk + BodyActions.Duration(BodyAction.Reach) * 0.9f : 0f;
+            return walk + BodyActions.Duration(BodyAction.Reach) * BodyActions.Contact(BodyAction.Reach);
+        }
+
         /// <summary>How close a swinging door's handle may come before the survivor steps back from it.</summary>
         private const float KeepClear = 0.42f;
         private const float ApproachSpeed = 2.2f;
@@ -210,8 +246,9 @@ namespace Afterfall.Presentation
         {
             Rig.PlayAction(action, track != null ? track().Point : target, track);
             // While the hand rides a swinging door, step back out of its way.
-            _keepClearOf = track;
-            _keepClearUntil = track != null ? Time.time + BodyActions.Duration(action) : 0f;
+            bool door = action == BodyAction.OpenDoor && track != null;
+            _keepClearOf = door ? track : null;
+            _keepClearUntil = door ? Time.time + BodyActions.Duration(action) : 0f;
         }
 
         /// <summary>Steps the body makes on its own: up to a handle, then clear of the door it pulls. False when there are none.</summary>
@@ -271,6 +308,7 @@ namespace Afterfall.Presentation
             _pendingAct = BodyAction.None;
             _approachUntil = 0f;
             _keepClearUntil = 0f;
+            _searchAt = 0f;
         }
 
         private Vector3 _actFace;
@@ -299,6 +337,12 @@ namespace Afterfall.Presentation
             if (_gc?.Session == null || Flight.Active) return;
             float dt = Time.deltaTime;
             if (Rig != null) EndStaleAction();
+            if (_searchAt > 0f && Time.time >= _searchAt && Rig != null)
+            {
+                // After reaching in, search there while the window stays open.
+                _searchAt = 0f;
+                if (_gc.Ui.WindowOpen && Rig.Action != BodyAction.Search) StartAct(BodyAction.Search, _searchPoint, null);
+            }
             if (Vehicle != null)
             {
                 Rig.SetSteer(Vehicle.Steer);

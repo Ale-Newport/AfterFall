@@ -603,13 +603,23 @@ namespace Afterfall.Presentation
             Check(s.ToggleDoor(shopDoor.Id).Ok && shopDoor.DoorOpen, "Opened the corner shop's door");
             StandAndLook(gc, StandSpot(gc, counter), counter.Position.ToUnity());
             yield return null;
-            gc.Ui.OpenContainer(counter.Storage.Id, "Shop Counter");
+            // Opening the counter: the survivor steps up and puts a hand on its top, then searches there.
+            yield return ReachInto(gc, counter, "the shop counter", "52a_hand_on_the_counter");
             yield return Seconds(0.5f);
             yield return Capture("52_shop_counter_key");
-            OpResult took = s.TakeAll(counter.Storage.Id);
+            // Take all from the window: the hand reaches in again.
+            var counterWindow = gc.Ui.CurrentWindow as Afterfall.Presentation.UI.ContainerWindow;
+            counterWindow?.TakeAll();
+            bool reachedAgain = gc.Player.Rig.Action == BodyAction.Reach;
             gc.Ui.CloseWindow();
             bool hasKey = s.Player.Inventory.HasTagged(DoorRules.KeyItem, flat3.LockId);
-            Check(took.Ok && hasKey, $"Found the key to {flat3.LockId} behind the shop counter");
+            Check(counterWindow != null && hasKey && reachedAgain, $"Found the key to {flat3.LockId} behind the shop counter (Take all; the hand reached in for it)");
+            Structure shelf = Fixture("shop:shelf1");
+            StandAndLook(gc, StandSpot(gc, shelf), shelf.Position.ToUnity() + Vector3.up);
+            yield return null;
+            yield return ReachInto(gc, shelf, "the shop's shelf", "52b_hand_on_the_shelf");
+            gc.Ui.CloseWindow();
+            yield return Seconds(0.3f);
             StandAndLook(gc, At(-2.6f, 2.6f, 2), flat3.Position.ToUnity() + Vector3.up);
             yield return null;
             OpResult unlocked = s.ToggleDoor(flat3.Id);
@@ -887,6 +897,43 @@ namespace Afterfall.Presentation
             Check(header != null && header.Mode == "Creative", $"The save is labelled \"{header?.Mode}\" in the load list");
             _boot.Saves.Store.Delete("tour_creative");
             Check(s.Creative.SetMode(GameMode.Survival).Ok && !s.World.Settings.IsCreative() && s.World.Settings.DeveloperTools, $"Back to Survival; the save stays marked \"{s.World.Settings.ModeLabel()}\"");
+        }
+
+        /// <summary>
+        /// Uses a piece of furniture that holds things (as E does) and measures the right hand against its
+        /// take point at the reach's contact: on the top of a table or counter, on a shelf inside a tall one.
+        /// </summary>
+        private IEnumerator ReachInto(GameController gc, Structure st, string label, string capture)
+        {
+            StructureView view = gc.Sync.StructureViewOf(st.Id);
+            if (view == null)
+            {
+                Line($"FAIL: {label} has no view");
+                yield break;
+            }
+            // Let an earlier reach finish, or its contact would be taken for this one's.
+            float until = Time.realtimeSinceStartup + 2f;
+            while (gc.Player.Rig.Action == BodyAction.Reach && Time.realtimeSinceStartup < until) yield return null;
+            Vector3 point = view.TakePoint(gc.Player.transform.position);
+            float stood = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
+            view.Interact(gc);
+            yield return UntilContact(gc, BodyAction.Reach);
+            float gap = Vector3.Distance(gc.Player.Rig.GripPoint(true), point);
+            float palm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), Vector3.down);
+            float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(point));
+            Vector3 side = Vector3.Cross(Vector3.up, Flat(point - gc.Player.transform.position).normalized);
+            gc.CameraRig.Look(Mathf.Atan2(side.x, side.z) * Mathf.Rad2Deg + 180f, 18f);
+            gc.Ui.WindowsHidden = true;
+            yield return null;
+            yield return Capture(capture);
+            gc.Ui.WindowsHidden = false;
+            bool ok = gc.Ui.WindowOpen && gap < 0.08f && palm < 40f;
+            Check(ok, $"Opened {label}: stepped from {stood:0.0} m to {walked:0.0} m, the hand on it {point.y - st.Position.ToUnity().y:0.00} m up at the contact moment ({gap * 100f:0} cm, the palm {palm:0}° from down)");
+            if (!ok)
+                Line($"  take point {point}, survivor {gc.Player.transform.position} facing {gc.Player.transform.eulerAngles.y:0}°, hand {gc.Player.Rig.GripPoint(true)}, " +
+                     $"{label} at {view.transform.position} yaw {view.transform.eulerAngles.y:0}° scale {view.transform.lossyScale}, action {gc.Player.Rig.Action} {gc.Player.Rig.ActionProgress:0.00}, {gc.Player.Rig.HandIkState}");
+            yield return Seconds(0.8f);
+            Check(gc.Player.Rig.Action == BodyAction.Search, $"Then searching {label} while its window is open");
         }
     }
 }

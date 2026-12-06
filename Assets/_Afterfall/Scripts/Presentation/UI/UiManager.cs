@@ -45,6 +45,13 @@ namespace Afterfall.Presentation.UI
         public bool AnyWindowOpen => WindowOpen || MenuOpen;
         public IWindow CurrentWindow => _window;
 
+        /// <summary>Hides open windows from view without closing them (the scripted tour photographs the world behind one).</summary>
+        public bool WindowsHidden
+        {
+            get => _windowLayer != null && _windowLayer.style.display == DisplayStyle.None;
+            set { if (_windowLayer != null) _windowLayer.style.display = value ? DisplayStyle.None : DisplayStyle.Flex; }
+        }
+
         public static UiManager Create(GameBootstrap app)
         {
             // Configure the document while inactive so UIDocument.OnEnable sees its PanelSettings.
@@ -253,7 +260,8 @@ namespace Afterfall.Presentation.UI
 
         public void OpenInventory(bool craftingFocus) => OpenWindow(new InventoryWindow(this, Game, craftingFocus));
 
-        public void OpenContainer(EntityId inventoryId, string title)
+        /// <summary>Opens a container's window; <paramref name="onTake"/> runs each time something is taken out of it (the hand reaching in).</summary>
+        public void OpenContainer(EntityId inventoryId, string title, System.Action onTake = null)
         {
             if (!Game.Session.CanAccess(inventoryId, out string reason))
             {
@@ -262,7 +270,7 @@ namespace Afterfall.Presentation.UI
             }
             Game.Session.MarkSearched(inventoryId);
             Game.LastContainer = inventoryId;
-            OpenWindow(new ContainerWindow(this, Game, inventoryId, title));
+            OpenWindow(new ContainerWindow(this, Game, inventoryId, title, onTake));
         }
 
         public void OpenMachine(EntityId structureId) => OpenWindow(new MachineWindow(this, Game, structureId));

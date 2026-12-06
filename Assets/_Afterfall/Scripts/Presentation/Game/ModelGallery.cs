@@ -377,6 +377,36 @@ namespace Afterfall.Presentation
                 yield return Shoot("characters/_clip_" + label, strip, 90f, 4f);
                 Destroy(strip);
             }
+            if (GaitClips.Idle != null)
+            {
+                // How much a standing survivor moves over one loop: as captured, and as calmed (HumanoidRig.IdleCalm).
+                float calm = HumanoidRig.IdleCalm;
+                string[] sway = new string[2];
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    HumanoidRig.IdleCalm = pass == 0 ? 1f : calm;
+                    GameObject stand = Subject("idle_sway");
+                    HumanoidRig rig = HumanoidRig.Create(stand.transform, ColonistView.PaletteFor(3), false);
+                    Transform chest = System.Array.Find(stand.GetComponentsInChildren<Transform>(), t => t.name == "Chest");
+                    float dt = 0.02f, side0 = 1e9f, side1 = -1e9f, fwd0 = 1e9f, fwd1 = -1e9f, tilt = 0f;
+                    int settle = Mathf.RoundToInt(1f / dt), loop = Mathf.RoundToInt(GaitClips.Idle.duration / dt);
+                    for (int k = 0; k < settle + loop; k++)
+                    {
+                        rig.Animate(0f, false, true, dt);
+                        if (k < settle || chest == null) continue;
+                        Vector3 c = stand.transform.InverseTransformPoint(chest.position);
+                        side0 = Mathf.Min(side0, c.x);
+                        side1 = Mathf.Max(side1, c.x);
+                        fwd0 = Mathf.Min(fwd0, c.z);
+                        fwd1 = Mathf.Max(fwd1, c.z);
+                        tilt = Mathf.Max(tilt, Vector3.Angle(chest.up, stand.transform.up));
+                    }
+                    sway[pass] = $"chest ±{(side1 - side0) * 50f:0.0} cm side to side, ±{(fwd1 - fwd0) * 50f:0.0} cm fore and aft, tilting up to {tilt:0}°";
+                    Destroy(stand);
+                }
+                HumanoidRig.IdleCalm = calm;
+                Line($"Standing over one loop: as captured {sway[0]}; as played ({calm:0.00} of it) {sway[1]}");
+            }
             Line($"Other clips: {(GaitClips.Crouch != null ? $"creep {GaitClips.Crouch.stride:0.00} m" : "no creep")}, " +
                  $"{(GaitClips.Limp != null ? $"limp {GaitClips.Limp.stride:0.00} m" : "no limp")}, " +
                  $"{(GaitClips.TurnLeft != null && GaitClips.TurnRight != null ? $"turns {GaitClips.TurnLeft.degrees:0}° and {GaitClips.TurnRight.degrees:0}° per cycle" : "no turns")}, " +

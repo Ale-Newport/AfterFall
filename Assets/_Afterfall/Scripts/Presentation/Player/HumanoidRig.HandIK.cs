@@ -47,6 +47,9 @@ namespace Afterfall.Presentation
             _gripsOn = true;
         }
 
+        /// <summary>What the right hand's IK is aiming at, its weight and the shoulder it reaches from (for the tour's diagnostics).</summary>
+        public string HandIkState => $"IK target {_ikTargetR} weight {_ikWeightR:0.00}, shoulder {_armR.position}, act target {_actTarget} has {_actHasTarget}";
+
         /// <summary>Where a hand's grip point is now (world): the skinned model's palm, or the procedural fist.</summary>
         public Vector3 GripPoint(bool right)
         {

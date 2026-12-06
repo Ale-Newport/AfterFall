@@ -41,16 +41,28 @@ namespace Afterfall.Presentation
         public static Vector3 PickPoint(Transform root, Vector3 from)
         {
             Vector3 ground = root.position;
-            Renderer[] rs = root.GetComponentsInChildren<Renderer>();
-            if (rs.Length == 0) return ground + Vector3.up * 0.1f;
-            Bounds b = rs[0].bounds;
-            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
-            Vector3 centre = new Vector3(b.center.x, 0f, b.center.z);
-            Vector3 near = b.ClosestPoint(new Vector3(from.x, b.center.y, from.z));
-            near.y = 0f;
-            Vector3 p = Vector3.MoveTowards(near, centre, 0.12f);
+            if (!NearEdge(root, from, 0.12f, out Vector3 p, out Bounds b)) return ground + Vector3.up * 0.1f;
             p.y = ground.y + Mathf.Clamp((b.max.y - ground.y) * 0.6f, 0.06f, 0.35f);
             return p;
+        }
+
+        /// <summary>
+        /// The point of <paramref name="root"/>'s drawn shape nearest <paramref name="from"/> seen from above,
+        /// moved <paramref name="inset"/> in toward its middle (y left at 0), and the shape's bounds.
+        /// </summary>
+        protected static bool NearEdge(Transform root, Vector3 from, float inset, out Vector3 point, out Bounds bounds)
+        {
+            point = root.position;
+            bounds = new Bounds(root.position, Vector3.zero);
+            Renderer[] rs = root.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return false;
+            bounds = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) bounds.Encapsulate(rs[i].bounds);
+            Vector3 centre = new Vector3(bounds.center.x, 0f, bounds.center.z);
+            Vector3 near = bounds.ClosestPoint(new Vector3(from.x, bounds.center.y, from.z));
+            near.y = 0f;
+            point = Vector3.MoveTowards(near, centre, inset);
+            return true;
         }
     }
 
@@ -132,7 +144,11 @@ namespace Afterfall.Presentation
         {
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return;
             gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
-            gc.Ui.OpenContainer(d.Contents.Id, d.Label);
+            // Each thing taken out of the bundle is picked up off the ground again.
+            gc.Ui.OpenContainer(d.Contents.Id, d.Label, () =>
+            {
+                if (this != null) gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
+            });
         }
 
         public void InteractHeld(GameController gc, float dt) { }
@@ -171,6 +187,32 @@ namespace Afterfall.Presentation
         public bool HoldToInteract => !BuiltComplete;
         public bool PrimaryHarvests => false;
         public Vector3 FocusPoint => transform.position + Vector3.up * Mathf.Max(0.5f, Def.SizeY * 0.5f);
+
+        /// <summary>Pieces at most this tall are taken from on top (tables, counters, desks, crates); taller ones at a shelf inside.</summary>
+        private const float TopReachHeight = 1.3f;
+
+        /// <summary>
+        /// Where a hand takes something kept in this piece of furniture, from <paramref name="from"/>, worked
+        /// out on its footprint (furniture is modelled about its base centre, the open side toward +z): on its
+        /// top, 14 cm in from the edge nearest the survivor, for a table, counter, desk, sink or crate; in
+        /// through the front at about a metre up (a shelf at waist to chest height) for a bookcase, store
+        /// shelf, locker, wardrobe or fridge.
+        /// </summary>
+        public Vector3 TakePoint(Vector3 from)
+        {
+            float hx = Mathf.Max(0.05f, Def.SizeX * 0.5f), hz = Mathf.Max(0.05f, Def.SizeZ * 0.5f), top = Def.SizeY;
+            Vector3 l = transform.InverseTransformPoint(from);
+            Vector3 p;
+            if (top <= TopReachHeight)
+            {
+                // The nearest point of the top's outline, moved in toward its middle.
+                p = new Vector3(Mathf.Clamp(l.x, -hx, hx), 0f, Mathf.Clamp(l.z, -hz, hz));
+                p = Vector3.MoveTowards(p, Vector3.zero, Mathf.Min(0.14f, Mathf.Min(hx, hz)));
+                p.y = top + 0.03f;
+            }
+            else p = new Vector3(Mathf.Clamp(l.x, -hx + 0.2f, hx - 0.2f), Mathf.Clamp(1.0f, 0.3f, top - 0.3f), hz - 0.14f);
+            return transform.TransformPoint(p);
+        }
 
         public void CacheParts()
         {
@@ -432,8 +474,13 @@ namespace Afterfall.Presentation
             }
             if (s.Storage != null)
             {
-                gc.Player.Act(BodyAction.Search, transform.position + Vector3.up * 0.8f);
-                gc.Ui.OpenContainer(s.Storage.Id, Def.Name);
+                // Step up to it and put a hand on the shelf or the top, then search there; each thing
+                // taken out is reached for again.
+                gc.Player.TakeFrom(TakePoint(gc.Player.transform.position), true);
+                gc.Ui.OpenContainer(s.Storage.Id, Def.Name, () =>
+                {
+                    if (this != null) gc.Player.TakeFrom(TakePoint(gc.Player.transform.position), true);
+                });
             }
             else if (s.Machine != null || s.Generator != null || s.Battery != null || s.Heater != null) gc.Ui.OpenMachine(s.Id);
             else if (!string.IsNullOrEmpty(Def.CraftingStation)) gc.Ui.OpenInventory(true);

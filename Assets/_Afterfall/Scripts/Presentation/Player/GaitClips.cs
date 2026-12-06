@@ -32,6 +32,8 @@ namespace Afterfall.Presentation
             public float height;
             public Frame[] frames = Array.Empty<Frame>();
 
+            [NonSerialized] internal bool MeanDone;
+            [NonSerialized] internal Sample MeanSample;
             [NonSerialized] private bool _meanDone;
             [NonSerialized] private float _armMeanL, _armMeanR;
 
@@ -144,21 +146,7 @@ namespace Afterfall.Presentation
             Sample a = At(Walk, phase), b = At(Run, phase);
             if (runWeight <= 0f) return a;
             if (runWeight >= 1f) return b;
-            return new Sample
-            {
-                Pelvis = Vector3.Lerp(a.Pelvis, b.Pelvis, runWeight),
-                PelvisRot = Vector3.Lerp(a.PelvisRot, b.PelvisRot, runWeight),
-                ChestRot = Vector3.Lerp(a.ChestRot, b.ChestRot, runWeight),
-                HeadRot = Vector3.Lerp(a.HeadRot, b.HeadRot, runWeight),
-                ArmL = Vector3.Lerp(a.ArmL, b.ArmL, runWeight),
-                ArmR = Vector3.Lerp(a.ArmR, b.ArmR, runWeight),
-                FootL = Vector3.Lerp(a.FootL, b.FootL, runWeight),
-                FootR = Vector3.Lerp(a.FootR, b.FootR, runWeight),
-                ForeL = Mathf.Lerp(a.ForeL, b.ForeL, runWeight),
-                ForeR = Mathf.Lerp(a.ForeR, b.ForeR, runWeight),
-                PitchL = Mathf.Lerp(a.PitchL, b.PitchL, runWeight),
-                PitchR = Mathf.Lerp(a.PitchR, b.PitchR, runWeight)
-            };
+            return Mix(a, b, runWeight);
         }
 
         /// <summary>One clip at <paramref name="phase"/> (0..1 through its cycle or loop).</summary>
@@ -184,6 +172,35 @@ namespace Afterfall.Presentation
                 PitchL = Mathf.Lerp(a.pitchL, b.pitchL, t),
                 PitchR = Mathf.Lerp(a.pitchR, b.pitchR, t)
             };
+        }
+
+        /// <summary>Two samples mixed: <paramref name="t"/> 0 is <paramref name="a"/>, 1 is <paramref name="b"/> (beyond 1 exaggerates).</summary>
+        public static Sample Mix(Sample a, Sample b, float t) => new Sample
+        {
+            Pelvis = Vector3.LerpUnclamped(a.Pelvis, b.Pelvis, t),
+            PelvisRot = Vector3.LerpUnclamped(a.PelvisRot, b.PelvisRot, t),
+            ChestRot = Vector3.LerpUnclamped(a.ChestRot, b.ChestRot, t),
+            HeadRot = Vector3.LerpUnclamped(a.HeadRot, b.HeadRot, t),
+            ArmL = Vector3.LerpUnclamped(a.ArmL, b.ArmL, t),
+            ArmR = Vector3.LerpUnclamped(a.ArmR, b.ArmR, t),
+            FootL = Vector3.LerpUnclamped(a.FootL, b.FootL, t),
+            FootR = Vector3.LerpUnclamped(a.FootR, b.FootR, t),
+            ForeL = Mathf.LerpUnclamped(a.ForeL, b.ForeL, t),
+            ForeR = Mathf.LerpUnclamped(a.ForeR, b.ForeR, t),
+            PitchL = Mathf.LerpUnclamped(a.PitchL, b.PitchL, t),
+            PitchR = Mathf.LerpUnclamped(a.PitchR, b.PitchR, t)
+        };
+
+        /// <summary>The clip's average pose over all its frames (the centre its motion moves about).</summary>
+        public static Sample Mean(Clip c)
+        {
+            if (c.MeanDone) return c.MeanSample;
+            Sample m = At(c, 0f);
+            int n = c.frames.Length;
+            for (int i = 1; i < n; i++) m = Mix(m, At(c, i / (float)n), 1f / (i + 1));
+            c.MeanSample = m;
+            c.MeanDone = true;
+            return m;
         }
 
         private static Vector3 V(float[] a, float[] b, float t) =>
