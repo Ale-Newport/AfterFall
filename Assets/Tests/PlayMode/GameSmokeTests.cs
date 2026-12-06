@@ -101,6 +101,9 @@ namespace Afterfall.Tests.PlayMode
             gc.Player.Teleport(branches.transform.position + new Vector3(1.2f, 0.2f, 0f));
             yield return null;
             gc.HarvestTarget(branches);
+            // The harvest lands at the pick-up animation's contact moment, not on the click.
+            float until = Time.realtimeSinceStartup + 3f;
+            while (gc.Session.Player.Inventory.Count("wood") == 0 && Time.realtimeSinceStartup < until) yield return null;
             Assert.Greater(gc.Session.Player.Inventory.Count("wood"), 0);
         }
 

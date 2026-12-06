@@ -40,6 +40,12 @@ namespace Afterfall.Domain.World
         public float NoiseRadius { get; set; } = 6f;
 
         public string Verb { get; set; } = "Gather";
+
+        /// <summary>
+        /// Seconds the interact key must be held before each harvest (0 = a click). Used for car
+        /// wrecks, so salvaging one is a deliberate act and never what a stray click does.
+        /// </summary>
+        public float HoldSeconds { get; set; }
         public string Visual { get; set; } = "rock";
     }
 
@@ -61,6 +67,9 @@ namespace Afterfall.Domain.World
 
         /// <summary>Simulation time at which a depleted node regrows (if its definition allows).</summary>
         public double RespawnAt { get; set; }
+
+        /// <summary>A fuel pump's litres left in its station tank (-1 until first used; see FuelRules.EnsurePump).</summary>
+        public float FuelLitres { get; set; } = -1f;
     }
 
     /// <summary>Items lying in the world: dropped stacks, the player's lost belongings, debris.</summary>

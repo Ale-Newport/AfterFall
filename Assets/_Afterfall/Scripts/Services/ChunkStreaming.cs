@@ -41,6 +41,7 @@ namespace Afterfall.Services
         /// <summary>Chunks whose resource nodes are in the world now.</summary>
         public int ActiveChunks => _nodesActive.Count;
 
+        private readonly HashSet<long> _vehiclesChecked = new HashSet<long>();
         private readonly HashSet<long> _survivorsChecked = new HashSet<long>();
 
         public void Update(double dt)
@@ -79,6 +80,8 @@ namespace Afterfall.Services
                     if (World.DormantChunks.Contains(c.Key)) Wake(c);
                     // Survivors added to the world after this chunk was seeded in an older save.
                     if (c.Survivors.Count > 0 && _survivorsChecked.Add(c.Key)) WorldSeeding.SeedSurvivors(World, _session.Content, c.Survivors);
+                    // Likewise parked vehicles (each is made once, by its key).
+                    if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles);
                 }
                 ActivateNodes(c);
             });

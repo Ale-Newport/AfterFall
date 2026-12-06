@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
     /// walking, running and crouching; arm swing, breathing, attack swings, flinches and the death fall are
     /// blended in code. The origin is at the feet and the character faces +Z.
     /// </summary>
-    public sealed class HumanoidRig : MonoBehaviour
+    public sealed partial class HumanoidRig : MonoBehaviour
     {
         public enum HairStyle
         {
@@ -299,6 +299,11 @@ namespace Afterfall.Presentation
 
         public bool Seated => _seated;
 
+        /// <summary>How far the wheel or handlebars are turned (-1 left .. 1 right), for the hands on them.</summary>
+        public void SetSteer(float steer) => _steer = Mathf.Lerp(_steer, Mathf.Clamp(steer, -1f, 1f), 0.25f);
+
+        private float _steer;
+
         private Pose SeatedPose()
         {
             float breath = Mathf.Sin(_time * 1.7f);
@@ -312,8 +317,9 @@ namespace Afterfall.Presentation
                 FootR = new Vector3(_hipX + 0.04f, CharacterLayout.AnkleY - _seatFootDrop, _seatFootForward),
                 FootPitchL = -12f,
                 FootPitchR = -12f,
-                ArmL = new Vector3(-58f, 0f, -14f),
-                ArmR = new Vector3(-58f, 0f, 14f),
+                // Hands on the wheel at ten to two: turning it lifts one and lowers the other.
+                ArmL = new Vector3(-58f + _steer * 14f, -_steer * 6f, -14f),
+                ArmR = new Vector3(-58f - _steer * 14f, -_steer * 6f, 14f),
                 ForeL = -32f,
                 ForeR = -32f
             };
@@ -353,6 +359,8 @@ namespace Afterfall.Presentation
             _lastYaw = yaw;
 
             Pose pose = _seated ? SeatedPose() : _shambling ? Shamble(speed, dt) : Locomotion(speed, dt);
+            pose = ApplyAction(pose, speed, dt);
+            if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
             if (_swing >= 0f)
             {
                 _swing += dt * 3.2f;
@@ -451,6 +459,7 @@ namespace Afterfall.Presentation
                 }
                 if (kt > 0f) pose = Blend(pose, StandPose(GaitClips.At(turn, _turnPhase), spread, breath), kt);
             }
+            if (speed > 0.05f && Mathf.Abs(_moveYaw) > 4f) pose = Strafe(pose, spread);
             if (holding)
             {
                 // Carry the tool ready at the hip.
@@ -690,7 +699,8 @@ namespace Afterfall.Presentation
             float b = Mathf.Acos(Mathf.Clamp((ls * ls + dist * dist - lt * lt) / (2f * ls * dist), -1f, 1f)) * Mathf.Rad2Deg;
             float side = Mathf.Atan2(d.x, -d.y) * Mathf.Rad2Deg;
             float hipPitch = aim - a;
-            thigh.localRotation = Quaternion.Euler(hipPitch, 0f, Mathf.Clamp(side, -10f, 10f));
+            // Enough sideways reach at the hip for side steps (strafing) and feet on a cross slope.
+            thigh.localRotation = Quaternion.Euler(hipPitch, 0f, Mathf.Clamp(side, -26f, 26f));
             shin.localRotation = Quaternion.Euler(a + b, 0f, 0f);
             foot.localRotation = Quaternion.Euler(footPitch - (pelvisPitch + hipPitch + a + b), 0f, 0f);
         }

@@ -176,7 +176,9 @@ namespace Afterfall.Presentation
                 yield return Seconds(0.5f);
                 int before = gc.Session.Player.Inventory.Count("wood");
                 gc.HarvestTarget(node);
-                Line($"Harvest branch pile: wood {before} -> {gc.Session.Player.Inventory.Count("wood")}");
+                // The pile is taken when the hands reach it (the pick-up's contact), not on the click.
+                yield return Seconds(0.8f);
+                Check(gc.Session.Player.Inventory.Count("wood") > before, $"Harvest branch pile: wood {before} -> {gc.Session.Player.Inventory.Count("wood")}");
             }
             else Line("FAIL: no branch pile found");
 

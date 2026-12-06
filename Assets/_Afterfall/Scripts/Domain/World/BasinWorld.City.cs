@@ -144,6 +144,15 @@ namespace Afterfall.Domain.World
                     Engine = rng.Range(40f, 90f), Body = rng.Range(35f, 80f), Tyres = rng.Range(40f, 90f), Battery = rng.Range(20f, 80f), Locked = rng.NextFloat() < 0.5f, LockId = $"Kesselmouth {def} {bi}-{bj}"
                 });
             }
+            // Ordinary cars parked along the street (their own random stream, so nothing above moves).
+            var parked = DeterministicRandom.Derive(_seed, $"parked:{bi}:{bj}");
+            if (parked.NextFloat() < 0.3f)
+            {
+                float t = parked.NextFloat() < 0.5f ? parked.Range(0.15f, 0.35f) : parked.Range(0.65f, 0.85f);
+                Vec3 p = Vec3.Lerp(p00, p01, t) + (p10 - p00).Normalized * 2.6f;
+                if (!OverWater(p.X, p.Z, 4f))
+                    c.Vehicles.Add(WorldGenerator.ParkedVehicle(parked, $"vehicle:park:{bi}:{bj}", G(p.X, p.Z), EdgeYaw(p00, p01) + (parked.NextFloat() < 0.5f ? 180f : 0f), "Kesselmouth", false));
+            }
         }
 
         /// <summary>Fills one block quad (corners in order) with buildings, a park, cars and infected.</summary>

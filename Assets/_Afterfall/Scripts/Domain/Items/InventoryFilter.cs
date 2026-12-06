@@ -15,6 +15,9 @@ namespace Afterfall.Domain.Items
         public bool RequireBurnable { get; set; }
         public bool RequireEnergy { get; set; }
 
+        /// <summary>Heaviest single item accepted (kg); 0 = no limit (a glovebox takes small things only).</summary>
+        public float MaxItemWeight { get; set; }
+
         /// <summary>Human-readable description shown when an item is rejected.</summary>
         public string Description { get; set; } = "";
 
@@ -22,7 +25,8 @@ namespace Afterfall.Domain.Items
         {
             if (item == null) return false;
             if (AllowedItems.Contains(item.Id)) return true;
-            bool hasRules = AllowedCategories.Count > 0 || RequiredTags.Count > 0 || RequireBurnable || RequireEnergy;
+            if (MaxItemWeight > 0f && item.Weight > MaxItemWeight) return false;
+            bool hasRules = AllowedCategories.Count > 0 || RequiredTags.Count > 0 || RequireBurnable || RequireEnergy || MaxItemWeight > 0f;
             // An explicit item whitelist without other rules rejects everything not listed.
             if (!hasRules) return AllowedItems.Count == 0;
             if (AllowedCategories.Count > 0 && !AllowedCategories.Contains(item.Category)) return false;
@@ -32,6 +36,9 @@ namespace Afterfall.Domain.Items
             if (RequireEnergy && item.EnergyKJ <= 0) return false;
             return true;
         }
+
+        /// <summary>Small things only (a glovebox): nothing heavier than <paramref name="kg"/> each.</summary>
+        public static InventoryFilter Small(float kg) => new InventoryFilter { MaxItemWeight = kg, Description = $"Only small things (up to {kg:0.#} kg each)" };
 
         public static InventoryFilter Burnable() => new InventoryFilter { RequireBurnable = true, Description = "Only burnable fuel" };
         public static InventoryFilter Energy() => new InventoryFilter { RequireEnergy = true, Description = "Only generator fuel" };

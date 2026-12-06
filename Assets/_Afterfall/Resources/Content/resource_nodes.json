@@ -197,7 +197,7 @@
   },
   {
     "id": "wreck_car",
-    "name": "Car Wreck",
+    "name": "Burnt-Out Wreck",
     "yields": [
       {
         "itemId": "scrap_metal",
@@ -231,7 +231,8 @@
     "preferredTool": "Hammer",
     "respawnSeconds": 0,
     "actionSeconds": 1.6,
-    "noiseRadius": 10
+    "noiseRadius": 10,
+    "holdSeconds": 1.2
   },
   {
     "id": "fuel_pump",

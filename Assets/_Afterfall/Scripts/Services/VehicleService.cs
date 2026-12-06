@@ -65,6 +65,16 @@ namespace Afterfall.Services
 
         // ------------------------------------------------------------ getting in and out
 
+        /// <summary>Why the survivor cannot get in right now ("" if they can): checked before the climb-in starts.</summary>
+        public string EnterProblem(EntityId id)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r.Message;
+            if (Player.InVehicle) return "You are already in a vehicle.";
+            if (v.Locked && !VehicleRules.HasKey(Player.Inventory, v)) return $"Locked. It needs the key to {VehicleRules.Name(v, def)}, or a smashed window.";
+            return "";
+        }
+
         public OpResult Enter(EntityId id)
         {
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
@@ -72,6 +82,8 @@ namespace Afterfall.Services
             if (Player.InVehicle) return OpResult.Fail("busy", "You are already in a vehicle.");
             r = VehicleRules.Enter(v, def, Player.Inventory);
             if (!r.Ok) return r;
+            // Seated, the driver pulls the door shut behind them.
+            v.DoorsOpen &= ~1;
             Player.VehicleId = v.Id;
             Player.Position = v.Position;
             CurrentSpeed = 0f;
@@ -156,20 +168,73 @@ namespace Afterfall.Services
 
         // ------------------------------------------------------------ service
 
+        /// <summary>
+        /// Pours a sealed fuel can into the tank. If the whole can does not fit, what is left goes into a
+        /// jerrycan you carry; without one the can stays sealed (fuel is never spilled away).
+        /// </summary>
         public OpResult Refuel(EntityId id)
         {
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
-            return r.Ok ? VehicleRules.Refuel(v, def, Player.Inventory) : r;
+            if (!r.Ok) return r;
+            Inventory inv = Player.Inventory;
+            if (inv.Available(VehicleRules.FuelItem) <= 0) return OpResult.Fail("no_fuel", "You need a fuel can (or pour from a jerrycan at the filler).");
+            float room = def.FuelCapacity - v.Fuel;
+            if (room < 1f) return OpResult.Fail("full", "The tank is full.");
+            int canDl = (int)Math.Round(VehicleRules.LitresPerCan * FuelRules.Dl);
+            int roomDl = (int)Math.Floor(room * FuelRules.Dl);
+            if (roomDl >= canDl) return VehicleRules.Refuel(v, def, inv);
+            int spareSlot = FuelRules.CanWithRoom(inv);
+            int spareRoom = spareSlot < 0 ? 0 : FuelRules.CanCapacityDl(inv.Catalog) - (int)Math.Round(FuelRules.CanLitres(inv.GetSlot(spareSlot)) * FuelRules.Dl);
+            if (spareRoom < canDl - roomDl)
+                return OpResult.Fail("overflow", $"The tank only takes {room:0.0} L and a can holds {VehicleRules.LitresPerCan:0} L. Carry a jerrycan with room for the rest, or pour from a jerrycan.");
+            inv.TryRemove(VehicleRules.FuelItem, 1);
+            v.Fuel += roomDl / (float)FuelRules.Dl;
+            FuelRules.ChangeCan(inv, spareSlot, canDl - roomDl);
+            return OpResult.Success($"Poured in {roomDl / (float)FuelRules.Dl:0.0} L ({v.Fuel:0}/{def.FuelCapacity:0} L); the other {(canDl - roomDl) / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
         }
 
         public OpResult Repair(EntityId id, VehicleComponent c)
         {
             OpResult r = Check(id, out VehicleState v, out _);
             if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to work on it.");
             if (v.EngineOn && c == VehicleComponent.Engine) return OpResult.Fail("running", "Switch the engine off first.");
-            r = VehicleRules.Repair(v, c, Player.Inventory, _s.HasTool(ToolType.Hammer));
+            r = VehicleRules.Repair(v, c, Player.Inventory, _s.HasTool(ToolType.Hammer), Def(v));
             if (r.Ok) _s.EmitNoise(v.Position, 9f, "repairs");
             return r;
+        }
+
+        /// <summary>Opens or closes one door (front-left 0, front-right 1, rear-left 2, rear-right 3); its key unlocks a locked one.</summary>
+        public OpResult SetDoor(EntityId id, int door, bool open)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            bool inside = Player.VehicleId == id;
+            if (inside && door != 0) return OpResult.Fail("reach", "Reach that door from outside.");
+            return VehicleRules.SetDoor(v, def, door, open, Player.Inventory);
+        }
+
+        /// <summary>Opens or closes the trunk lid or a pickup's tailgate (from outside).</summary>
+        public OpResult SetTrunk(EntityId id, bool open)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the trunk.");
+            return VehicleRules.SetTrunk(v, def, open, Player.Inventory);
+        }
+
+        public OpResult SetHood(EntityId id, bool open)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the hood.");
+            return VehicleRules.SetHood(v, def, open, Player.Inventory);
+        }
+
+        public OpResult SetGlovebox(EntityId id, bool open)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            return r.Ok ? VehicleRules.SetGlovebox(v, def, open, Player.VehicleId == id) : r;
         }
 
         /// <summary>Opens or closes all its doors (not while locked).</summary>
@@ -279,9 +344,17 @@ namespace Afterfall.Services
         public static VehicleState Create(WorldState world, Afterfall.Domain.Content.ContentDatabase content, VehicleDefinition def, Vec3 position, float yaw)
         {
             var v = new VehicleState { Id = world.Ids.Allocate(), DefId = def.Id, Position = position, Yaw = yaw, Fuel = def.FuelCapacity * 0.5f };
-            v.Storage = new Inventory(world.Ids.Allocate(), content.Items, def.StorageSlots, def.StorageMaxWeight, null, def.Category == VehicleCategory.Atv ? def.Name + " rack" : def.Name + " trunk");
+            v.Storage = new Inventory(world.Ids.Allocate(), content.Items, def.StorageSlots, def.StorageMaxWeight, null, CargoLabel(def));
+            v.Glovebox = NewGlovebox(world, content, def);
             return v;
         }
+
+        public static string CargoLabel(VehicleDefinition def) =>
+            def.Name + (def.Cargo == VehicleCargo.Rack ? " rack" : def.Cargo == VehicleCargo.Bed ? " bed" : " trunk");
+
+        /// <summary>A vehicle's glovebox (null if it has none): small things only.</summary>
+        public static Inventory NewGlovebox(WorldState world, Afterfall.Domain.Content.ContentDatabase content, VehicleDefinition def) =>
+            def.HasGlovebox ? new Inventory(world.Ids.Allocate(), content.Items, def.GloveboxSlots, def.GloveboxMaxWeight, InventoryFilter.Small(def.GloveboxItemWeight), def.Name + " glovebox") : null;
     }
 
     /// <summary>Running engines are noise the infected follow; a running engine with nobody reporting it idles its fuel away.</summary>

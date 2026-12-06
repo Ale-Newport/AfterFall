@@ -105,6 +105,7 @@ namespace Afterfall.Presentation
             p._cc = cc;
             p._yaw = yaw;
             p.Rig = HumanoidRig.Create(go.transform, SurvivorPalette, false);
+            p.Rig.GroundFeet = true;
             p.Flight = go.AddComponent<FreeFlight>();
             p.Flight.Initialize(gc, cc);
             Shapes.SetLayerRecursive(p.Rig.gameObject, Layers.Character);
@@ -138,12 +139,57 @@ namespace Afterfall.Presentation
         /// <summary>Turn the body toward the camera aim for a moment (attacking, harvesting).</summary>
         public void FaceAim(float seconds = 0.6f) => _faceAimUntil = Time.time + seconds;
 
+        /// <summary>
+        /// Plays a body action aimed at <paramref name="target"/> (world space), turning to face it. Returns the
+        /// seconds until its contact moment (<see cref="BodyActions.Contact"/>), when what it does should happen.
+        /// Held actions (searching, pumping, pouring, repairing) last until <see cref="EndAction"/> or until the
+        /// thing they serve ends: the window closes, the fuel stops.
+        /// </summary>
+        public float Act(BodyAction action, Vector3 target)
+        {
+            if (Rig == null) return 0f;
+            Rig.PlayAction(action, target);
+            _actFace = target;
+            _actFaceUntil = Time.time + (BodyActions.Held(action) ? 1e6f : BodyActions.Duration(action) * 0.8f);
+            return BodyActions.Duration(action) * BodyActions.Contact(action);
+        }
+
+        /// <summary>Eases out of the current body action.</summary>
+        public void EndAction()
+        {
+            Rig?.StopAction();
+            _actFaceUntil = 0f;
+        }
+
+        private Vector3 _actFace;
+        private bool _aiming;
+
+        /// <summary>Walking pace (toggled with Left Alt): slower and quieter than running.</summary>
+        public bool IsWalking => _walkToggle;
+
+        /// <summary>Holding the aim (right button): the body faces the view while moving.</summary>
+        public bool IsAiming => _aiming;
+        private float _actFaceUntil;
+
+        /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed).</summary>
+        private void EndStaleAction()
+        {
+            BodyAction a = Rig.Action;
+            if (a == BodyAction.None) return;
+            bool stale = false;
+            if (a == BodyAction.Pump || a == BodyAction.Pour) stale = !_gc.Session.Fuel.Active;
+            else if (a == BodyAction.Search || a == BodyAction.Repair) stale = !_gc.Ui.WindowOpen;
+            if (stale) EndAction();
+        }
+
         private void Update()
         {
             if (_gc?.Session == null || Flight.Active) return;
             float dt = Time.deltaTime;
+            if (Rig != null) EndStaleAction();
             if (Vehicle != null)
             {
+                Rig.SetSteer(Vehicle.Steer);
                 Rig.SetDead(_gc.Session.Player.Vitals.IsDead);
                 Rig.Animate(0f, false, true, dt);
                 _gc.Session.ReportPlayerTransform(transform.position.ToSim(), transform.eulerAngles.y, new PlayerActivity { Driving = true });
@@ -156,6 +202,7 @@ namespace Afterfall.Presentation
 
             Vector2 move = Vector2.zero;
             bool wantSprint = false, jump = false;
+            _aiming = false;
             if (!dead && _gc.GameplayInputActive)
             {
                 GameInput input = _gc.Input;
@@ -163,6 +210,9 @@ namespace Afterfall.Presentation
                 wantSprint = input.Sprint.IsPressed();
                 jump = input.Jump.WasPressedThisFrame();
                 if (input.Crouch.WasPressedThisFrame()) ToggleCrouch();
+                if (input.Walk.WasPressedThisFrame()) _walkToggle = !_walkToggle;
+                // Holding the right button (when not placing) keeps the body facing the view: side steps and backpedalling.
+                _aiming = input.Secondary.IsPressed() && !_gc.Build.IsPlacing;
             }
             if (!dead && _scriptedMove.sqrMagnitude > 0f)
             {
@@ -202,7 +252,9 @@ namespace Afterfall.Presentation
             HorizontalSpeed = new Vector3(_cc.velocity.x, 0, _cc.velocity.z).magnitude;
             if (!dead)
             {
-                Vector3 face = Time.time < _faceAimUntil || _gc.Build.IsPlacing ? fwd : _velocity;
+                Vector3 face = Time.time < _faceAimUntil || _gc.Build.IsPlacing || _aiming ? fwd : _velocity;
+                if (Time.time < _actFaceUntil && HorizontalSpeed < 0.9f) face = _actFace - transform.position;
+                else if (Time.time < _actFaceUntil) _actFaceUntil = 0f;
                 face.y = 0;
                 if (face.sqrMagnitude > 0.04f)
                 {
@@ -211,6 +263,7 @@ namespace Afterfall.Presentation
                     transform.rotation = Quaternion.Euler(0, _yaw, 0);
                 }
             }
+            Rig.SetMoveDirection(_cc.velocity, dt);
             Rig.Animate(HorizontalSpeed, _crouching, _cc.isGrounded, dt);
 
             if (transform.position.y < -50f) Teleport(_gc.Session.Player.WorldSpawn.ToUnity() + Vector3.up);
@@ -219,7 +272,8 @@ namespace Afterfall.Presentation
             {
                 Moving = HorizontalSpeed > 0.3f,
                 Sprinting = IsSprinting && HorizontalSpeed > 0.3f,
-                Crouching = _crouching
+                Crouching = _crouching,
+                Walking = _walkToggle && !IsSprinting
             });
         }
 

@@ -54,6 +54,7 @@ namespace Afterfall.Domain.Colony
         public static GatherKinds KindsOf(ResourceNodeDefinition def, ItemCatalog items)
         {
             GatherKinds k = GatherKinds.None;
+            if (def.Id == Afterfall.Domain.Vehicles.FuelRules.PumpNode) return k;
             foreach (ResourceYield y in def.Yields)
             {
                 switch (y.ItemId)

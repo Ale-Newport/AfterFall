@@ -27,7 +27,8 @@ namespace Afterfall.Presentation.UI
             Items,
             Vehicles,
             World,
-            Debug
+            Debug,
+            Controls
         }
 
         private const string FavoritesFilter = "★ Favourites";
@@ -81,7 +82,7 @@ namespace Afterfall.Presentation.UI
             header.Add(UiKit.Text("Creative & Developer", "title"));
             _modeLabel = header.Put(UiKit.Text("", "creative-mode"));
             // Tabs sit on the left, clear of the toasts in the top-right corner.
-            foreach (Tab t in new[] { Tab.Items, Tab.Vehicles, Tab.World, Tab.Debug })
+            foreach (Tab t in new[] { Tab.Items, Tab.Vehicles, Tab.World, Tab.Debug, Tab.Controls })
             {
                 Tab tab = t;
                 Button b = header.Put(UiKit.Btn(t.ToString(), () => Show(tab), "creative-tab"));
@@ -278,6 +279,13 @@ namespace Afterfall.Presentation.UI
             testRow.Add(UiKit.Btn("Remove all infected", () => Report(_gc.Session.Creative.RemoveAllInfected()), "btn--small"));
             debug.Add(UiKit.Text("Spawned infected use the real perception and NavMesh: crouch, sprint and line of sight change when they notice you.", "muted"));
 
+            // ------------------------------------------------------------ controls (live bindings; no tools needed to read them)
+            VisualElement controls = Page(Tab.Controls);
+            var controlsScroll = controls.Put(new ScrollView(ScrollViewMode.Vertical));
+            controlsScroll.AddToClassList("grow");
+            controlsScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            controlsScroll.Add(ControlsReference.Build(_gc.Input));
+
             SetFilter("All");
             Show(Tab.Items);
         }
@@ -309,6 +317,9 @@ namespace Afterfall.Presentation.UI
         // ------------------------------------------------------------ vehicles
 
         public void ShowVehicles() => Show(Tab.Vehicles);
+
+        /// <summary>The Controls tab (the scripted tour uses it).</summary>
+        public void ShowControls() => Show(Tab.Controls);
 
         private void RebuildVehicleList()
         {

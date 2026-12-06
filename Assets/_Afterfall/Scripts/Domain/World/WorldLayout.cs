@@ -263,7 +263,12 @@ namespace Afterfall.Domain.World
         public bool Locked { get; set; }
         public string LockId { get; set; } = "";
         public bool KeyInIgnition { get; set; }
+
+        /// <summary>Its key is in its own glovebox (an unlocked car someone left in a hurry).</summary>
+        public bool KeyInGlovebox { get; set; }
+
         public List<string> TrunkItems { get; } = new List<string>();
+        public List<string> GloveboxItems { get; } = new List<string>();
     }
 
     /// <summary>A multi-storey building placed from a <see cref="BuildingPlan"/> (origin at its ground, facing by yaw).</summary>

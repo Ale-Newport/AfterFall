@@ -82,7 +82,9 @@ namespace Afterfall.Tests
             // Each block's fixtures have their own keys, so seeding never confuses them.
             Assert.AreEqual(Region.Fixtures.Count, Region.Fixtures.Select(f => f.Key).Distinct().Count());
             Assert.GreaterOrEqual(Region.Containers.Count, 400, "the towns are worth searching");
-            Assert.AreEqual(6, Region.Vehicles.Count);
+            // Six placed vehicles, the gas station's sedan, and cars parked along the roads.
+            Assert.AreEqual(7, Region.Vehicles.Count(v => !v.Key.StartsWith("vehicle:parked:", StringComparison.Ordinal)));
+            Assert.Greater(Region.Vehicles.Count(v => v.Key.StartsWith("vehicle:parked:", StringComparison.Ordinal)), 5);
             Assert.AreEqual(Region.Vehicles.Count, Region.Vehicles.Select(v => v.Key).Distinct().Count());
         }
 
@@ -214,7 +216,7 @@ namespace Afterfall.Tests
             GameSession s = NewGameFactory.Create(TestSupport.Content, Seed, settings);
             Assert.AreEqual(2048f, s.World.Layout.Size, 0.01f);
             Assert.AreEqual(128, s.World.Exploration.CellsPerSide, "fog of war covers the whole region");
-            Assert.AreEqual(6, s.World.Vehicles.Count);
+            Assert.AreEqual(7, s.World.Vehicles.Values.Count(v => !v.SeedKey.StartsWith("vehicle:parked:", StringComparison.Ordinal)));
             Assert.Greater(s.World.Zombies.Count, 40);
             s.World.Player.Position = new Vec3(1000f, s.World.Layout.HeightAt(1000f, 500f), 500f);
             s.World.Exploration.Reveal(s.World.Player.Position, 60f);

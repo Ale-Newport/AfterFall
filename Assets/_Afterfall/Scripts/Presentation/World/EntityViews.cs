@@ -35,25 +35,66 @@ namespace Afterfall.Presentation
         public EntityId Id;
     }
 
+    /// <summary>
+    /// A harvestable node. Most are gathered with a click; a car wreck is salvaged only by holding the
+    /// interact key (never by a stray click), and a gas station pump opens the pump window instead.
+    /// </summary>
     public sealed class ResourceNodeView : EntityView, IInteractable
     {
         public ResourceNodeDefinition Def;
         public bool BuiltDepleted;
+        private float _held, _lastHeld;
 
-        public bool HoldToInteract => false;
-        public bool PrimaryHarvests => true;
+        public bool IsPump => Def.Id == Afterfall.Domain.Vehicles.FuelRules.PumpNode;
+        public bool Deliberate => Def.HoldSeconds > 0f;
+
+        public bool HoldToInteract => Deliberate;
+        public bool PrimaryHarvests => !IsPump && !Deliberate;
         public Vector3 FocusPoint => transform.position + Vector3.up;
+
+        /// <summary>Progress (0–1) of holding the key on a wreck; it lapses when the key is let go.</summary>
+        public float HoldProgress => Time.time - _lastHeld < 0.4f ? Mathf.Clamp01(_held / Def.HoldSeconds) : 0f;
 
         public string Prompt(GameController gc)
         {
             if (!gc.Session.World.ResourceNodes.TryGetValue(Id, out ResourceNodeState n)) return null;
+            if (IsPump)
+            {
+                ResourceNodeState pump = gc.Session.Fuel.Pump(Id);
+                string problem = Afterfall.Domain.Vehicles.FuelRules.PumpProblem(pump);
+                return problem.Length > 0 ? $"Fuel pump — {problem}" : $"[E] Use the fuel pump — {pump.FuelLitres:0} L left in the station tank (hand crank)";
+            }
             if (n.Depleted) return $"{Def.Name} (exhausted)";
             string tool = Def.RequiredTool != ToolType.None ? $"  — needs {HarvestRules.ToolName(Def.RequiredTool)}" : Def.PreferredTool != ToolType.None ? $"  — faster with {HarvestRules.ToolName(Def.PreferredTool)}" : "";
+            if (Deliberate)
+            {
+                float p = HoldProgress;
+                return p > 0f ? $"Salvaging the {Def.Name.ToLowerInvariant()}… {p * 100f:0}%" : $"{Def.Name} — burnt out, not a working vehicle · [Hold E] {Def.Verb} for scrap{tool}";
+            }
             return $"[E / LMB] {Def.Verb} {Def.Name}{tool}";
         }
 
-        public void Interact(GameController gc) => gc.HarvestTarget(this);
-        public void InteractHeld(GameController gc, float dt) { }
+        public void Interact(GameController gc)
+        {
+            if (IsPump) gc.OpenPump(this);
+            else if (Deliberate)
+            {
+                _held = 0f;
+                _lastHeld = Time.time;
+            }
+            else gc.HarvestTarget(this);
+        }
+
+        public void InteractHeld(GameController gc, float dt)
+        {
+            if (!Deliberate) return;
+            if (Time.time - _lastHeld > 0.4f) _held = 0f;
+            _lastHeld = Time.time;
+            _held += dt;
+            if (_held < Def.HoldSeconds) return;
+            _held = 0f;
+            gc.HarvestTarget(this);
+        }
     }
 
     public sealed class DropView : EntityView, IInteractable
@@ -71,6 +112,7 @@ namespace Afterfall.Presentation
         public void Interact(GameController gc)
         {
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return;
+            gc.Player.Act(BodyAction.PickUp, transform.position);
             gc.Ui.OpenContainer(d.Contents.Id, d.Label);
         }
 
@@ -312,24 +354,35 @@ namespace Afterfall.Presentation
             }
             if (Def.IsDoor)
             {
-                OpResult d = DoorRules.IsBroken(s, Def) ? gc.Session.Repair(s.Id) : gc.Session.ToggleDoor(s.Id);
+                bool broken = DoorRules.IsBroken(s, Def);
+                OpResult d = broken ? gc.Session.Repair(s.Id) : gc.Session.ToggleDoor(s.Id);
                 gc.Toast(d.Message, d.Ok ? Severity.Info : Severity.Warning);
-                if (d.Ok) gc.Audio?.PlayAt("swing", transform.position + Vector3.up, 0.25f);
+                if (d.Ok)
+                {
+                    gc.Player.Act(broken ? BodyAction.Hammer : BodyAction.OpenDoor, transform.position + Vector3.up * 1.0f);
+                    gc.Audio?.PlayAt("swing", transform.position + Vector3.up, 0.25f);
+                }
                 return;
             }
             if (NeedsRepair(s))
             {
                 OpResult rep = gc.Session.Repair(s.Id);
                 gc.Toast(rep.Message, rep.Ok ? Severity.Success : Severity.Warning);
+                if (rep.Ok) gc.Player.Act(BodyAction.Hammer, transform.position + Vector3.up * 0.8f);
                 return;
             }
             if (s.Crop != null)
             {
                 OpResult fr = !s.Crop.Planted ? gc.Session.PlantCrop(s.Id) : s.Crop.Ready ? gc.Session.HarvestCrop(s.Id) : gc.Session.WaterCrop(s.Id);
                 gc.Toast(fr.Message, fr.Ok ? Severity.Success : Severity.Warning);
+                if (fr.Ok) gc.Player.Act(BodyAction.Harvest, transform.position);
                 return;
             }
-            if (s.Storage != null) gc.Ui.OpenContainer(s.Storage.Id, Def.Name);
+            if (s.Storage != null)
+            {
+                gc.Player.Act(BodyAction.Search, transform.position + Vector3.up * 0.8f);
+                gc.Ui.OpenContainer(s.Storage.Id, Def.Name);
+            }
             else if (s.Machine != null || s.Generator != null || s.Battery != null || s.Heater != null) gc.Ui.OpenMachine(s.Id);
             else if (!string.IsNullOrEmpty(Def.CraftingStation)) gc.Ui.OpenInventory(true);
             else if (Def.IsBed)
@@ -372,7 +425,7 @@ namespace Afterfall.Presentation
         public void InteractHeld(GameController gc, float dt)
         {
             OpResult r = gc.Session.BuildStep(Id, dt);
-            gc.Player.Rig.PlaySwingIfIdle();
+            if (gc.Player.Rig.Action != BodyAction.Hammer) gc.Player.Act(BodyAction.Hammer, transform.position + Vector3.up * 0.6f);
             if (!r.Ok && !string.IsNullOrEmpty(r.Message)) gc.ToastThrottled(r.Message, Severity.Warning);
         }
     }

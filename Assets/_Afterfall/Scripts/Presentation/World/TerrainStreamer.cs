@@ -32,7 +32,6 @@ namespace Afterfall.Presentation
         private int _across;
         private readonly Dictionary<int, Tile> _tiles = new Dictionary<int, Tile>();
         private readonly List<int> _drop = new List<int>();
-        private Texture2D _tint;
         private float _scan;
         private Vector3 _hold;
         private float _holdUntil = -1f;
@@ -66,7 +65,6 @@ namespace Afterfall.Presentation
             _across = WorldBuilder.TilesAcross(layout);
             Weights = new WorldWeights(this);
             WorldBuilder.PrepareLayers();
-            _tint = WorldBuilder.CreateGroundTint(layout);
         }
 
         private int Key(int x, int z) => z * _across + x;
@@ -146,7 +144,6 @@ namespace Afterfall.Presentation
             t.Terrain = WorldBuilder.BuildTile(_layout, t.X, t.Z, w, _root);
             Version++;
             _gc.MarkNavDirty(new Rect(t.X * WorldBuilder.TileSize, t.Z * WorldBuilder.TileSize, WorldBuilder.TileSize, WorldBuilder.TileSize));
-            WorldBuilder.PublishGroundTint(w, _tint, _layout.Size);
         }
 
         private void ForTilesNear(Vector3 p, float radius, System.Action<int, int> each)

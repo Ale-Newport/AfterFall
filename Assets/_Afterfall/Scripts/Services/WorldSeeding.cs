@@ -99,6 +99,13 @@ namespace Afterfall.Services
                 v.KeyInIgnition = seed.KeyInIgnition;
                 foreach (string item in seed.TrunkItems)
                     if (content.Items.Contains(item)) v.Storage.AddUpTo(item, 1);
+                if (v.Glovebox != null)
+                {
+                    foreach (string item in seed.GloveboxItems)
+                        if (content.Items.Contains(item)) v.Glovebox.AddUpTo(item, 1);
+                    if (seed.KeyInGlovebox && !string.IsNullOrEmpty(v.LockId) && content.Items.Contains(Afterfall.Domain.Vehicles.VehicleRules.KeyItem))
+                        v.Glovebox.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, 1, 0, v.LockId));
+                }
                 world.AddVehicle(v);
                 created++;
             }

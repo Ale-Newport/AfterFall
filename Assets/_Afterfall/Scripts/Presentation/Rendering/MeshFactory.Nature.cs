@@ -1091,7 +1091,7 @@ namespace Afterfall.Presentation
 
         // ================================================================ car wreck
 
-        private const int CarPaint = 0, CarRocker = 1, CarGlass = 2, CarUnder = 3, CarSkip = 4;
+        private const int CarPaint = 0, CarRocker = 1, CarGlass = 2, CarUnder = 3, CarSkip = 4, CarHood = 5, CarLid = 6;
 
         private static readonly Color CarRust = new Color(0.66f, 0.38f, 0.24f, 1f);
 
@@ -1442,7 +1442,7 @@ namespace Afterfall.Presentation
                 // Wipers resting on the windshield base, an antenna on the front fender.
                 foreach (float x in new[] { -0.32f, 0.22f })
                     ShadedBox(rubber, new Vector3(x, 1.0f, 0.9f), new Vector3(0.46f, 0.014f, 0.022f), Quaternion.Euler(-35f, 0f, 4f), 0.004f, (p, n) => new Color(0.6f, 0.6f, 0.6f, 1f));
-                Tube(trim, new[] { new Vector3(0.78f, 0.95f, 1.15f), new Vector3(0.79f, 1.3f, 1.08f), new Vector3(0.8f, 1.65f, 1.0f) }, new[] { 0.006f, 0.005f, 0.004f }, 4, (k, p, n) => chrome);
+                if (wheels) Tube(trim, new[] { new Vector3(0.78f, 0.95f, 1.15f), new Vector3(0.79f, 1.3f, 1.08f), new Vector3(0.8f, 1.65f, 1.0f) }, new[] { 0.006f, 0.005f, 0.004f }, 4, (k, p, n) => chrome);
             }
             Tube(trim, new[] { new Vector3(0.45f, 0.33f, -1.2f), new Vector3(0.5f, 0.3f, -1.9f), new Vector3(0.52f, 0.31f, zTail - 0.02f) }, new[] { 0.028f, 0.028f, 0.028f }, 6, (k, p, n) => new Color(0.75f, 0.55f, 0.45f, 0.7f), false, true);
 

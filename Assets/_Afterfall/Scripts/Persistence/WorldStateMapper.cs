@@ -48,7 +48,7 @@ namespace Afterfall.Persistence
             {
                 // A keyed node nobody has touched is remade from the layout when its chunk is near again.
                 if (!string.IsNullOrEmpty(n.SeedKey) && !n.Touched && !n.Depleted) continue;
-                dto.Nodes.Add(new NodeDto { Id = n.Id.Value, DefId = n.DefId, Position = n.Position, Yaw = n.Yaw, Scale = n.Scale, Remaining = n.RemainingHarvests, Depleted = n.Depleted, RespawnAt = n.RespawnAt, SeedKey = n.SeedKey ?? "" });
+                dto.Nodes.Add(new NodeDto { Id = n.Id.Value, DefId = n.DefId, Position = n.Position, Yaw = n.Yaw, Scale = n.Scale, Remaining = n.RemainingHarvests, Depleted = n.Depleted, RespawnAt = n.RespawnAt, SeedKey = n.SeedKey ?? "", FuelLitres = n.FuelLitres >= 0f ? n.FuelLitres : (float?)null });
             }
             dto.SeededChunks.AddRange(w.SeededChunks);
             dto.SeededChunks.Sort();
@@ -107,8 +107,8 @@ namespace Afterfall.Persistence
                     Id = v.Id.Value, DefId = v.DefId, Position = v.Position, Yaw = v.Yaw, Paint = v.Paint, Fuel = v.Fuel,
                     Engine = v.Engine, Body = v.Body, Tyres = v.Tyres, Battery = v.Battery, Locked = v.Locked, LockId = v.LockId,
                     KeyInIgnition = v.KeyInIgnition, Hotwired = v.Hotwired, WindowBroken = v.WindowBroken, EngineOn = v.EngineOn,
-                    DoorsOpen = v.DoorsOpen, Known = v.Known, Claimed = v.Claimed, OdometerMetres = v.OdometerMetres,
-                    DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage)
+                    DoorsOpen = v.DoorsOpen, TrunkOpen = v.TrunkOpen, HoodOpen = v.HoodOpen, GloveboxOpen = v.GloveboxOpen, Known = v.Known, Claimed = v.Claimed, OdometerMetres = v.OdometerMetres,
+                    DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null
                 });
             }
             MapNavigation nav = w.Navigation;
@@ -359,7 +359,7 @@ namespace Afterfall.Persistence
                 w.AddNode(new ResourceNodeState
                 {
                     Id = new EntityId(nd.Id), DefId = nd.DefId, Position = nd.Position, Yaw = nd.Yaw, Scale = nd.Scale, RemainingHarvests = nd.Remaining, Depleted = nd.Depleted, RespawnAt = nd.RespawnAt,
-                    SeedKey = nd.SeedKey ?? "", Touched = !string.IsNullOrEmpty(nd.SeedKey)
+                    SeedKey = nd.SeedKey ?? "", Touched = !string.IsNullOrEmpty(nd.SeedKey), FuelLitres = nd.FuelLitres ?? -1f
                 });
             }
 
@@ -456,11 +456,15 @@ namespace Afterfall.Persistence
                     Id = new EntityId(vd.Id), DefId = vd.DefId, Position = vd.Position, Yaw = vd.Yaw, Paint = vd.Paint, Fuel = vd.Fuel,
                     Engine = vd.Engine, Body = vd.Body, Tyres = vd.Tyres, Battery = vd.Battery, Locked = vd.Locked, LockId = vd.LockId ?? "",
                     KeyInIgnition = vd.KeyInIgnition, Hotwired = vd.Hotwired, WindowBroken = vd.WindowBroken, EngineOn = vd.EngineOn,
-                    DoorsOpen = vd.DoorsOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
+                    DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
                     DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? ""
                 };
                 var vdef = content.Vehicle(vd.DefId);
                 v.Storage = FromDto(vd.Storage, content, null, warnings) ?? new Inventory(w.Ids.Allocate(), content.Items, vdef.StorageSlots, vdef.StorageMaxWeight, null, vdef.Name + " trunk");
+                // Saves from before gloveboxes get an empty one (with a fresh id above every saved one).
+                if (vdef.HasGlovebox)
+                    v.Glovebox = FromDto(vd.Glovebox, content, InventoryFilter.Small(vdef.GloveboxItemWeight), warnings)
+                        ?? new Inventory(w.Ids.Allocate(), content.Items, vdef.GloveboxSlots, vdef.GloveboxMaxWeight, InventoryFilter.Small(vdef.GloveboxItemWeight), vdef.Name + " glovebox");
                 w.AddVehicle(v);
             }
             if (w.Player != null && w.Player.InVehicle && !w.Vehicles.ContainsKey(w.Player.VehicleId)) w.Player.VehicleId = EntityId.None;

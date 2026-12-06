@@ -202,6 +202,7 @@ namespace Afterfall.Presentation
             Check(s.Vehicles.SetLocked(sedan.Id, true).Ok && sedan.Locked, "Locked the sedan with its key");
             yield return Seconds(0.5f);
             yield return Capture("63_parked_at_the_gas_station");
+            yield return VehiclePartsScene(gc);
 
             // Save, reload, and find it where it was left.
             Vector3 parked = view.transform.position;
@@ -283,6 +284,152 @@ namespace Afterfall.Presentation
             Check(Vector3.Distance(a0, av.transform.position) > 12f, $"Rode the quad bike {Vector3.Distance(a0, av.transform.position):0} m (fuel {atv.Fuel:0.00} L left)");
             gc.ExitVehicle(true);
             yield return Seconds(0.5f);
+        }
+
+        /// <summary>
+        /// The parts of a car and fuel at the gas station: the cream sedan's driver door, glovebox (its key),
+        /// trunk (an empty jerrycan) and hood; filling the jerrycan at a pump over time and pouring it into the
+        /// car; and a burnt-out wreck that only gives scrap on a deliberate hold, never on a click.
+        /// </summary>
+        private IEnumerator VehiclePartsScene(GameController gc)
+        {
+            GameSession s = gc.Session;
+            WorldState w = s.World;
+            Line("— Vehicle parts and fuel —");
+            Afterfall.Domain.Vehicles.VehicleState car = w.Vehicles.Values.FirstOrDefault(v => v.SeedKey == "vehicle:route9_sedan");
+            VehicleView view = car != null ? gc.Sync.VehicleViewOf(car.Id) : null;
+            if (car == null || view == null)
+            {
+                Line("FAIL: the gas station's cream sedan is missing");
+                yield break;
+            }
+            var D = Afterfall.Domain.Vehicles.VehiclePart.Door;
+            // The driver's door: open it (its handle under the crosshair), and it swings out.
+            Vector3 left = view.transform.position - view.transform.right * 2.0f + view.transform.forward * 0.3f;
+            StandAndLook(gc, Ground(gc, left), view.DoorHandle(0));
+            yield return Seconds(0.6f);
+            gc.VehicleAction(view, new VehicleView.Aimed(D, 0), s.Vehicles.SetDoor(car.Id, 0, true));
+            yield return Seconds(0.3f);
+            bool reaching = gc.Player.Rig.Action == BodyAction.OpenDoor;
+            yield return Seconds(0.7f);
+            Check(car.DoorOpen(0) && reaching, "Opened the cream sedan's driver door (the survivor grips the handle and pulls)");
+            yield return Capture("66_sedan_driver_door_open");
+
+            // The glovebox, through the open door: the car's key is inside.
+            Check(s.Vehicles.SetGlovebox(car.Id, true).Ok && car.GloveboxOpen, "Opened the glovebox through the open front door");
+            gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox);
+            yield return Seconds(0.8f);
+            yield return Capture("67_glovebox_window");
+            bool keyInside = car.Glovebox != null && car.Glovebox.HasTagged(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, car.LockId);
+            OpResult tookKey = s.TakeAll(car.Glovebox.Id);
+            Check(keyInside && tookKey.Ok && s.Player.Inventory.HasTagged(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, car.LockId), $"Its key was in the glovebox and is now in the backpack ({car.LockId})");
+            gc.Ui.CloseWindow();
+            yield return Seconds(0.6f);
+            Check(gc.Player.Rig.Action != BodyAction.Search, "Closing the glovebox window ends the search");
+
+            // The trunk: open the lid at the back, an empty jerrycan inside.
+            Vector3 back = view.transform.position - view.transform.forward * 3.2f;
+            StandAndLook(gc, Ground(gc, back), view.transform.position + Vector3.up * 0.8f);
+            yield return Seconds(0.5f);
+            OpResult lid = s.Vehicles.SetTrunk(car.Id, true);
+            gc.VehicleAction(view, new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Trunk), lid);
+            yield return Seconds(1.0f);
+            Check(lid.Ok && car.TrunkOpen, "Opened the trunk lid: " + lid.Message);
+            yield return Capture("68_sedan_trunk_open");
+            gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Cargo);
+            yield return Seconds(0.6f);
+            yield return Capture("68b_trunk_window");
+            Check(car.Storage.Count(Afterfall.Domain.Vehicles.FuelRules.JerrycanEmpty) == 1 && s.TakeAll(car.Storage.Id).Ok && s.Player.Inventory.Count(Afterfall.Domain.Vehicles.FuelRules.JerrycanEmpty) >= 1,
+                "Took the empty jerrycan from the trunk");
+            gc.Ui.CloseWindow();
+
+            // The hood: up, and the engine bay is open for repairs.
+            Vector3 front = view.transform.position + view.transform.forward * 3.4f;
+            StandAndLook(gc, Ground(gc, front), view.transform.position + Vector3.up * 0.8f);
+            yield return Seconds(0.5f);
+            OpResult hood = s.Vehicles.SetHood(car.Id, true);
+            gc.VehicleAction(view, new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Hood), hood);
+            yield return Seconds(1.0f);
+            Check(hood.Ok && car.HoodOpen, "Opened the hood: " + hood.Message);
+            yield return Capture("69_sedan_hood_open");
+
+            // A pump: fill the jerrycan over time.
+            ResourceNodeView pump = FindObjectsByType<ResourceNodeView>(FindObjectsSortMode.None).Where(n => n.IsPump)
+                .OrderBy(n => Vector3.Distance(n.transform.position, view.transform.position)).FirstOrDefault();
+            if (pump == null)
+            {
+                Line("FAIL: no fuel pump near the gas station");
+                yield break;
+            }
+            StandAndLook(gc, FreeSpotNear(gc, pump.transform.position, 1.3f), pump.transform.position + Vector3.up);
+            yield return Seconds(0.6f);
+            gc.OpenPump(pump);
+            yield return Seconds(0.6f);
+            int can = -1;
+            for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
+                if (Afterfall.Domain.Vehicles.FuelRules.IsJerrycan(s.Player.Inventory.GetSlot(i).ItemId)) can = i;
+            float station = s.Fuel.Pump(pump.Id).FuelLitres;
+            gc.StartFuelAt(FuelEnd.Pump(pump.Id), FuelEnd.Can(can), pump.transform.position + Vector3.up * 0.9f);
+            yield return Seconds(3f);
+            yield return Capture("70_pump_filling_jerrycan");
+            yield return Seconds(4f);
+            float inCan = can >= 0 ? Afterfall.Domain.Vehicles.FuelRules.CanLitres(s.Player.Inventory.GetSlot(can)) : 0f;
+            float left2 = s.Fuel.Pump(pump.Id).FuelLitres;
+            Check(s.Fuel.Active && inCan > 4f && inCan < 20f, $"The pump fills the jerrycan over time ({inCan:0.0} L after 7 s at {FuelService.PumpRate} L/s)");
+            Check(Mathf.Abs((station - left2) - inCan) < 0.11f, $"The station's tank gave exactly what the can took ({station:0.0} -> {left2:0.0} L)");
+            Check(gc.Player.Rig.Action == BodyAction.Pump, "The survivor holds the nozzle while it pumps");
+            gc.Ui.CloseWindow();
+            yield return null;
+            Check(!s.Fuel.Active, "Closing the pump window stops the pump");
+
+            // Pour the can into the car at its filler.
+            float tank = car.Fuel;
+            Vector3 filler = Afterfall.Domain.Vehicles.VehicleRules.FillerPosition(car, view.Def).ToUnity();
+            Vector3 atFiller = filler + view.transform.right * 0.9f;
+            StandAndLook(gc, Ground(gc, atFiller), filler);
+            yield return Seconds(0.6f);
+            gc.StartFuel(FuelEnd.Can(can), FuelEnd.Vehicle(car.Id), view, new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.FuelFiller));
+            yield return Seconds(2.5f);
+            yield return Capture("71_pouring_the_jerrycan");
+            yield return Seconds(2f);
+            float poured = car.Fuel - tank;
+            Check(poured > 2.5f && gc.Player.Rig.Action == BodyAction.Pour, $"Poured {poured:0.0} L from the jerrycan into the tank ({tank:0.0} -> {car.Fuel:0.0} L), the can tipped at the filler");
+            s.Fuel.Stop("tour");
+            yield return null;
+            // Shut everything again.
+            s.Vehicles.SetHood(car.Id, false);
+            s.Vehicles.SetTrunk(car.Id, false);
+            s.Vehicles.SetGlovebox(car.Id, false);
+            s.Vehicles.SetDoor(car.Id, 0, false);
+            yield return Seconds(1f);
+            Check(!car.HoodOpen && !car.TrunkOpen && !car.GloveboxOpen && !car.DoorOpen(0), "Shut the hood, trunk, glovebox and door");
+
+            // A burnt-out wreck: it says what it is, a click does nothing, holding E salvages it.
+            ResourceNodeView wreck = FindObjectsByType<ResourceNodeView>(FindObjectsSortMode.None).Where(n => n.Def.Id == "wreck_car" && !n.BuiltDepleted)
+                .OrderBy(n => Vector3.Distance(n.transform.position, gc.Player.transform.position)).FirstOrDefault();
+            if (wreck == null)
+            {
+                Line("FAIL: no burnt-out wreck within view range");
+                yield break;
+            }
+            StandAndLook(gc, FreeSpotNear(gc, wreck.transform.position, 2.6f), wreck.transform.position + Vector3.up * 0.6f);
+            yield return Seconds(1f);
+            string prompt = wreck.Prompt(gc) ?? "";
+            Check(!wreck.PrimaryHarvests && wreck.HoldToInteract && prompt.Contains("Hold E") && prompt.Contains("not a working vehicle"), "A burnt-out wreck reads as scrap and needs a deliberate hold: " + prompt);
+            yield return Capture("72_burnt_out_wreck");
+            int scrap0 = s.Player.Inventory.Count("scrap_metal");
+            wreck.Interact(gc);
+            yield return Seconds(0.8f);
+            Check(s.Player.Inventory.Count("scrap_metal") == scrap0, "A tap of E on the wreck takes nothing");
+            float held = 0f;
+            while (held < 2.4f && s.Player.Inventory.Count("scrap_metal") == scrap0)
+            {
+                wreck.InteractHeld(gc, 0.25f);
+                held += 0.25f;
+                yield return Seconds(0.25f);
+            }
+            yield return Seconds(1f);
+            Check(s.Player.Inventory.Count("scrap_metal") > scrap0, $"Holding E for {held:0.0} s salvaged scrap ({scrap0} -> {s.Player.Inventory.Count("scrap_metal")})");
         }
 
         /// <summary>Drives a vehicle through <paramref name="points"/> (steering toward each, holding a speed), then brakes to a stop.</summary>
@@ -531,6 +678,28 @@ namespace Afterfall.Presentation
                 yield break;
             }
             yield return Capture("30_creative_locked");
+            // The controls reference: what is shown is read from the live bindings, so a rebind shows at once.
+            panel.ShowControls();
+            yield return Seconds(0.4f);
+            yield return Capture("30b_creative_controls");
+            var rows = Afterfall.Presentation.UI.ControlsReference.Sections(gc.Input).SelectMany(x => x.Rows).ToList();
+            string flight = rows.FirstOrDefault(r => r.Function == "Free flight").Keys ?? "";
+            Check(rows.Count >= 30 && flight == GameInput.Display(gc.Input.FreeFlight, 0) && rows.Any(r => r.Function == "Walk") && rows.Count(r => r.NeedsTools) >= 6,
+                $"F6 → Controls lists {rows.Count} functions with their live keys (free flight: {flight}), marking {rows.Count(r => r.NeedsTools)} that need Creative or developer tools");
+            gc.Ui.CloseWindow();
+            gc.Ui.OpenHelp();
+            yield return Seconds(0.4f);
+            Check(gc.Ui.CurrentWindow is HelpWindow, "F1 opens the help window with the same live controls reference");
+            yield return Capture("30c_help_controls");
+            gc.Ui.CloseWindow();
+            gc.Ui.ToggleCreativePanel();
+            yield return Seconds(0.3f);
+            panel = gc.Ui.CurrentWindow as CreativePanel;
+            if (panel == null)
+            {
+                Line("FAIL: F6 did not reopen the creative panel");
+                yield break;
+            }
             Check(s.Creative.EnableDeveloperTools().Ok && s.Creative.Enabled, $"Developer tools enabled; the save is labelled \"{s.World.Settings.ModeLabel()}\"");
             panel.ShowItems("");
             yield return Seconds(0.3f);

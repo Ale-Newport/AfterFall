@@ -20,10 +20,10 @@ namespace Afterfall.Tests
         private static void StandBy(GameSession s, VehicleState v) => s.Player.Position = v.Position + new Vec3(1.8f, 0f, 0f);
 
         [Test]
-        public void NewGame_PlacesThreeAbandonedVehicles_EachReachedADifferentWay()
+        public void NewGame_PlacesFourAbandonedVehicles_EachReachedADifferentWay()
         {
             GameSession s = TestSupport.NewSession();
-            Assert.AreEqual(3, s.World.Vehicles.Count);
+            Assert.AreEqual(4, s.World.Vehicles.Count, "the sedan, the pickup, the quad bike and the car that ran dry at the gas station");
             VehicleState sedan = Seeded(s, "vehicle:millbrook_sedan");
             Assert.IsTrue(sedan.Locked);
             Structure kitchen = s.World.Structures.Values.Single(x => x.SeedKey == BuildingPlans.MillbrookApartmentsId + ":flat2:kitchen");

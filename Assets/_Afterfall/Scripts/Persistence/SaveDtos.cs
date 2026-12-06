@@ -171,12 +171,18 @@ namespace Afterfall.Persistence
         public bool WindowBroken { get; set; }
         public bool EngineOn { get; set; }
         public int DoorsOpen { get; set; }
+        public bool TrunkOpen { get; set; }
+        public bool HoodOpen { get; set; }
+        public bool GloveboxOpen { get; set; }
         public bool Known { get; set; }
         public bool Claimed { get; set; }
         public double OdometerMetres { get; set; }
         public bool DebugSpawned { get; set; }
         public string SeedKey { get; set; } = "";
         public InventoryDto Storage { get; set; }
+
+        /// <summary>Null in saves from before gloveboxes (an empty one is made on load).</summary>
+        public InventoryDto Glovebox { get; set; }
     }
 
     public sealed class NodeDto
@@ -190,6 +196,9 @@ namespace Afterfall.Persistence
         public bool Depleted { get; set; }
         public double RespawnAt { get; set; }
         public string SeedKey { get; set; } = "";
+
+        /// <summary>A fuel pump's litres left (null: never used, or a save from before pumps held fuel).</summary>
+        public float? FuelLitres { get; set; }
     }
 
     public sealed class DropDto

@@ -338,6 +338,19 @@ namespace Afterfall.Domain.World
                 var side = new Vec3(-d.Z, 0, d.X) * (rng.NextFloat() < 0.5f ? -1f : 1f) * (s.Half - 1.5f);
                 node("wreck_car", p.X + side.X, p.Z + side.Z, (float)(Math.Atan2(d.X, d.Z) * 180.0 / Math.PI) + rng.Range(-25f, 25f), 1f);
             }
+            // Ordinary cars left at the roadside: real vehicles, from their own stream so nothing above moves.
+            var parked = DeterministicRandom.Derive(_seed, $"parked:{c.X}:{c.Z}");
+            int pn = 0;
+            foreach (Seg s in SegsInChunk(c))
+            {
+                if (s.Rail || parked.NextFloat() > 0.05f) continue;
+                Vec3 p = Vec3.Lerp(s.A, s.B, parked.Range(0.15f, 0.85f));
+                if (OverWater(p.X, p.Z, 20f) || layout.Height.SlopeDegrees(p.X, p.Z) > 9f) continue;
+                Vec3 d = (s.B - s.A).Normalized;
+                var side = new Vec3(-d.Z, 0, d.X) * (parked.NextFloat() < 0.5f ? -1f : 1f) * Math.Max(0.5f, s.Half - 1.3f);
+                float yaw = (float)(Math.Atan2(d.X, d.Z) * 180.0 / Math.PI) + (parked.NextFloat() < 0.5f ? 180f : 0f) + parked.Range(-5f, 5f);
+                c.Vehicles.Add(WorldGenerator.ParkedVehicle(parked, $"vehicle:road:{c.X}_{c.Z}:{pn++}", layout.Ground(p.X + side.X, p.Z + side.Z), yaw, "Kessel", true));
+            }
             int spawns = rng.Range(0, 3);
             for (int i = 0; i < spawns; i++)
             {

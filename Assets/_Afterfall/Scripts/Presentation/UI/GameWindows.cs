@@ -187,7 +187,7 @@ namespace Afterfall.Presentation.UI
             Inventory inv = Gc.Session.Player.Inventory;
             if (e.button == 1)
             {
-                Report(Gc.Session.UseItem(slot.Index));
+                Report(Gc.UseItem(slot.Index));
                 return;
             }
             if (e.shiftKey)
@@ -245,7 +245,8 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_detailIcon, true);
             _detailTitle.text = $"{d.Name} ×{st.Quantity}";
             var lines = new List<string> { d.Description, $"Category: {d.Category} · {d.Weight:0.##} kg each" };
-            if (d.HasDurability) lines.Add($"Durability {st.Durability}/{d.MaxDurability}");
+            if (Afterfall.Domain.Vehicles.FuelRules.IsJerrycan(d.Id)) lines.Add("Fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(st, Gc.Session.Content.Items));
+            else if (d.HasDurability) lines.Add($"Durability {st.Durability}/{d.MaxDurability}");
             if (d.Consumable != null)
             {
                 var fx = new List<string>();
@@ -263,7 +264,7 @@ namespace Afterfall.Presentation.UI
                 _detailActions.Clear();
                 _detailActions.userData = st.ItemId + _selected;
                 int slot = _selected;
-                if (d.Consumable != null || d.Tool != null) _detailActions.Add(UiKit.Btn(d.Consumable != null ? "Use" : "Equip", () => Report(Gc.Session.UseItem(slot)), "btn--small"));
+                if (d.Consumable != null || d.Tool != null) _detailActions.Add(UiKit.Btn(d.Consumable != null ? "Use" : "Equip", () => Report(Gc.UseItem(slot)), "btn--small"));
                 _detailActions.Add(UiKit.Btn("Drop 1", () => Report(Gc.Session.DropFromSlot(slot, 1)), "btn--small"));
                 _detailActions.Add(UiKit.Btn("Drop stack", () => { Report(Gc.Session.DropFromSlot(slot, 9999)); _selected = -1; }, "btn--small"));
             }

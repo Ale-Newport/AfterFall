@@ -310,6 +310,7 @@ namespace Afterfall.Domain.World
             Vehicles[v.Id] = v;
             Ids.EnsureAbove(v.Id);
             RegisterInventory(v.Storage, v.Id);
+            if (v.Glovebox != null) RegisterInventory(v.Glovebox, v.Id);
             MarkChanged();
         }
 
@@ -317,6 +318,7 @@ namespace Afterfall.Domain.World
         {
             if (!Vehicles.TryGetValue(id, out var v)) return;
             UnregisterInventory(v.Storage);
+            if (v.Glovebox != null) UnregisterInventory(v.Glovebox);
             Vehicles.Remove(id);
             if (Player != null && Player.VehicleId == id) Player.VehicleId = EntityId.None;
             MarkChanged();

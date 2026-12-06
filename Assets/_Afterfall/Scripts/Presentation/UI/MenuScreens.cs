@@ -309,19 +309,15 @@ namespace Afterfall.Presentation.UI
             Root.Add(UiKit.Text("Controls", "title"));
             var cols = Root.Put(UiKit.Div("row"));
             cols.style.alignItems = Align.FlexStart;
-            cols.Add(UiKit.Text(
-                "WASD move · Shift sprint · C/Ctrl crouch · Space jump\n" +
-                "Mouse look · wheel zoom\n" +
-                "E interact / hold E to build · LMB attack or harvest\n" +
-                "1–8 hotbar · Q drop held item\n" +
-                "I backpack & crafting · B construction\n" +
-                "R rotate blueprint · RMB cancel placement\n" +
-                "Tab strategic view (WASD pan, Q/E rotate, wheel zoom, LMB select)\n" +
-                "F5 quick save · F9 quick load · F3 diagnostics · Esc menu\n" +
-                "M world map (LMB waypoint, RMB marker, drag pan, wheel zoom) · = / - minimap zoom\n" +
-                "F6 creative & developer panel · F7 free flight (Creative or developer tools)\n" +
-                "In flight: WASD along the view · Space up · Ctrl/C down · Shift boost · wheel speed", "wrap", "grow"));
-            cols.Add(UiKit.Text(
+            // The keys as bound now (rebinding shows here at once), with how to use them.
+            var keys = cols.Put(new ScrollView(ScrollViewMode.Vertical));
+            keys.style.width = 860;
+            keys.style.flexShrink = 0;
+            keys.style.height = 600;
+            keys.style.marginRight = 16;
+            keys.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
+            keys.Add(ControlsReference.Build(ui.App.Input));
+            Label guide = cols.Put(UiKit.Text(
                 "Getting started\n" +
                 "1. Loot the supply crate at your camp. Gather fiber, branches and stones by hand.\n" +
                 "2. Craft rope and a stone axe (I). Equip it and chop trees.\n" +
@@ -330,7 +326,13 @@ namespace Afterfall.Presentation.UI
                 "5. Smelt ingots. Recover the generator schematic at the Ridge Substation (dangerous).\n" +
                 "6. Build a generator and a Machine Workshop next to it; fuel with cans from the gas station or charcoal.\n" +
                 "7. Machine gears to unlock the electric water pump — clean water forever.\n" +
-                "Noise and light attract the infected. Night is dangerous. Machines explain why they stop.", "wrap", "grow"));
+                "Noise and light attract the infected. Night is dangerous. Machines explain why they stop.\n\n" +
+                "Vehicles: aim at a part. E opens a door, gets in through the driver's door, opens the glovebox through the passenger's, " +
+                "lifts the trunk lid or the hood; F closes it again. Fuel: E at a gas station pump fills a vehicle or a jerrycan; " +
+                "E at the filler pours a jerrycan in, F siphons. Burnt-out wrecks are scrap: hold E to salvage them.", "wrap", "grow"));
+            guide.style.whiteSpace = WhiteSpace.Normal;
+            guide.style.flexShrink = 1;
+            guide.style.minWidth = 0;
             Root.Add(UiKit.Btn("Close", () => ui.CloseWindow(), "btn--primary"));
         }
 

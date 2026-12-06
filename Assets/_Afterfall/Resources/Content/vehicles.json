@@ -28,7 +28,14 @@
     "hotwireDifficulty": 0.4,
     "engineNoise": 24,
     "visual": "sedan",
-    "paints": ["#2F5E8C", "#8C2A22", "#D8D2C0", "#4A5A3C"]
+    "paints": ["#2F5E8C", "#8C2A22", "#D8D2C0", "#4A5A3C"],
+    "cargo": "Trunk",
+    "gloveboxSlots": 4,
+    "gloveboxMaxWeight": 3,
+    "gloveboxItemWeight": 1.5,
+    "fillerX": 0.9,
+    "fillerY": 0.82,
+    "fillerZ": -1.72
   },
   {
     "id": "pickup",
@@ -59,7 +66,14 @@
     "hotwireDifficulty": 0.25,
     "engineNoise": 30,
     "visual": "pickup",
-    "paints": ["#7A2A1E", "#3A4A5A", "#C9B48A", "#3D4A33"]
+    "paints": ["#7A2A1E", "#3A4A5A", "#C9B48A", "#3D4A33"],
+    "cargo": "Bed",
+    "gloveboxSlots": 4,
+    "gloveboxMaxWeight": 3,
+    "gloveboxItemWeight": 1.5,
+    "fillerX": 0.92,
+    "fillerY": 0.85,
+    "fillerZ": -0.9
   },
   {
     "id": "atv",
@@ -90,6 +104,11 @@
     "hotwireDifficulty": 0.15,
     "engineNoise": 22,
     "visual": "atv",
-    "paints": ["#B5541E", "#3C5A2C", "#2C3E5C", "#8A8A84"]
+    "paints": ["#B5541E", "#3C5A2C", "#2C3E5C", "#8A8A84"],
+    "cargo": "Rack",
+    "gloveboxSlots": 0,
+    "fillerX": 0.0,
+    "fillerY": 0.86,
+    "fillerZ": 0.22
   }
 ]

@@ -148,8 +148,11 @@ namespace Afterfall.Presentation
 
         private static void Car(Transform root, int v, bool stripped)
         {
-            Mesh[] car = MeshFactory.NatureCar(v, stripped);
-            Material body = stripped ? MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.52f, 0.4f, 0.31f), doubleSided: true) : Paint;
+            // A wreck is always a burnt-out, stripped shell (no glass, doors gone, sat on bare rims), so it can never be
+            // mistaken for one of the world's real, usable vehicles; salvaged, only rusted metal is left.
+            Mesh[] car = MeshFactory.NatureCar(v, true);
+            Material body = stripped ? MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.52f, 0.4f, 0.31f), doubleSided: true)
+                : MaterialLibrary.Surface(Art.NatureSurfaces.Corrosion, new Color(0.3f, 0.24f, 0.21f), 0.15f, doubleSided: true);
             Shapes.Mesh(root, "Body", car[0], body, Vector3.zero);
             Shapes.Mesh(root, "Trim", car[1], Trim, Vector3.zero);
             if (car[2] != null) Shapes.Mesh(root, "Windows", car[2], MaterialLibrary.Surface(Art.Surface.Glass, new Color(0.16f, 0.18f, 0.19f)), Vector3.zero);

@@ -22,16 +22,11 @@ namespace Afterfall.Presentation
         /// <summary>Splat map resolution (texels across the whole map).</summary>
         public const int SplatResolution = 1024;
 
-        /// <summary>Global shader texture holding the average ground colour (sRGB) across the map.</summary>
-        public static readonly int GroundTintId = Shader.PropertyToID("_AfterfallGroundTint");
-        /// <summary>Global vector mapping world XZ to <see cref="GroundTintId"/> UVs (xy scale, zw offset).</summary>
-        public static readonly int GroundTintRectId = Shader.PropertyToID("_AfterfallGroundTintRect");
 
 
 
         private static TerrainLayer[] _layers;
         private static Task<LayerPixels[]> _pendingLayers;
-        private static Color[] _layerMeans;
         private static Material _terrainMaterial, _waterMaterial;
         private static Texture2D _ripples;
 
@@ -94,8 +89,6 @@ namespace Afterfall.Presentation
             return t;
         }
 
-        /// <summary>Average colour of the layers, per layer (for the ground tint); null until the layers exist.</summary>
-        public static Color[] LayerMeans => _layerMeans;
 
         // ------------------------------------------------------------------ layers
 
@@ -147,12 +140,10 @@ namespace Afterfall.Presentation
             TerrainLayerArt[] art = TerrainSurfaces.Layers;
             int size = TerrainSurfaces.Resolution;
             _layers = new TerrainLayer[art.Length];
-            _layerMeans = new Color[art.Length];
             for (int i = 0; i < art.Length; i++)
             {
                 Texture2D diffuse = Upload(art[i].Name + " diffuse", size, pixels[i].Color, false);
                 Texture2D normal = Upload(art[i].Name + " normal", size, pixels[i].Normal, true);
-                _layerMeans[i] = pixels[i].Mean;
                 // Offset every layer differently so their repeats never line up.
                 var offset = new Vector2(TextureSynth.Hash01(i, 0, 811) * art[i].TileMeters, TextureSynth.Hash01(i, 1, 811) * art[i].TileMeters);
                 _layers[i] = new TerrainLayer
@@ -652,64 +643,6 @@ namespace Afterfall.Presentation
                     Over(w, TerrainSurfaces.DryGrass, Smooth(1f, 0.6f, d) * 0.25f);
                     break;
             }
-        }
-
-        /// <summary>
-        /// The average ground colour per 2 m cell across the whole map (sRGB), for the ground cover
-        /// shader to match the ground it grows from. Tiles fill their part as they are painted.
-        /// </summary>
-        public static Texture2D CreateGroundTint(WorldLayout layout)
-        {
-            // Half a texel per metre, but at most 4096² (16 m per texel across the 64 km basin).
-            int res = Mathf.Clamp(Mathf.CeilToInt(layout.Size / 2f), 64, 4096);
-            var tex = new Texture2D(res, res, TextureFormat.RGBA32, false, false)
-            {
-                name = "Ground tint",
-                wrapMode = TextureWrapMode.Clamp,
-                filterMode = FilterMode.Bilinear
-            };
-            var px = new Color32[res * res];
-            for (int i = 0; i < px.Length; i++) px[i] = new Color32(96, 104, 64, 255);
-            tex.SetPixels32(px);
-            tex.Apply(false, false);
-            Shader.SetGlobalTexture(GroundTintId, tex);
-            float k = (res - 1f) / res / layout.Size;
-            Shader.SetGlobalVector(GroundTintRectId, new Vector4(k, k, 0.5f / res, 0.5f / res));
-            return tex;
-        }
-
-        /// <summary>Re-aims the ground tint (sampled at Unity positions) after the floating origin moved.</summary>
-        public static void ShiftGroundTint(WorldLayout layout, Vector3 origin)
-        {
-            int res = Mathf.Clamp(Mathf.CeilToInt(layout.Size / 2f), 64, 4096);
-            float k = (res - 1f) / res / layout.Size;
-            Shader.SetGlobalVector(GroundTintRectId, new Vector4(k, k, 0.5f / res + origin.x * k, 0.5f / res + origin.z * k));
-        }
-
-        /// <summary>Writes one painted tile's average ground colour into the map-wide tint texture.</summary>
-        public static void PublishGroundTint(GroundWeights splat, Texture2D tint, float worldSize)
-        {
-            int tres = tint.width;
-            float texel = worldSize / tres;
-            int x0 = Mathf.Clamp(Mathf.FloorToInt(splat.OriginX / texel), 0, tres - 1), z0 = Mathf.Clamp(Mathf.FloorToInt(splat.OriginZ / texel), 0, tres - 1);
-            int n = Mathf.Min(tres - x0, Mathf.CeilToInt(splat.Size / texel)), m = Mathf.Min(tres - z0, Mathf.CeilToInt(splat.Size / texel));
-            var px = new Color32[n * m];
-            Color[] means = _layerMeans;
-            int layers = splat.Layers;
-            var w = new float[layers];
-            for (int tz = 0; tz < m; tz++)
-            {
-                for (int tx = 0; tx < n; tx++)
-                {
-                    float wx = (x0 + tx + 0.5f) * texel, wz = (z0 + tz + 0.5f) * texel;
-                    splat.Sample(wx, wz, w);
-                    Color sum = Color.black;
-                    for (int l = 0; l < layers && l < means.Length; l++) sum += means[l] * w[l];
-                    px[tz * n + tx] = new Color(Mathf.LinearToGammaSpace(sum.r), Mathf.LinearToGammaSpace(sum.g), Mathf.LinearToGammaSpace(sum.b), 1f);
-                }
-            }
-            tint.SetPixels32(x0, z0, n, m, px);
-            tint.Apply(false, false);
         }
 
         // ------------------------------------------------------------------ water

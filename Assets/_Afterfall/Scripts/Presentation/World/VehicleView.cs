@@ -31,6 +31,11 @@ namespace Afterfall.Presentation
         private float _restReport, _crashCooldown, _upsideDown;
         private float _doorHold;
         private Collider[] _colliders;
+        private Transform _hood, _lid, _gate, _glove;
+        private float _hoodAngle, _lidAngle, _gateAngle, _gloveAngle;
+        private float[] _doorSpanFront = new float[0], _doorSpanBack = new float[0];
+        private Vector3 _wheelLeft, _wheelRight;
+        private bool _settled;
 
         public VehicleDefinition Def { get; private set; }
         public Transform Seat { get; private set; }
@@ -97,6 +102,19 @@ namespace Afterfall.Presentation
                 _doors[i] = door;
                 _doorSides[i] = d.Side;
             }
+            _doorSpanFront = new float[m.Doors.Count];
+            _doorSpanBack = new float[m.Doors.Count];
+            for (int i = 0; i < m.Doors.Count; i++)
+            {
+                _doorSpanFront[i] = m.Doors[i].Hinge.z;
+                _doorSpanBack[i] = m.Doors[i].Hinge.z - m.Doors[i].Paint.bounds.size.z;
+            }
+            _hood = Panel(model, "Hood", m.Hood, m.HoodHinge, PaintMat);
+            _lid = Panel(model, "TrunkLid", m.Lid, m.LidHinge, PaintMat);
+            _gate = Panel(model, "Tailgate", m.Tailgate, m.TailgateHinge, PaintMat);
+            _glove = Panel(model, "GloveboxLid", m.Glovebox, m.GloveboxHinge, RubberMat);
+            _wheelLeft = m.WheelLeft;
+            _wheelRight = m.WheelRight;
 
             float[] zs = { Def.WheelFrontZ, Def.WheelFrontZ, Def.WheelRearZ, Def.WheelRearZ };
             float[] xs = { -Def.WheelHalfTrack, Def.WheelHalfTrack, -Def.WheelHalfTrack, Def.WheelHalfTrack };
@@ -164,6 +182,17 @@ namespace Afterfall.Presentation
             SetActivePhysics(false);
         }
 
+        /// <summary>A hinged panel (hood, trunk lid, tailgate, glovebox lid) on a pivot at its hinge; null when the model has none.</summary>
+        private static Transform Panel(Transform model, string name, Mesh mesh, Vector3 hinge, Material mat)
+        {
+            if (mesh == null || mesh.vertexCount == 0) return null;
+            var pivot = new GameObject(name).transform;
+            pivot.SetParent(model, false);
+            pivot.localPosition = hinge;
+            Shapes.Mesh(pivot, "Panel", mesh, mat, Vector3.zero);
+            return pivot;
+        }
+
         private void Box(string name, Vector3 center, Vector3 size)
         {
             var go = new GameObject(name);
@@ -210,9 +239,17 @@ namespace Afterfall.Presentation
             for (int i = 0; i < _doors.Length; i++)
             {
                 bool open = (v.DoorsOpen & (1 << i)) != 0 || (i == 0 && _doorHold > 0f);
-                _doorAngles[i] = Mathf.MoveTowards(_doorAngles[i], open ? DoorOpenDegrees : 0f, 200f * dt);
+                // Doors ease open and swing shut a little faster, as a pushed door does.
+                float target = open ? DoorOpenDegrees : 0f;
+                float speed = open ? 150f : 230f;
+                _doorAngles[i] = Mathf.MoveTowards(_doorAngles[i], target, speed * dt * (0.35f + 0.65f * Mathf.Sin(Mathf.Clamp01(Mathf.Abs(_doorAngles[i] - target) / DoorOpenDegrees + 0.15f) * Mathf.PI * 0.5f)));
                 _doors[i].localRotation = Quaternion.Euler(0f, -_doorSides[i] * _doorAngles[i], 0f);
             }
+            AnimatePanel(_hood, ref _hoodAngle, v.HoodOpen ? -50f : 0f, 90f, dt);
+            AnimatePanel(_lid, ref _lidAngle, v.TrunkOpen ? 64f : 0f, 110f, dt);
+            AnimatePanel(_gate, ref _gateAngle, v.TrunkOpen ? -90f : 0f, 160f, dt);
+            AnimatePanel(_glove, ref _gloveAngle, v.GloveboxOpen ? -75f : 0f, 220f, dt);
+            if (!_settled && !_rb.isKinematic && dist < 60f) SettleIfBlocked(v);
 
             for (int i = 0; i < 4; i++)
             {
@@ -320,6 +357,46 @@ namespace Afterfall.Presentation
             _gc.Audio?.PlayAt("swing", c.GetContact(0).point, Mathf.Clamp01(speed / 15f));
         }
 
+        private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)
+        {
+            if (panel == null) return;
+            angle = Mathf.MoveTowards(angle, target, speed * dt);
+            panel.localRotation = Quaternion.Euler(angle, 0f, 0f);
+        }
+
+        /// <summary>
+        /// A vehicle the world placed (never moved by anyone) that finds itself overlapping a building, a
+        /// prop or another vehicle when its surroundings appear is moved to the nearest clear spot, so no
+        /// parked car is ever left inside a wall (or launched out of one by the physics).
+        /// </summary>
+        private void SettleIfBlocked(VehicleState v)
+        {
+            _settled = true;
+            if (v.Known || v.OdometerMetres > 0.0 || v.DebugSpawned) return;
+            int blockers = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Vehicle);
+            Vector3 half = new Vector3(Def.SizeX * 0.5f, Def.SizeY * 0.4f, Def.SizeZ * 0.5f);
+            if (!Blocked(transform.position, transform.rotation, half, blockers)) return;
+            for (float r = 2f; r <= 16f; r += 2f)
+                for (int k = 0; k < 12; k++)
+                {
+                    float a = k * 30f;
+                    Vector3 p = transform.position + Quaternion.Euler(0f, a, 0f) * Vector3.forward * r;
+                    if (!Physics.Raycast(p + Vector3.up * 30f, Vector3.down, out RaycastHit ground, 60f, Layers.Mask(Layers.Terrain) | 1, QueryTriggerInteraction.Ignore)) continue;
+                    p.y = ground.point.y;
+                    if (Vector3.Angle(ground.normal, Vector3.up) > 12f || Blocked(p, transform.rotation, half, blockers)) continue;
+                    Place(p.ToSim(), transform.eulerAngles.y);
+                    _gc.Session.Vehicles.ReportResting(Id, p.ToSim(), transform.eulerAngles.y);
+                    return;
+                }
+        }
+
+        private bool Blocked(Vector3 at, Quaternion rot, Vector3 half, int mask)
+        {
+            foreach (Collider c in Physics.OverlapBox(at + Vector3.up * (half.y + 0.35f), half, rot, mask, QueryTriggerInteraction.Ignore))
+                if (!c.transform.IsChildOf(transform)) return true;
+            return false;
+        }
+
         /// <summary>Holds the driver's door open for a moment (getting in or out).</summary>
         public void SwingDriverDoor() => _doorHold = 1.1f;
 
@@ -342,27 +419,6 @@ namespace Afterfall.Presentation
                 if (c != null) c.gameObject.tag = ignored ? "Player" : "Untagged";
         }
 
-        // ------------------------------------------------------------ interaction
-
-        public bool HoldToInteract => false;
-        public bool PrimaryHarvests => false;
-        public Vector3 FocusPoint => transform.position + Vector3.up * 0.9f;
-
-        public string Prompt(GameController gc)
-        {
-            if (!gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState v)) return null;
-            string state = $"{Def.Name}: {VehicleRules.Summary(v, Def)}";
-            if (v.Locked)
-            {
-                bool key = VehicleRules.HasKey(gc.Session.Player.Inventory, v);
-                return key ? $"[E] Unlock and get in (you have the key to {v.LockId}) · [R] Inspect\n{state}"
-                    : $"Locked — needs the key to {v.LockId} · [Hold X] Smash a window (loud) · [R] Inspect\n{state}";
-            }
-            return $"[E] Get in · [R] Inspect and trunk\n{state}";
-        }
-
-        public void Interact(GameController gc) => gc.EnterVehicle(this);
-
-        public void InteractHeld(GameController gc, float dt) { }
+        // (Interaction with the vehicle's parts: VehicleView.Parts.cs.)
     }
 }

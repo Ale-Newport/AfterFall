@@ -104,7 +104,6 @@ namespace Afterfall.Presentation
             _worldRoot.SetParent(transform, false);
             TerrainTiles = gameObject.AddComponent<TerrainStreamer>();
             TerrainTiles.Initialize(this, Session.World.Layout, Session.World.Seed, _worldRoot);
-            WorldBuilder.ShiftGroundTint(Session.World.Layout, Conversions.Origin);
             // The ground around the survivor is built before play begins; the rest streams in.
             TerrainTiles.BuildAround(Session.Player.Position.ToUnity(), WorldBuilder.TileSize * 0.75f);
             CharacterModels.Preload();
@@ -158,7 +157,6 @@ namespace Afterfall.Presentation
             else if (Session.Player.InVehicle) Session.Vehicles.ForceExit();
             gameObject.AddComponent<DayNightCycle>().Initialize(this);
             gameObject.AddComponent<WeatherView>().Initialize(this);
-            gameObject.AddComponent<GroundCover>().Initialize(this);
             Build = gameObject.AddComponent<BuildController>();
             Build.Initialize(this);
             Tactical = new GameObject("Tactical").AddComponent<TacticalController>();
@@ -237,7 +235,6 @@ namespace Afterfall.Presentation
             if (Player.Vehicle == null) Player.Teleport(Player.transform.position - delta); // at the wheel the survivor moves with the vehicle (under the anchor)
             CameraRig.OnWorldShifted(Player.transform, -delta);
             Shader.SetGlobalVector("_AfterfallOrigin", new Vector4(Conversions.Origin.x, 0f, Conversions.Origin.z, 0f));
-            WorldBuilder.ShiftGroundTint(Session.World.Layout, Conversions.Origin);
             Physics.SyncTransforms();
             if (_surface != null)
             {
@@ -245,7 +242,6 @@ namespace Afterfall.Presentation
                 _surface.AddData();
             }
             Sync.OnWorldShifted();
-            GetComponent<GroundCover>()?.OnWorldShifted();
             OriginShifts++;
         }
 
@@ -444,6 +440,16 @@ namespace Afterfall.Presentation
             else if (NearWater()) CurrentPrompt = "[E] Drink from the lake";
 
             GameInput i = Input;
+            // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it.
+            if (Session.Fuel.Active)
+            {
+                Session.Fuel.Level(Session.Fuel.To, out float now, out float cap);
+                string from = Session.Fuel.From.Point == Afterfall.Services.FuelPoint.Pump ? "Cranking the pump" : Session.Fuel.From.Point == Afterfall.Services.FuelPoint.Vehicle ? "Siphoning" : "Pouring";
+                CurrentPrompt = $"{from} into {Session.Fuel.Describe(Session.Fuel.To)}: {now:0.0} / {cap:0} L (+{Session.Fuel.Moved:0.0} L) · [E] Stop";
+                if (i.Interact.WasPressedThisFrame()) Session.Fuel.Stop("you stop.");
+                return;
+            }
+            if (i.Engine.WasPressedThisFrame() && _target is VehicleView parked) parked.Secondary(this);
             if (i.Interact.WasPressedThisFrame())
             {
                 _holdTick = 0f;
@@ -452,6 +458,7 @@ namespace Afterfall.Presentation
                 {
                     OpResult r = Session.DrinkFromWater();
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
+                    if (r.Ok) Player.Act(BodyAction.Harvest, Player.transform.position + Player.transform.forward);
                 }
             }
             else if (i.Interact.IsPressed() && _target != null && _target.HoldToInteract)
@@ -501,21 +508,29 @@ namespace Afterfall.Presentation
             }
             else _demolishHold = 0f;
 
-            if (i.Primary.WasPressedThisFrame() || (i.Primary.IsPressed() && Session.Now >= Session.Player.NextActionTime && _target is ResourceNodeView))
+            if (i.Primary.WasPressedThisFrame() || (i.Primary.IsPressed() && Session.Now >= Session.Player.NextActionTime && _target is ResourceNodeView held && held.PrimaryHarvests))
             {
-                if (_target is ResourceNodeView node) HarvestTarget(node);
+                if (_target is ResourceNodeView node && node.PrimaryHarvests) HarvestTarget(node);
                 else MeleeAttack();
             }
         }
 
+        /// <summary>Where the interaction ray met the current target (null when it was found by proximity): picks a vehicle's part.</summary>
+        public Vector3? AimPoint { get; private set; }
+
         private IInteractable FindTarget()
         {
+            AimPoint = null;
             Ray ray = CameraRig.AimRay(false);
             float camToPlayer = Vector3.Distance(ray.origin, Player.transform.position + Vector3.up * 1.4f);
             if (Physics.Raycast(ray, out RaycastHit hit, camToPlayer + 3.5f, Layers.InteractMask, QueryTriggerInteraction.Collide))
             {
                 IInteractable it = hit.collider.GetComponentInParent<IInteractable>();
-                if (it != null && Vector3.Distance(Player.transform.position, hit.point) <= GameSession.InteractRange + 1.2f && InSight(it, hit.point)) return it;
+                if (it != null && Vector3.Distance(Player.transform.position, hit.point) <= GameSession.InteractRange + 1.2f && InSight(it, hit.point))
+                {
+                    AimPoint = hit.point;
+                    return it;
+                }
             }
             // Fallback: nearest interactable in front of the player (helps at close range).
             Collider[] near = Physics.OverlapSphere(Player.transform.position + Player.transform.forward * 1.2f + Vector3.up, 1.6f, Layers.Mask(Layers.Interactable, Layers.Resource, Layers.Structure), QueryTriggerInteraction.Collide);
@@ -587,15 +602,66 @@ namespace Afterfall.Presentation
             return false;
         }
 
+        /// <summary>Uses a backpack item (eat, drink, apply, equip); eating and drinking are seen.</summary>
+        public OpResult UseItem(int slot)
+        {
+            ItemStack st = Session.Player.Inventory.GetSlot(slot);
+            ItemDefinition def = st.IsEmpty ? null : Session.Content.Items.Get(st.ItemId);
+            OpResult r = Session.UseItem(slot);
+            if (r.Ok && def?.Consumable != null && Player.Vehicle == null)
+                Player.Act(def.Consumable.Thirst > def.Consumable.Hunger ? BodyAction.Drink : BodyAction.Eat, Player.transform.position + Player.transform.forward * 0.3f + Vector3.up * 1.6f);
+            return r;
+        }
+
+        /// <summary>The body action that goes with the held item: a punch bare-handed, a chop with an axe, and so on.</summary>
+        public BodyAction StrikeFor(ItemDefinition held)
+        {
+            switch (held?.Tool?.Type ?? ToolType.None)
+            {
+                case ToolType.Axe: return BodyAction.Chop;
+                case ToolType.Pickaxe: return BodyAction.Mine;
+                case ToolType.Hammer: return BodyAction.Hammer;
+                case ToolType.Knife: return BodyAction.Punch;
+                case ToolType.Weapon: return BodyAction.Bat;
+                default: return BodyAction.Punch;
+            }
+        }
+
+        /// <summary>How a node is worked: with the tool it wants, else by hand (plants pulled, piles picked up, wrecks pried apart).</summary>
+        private BodyAction HarvestFor(ResourceNodeView node)
+        {
+            ItemDefinition held = Session.EquippedItem;
+            ToolType tool = held?.Tool?.Type ?? ToolType.None;
+            ToolType wants = node.Def.RequiredTool != ToolType.None ? node.Def.RequiredTool : node.Def.PreferredTool;
+            if (wants != ToolType.None && tool == wants) return StrikeFor(held);
+            if (node.Def.HoldSeconds > 0f) return BodyAction.Saw;
+            string v = node.Def.Visual ?? "";
+            if (v.Contains("bush") || v.Contains("plant") || v.Contains("fiber") || v.Contains("berry") || v.Contains("grass") || v.Contains("herb")) return BodyAction.Harvest;
+            return wants == ToolType.Axe || wants == ToolType.Pickaxe ? StrikeFor(held) : BodyAction.PickUp;
+        }
+
+        /// <summary>A strike or a pick is under way: the click that started it is resolved at the action's contact.</summary>
+        private bool _strikePending;
+
         public void HarvestTarget(ResourceNodeView node)
         {
-            if (Session.Now < Session.Player.NextActionTime) return;
+            if (Session.Now < Session.Player.NextActionTime || _strikePending) return;
+            BodyAction act = HarvestFor(node);
+            Player.FaceAim();
+            float contact = Player.Act(act, node.FocusPoint);
+            if (act != BodyAction.PickUp && act != BodyAction.Harvest) Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.4f);
+            StartCoroutine(HarvestAt(node, contact));
+        }
+
+        private System.Collections.IEnumerator HarvestAt(ResourceNodeView node, float delay)
+        {
+            _strikePending = true;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _strikePending = false;
+            if (node == null || Session.Player.Vitals.IsDead) yield break;
             var gained = new List<ItemAmount>();
             OpResult r = Session.Harvest(node.Id, gained);
-            if (r.Code == "busy") return;
-            Player.FaceAim();
-            Player.Rig.PlaySwing();
-            Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.4f);
+            if (r.Code == "busy") yield break;
             if (r.Ok)
             {
                 CameraRig.Shake(0.15f);
@@ -606,8 +672,31 @@ namespace Afterfall.Presentation
 
         private void MeleeAttack()
         {
-            if (Session.Now < Session.Player.NextActionTime) return;
-            Player.FaceAim(0.5f);
+            if (Session.Now < Session.Player.NextActionTime || _strikePending) return;
+            ItemDefinition held = Session.EquippedItem;
+            if (held != null && GameSession.IsThrowable(held.Id))
+            {
+                ThrowHeld();
+                return;
+            }
+            if (!Session.CanSwing(out string why))
+            {
+                ToastThrottled(why, Severity.Warning);
+                return;
+            }
+            Player.FaceAim(0.8f);
+            float contact = Player.Act(StrikeFor(held), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
+            Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.6f);
+            StartCoroutine(StrikeAt(contact));
+        }
+
+        /// <summary>The blow lands: whoever is in reach then is hit (a step back in the wind-up dodges it).</summary>
+        private System.Collections.IEnumerator StrikeAt(float delay)
+        {
+            _strikePending = true;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _strikePending = false;
+            if (Session.Player.Vitals.IsDead) yield break;
             float range = Session.AttackRange;
             Vector3 center = Player.transform.position + Vector3.up * 1.0f + CameraForwardFlat() * (range * 0.6f);
             Collider[] hits = Physics.OverlapSphere(center, range * 0.7f, Layers.Mask(Layers.Zombie), QueryTriggerInteraction.Ignore);
@@ -618,13 +707,11 @@ namespace Afterfall.Presentation
                 if (z != null && !ids.Contains(z.Id)) ids.Add(z.Id);
             }
             OpResult r = Session.MeleeAttack(ids);
-            if (r.Code == "busy") return;
-            Player.Rig.PlaySwing();
-            Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.6f);
+            if (r.Code == "busy") yield break;
             if (!r.Ok)
             {
                 ToastThrottled(r.Message, Severity.Warning);
-                return;
+                yield break;
             }
             foreach (EntityId id in ids)
             {
@@ -634,6 +721,65 @@ namespace Afterfall.Presentation
                 Audio.PlayAt("hit_flesh", v.transform.position + Vector3.up * 1.2f, 0.9f);
             }
             if (ids.Count > 0) CameraRig.Shake(0.25f);
+        }
+
+        /// <summary>Throws the held stone where the crosshair points (up to the throw's range): it flies, lands, and is heard there.</summary>
+        private void ThrowHeld()
+        {
+            int slot = Session.Player.SelectedHotbar;
+            Ray ray = CameraRig.AimRay(false);
+            Vector3 hand = Player.transform.position + Vector3.up * 1.6f;
+            Vector3 landing;
+            EntityId target = EntityId.None;
+            if (Physics.Raycast(ray, out RaycastHit hit, 80f, Layers.SolidMask | Layers.Mask(Layers.Zombie, Layers.Vehicle), QueryTriggerInteraction.Ignore)
+                && Vector3.Distance(Flat(hit.point), Flat(hand)) <= GameSession.ThrowRange)
+            {
+                landing = hit.point;
+                ZombieView z = hit.collider.GetComponentInParent<ZombieView>();
+                if (z != null)
+                {
+                    target = z.Id;
+                    landing = z.transform.position;
+                }
+            }
+            else
+            {
+                Vector3 dir = CameraForwardFlat();
+                landing = Player.transform.position + dir * GameSession.ThrowRange;
+                landing.y = GroundHeight(landing);
+            }
+            landing.y = Mathf.Max(landing.y, GroundHeight(landing));
+            Player.FaceAim(0.9f);
+            float release = Player.Act(BodyAction.Throw, landing);
+            StartCoroutine(FlyStone(slot, landing, target, release));
+        }
+
+        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        private System.Collections.IEnumerator FlyStone(int slot, Vector3 landing, EntityId target, float release)
+        {
+            _strikePending = true;
+            yield return new WaitForSeconds(release);
+            Audio.PlayAt("swing", Player.transform.position + Vector3.up * 1.6f, 0.5f);
+            Vector3 from = Player.Rig.Hand != null ? Player.Rig.Hand.position : Player.transform.position + Vector3.up * 1.7f;
+            GameObject stone = Shapes.Mesh(transform, "Thrown stone", MeshFactory.Sphere(1), MaterialLibrary.Surface(Art.Surface.Rock, new Color(0.55f, 0.54f, 0.5f)), Vector3.zero, null, false);
+            stone.transform.position = from;
+            stone.transform.localScale = Vector3.one * 0.09f;
+            float dist = Vector3.Distance(Flat(from), Flat(landing));
+            float time = Mathf.Max(0.25f, dist / 17f), arc = Mathf.Min(4f, dist * 0.18f);
+            for (float t = 0f; t < time; t += Time.deltaTime)
+            {
+                if (target.IsValid && Sync.ZombieViewOf(target) is ZombieView zv) landing = zv.transform.position + Vector3.up * 0.2f;
+                float u = t / time;
+                stone.transform.position = Vector3.Lerp(from, landing, u) + Vector3.up * (arc * 4f * u * (1f - u));
+                yield return null;
+            }
+            Destroy(stone);
+            _strikePending = false;
+            OpResult r = Session.ThrowItem(slot, landing.ToSim(), target);
+            Audio.PlayAt(target.IsValid && r.Ok ? "hit_flesh" : "impact_stone", landing, 0.8f);
+            if (target.IsValid && r.Ok) Sync.ZombieViewOf(target)?.Rig.Flash();
+            if (!r.Ok) ToastThrottled(r.Message, Severity.Warning);
         }
 
         private Vector3 CameraForwardFlat()
@@ -760,12 +906,32 @@ namespace Afterfall.Presentation
 
         public void EnterVehicle(VehicleView v)
         {
-            if (Player.Flight.Active || Player.Vehicle != null) return;
+            if (Player.Flight.Active || Player.Vehicle != null || _entering) return;
+            // Check first (keys, locks, room), then duck in through the door and sit at the action's contact.
+            string why = Session.Vehicles.EnterProblem(v.Id);
+            if (why.Length > 0)
+            {
+                Toast(why, Severity.Warning);
+                return;
+            }
+            float delay = Player.Act(BodyAction.EnterVehicle, v.Seat.position);
+            StartCoroutine(SitAfter(v, delay));
+        }
+
+        private bool _entering;
+
+        private System.Collections.IEnumerator SitAfter(VehicleView v, float delay)
+        {
+            _entering = true;
+            yield return new WaitForSeconds(delay);
+            _entering = false;
+            if (v == null || Player.Vehicle != null || Player.Flight.Active || Session.Player.Vitals.IsDead) yield break;
             OpResult r = Session.Vehicles.Enter(v.Id);
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
-            if (!r.Ok) return;
+            if (!r.Ok) yield break;
             v.SwingDriverDoor();
             Player.SitIn(v);
+            Audio.PlayAt("door", v.Seat.position, 0.5f);
             CameraRig.SetVehicle(true);
             v.SetCameraIgnored(true);
         }
@@ -789,14 +955,52 @@ namespace Afterfall.Presentation
             v.SetCameraIgnored(false);
             if (!v.ExitSpot(out Vector3 spot)) spot = v.transform.position - v.transform.right * (v.Def.SizeX * 0.5f + 0.8f);
             Player.StandUp(spot);
+            Player.Act(BodyAction.ExitVehicle, spot + v.transform.forward * 2f);
             CameraRig.SetVehicle(false);
             _hotwire = -1f;
         }
 
-        public void OpenVehicle(VehicleView v)
+        public void OpenVehicle(VehicleView v, Afterfall.Presentation.UI.VehicleWindow.Mode mode = Afterfall.Presentation.UI.VehicleWindow.Mode.Overview)
         {
             Session.Vehicles.MarkInspected(v.Id);
-            Ui.OpenWindow(new Afterfall.Presentation.UI.VehicleWindow(Ui, this, v.Id));
+            if (mode != Afterfall.Presentation.UI.VehicleWindow.Mode.Overview && Player.Vehicle == null) Player.Act(BodyAction.Search, v.ReachPoint(mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox ? new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Glovebox) : mode == Afterfall.Presentation.UI.VehicleWindow.Mode.Engine ? new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Hood) : new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.Trunk)));
+            Ui.OpenWindow(new Afterfall.Presentation.UI.VehicleWindow(Ui, this, v.Id, mode));
+        }
+
+        /// <summary>A vehicle part was used: the survivor reaches for it, and the result is shown.</summary>
+        public void VehicleAction(VehicleView v, VehicleView.Aimed part, OpResult r)
+        {
+            Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
+            if (!r.Ok) return;
+            Player.Act(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Door ? BodyAction.OpenDoor : BodyAction.Reach, v.ReachPoint(part));
+            Audio.PlayAt(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f);
+        }
+
+        /// <summary>Starts fuel flowing between two ends (pump, tank, jerrycan); the survivor works at it until it stops.</summary>
+        public void StartFuel(Afterfall.Services.FuelEnd from, Afterfall.Services.FuelEnd to, VehicleView at, VehicleView.Aimed part)
+        {
+            OpResult r = Session.Fuel.Start(from, to);
+            Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
+            if (!r.Ok) return;
+            Vector3 where = at != null ? at.ReachPoint(part) : Player.transform.position + Player.transform.forward;
+            Player.Act(from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+        }
+
+        /// <summary>As <see cref="StartFuel"/>, with the hands at <paramref name="where"/> (the pump window's nozzle in a filler or a can).</summary>
+        public void StartFuelAt(Afterfall.Services.FuelEnd from, Afterfall.Services.FuelEnd to, Vector3 where)
+        {
+            OpResult r = Session.Fuel.Start(from, to);
+            Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
+            if (!r.Ok) return;
+            Player.Act(from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            Audio.PlayAt("pump", where, 0.5f);
+        }
+
+        /// <summary>The gas station pump's window: which vehicle or jerrycan to fill.</summary>
+        public void OpenPump(ResourceNodeView pump)
+        {
+            Player.Act(BodyAction.Reach, pump.transform.position + Vector3.up * 1.1f);
+            Ui.OpenWindow(new Afterfall.Presentation.UI.FuelPumpWindow(Ui, this, pump.Id));
         }
 
         /// <summary>At the wheel: drive with WASD, Space handbrake, F engine (hold F to hotwire), E get out, R trunk and condition.</summary>

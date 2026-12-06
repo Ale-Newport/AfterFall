@@ -9,58 +9,164 @@ using EntityId = Afterfall.Core.EntityId;
 namespace Afterfall.Presentation.UI
 {
     /// <summary>
-    /// A vehicle's condition and trunk (R at or inside a vehicle): fuel and component condition,
-    /// how it starts, refuelling with a fuel can, repairs, locking with the key, claiming it for the
-    /// settlement, opening its doors, and the trunk's contents beside the backpack.
+    /// A vehicle up close. <see cref="Mode.Overview"/> (R at or inside a vehicle, or E on its body) shows its
+    /// condition, how it starts, the key and the claim; the other modes are what an opened part reveals:
+    /// the trunk, bed or rack beside the backpack, the glovebox beside the backpack, or the engine bay's
+    /// repairs. Each compartment says why it cannot be reached (locked, closed, out of reach).
     /// </summary>
     public sealed class VehicleWindow : WindowBase
     {
+        public enum Mode { Overview, Cargo, Glovebox, Engine }
+
         private readonly EntityId _id;
+        private readonly Mode _mode;
         private readonly Label _summary, _starts, _status;
-        private readonly ItemSlot[] _trunk, _bag;
-        private readonly Button _lock, _claim;
+        private readonly ItemSlot[] _box, _bag;
+        private readonly Button _lock, _claim, _doors, _glove;
         private readonly Dictionary<VehicleComponent, Button> _repair = new Dictionary<VehicleComponent, Button>();
 
-        public VehicleWindow(UiManager ui, GameController gc, EntityId id) : base(ui, gc, Title(gc, id))
+        public VehicleWindow(UiManager ui, GameController gc, EntityId id) : this(ui, gc, id, Mode.Overview)
+        {
+        }
+
+        public VehicleWindow(UiManager ui, GameController gc, EntityId id, Mode mode) : base(ui, gc, Title(gc, id, mode))
         {
             _id = id;
+            _mode = mode;
             VehicleState v = gc.Session.Vehicles.Get(id);
+            VehicleDefinition def = gc.Session.Vehicles.Def(v);
             _summary = Root.Put(UiKit.Text("", "subtitle"));
             _starts = Root.Put(UiKit.Text("", "muted"));
             var actions = Root.Put(UiKit.Div("row", "wrap-row"));
-            actions.Add(UiKit.Btn("Pour in a fuel can", () => Report(Gc.Session.Vehicles.Refuel(_id)), "btn--small", "btn--primary"));
-            foreach (VehicleComponent c in new[] { VehicleComponent.Engine, VehicleComponent.Body, VehicleComponent.Tyres, VehicleComponent.Battery })
+            if (mode == Mode.Overview)
             {
-                VehicleComponent comp = c;
-                _repair[c] = actions.Put(UiKit.Btn("", () => Report(Gc.Session.Vehicles.Repair(_id, comp)), "btn--small"));
+                actions.Add(UiKit.Btn("Pour in a sealed fuel can", () => Report(Gc.Session.Vehicles.Refuel(_id)), "btn--small", "btn--primary"));
+                foreach (VehicleComponent c in new[] { VehicleComponent.Body, VehicleComponent.Tyres })
+                    AddRepair(actions, c);
+                _lock = actions.Put(UiKit.Btn("", ToggleLock, "btn--small"));
+                _claim = actions.Put(UiKit.Btn("", () =>
+                {
+                    VehicleState cur = Gc.Session.Vehicles.Get(_id);
+                    if (cur != null) Report(Gc.Session.Vehicles.Claim(_id, !cur.Claimed));
+                }, "btn--small"));
+                _doors = actions.Put(UiKit.Btn("", ToggleDoors, "btn--small"));
+                if (def != null && def.HasGlovebox)
+                    _glove = actions.Put(UiKit.Btn("Open the glovebox", OpenGlovebox, "btn--small"));
+                actions.Add(UiKit.Btn("Look in the engine bay", () => Switch(Mode.Engine), "btn--small"));
+                if (def != null) actions.Add(UiKit.Btn("Look in the " + CargoWord(def), () => Switch(Mode.Cargo), "btn--small"));
             }
-            _lock = actions.Put(UiKit.Btn("", ToggleLock, "btn--small"));
-            _claim = actions.Put(UiKit.Btn("", () =>
+            else if (mode == Mode.Engine)
             {
-                VehicleState cur = Gc.Session.Vehicles.Get(_id);
-                if (cur != null) Report(Gc.Session.Vehicles.Claim(_id, !cur.Claimed));
-            }, "btn--small"));
-            actions.Add(UiKit.Btn("Open / close the doors", ToggleDoors, "btn--small"));
+                foreach (VehicleComponent c in new[] { VehicleComponent.Engine, VehicleComponent.Battery, VehicleComponent.Body, VehicleComponent.Tyres })
+                    AddRepair(actions, c);
+                actions.Add(UiKit.Btn("Back", () => Switch(Mode.Overview), "btn--small"));
+            }
+            else
+            {
+                actions.Add(UiKit.Btn("Take everything", TakeAll, "btn--small", "btn--primary"));
+                actions.Add(UiKit.Btn("Back", () => Switch(Mode.Overview), "btn--small"));
+            }
 
-            var body = Root.Put(UiKit.Div("row"));
-            body.style.alignItems = Align.FlexStart;
-            var left = body.Put(UiKit.Div("col"));
-            left.style.width = 600;
-            left.Add(UiKit.Text(v?.Storage?.Label ?? "Trunk", "subtitle"));
-            _trunk = Grid(left, v?.Storage?.SlotCount ?? 0, 0, (s, e) => Move(v.Storage.Id, Gc.Session.Player.Inventory.Id, s.Index, e.shiftKey));
-            var right = body.Put(UiKit.Div("col"));
-            right.style.marginLeft = 24;
-            right.style.width = 600;
-            right.Add(UiKit.Text("Backpack", "subtitle"));
-            _bag = Grid(right, Afterfall.Domain.World.PlayerState.BackpackSlots, Afterfall.Domain.World.PlayerState.HotbarSize, (s, e) => Move(Gc.Session.Player.Inventory.Id, v.Storage.Id, s.Index, e.shiftKey));
+            if (mode == Mode.Cargo || mode == Mode.Glovebox)
+            {
+                Inventory box = Compartment(v);
+                var body = Root.Put(UiKit.Div("row"));
+                body.style.alignItems = Align.FlexStart;
+                var left = body.Put(UiKit.Div("col"));
+                left.style.width = 600;
+                left.Add(UiKit.Text(box?.Label ?? "Compartment", "subtitle"));
+                _box = Grid(left, box?.SlotCount ?? 0, 0, (s, e) =>
+                {
+                    Inventory b = Compartment(Gc.Session.Vehicles.Get(_id));
+                    if (b != null) Move(b.Id, Gc.Session.Player.Inventory.Id, s.Index, e.shiftKey);
+                });
+                var right = body.Put(UiKit.Div("col"));
+                right.style.marginLeft = 24;
+                right.style.width = 600;
+                right.Add(UiKit.Text("Backpack", "subtitle"));
+                _bag = Grid(right, Afterfall.Domain.World.PlayerState.BackpackSlots, Afterfall.Domain.World.PlayerState.HotbarSize, (s, e) =>
+                {
+                    Inventory b = Compartment(Gc.Session.Vehicles.Get(_id));
+                    if (b != null) Move(Gc.Session.Player.Inventory.Id, b.Id, s.Index, e.shiftKey);
+                });
+            }
             _status = Root.Put(UiKit.Text("", "muted"));
         }
 
-        private static string Title(GameController gc, EntityId id)
+        private void AddRepair(VisualElement row, VehicleComponent c)
+        {
+            VehicleComponent comp = c;
+            _repair[c] = row.Put(UiKit.Btn("", () =>
+            {
+                OpResult r = Gc.Session.Vehicles.Repair(_id, comp);
+                Report(r);
+                VehicleState v = Gc.Session.Vehicles.Get(_id);
+                // Working on it: crouched at the engine bay or the wheels while the window stays open.
+                if (r.Ok && v != null && Gc.Player.Vehicle == null) Gc.Player.Act(BodyAction.Repair, v.Position.ToUnity() + UnityEngine.Vector3.up * 0.7f);
+            }, "btn--small"));
+        }
+
+        private static string CargoWord(VehicleDefinition def) =>
+            def.Cargo == VehicleCargo.Rack ? "rack" : def.Cargo == VehicleCargo.Bed ? "bed" : "trunk";
+
+        private static string Title(GameController gc, EntityId id, Mode mode)
         {
             VehicleState v = gc.Session.Vehicles.Get(id);
             VehicleDefinition def = gc.Session.Vehicles.Def(v);
-            return def == null ? "Vehicle" : string.IsNullOrEmpty(v.LockId) ? def.Name : $"{def.Name} — {v.LockId}";
+            if (def == null) return "Vehicle";
+            string name = string.IsNullOrEmpty(v.LockId) ? def.Name : $"{def.Name} — {v.LockId}";
+            switch (mode)
+            {
+                case Mode.Cargo: return $"{name} · {CargoWord(def)}";
+                case Mode.Glovebox: return $"{name} · glovebox";
+                case Mode.Engine: return $"{name} · engine bay";
+                default: return name;
+            }
+        }
+
+        private Inventory Compartment(VehicleState v)
+        {
+            if (v == null) return null;
+            return _mode == Mode.Glovebox ? v.Glovebox : _mode == Mode.Cargo ? v.Storage : null;
+        }
+
+        private void Switch(Mode mode)
+        {
+            if (mode == Mode.Cargo || mode == Mode.Engine)
+            {
+                // Opening the trunk or the hood is done at the vehicle (the part's own prompt), not from a menu at the door.
+                VehicleState v = Gc.Session.Vehicles.Get(_id);
+                VehicleDefinition def = Gc.Session.Vehicles.Def(v);
+                if (v == null || def == null) return;
+                if (mode == Mode.Cargo)
+                {
+                    string why = VehicleRules.CargoProblem(v, def, Gc.Session.Player.VehicleId == _id);
+                    if (why.Length > 0)
+                    {
+                        Report(OpResult.Fail("closed", why));
+                        return;
+                    }
+                }
+                else if (def.HasHood && !v.HoodOpen)
+                {
+                    Report(OpResult.Fail("closed", "Open the hood first: aim at the front of the vehicle and press E."));
+                    return;
+                }
+            }
+            Ui.OpenWindow(new VehicleWindow(Ui, Gc, _id, mode));
+        }
+
+        private void OpenGlovebox()
+        {
+            VehicleState v = Gc.Session.Vehicles.Get(_id);
+            if (v == null) return;
+            OpResult r = v.GloveboxOpen ? OpResult.Success() : Gc.Session.Vehicles.SetGlovebox(_id, true);
+            if (!r.Ok)
+            {
+                Report(r);
+                return;
+            }
+            Ui.OpenWindow(new VehicleWindow(Ui, Gc, _id, Mode.Glovebox));
         }
 
         public override void Refresh()
@@ -72,10 +178,8 @@ namespace Afterfall.Presentation.UI
                 Ui.CloseWindow();
                 return;
             }
+            bool inside = Gc.Session.Player.VehicleId == _id;
             _summary.text = VehicleRules.Summary(v, def) + (v.WindowBroken ? " · smashed window" : "") + $" · {v.OdometerMetres / 1000.0:0.0} km driven here";
-            string problem = VehicleRules.StartProblem(v, def, Gc.Session.Player.Inventory);
-            string how = v.KeyInIgnition ? "The key is in the ignition." : v.Hotwired ? "Hotwired: it starts without a key." : VehicleRules.HasKey(Gc.Session.Player.Inventory, v) ? "You have its key." : "You do not have its key.";
-            _starts.text = $"{how} {(problem.Length == 0 ? "It will start." : problem)} {(v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}, trunk {def.StorageSlots} slots up to {def.StorageMaxWeight:0} kg.";
             ItemCatalog items = Gc.Session.Content.Items;
             foreach (var kv in _repair)
             {
@@ -83,11 +187,68 @@ namespace Afterfall.Presentation.UI
                 foreach (ItemAmount a in VehicleRules.RepairCost(kv.Key)) cost.Add($"{a.Quantity} {items.NameOf(a.ItemId)}");
                 kv.Value.text = $"Repair {kv.Key.ToString().ToLowerInvariant()} {VehicleRules.Condition(v, kv.Key):0}% ({string.Join(", ", cost)}{(kv.Key == VehicleComponent.Battery ? "" : " + hammer")})";
             }
-            _lock.text = def.Doors == 0 ? "No doors to lock" : v.Locked ? "Unlock with the key" : "Lock with the key";
-            _claim.text = v.Claimed ? "Release from the settlement" : "Claim for the settlement";
-            if (v.Storage != null) Fill(_trunk, v.Storage, items);
-            Fill(_bag, Gc.Session.Player.Inventory, items);
-            _status.text = Gc.Session.CanAccess(v.Storage.Id, out string reason) ? "" : reason;
+            string problem = "";
+            switch (_mode)
+            {
+                case Mode.Overview:
+                {
+                    string startProblem = VehicleRules.StartProblem(v, def, Gc.Session.Player.Inventory);
+                    string how = v.KeyInIgnition ? "The key is in the ignition." : v.Hotwired ? "Hotwired: it starts without a key." : VehicleRules.HasKey(Gc.Session.Player.Inventory, v) ? "You have its key." : "You do not have its key.";
+                    string cargo = $"{CargoWord(def)} {def.StorageSlots} slots up to {def.StorageMaxWeight:0} kg" + (def.HasGlovebox ? $", glovebox {def.GloveboxSlots} small items" : "");
+                    _starts.text = $"{how} {(startProblem.Length == 0 ? "It will start." : startProblem)} {(def.Doors == 0 ? "No doors." : v.Locked ? "Locked." : "Unlocked.")} Seats {def.Seats}; {cargo}.";
+                    _lock.text = def.Doors == 0 ? "No doors to lock" : v.Locked ? "Unlock with the key" : "Lock with the key";
+                    _claim.text = v.Claimed ? "Release from the settlement" : "Claim for the settlement";
+                    _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
+                    _doors.SetEnabled(def.Doors > 0 && !inside);
+                    if (_glove != null) _glove.text = v.GloveboxOpen ? "Look in the glovebox" : "Open the glovebox";
+                    problem = inside ? "Inside: the glovebox is within reach; get out (E) for the trunk and the hood." : "";
+                    break;
+                }
+                case Mode.Engine:
+                    _starts.text = def.HasHood
+                        ? (v.HoodOpen ? "The hood is up: the engine and the battery can be worked on." : "The hood is shut: open it at the front to reach the engine and battery.")
+                        : "The engine is open to the air: no hood to lift.";
+                    break;
+                default:
+                {
+                    Inventory box = Compartment(v);
+                    _starts.text = _mode == Mode.Glovebox
+                        ? $"Small things only (up to {def.GloveboxItemWeight:0.#} kg each, {def.GloveboxMaxWeight:0.#} kg in all)."
+                        : $"Up to {def.StorageMaxWeight:0} kg. Shift-click moves half a stack.";
+                    if (box != null && _box != null) Fill(_box, box, items);
+                    if (_bag != null) Fill(_bag, Gc.Session.Player.Inventory, items);
+                    problem = box != null && !Gc.Session.CanAccess(box.Id, out string reason) ? reason : "";
+                    break;
+                }
+            }
+            _status.text = problem;
+            // Walked away from the open compartment: the window goes with it.
+            if ((_mode == Mode.Cargo || _mode == Mode.Glovebox) && problem.Length > 0 && !inside && FarFrom(v)) Ui.CloseWindow();
+        }
+
+        private bool FarFrom(VehicleState v)
+        {
+            Vec3 p = Gc.Session.Player.Position;
+            float dx = p.X - v.Position.X, dz = p.Z - v.Position.Z;
+            return dx * dx + dz * dz > 6f * 6f;
+        }
+
+        private void TakeAll()
+        {
+            Inventory box = Compartment(Gc.Session.Vehicles.Get(_id));
+            if (box == null) return;
+            for (int i = 0; i < box.SlotCount; i++)
+            {
+                ItemStack st = box.GetSlot(i);
+                if (st.IsEmpty) continue;
+                OpResult r = Gc.Session.Transfer(box.Id, i, Gc.Session.Player.Inventory.Id, st.Quantity);
+                if (!r.Ok)
+                {
+                    Report(r);
+                    break;
+                }
+            }
+            Refresh();
         }
 
         private void ToggleLock()

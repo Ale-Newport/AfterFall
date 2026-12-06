@@ -58,6 +58,7 @@ namespace Afterfall.Domain.World
             // Added after the original content so every earlier seed, loot roll and spawn is unchanged.
             PlacePlan(layout, BuildingPlans.MillbrookApartments(), "millbrook", 206f, 322f, 180f);
             PlaceVehicles(layout);
+            PlaceStationCar(layout);
             return layout;
         }
 
@@ -519,6 +520,46 @@ namespace Afterfall.Domain.World
                 Key = "vehicle:dawson_atv", DefId = "atv", Position = l.Ground(262f, 123f), Yaw = 40f, Paint = 1, Fuel = 2.5f,
                 Engine = 77f, Body = 80f, Tyres = 70f, Battery = 58f, Locked = false, LockId = "Dawson quad bike", KeyInIgnition = true
             });
+        }
+
+        /// <summary>
+        /// A sedan that ran dry at the Route 9 pumps: unlocked, its key in the glovebox and a few drops in
+        /// the tank, parked with its filler toward the pump island.
+        /// </summary>
+        private static void PlaceStationCar(WorldLayout l)
+        {
+            var car = new VehicleSeed
+            {
+                Key = "vehicle:route9_sedan", DefId = "sedan", Position = l.Ground(297f, 242.6f), Yaw = 90f, Paint = 2, Fuel = 0.4f,
+                Engine = 79f, Body = 74f, Tyres = 83f, Battery = 69f, Locked = false, LockId = "Cream sedan · R9-0072", KeyInGlovebox = true
+            };
+            car.TrunkItems.Add("jerrycan_empty");
+            car.GloveboxItems.Add("snack_bar");
+            l.Vehicles.Add(car);
+        }
+
+        /// <summary>
+        /// An ordinary car left by the road, with its own condition, fuel and lock from <paramref name="rng"/>:
+        /// some locked (its key lost, so hotwire it or smash a window), some with the key in the ignition or the
+        /// glovebox. Every abandoned car the world shows as a car is one of these; burnt-out wrecks are scrap.
+        /// </summary>
+        internal static VehicleSeed ParkedVehicle(DeterministicRandom rng, string key, Vec3 position, float yaw, string place, bool rural)
+        {
+            float roll = rng.NextFloat();
+            string def = rural ? (roll < 0.45f ? "pickup" : roll < 0.88f ? "sedan" : "atv") : (roll < 0.7f ? "sedan" : "pickup");
+            float cap = def == "pickup" ? 70f : def == "atv" ? 12f : 45f;
+            string plate = $"{(char)('A' + rng.Range(0, 26))}{(char)('A' + rng.Range(0, 26))}-{rng.Range(1000, 9999)}";
+            bool locked = def != "atv" && rng.NextFloat() < 0.45f;
+            float keyRoll = rng.NextFloat();
+            var seed = new VehicleSeed
+            {
+                Key = key, DefId = def, Position = position, Yaw = yaw, Paint = rng.Range(0, 4), Fuel = cap * rng.Range(0f, 0.35f),
+                Engine = rng.Range(25f, 92f), Body = rng.Range(30f, 90f), Tyres = rng.Range(20f, 95f), Battery = rng.Range(0f, 85f),
+                Locked = locked, LockId = $"{place} {(def == "atv" ? "quad bike" : def)} · {plate}",
+                KeyInIgnition = !locked && keyRoll < 0.3f, KeyInGlovebox = !locked && def != "atv" && keyRoll >= 0.3f && keyRoll < 0.55f
+            };
+            if (rng.NextFloat() < 0.25f) seed.TrunkItems.Add(rng.NextFloat() < 0.5f ? "scrap_metal" : "jerrycan_empty");
+            return seed;
         }
 
         // ------------------------------------------------------------------ helpers

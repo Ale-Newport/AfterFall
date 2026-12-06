@@ -127,6 +127,8 @@ namespace Afterfall.Domain.World
             PlaceRegionVehicles(l);
             // Added after everything else so earlier content and random streams are unchanged.
             PlaceRegionSurvivors(l, seed);
+            PlaceStationCar(l);
+            PlaceRegionParkedCars(l, seed);
             return l;
         }
 
@@ -902,6 +904,38 @@ namespace Afterfall.Domain.World
                 if (l.IsWater(x, z) || l.Height.SlopeDegrees(x, z) > 25f) continue;
                 l.ZombieSpawnPoints.Add(l.Ground(x, z));
                 added++;
+            }
+        }
+
+        /// <summary>Ordinary cars left at the roadside around the region (each a real vehicle; its own random stream).</summary>
+        private static void PlaceRegionParkedCars(WorldLayout l, int seed)
+        {
+            var rng = DeterministicRandom.Derive(seed, "region:parked");
+            int n = 0;
+            for (int r = 0; r < l.Roads.Count; r++)
+            {
+                RoadPath road = l.Roads[r];
+                if (road.Rail) continue;
+                float next = 20f, walked = 0f;
+                for (int i = 0; i + 1 < road.Points.Count; i++)
+                {
+                    Vec3 a = road.Points[i], b = road.Points[i + 1];
+                    float len = Vec3.DistanceXZ(a, b);
+                    if (len < 0.5f) continue;
+                    // Every 45 m along the road (points may be close together), a chance of a parked car.
+                    for (; next < walked + len; next += 45f)
+                    {
+                        float t = next - walked;
+                        if (rng.NextFloat() > 0.07f) continue;
+                        Vec3 dir = (b - a).Normalized;
+                        Vec3 p = Vec3.Lerp(a, b, t / len) + new Vec3(-dir.Z, 0, dir.X) * ((road.Width * 0.5f - 1.3f) * (rng.NextFloat() < 0.5f ? -1f : 1f));
+                        if (p.X < 520f && p.Z < 520f) continue; // the valley keeps its own
+                        if (!l.IsInsideMap(p.X, p.Z, 12f) || l.IsWater(p.X, p.Z) || l.Height.SlopeDegrees(p.X, p.Z) > 9f) continue;
+                        float yaw = (float)(Math.Atan2(dir.X, dir.Z) * 180.0 / Math.PI) + (rng.NextFloat() < 0.5f ? 180f : 0f) + rng.Range(-6f, 6f);
+                        l.Vehicles.Add(ParkedVehicle(rng, $"vehicle:parked:{r}:{n++}", l.Ground(p.X, p.Z), yaw, "Millbrook", true));
+                    }
+                    walked += len;
+                }
             }
         }
 

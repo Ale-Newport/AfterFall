@@ -70,6 +70,7 @@ namespace Afterfall.Services
             _playerSystem = new PlayerSystem(this);
             Creative = new CreativeTools(this);
             Vehicles = new VehicleService(this);
+            Fuel = new FuelService(this);
 
             Zombies.PlayerHit += (z, dmg) =>
             {
@@ -90,6 +91,7 @@ namespace Afterfall.Services
             Scheduler.Register(Weather, 1);
             Scheduler.Register(Heaters, 2);
             Scheduler.Register(new VehicleSystem(this), 1);
+            Scheduler.Register(Fuel, 10);
             Scheduler.Register(new ResourceRespawnSystem(World, Content), 0.2);
             Scheduler.RestorePhases(World.TickPhases);
 
@@ -129,6 +131,9 @@ namespace Afterfall.Services
         /// <summary>Vehicle commands and the physics facts about vehicles.</summary>
         public VehicleService Vehicles { get; }
 
+        /// <summary>Pumping, pouring and siphoning fuel over time (gas station pumps, jerrycans, tanks).</summary>
+        public FuelService Fuel { get; }
+
         /// <summary>The weather right now (derived from the saved state and the clock).</summary>
         public WeatherReadout WeatherNow => WeatherReadout.Of(World);
 
@@ -167,9 +172,12 @@ namespace Afterfall.Services
             Player.Activity = activity;
             if (Player.Vitals.IsDead || !activity.Moving || Now - _lastMoveNoiseAt < 0.3) return;
             _lastMoveNoiseAt = Now;
-            float radius = activity.Crouching ? 0f : activity.Sprinting ? 13f : 4.5f;
+            float radius = activity.Crouching ? 0f : activity.Sprinting ? 13f : activity.Walking ? WalkNoiseRadius : RunNoiseRadius;
             if (radius > 0f) Zombies.Noise.Emit(position, radius, Now, "footsteps");
         }
+
+        /// <summary>How far footsteps are heard (m): running, and walking (Left Alt).</summary>
+        public const float RunNoiseRadius = 4.5f, WalkNoiseRadius = 2.2f;
 
         public void EmitNoise(Vec3 position, float radius, string source) => Zombies.Noise.Emit(position, radius, Now, source);
 
@@ -271,6 +279,7 @@ namespace Afterfall.Services
             if (Vec3.DistanceXZ(node.Position, Player.Position) > InteractRange + node.Scale) return OpResult.Fail("too_far", "Too far away.");
             if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
             ResourceNodeDefinition def = Content.Node(node.DefId);
+            if (node.DefId == Afterfall.Domain.Vehicles.FuelRules.PumpNode) return OpResult.Fail("pump", "Use the pump: it fills a vehicle or a jerrycan.");
             ItemDefinition tool = EquippedItem;
             if (tool?.Tool == null) tool = null;
             const float staminaCost = 4f;
@@ -299,6 +308,15 @@ namespace Afterfall.Services
         /// Melee attack. The presentation determines candidate targets with a physics overlap;
         /// the domain validates range, stamina and cooldown and applies damage.
         /// </summary>
+        /// <summary>Whether a swing can start now (checked before the wind-up; the blow itself is <see cref="MeleeAttack"/>).</summary>
+        public bool CanSwing(out string reason)
+        {
+            reason = "";
+            if (Player.Vitals.IsDead) reason = DeadReason;
+            else if (Player.Vitals.Stamina < (EquippedItem?.Tool?.StaminaCost ?? 6f)) reason = "Too exhausted to swing.";
+            return reason.Length == 0;
+        }
+
         public OpResult MeleeAttack(IReadOnlyList<EntityId> zombieTargets)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
@@ -325,6 +343,34 @@ namespace Afterfall.Services
             }
             if (hits > 0 && weapon?.Tool != null) WearEquipped(weapon.Tool.WearPerUse);
             return OpResult.Success(kills > 0 ? "Killed!" : hits > 0 ? "Hit" : "Miss");
+        }
+
+        /// <summary>How far a stone can be thrown (m), how far its landing is heard, and what a hit does.</summary>
+        public const float ThrowRange = 22f, ThrowNoise = 14f, ThrowDamage = 6f, ThrowCooldown = 0.8f, ThrowStamina = 3f;
+
+        /// <summary>Items that can be thrown by hand (a distraction, or a weak hit).</summary>
+        public static bool IsThrowable(string itemId) => itemId == "stone";
+
+        /// <summary>
+        /// Throws one of the held stack (a stone) to <paramref name="landing"/>: it lies there to be picked up
+        /// again, its landing is a noise the infected go to investigate, and it hurts <paramref name="target"/>
+        /// a little if it lands on it. Called when the stone lands (the presentation flies it there).
+        /// </summary>
+        public OpResult ThrowItem(int slot, Vec3 landing, EntityId target)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            ItemStack st = Player.Inventory.GetSlot(slot);
+            if (st.IsEmpty || !IsThrowable(st.ItemId)) return OpResult.Fail("not_throwable", "Hold a stone to throw it.");
+            if (Vec3.DistanceXZ(landing, Player.Position) > ThrowRange + 0.5f) return OpResult.Fail("too_far", "Too far to throw.");
+            if (!SurvivalRules.TrySpendStamina(Player.Vitals, ThrowStamina)) return OpResult.Fail("exhausted", "Too exhausted to throw.");
+            ItemStack thrown = Player.Inventory.TakeFromSlot(slot, 1);
+            if (thrown.IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
+            Player.NextActionTime = Now + ThrowCooldown;
+            Construction.CreateDrop(new List<ItemStack> { thrown }, landing, Content.Items.NameOf(thrown.ItemId), false);
+            EmitNoise(landing, ThrowNoise, "thrown");
+            bool hit = target.IsValid && World.Zombies.TryGetValue(target, out ZombieState z) && !z.IsDead && Vec3.Distance(z.Position, landing) < 1.6f;
+            if (hit) Zombies.Damage(target, ThrowDamage, Player.Position);
+            return OpResult.Success(hit ? "The stone hits it." : "The stone clatters down: the infected will go and look.");
         }
 
         public void DamagePlayer(float amount, string source)
@@ -583,9 +629,14 @@ namespace Afterfall.Services
                 pos = veh.Position;
                 var vdef = Content.Vehicle(veh.DefId);
                 extra = vdef != null ? Math.Max(vdef.SizeX, vdef.SizeZ) * 0.5f : 2f;
-                if (veh.Locked && Player.VehicleId != veh.Id)
+                bool inside = Player.VehicleId == veh.Id;
+                // Each compartment is reached its own way: the trunk opened from behind, the glovebox from a seat or an open front door.
+                string problem = vdef == null ? (veh.Locked && !inside ? "It is locked." : "")
+                    : inv == veh.Glovebox ? Afterfall.Domain.Vehicles.VehicleRules.GloveboxProblem(veh, vdef, inside)
+                    : Afterfall.Domain.Vehicles.VehicleRules.CargoProblem(veh, vdef, inside);
+                if (problem.Length > 0)
                 {
-                    reason = "It is locked.";
+                    reason = problem;
                     return false;
                 }
             }

@@ -11,6 +11,26 @@ namespace Afterfall.Domain.Vehicles
         Atv
     }
 
+    /// <summary>Where a vehicle carries cargo: a lidded trunk, an open pickup bed, or a quad bike's rack.</summary>
+    public enum VehicleCargo
+    {
+        Trunk,
+        Bed,
+        Rack
+    }
+
+    /// <summary>The parts of a vehicle someone outside it can use (each has its own place on the body).</summary>
+    public enum VehiclePart
+    {
+        Body,
+        Door,
+        Trunk,
+        Hood,
+        FuelFiller,
+        Glovebox,
+        Seat
+    }
+
     /// <summary>Static description of a vehicle type (content: vehicles.json).</summary>
     public sealed class VehicleDefinition
     {
@@ -38,6 +58,24 @@ namespace Afterfall.Domain.Vehicles
         public int Doors { get; set; } = 4;
         public int StorageSlots { get; set; } = 12;
         public float StorageMaxWeight { get; set; } = 120f;
+
+        /// <summary>How the cargo space is reached (a lidded trunk must be opened; a bed or rack is open).</summary>
+        public VehicleCargo Cargo { get; set; } = VehicleCargo.Trunk;
+
+        /// <summary>The glovebox: a few small things (0 slots: none, as on a quad bike).</summary>
+        public int GloveboxSlots { get; set; } = 4;
+        public float GloveboxMaxWeight { get; set; } = 3f;
+
+        /// <summary>Heaviest single item the glovebox takes (kg): papers, keys, small tools.</summary>
+        public float GloveboxItemWeight { get; set; } = 1.5f;
+
+        /// <summary>The fuel filler in the vehicle's frame (x right, z forward, metres from its centre at ground level).</summary>
+        public float FillerX { get; set; } = 0.9f;
+        public float FillerY { get; set; } = 0.85f;
+        public float FillerZ { get; set; } = -1.0f;
+
+        public bool HasHood => Category != VehicleCategory.Atv;
+        public bool HasGlovebox => GloveboxSlots > 0;
 
         /// <summary>Body size in metres (X width, Y height, Z length) and the wheel layout.</summary>
         public float SizeX { get; set; } = 1.8f;
@@ -99,8 +137,14 @@ namespace Afterfall.Domain.Vehicles
 
         public bool EngineOn { get; set; }
 
-        /// <summary>Doors standing open (bit per door, front-left first).</summary>
+        /// <summary>Doors standing open (bit per door: front-left, front-right, rear-left, rear-right).</summary>
         public int DoorsOpen { get; set; }
+
+        /// <summary>The trunk lid (or a pickup's tailgate) is open.</summary>
+        public bool TrunkOpen { get; set; }
+
+        public bool HoodOpen { get; set; }
+        public bool GloveboxOpen { get; set; }
 
         /// <summary>The player has been in it or inspected it: it shows on the map.</summary>
         public bool Known { get; set; }
@@ -116,7 +160,16 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>Stable key of the layout seed that placed it ("" otherwise).</summary>
         public string SeedKey { get; set; } = "";
 
+        /// <summary>The trunk, bed or rack.</summary>
         public Inventory Storage { get; set; }
+
+        /// <summary>The glovebox (null on vehicles without one): a separate, small inventory.</summary>
+        public Inventory Glovebox { get; set; }
+
+        public bool DoorOpen(int door) => (DoorsOpen & (1 << door)) != 0;
+
+        /// <summary>A front door is open (the glovebox can be reached from outside).</summary>
+        public bool FrontDoorOpen => (DoorsOpen & 3) != 0;
 
         /// <summary>Worst of the components needed to run (engine, tyres): below 10 it will not drive.</summary>
         public bool Drivable => Engine >= 10f && Tyres >= 5f;
@@ -166,7 +219,126 @@ namespace Afterfall.Domain.Vehicles
             if (locked && v.WindowBroken) return OpResult.Fail("window", "With a smashed window, locking it is pointless.");
             if (!HasKey(keys, v)) return OpResult.Fail("no_key", $"You need the key to {Name(v, def)}.");
             v.Locked = locked;
-            return OpResult.Success(locked ? $"Locked {Name(v, def)}." : $"Unlocked {Name(v, def)}.");
+            if (locked)
+            {
+                // Locking shuts it up: the doors, the glovebox and a lidded trunk.
+                bool wasOpen = v.DoorsOpen != 0 || (v.TrunkOpen && def.Cargo == VehicleCargo.Trunk);
+                v.DoorsOpen = 0;
+                v.GloveboxOpen = false;
+                if (def.Cargo == VehicleCargo.Trunk) v.TrunkOpen = false;
+                return OpResult.Success(wasOpen ? $"You shut it and lock {Name(v, def)}." : $"Locked {Name(v, def)}.");
+            }
+            return OpResult.Success($"Unlocked {Name(v, def)}.");
+        }
+
+        /// <summary>Unlocks with the key if it is locked; fails (with why) if it stays locked.</summary>
+        private static OpResult UnlockForUse(VehicleState v, VehicleDefinition def, Inventory keys, out bool unlocked)
+        {
+            unlocked = false;
+            if (!v.Locked) return OpResult.Success();
+            if (!HasKey(keys, v)) return OpResult.Fail("locked", $"Locked. It needs the key to {Name(v, def)}, or a smashed window.");
+            v.Locked = false;
+            unlocked = true;
+            return OpResult.Success();
+        }
+
+        public static string DoorName(VehicleDefinition def, int door)
+        {
+            if (def.Doors <= 2) return door == 0 ? "driver's door" : "passenger door";
+            return door < 2 ? $"front {(door == 0 ? "driver's" : "passenger")} door" : $"rear {(door == 2 ? "left" : "right")} door";
+        }
+
+        /// <summary>Opens or closes one door; opening a locked door uses its key (and unlocks it).</summary>
+        public static OpResult SetDoor(VehicleState v, VehicleDefinition def, int door, bool open, Inventory keys)
+        {
+            if (def.Doors == 0) return OpResult.Fail("no_doors", $"A {def.Name.ToLowerInvariant()} has no doors.");
+            if (door < 0 || door >= def.Doors) return OpResult.Fail("no_door", "There is no such door.");
+            if (v.DoorOpen(door) == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
+            if (open)
+            {
+                OpResult r = UnlockForUse(v, def, keys, out bool unlocked);
+                if (!r.Ok) return r;
+                v.DoorsOpen |= 1 << door;
+                v.Known = true;
+                return OpResult.Success(unlocked ? $"You unlock it with its key and open the {DoorName(def, door)}." : $"You open the {DoorName(def, door)}.");
+            }
+            v.DoorsOpen &= ~(1 << door);
+            return OpResult.Success($"You shut the {DoorName(def, door)}.");
+        }
+
+        /// <summary>Opens or closes the trunk lid (or drops and raises a pickup's tailgate). A quad bike's rack has nothing to open.</summary>
+        public static OpResult SetTrunk(VehicleState v, VehicleDefinition def, bool open, Inventory keys)
+        {
+            if (def.Cargo == VehicleCargo.Rack) return OpResult.Fail("rack", "A quad bike's rack is open: just reach in.");
+            if (v.TrunkOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
+            string what = def.Cargo == VehicleCargo.Bed ? "tailgate" : "trunk";
+            if (open && def.Cargo == VehicleCargo.Trunk)
+            {
+                OpResult r = UnlockForUse(v, def, keys, out bool unlocked);
+                if (!r.Ok) return r;
+                v.TrunkOpen = true;
+                v.Known = true;
+                return OpResult.Success(unlocked ? "You unlock it with its key and lift the trunk lid." : "You lift the trunk lid.");
+            }
+            v.TrunkOpen = open;
+            v.Known = true;
+            return OpResult.Success(open ? $"You drop the {what}." : def.Cargo == VehicleCargo.Bed ? "You raise the tailgate." : "You shut the trunk.");
+        }
+
+        /// <summary>Opens or closes the hood (its release is inside: a locked vehicle needs its key).</summary>
+        public static OpResult SetHood(VehicleState v, VehicleDefinition def, bool open, Inventory keys)
+        {
+            if (!def.HasHood) return OpResult.Fail("no_hood", $"A {def.Name.ToLowerInvariant()} has no hood: the engine is in plain sight.");
+            if (v.HoodOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
+            if (open)
+            {
+                OpResult r = UnlockForUse(v, def, keys, out bool unlocked);
+                if (!r.Ok) return OpResult.Fail("locked", "The hood release is inside, and it is locked.");
+                v.HoodOpen = true;
+                v.Known = true;
+                return OpResult.Success(unlocked ? "You unlock it, pull the release and prop the hood open." : "You pull the release and prop the hood open.");
+            }
+            v.HoodOpen = false;
+            return OpResult.Success("You drop the hood shut.");
+        }
+
+        /// <summary>Opens or closes the glovebox: from the seat, or through an open front door.</summary>
+        public static OpResult SetGlovebox(VehicleState v, VehicleDefinition def, bool open, bool inside)
+        {
+            if (!def.HasGlovebox) return OpResult.Fail("no_glovebox", $"A {def.Name.ToLowerInvariant()} has no glovebox.");
+            if (v.GloveboxOpen == open) return OpResult.Success(open ? "It is already open." : "It is already shut.");
+            if (!inside && !v.FrontDoorOpen) return OpResult.Fail("reach", "Open a front door to reach the glovebox.");
+            v.GloveboxOpen = open;
+            v.Known = true;
+            return OpResult.Success(open ? "You open the glovebox." : "You shut the glovebox.");
+        }
+
+        /// <summary>Why the cargo space cannot be reached now ("" if it can).</summary>
+        public static string CargoProblem(VehicleState v, VehicleDefinition def, bool inside)
+        {
+            if (inside && def.Cargo != VehicleCargo.Rack) return def.Cargo == VehicleCargo.Bed ? "Get out to reach the bed." : "You cannot reach the trunk from the seat.";
+            if (def.Cargo == VehicleCargo.Trunk && !v.TrunkOpen) return v.Locked ? "The trunk is locked." : "The trunk is shut.";
+            return "";
+        }
+
+        /// <summary>Why the glovebox cannot be reached now ("" if it can).</summary>
+        public static string GloveboxProblem(VehicleState v, VehicleDefinition def, bool inside)
+        {
+            if (!def.HasGlovebox || v.Glovebox == null) return "There is no glovebox.";
+            if (!inside && !v.FrontDoorOpen) return v.Locked ? "It is locked." : "Open a front door to reach the glovebox.";
+            if (!v.GloveboxOpen) return "The glovebox is shut.";
+            return "";
+        }
+
+        /// <summary>Where the fuel filler is in the world (it moves with the vehicle).</summary>
+        public static Vec3 FillerPosition(VehicleState v, VehicleDefinition def) => Local(v, def.FillerX, def.FillerY, def.FillerZ);
+
+        /// <summary>A point in the vehicle's frame (x right, z forward) in world space.</summary>
+        public static Vec3 Local(VehicleState v, float x, float y, float z)
+        {
+            double a = v.Yaw * Math.PI / 180.0;
+            float c = (float)Math.Cos(a), s = (float)Math.Sin(a);
+            return new Vec3(v.Position.X + x * c + z * s, v.Position.Y + y, v.Position.Z - x * s + z * c);
         }
 
         /// <summary>Smashes a side window to get into a locked vehicle without its key (noisy, damages the body).</summary>
@@ -295,11 +467,13 @@ namespace Afterfall.Domain.Vehicles
             }
         }
 
-        public static OpResult Repair(VehicleState v, VehicleComponent c, Inventory from, bool hasHammer)
+        public static OpResult Repair(VehicleState v, VehicleComponent c, Inventory from, bool hasHammer, VehicleDefinition def = null)
         {
             float now = Condition(v, c);
             if (now >= 99.5f) return OpResult.Fail("fine", $"The {c.ToString().ToLowerInvariant()} needs no repair.");
             if (!hasHammer && c != VehicleComponent.Battery) return OpResult.Fail("tool", "Repairs need a hammer.");
+            if ((c == VehicleComponent.Engine || c == VehicleComponent.Battery) && def != null && def.HasHood && !v.HoodOpen)
+                return OpResult.Fail("hood", $"Open the hood first to get at the {c.ToString().ToLowerInvariant()}.");
             ItemAmount[] cost = RepairCost(c);
             if (from == null || !from.TryConsume(cost))
             {

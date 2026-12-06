@@ -40,6 +40,10 @@ namespace Afterfall.Presentation
                 case "build": return Clip(name, 0.16f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 300 * t) * 0.5f + Noise(rnd) * 0.4f * Env(t, 0.001f, 0.02f)) * Env(t, 0.001f, 0.14f));
                 case "complete": return Clip(name, 0.6f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 523 * t) * Step(t, 0f, 0.3f) + Mathf.Sin(2 * Mathf.PI * 784 * t) * Step(t, 0.15f, 0.6f)) * 0.25f * Env(t, 0.01f, 0.55f));
                 case "pickup": return Clip(name, 0.12f, (t, i) => Mathf.Sin(2 * Mathf.PI * (600 + 900 * t) * t) * 0.3f * Env(t, 0.005f, 0.1f));
+                // A car door: the latch's click, then the thud of the panel against the seal.
+                case "door": return Clip(name, 0.38f, (t, i) => Mathf.Sin(2 * Mathf.PI * 2100 * t) * 0.2f * Env(t, 0.001f, 0.02f) + (Lowpass(Noise(rnd), 0.14f, i) * 1.1f + Mathf.Sin(2 * Mathf.PI * 85 * t) * 0.5f) * Step(t, 0.05f, 0.38f) * Env(t - 0.05f, 0.003f, 0.25f));
+                // A hand pump's crank: a ratchet of ticks over the gurgle of fuel.
+                case "pump": return Clip(name, 0.9f, (t, i) => (Mathf.Repeat(t * 9f, 1f) < 0.08f ? Noise(rnd) * 0.35f : 0f) + Lowpass(Noise(rnd), 0.05f, i) * 0.5f * Env(t, 0.05f, 0.8f));
                 case "click": return Clip(name, 0.04f, (t, i) => Mathf.Sin(2 * Mathf.PI * 1800 * t) * 0.25f * Env(t, 0.001f, 0.035f));
                 case "alert": return Clip(name, 0.5f, (t, i) => Mathf.Sin(2 * Mathf.PI * (t < 0.25f ? 660 : 440) * t) * 0.3f * Env(t, 0.01f, 0.48f));
                 case "warning": return Clip(name, 1.6f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 55 * t) + Mathf.Sin(2 * Mathf.PI * 82 * t) * 0.6f) * 0.3f * Mathf.Sin(Mathf.PI * t / 1.6f));

@@ -17,6 +17,17 @@ namespace Afterfall.Presentation
 
         /// <summary>Where the driver sits (feet origin) in the vehicle's frame.</summary>
         public Vector3 Seat;
+
+        /// <summary>
+        /// Hinged panels, each pivoted on its hinge (null when the model has none): the hood (hinged at
+        /// the windshield, lifts at the front), the trunk lid (hinged at the rear window), a pickup's
+        /// tailgate (hinged at the bottom, drops back) and the glovebox lid (hinged at the bottom).
+        /// </summary>
+        public Mesh Hood, Lid, Tailgate, Glovebox;
+        public Vector3 HoodHinge, LidHinge, TailgateHinge, GloveboxHinge;
+
+        /// <summary>Where the driver's hands hold the wheel (left, right) in the vehicle's frame.</summary>
+        public Vector3 WheelLeft, WheelRight;
     }
 
     public sealed class DoorMesh
@@ -89,9 +100,14 @@ namespace Afterfall.Presentation
                     if (InRange(z, d[1], d[0])) return true;
                 return false;
             }
+            // The hood and trunk lid are the top panels between the shoulders, cut out of the body as separate panels.
+            const float hoodBack = 0.97f, hoodFront = 2.2f;
+            float lidFront = rearBase - 0.03f, lidBack = -2.2f;
             int Tag(int j, float z)
             {
                 if (j == 17) return CarUnder;
+                if (j >= 4 && j <= 12 && InRange(z, hoodBack, hoodFront)) return CarHood;
+                if (!pickup && j >= 4 && j <= 12 && InRange(z, lidBack, lidFront)) return CarLid;
                 if (j == 8) return InRange(z, wsTop + 0.02f, 0.93f) || InRange(z, rearBase + 0.02f, rearTop - 0.02f) ? CarGlass : CarPaint;
                 bool right = j > 8;
                 int k = right ? 16 - j : j;
@@ -101,8 +117,23 @@ namespace Afterfall.Presentation
                 if (k == 5) return SideWindow(z) ? CarGlass : CarPaint;
                 return CarPaint;
             }
-            MeshBuilder Target(int tag) => tag == CarGlass ? glass : tag == CarUnder ? trim : tag == CarSkip ? null : body;
-            CarLoft(zs, 18, (z, pts) => CarSection(z, pickup, wheelF, wheelR, pts), Tag, Target, Shade, true, true);
+            var hood = new MeshBuilder();
+            var lid = new MeshBuilder();
+            MeshBuilder Target(int tag) => tag == CarGlass ? glass : tag == CarUnder ? trim : tag == CarSkip ? null : tag == CarHood ? hood : tag == CarLid ? lid : body;
+            Color PanelShade(int tag, Vector3 p, Vector3 n) => Shade(tag == CarHood || tag == CarLid ? CarPaint : tag, p, n);
+            zs.AddRange(new[] { hoodBack, hoodFront, lidFront, lidBack });
+            zs = CleanStations(zs, zBack, zFront);
+            CarLoft(zs, 18, (z, pts) => CarSection(z, pickup, wheelF, wheelR, pts), Tag, Target, PanelShade, true, true);
+            // Under the hood an engine block; under the lid the trunk's well (seen when they are open).
+            var oily = new Color(0.24f, 0.23f, 0.22f, 0.6f);
+            ShadedBox(trim, new Vector3(0f, 0.62f, 1.6f), new Vector3(1.3f, 0.5f, 1.1f), Quaternion.identity, 0.04f, (p, n) => oily);
+            ShadedBox(trim, new Vector3(0.45f, 0.86f, 1.75f), new Vector3(0.28f, 0.16f, 0.2f), Quaternion.identity, 0.02f, (p, n) => new Color(0.15f, 0.15f, 0.15f, 0.8f));
+            if (!pickup)
+            {
+                var carpet = new Color(0.2f, 0.19f, 0.18f, 0.5f);
+                ShadedBox(trim, new Vector3(0f, 0.5f, -1.72f), new Vector3(1.62f, 0.04f, 0.95f), Quaternion.identity, 0.01f, (p, n) => carpet);
+                ShadedBox(trim, new Vector3(0f, 0.72f, -1.22f), new Vector3(1.6f, 0.44f, 0.04f), Quaternion.identity, 0.01f, (p, n) => carpet);
+            }
 
             if (pickup)
             {
@@ -122,7 +153,14 @@ namespace Afterfall.Presentation
                     }, (j, z) => j == 3 ? CarUnder : CarPaint, Target, Shade, true, true);
                 }
                 ShadedBox(body, new Vector3(0f, 0.6f, -1.45f), new Vector3(1.68f, 0.05f, 1.72f), Quaternion.identity, 0.01f, (p, n) => Shade(CarPaint, p, n) * new Color(0.7f, 0.68f, 0.66f, 0.8f));
-                ShadedBox(body, new Vector3(0f, 0.8f, -2.27f), new Vector3(1.68f, 0.42f, 0.05f), Quaternion.identity, 0.012f, (p, n) => Shade(CarPaint, p, n));
+            }
+            Mesh tailgate = null;
+            if (pickup)
+            {
+                var gate = new MeshBuilder();
+                ShadedBox(gate, new Vector3(0f, 0.8f, -2.27f), new Vector3(1.68f, 0.42f, 0.05f), Quaternion.identity, 0.012f, (p, n) => Shade(CarPaint, p, n));
+                ShadedBox(gate, new Vector3(0f, 0.97f, -2.295f), new Vector3(0.22f, 0.04f, 0.02f), Quaternion.identity, 0.005f, (p, n) => new Color(0.3f, 0.3f, 0.3f, 0.8f));
+                tailgate = NatureBuild(gate, "tailgate");
             }
 
             CarDetails(body, trim, glass, rubber, seed, pickup, false, zFront, zTail, wheelF, wheelR, false);
@@ -136,13 +174,28 @@ namespace Afterfall.Presentation
                 ShadedBox(rubber, new Vector3(0f, 0.78f, z - 0.27f), new Vector3(1.4f, 0.56f, 0.12f), Quaternion.Euler(-16f, 0f, 0f), 0.04f, (p, n) => vinyl);
             }
             ShadedBox(trim, new Vector3(0f, 0.9f, 0.82f), new Vector3(1.55f, 0.2f, 0.32f), Quaternion.identity, 0.03f, (p, n) => new Color(0.3f, 0.28f, 0.27f, 0.7f));
+            // The glovebox's recess in the dash on the passenger side (its lid is a separate hinged panel).
+            ShadedBox(trim, new Vector3(0.42f, 0.88f, 0.69f), new Vector3(0.4f, 0.13f, 0.12f), Quaternion.identity, 0.01f, (p, n) => new Color(0.1f, 0.1f, 0.1f, 0.5f));
+            var gbox = new MeshBuilder();
+            ShadedBox(gbox, new Vector3(0.42f, 0.885f, 0.652f), new Vector3(0.42f, 0.15f, 0.02f), Quaternion.identity, 0.006f, (p, n) => new Color(0.33f, 0.3f, 0.29f, 0.8f));
+            ShadedBox(gbox, new Vector3(0.42f, 0.935f, 0.64f), new Vector3(0.08f, 0.015f, 0.01f), Quaternion.identity, 0.003f, (p, n) => new Color(0.6f, 0.6f, 0.6f, 1f));
             Tyre(rubber, Matrix4x4.TRS(new Vector3(-0.38f, 1.02f, 0.58f), Quaternion.Euler(60f, 0f, 0f), Vector3.one), 0.19f, 0.16f, 0.03f, 12, false, new Color(0.25f, 0.24f, 0.23f, 1f));
 
+            var hoodHinge = new Vector3(0f, 0.92f, hoodBack);
+            var lidHinge = new Vector3(0f, 1.0f, lidFront);
+            var gateHinge = new Vector3(0f, 0.6f, -2.27f);
+            var gloveHinge = new Vector3(0.42f, 0.81f, 0.652f);
             var m = new VehicleMeshes
             {
                 Body = new[] { NatureBuild(body, "vehicle body"), NatureBuild(trim, "vehicle trim"), NatureBuild(glass, "vehicle glass"), NatureBuild(rubber, "vehicle interior") },
                 // The driver's floor point: hips land on the cushion and the head stays under the roof.
-                Seat = new Vector3(-0.38f, 0.2f, -0.02f)
+                Seat = new Vector3(-0.38f, 0.2f, -0.02f),
+                Hood = Offset(NatureBuild(hood, "hood"), hoodHinge), HoodHinge = hoodHinge,
+                Lid = pickup ? null : Offset(NatureBuild(lid, "trunk lid"), lidHinge), LidHinge = lidHinge,
+                Tailgate = tailgate != null ? Offset(tailgate, gateHinge) : null, TailgateHinge = gateHinge,
+                Glovebox = Offset(NatureBuild(gbox, "glovebox lid"), gloveHinge), GloveboxHinge = gloveHinge,
+                // The wheel's rim at twenty to three (it leans back 60°; centre 0.58 forward of the seat point).
+                WheelLeft = new Vector3(-0.56f, 1.02f, 0.58f), WheelRight = new Vector3(-0.2f, 1.02f, 0.58f)
             };
 
             // Doors: the side panel (rocker crease to window frame) and the window, lofted over the door's span.
@@ -235,7 +288,8 @@ namespace Afterfall.Presentation
             return new VehicleMeshes
             {
                 Body = new[] { NatureBuild(body, "atv body"), NatureBuild(trim, "atv frame"), NatureBuild(glass, "atv lights"), NatureBuild(rubber, "atv seat") },
-                Seat = new Vector3(0f, 0.55f, -0.25f)
+                Seat = new Vector3(0f, 0.55f, -0.25f),
+                WheelLeft = new Vector3(-0.33f, 1.04f, 0.3f), WheelRight = new Vector3(0.33f, 1.04f, 0.3f)
             };
         }
 

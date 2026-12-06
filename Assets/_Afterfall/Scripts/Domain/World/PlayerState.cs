@@ -12,6 +12,9 @@ namespace Afterfall.Domain.World
         public bool Sprinting;
         public bool Crouching;
 
+        /// <summary>Walking pace (not running): footsteps carry less far.</summary>
+        public bool Walking;
+
         /// <summary>Driving: no footsteps (the engine makes its own noise).</summary>
         public bool Driving;
 

@@ -223,15 +223,18 @@ namespace Afterfall.Presentation.UI
                 AddToClassList("slot--filled");
             }
             _qty.text = stack.Quantity > 1 ? stack.Quantity.ToString() : "";
+            bool fuel = Afterfall.Domain.Vehicles.FuelRules.IsJerrycan(def.Id);
             if (def.HasDurability)
             {
                 float f = Mathf.Clamp01(stack.Durability / (float)def.MaxDurability);
                 _durTrack.style.display = DisplayStyle.Flex;
                 _dur.style.width = Length.Percent(f * 100f);
-                _dur.style.backgroundColor = Color.Lerp(new Color(0.9f, 0.3f, 0.2f), new Color(0.45f, 0.82f, 0.35f), f);
+                // A jerrycan's bar is its fuel level (amber), not wear.
+                _dur.style.backgroundColor = fuel ? new Color(0.95f, 0.68f, 0.2f) : Color.Lerp(new Color(0.9f, 0.3f, 0.2f), new Color(0.45f, 0.82f, 0.35f), f);
             }
             else _durTrack.style.display = DisplayStyle.None;
-            HoverText = $"{def.Name}{(stack.Quantity > 1 ? $" ×{stack.Quantity}" : "")}{(stack.IsTagged ? " — " + stack.Tag : "")}\n{def.Description}\n{def.Weight * stack.Quantity:0.##} kg" + (def.HasDurability ? $" · durability {stack.Durability}/{def.MaxDurability}" : "");
+            string condition = fuel ? " · fuel " + Afterfall.Domain.Vehicles.FuelRules.CanLabel(stack, catalog) : def.HasDurability ? $" · durability {stack.Durability}/{def.MaxDurability}" : "";
+            HoverText = $"{def.Name}{(stack.Quantity > 1 ? $" ×{stack.Quantity}" : "")}{(stack.IsTagged ? " — " + stack.Tag : "")}\n{def.Description}\n{def.Weight * stack.Quantity:0.##} kg" + condition;
         }
 
         public void SetSelected(bool on) => UiKit.SetClass(this, "slot--selected", on);

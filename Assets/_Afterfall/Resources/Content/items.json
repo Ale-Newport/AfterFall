@@ -504,5 +504,32 @@
     "maxDurability": 0,
     "icon": "SD",
     "color": "#C04030"
+  },
+  {
+    "id": "jerrycan_empty",
+    "name": "Empty Jerrycan",
+    "description": "A 20-litre steel jerrycan, empty. Fill it at a gas station pump or siphon a tank into it.",
+    "category": "Salvaged",
+    "maxStack": 1,
+    "weight": 1.6,
+    "icon": "JC",
+    "color": "#5E6B3A",
+    "tags": [
+      "fuel_container"
+    ]
+  },
+  {
+    "id": "jerrycan",
+    "name": "Jerrycan",
+    "description": "A 20-litre steel jerrycan with fuel in it. Pour any amount into a vehicle at its filler.",
+    "category": "Processed",
+    "maxStack": 1,
+    "weight": 9.0,
+    "maxDurability": 200,
+    "icon": "JC",
+    "color": "#6E7B3A",
+    "tags": [
+      "fuel_container"
+    ]
   }
 ]
