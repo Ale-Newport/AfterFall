@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
     /// transform is reported to the simulation every frame.
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
-    public sealed class PlayerCharacter : MonoBehaviour
+    public sealed partial class PlayerCharacter : MonoBehaviour
     {
         public const float WalkSpeed = 2.4f;
         public const float RunSpeed = 4.6f;
@@ -117,6 +117,7 @@ namespace Afterfall.Presentation
 
         public void Teleport(Vector3 position)
         {
+            LetGo();
             if (Flight != null && Flight.Active)
             {
                 Flight.MoveTo(position);
@@ -379,6 +380,7 @@ namespace Afterfall.Presentation
             }
             PlayerState state = _gc.Session.Player;
             bool dead = state.Vitals.IsDead;
+            if (UpdateClimb(dt, dead)) return;
             Rig.SetDead(dead);
             Rig.SetHeldItem(_gc.Session.EquippedItem);
 

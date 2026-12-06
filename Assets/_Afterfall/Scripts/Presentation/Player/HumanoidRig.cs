@@ -364,6 +364,7 @@ namespace Afterfall.Presentation
             Pose pose = _seated ? SeatedPose() : _shambling ? Shamble(speed, dt) : Locomotion(speed, dt);
             pose = ApplyAction(pose, speed, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
+            pose = Climb(pose, dt);
             if (_swing >= 0f)
             {
                 _swing += dt * 3.2f;

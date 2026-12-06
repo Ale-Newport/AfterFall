@@ -8,7 +8,7 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 
 | Function | Shortcut | How to use | Creative / dev |
 |---|---|---|---|
-| Move | W A S D (or arrows) | Camera-relative | No |
+| Move | W A S D (or arrows) | Camera-relative; on a ladder W climbs and S climbs down, stepping off at the top or the foot | No |
 | Look | Mouse | | No |
 | Camera zoom | Mouse wheel | | No |
 | Sprint | Left Shift (hold) | Uses stamina | No |
@@ -16,7 +16,7 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 | Aim (strafe) | Right mouse button (hold) | Face the view while moving: side steps and backpedalling | No |
 | Crouch | C or Left Ctrl (toggle) | Quieter, slower; stands only with room above | No |
 | Jump | Space | Uses stamina | No |
-| Interact | E | Pick up, open, search, talk, use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |
+| Interact | E | Pick up, open, search, talk, get on a ladder (at its foot or from its landing), use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |
 | Attack / harvest / throw | Left mouse button | With the held tool or weapon; a held stone is thrown where you aim (it lands as a pickup and the infected go to the noise); never salvages wrecks | No |
 | Cancel placement | Right mouse button | | No |
 | Hotbar | 1 – 8 | Equip the slot's item | No |

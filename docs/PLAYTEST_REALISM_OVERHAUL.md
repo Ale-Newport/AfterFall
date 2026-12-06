@@ -47,6 +47,7 @@ The tour drives commands, not the mouse and keyboard, and takes stills, so these
 | Rebinding | Settings → Key bindings: rebind Interact to G, then open F1 and F6 → Controls; both should show G. Reset. |
 | Free flight controls | F6 → Enable developer tools, F7, WASD, Space, Ctrl, Shift, the wheel; F7 lands. |
 | Quick save/load and map | F5, walk 20 m, F9; M, click a waypoint, right click a marker. |
+| Ladder | At the farm silo: E at the ladder's foot, hold W to the top and onto the landing, walk round it, E by the chain, hold S to the bottom. Hands and feet should stay on the rungs and nothing should snap at either end. |
 | Interiors camera | Walk through a basin city house and up its stairs: the camera should stay in the room and never show the survivor through a wall. |
 | Grass removal | Look across meadows at noon and dusk: no popping grass and nothing left drawing near the camera (F3 → performance: the frame time should not jump when turning on the spot). |
 
@@ -55,6 +56,7 @@ The tour drives commands, not the mouse and keyboard, and takes stills, so these
 - Wrist rotation, finger curl and the reshaped walk and run arm swing were added after that (docs/ANIMATION.md → Wrists and fingers); they were looked at in the gait strips, not by a person moving the survivor.
 - Hand IK for picking up branch piles and dropped bundles was added after that (docs/ANIMATION.md → Hand IK); the tour measures it at the start camp.
 - Taking from shelves and tables and the calmer standing idle came after that; the tour measures the shop's counter and shelf, the gallery the idle's sway.
+- Stair handrails and climbable silo ladders came after that; the tour measures the hands on the rail and on the rungs.
 - Actions are keyed poses, not captured clips.
 - Interiors have no basements, balconies or irregular rooms; furniture size is not checked, only its position (docs/INTERIORS.md).
 - The fuel pump window is wider than its content needs.

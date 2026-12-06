@@ -37,7 +37,7 @@ namespace Afterfall.Presentation
         private Vector3 _actPalm, _actFingers;
 
         /// <summary>
-        /// Puts both hands on the steering wheel's rim or a quad bike's grips this frame.
+        /// Puts both hands on the steering wheel's rim, a quad bike's grips or a ladder's rungs this frame.
         /// Call every frame while it applies; without a call the hands ease off.
         /// </summary>
         public void SetGrips(HandHold left, HandHold right)
@@ -116,7 +116,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private void SolveHands(float dt)
         {
-            _gripWeight = Mathf.MoveTowards(_gripWeight, _gripsOn && _seated ? 1f : 0f, dt * 5f);
+            _gripWeight = Mathf.MoveTowards(_gripWeight, _gripsOn && (_seated || _climbing) ? 1f : 0f, dt * 5f);
             _gripsOn = false;
             if (_actTrack != null && _act != BodyAction.None)
             {
@@ -176,7 +176,9 @@ namespace Afterfall.Presentation
             {
                 _skin.Sync();
                 Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
-                for (int i = 0; any && i < 2; i++)
+                // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
+                int passes = _climbing ? 5 : 2;
+                for (int i = 0; any && i < passes; i++)
                 {
                     aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
                     aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
@@ -244,7 +246,9 @@ namespace Afterfall.Presentation
             if (weight > 0.001f && hold.Oriented && Aim(right, hold.Fingers, hold.Palm, out Quaternion h))
                 desired = Quaternion.Slerp(relaxed, h, weight);
             if (Quaternion.Angle(fk, desired) < 0.5f) return;
-            TurnHand(fore, wrist, Quaternion.RotateTowards(fk, desired, MaxHandTurn));
+            // On a ladder's rungs the arm is solved overhead, where its own roll can leave the hand facing the wrong way
+            // round: the hand may turn all the way to its grip there.
+            TurnHand(fore, wrist, Quaternion.RotateTowards(fk, desired, _climbing ? 180f : MaxHandTurn));
         }
 
         /// <summary>The wrist rotation that points the fingers along <paramref name="fingers"/> with the palm toward <paramref name="palm"/>.</summary>

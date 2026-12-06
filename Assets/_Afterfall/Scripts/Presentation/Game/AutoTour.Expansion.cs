@@ -24,6 +24,7 @@ namespace Afterfall.Presentation
             SkipTo(gc, 11.0);
             yield return MapScene(gc);
             yield return ApartmentScene(gc);
+            yield return LadderScene(gc);
             yield return VehicleScene(gc);
             // The vehicle scene reloads the game: carry on in the reloaded one.
             if (_boot.Game != null && _boot.Game.Running) gc = _boot.Game;

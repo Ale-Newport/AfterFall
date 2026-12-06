@@ -2781,10 +2781,54 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>Where the silo's caged ladder stands round its shell (degrees from +z toward +x).</summary>
+        private const float SiloLadderAngle = 50f;
+
+        /// <summary>The landing at the ladder's top: an arc of walkway from this far past the ladder, this long (degrees), 0.22 to 1.22 m out from the shell.</summary>
+        private const float SiloLandingFrom = 9f, SiloLandingArc = 55f, SiloLandingIn = 0.22f, SiloLandingOut = 1.22f;
+
+        private static Vector3 SiloDir(float degrees) => new Vector3(Mathf.Sin(degrees * Mathf.Deg2Rad), 0f, Mathf.Cos(degrees * Mathf.Deg2Rad));
+
+        /// <summary>The landing's floor: level with the rung nearest the eaves.</summary>
+        private static float SiloLandingY(float h) => 0.3f + Ladder.Spacing * Mathf.Round((h - 0.3f) / Ladder.Spacing);
+
         private static void Silo(Transform t, Vector3 s)
         {
-            PropKit.Spawn(t, PropKit.Cached($"prop:silo:{s.x:0.##}x{s.y:0.##}", kit => SiloKit(kit, s.x * 0.5f, s.y)));
-            CapsuleCollider(t, "Body", Vector3.zero, s.y, s.x * 0.5f);
+            float r = s.x * 0.5f, h = s.y;
+            PropKit.Spawn(t, PropKit.Cached($"prop:silo:{s.x:0.##}x{s.y:0.##}", kit => SiloKit(kit, r, h)));
+            CapsuleCollider(t, "Body", Vector3.zero, h, r);
+            // The landing: floor and railings all round (the ladder side is chained), so nobody walks off it.
+            float deckY = SiloLandingY(h), rin = r + SiloLandingIn, rout = r + SiloLandingOut, mid = (rin + rout) * 0.5f, depth = rout - rin;
+            float a0 = SiloLadderAngle + SiloLandingFrom, step = SiloLandingArc / 5f;
+            float chord = 2f * rout * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.08f;
+            for (int i = 0; i < 5; i++)
+            {
+                Vector3 d = SiloDir(a0 + (i + 0.5f) * step);
+                Quaternion q = Quaternion.LookRotation(d);
+                ColliderBox(t, "Landing", d * mid + Vector3.up * (deckY - 0.04f), new Vector3(chord, 0.08f, depth), q);
+                ColliderBox(t, "LandingRail", d * rout + Vector3.up * (deckY + 0.55f), new Vector3(chord, 1.1f, 0.06f), q);
+                ColliderBox(t, "LandingRail", d * rin + Vector3.up * (deckY + 0.55f), new Vector3(chord, 1.1f, 0.06f), q);
+            }
+            foreach (float a in new[] { a0, a0 + SiloLandingArc })
+                ColliderBox(t, "LandingRail", SiloDir(a) * mid + Vector3.up * (deckY + 0.55f), new Vector3(0.06f, 1.1f, depth + 0.06f), Quaternion.LookRotation(SiloDir(a)));
+            // The ladder: climbable from its foot or from the landing (a trigger; "Hitbox" keeps its own layer).
+            Vector3 radial = SiloDir(SiloLadderAngle);
+            var go = new GameObject("Hitbox");
+            go.layer = Layers.Interactable;
+            go.transform.SetParent(t, false);
+            go.transform.localPosition = radial * (r + 0.2f);
+            go.transform.localRotation = Quaternion.LookRotation(radial);
+            Ladder ladder = go.AddComponent<Ladder>();
+            ladder.FirstRung = 0.3f;
+            ladder.TopY = deckY;
+            ladder.StileTop = deckY + 1.1f;
+            // The landing spot, far enough along the walkway to stand clear of the chain.
+            Vector3 spot = SiloDir(a0 + 15f) * mid - go.transform.localPosition;
+            ladder.Landing = Quaternion.Inverse(go.transform.localRotation) * spot + Vector3.up * deckY;
+            var box = go.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(0f, (deckY + 1.1f) * 0.5f, 0.15f);
+            box.size = new Vector3(0.75f, deckY + 1.1f, 0.5f);
         }
 
         private static void SiloKit(PropKit kit, float r, float h)
@@ -2847,40 +2891,55 @@ namespace Afterfall.Presentation
             }
             roof.Cylinder(new Vector3(0f, h + capH + 0.25f, 0f), new Vector3(0f, h + capH + 0.32f, 0f), 0.5f, 0.5f, 16);
             roof.Cylinder(new Vector3(0f, h + capH + 0.32f, 0f), new Vector3(0f, h + capH + 0.6f, 0f), 0.52f, 0.0f, 16, false);
-            // Caged ladder up the side and onto the roof.
+            // Caged ladder up the side to a railed landing at the eaves, and on up the roof.
             MeshBuilder steel = kit[Steel];
             steel.Color = Tone(0.85f);
-            float la = 50f * Mathf.Deg2Rad;
-            Vector3 radial = new Vector3(Mathf.Sin(la), 0f, Mathf.Cos(la)), side = Vector3.Cross(Vector3.up, radial).normalized;
+            float la = SiloLadderAngle;
+            Vector3 radial = SiloDir(la), side = Vector3.Cross(Vector3.up, radial).normalized;
             Vector3 baseP = radial * (r + 0.2f);
+            float deckY = SiloLandingY(h);
             for (int sx = -1; sx <= 1; sx += 2)
             {
-                PropGeo.Rod(steel, baseP + side * (sx * 0.22f) + Vector3.up * 0.3f, baseP + side * (sx * 0.22f) + Vector3.up * (h + 0.6f), 0.02f, 6);
+                // The stiles go on 1.1 m above the landing: grab rails for stepping off.
+                PropGeo.Rod(steel, baseP + side * (sx * 0.22f) + Vector3.up * 0.3f, baseP + side * (sx * 0.22f) + Vector3.up * (deckY + 1.1f), 0.02f, 6);
                 for (int k = 0; k < 6; k++)
                 {
                     float y = 0.8f + k * (h - 0.8f) / 5f;
                     PropGeo.Rod(steel, radial * (r + 0.03f) + side * (sx * 0.22f) + Vector3.up * y, baseP + side * (sx * 0.22f) + Vector3.up * y, 0.012f, 4);
                 }
             }
-            for (float y = 0.6f; y < h + 0.5f; y += 0.3f) PropGeo.Rod(steel, baseP - side * 0.22f + Vector3.up * y, baseP + side * 0.22f + Vector3.up * y, 0.012f, 4);
-            // Safety cage: half hoops around the ladder and vertical bars.
-            for (float y = 2.4f; y < h + 0.4f; y += 0.9f)
+            // Rungs every 0.3 m from 0.3 m, the top one level with the landing (Ladder works the climb out from these).
+            for (int k = 0; 0.3f + k * Ladder.Spacing <= deckY + 0.01f; k++)
             {
-                Vector3 prev = baseP + side * 0.38f + Vector3.up * y;
-                for (int k = 1; k <= 8; k++)
+                float y = 0.3f + k * Ladder.Spacing;
+                PropGeo.Rod(steel, baseP - side * 0.22f + Vector3.up * y, baseP + side * 0.22f + Vector3.up * y, 0.012f, 4);
+            }
+            // Safety cage: hoops 0.74 m deep (room for a climber with a pack) on struts from the stiles, and
+            // bars along it; it stops below the landing so the climber can step off sideways.
+            Vector3 hoopC = baseP + radial * 0.32f;
+            const float hoopR = 0.42f;
+            float lastHoop = 2.4f;
+            for (float y = 2.4f; y < deckY - 0.55f; y += 0.9f)
+            {
+                lastHoop = y;
+                Vector3 prev = hoopC + side * hoopR + Vector3.up * y;
+                PropGeo.Rod(steel, baseP + side * 0.22f + Vector3.up * y, prev, 0.012f, 4, false);
+                for (int k = 1; k <= 10; k++)
                 {
-                    float a = k * Mathf.PI / 8f;
-                    Vector3 p = baseP + (side * Mathf.Cos(a) + radial * Mathf.Sin(a)) * 0.38f + Vector3.up * y;
+                    float a = k * Mathf.PI / 10f;
+                    Vector3 p = hoopC + (side * Mathf.Cos(a) + radial * Mathf.Sin(a)) * hoopR + Vector3.up * y;
                     PropGeo.Rod(steel, prev, p, 0.012f, 4, false);
                     prev = p;
                 }
+                PropGeo.Rod(steel, prev, baseP - side * 0.22f + Vector3.up * y, 0.012f, 4, false);
             }
-            for (int k = 1; k <= 3; k++)
+            for (int k = 0; k <= 4; k++)
             {
                 float a = k * Mathf.PI / 4f;
-                Vector3 off = (side * Mathf.Cos(a) + radial * Mathf.Sin(a)) * 0.38f;
-                PropGeo.Rod(steel, baseP + off + Vector3.up * 2.4f, baseP + off + Vector3.up * (h + 0.3f), 0.012f, 4);
+                Vector3 off = hoopC - baseP + (side * Mathf.Cos(a) + radial * Mathf.Sin(a)) * hoopR;
+                PropGeo.Rod(steel, baseP + off + Vector3.up * 2.4f, baseP + off + Vector3.up * (lastHoop + 0.05f), 0.012f, 4);
             }
+            SiloLanding(kit, steel, r, deckY);
             // Roof ladder up the cone.
             for (int sx = -1; sx <= 1; sx += 2)
                 PropGeo.Rod(steel, radial * (r + 0.1f) + side * (sx * 0.2f) + Vector3.up * (h + 0.12f), radial * (vent + 0.08f) + side * (sx * 0.2f) + Vector3.up * (h + capH + 0.05f), 0.015f, 4);
@@ -2890,6 +2949,51 @@ namespace Afterfall.Presentation
             body.Box(hatchDir * (r + 0.03f) + Vector3.up * 0.85f, new Vector3(0.7f, 0.8f, 0.05f), Quaternion.LookRotation(hatchDir), 0.015f);
             kit[DarkMetal].Color = Tone(0.9f);
             kit[DarkMetal].Box(hatchDir * (r + 0.07f) + Vector3.up * 0.85f, new Vector3(0.08f, 0.15f, 0.04f), Quaternion.LookRotation(hatchDir));
+        }
+
+        /// <summary>The walkway at the top of the silo's ladder: grating on brackets, posts, top and knee rails, toe boards, and a chain across the ladder side.</summary>
+        private static void SiloLanding(PropKit kit, MeshBuilder steel, float r, float deckY)
+        {
+            MeshBuilder grate = kit[DarkMetal];
+            grate.Color = Tone(0.95f);
+            float rin = r + SiloLandingIn, rout = r + SiloLandingOut, mid = (rin + rout) * 0.5f, depth = rout - rin;
+            float a0 = SiloLadderAngle + SiloLandingFrom;
+            const int segs = 10;
+            float step = SiloLandingArc / segs;
+            float chord = 2f * rout * Mathf.Sin(step * 0.5f * Mathf.Deg2Rad) + 0.01f;
+            Vector3 up = Vector3.up;
+            for (int i = 0; i < segs; i++)
+            {
+                Vector3 d = SiloDir(a0 + (i + 0.5f) * step);
+                Quaternion q = Quaternion.LookRotation(d);
+                grate.Box(d * mid + up * (deckY - 0.025f), new Vector3(chord, 0.05f, depth), q, 0.004f);
+                steel.Box(d * (rout - 0.01f) + up * (deckY + 0.06f), new Vector3(chord, 0.12f, 0.012f), q);
+                Vector3 a = SiloDir(a0 + i * step), b = SiloDir(a0 + (i + 1) * step);
+                foreach (float rr in new[] { rin, rout })
+                    foreach (float y in new[] { 1.05f, 0.55f })
+                        PropGeo.Rod(steel, a * rr + up * (deckY + y), b * rr + up * (deckY + y), 0.018f, 6);
+            }
+            for (int i = 0; i <= segs; i += 2)
+            {
+                Vector3 d = SiloDir(a0 + i * step);
+                foreach (float rr in new[] { rin, rout }) PropGeo.Rod(steel, d * rr + up * (deckY - 0.05f), d * rr + up * (deckY + 1.07f), 0.022f, 6);
+                // Brackets from under the outer edge back to the shell.
+                PropGeo.Rod(steel, d * (rout - 0.04f) + up * (deckY - 0.06f), d * (r + 0.04f) + up * (deckY - 1.15f), 0.025f, 6);
+                PropGeo.Rod(steel, d * (rout - 0.04f) + up * (deckY - 0.06f), d * (r + 0.04f) + up * (deckY - 0.06f), 0.025f, 6);
+            }
+            Vector3 end = SiloDir(a0 + SiloLandingArc);
+            foreach (float y in new[] { 1.05f, 0.55f }) PropGeo.Rod(steel, end * rin + up * (deckY + y), end * rout + up * (deckY + y), 0.018f, 6);
+            // A chain across the ladder side: sagging links between the posts.
+            MeshBuilder chain = kit[DarkMetal];
+            Vector3 g = SiloDir(a0);
+            Vector3 prev = g * rin + up * (deckY + 0.98f);
+            for (int k = 1; k <= 8; k++)
+            {
+                float u = k / 8f;
+                Vector3 p = g * Mathf.Lerp(rin, rout, u) + up * (deckY + 0.98f - Mathf.Sin(u * Mathf.PI) * 0.12f);
+                PropGeo.Rod(chain, prev, p, 0.008f, 4, false);
+                prev = p;
+            }
         }
 
         private static void OldPole(Transform t, Vector3 s, int variant)

@@ -48,12 +48,12 @@ namespace Afterfall.Presentation.UI
         {
             var foot = new List<Row>
             {
-                R("Move", Composite(i.Move), "Camera-relative"),
+                R("Move", Composite(i.Move), "Camera-relative; on a ladder forward climbs and back climbs down"),
                 R("Sprint", K(i.Sprint) + " (hold)", "Uses stamina; loud"),
                 R("Walk", K(i.Walk) + " (toggle)", "Slow pace; footsteps carry half as far"),
                 R("Crouch", Both(i.Crouch) + " (toggle)", "Silent footsteps; stands only with room above"),
                 R("Jump", K(i.Jump), "Uses stamina"),
-                R("Interact", K(i.Interact), "Pick up, open, search; hold on a blueprint to build, on a burnt-out wreck to salvage"),
+                R("Interact", K(i.Interact), "Pick up, open, search, get on a ladder; hold on a blueprint to build, on a burnt-out wreck to salvage"),
                 R("Attack / harvest / throw", K(i.Primary), "With the held tool or weapon; a held stone is thrown where you aim"),
                 R("Aim (strafe)", K(i.Secondary) + " (hold)", "Face the view while moving: side steps and backpedalling; cancels placement"),
                 R("Hotbar", "1 – 8", "Equip the slot"),

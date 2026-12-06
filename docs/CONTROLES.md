@@ -8,7 +8,7 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 
 | Función | Atajo | Cómo se usa | Creativo / dev |
 |---|---|---|---|
-| Moverse | W A S D (o flechas) | Relativo a la cámara | No |
+| Moverse | W A S D (o flechas) | Relativo a la cámara; en una escalera de mano W sube y S baja, y se baja de ella arriba o al pie | No |
 | Mirar | Ratón | | No |
 | Zoom de cámara | Rueda del ratón | | No |
 | Esprintar | Mayús izquierda (mantener) | Gasta aguante | No |
@@ -16,7 +16,7 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Apuntar (desplazamiento lateral) | Botón derecho (mantener) | El cuerpo mira hacia la vista al moverse: pasos laterales y hacia atrás | No |
 | Agacharse | C o Ctrl izquierdo (alternar) | Más silencioso y lento; solo se levanta si hay espacio | No |
 | Saltar | Espacio | Gasta aguante | No |
-| Interactuar | E | Recoger, abrir, registrar, hablar, usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
+| Interactuar | E | Recoger, abrir, registrar, hablar, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
 | Atacar / recolectar / lanzar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); nunca desguaza chatarra | No |
 | Cancelar colocación | Botón derecho | | No |
 | Barra rápida | 1 – 8 | Equipa el objeto de la ranura | No |

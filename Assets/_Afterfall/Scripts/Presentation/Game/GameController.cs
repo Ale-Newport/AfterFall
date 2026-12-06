@@ -232,7 +232,9 @@ namespace Afterfall.Presentation
         {
             Conversions.Origin += delta;
             _worldRoot.position = -Conversions.Origin;
-            if (Player.Vehicle == null) Player.Teleport(Player.transform.position - delta); // at the wheel the survivor moves with the vehicle (under the anchor)
+            // At the wheel or on a ladder the survivor moves with the world (placed from the vehicle or the ladder).
+            if (Player.Climbing) Player.transform.position -= delta;
+            else if (Player.Vehicle == null) Player.Teleport(Player.transform.position - delta);
             CameraRig.OnWorldShifted(Player.transform, -delta);
             Shader.SetGlobalVector("_AfterfallOrigin", new Vector4(Conversions.Origin.x, 0f, Conversions.Origin.z, 0f));
             Physics.SyncTransforms();
@@ -336,6 +338,7 @@ namespace Afterfall.Presentation
             UpdateCursor();
             if (Player.Vehicle != null && IsDead) ExitVehicle(true);
             if (Player.Vehicle != null) UpdateVehicleInput();
+            else if (Player.Climbing) UpdateClimbPrompt();
             else UpdateInteraction();
             Maps?.Update();
             Session.Routes.Update(Player.transform.position.ToSim(), Time.unscaledDeltaTime);
@@ -376,6 +379,7 @@ namespace Afterfall.Presentation
             {
                 if (Player.Flight.Active) ToastThrottled("Land first (F7) to use the strategic view.", Severity.Warning);
                 else if (Player.Vehicle != null) ToastThrottled("Get out of the vehicle to use the strategic view.", Severity.Warning);
+                else if (Player.Climbing) ToastThrottled("Get off the ladder to use the strategic view.", Severity.Warning);
                 else SetTactical(!CameraRig.TacticalActive);
             }
             if (i.QuickSave.WasPressedThisFrame()) Save(SaveService.QuickSlot);
@@ -390,6 +394,7 @@ namespace Afterfall.Presentation
             if (i.FreeFlight.WasPressedThisFrame() && !menuWindow && !Ui.WindowOpen && !CameraRig.TacticalActive)
             {
                 if (Player.Vehicle != null) ToastThrottled("Get out of the vehicle first.", Severity.Warning);
+                else if (Player.Climbing) ToastThrottled("Get off the ladder first.", Severity.Warning);
                 else ToggleFlight();
             }
             if (i.WorldMap.WasPressedThisFrame() && !menuWindow) Ui.ToggleWorldMap();
@@ -429,6 +434,14 @@ namespace Afterfall.Presentation
         }
 
         // ------------------------------------------------------------------ interaction
+
+        /// <summary>On a ladder nothing else is used: the prompt says how to climb.</summary>
+        private void UpdateClimbPrompt()
+        {
+            _target = null;
+            AimPoint = null;
+            CurrentPrompt = Player.OnRungs ? "Climbing: [W] up · [S] down (step off at the top or the bottom)" : null;
+        }
 
         private void UpdateInteraction()
         {
