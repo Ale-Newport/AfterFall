@@ -168,9 +168,11 @@ namespace Afterfall.Presentation
             yield return Seconds(1.2f);
             Check(s.Player.InVehicle && gc.Player.Vehicle == view && gc.Player.Rig.Seated, "Unlocked the sedan with its key and got in: the survivor sits at the wheel");
             yield return Capture("61_in_the_sedan");
-            view.SteeringGrips(out Vector3 rimL, out Vector3 rimR);
-            float gapL = Vector3.Distance(gc.Player.Rig.GripPoint(false), rimL), gapR = Vector3.Distance(gc.Player.Rig.GripPoint(true), rimR);
-            Check(gapL < 0.04f && gapR < 0.04f, $"Both hands are on the steering wheel's rim (left {gapL * 100f:0.0} cm, right {gapR * 100f:0.0} cm from their grips)");
+            view.SteeringHolds(out HandHold rimL, out HandHold rimR);
+            float gapL = Vector3.Distance(gc.Player.Rig.GripPoint(false), rimL.Point), gapR = Vector3.Distance(gc.Player.Rig.GripPoint(true), rimR.Point);
+            float palmL = Vector3.Angle(gc.Player.Rig.PalmDirection(false), rimL.Palm), palmR = Vector3.Angle(gc.Player.Rig.PalmDirection(true), rimR.Palm);
+            Check(gapL < 0.04f && gapR < 0.04f && palmL < 35f && palmR < 35f,
+                $"Both hands are on the steering wheel's rim (left {gapL * 100f:0.0} cm, right {gapR * 100f:0.0} cm from their grips), palms toward the wheel (off by {palmL:0}° and {palmR:0}°)");
             gc.CameraRig.Look(view.transform.eulerAngles.y + 90f, 4f);
             yield return Capture("61b_hands_on_the_wheel");
             OpResult start = s.Vehicles.ToggleEngine();
@@ -317,14 +319,17 @@ namespace Afterfall.Presentation
             gc.VehicleAction(view, new VehicleView.Aimed(D, 0), s.Vehicles.SetDoor(car.Id, 0, true));
             yield return UntilContact(gc, BodyAction.OpenDoor);
             float atContact = Vector3.Distance(gc.Player.Rig.GripPoint(true), view.DoorHandle(0));
+            float doorPalm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), view.DoorHold(0).Palm);
             float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(view.DoorHandle(0)));
             gc.CameraRig.Look(gc.Player.transform.eulerAngles.y - 75f, 6f);
             yield return Capture("66a_hand_on_the_door_handle");
             yield return Seconds(0.12f);
             float riding = Vector3.Distance(gc.Player.Rig.GripPoint(true), view.DoorHandle(0));
+            float ridingPalm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), view.DoorHold(0).Palm);
             yield return Seconds(0.6f);
-            Check(car.DoorOpen(0) && atContact < 0.08f && riding < 0.15f,
-                $"Opened the cream sedan's driver door: stepped from {stood:0.0} m to {walked:0.0} m of the handle, the hand on it at the contact moment ({atContact * 100f:0} cm) and riding it as the door swings ({riding * 100f:0} cm)");
+            // The palm may still be turning at contact (a held item's grip can be more than the wrist and forearm turn at once).
+            Check(car.DoorOpen(0) && atContact < 0.08f && riding < 0.15f && doorPalm < 50f && ridingPalm < 40f,
+                $"Opened the cream sedan's driver door: stepped from {stood:0.0} m to {walked:0.0} m of the handle, the hand on it at the contact moment ({atContact * 100f:0} cm, the palm toward the door within {doorPalm:0}°) and riding it as the door swings ({riding * 100f:0} cm, palm within {ridingPalm:0}°)");
             yield return Capture("66_sedan_driver_door_open");
 
             // The glovebox, through the open door: the car's key is inside.
@@ -518,15 +523,16 @@ namespace Afterfall.Presentation
             StandAndLook(gc, At(-3f, plan.Depth * 0.5f + 1.2f, 0), entrance.Position.ToUnity());
             yield return null;
             // Through the door's own interaction: the survivor steps up, takes the knob and pulls.
-            System.Func<Vector3> knob = entranceView.DoorHandle(gc.Player.transform.position);
+            System.Func<HandHold> knob = entranceView.DoorHandle(gc.Player.transform.position);
             entranceView.Interact(gc);
             yield return UntilContact(gc, BodyAction.OpenDoor);
-            float knobGap = Vector3.Distance(gc.Player.Rig.GripPoint(true), knob());
+            float knobGap = Vector3.Distance(gc.Player.Rig.GripPoint(true), knob().Point);
+            float knobPalm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), knob().Palm);
             gc.CameraRig.Look(gc.Player.transform.eulerAngles.y - 35f, 22f);
             yield return Capture("50b_hand_on_the_entrance_door");
             yield return Seconds(1f);
-            Check(entrance.DoorOpen && !entranceView.DoorBlocksNavigation && knobGap < 0.08f,
-                $"Opened the entrance: the hand was on the knob at the contact moment ({knobGap * 100f:0} cm)");
+            Check(entrance.DoorOpen && !entranceView.DoorBlocksNavigation && knobGap < 0.08f && knobPalm < 40f,
+                $"Opened the entrance: the hand was on the knob at the contact moment ({knobGap * 100f:0} cm), the palm toward the door within {knobPalm:0}°");
             UnityEngine.AI.NavMeshPathStatus toSecond = PathStatus(front + Vector3.up * 0.3f, upstairs2);
             Check(toSecond == UnityEngine.AI.NavMeshPathStatus.PathComplete, $"With the entrance open, agents can walk from the street up both flights to the second floor ({toSecond})");
             if (toSecond != UnityEngine.AI.NavMeshPathStatus.PathComplete)

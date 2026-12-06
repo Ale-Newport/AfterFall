@@ -230,14 +230,17 @@ namespace Afterfall.Presentation
         /// The knob on the face of the leaf toward <paramref name="from"/>, as a function that follows the leaf as it
         /// swings (the side is chosen once, so the hand keeps the same knob).
         /// </summary>
-        public System.Func<Vector3> DoorHandle(Vector3 from)
+        public System.Func<HandHold> DoorHandle(Vector3 from)
         {
-            if (_leaf == null) return () => transform.position + Vector3.up;
+            if (_leaf == null) return () => new HandHold(transform.position + Vector3.up, Vector3.zero, Vector3.zero);
             float w = Def.SizeX - StructureModels.DoorHingeInset - 0.055f;
             float side = _leaf.InverseTransformPoint(from).z < 0f ? -1f : 1f;
             Vector3 knob = new Vector3(w - 0.08f, 1.0f, side * (StructureModels.DoorLeafThickness * 0.5f + 0.035f));
             Transform leaf = _leaf;
-            return () => leaf != null ? leaf.TransformPoint(knob) : transform.position + Vector3.up;
+            // The palm against the knob, toward the leaf; the fingers wrap round it, pointing toward the hinge.
+            return () => leaf != null
+                ? new HandHold(leaf.TransformPoint(knob), leaf.TransformDirection(new Vector3(0f, 0f, -side)), leaf.TransformDirection(Vector3.left))
+                : new HandHold(transform.position + Vector3.up, Vector3.zero, Vector3.zero);
         }
 
         /// <summary>Holds the leaf still for <paramref name="seconds"/> while the survivor's hand reaches the knob.</summary>
@@ -387,8 +390,8 @@ namespace Afterfall.Presentation
                     else
                     {
                         // The hand takes the knob, the latch gives at the contact moment, and the hand rides the leaf.
-                        System.Func<Vector3> knob = DoorHandle(gc.Player.transform.position);
-                        LatchDoor(gc.Player.Act(BodyAction.OpenDoor, knob(), knob));
+                        System.Func<HandHold> knob = DoorHandle(gc.Player.transform.position);
+                        LatchDoor(gc.Player.Act(BodyAction.OpenDoor, knob().Point, knob));
                     }
                     gc.Audio?.PlayAt("swing", transform.position + Vector3.up, 0.25f);
                 }

@@ -99,6 +99,18 @@ namespace Afterfall.Presentation
             return _doors[door].TransformPoint(new Vector3(_doorSides[door] * 0.02f, 0.26f, -len + 0.14f));
         }
 
+        /// <summary>
+        /// The door's pull handle as a hand takes it: the palm against the door and the fingers hooked down
+        /// behind the bar (across it, so they can close round it, and in line with a forearm reaching down to it).
+        /// </summary>
+        public HandHold DoorHold(int door)
+        {
+            Vector3 point = DoorHandle(door);
+            if (door < 0 || door >= _doors.Length) return new HandHold(point, Vector3.zero, Vector3.zero);
+            Transform d = _doors[door];
+            return new HandHold(point, d.TransformDirection(new Vector3(-_doorSides[door], 0f, 0f)), d.TransformDirection(Vector3.down));
+        }
+
         /// <summary>Where the survivor reaches to use an aimed part.</summary>
         public Vector3 ReachPoint(Aimed a)
         {
@@ -124,6 +136,42 @@ namespace Afterfall.Presentation
 
         /// <summary>Hands on the wheel (world points) for the seated driver.</summary>
         public void SteeringGrips(out Vector3 left, out Vector3 right)
+        {
+            SteeringHolds(out HandHold l, out HandHold r);
+            left = l.Point;
+            right = r.Point;
+        }
+
+        /// <summary>
+        /// The driver's holds on the wheel: on the rim at twenty to three, palms toward the wheel and its
+        /// centre, fingers up along the rim; on a quad bike's grips, palms down, fingers forward.
+        /// </summary>
+        public void SteeringHolds(out HandHold left, out HandHold right)
+        {
+            GripPoints(out Vector3 l, out Vector3 r);
+            Vector3 centre = transform.TransformPoint((_wheelLeft + _wheelRight) * 0.5f);
+            if (IsAtv)
+            {
+                Vector3 fwd = transform.rotation * Quaternion.Euler(0f, Steer * 25f, 0f) * Vector3.forward;
+                left = new HandHold(l, -transform.up, fwd);
+                right = new HandHold(r, -transform.up, fwd);
+                return;
+            }
+            Quaternion tilt = transform.rotation * Quaternion.Euler(-30f, 0f, 0f);
+            Vector3 away = tilt * Vector3.forward, wheelUp = tilt * Vector3.up;
+            left = RimHold(l, centre, away, wheelUp);
+            right = RimHold(r, centre, away, wheelUp);
+        }
+
+        private static HandHold RimHold(Vector3 at, Vector3 centre, Vector3 away, Vector3 wheelUp)
+        {
+            Vector3 inward = (centre - at).normalized;
+            Vector3 along = Vector3.Cross(away, inward);
+            if (Vector3.Dot(along, wheelUp) < 0f) along = -along;
+            return new HandHold(at, (away + inward).normalized, along);
+        }
+
+        private void GripPoints(out Vector3 left, out Vector3 right)
         {
             // The wheel turns with the steering: the grips orbit its centre.
             Vector3 centre = (_wheelLeft + _wheelRight) * 0.5f;

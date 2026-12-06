@@ -976,7 +976,7 @@ namespace Afterfall.Presentation
             {
                 // The hand takes the handle, the latch gives at the contact moment, and the hand rides the door as it swings.
                 int door = part.Door;
-                float contact = Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHandle(door));
+                float contact = Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(door));
                 v.LatchDoor(door, contact);
             }
             else Player.Act(BodyAction.Reach, v.ReachPoint(part));

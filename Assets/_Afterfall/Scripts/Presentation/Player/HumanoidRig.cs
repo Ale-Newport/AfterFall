@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
             public float FootPitchL, FootPitchR;
         }
 
-        private Transform _body, _chest, _head, _armL, _armR, _foreL, _foreR, _legL, _legR, _shinL, _shinR, _footL, _footR, _hand, _held;
+        private Transform _body, _chest, _head, _armL, _armR, _foreL, _foreR, _wristL, _wristR, _legL, _legR, _shinL, _shinR, _footL, _footR, _hand, _held;
         private bool _shambling;
         private bool _fallForward;
         private int _variant;
@@ -156,6 +156,9 @@ namespace Afterfall.Presentation
             _armR = Bone("ArmR", _chest, new Vector3(shoulderX, CharacterLayout.ShoulderY, CharacterLayout.ShoulderZ), model, "UpperArmR");
             _foreR = Bone("ForearmR", _armR, new Vector3(0f, -CharacterLayout.UpperArm, 0f), model, "ForearmR");
             _hand = Bone("Hand", _foreR, CharacterLayout.Grip, null, null);
+            // Wrists turn the skinned model's hands (the procedural fists are part of the forearm).
+            _wristL = Bone("WristL", _foreL, new Vector3(0f, -CharacterLayout.Forearm, 0f), null, null);
+            _wristR = Bone("WristR", _foreR, new Vector3(0f, -CharacterLayout.Forearm, 0f), null, null);
             if (skinned && !BindSkinned(p, shambling))
             {
                 // The model could not be bound: dress the joints with the procedural body instead.
@@ -197,7 +200,7 @@ namespace Afterfall.Presentation
             if (go == null) return false;
             var joints = new SkinnedBody.Joints
             {
-                Body = _body, Chest = _chest, Head = _head, ArmL = _armL, ArmR = _armR, ForeL = _foreL, ForeR = _foreR,
+                Body = _body, Chest = _chest, Head = _head, ArmL = _armL, ArmR = _armR, ForeL = _foreL, ForeR = _foreR, WristL = _wristL, WristR = _wristR,
                 LegL = _legL, LegR = _legR, ShinL = _shinL, ShinR = _shinR, FootL = _footL, FootR = _footR, Hand = _hand
             };
             SkinnedBody body = SkinnedBody.Bind(transform, go.transform, joints);
@@ -437,7 +440,11 @@ namespace Afterfall.Presentation
             {
                 if (speed > 0.05f) _gait = Mathf.Repeat(_gait + speed * dt / GaitClips.Stride(speed), 1f);
                 float k = Mathf.Clamp01((speed - 0.2f) / 0.6f) * (1f - _crouch) * (1f - _air);
-                if (k > 0f) pose = Blend(pose, MocapPose(GaitClips.At(_gait, GaitClips.RunWeight(speed)), run, spread, breath), k);
+                if (k > 0f)
+                {
+                    float rw = GaitClips.RunWeight(speed);
+                    pose = Blend(pose, ShapeArms(MocapPose(GaitClips.At(_gait, rw), run, spread, breath), rw), k);
+                }
 
                 GaitClips.Clip creep = GaitClips.Crouch;
                 if (creep != null)
@@ -632,6 +639,33 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
+        /// The captured arms, made livelier: the walk's subject barely swung (±5°) and the run's swung only
+        /// behind the body, so each swing is widened about its own centre, which is moved to hang straight
+        /// down (walking) or a little behind (running). Walking, the elbows hang straighter; running, the elbow folds to about 90° and closes
+        /// further as the arm drives forward, opening as it swings back past the hip.
+        /// </summary>
+        private static Pose ShapeArms(Pose p, float runWeight)
+        {
+            float gain = Mathf.Lerp(WalkArmGain, RunArmGain, runWeight);
+            float centre = Mathf.Lerp(WalkArmCentre, RunArmCentre, runWeight);
+            float meanL = Mathf.Lerp(GaitClips.Walk.ArmMean(true), GaitClips.Run.ArmMean(true), runWeight);
+            float meanR = Mathf.Lerp(GaitClips.Walk.ArmMean(false), GaitClips.Run.ArmMean(false), runWeight);
+            float swingL = (p.ArmL.x - meanL) * gain, swingR = (p.ArmR.x - meanR) * gain;
+            p.ArmL.x = centre + swingL;
+            p.ArmR.x = centre + swingR;
+            p.ForeL = Mathf.Lerp(p.ForeL * WalkElbowShare, -(RunElbow - swingL * RunElbowFollow), runWeight);
+            p.ForeR = Mathf.Lerp(p.ForeR * WalkElbowShare, -(RunElbow - swingR * RunElbowFollow), runWeight);
+            return p;
+        }
+
+        private const float WalkArmGain = 2.3f, RunArmGain = 1.8f;
+        private const float WalkArmCentre = 1f, RunArmCentre = 6f;
+        private const float RunElbow = 92f, RunElbowFollow = 0.45f;
+
+        /// <summary>The walk's captured elbows (22–35°) held the forearms up; a relaxed walk hangs them straighter.</summary>
+        private const float WalkElbowShare = 0.7f;
+
+        /// <summary>
         /// Standing (the captured weight shifts, or stepping round on the spot): the hips sway half as far as
         /// captured, the hands stay clear of the hips, and the eyes wander as in the procedural idle.
         /// </summary>
@@ -683,6 +717,8 @@ namespace Afterfall.Presentation
             _armR.localRotation = Quaternion.Euler(p.ArmR);
             _foreL.localRotation = Quaternion.Euler(p.ForeL, 0f, 0f);
             _foreR.localRotation = Quaternion.Euler(p.ForeR, 0f, 0f);
+            _wristL.localRotation = Quaternion.identity;
+            _wristR.localRotation = Quaternion.identity;
             SolveLeg(_legL, _shinL, _footL, p.FootL, p.FootPitchL, pelvis, p.PelvisRot.x);
             SolveLeg(_legR, _shinR, _footR, p.FootR, p.FootPitchR, pelvis, p.PelvisRot.x);
         }
@@ -726,6 +762,8 @@ namespace Afterfall.Presentation
             _armR.localRotation = Quaternion.Euler(-35f * (1f - fall) - 30f * fall, 0f, 10f + 48f * fall);
             _foreL.localRotation = Quaternion.Euler(-30f - 20f * fall, 0f, 0f);
             _foreR.localRotation = Quaternion.Euler(-20f - 50f * fall, 0f, 0f);
+            _wristL.localRotation = Quaternion.identity;
+            _wristR.localRotation = Quaternion.identity;
             _legL.localRotation = Quaternion.Euler(thigh, 0f, -4f * fall);
             _legR.localRotation = Quaternion.Euler(thigh * 0.7f + 4f * fall, 0f, 8f * fall);
             _shinL.localRotation = Quaternion.Euler(knee, 0f, 0f);

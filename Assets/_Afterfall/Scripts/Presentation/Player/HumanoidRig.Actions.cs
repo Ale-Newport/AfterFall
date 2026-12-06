@@ -132,7 +132,7 @@ namespace Afterfall.Presentation
         /// As <see cref="PlayAction(BodyAction, Vector3?)"/>, with the target followed as it moves (a door's
         /// handle as the door swings): the hand stays on it while it holds.
         /// </summary>
-        public void PlayAction(BodyAction action, Vector3? worldTarget, System.Func<Vector3> track)
+        public void PlayAction(BodyAction action, Vector3? worldTarget, System.Func<HandHold> track)
         {
             _actTrack = track;
             if (action == BodyAction.None)

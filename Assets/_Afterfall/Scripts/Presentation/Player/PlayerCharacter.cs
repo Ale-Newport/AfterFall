@@ -148,7 +148,7 @@ namespace Afterfall.Presentation
         public float Act(BodyAction action, Vector3 target) => Act(action, target, null);
 
         /// <summary>As <see cref="Act(BodyAction, Vector3)"/>, the hand following <paramref name="track"/> (a door handle as it swings).</summary>
-        public float Act(BodyAction action, Vector3 target, System.Func<Vector3> track)
+        public float Act(BodyAction action, Vector3 target, System.Func<HandHold> track)
         {
             if (Rig == null) return 0f;
             // A door's handle out of reach: step up to it first, then take it.
@@ -168,15 +168,18 @@ namespace Afterfall.Presentation
 
         /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
         private const float HandleStandOff = 0.5f;
+
+        /// <summary>How close a swinging door's handle may come before the survivor steps back from it.</summary>
+        private const float KeepClear = 0.42f;
         private const float ApproachSpeed = 2.2f;
 
         private BodyAction _pendingAct;
         private Vector3 _pendingTarget;
-        private System.Func<Vector3> _pendingTrack;
+        private System.Func<HandHold> _pendingTrack;
         private float _pendingAt;
         private Vector3 _approachTo;
         private float _approachSpeed, _approachUntil;
-        private System.Func<Vector3> _keepClearOf;
+        private System.Func<HandHold> _keepClearOf;
         private float _keepClearUntil;
 
         /// <summary>Plans a few steps to a spot from which the right hand reaches <paramref name="handle"/>; returns the seconds they take (0 when already in reach).</summary>
@@ -198,9 +201,9 @@ namespace Afterfall.Presentation
             return walk;
         }
 
-        private void StartAct(BodyAction action, Vector3 target, System.Func<Vector3> track)
+        private void StartAct(BodyAction action, Vector3 target, System.Func<HandHold> track)
         {
-            Rig.PlayAction(action, track != null ? track() : target, track);
+            Rig.PlayAction(action, track != null ? track().Point : target, track);
             // While the hand rides a swinging door, step back out of its way.
             _keepClearOf = track;
             _keepClearUntil = track != null ? Time.time + BodyActions.Duration(action) : 0f;
@@ -239,13 +242,13 @@ namespace Afterfall.Presentation
             }
             if (Time.time < _keepClearUntil && _keepClearOf != null)
             {
-                Vector3 away = transform.position - _keepClearOf();
+                Vector3 away = transform.position - _keepClearOf().Point;
                 away.y = 0f;
                 float d = away.magnitude;
-                if (d < HandleStandOff - 0.08f && d > 1e-3f && dt > 0f)
+                if (d < KeepClear && d > 1e-3f && dt > 0f)
                 {
                     wish = away / d;
-                    speed = Mathf.Min(1.6f, (HandleStandOff - d) / dt);
+                    speed = Mathf.Min(1.6f, (KeepClear + 0.08f - d) / dt);
                     return true;
                 }
             }
@@ -295,7 +298,7 @@ namespace Afterfall.Presentation
             {
                 Rig.SetSteer(Vehicle.Steer);
                 // Hands on the rim (or the quad's grips), turning with the steering.
-                Vehicle.SteeringGrips(out Vector3 gripL, out Vector3 gripR);
+                Vehicle.SteeringHolds(out HandHold gripL, out HandHold gripR);
                 Rig.SetGrips(gripL, gripR);
                 Rig.SetDead(_gc.Session.Player.Vitals.IsDead);
                 Rig.Animate(0f, false, true, dt);

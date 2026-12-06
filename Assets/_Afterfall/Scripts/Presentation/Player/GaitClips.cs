@@ -31,6 +31,26 @@ namespace Afterfall.Presentation
             /// <summary>The pelvis's mean height above the ground (rig metres): compares clips of one subject.</summary>
             public float height;
             public Frame[] frames = Array.Empty<Frame>();
+
+            [NonSerialized] private bool _meanDone;
+            [NonSerialized] private float _armMeanL, _armMeanR;
+
+            /// <summary>The upper arm's mean forward/back angle over the cycle (degrees), the centre its swing is measured from.</summary>
+            public float ArmMean(bool left)
+            {
+                if (!_meanDone)
+                {
+                    _meanDone = true;
+                    foreach (Frame f in frames)
+                    {
+                        _armMeanL += f.armL[0];
+                        _armMeanR += f.armR[0];
+                    }
+                    _armMeanL /= Mathf.Max(1, frames.Length);
+                    _armMeanR /= Mathf.Max(1, frames.Length);
+                }
+                return left ? _armMeanL : _armMeanR;
+            }
         }
 
         /// <summary>A pose sampled from the clips (rig parameters, before the rig's own posture is added).</summary>

@@ -4,22 +4,43 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Hand IK: after the pose is applied, an arm can be solved so the fist lands exactly on a world
-    /// point: the rim of the steering wheel (both hands, following the steering) or the handle of a
-    /// door, a lid or a latch the survivor reaches for (the right hand, following the handle as it swings).
+    /// Where a hand takes hold: the point its palm goes to, which way the palm faces there and which
+    /// way the fingers point (both zero: any way, the wrist stays as the arm leaves it).
+    /// </summary>
+    public struct HandHold
+    {
+        public Vector3 Point, Palm, Fingers;
+
+        public HandHold(Vector3 point, Vector3 palm, Vector3 fingers)
+        {
+            Point = point;
+            Palm = palm;
+            Fingers = fingers;
+        }
+
+        public bool Oriented => Palm.sqrMagnitude > 1e-6f && Fingers.sqrMagnitude > 1e-6f;
+    }
+
+    /// <summary>
+    /// Hands: after the pose is applied, an arm can be solved so the palm lands exactly on a world point
+    /// (the rim of the steering wheel, both hands following the steering; the handle of a door, a lid or
+    /// a latch, the right hand following the handle as it swings), the wrist (with the forearm's twist)
+    /// turns the palm to face what it holds, and the fingers close round it. Hands holding nothing
+    /// otherwise hang and swing with the palms toward the body and the fingers loosely curled.
     /// </summary>
     public sealed partial class HumanoidRig
     {
-        private Vector3 _gripL, _gripR;
+        private HandHold _gripL, _gripR;
         private bool _gripsOn;
         private float _gripWeight;
-        private Func<Vector3> _actTrack;
+        private Func<HandHold> _actTrack;
+        private Vector3 _actPalm, _actFingers;
 
         /// <summary>
-        /// Puts both hands on two world points (the steering wheel's rim, a quad bike's grips) this frame.
+        /// Puts both hands on the steering wheel's rim or a quad bike's grips this frame.
         /// Call every frame while it applies; without a call the hands ease off.
         /// </summary>
-        public void SetGrips(Vector3 left, Vector3 right)
+        public void SetGrips(HandHold left, HandHold right)
         {
             _gripL = left;
             _gripR = right;
@@ -34,8 +55,15 @@ namespace Afterfall.Presentation
             return _foreL.TransformPoint(new Vector3(-CharacterLayout.Grip.x, CharacterLayout.Grip.y, CharacterLayout.Grip.z));
         }
 
+        /// <summary>Which way a palm faces now (world).</summary>
+        public Vector3 PalmDirection(bool right) => (right ? _wristR : _wristL).TransformDirection(PalmLocal(right));
+
+        private Vector3 PalmLocal(bool right) => _skin != null ? (right ? _skin.PalmR : _skin.PalmL) : (right ? Vector3.left : Vector3.right);
+        private Vector3 FingersLocal(bool right) => _skin != null ? (right ? _skin.FingersR : _skin.FingersL) : Vector3.down;
+
         private Vector3 _ikTargetL, _ikTargetR;
         private float _ikWeightL, _ikWeightR;
+        private HandHold _holdL, _holdR;
         private Quaternion _fkChest, _fkArmL, _fkArmR, _fkForeL, _fkForeR;
 
         /// <summary>How strongly the right hand is held on the action's target (0..1): reaches by the contact moment, holds, lets go.</summary>
@@ -45,53 +73,67 @@ namespace Afterfall.Presentation
             if (!_actHasTarget) return 0f;
             float u = Mathf.Clamp01(_actT / BodyActions.Duration(_act));
             float contact = BodyActions.Contact(_act);
-            float rise = Ease(u / Mathf.Max(0.05f, contact));
+            // Full weight a little before contact: the hand is on the handle when the latch gives.
+            float rise = Ease(u / Mathf.Max(0.05f, contact * 0.85f));
             float fall = 1f - Ease((u - 0.78f) / 0.22f);
             return Mathf.Clamp01(rise * fall) * _actWeight;
         }
 
         /// <summary>
-        /// Solves the arms onto their targets (called after <see cref="Apply"/>). Syncs the skinned model, and
-        /// when there is one, corrects for its own arm lengths and shoulders: the visible palm is measured
-        /// and the solve repeated with the miss added to the target.
+        /// Solves the arms onto their targets and turns the hands (called after <see cref="Apply"/>). Syncs
+        /// the skinned model, and when there is one, corrects for its own arm lengths and shoulders: the
+        /// visible palm is measured and the solve repeated with the miss added to the target. Then curls the fingers.
         /// </summary>
         private void SolveHands(float dt)
         {
             _gripWeight = Mathf.MoveTowards(_gripWeight, _gripsOn && _seated ? 1f : 0f, dt * 5f);
             _gripsOn = false;
-            if (_actTrack != null && _act != BodyAction.None) _actTarget = _actTrack();
+            if (_actTrack != null && _act != BodyAction.None)
+            {
+                HandHold h = _actTrack();
+                _actTarget = h.Point;
+                _actPalm = h.Palm;
+                _actFingers = h.Fingers;
+            }
+            else if (_act == BodyAction.None) _actPalm = _actFingers = Vector3.zero;
             float reach = ReachIkWeight();
             // The right hand leaves the wheel for the glovebox or a door, and returns.
-            _ikTargetL = _gripL;
+            _ikTargetL = _gripL.Point;
             _ikWeightL = _gripWeight;
-            _ikTargetR = reach > 0f ? (_gripWeight > 0f ? Vector3.Lerp(_gripR, _actTarget, reach) : _actTarget) : _gripR;
+            _holdL = _gripL;
+            var act = new HandHold(_actTarget, _actPalm, _actFingers);
+            if (reach > 0f && _gripWeight > 0f) _holdR = new HandHold(Vector3.Lerp(_gripR.Point, act.Point, reach),
+                act.Oriented ? Vector3.Slerp(_gripR.Palm, act.Palm, reach) : _gripR.Palm, act.Oriented ? Vector3.Slerp(_gripR.Fingers, act.Fingers, reach) : _gripR.Fingers);
+            else _holdR = reach > 0f ? act : _gripR;
+            _ikTargetR = _holdR.Point;
             _ikWeightR = Mathf.Max(_gripWeight, reach);
-            bool any = _ikWeightL > 0.001f || _ikWeightR > 0.001f;
-            if (!any)
-            {
-                _skin?.Sync();
-                return;
-            }
+
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
             _fkForeL = _foreL.localRotation;
             _fkForeR = _foreR.localRotation;
+            bool any = _ikWeightL > 0.001f || _ikWeightR > 0.001f;
             PoseHands(_ikTargetL, _ikTargetR);
-            if (_skin == null) return;
-            _skin.Sync();
-            Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
-            for (int i = 0; i < 2; i++)
+            if (_skin != null)
             {
-                aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
-                aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
-                _chest.localRotation = _fkChest;
-                _armL.localRotation = _fkArmL;
-                _armR.localRotation = _fkArmR;
-                _foreL.localRotation = _fkForeL;
-                _foreR.localRotation = _fkForeR;
-                PoseHands(aimL, aimR);
                 _skin.Sync();
+                Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
+                for (int i = 0; any && i < 2; i++)
+                {
+                    aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
+                    aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
+                    _chest.localRotation = _fkChest;
+                    _armL.localRotation = _fkArmL;
+                    _armR.localRotation = _fkArmR;
+                    _foreL.localRotation = _fkForeL;
+                    _foreR.localRotation = _fkForeR;
+                    _wristL.localRotation = Quaternion.identity;
+                    _wristR.localRotation = Quaternion.identity;
+                    PoseHands(aimL, aimR);
+                    _skin.Sync();
+                }
+                _skin.Curl(Curl(false), Curl(true));
             }
         }
 
@@ -102,6 +144,83 @@ namespace Afterfall.Presentation
             if (_ikWeightR > 0.001f) LeanToward(_armR, _foreR, true, targetR, _ikWeightR);
             if (_ikWeightL > 0.001f) SolveArm(_armL, _foreL, false, targetL, _ikWeightL);
             if (_ikWeightR > 0.001f) SolveArm(_armR, _foreR, true, targetR, _ikWeightR);
+            if (!_dead)
+            {
+                OrientHand(false, _holdL, _ikWeightL);
+                OrientHand(true, _holdR, _ikWeightR);
+            }
+        }
+
+        /// <summary>How far the fingers close: relaxed standing, a loose fist running, round a handle, the wheel or a tool.</summary>
+        private float Curl(bool right)
+        {
+            float run = Mathf.Clamp01((_lastSpeed - 1.6f) / 3f);
+            float relaxed = _seated ? 0.35f : Mathf.Lerp(0.4f, 0.66f, run);
+            if (right && _heldItem.Length > 0) return 0.85f;
+            float hold = right ? _ikWeightR : _ikWeightL;
+            return Mathf.Lerp(relaxed, 0.82f, hold);
+        }
+
+        /// <summary>The most the forearm and wrist together turn a hand away from where the arm leaves it (degrees).</summary>
+        private const float MaxHandTurn = 110f;
+
+        /// <summary>Share of a hand's turn about the forearm's long axis taken by the forearm (as the radius rolls over the ulna).</summary>
+        private const float ForearmTwistShare = 0.65f;
+
+        /// <summary>
+        /// Turns a hand: toward its hold's palm and finger directions by <paramref name="hold"/>'s weight, and
+        /// otherwise (holding nothing) to hang with the palm toward the body, fingers along the forearm.
+        /// </summary>
+        private void OrientHand(bool right, HandHold hold, float weight)
+        {
+            Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
+            Quaternion fk = wrist.rotation;
+            Quaternion relaxed = fk;
+            bool holdingItem = right && _heldItem.Length > 0;
+            if (!holdingItem)
+            {
+                Vector3 along = fore.TransformDirection(Vector3.down);
+                Vector3 medial = _chest.TransformDirection(right ? Vector3.left : Vector3.right);
+                if (Aim(right, along, medial, out Quaternion r)) relaxed = r;
+            }
+            Quaternion desired = relaxed;
+            if (weight > 0.001f && hold.Oriented && Aim(right, hold.Fingers, hold.Palm, out Quaternion h))
+                desired = Quaternion.Slerp(relaxed, h, weight);
+            if (Quaternion.Angle(fk, desired) < 0.5f) return;
+            TurnHand(fore, wrist, Quaternion.RotateTowards(fk, desired, MaxHandTurn));
+        }
+
+        /// <summary>The wrist rotation that points the fingers along <paramref name="fingers"/> with the palm toward <paramref name="palm"/>.</summary>
+        private bool Aim(bool right, Vector3 fingers, Vector3 palm, out Quaternion rotation)
+        {
+            rotation = Quaternion.identity;
+            Vector3 n = Vector3.ProjectOnPlane(palm, fingers);
+            if (fingers.sqrMagnitude < 1e-8f || n.sqrMagnitude < 1e-6f) return false;
+            Quaternion local = Quaternion.LookRotation(FingersLocal(right), PalmLocal(right));
+            rotation = Quaternion.LookRotation(fingers.normalized, n.normalized) * Quaternion.Inverse(local);
+            return true;
+        }
+
+        /// <summary>
+        /// Sets the hand to <paramref name="target"/>, the forearm rolling about its own length for most of the
+        /// turn about that axis so the wrist itself never wrings.
+        /// </summary>
+        private static void TurnHand(Transform fore, Transform wrist, Quaternion target)
+        {
+            Quaternion delta = target * Quaternion.Inverse(wrist.rotation);
+            Vector3 axis = fore.TransformDirection(Vector3.down).normalized;
+            Vector3 v = new Vector3(delta.x, delta.y, delta.z);
+            Vector3 p = Vector3.Dot(v, axis) * axis;
+            float m = Mathf.Sqrt(p.sqrMagnitude + delta.w * delta.w);
+            if (m > 1e-6f)
+            {
+                var twist = new Quaternion(p.x / m, p.y / m, p.z / m, delta.w / m);
+                twist.ToAngleAxis(out float angle, out Vector3 twistAxis);
+                if (angle > 180f) angle -= 360f;
+                if (!float.IsNaN(twistAxis.x) && Mathf.Abs(angle) > 0.01f)
+                    fore.rotation = Quaternion.AngleAxis(angle * ForearmTwistShare, twistAxis) * fore.rotation;
+            }
+            wrist.rotation = target;
         }
 
         /// <summary>The most the chest bends to bring a shoulder within reach (degrees).</summary>

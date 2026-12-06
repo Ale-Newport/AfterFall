@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
         /// <summary>The procedural joints that drive the model.</summary>
         public struct Joints
         {
-            public Transform Body, Chest, Head, ArmL, ArmR, ForeL, ForeR, LegL, LegR, ShinL, ShinR, FootL, FootR, Hand;
+            public Transform Body, Chest, Head, ArmL, ArmR, ForeL, ForeR, WristL, WristR, LegL, LegR, ShinL, ShinR, FootL, FootR, Hand;
         }
 
         private readonly List<Link> _links = new List<Link>();
@@ -84,11 +84,13 @@ namespace Afterfall.Presentation
             {
                 bool left = s == "l";
                 Transform arm = left ? j.ArmL : j.ArmR, fore = left ? j.ForeL : j.ForeR;
+                Transform wrist = (left ? j.WristL : j.WristR) ?? fore;
                 Transform thigh = left ? j.LegL : j.LegR, shin = left ? j.ShinL : j.ShinR, foot = left ? j.FootL : j.FootR;
                 body.Add(B("clavicle_" + s), j.Chest);
                 body.AddAimed(B("upperarm_" + s), B("lowerarm_" + s), arm);
                 Quaternion foreAim = body.AddAimed(B("lowerarm_" + s), B("hand_" + s), fore);
-                body.Add(B("hand_" + s), fore, null, 0f, foreAim);
+                body.Add(B("hand_" + s), wrist, null, 0f, foreAim);
+                body.BindHand(bones, B("hand_" + s), s, wrist, foreAim);
                 body.AddAimed(B("thigh_" + s), B("calf_" + s), thigh);
                 body.AddAimed(B("calf_" + s), B("foot_" + s), shin);
                 body.Add(B("foot_" + s), foot);
@@ -106,6 +108,104 @@ namespace Afterfall.Presentation
             gripL.position = bones.TryGetValue("middle_01_l", out Transform midL) ? Vector3.Lerp(B("hand_l").position, midL.position, 0.55f) : B("hand_l").position;
             body.GripL = gripL;
             return body;
+        }
+
+        private struct Finger
+        {
+            public Transform[] Bones;
+            public Quaternion[] Rest;
+            public bool Thumb;
+        }
+
+        private readonly List<Finger> _fingersL = new List<Finger>(), _fingersR = new List<Finger>();
+        private Transform _wristL, _wristR;
+
+        /// <summary>Which way the left and right palms face, in their wrist joints' space.</summary>
+        public Vector3 PalmL { get; private set; } = Vector3.right;
+        public Vector3 PalmR { get; private set; } = Vector3.left;
+
+        /// <summary>Which way the left and right fingers point, in their wrist joints' space.</summary>
+        public Vector3 FingersL { get; private set; } = Vector3.down;
+        public Vector3 FingersR { get; private set; } = Vector3.down;
+
+        /// <summary>
+        /// Works out where the palm faces and the fingers point (from the middle finger and the thumb, so it
+        /// holds whatever the model's rest pose), in the wrist joint's space, and keeps the finger chains for curling.
+        /// </summary>
+        private void BindHand(Dictionary<string, Transform> bones, Transform hand, string s, Transform wrist, Quaternion aim)
+        {
+            bool right = s == "r";
+            if (!bones.TryGetValue("middle_01_" + s, out Transform mid)) return;
+            Transform thumb = bones.TryGetValue("thumb_02_" + s, out Transform t2) ? t2 : bones.TryGetValue("thumb_01_" + s, out Transform t1) ? t1 : null;
+            Vector3 f = mid.position - hand.position;
+            if (thumb != null && f.sqrMagnitude > 1e-8f)
+            {
+                Vector3 t = Vector3.ProjectOnPlane(thumb.position - hand.position, f);
+                // Palms facing the thighs, thumbs point forward: the palm is f × t on the right, t × f on the left.
+                Vector3 n = right ? Vector3.Cross(f, t) : Vector3.Cross(t, f);
+                if (n.sqrMagnitude > 1e-8f)
+                {
+                    Vector3 fl = wrist.InverseTransformDirection(aim * f).normalized;
+                    Vector3 nl = Vector3.ProjectOnPlane(wrist.InverseTransformDirection(aim * n), fl).normalized;
+                    if (right)
+                    {
+                        FingersR = fl;
+                        PalmR = nl;
+                        _wristR = wrist;
+                    }
+                    else
+                    {
+                        FingersL = fl;
+                        PalmL = nl;
+                        _wristL = wrist;
+                    }
+                }
+            }
+            List<Finger> list = right ? _fingersR : _fingersL;
+            foreach (string name in new[] { "thumb", "index", "middle", "ring", "pinky" })
+            {
+                var chain = new List<Transform>();
+                for (int i = 1; i <= 3; i++)
+                    if (bones.TryGetValue($"{name}_0{i}_{s}", out Transform b)) chain.Add(b);
+                if (chain.Count == 0) continue;
+                list.Add(new Finger
+                {
+                    Bones = chain.ToArray(),
+                    Rest = chain.ConvertAll(x => x.localRotation).ToArray(),
+                    Thumb = name == "thumb"
+                });
+            }
+        }
+
+        /// <summary>
+        /// Curls the fingers toward the palm: 0 open as modelled, about 0.3 relaxed, 0.6 a loose fist,
+        /// 0.85 closed round a handle. Call after <see cref="Sync"/>.
+        /// </summary>
+        public void Curl(float left, float right)
+        {
+            CurlHand(_fingersL, _wristL, FingersL, PalmL, left);
+            CurlHand(_fingersR, _wristR, FingersR, PalmR, right);
+        }
+
+        private static readonly float[] KnuckleBend = { 60f, 80f, 55f };
+        private static readonly float[] ThumbBend = { 12f, 28f, 30f };
+
+        private static void CurlHand(List<Finger> fingers, Transform wrist, Vector3 fingersLocal, Vector3 palmLocal, float amount)
+        {
+            if (wrist == null || fingers.Count == 0) return;
+            Vector3 f = wrist.TransformDirection(fingersLocal), n = wrist.TransformDirection(palmLocal);
+            // Rotating about f × n turns the fingers toward the palm.
+            Vector3 axis = Vector3.Cross(f, n);
+            if (axis.sqrMagnitude < 1e-8f) return;
+            axis.Normalize();
+            foreach (Finger finger in fingers)
+            {
+                for (int i = 0; i < finger.Bones.Length; i++) finger.Bones[i].localRotation = finger.Rest[i];
+                if (amount <= 0.001f) continue;
+                float[] bend = finger.Thumb ? ThumbBend : KnuckleBend;
+                for (int i = 0; i < finger.Bones.Length; i++)
+                    finger.Bones[i].rotation = Quaternion.AngleAxis(bend[Mathf.Min(i, bend.Length - 1)] * amount, axis) * finger.Bones[i].rotation;
+            }
         }
 
         private void Add(Transform bone, Transform a, Transform b = null, float t = 0f, Quaternion? aim = null)
