@@ -175,10 +175,22 @@ namespace Afterfall.Presentation
                 gc.Player.Teleport(node.transform.position + new Vector3(1.4f, 0.2f, 0f));
                 yield return Seconds(0.5f);
                 int before = gc.Session.Player.Inventory.Count("wood");
+                Vector3 pick = EntityView.PickPoint(node.transform, gc.Player.transform.position);
+                float stood = Vector3.Distance(Flat(gc.Player.transform.position), Flat(pick));
                 gc.HarvestTarget(node);
-                // The pile is taken when the hands reach it (the pick-up's contact), not on the click.
-                yield return Seconds(0.8f);
-                Check(gc.Session.Player.Inventory.Count("wood") > before, $"Harvest branch pile: wood {before} -> {gc.Session.Player.Inventory.Count("wood")}");
+                Vector3 toPile = pick - gc.Player.transform.position;
+                gc.CameraRig.Look(Mathf.Atan2(toPile.x, toPile.z) * Mathf.Rad2Deg - 75f, 14f);
+                // The survivor steps up to the pile, squats and the hand reaches it at the pick-up's contact,
+                // when the pile is taken (not on the click).
+                yield return UntilContact(gc, BodyAction.PickUp);
+                float handGap = Vector3.Distance(gc.Player.Rig.GripPoint(true), pick);
+                float palmDown = Vector3.Angle(gc.Player.Rig.PalmDirection(true), Vector3.down);
+                float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(pick));
+                yield return Capture("02e_hand_on_the_branch_pile");
+                yield return Seconds(0.4f);
+                Check(gc.Session.Player.Inventory.Count("wood") > before && handGap < 0.08f && palmDown < 40f,
+                    $"Harvest branch pile: wood {before} -> {gc.Session.Player.Inventory.Count("wood")}; stepped from {stood:0.0} m to {walked:0.0} m, " +
+                    $"the hand on the pile at the contact moment ({handGap * 100f:0} cm from it {pick.y - node.transform.position.y:0.00} m up, the palm {palmDown:0}° from down)");
             }
             else Line("FAIL: no branch pile found");
 
@@ -1282,6 +1294,14 @@ namespace Afterfall.Presentation
             float until = Time.realtimeSinceStartup + 4f;
             while (Time.realtimeSinceStartup < until && !(gc.Player.Rig.Action == action && gc.Player.Rig.ActionProgress >= BodyActions.Contact(action)))
                 yield return null;
+        }
+
+        /// <summary>Waits until the survivor sits in a vehicle (seated at the get-in action's contact, in game time, so a slow frame can push it past a fixed wait).</summary>
+        private static IEnumerator UntilSeated(GameController gc)
+        {
+            float until = Time.realtimeSinceStartup + 3f;
+            while (Time.realtimeSinceStartup < until && gc.Player.Vehicle == null) yield return null;
+            yield return null;
         }
 
         private static IEnumerator Seconds(float s)

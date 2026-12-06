@@ -151,8 +151,10 @@ namespace Afterfall.Presentation
         public float Act(BodyAction action, Vector3 target, System.Func<HandHold> track)
         {
             if (Rig == null) return 0f;
-            // A door's handle out of reach: step up to it first, then take it.
-            float walk = action == BodyAction.OpenDoor && Vehicle == null ? PlanApproach(target) : 0f;
+            // A door's handle or something on the ground out of reach: step up to it first, then take it.
+            float walk = Vehicle != null ? 0f :
+                action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
+                action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) : 0f;
             if (walk > 0f)
             {
                 _pendingAct = action;
@@ -169,6 +171,9 @@ namespace Afterfall.Presentation
         /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
         private const float HandleStandOff = 0.5f;
 
+        /// <summary>How far from something on the ground the survivor stands to pick it up (squatting, the hand reaches down in front of the feet).</summary>
+        private const float PickStandOff = 0.3f;
+
         /// <summary>How close a swinging door's handle may come before the survivor steps back from it.</summary>
         private const float KeepClear = 0.42f;
         private const float ApproachSpeed = 2.2f;
@@ -182,17 +187,17 @@ namespace Afterfall.Presentation
         private System.Func<HandHold> _keepClearOf;
         private float _keepClearUntil;
 
-        /// <summary>Plans a few steps to a spot from which the right hand reaches <paramref name="handle"/>; returns the seconds they take (0 when already in reach).</summary>
-        private float PlanApproach(Vector3 handle)
+        /// <summary>Plans a few steps to a spot <paramref name="standOff"/> from <paramref name="handle"/>, the right hand leading; returns the seconds they take (0 when already in reach).</summary>
+        private float PlanApproach(Vector3 handle, float standOff)
         {
             Vector3 to = handle - transform.position;
             to.y = 0f;
             float d = to.magnitude;
-            if (d < HandleStandOff + 0.15f) return 0f;
+            if (d < standOff + 0.15f) return 0f;
             Vector3 dir = to / d;
             // The right hand leads: stand a little to the left of the handle's line.
             Vector3 right = Vector3.Cross(Vector3.up, dir);
-            _approachTo = handle - dir * HandleStandOff - right * 0.15f;
+            _approachTo = handle - dir * standOff - right * 0.15f;
             _approachTo.y = transform.position.y;
             float dist = Vector3.Distance(transform.position, _approachTo);
             float walk = Mathf.Min(dist / ApproachSpeed, 1.5f);

@@ -246,7 +246,7 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, pside), pv.transform.position + Vector3.up);
             yield return null;
             gc.EnterVehicle(pv);
-            yield return Seconds(0.6f);
+            yield return UntilSeated(gc);
             OpResult noKey = s.Vehicles.ToggleEngine();
             Check(s.Player.InVehicle && !noKey.Ok, "Got into the unlocked pickup; without a key it will not start: " + noKey.Message);
             Grant(s.Player.Inventory, "screwdriver", 1);
@@ -284,7 +284,7 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, aside), av.transform.position + Vector3.up);
             yield return null;
             gc.EnterVehicle(av);
-            yield return Seconds(0.5f);
+            yield return UntilSeated(gc);
             Check(s.Player.InVehicle && s.Vehicles.ToggleEngine().Ok && atv.EngineOn, "The quad bike starts with the key left in its ignition");
             Vector3 a0 = av.transform.position;
             yield return DriveRoute(gc, av, new[] { av.transform.position + av.transform.forward * 25f }, 25f, P(10f), "65_quad_bike");

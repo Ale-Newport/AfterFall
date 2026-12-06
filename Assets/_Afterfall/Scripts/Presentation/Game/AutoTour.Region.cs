@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
                 StandAndLook(gc, Ground(gc, pside), pv.transform.position + Vector3.up);
                 yield return Seconds(1f);
                 gc.EnterVehicle(pv);
-                yield return Seconds(0.6f);
+                yield return UntilSeated(gc);
                 OpResult started = s.Vehicles.ToggleEngine();
                 Check(s.Player.InVehicle && started.Ok && pickup.EngineOn, "Started the Ashford pickup: " + started.Message);
                 // Along the highway: its own points from beside the pickup to 40 m past the bridge.

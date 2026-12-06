@@ -648,7 +648,9 @@ namespace Afterfall.Presentation
             if (Session.Now < Session.Player.NextActionTime || _strikePending) return;
             BodyAction act = HarvestFor(node);
             Player.FaceAim();
-            float contact = Player.Act(act, node.FocusPoint);
+            // Picking up, the hand goes to the pile itself (stepping up to it when it is out of reach).
+            Vector3 at = act == BodyAction.PickUp ? EntityView.PickPoint(node.transform, Player.transform.position) : node.FocusPoint;
+            float contact = Player.Act(act, at);
             if (act != BodyAction.PickUp && act != BodyAction.Harvest) Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.4f);
             StartCoroutine(HarvestAt(node, contact));
         }

@@ -146,6 +146,8 @@ namespace Afterfall.Presentation
             _actStopping = false;
             _actHasTarget = worldTarget.HasValue;
             if (worldTarget.HasValue) _actTarget = worldTarget.Value;
+            // A tracked hold says how the hand turns; otherwise SolveHands decides (palm down to pick up).
+            if (track == null) _actPalm = _actFingers = Vector3.zero;
             if (_swing >= 0f && action != BodyAction.None) _swing = -1f;
         }
 
@@ -169,7 +171,8 @@ namespace Afterfall.Presentation
             float dur = BodyActions.Duration(_act);
             bool held = BodyActions.Held(_act);
             _actT += dt;
-            if (BodyActions.FullBody(_act) && speed > 0.9f) _actStopping = true;
+            // Walking off cancels a whole-body action; not in its first moment, while the steps up to it slow.
+            if (BodyActions.FullBody(_act) && speed > 0.9f && _actT > 0.25f) _actStopping = true;
             float t = _actT / dur;
             float target;
             if (_actStopping) target = 0f;
@@ -282,16 +285,19 @@ namespace Afterfall.Presentation
                 }
                 case BodyAction.PickUp:
                 {
+                    // Squat as low as the thing lies: right down for a stone, less for the top of a pile.
+                    Vector3 tg = ActionTarget(0.12f, 0.45f);
+                    float high = Mathf.Clamp01((tg.y - 0.12f) / 0.4f);
                     Pose low = b;
-                    low.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - 0.42f, b.Pelvis.z - 0.06f);
-                    low.PelvisRot = new Vector3(18f, b.PelvisRot.y, 0f);
-                    low.ChestRot = new Vector3(34f, 0f, 0f);
+                    low.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - Mathf.Lerp(0.42f, 0.24f, high), b.Pelvis.z - 0.06f);
+                    low.PelvisRot = new Vector3(Mathf.Lerp(18f, 12f, high), b.PelvisRot.y, 0f);
+                    low.ChestRot = new Vector3(Mathf.Lerp(34f, 26f, high), 0f, 0f);
                     low.HeadRot = new Vector3(-6f, 0f, 0f);
                     low.FootL = new Vector3(b.FootL.x - 0.04f, CharacterLayout.AnkleY, 0.1f);
                     low.FootR = new Vector3(b.FootR.x + 0.04f, CharacterLayout.AnkleY, -0.08f);
                     low.FootPitchL = 0f;
                     low.FootPitchR = 25f;
-                    AimArm(ref low, true, new Vector3(0.18f, 0.12f, 0.45f));
+                    AimArm(ref low, true, tg);
                     low.ArmL = new Vector3(-30f, 0f, -10f);
                     low.ForeL = -40f;
                     Pose rise = low;

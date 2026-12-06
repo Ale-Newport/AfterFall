@@ -69,13 +69,15 @@ namespace Afterfall.Presentation
         /// <summary>How strongly the right hand is held on the action's target (0..1): reaches by the contact moment, holds, lets go.</summary>
         private float ReachIkWeight()
         {
-            if (_act != BodyAction.OpenDoor && _act != BodyAction.Reach) return 0f;
+            if (_act != BodyAction.OpenDoor && _act != BodyAction.Reach && _act != BodyAction.PickUp) return 0f;
             if (!_actHasTarget) return 0f;
             float u = Mathf.Clamp01(_actT / BodyActions.Duration(_act));
             float contact = BodyActions.Contact(_act);
-            // Full weight a little before contact: the hand is on the handle when the latch gives.
+            // Full weight a little before contact: the hand is on the handle when the latch gives, on the
+            // pile when it is taken. A door's handle is held as it swings; what is picked up is lifted away.
             float rise = Ease(u / Mathf.Max(0.05f, contact * 0.85f));
-            float fall = 1f - Ease((u - 0.78f) / 0.22f);
+            bool pick = _act == BodyAction.PickUp;
+            float fall = 1f - Ease((u - (pick ? contact + 0.06f : 0.78f)) / (pick ? 0.16f : 0.22f));
             return Mathf.Clamp01(rise * fall) * _actWeight;
         }
 
@@ -96,6 +98,14 @@ namespace Afterfall.Presentation
                 _actFingers = h.Fingers;
             }
             else if (_act == BodyAction.None) _actPalm = _actFingers = Vector3.zero;
+            else if (_act == BodyAction.PickUp && _actHasTarget)
+            {
+                // Taking something off the ground: palm down, the fingers pointing away from the body.
+                Vector3 away = _actTarget - _armR.position;
+                away.y = 0f;
+                _actPalm = Vector3.down;
+                _actFingers = away.sqrMagnitude > 1e-4f ? away.normalized : transform.forward;
+            }
             float reach = ReachIkWeight();
             // The right hand leaves the wheel for the glovebox or a door, and returns.
             _ikTargetL = _gripL.Point;
@@ -223,8 +233,8 @@ namespace Afterfall.Presentation
             wrist.rotation = target;
         }
 
-        /// <summary>The most the chest bends to bring a shoulder within reach (degrees).</summary>
-        private const float MaxReachLean = 25f;
+        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground.</summary>
+        private const float MaxReachLean = 25f, MaxPickLean = 45f;
 
         /// <summary>
         /// Bends the chest about its base, as far as needed (up to <see cref="MaxReachLean"/>), so the
@@ -240,7 +250,7 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float max = Mathf.Min(angle, MaxReachLean);
+            float max = Mathf.Min(angle, right && _act == BodyAction.PickUp ? MaxPickLean : MaxReachLean);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;
             for (int i = 0; i < 10; i++)

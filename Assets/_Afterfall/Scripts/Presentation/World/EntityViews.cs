@@ -33,6 +33,25 @@ namespace Afterfall.Presentation
     public abstract class EntityView : MonoBehaviour
     {
         public EntityId Id;
+
+        /// <summary>
+        /// Where a hand takes something lying on the ground (a branch pile, a dropped bundle): its edge
+        /// nearest <paramref name="from"/>, a little in, at about half its height and never more than 35 cm up.
+        /// </summary>
+        public static Vector3 PickPoint(Transform root, Vector3 from)
+        {
+            Vector3 ground = root.position;
+            Renderer[] rs = root.GetComponentsInChildren<Renderer>();
+            if (rs.Length == 0) return ground + Vector3.up * 0.1f;
+            Bounds b = rs[0].bounds;
+            for (int i = 1; i < rs.Length; i++) b.Encapsulate(rs[i].bounds);
+            Vector3 centre = new Vector3(b.center.x, 0f, b.center.z);
+            Vector3 near = b.ClosestPoint(new Vector3(from.x, b.center.y, from.z));
+            near.y = 0f;
+            Vector3 p = Vector3.MoveTowards(near, centre, 0.12f);
+            p.y = ground.y + Mathf.Clamp((b.max.y - ground.y) * 0.6f, 0.06f, 0.35f);
+            return p;
+        }
     }
 
     /// <summary>
@@ -112,7 +131,7 @@ namespace Afterfall.Presentation
         public void Interact(GameController gc)
         {
             if (!gc.Session.World.Drops.TryGetValue(Id, out WorldDrop d)) return;
-            gc.Player.Act(BodyAction.PickUp, transform.position);
+            gc.Player.Act(BodyAction.PickUp, PickPoint(transform, gc.Player.transform.position));
             gc.Ui.OpenContainer(d.Contents.Id, d.Label);
         }
 
