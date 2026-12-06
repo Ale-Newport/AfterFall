@@ -321,6 +321,29 @@ namespace Afterfall.Presentation
         public bool IsAiming => _aiming;
         private float _actFaceUntil;
 
+        private PlacedPlan _railBuilding;
+        private float _railLookup;
+
+        /// <summary>
+        /// On a flight of stairs with a handrail within reach, the hand on that side takes it (not the right
+        /// hand while it holds a tool or item). The building is looked up a few times a second.
+        /// </summary>
+        private void HoldRail(float dt)
+        {
+            _railLookup -= dt;
+            if (_railLookup <= 0f)
+            {
+                _railLookup = 0.25f;
+                WorldLayout layout = _gc.Session.World.Layout;
+                _railBuilding = null;
+                if (layout != null && layout.Plans.Count > 0) layout.RoomAt((transform.position + Vector3.up * 0.2f).ToSim(), out _railBuilding);
+            }
+            if (_railBuilding == null) return;
+            if (!StairRails.Find(_railBuilding, transform.position, transform.forward, out HandHold hold, out bool right)) return;
+            if (right && _gc.Session.EquippedItem != null) return;
+            Rig.SetRail(right, hold);
+        }
+
         /// <summary>Ends held actions whose reason has gone (the fuel stopped, the container was closed).</summary>
         private void EndStaleAction()
         {
@@ -430,6 +453,7 @@ namespace Afterfall.Presentation
                 }
             }
             Rig.SetMoveDirection(_cc.velocity, dt);
+            if (!dead && !_crouching) HoldRail(dt);
             Rig.Animate(HorizontalSpeed, _crouching, _cc.isGrounded, dt);
 
             if (transform.position.y < -50f) Teleport(_gc.Session.Player.WorldSpawn.ToUnity() + Vector3.up);

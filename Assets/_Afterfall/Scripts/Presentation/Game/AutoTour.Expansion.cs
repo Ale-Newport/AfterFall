@@ -570,13 +570,51 @@ namespace Afterfall.Presentation
             gc.CameraRig.Look(Facing(0f, 1f), 10f);
             yield return Seconds(0.4f);
             yield return Capture("51_apartment_stair_hall");
+            // Bare hands, so the right hand is free for the rail.
+            int hotbarBefore = s.Player.SelectedHotbar;
+            for (int i = 0; i < PlayerState.HotbarSize; i++)
+                if (s.Player.Inventory.GetSlot(i).IsEmpty)
+                {
+                    s.SelectHotbar(i);
+                    break;
+                }
             gc.Player.SetScriptedMove(Vector2.up, false);
             float climb = Time.realtimeSinceStartup + P(5f);
-            while (Time.realtimeSinceStartup < climb && gc.Player.transform.position.y < apt.Origin.Y + plan.FloorY(1) - 0.05f) yield return null;
+            float railHeld = 0f, railGap = 0f, railPalm = 0f;
+            int railFrames = 0;
+            bool railRight = false, railShot = false;
+            while (Time.realtimeSinceStartup < climb && gc.Player.transform.position.y < apt.Origin.Y + plan.FloorY(1) - 0.05f)
+            {
+                // Up the flight, the right hand on the handrail (the inner side; the outer wall has none).
+                if (StairRails.Find(apt, gc.Player.transform.position, gc.Player.transform.forward, out HandHold rail, out bool rr))
+                {
+                    float held = gc.Player.Rig.RailWeight(rr);
+                    railHeld = Mathf.Max(railHeld, held);
+                    railRight = rr;
+                    if (held > 0.95f)
+                    {
+                        railFrames++;
+                        railGap = Mathf.Max(railGap, Vector3.Distance(gc.Player.Rig.GripPoint(rr), rail.Point));
+                        railPalm = Mathf.Max(railPalm, Vector3.Angle(gc.Player.Rig.PalmDirection(rr), Vector3.down));
+                        if (!railShot)
+                        {
+                            railShot = true;
+                            gc.CameraRig.Look(gc.Player.transform.eulerAngles.y + (rr ? 70f : -70f), 12f);
+                            yield return Capture("51a_hand_on_the_stair_rail");
+                            continue;
+                        }
+                    }
+                }
+                yield return null;
+            }
             yield return Seconds(0.25f);
             gc.Player.SetScriptedMove(Vector2.zero, false);
+            s.SelectHotbar(hotbarBefore);
             float y1 = gc.Player.transform.position.y - apt.Origin.Y;
             Check(Mathf.Abs(y1 - plan.FloorY(1)) < 0.3f, $"Walked up the first flight to the first floor (height {y1:0.00} m, floor at {plan.FloorY(1):0.00} m)");
+            // The flight's only rail is on its inner side (the outer wall has none): the hand on that side takes it.
+            Check(railFrames > 10 && railGap < 0.08f && railPalm < 40f,
+                $"Held the handrail going up ({(railRight ? "right" : "left")} hand, held for {railFrames} frames, at worst {railGap * 100f:0} cm from the rail and the palm {railPalm:0}° from down)");
             StandAndLook(gc, At(-5.4f, 2.1f, 1), At(-5.4f, -4f, 2));
             gc.CameraRig.Look(Facing(0f, -1f), 10f);
             yield return Seconds(0.3f);

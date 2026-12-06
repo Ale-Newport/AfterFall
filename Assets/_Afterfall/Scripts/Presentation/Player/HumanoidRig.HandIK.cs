@@ -47,6 +47,31 @@ namespace Afterfall.Presentation
             _gripsOn = true;
         }
 
+        private HandHold _railL, _railR;
+        private bool _railOnL, _railOnR, _railDrivesL, _railDrivesR;
+        private float _railWeightL, _railWeightR;
+
+        /// <summary>
+        /// A handrail beside the survivor this frame (stairs): the hand on that side eases onto it and slides
+        /// along it while this is called each frame, and lets go when it stops. The wheel and actions come first.
+        /// </summary>
+        public void SetRail(bool right, HandHold hold)
+        {
+            if (right)
+            {
+                _railR = hold;
+                _railOnR = true;
+            }
+            else
+            {
+                _railL = hold;
+                _railOnL = true;
+            }
+        }
+
+        /// <summary>How firmly each hand holds a handrail now (0..1).</summary>
+        public float RailWeight(bool right) => right ? _railWeightR : _railWeightL;
+
         /// <summary>What the right hand's IK is aiming at, its weight and the shoulder it reaches from (for the tour's diagnostics).</summary>
         public string HandIkState => $"IK target {_ikTargetR} weight {_ikWeightR:0.00}, shoulder {_armR.position}, act target {_actTarget} has {_actHasTarget}";
 
@@ -120,6 +145,25 @@ namespace Afterfall.Presentation
             else _holdR = reach > 0f ? act : _gripR;
             _ikTargetR = _holdR.Point;
             _ikWeightR = Mathf.Max(_gripWeight, reach);
+
+            // A handrail, when nothing else has the hand (the wheel, reaching for something).
+            _railWeightL = Mathf.MoveTowards(_railWeightL, _railOnL && !_seated && !_dead ? 1f : 0f, dt * RailEase);
+            _railWeightR = Mathf.MoveTowards(_railWeightR, _railOnR && !_seated && !_dead && reach <= 0f ? 1f : 0f, dt * RailEase);
+            _railOnL = _railOnR = false;
+            _railDrivesL = _railWeightL > 0f && _gripWeight <= 0f;
+            _railDrivesR = _railWeightR > 0f && _gripWeight <= 0f && reach <= 0f;
+            if (_railDrivesL)
+            {
+                _holdL = _railL;
+                _ikTargetL = _railL.Point;
+                _ikWeightL = _railWeightL;
+            }
+            if (_railDrivesR)
+            {
+                _holdR = _railR;
+                _ikTargetR = _railR.Point;
+                _ikWeightR = _railWeightR;
+            }
 
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
@@ -236,8 +280,11 @@ namespace Afterfall.Presentation
             wrist.rotation = target;
         }
 
-        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground.</summary>
-        private const float MaxReachLean = 25f, MaxPickLean = 45f;
+        /// <summary>The most the chest bends to bring a shoulder within reach (degrees): upright for a handle, further down to the ground, a little toward a handrail.</summary>
+        private const float MaxReachLean = 25f, MaxPickLean = 45f, MaxRailLean = 12f;
+
+        /// <summary>How fast a hand takes or leaves a handrail (weight per second).</summary>
+        private const float RailEase = 3f;
 
         /// <summary>
         /// Bends the chest about its base, as far as needed (up to <see cref="MaxReachLean"/>), so the
@@ -253,7 +300,8 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float max = Mathf.Min(angle, right && _act == BodyAction.PickUp ? MaxPickLean : MaxReachLean);
+            float limit = right && _act == BodyAction.PickUp ? MaxPickLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;
             for (int i = 0; i < 10; i++)
