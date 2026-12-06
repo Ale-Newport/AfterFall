@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Afterfall.Domain.Items
 {
@@ -23,6 +24,25 @@ namespace Afterfall.Domain.Items
         Hammer,
         Knife,
         Weapon
+    }
+
+    /// <summary>The body motion of a melee attack (docs/ANIMATION.md): each has its own swing in the rig.</summary>
+    public enum SwingStyle
+    {
+        /// <summary>Picked from the tool type (axe chop, hammer blow, blade slash).</summary>
+        Auto,
+        /// <summary>One-handed overhead chop (axes, hatchets, cleavers).</summary>
+        Chop,
+        /// <summary>One-handed blow (hammers, pipes, clubs).</summary>
+        Bash,
+        /// <summary>Two-handed horizontal swing (bats, sledgehammers, long handles).</summary>
+        Heavy,
+        /// <summary>One-handed diagonal slash (machetes, swords).</summary>
+        Slash,
+        /// <summary>Short forward stab (knives, screwdrivers).</summary>
+        Stab,
+        /// <summary>Two-handed forward thrust (spears, pitchforks).</summary>
+        Thrust
     }
 
     /// <summary>Effects applied when an item is consumed (eaten, drunk, applied).</summary>
@@ -55,6 +75,62 @@ namespace Afterfall.Domain.Items
 
         /// <summary>Durability lost per use (gather hit or attack).</summary>
         public int WearPerUse { get; set; } = 1;
+
+        /// <summary>
+        /// What else it can do, by action name ("chop", "mine", "hammer", "saw", "dig", "pry", "cut", "screw",
+        /// "wrench", "sew", "weld", "sharpen", "till"). <see cref="Type"/> is implied.
+        /// </summary>
+        public string[] Actions { get; set; } = System.Array.Empty<string>();
+
+        public SwingStyle Swing { get; set; }
+        public bool TwoHanded { get; set; }
+
+        /// <summary>Metres an infected is pushed back by a hit.</summary>
+        public float Knockback { get; set; } = 0.4f;
+
+        /// <summary>0..1 chance of a critical hit (double damage).</summary>
+        public float CritChance { get; set; } = 0.05f;
+
+        public bool Can(string action)
+        {
+            if (string.IsNullOrEmpty(action)) return false;
+            if (string.Equals(ActionOf(Type), action, System.StringComparison.Ordinal)) return true;
+            if (Actions == null) return false;
+            foreach (string a in Actions)
+                if (string.Equals(a, action, System.StringComparison.Ordinal)) return true;
+            return false;
+        }
+
+        /// <summary>The action a tool type always performs.</summary>
+        public static string ActionOf(ToolType t)
+        {
+            switch (t)
+            {
+                case ToolType.Axe: return "chop";
+                case ToolType.Pickaxe: return "mine";
+                case ToolType.Hammer: return "hammer";
+                case ToolType.Knife: return "cut";
+                default: return "";
+            }
+        }
+
+        /// <summary>The swing used when <see cref="Swing"/> is Auto.</summary>
+        public SwingStyle EffectiveSwing
+        {
+            get
+            {
+                if (Swing != SwingStyle.Auto) return Swing;
+                switch (Type)
+                {
+                    case ToolType.Axe:
+                    case ToolType.Pickaxe:
+                        return TwoHanded ? SwingStyle.Heavy : SwingStyle.Chop;
+                    case ToolType.Hammer: return TwoHanded ? SwingStyle.Heavy : SwingStyle.Bash;
+                    case ToolType.Knife: return SwingStyle.Stab;
+                    default: return TwoHanded ? SwingStyle.Heavy : SwingStyle.Slash;
+                }
+            }
+        }
     }
 
     /// <summary>
@@ -67,6 +143,24 @@ namespace Afterfall.Domain.Items
         public string Name { get; set; } = "";
         public string Description { get; set; } = "";
         public ItemCategory Category { get; set; }
+
+        /// <summary>Family in the item taxonomy ("food", "tool", "clothing", ...; docs/items/ITEM_SYSTEM.md).</summary>
+        public string Family { get; set; } = "";
+
+        /// <summary>Subfamily within <see cref="Family"/> ("fruit", "saw", "torso_outer", ...).</summary>
+        public string Subcategory { get; set; } = "";
+
+        /// <summary>Main material ("steel", "wood", "cotton", "glass", ...).</summary>
+        public string Material { get; set; } = "";
+
+        /// <summary>common, uncommon, rare or very_rare: how often loot pools pick it.</summary>
+        public string Rarity { get; set; } = "common";
+
+        /// <summary>Reference ids this definition covers (docs/items/REFERENCE_ITEMS.csv); provenance only.</summary>
+        public string[] Reference { get; set; } = Array.Empty<string>();
+
+        /// <summary>Handling profile: how it is held, carried and used (see <c>HandlingProfiles</c>).</summary>
+        public string Handling { get; set; } = "";
         public int MaxStack { get; set; } = 1;
 
         /// <summary>Kilograms per unit.</summary>
@@ -95,8 +189,21 @@ namespace Afterfall.Domain.Items
         /// <summary>Kilojoules released when burned in a generator.</summary>
         public float EnergyKJ { get; set; }
 
+        public ItemArt Art { get; set; }
+        public List<ItemLoot> Loot { get; set; }
+        public FoodStats Food { get; set; }
+        public FluidContainerStats Fluid { get; set; }
+        public WearableStats Wear { get; set; }
+        public ContainerStats Container { get; set; }
+        public ReadableStats Readable { get; set; }
+
         public bool HasDurability => MaxDurability > 0;
         public bool IsStackable => MaxStack > 1 && !HasDurability;
+        public bool IsFood => Food != null;
+        public bool IsFluidContainer => Fluid != null;
+        public bool IsWearable => Wear != null;
+        public bool IsContainer => Container != null;
+        public bool IsReadable => Readable != null;
         public bool IsConsumable => Consumable != null;
         public bool IsTool => Tool != null;
 

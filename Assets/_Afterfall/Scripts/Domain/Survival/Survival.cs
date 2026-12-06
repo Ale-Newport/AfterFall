@@ -23,6 +23,9 @@ namespace Afterfall.Domain.Survival
         /// <summary>Seconds since stamina was last spent (regen waits for a short delay).</summary>
         public float SinceExertion { get; set; } = 10f;
 
+        /// <summary>0..100 food poisoning from spoiled or undercooked food and untreated water; drains health while it lasts.</summary>
+        public float Sickness { get; set; }
+
         public bool IsDead => Health <= 0f;
 
         public void ResetForRespawn()
@@ -33,6 +36,7 @@ namespace Afterfall.Domain.Survival
             Thirst = Math.Max(Thirst, 50f);
             Warmth = Math.Max(Warmth, 60f);
             SinceExertion = 10f;
+            Sickness = 0f;
         }
     }
 
@@ -73,6 +77,12 @@ namespace Afterfall.Domain.Survival
 
         /// <summary>Health lost per game hour at 0 warmth.</summary>
         public float FreezingDamagePerHour { get; set; } = 10f;
+
+        /// <summary>Health lost per game hour at full sickness (scaled by how sick).</summary>
+        public float SicknessDamagePerHour { get; set; } = 6f;
+
+        /// <summary>Sickness points the body clears per game hour.</summary>
+        public float SicknessRecoveryPerHour { get; set; } = 8f;
     }
 
     public static class SurvivalRules
@@ -117,6 +127,12 @@ namespace Afterfall.Domain.Survival
             float damage = 0f;
             if (s.Hunger <= 0f) damage += c.StarvingDamagePerHour * hours;
             if (s.Thirst <= 0f) damage += c.DehydrationDamagePerHour * hours;
+            bool sick = s.Sickness > 0f;
+            if (sick)
+            {
+                damage += c.SicknessDamagePerHour * (s.Sickness / 100f) * hours;
+                s.Sickness = Clamp(s.Sickness - c.SicknessRecoveryPerHour * hours, 0f, 100f);
+            }
             if (damage > 0f)
             {
                 s.Health = Clamp(s.Health - damage, 0f, s.MaxHealth);

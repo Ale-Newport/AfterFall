@@ -53,6 +53,33 @@ namespace Afterfall.Persistence
 
         /// <summary>Per-item data (which lock a key opens); null for ordinary items.</summary>
         public string Tag { get; set; }
+
+        /// <summary>Instance state (age, cooking, fluid, wear, bag contents); null for plain items and in older saves.</summary>
+        public ItemStateDto State { get; set; }
+    }
+
+    /// <summary>
+    /// Saved <see cref="Afterfall.Domain.Items.ItemState"/>. Every field is optional so a plain value costs nothing in
+    /// the file and saves made before item state existed load unchanged.
+    /// </summary>
+    public sealed class ItemStateDto
+    {
+        /// <summary>Game hour it was made; null when not recorded.</summary>
+        public double? Created { get; set; }
+
+        /// <summary>"Cooked" or "Burnt"; null for raw.</summary>
+        public string Cook { get; set; }
+
+        public string Fluid { get; set; }
+        public int? FluidMl { get; set; }
+        public float? Wet { get; set; }
+        public float? Dirt { get; set; }
+
+        /// <summary>What a bag holds, by slot.</summary>
+        public List<SlotDto> Contents { get; set; }
+
+        public string Name { get; set; }
+        public int? Repairs { get; set; }
     }
 
     public sealed class InventoryDto

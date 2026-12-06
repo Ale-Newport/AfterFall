@@ -54,6 +54,9 @@ namespace Afterfall.Core
         /// <summary>Simulation seconds that correspond to one in-game hour.</summary>
         public double SecondsPerGameHour => DayLengthSeconds / 24.0;
 
+        /// <summary>Game hours since the game began (dates items: food spoils by it).</summary>
+        public double GameHours => ElapsedSeconds / SecondsPerGameHour;
+
         public string FormatTime()
         {
             int totalMinutes = (int)(TimeOfDay01 * 24 * 60);

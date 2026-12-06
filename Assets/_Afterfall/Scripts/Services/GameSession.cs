@@ -41,6 +41,7 @@ namespace Afterfall.Services
             Events = new EventBus();
             Scheduler = new TickScheduler();
             Rng = World.SessionRng;
+            ItemClock.Now = World.Clock.GameHours;
 
             Tech = new TechnologyService(Content.Techs, World.Tech, Events);
             Construction = new ConstructionService(World, Content, Events, Tech);
@@ -71,6 +72,7 @@ namespace Afterfall.Services
             Creative = new CreativeTools(this);
             Vehicles = new VehicleService(this);
             Fuel = new FuelService(this);
+            ItemUse = new ItemUseService(this);
 
             Zombies.PlayerHit += (z, dmg) =>
             {
@@ -134,6 +136,9 @@ namespace Afterfall.Services
         /// <summary>Pumping, pouring and siphoning fuel over time (gas station pumps, jerrycans, tanks).</summary>
         public FuelService Fuel { get; }
 
+        /// <summary>Eating, drinking, filling, pouring, boiling and cooking with items.</summary>
+        public ItemUseService ItemUse { get; }
+
         /// <summary>The weather right now (derived from the saved state and the clock).</summary>
         public WeatherReadout WeatherNow => WeatherReadout.Of(World);
 
@@ -157,6 +162,7 @@ namespace Afterfall.Services
             dt = Math.Min(dt, 0.25); // a long frame hitch must not fast-forward the world
             Streaming.Update(dt);
             World.Clock.Advance(dt);
+            ItemClock.Now = World.Clock.GameHours;
             Scheduler.Advance(dt);
             Scheduler.StorePhases(World.TickPhases);
         }
@@ -209,6 +215,8 @@ namespace Afterfall.Services
             ItemStack st = Player.Inventory.GetSlot(slot);
             if (st.IsEmpty) return OpResult.Fail("empty", "Nothing there.");
             ItemDefinition def = Content.Items.Get(st.ItemId);
+            if (def.Food != null) return ItemUse.Eat(slot);
+            if (def.Fluid != null) return ItemUse.Drink(slot);
             if (def.Consumable == null)
             {
                 if (def.Tool != null && slot >= PlayerState.HotbarSize)

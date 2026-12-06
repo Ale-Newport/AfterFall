@@ -621,8 +621,11 @@ namespace Afterfall.Presentation
             ItemStack st = Session.Player.Inventory.GetSlot(slot);
             ItemDefinition def = st.IsEmpty ? null : Session.Content.Items.Get(st.ItemId);
             OpResult r = Session.UseItem(slot);
-            if (r.Ok && def?.Consumable != null && Player.Vehicle == null)
-                Player.Act(def.Consumable.Thirst > def.Consumable.Hunger ? BodyAction.Drink : BodyAction.Eat, Player.transform.position + Player.transform.forward * 0.3f + Vector3.up * 1.6f);
+            if (r.Ok && def != null && Player.Vehicle == null && (def.Consumable != null || def.Food != null || def.Fluid != null))
+            {
+                bool drink = def.Fluid != null || (def.Consumable != null && def.Consumable.Thirst > def.Consumable.Hunger);
+                Player.Act(drink ? BodyAction.Drink : BodyAction.Eat, Player.transform.position + Player.transform.forward * 0.3f + Vector3.up * 1.6f);
+            }
             return r;
         }
 

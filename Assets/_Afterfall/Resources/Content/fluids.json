@@ -1,0 +1,18 @@
+[
+  { "id": "water", "name": "Water", "group": "water", "color": "#9CC4E4", "thirst": 80 },
+  { "id": "water_untreated", "name": "Untreated water", "group": "water", "color": "#8FB5A8", "thirst": 70, "sickness": 0.25, "boilsTo": "water" },
+  { "id": "fruit_juice", "name": "Fruit juice", "group": "drink", "color": "#F2A33A", "thirst": 60, "hunger": 20, "stamina": 5 },
+  { "id": "milk", "name": "Milk", "group": "drink", "color": "#F3F1EA", "thirst": 50, "hunger": 30 },
+  { "id": "soda", "name": "Soda", "group": "drink", "color": "#5A2E1C", "thirst": 55, "hunger": 12, "stamina": 12 },
+  { "id": "coffee", "name": "Coffee", "group": "drink", "color": "#3B2416", "thirst": 40, "stamina": 30, "warmth": 12 },
+  { "id": "tea", "name": "Tea", "group": "drink", "color": "#9C5A22", "thirst": 55, "stamina": 8, "warmth": 12 },
+  { "id": "broth", "name": "Broth", "group": "drink", "color": "#B98A4A", "thirst": 45, "hunger": 45, "warmth": 25 },
+  { "id": "beer", "name": "Beer", "group": "drink", "color": "#D9A43A", "thirst": 35, "hunger": 15, "stamina": -10 },
+  { "id": "wine", "name": "Wine", "group": "drink", "color": "#6B1E2A", "thirst": 20, "hunger": 10, "stamina": -15, "warmth": 5 },
+  { "id": "spirits", "name": "Spirits", "group": "drink", "color": "#D8C9A0", "thirst": -10, "stamina": -25, "warmth": 15 },
+  { "id": "cooking_oil", "name": "Cooking oil", "group": "oil", "color": "#D8B63C", "drinkable": false },
+  { "id": "vinegar", "name": "Vinegar", "group": "drink", "color": "#E6DDB8", "drinkable": false },
+  { "id": "motor_oil", "name": "Motor oil", "group": "oil", "color": "#2A1F12", "drinkable": false },
+  { "id": "bleach", "name": "Bleach", "group": "chemical", "color": "#EDEFF0", "drinkable": false },
+  { "id": "paint", "name": "Paint", "group": "paint", "color": "#C9C2B2", "drinkable": false }
+]

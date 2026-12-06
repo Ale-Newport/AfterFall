@@ -56,6 +56,12 @@ namespace Afterfall.Domain.Content
         public Afterfall.Domain.Vehicles.VehicleDefinition Vehicle(string id) => id != null && Vehicles.TryGetValue(id, out var v) ? v : null;
         public SurvivalConfig Survival { get; set; } = new SurvivalConfig();
 
+        /// <summary>Fluids that vessels hold (<c>fluids.json</c>).</summary>
+        public Dictionary<string, FluidDefinition> Fluids { get; } = new Dictionary<string, FluidDefinition>(StringComparer.Ordinal);
+
+        public FluidDefinition Fluid(string id) => id != null && Fluids.TryGetValue(id, out FluidDefinition f) ? f : null;
+        public void AddFluid(FluidDefinition f) => AddUnique(Fluids, f.Id, f, "fluid");
+
         public RecipeDefinition Recipe(string id) => id != null && Recipes.TryGetValue(id, out RecipeDefinition r) ? r : null;
         public BuildingDefinition Building(string id) => id != null && Buildings.TryGetValue(id, out BuildingDefinition b) ? b : null;
         public ResourceNodeDefinition Node(string id) => id != null && ResourceNodes.TryGetValue(id, out ResourceNodeDefinition n) ? n : null;
@@ -173,6 +179,7 @@ namespace Afterfall.Domain.Content
                 foreach (LootEntry e in l.Entries)
                     if (!db.Items.Contains(e.ItemId)) errors.Add($"Loot table {l.Id}: unknown item '{e.ItemId}'.");
 
+            CatalogValidator.Validate(db, errors);
             return errors;
         }
 

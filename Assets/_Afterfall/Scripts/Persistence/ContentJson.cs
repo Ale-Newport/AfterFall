@@ -22,6 +22,10 @@ namespace Afterfall.Persistence
         public string LootTables { get; set; }
         public string Archetypes { get; set; }
         public string Vehicles { get; set; }
+        public string Fluids { get; set; }
+
+        /// <summary>The item catalog packs (<c>Items/&lt;pack&gt;.json</c>, listed in <c>item_packs.json</c>) by pack name.</summary>
+        public List<KeyValuePair<string, string>> ItemPacks { get; set; } = new List<KeyValuePair<string, string>>();
     }
 
     /// <summary>
@@ -36,6 +40,9 @@ namespace Afterfall.Persistence
         {
             var db = new ContentDatabase();
             foreach (ItemDefinition i in Parse<ItemDefinition>(src.Items, "items")) db.Items.Add(i);
+            foreach (KeyValuePair<string, string> pack in src.ItemPacks ?? new List<KeyValuePair<string, string>>())
+                foreach (ItemDefinition i in Parse<ItemDefinition>(pack.Value, "Items/" + pack.Key)) db.Items.Add(i);
+            foreach (FluidDefinition f in Parse<FluidDefinition>(src.Fluids, "fluids")) db.AddFluid(f);
             foreach (RecipeDefinition r in Parse<RecipeDefinition>(src.Recipes, "recipes")) db.AddRecipe(r);
             foreach (BuildingDefinition b in Parse<BuildingDefinition>(src.Buildings, "buildings")) db.AddBuilding(b);
             foreach (TechDefinition t in Parse<TechDefinition>(src.Technologies, "technologies")) db.AddTech(t);
@@ -61,14 +68,42 @@ namespace Afterfall.Persistence
 
         public static readonly string[] FileNames =
         {
-            "items", "recipes", "buildings", "technologies", "resource_nodes", "loot_tables", "archetypes", "vehicles"
+            "items", "recipes", "buildings", "technologies", "resource_nodes", "loot_tables", "archetypes", "vehicles", "fluids", "item_packs"
         };
 
-        /// <summary>Builds sources from a lookup function (file name without extension → text).</summary>
+        /// <summary>Folder (under Content) of the item catalog packs.</summary>
+        public const string ItemPackFolder = "Items";
+
+        /// <summary>
+        /// Builds sources from a lookup function (file name without extension, relative to Content, "/"-separated
+        /// → text, or null when missing).
+        /// </summary>
         public static ContentSources FromLookup(Func<string, string> read)
         {
+            var packs = new List<KeyValuePair<string, string>>();
+            string manifest = read("item_packs");
+            if (!string.IsNullOrWhiteSpace(manifest))
+            {
+                List<string> names;
+                try
+                {
+                    names = JsonConvert.DeserializeObject<List<string>>(manifest, Settings) ?? new List<string>();
+                }
+                catch (JsonException ex)
+                {
+                    throw new FormatException($"Content file 'item_packs.json' is invalid: {ex.Message}", ex);
+                }
+                foreach (string name in names)
+                {
+                    string text = read(ItemPackFolder + "/" + name);
+                    if (text == null) throw new FormatException($"Item pack '{name}' is listed in item_packs.json but {ItemPackFolder}/{name}.json is missing.");
+                    packs.Add(new KeyValuePair<string, string>(name, text));
+                }
+            }
             return new ContentSources
             {
+                ItemPacks = packs,
+                Fluids = read("fluids"),
                 Items = read("items"),
                 Recipes = read("recipes"),
                 Buildings = read("buildings"),

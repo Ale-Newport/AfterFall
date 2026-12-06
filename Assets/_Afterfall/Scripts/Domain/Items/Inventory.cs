@@ -119,9 +119,30 @@ namespace Afterfall.Domain.Items
             {
                 float w = 0f;
                 foreach (ItemStack s in _slots)
-                    if (!s.IsEmpty && _catalog.TryGet(s.ItemId, out ItemDefinition d)) w += d.Weight * s.Quantity;
+                    if (!s.IsEmpty) w += StackWeight(_catalog, s);
                 return w;
             }
+        }
+
+        /// <summary>
+        /// Weight of a stack as carried: the items, plus what a bag holds less the share its frame takes off
+        /// (<see cref="ContainerStats.WeightReduction"/>), plus the fluid in a vessel (1 kg per litre).
+        /// </summary>
+        public static float StackWeight(ItemCatalog catalog, ItemStack s)
+        {
+            if (s.IsEmpty || !catalog.TryGet(s.ItemId, out ItemDefinition d)) return 0f;
+            float w = d.Weight * s.Quantity;
+            if (s.State == null) return w;
+            if (s.State.HasFluid) w += s.State.FluidMl / 1000f * s.Quantity;
+            if (s.State.HasContents)
+            {
+                float inside = 0f;
+                foreach (ItemStack c in s.State.Contents)
+                    if (!c.IsEmpty) inside += StackWeight(catalog, c);
+                float keep = 1f - (d.Container != null ? Math.Max(0f, Math.Min(1f, d.Container.WeightReduction)) : 0f);
+                w += inside * keep * s.Quantity;
+            }
+            return w;
         }
 
         public Dictionary<string, int> Totals()
@@ -153,19 +174,28 @@ namespace Afterfall.Domain.Items
         /// How many units of <paramref name="itemId"/> could be added now, honouring slot
         /// capacity, weight, filter and all incoming reservations held by others.
         /// </summary>
-        public int SpaceFor(string itemId)
+        public int SpaceFor(string itemId) => SpaceFor(itemId, null);
+
+        /// <summary>
+        /// How many units with instance state <paramref name="state"/> could be added now: partial stacks only
+        /// count when their state would merge (<see cref="ItemState.StackKey"/>).
+        /// </summary>
+        public int SpaceFor(string itemId, ItemState state)
         {
             if (!_catalog.TryGet(itemId, out ItemDefinition def)) return 0;
             if (Filter != null && !Filter.Accepts(def)) return 0;
+            state = ItemState.Normalize(state);
 
             // Simulate the slot layout after every pending incoming reservation lands.
             var ids = new string[_slots.Length];
             var qty = new int[_slots.Length];
+            var keys = new string[_slots.Length];
             for (int i = 0; i < _slots.Length; i++)
             {
                 if (_slots[i].IsEmpty) continue;
                 ids[i] = _slots[i].ItemId;
                 qty[i] = _slots[i].Quantity;
+                keys[i] = SlotKey(_slots[i]);
             }
             float pendingWeight = 0f;
             foreach (ReservationRecord r in _reservations.Values)
@@ -173,25 +203,65 @@ namespace Afterfall.Domain.Items
                 if (r.Kind != ReservationKind.Incoming) continue;
                 if (!_catalog.TryGet(r.ItemId, out ItemDefinition rd)) continue;
                 pendingWeight += rd.Weight * r.Quantity;
-                SimulatePlace(ids, qty, rd, r.Quantity);
+                SimulatePlace(ids, qty, keys, rd, r.Quantity, ReservedKey);
             }
 
             int maxStack = Math.Max(1, def.HasDurability ? 1 : def.MaxStack);
+            string key = ItemState.StackKey(state);
             long slotSpace = 0;
             for (int i = 0; i < ids.Length; i++)
             {
                 if (ids[i] == null) slotSpace += maxStack;
-                else if (ids[i] == def.Id && def.IsStackable) slotSpace += Math.Max(0, maxStack - qty[i]);
+                else if (ids[i] == def.Id && def.IsStackable && keys[i] == key) slotSpace += Math.Max(0, maxStack - qty[i]);
             }
 
             long space = slotSpace;
-            if (MaxWeight > 0f && def.Weight > 0f)
+            float unit = StackWeight(_catalog, new ItemStack(itemId, 1, 0, null, state));
+            if (MaxWeight > 0f && unit > 0f)
             {
                 float freeWeight = MaxWeight - TotalWeight - pendingWeight;
-                long byWeight = freeWeight <= 0 ? 0 : (long)Math.Floor(freeWeight / def.Weight + 1e-4);
+                long byWeight = freeWeight <= 0 ? 0 : (long)Math.Floor(freeWeight / unit + 1e-4);
                 space = Math.Min(space, byWeight);
             }
             return (int)Math.Min(int.MaxValue, Math.Max(0, space));
+        }
+
+        /// <summary>
+        /// True if all <paramref name="stacks"/> would fit together, each keeping its state (and a tagged or
+        /// stateful single item its own slot), honouring weight and the incoming reservations of others.
+        /// </summary>
+        public bool CanFitStacks(IEnumerable<ItemStack> stacks) => CanFitStacks(stacks, -1);
+
+        private bool CanFitStacks(IEnumerable<ItemStack> stacks, long ignoreReservation)
+        {
+            var ids = new string[_slots.Length];
+            var qty = new int[_slots.Length];
+            var keys = new string[_slots.Length];
+            for (int i = 0; i < _slots.Length; i++)
+            {
+                if (_slots[i].IsEmpty) continue;
+                ids[i] = _slots[i].ItemId;
+                qty[i] = _slots[i].Quantity;
+                keys[i] = SlotKey(_slots[i]);
+            }
+            float weight = TotalWeight;
+            foreach (ReservationRecord r in _reservations.Values)
+            {
+                if (r.Kind != ReservationKind.Incoming || r.Id == ignoreReservation) continue;
+                if (!_catalog.TryGet(r.ItemId, out ItemDefinition rd)) continue;
+                weight += rd.Weight * r.Quantity;
+                if (SimulatePlace(ids, qty, keys, rd, r.Quantity, ReservedKey) > 0) return false;
+            }
+            foreach (ItemStack st in stacks)
+            {
+                if (st.IsEmpty) continue;
+                if (!_catalog.TryGet(st.ItemId, out ItemDefinition d)) return false;
+                if (Filter != null && !Filter.Accepts(d)) return false;
+                weight += StackWeight(_catalog, st);
+                string key = st.IsTagged ? UniqueKey : ItemState.StackKey(st.State);
+                if (SimulatePlace(ids, qty, keys, d, st.Quantity, key) > 0) return false;
+            }
+            return MaxWeight <= 0f || weight <= MaxWeight + 1e-4f;
         }
 
         public bool CanAccept(string itemId, int quantity) => quantity > 0 && SpaceFor(itemId) >= quantity;
@@ -219,21 +289,21 @@ namespace Afterfall.Domain.Items
         // ------------------------------------------------------------------ add / remove
 
         /// <summary>Adds the full quantity or nothing.</summary>
-        public bool TryAdd(string itemId, int quantity, int durability = -1)
+        public bool TryAdd(string itemId, int quantity, int durability = -1, ItemState state = null)
         {
-            if (!CanAccept(itemId, quantity)) return false;
-            PlaceUnchecked(itemId, quantity, durability);
+            if (quantity <= 0 || SpaceFor(itemId, state) < quantity) return false;
+            PlaceUnchecked(itemId, quantity, durability, state);
             NotifyChanged();
             return true;
         }
 
         /// <summary>Adds as much as fits and returns the amount actually added.</summary>
-        public int AddUpTo(string itemId, int quantity, int durability = -1)
+        public int AddUpTo(string itemId, int quantity, int durability = -1, ItemState state = null)
         {
             if (quantity <= 0) return 0;
-            int toAdd = Math.Min(quantity, SpaceFor(itemId));
+            int toAdd = Math.Min(quantity, SpaceFor(itemId, state));
             if (toAdd <= 0) return 0;
-            PlaceUnchecked(itemId, toAdd, durability);
+            PlaceUnchecked(itemId, toAdd, durability, state);
             NotifyChanged();
             return toAdd;
         }
@@ -252,7 +322,7 @@ namespace Afterfall.Domain.Items
                 NotifyChanged();
                 return true;
             }
-            return TryAdd(stack.ItemId, stack.Quantity, stack.Durability > 0 ? stack.Durability : -1);
+            return TryAdd(stack.ItemId, stack.Quantity, stack.Durability > 0 ? stack.Durability : -1, stack.State);
         }
 
         /// <summary>True if a tagged item with exactly this tag (for example the key to one lock) is here.</summary>
@@ -344,7 +414,7 @@ namespace Afterfall.Domain.Items
             if (s.IsEmpty || quantity <= 0) return ItemStack.Empty;
             int allowed = Math.Min(s.Quantity, Math.Min(quantity, Available(s.ItemId)));
             if (allowed <= 0) return ItemStack.Empty;
-            var taken = new ItemStack(s.ItemId, allowed, s.Durability, s.Tag);
+            var taken = new ItemStack(s.ItemId, allowed, s.Durability, s.Tag, s.State);
             s.Quantity -= allowed;
             _slots[index] = s.Quantity > 0 ? s : ItemStack.Empty;
             NotifyChanged();
@@ -373,7 +443,8 @@ namespace Afterfall.Domain.Items
             ItemStack a = _slots[from];
             ItemStack b = _slots[to];
             if (a.IsEmpty) return false;
-            if (!b.IsEmpty && b.ItemId == a.ItemId && _catalog.TryGet(a.ItemId, out ItemDefinition def) && def.IsStackable)
+            if (!b.IsEmpty && b.ItemId == a.ItemId && !a.IsTagged && !b.IsTagged && SlotKey(a) == SlotKey(b) &&
+                _catalog.TryGet(a.ItemId, out ItemDefinition def) && def.IsStackable)
             {
                 int room = def.MaxStack - b.Quantity;
                 if (room <= 0)
@@ -384,6 +455,7 @@ namespace Afterfall.Domain.Items
                 else
                 {
                     int moved = Math.Min(room, a.Quantity);
+                    b.State = ItemState.Merge(b.State, b.Quantity, a.State, moved);
                     b.Quantity += moved;
                     a.Quantity -= moved;
                     _slots[to] = b;
@@ -409,7 +481,7 @@ namespace Afterfall.Domain.Items
             if (empty < 0) return false;
             s.Quantity -= amount;
             _slots[index] = s;
-            _slots[empty] = new ItemStack(s.ItemId, amount, s.Durability, s.Tag);
+            _slots[empty] = new ItemStack(s.ItemId, amount, s.Durability, s.Tag, s.State);
             NotifyChanged();
             return true;
         }
@@ -417,24 +489,19 @@ namespace Afterfall.Domain.Items
         /// <summary>Merges partial stacks and moves items to the front. Totals are unchanged.</summary>
         public void Compact()
         {
-            Dictionary<string, int> totals = Totals();
-            var durables = new List<ItemStack>();
-            // Durable and tagged items keep their own slots (and their condition or data).
+            var singles = new List<ItemStack>();
+            var stackables = new List<ItemStack>();
+            // Durable, tagged and single stateful items keep their own slots (and their condition or data);
+            // stackables merge where their state allows, keeping it.
             foreach (ItemStack s in _slots)
-                if (!s.IsEmpty && (s.IsTagged || _catalog.TryGet(s.ItemId, out ItemDefinition d) && d.HasDurability)) durables.Add(s);
-            for (int i = 0; i < _slots.Length; i++) _slots[i] = ItemStack.Empty;
-            foreach (ItemStack s in durables)
             {
-                if (totals.TryGetValue(s.ItemId, out int left))
-                {
-                    left -= s.Quantity;
-                    if (left > 0) totals[s.ItemId] = left;
-                    else totals.Remove(s.ItemId);
-                }
-                _slots[FirstEmptySlot()] = s;
+                if (s.IsEmpty) continue;
+                bool single = s.IsTagged || !_catalog.TryGet(s.ItemId, out ItemDefinition d) || !d.IsStackable;
+                (single ? singles : stackables).Add(s);
             }
-            foreach (KeyValuePair<string, int> kv in totals)
-                PlaceUnchecked(kv.Key, kv.Value, -1);
+            for (int i = 0; i < _slots.Length; i++) _slots[i] = ItemStack.Empty;
+            foreach (ItemStack s in singles) _slots[FirstEmptySlot()] = s;
+            foreach (ItemStack s in stackables) PlaceUnchecked(s.ItemId, s.Quantity, -1, s.State);
             NotifyChanged();
         }
 
@@ -500,12 +567,14 @@ namespace Afterfall.Domain.Items
                 total += s.Quantity;
             }
             if (total != r.Quantity) return false;
+            // The space was reserved by item id; stacks whose state cannot merge may still not fit.
+            if (!CanFitStacks(stacks, r.Id)) return false;
             _reservations.Remove(token.Id);
             foreach (ItemStack s in stacks)
             {
                 if (s.IsEmpty) continue;
                 if (s.IsTagged) _slots[FirstEmptySlot()] = s;
-                else PlaceUnchecked(s.ItemId, s.Quantity, s.Durability > 0 ? s.Durability : -1);
+                else PlaceUnchecked(s.ItemId, s.Quantity, s.Durability > 0 ? s.Durability : -1, s.State);
             }
             NotifyChanged();
             return true;
@@ -561,29 +630,35 @@ namespace Afterfall.Domain.Items
             return total;
         }
 
-        private void PlaceUnchecked(string itemId, int quantity, int durability)
+        private void PlaceUnchecked(string itemId, int quantity, int durability, ItemState state = null)
         {
             ItemDefinition def = _catalog.Get(itemId);
+            state = ItemState.Normalize(state);
+            // Perishable food is dated when it first lands somewhere (picked, found, made).
+            if (def.Food != null && def.Food.Perishable && (state == null || !state.HasCreated))
+                state = (state ?? ItemState.Default).WithCreated(ItemClock.Now);
             int remaining = quantity;
-            if (def.HasDurability)
+            if (def.HasDurability || !def.IsStackable)
             {
-                int dur = durability > 0 ? Math.Min(durability, def.MaxDurability) : def.MaxDurability;
+                int dur = def.HasDurability ? (durability > 0 ? Math.Min(durability, def.MaxDurability) : def.MaxDurability) : 0;
                 while (remaining > 0)
                 {
                     int slot = FirstEmptySlot();
                     if (slot < 0) throw new InvalidOperationException($"Inventory {Id} overflow placing {itemId} (capacity was not checked).");
-                    _slots[slot] = new ItemStack(itemId, 1, dur);
+                    _slots[slot] = new ItemStack(itemId, 1, dur, null, state);
                     remaining--;
                 }
                 return;
             }
 
             int maxStack = Math.Max(1, def.MaxStack);
+            string key = ItemState.StackKey(state);
             for (int i = 0; i < _slots.Length && remaining > 0; i++)
             {
                 ItemStack s = _slots[i];
-                if (s.IsEmpty || s.ItemId != itemId || s.Quantity >= maxStack) continue;
+                if (s.IsEmpty || s.ItemId != itemId || s.IsTagged || s.Quantity >= maxStack || SlotKey(s) != key) continue;
                 int add = Math.Min(maxStack - s.Quantity, remaining);
+                s.State = ItemState.Merge(s.State, s.Quantity, state, add);
                 s.Quantity += add;
                 _slots[i] = s;
                 remaining -= add;
@@ -592,11 +667,20 @@ namespace Afterfall.Domain.Items
             {
                 if (!_slots[i].IsEmpty) continue;
                 int add = Math.Min(maxStack, remaining);
-                _slots[i] = new ItemStack(itemId, add);
+                _slots[i] = new ItemStack(itemId, add, 0, null, state);
                 remaining -= add;
             }
             if (remaining > 0) throw new InvalidOperationException($"Inventory {Id} overflow placing {itemId} (capacity was not checked).");
         }
+
+        /// <summary>Key of a slot's state for merging; tagged items never merge.</summary>
+        private static string SlotKey(ItemStack s) => s.IsTagged ? UniqueKey : ItemState.StackKey(s.State);
+
+        /// <summary>Never equal to a real key: the stack keeps its own slot.</summary>
+        private const string UniqueKey = "\u0001unique";
+
+        /// <summary>Incoming reservations do not know the state of what will arrive: they are planned as plain items.</summary>
+        private const string ReservedKey = "";
 
         private void TakeUnchecked(string itemId, int quantity, List<ItemStack> taken)
         {
@@ -606,22 +690,23 @@ namespace Afterfall.Domain.Items
                 ItemStack s = _slots[i];
                 if (s.IsEmpty || s.ItemId != itemId) continue;
                 int take = Math.Min(s.Quantity, remaining);
-                taken?.Add(new ItemStack(itemId, take, s.Durability, s.Tag));
+                taken?.Add(new ItemStack(itemId, take, s.Durability, s.Tag, s.State));
                 s.Quantity -= take;
                 _slots[i] = s.Quantity > 0 ? s : ItemStack.Empty;
                 remaining -= take;
             }
         }
 
-        private static void SimulatePlace(string[] ids, int[] qty, ItemDefinition def, int quantity)
+        /// <summary>Places items in a simulated layout; returns how many did not fit.</summary>
+        private static int SimulatePlace(string[] ids, int[] qty, string[] keys, ItemDefinition def, int quantity, string key)
         {
             int remaining = quantity;
-            int maxStack = def.HasDurability ? 1 : Math.Max(1, def.MaxStack);
-            if (def.IsStackable)
+            int maxStack = def.HasDurability || !def.IsStackable ? 1 : Math.Max(1, def.MaxStack);
+            if (def.IsStackable && key != UniqueKey)
             {
                 for (int i = 0; i < ids.Length && remaining > 0; i++)
                 {
-                    if (ids[i] != def.Id || qty[i] >= maxStack) continue;
+                    if (ids[i] != def.Id || qty[i] >= maxStack || keys[i] != key) continue;
                     int add = Math.Min(maxStack - qty[i], remaining);
                     qty[i] += add;
                     remaining -= add;
@@ -633,8 +718,10 @@ namespace Afterfall.Domain.Items
                 int add = Math.Min(maxStack, remaining);
                 ids[i] = def.Id;
                 qty[i] = add;
+                keys[i] = key;
                 remaining -= add;
             }
+            return remaining;
         }
 
         private void NotifyChanged()

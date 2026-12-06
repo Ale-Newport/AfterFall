@@ -194,7 +194,7 @@ namespace Afterfall.Persistence
             for (int i = 0; i < inv.SlotCount; i++)
             {
                 ItemStack st = inv.GetSlot(i);
-                if (!st.IsEmpty) dto.Items.Add(new SlotDto { Index = i, ItemId = st.ItemId, Quantity = st.Quantity, Durability = st.Durability, Tag = st.Tag });
+                if (!st.IsEmpty) dto.Items.Add(ToSlotDto(i, st));
             }
             foreach (ReservationRecord r in inv.Reservations)
                 dto.Reservations.Add(new ReservationRecord { Id = r.Id, Kind = r.Kind, ItemId = r.ItemId, Quantity = r.Quantity });
@@ -513,10 +513,94 @@ namespace Afterfall.Persistence
                 }
                 int qty = Math.Max(0, Math.Min(s.Quantity, def.HasDurability ? 1 : def.MaxStack));
                 if (qty != s.Quantity) warnings?.Add($"Inventory {dto.Id}: clamped {s.ItemId} from {s.Quantity} to {qty}.");
-                if (qty > 0) inv.SetSlotRaw(s.Index, new ItemStack(s.ItemId, qty, s.Durability, s.Tag));
+                if (qty > 0) inv.SetSlotRaw(s.Index, new ItemStack(s.ItemId, qty, s.Durability, s.Tag, FromDto(s.State, content, warnings, $"Inventory {dto.Id} slot {s.Index}", 0)));
             }
             RestoreReservations(inv, dto, content, warnings);
         }
+
+        private static SlotDto ToSlotDto(int index, ItemStack st) =>
+            new SlotDto { Index = index, ItemId = st.ItemId, Quantity = st.Quantity, Durability = st.Durability, Tag = st.Tag, State = ToDto(st.State) };
+
+        public static ItemStateDto ToDto(ItemState s)
+        {
+            if (s == null || s.IsDefault) return null;
+            var dto = new ItemStateDto
+            {
+                Created = s.HasCreated ? s.Created : (double?)null,
+                Cook = s.Cook == CookState.Raw ? null : s.Cook.ToString(),
+                Fluid = s.Fluid,
+                FluidMl = s.HasFluid ? s.FluidMl : (int?)null,
+                Wet = s.Wet > 0f ? s.Wet : (float?)null,
+                Dirt = s.Dirt > 0f ? s.Dirt : (float?)null,
+                Name = s.Name,
+                Repairs = s.Repairs > 0 ? s.Repairs : (int?)null
+            };
+            if (s.HasContents)
+            {
+                dto.Contents = new List<SlotDto>();
+                for (int i = 0; i < s.Contents.Count; i++)
+                    if (!s.Contents[i].IsEmpty) dto.Contents.Add(ToSlotDto(i, s.Contents[i]));
+            }
+            return dto;
+        }
+
+        /// <summary>
+        /// Restores an item's state. Unknown fluids and items inside a bag are dropped with a warning (content can
+        /// change between versions); bags nest at most <see cref="MaxContentDepth"/> deep.
+        /// </summary>
+        public static ItemState FromDto(ItemStateDto dto, ContentDatabase content, List<string> warnings, string where, int depth)
+        {
+            if (dto == null) return null;
+            CookState cook = CookState.Raw;
+            if (!string.IsNullOrEmpty(dto.Cook) && !Enum.TryParse(dto.Cook, out cook))
+            {
+                warnings?.Add($"{where}: unknown cooking state '{dto.Cook}' treated as raw.");
+                cook = CookState.Raw;
+            }
+            string fluid = dto.Fluid;
+            if (!string.IsNullOrEmpty(fluid) && !content.Fluids.ContainsKey(fluid))
+            {
+                warnings?.Add($"{where}: unknown fluid '{fluid}' emptied out.");
+                fluid = null;
+            }
+            List<ItemStack> contents = null;
+            if (dto.Contents != null && dto.Contents.Count > 0)
+            {
+                if (depth >= MaxContentDepth)
+                {
+                    warnings?.Add($"{where}: containers nested too deep; inner contents removed.");
+                }
+                else
+                {
+                    int size = 0;
+                    foreach (SlotDto c in dto.Contents) size = Math.Max(size, c.Index + 1);
+                    var slots = new ItemStack[Math.Min(size, MaxContentSlots)];
+                    foreach (SlotDto c in dto.Contents)
+                    {
+                        if (c.Index < 0 || c.Index >= slots.Length || !slots[c.Index].IsEmpty)
+                        {
+                            warnings?.Add($"{where}: bag slot {c.Index} invalid; {c.ItemId} x{c.Quantity} removed.");
+                            continue;
+                        }
+                        if (!content.Items.TryGet(c.ItemId, out ItemDefinition def))
+                        {
+                            warnings?.Add($"{where}: unknown item '{c.ItemId}' in a bag removed.");
+                            continue;
+                        }
+                        int qty = Math.Max(0, Math.Min(c.Quantity, def.HasDurability ? 1 : def.MaxStack));
+                        if (qty > 0) slots[c.Index] = new ItemStack(c.ItemId, qty, c.Durability, c.Tag, FromDto(c.State, content, warnings, where + "/bag", depth + 1));
+                    }
+                    contents = new List<ItemStack>(slots);
+                }
+            }
+            return ItemState.Normalize(new ItemState(dto.Created ?? double.NaN, cook, fluid, fluid == null ? 0 : dto.FluidMl ?? 0,
+                dto.Wet ?? 0f, dto.Dirt ?? 0f, contents, dto.Name, dto.Repairs ?? 0));
+        }
+
+        /// <summary>Bags inside bags: a bag may hold a bag, but that one's contents are its last level.</summary>
+        public const int MaxContentDepth = 2;
+
+        private const int MaxContentSlots = 256;
 
         /// <summary>
         /// Restores reservations that still make sense for the restored contents. A content update can

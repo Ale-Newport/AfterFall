@@ -20,21 +20,31 @@ namespace Afterfall.Domain.Items
         /// </summary>
         public string Tag;
 
-        public ItemStack(string itemId, int quantity, int durability = 0, string tag = null)
+        /// <summary>
+        /// Instance state shared by every unit of the stack (freshness, cooking, fluid, wetness, a bag's contents);
+        /// null for plain items. Immutable, so copying a stack never shares a mutable object.
+        /// </summary>
+        public ItemState State;
+
+        public ItemStack(string itemId, int quantity, int durability = 0, string tag = null, ItemState state = null)
         {
             ItemId = itemId;
             Quantity = quantity;
             Durability = durability;
             Tag = string.IsNullOrEmpty(tag) ? null : tag;
+            State = ItemState.Normalize(state);
         }
 
         public bool IsTagged => !string.IsNullOrEmpty(Tag);
+
+        public ItemStack WithQuantity(int quantity) => new ItemStack(ItemId, quantity, Durability, Tag, State);
+        public ItemStack WithState(ItemState state) => new ItemStack(ItemId, Quantity, Durability, Tag, state);
 
         public static readonly ItemStack Empty = new ItemStack(null, 0);
 
         public bool IsEmpty => Quantity <= 0 || string.IsNullOrEmpty(ItemId);
 
-        public override string ToString() => IsEmpty ? "(empty)" : $"{ItemId} x{Quantity}" + (Durability > 0 ? $" [{Durability}]" : "") + (IsTagged ? $" <{Tag}>" : "");
+        public override string ToString() => IsEmpty ? "(empty)" : $"{ItemId} x{Quantity}" + (Durability > 0 ? $" [{Durability}]" : "") + (IsTagged ? $" <{Tag}>" : "") + (State != null ? $" {{{State}}}" : "");
     }
 
     /// <summary>An item id with a quantity, used by recipes, costs and loot.</summary>

@@ -25,6 +25,13 @@ namespace Afterfall.Domain.Items
 
             var taken = new List<ItemStack>();
             if (!from.TryTake(itemId, quantity, taken)) return OpResult.Fail("insufficient", "Items became unavailable.");
+            // Stacks in different states (cooked and raw, wet and dry) need slots of their own: check the
+            // real stacks before adding any, so a transfer never half happens.
+            if (!to.CanFitStacks(taken))
+            {
+                AddAll(from, taken);
+                return OpResult.Fail("no_space", $"{to.Label} has no room for {quantity} {from.Catalog.NameOf(itemId)}.");
+            }
             if (!AddAll(to, taken))
             {
                 // Capacity was verified above; restore the source to stay conservative regardless.
@@ -41,7 +48,7 @@ namespace Afterfall.Domain.Items
             ItemStack s = from.GetSlot(slot);
             if (s.IsEmpty) return OpResult.Fail("empty", "Slot is empty.");
             if (!to.Accepts(s.ItemId)) return OpResult.Fail("rejected", $"{to.Label} does not accept {from.Catalog.NameOf(s.ItemId)}.");
-            int amount = Math.Min(Math.Min(quantity, s.Quantity), Math.Min(to.SpaceFor(s.ItemId), from.Available(s.ItemId)));
+            int amount = Math.Min(Math.Min(quantity, s.Quantity), Math.Min(to.SpaceFor(s.ItemId, s.State), from.Available(s.ItemId)));
             if (amount <= 0) return OpResult.Fail("no_space", $"{to.Label} is full.");
             ItemStack taken = from.TakeFromSlot(slot, amount);
             if (taken.IsEmpty) return OpResult.Fail("insufficient", "Items are reserved.");

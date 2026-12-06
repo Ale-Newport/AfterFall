@@ -94,6 +94,7 @@ namespace Afterfall.Services
             v.Hunger = 100f;
             v.Thirst = 100f;
             v.Warmth = 100f;
+            v.Sickness = 0f;
         }
 
         private void RecordAcquisitions(Inventory inv)
@@ -126,7 +127,7 @@ namespace Afterfall.Services
         }
 
         private static string CauseOf(SurvivalState v, string fallback) =>
-            v.Hunger <= 0 ? "starvation" : v.Thirst <= 0 ? "dehydration" : v.Warmth <= 0 ? "the cold" : fallback;
+            v.Hunger <= 0 ? "starvation" : v.Thirst <= 0 ? "dehydration" : v.Warmth <= 0 ? "the cold" : v.Sickness > 0 ? "food poisoning" : fallback;
 
         private void WarnNeeds(SurvivalState v)
         {

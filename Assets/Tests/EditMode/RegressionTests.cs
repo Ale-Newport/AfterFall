@@ -161,10 +161,9 @@ namespace Afterfall.Tests
         /// <summary>Content loaded from the game's JSON files, with items.json changed by <paramref name="editItems"/>.</summary>
         private static ContentDatabase ContentWithItems(System.Action<JArray> editItems)
         {
-            string dir = TestSupport.ContentDirectory();
             return ContentJson.Load(ContentJson.FromLookup(name =>
             {
-                string text = File.ReadAllText(Path.Combine(dir, name + ".json"));
+                string text = TestSupport.ReadContent(name);
                 if (name != "items") return text;
                 JArray items = JArray.Parse(text);
                 editItems(items);

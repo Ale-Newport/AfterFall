@@ -22,10 +22,17 @@ namespace Afterfall.Tests
             {
                 lock (Lock)
                 {
-                    if (_content == null) _content = ContentJson.Load(ContentJson.FromLookup(name => File.ReadAllText(Path.Combine(ContentDirectory(), name + ".json"))));
+                    if (_content == null) _content = ContentJson.Load(ContentJson.FromLookup(ReadContent));
                     return _content;
                 }
             }
+        }
+
+        /// <summary>Reads a content file ("items", "Items/food") or null when it does not exist.</summary>
+        public static string ReadContent(string name)
+        {
+            string path = Path.Combine(ContentDirectory(), name.Replace('/', Path.DirectorySeparatorChar) + ".json");
+            return File.Exists(path) ? File.ReadAllText(path) : null;
         }
 
         public static string ContentDirectory()

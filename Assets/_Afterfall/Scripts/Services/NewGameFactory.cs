@@ -15,6 +15,7 @@ namespace Afterfall.Services
             settings = settings ?? GameSettings.FromPreset(DifficultyPreset.Survival);
             WorldLayout layout = WorldGenerator.Generate(seed, settings.WorldVersion);
             var world = new WorldState(seed, settings, new SimulationClock(settings.DayLengthMinutes * 60.0), new IdAllocator(), layout.Size);
+            ItemClock.Now = world.Clock.GameHours; // loot placed below is dated in this game's time
             world.Layout = layout;
 
             var player = new PlayerState

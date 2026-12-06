@@ -1,0 +1,138 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Domain.Content;
+
+namespace Afterfall.Domain.Items
+{
+    /// <summary>The item taxonomy (docs/items/ITEM_SYSTEM.md): families, rarities and their loot weights.</summary>
+    public static class ItemFamilies
+    {
+        /// <summary>Every family an item may belong to, in the order the creative browser lists them.</summary>
+        public static readonly string[] All =
+        {
+            "household", "food", "drink", "cookware", "tool", "melee_weapon", "clothing", "armor", "accessory", "bag",
+            "medical", "firearm", "weapon_part", "ammunition", "explosive", "farming", "animal_product", "fishing_hunting",
+            "camping", "light_fire", "vehicle_part", "construction_material", "industrial_material", "electronics",
+            "literature", "security", "furniture", "salvage", "resource"
+        };
+
+        public static readonly string[] Rarities = { "common", "uncommon", "rare", "very_rare" };
+
+        private static readonly HashSet<string> FamilySet = new HashSet<string>(All, StringComparer.Ordinal);
+
+        public static bool IsFamily(string f) => f != null && FamilySet.Contains(f);
+
+        /// <summary>Multiplier on an item's loot weight from its rarity.</summary>
+        public static float RarityWeight(string rarity)
+        {
+            switch (rarity)
+            {
+                case "uncommon": return 0.4f;
+                case "rare": return 0.12f;
+                case "very_rare": return 0.03f;
+                default: return 1f;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Checks the item catalog's capabilities against their rules: one-per-slot items never stack, values stay in
+    /// range, every reference (fluids, returned items, loot contexts, technologies, recipes) exists. Called by
+    /// <see cref="ContentValidator"/>.
+    /// </summary>
+    public static class CatalogValidator
+    {
+        public static void Validate(ContentDatabase db, List<string> errors)
+        {
+            foreach (FluidDefinition f in db.Fluids.Values)
+            {
+                if (string.IsNullOrEmpty(f.Name)) errors.Add($"Fluid {f.Id}: has no name.");
+                if (!string.IsNullOrEmpty(f.BoilsTo) && !db.Fluids.ContainsKey(f.BoilsTo)) errors.Add($"Fluid {f.Id}: boils to unknown fluid '{f.BoilsTo}'.");
+                if (f.Sickness < 0f || f.Sickness > 1f) errors.Add($"Fluid {f.Id}: sickness must be 0..1.");
+            }
+
+            foreach (ItemDefinition i in db.Items.All)
+            {
+                string who = "Item " + i.Id;
+                if (string.IsNullOrEmpty(i.Name)) errors.Add($"{who}: has no name.");
+                if (!string.IsNullOrEmpty(i.Family) && !ItemFamilies.IsFamily(i.Family)) errors.Add($"{who}: unknown family '{i.Family}'.");
+                if (Array.IndexOf(ItemFamilies.Rarities, i.Rarity ?? "") < 0) errors.Add($"{who}: unknown rarity '{i.Rarity}'.");
+                if (i.Food != null) CheckFood(db, i, who, errors);
+                if (i.Fluid != null) CheckFluid(db, i, who, errors);
+                if (i.Wear != null) CheckWear(i, who, errors);
+                if (i.Container != null) CheckContainer(i, who, errors);
+                if (i.Readable != null) CheckReadable(db, i, who, errors);
+                if (i.Tool != null)
+                {
+                    if (i.Tool.Damage < 0f || i.Tool.Range <= 0f || i.Tool.Cooldown <= 0f) errors.Add($"{who}: tool needs non-negative damage and positive range and cooldown.");
+                    if (i.Tool.Knockback < 0f || i.Tool.CritChance < 0f || i.Tool.CritChance > 1f) errors.Add($"{who}: knockback must be ≥ 0 and crit chance 0..1.");
+                }
+                if (i.Loot != null)
+                    foreach (ItemLoot l in i.Loot)
+                    {
+                        if (!db.LootTables.ContainsKey(l.In ?? "")) errors.Add($"{who}: loot context '{l.In}' is not a loot table.");
+                        if (l.Weight <= 0f || l.Min < 1 || l.Max < l.Min) errors.Add($"{who}: loot in '{l.In}' needs a positive weight and 1 ≤ min ≤ max.");
+                        if (l.Max > i.MaxStack) errors.Add($"{who}: loot in '{l.In}' can roll more than one stack.");
+                    }
+                if (i.Art != null && string.IsNullOrEmpty(i.Art.Shape)) errors.Add($"{who}: art has no shape.");
+            }
+        }
+
+        private static void CheckFood(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            FoodStats f = i.Food;
+            if (i.Consumable != null) errors.Add($"{who}: food and consumable effects cannot both be set.");
+            if (f.FreshHours < 0f || f.RottenHours < 0f) errors.Add($"{who}: negative spoil times.");
+            if (f.RottenHours > 0f && f.RottenHours < f.FreshHours) errors.Add($"{who}: rots before it goes stale.");
+            if (f.EffectiveHunger < 0f) errors.Add($"{who}: food cannot make you hungrier.");
+            if (f.CookMinutes <= 0f) errors.Add($"{who}: cooking time must be positive.");
+            if (!string.IsNullOrEmpty(f.Returns) && !db.Items.Contains(f.Returns)) errors.Add($"{who}: returns unknown item '{f.Returns}'.");
+            if (f.UnsafeRaw && !f.Cookable) errors.Add($"{who}: unsafe raw but cannot be cooked.");
+        }
+
+        private static void CheckFluid(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            FluidContainerStats f = i.Fluid;
+            if (i.MaxStack != 1) errors.Add($"{who}: fluid containers hold their own contents and must have MaxStack 1.");
+            if (f.CapacityMl <= 0 || f.SipMl <= 0) errors.Add($"{who}: capacity and sip must be positive.");
+            if (i.Consumable != null || i.Food != null) errors.Add($"{who}: a vessel's effect comes from its fluid, not consumable or food stats.");
+            if (!string.IsNullOrEmpty(f.StartsWith))
+            {
+                FluidDefinition start = db.Fluid(f.StartsWith);
+                if (start == null) errors.Add($"{who}: starts with unknown fluid '{f.StartsWith}'.");
+                else if (!f.AcceptsGroup(start.Group)) errors.Add($"{who}: starts with {f.StartsWith}, which it cannot hold.");
+                if (f.StartsMl > f.CapacityMl) errors.Add($"{who}: starts with more than it holds.");
+            }
+        }
+
+        private static void CheckWear(ItemDefinition i, string who, List<string> errors)
+        {
+            WearableStats w = i.Wear;
+            if (i.MaxStack != 1) errors.Add($"{who}: wearables must have MaxStack 1.");
+            if (w.Slot == EquipSlot.None) errors.Add($"{who}: wearable has no slot.");
+            if (w.Scratch < 0f || w.Scratch > 100f || w.Bite < 0f || w.Bite > 100f) errors.Add($"{who}: protection must be 0..100 %.");
+            if (w.Wind < 0f || w.Wind > 1f || w.Water < 0f || w.Water > 1f) errors.Add($"{who}: wind and water resistance must be 0..1.");
+            if (w.Mobility <= 0.3f || w.Mobility > 1.2f) errors.Add($"{who}: mobility multiplier out of range.");
+            if (w.Insulation < -5f || w.Insulation > 40f) errors.Add($"{who}: insulation out of range.");
+        }
+
+        private static void CheckContainer(ItemDefinition i, string who, List<string> errors)
+        {
+            ContainerStats c = i.Container;
+            if (i.MaxStack != 1) errors.Add($"{who}: bags hold their own contents and must have MaxStack 1.");
+            if (c.Slots < 1 || c.Slots > 64) errors.Add($"{who}: bag slots must be 1..64.");
+            if (c.MaxWeight <= 0f) errors.Add($"{who}: bag needs a positive weight limit.");
+            if (c.WeightReduction < 0f || c.WeightReduction > 0.9f) errors.Add($"{who}: weight reduction must be 0..0.9.");
+            if (i.Fluid != null || i.Food != null) errors.Add($"{who}: a bag cannot also be a vessel or food.");
+        }
+
+        private static void CheckReadable(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            ReadableStats r = i.Readable;
+            if (r.Minutes <= 0f) errors.Add($"{who}: reading time must be positive.");
+            if (!string.IsNullOrEmpty(r.Teaches) && !db.Techs.ContainsKey(r.Teaches)) errors.Add($"{who}: teaches unknown technology '{r.Teaches}'.");
+            foreach (string rec in r.Recipes ?? Array.Empty<string>())
+                if (!db.Recipes.ContainsKey(rec)) errors.Add($"{who}: teaches unknown recipe '{rec}'.");
+        }
+    }
+}
