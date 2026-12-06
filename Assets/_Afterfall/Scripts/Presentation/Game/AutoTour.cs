@@ -1276,6 +1276,14 @@ namespace Afterfall.Presentation
             Line($"Frame time at {label}: avg {ms.Average():0.0} ms, p95 {ms[(int)(ms.Count * 0.95f)]:0.0} ms, worst {ms[ms.Count - 1]:0.0} ms over {ms.Count} frames ({fps:0} fps by the clock)");
         }
 
+        /// <summary>Waits until the survivor's <paramref name="action"/> reaches its contact moment (at most 4 s).</summary>
+        private static IEnumerator UntilContact(GameController gc, BodyAction action)
+        {
+            float until = Time.realtimeSinceStartup + 4f;
+            while (Time.realtimeSinceStartup < until && !(gc.Player.Rig.Action == action && gc.Player.Rig.ActionProgress >= BodyActions.Contact(action)))
+                yield return null;
+        }
+
         private static IEnumerator Seconds(float s)
         {
             float end = Time.realtimeSinceStartup + P(s);

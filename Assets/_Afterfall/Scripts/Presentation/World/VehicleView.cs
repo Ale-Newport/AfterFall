@@ -30,6 +30,7 @@ namespace Afterfall.Presentation
         private Vector3 _lastPos;
         private float _restReport, _crashCooldown, _upsideDown;
         private float _doorHold;
+        private float[] _doorLatch = new float[0];
         private Collider[] _colliders;
         private Transform _hood, _lid, _gate, _glove;
         private float _hoodAngle, _lidAngle, _gateAngle, _gloveAngle;
@@ -84,6 +85,7 @@ namespace Afterfall.Presentation
             _doors = new Transform[m.Doors.Count];
             _doorSides = new float[m.Doors.Count];
             _doorAngles = new float[m.Doors.Count];
+            _doorLatch = new float[m.Doors.Count];
             for (int i = 0; i < m.Doors.Count; i++)
             {
                 DoorMesh d = m.Doors[i];
@@ -238,6 +240,12 @@ namespace Afterfall.Presentation
             _doorHold -= dt;
             for (int i = 0; i < _doors.Length; i++)
             {
+                if (_doorLatch[i] > 0f)
+                {
+                    // The survivor's hand is still on its way to the handle.
+                    _doorLatch[i] -= dt;
+                    continue;
+                }
                 bool open = (v.DoorsOpen & (1 << i)) != 0 || (i == 0 && _doorHold > 0f);
                 // Doors ease open and swing shut a little faster, as a pushed door does.
                 float target = open ? DoorOpenDegrees : 0f;

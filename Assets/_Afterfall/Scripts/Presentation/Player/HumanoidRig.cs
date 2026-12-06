@@ -382,7 +382,7 @@ namespace Afterfall.Presentation
             transform.localRotation = Quaternion.identity;
             transform.localPosition = root;
             Apply(pose);
-            _skin?.Sync();
+            SolveHands(dt); // syncs the skinned model too
             _face?.Update(dt, false, _swing >= 0f);
         }
 

@@ -224,9 +224,33 @@ namespace Afterfall.Presentation
             _leafObstacle.carveOnlyStationary = false;
         }
 
+        private float _leafLatch;
+
+        /// <summary>
+        /// The knob on the face of the leaf toward <paramref name="from"/>, as a function that follows the leaf as it
+        /// swings (the side is chosen once, so the hand keeps the same knob).
+        /// </summary>
+        public System.Func<Vector3> DoorHandle(Vector3 from)
+        {
+            if (_leaf == null) return () => transform.position + Vector3.up;
+            float w = Def.SizeX - StructureModels.DoorHingeInset - 0.055f;
+            float side = _leaf.InverseTransformPoint(from).z < 0f ? -1f : 1f;
+            Vector3 knob = new Vector3(w - 0.08f, 1.0f, side * (StructureModels.DoorLeafThickness * 0.5f + 0.035f));
+            Transform leaf = _leaf;
+            return () => leaf != null ? leaf.TransformPoint(knob) : transform.position + Vector3.up;
+        }
+
+        /// <summary>Holds the leaf still for <paramref name="seconds"/> while the survivor's hand reaches the knob.</summary>
+        public void LatchDoor(float seconds) => _leafLatch = seconds;
+
         /// <summary>Doors swing open (toward their front), and a broken door hangs askew and stops blocking.</summary>
         private void AnimateDoor(Structure s, float dt)
         {
+            if (_leafLatch > 0f)
+            {
+                _leafLatch -= dt;
+                return;
+            }
             bool broken = DoorRules.IsBroken(s, Def);
             float target = broken ? -72f : s.DoorOpen ? -95f : 0f;
             _leafAngle = Mathf.MoveTowards(_leafAngle, target, 220f * dt);
@@ -359,7 +383,13 @@ namespace Afterfall.Presentation
                 gc.Toast(d.Message, d.Ok ? Severity.Info : Severity.Warning);
                 if (d.Ok)
                 {
-                    gc.Player.Act(broken ? BodyAction.Hammer : BodyAction.OpenDoor, transform.position + Vector3.up * 1.0f);
+                    if (broken) gc.Player.Act(BodyAction.Hammer, transform.position + Vector3.up * 1.0f);
+                    else
+                    {
+                        // The hand takes the knob, the latch gives at the contact moment, and the hand rides the leaf.
+                        System.Func<Vector3> knob = DoorHandle(gc.Player.transform.position);
+                        LatchDoor(gc.Player.Act(BodyAction.OpenDoor, knob(), knob));
+                    }
                     gc.Audio?.PlayAt("swing", transform.position + Vector3.up, 0.25f);
                 }
                 return;

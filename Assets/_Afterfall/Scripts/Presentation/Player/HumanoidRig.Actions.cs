@@ -126,8 +126,15 @@ namespace Afterfall.Presentation
         /// Plays <paramref name="action"/>, aiming the hands at <paramref name="worldTarget"/> where it reaches for
         /// something. Held actions continue until <see cref="StopAction"/>.
         /// </summary>
-        public void PlayAction(BodyAction action, Vector3? worldTarget = null)
+        public void PlayAction(BodyAction action, Vector3? worldTarget = null) => PlayAction(action, worldTarget, null);
+
+        /// <summary>
+        /// As <see cref="PlayAction(BodyAction, Vector3?)"/>, with the target followed as it moves (a door's
+        /// handle as the door swings): the hand stays on it while it holds.
+        /// </summary>
+        public void PlayAction(BodyAction action, Vector3? worldTarget, System.Func<Vector3> track)
         {
+            _actTrack = track;
             if (action == BodyAction.None)
             {
                 StopAction();

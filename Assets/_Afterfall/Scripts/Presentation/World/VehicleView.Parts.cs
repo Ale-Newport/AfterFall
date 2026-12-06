@@ -113,14 +113,32 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>
+        /// Holds a door where it is for <paramref name="seconds"/> (until the hand has the handle), so it swings
+        /// with the pull rather than before the survivor touches it.
+        /// </summary>
+        public void LatchDoor(int door, float seconds)
+        {
+            if (door >= 0 && door < _doorLatch.Length) _doorLatch[door] = seconds;
+        }
+
         /// <summary>Hands on the wheel (world points) for the seated driver.</summary>
         public void SteeringGrips(out Vector3 left, out Vector3 right)
         {
             // The wheel turns with the steering: the grips orbit its centre.
             Vector3 centre = (_wheelLeft + _wheelRight) * 0.5f;
             float r = (_wheelRight - _wheelLeft).magnitude * 0.5f;
-            float a = -Steer * 70f * Mathf.Deg2Rad;
-            Quaternion tilt = IsAtv ? Quaternion.identity : Quaternion.Euler(-30f, 0f, 0f);
+            if (IsAtv)
+            {
+                // Handlebars swing about the steering column: turning right brings the left grip forward.
+                Quaternion bar = Quaternion.Euler(0f, Steer * 25f, 0f);
+                left = transform.TransformPoint(centre + bar * new Vector3(-r, 0f, 0f));
+                right = transform.TransformPoint(centre + bar * new Vector3(r, 0f, 0f));
+                return;
+            }
+            // The rim leans back 60° (its plane holds X and (0, 0.87, −0.5)); turning right (clockwise) raises the left hand and lowers the right.
+            float a = Steer * 70f * Mathf.Deg2Rad;
+            Quaternion tilt = Quaternion.Euler(-30f, 0f, 0f);
             left = transform.TransformPoint(centre + tilt * new Vector3(-Mathf.Cos(a) * r, Mathf.Sin(a) * r, 0f));
             right = transform.TransformPoint(centre + tilt * new Vector3(Mathf.Cos(a) * r, -Mathf.Sin(a) * r, 0f));
         }

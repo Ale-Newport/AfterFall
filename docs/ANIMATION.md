@@ -9,6 +9,15 @@ The survivor, colonists and the infected share one rig, `HumanoidRig` (Presentat
 4. **Tool swing** of colonists and the infected's claw (the older one-shot swing).
 5. **Ground** (`PlantFeet`, the survivor): a short probe under each foot finds the ground (terrain, floors, stairs, props); each foot is raised or lowered to it (±0.32 m) and tilted to its slope (±28°), and the hips drop by the lower foot's depth so both legs reach. Smoothed so steps and kerbs do not pop.
 6. Hit flinch, then death (knees buckle, the body topples about the feet).
+7. **Hand IK** (`HumanoidRig.HandIK.cs`): after the pose is applied, an arm can be solved so the palm lands exactly on a world point (see below).
+
+## Hand IK
+`SolveArm` is a two-bone solver in world space: the shoulder stays where the pose put it, the elbow bends in the plane of the target and a pole (down, out and a little back, as elbows hang), and the grip point of the hand lands on the target. When the target is beyond the arm, `LeanToward` first bends the chest toward it (up to 25°). The skinned MakeHuman models follow the joints' rotations but have their own arm lengths and shoulders, so after solving, the model's palm (`SkinnedBody.Grip` / `GripL`) is measured and the solve repeated twice with the miss added to the target. The result is blended over the pose by a weight.
+
+- **The steering wheel.** Seated at the wheel, both hands hold the rim at twenty to three (`VehicleView.SteeringGrips`): the grips orbit the wheel's centre with the steering (clockwise raises the left hand), and on the quad bike they swing about the column with the handlebar. They ease on as the survivor sits and off when getting out; the right hand leaves the wheel for the glovebox and comes back.
+- **Door handles.** Opening or closing a vehicle door or a building door, the survivor first steps up to the handle when it is out of reach (`PlayerCharacter.PlanApproach`: 0.5 m from it, the right hand leading), then the right hand reaches the handle by the contact moment, holds it, and rides it as the door swings (the target follows the handle: `VehicleView.DoorHandle`, `StructureView.DoorHandle`). The door itself stays latched until the hand is on it (`LatchDoor`), then swings; while it does, the survivor steps back if the handle comes within 0.42 m. Reaching for a lid, the hood or the glovebox (`Reach`) puts the hand on that point the same way, without the steps.
+
+The scripted tour measures the visible palm against its target: both hands within 1 cm of the rim when seated, the hand within 5 cm of the car's door handle at the contact moment (0–5 cm across runs) and on it as the door swings, and on the apartment entrance's handle (`61`, `66a`, `50b`).
 
 ## Actions and their contact moment
 `BodyAction` has a pose over time, a length and a **contact** fraction (`BodyActions.Duration`, `BodyActions.Contact`): the moment its effect happens. `PlayerCharacter.Act(action, target)` plays it aimed at a world point (the hand reaches for it, the body turns to face it) and returns the seconds until contact; gameplay waits for that moment, so what is seen and what happens agree.
@@ -26,7 +35,7 @@ The survivor, colonists and the infected share one rig, `HumanoidRig` (Presentat
 | Throw | A held stone (left click) | 0.8 s · 46 % | Release: the stone flies to the aim point, lands as a pickup and is heard there |
 | Eat / Drink | Using food or drink from the backpack | 1.5 / 1.6 s | (the item is used on the click; the gesture follows) |
 | Reach | Pump handle, switches, a vehicle's lid or hood | 0.7 s | — |
-| OpenDoor | Building doors, vehicle doors | 0.85 s · 40 % | Grip the handle, pull it round with a step back |
+| OpenDoor | Building doors, vehicle doors | 0.85 s · 40 % (after any steps to the handle) | The hand on the handle (IK); the latch gives and the door swings with the hand on it |
 | Search | Containers, trunks, gloveboxes (held while the window is open) | 1.3 s cycle | — |
 | Pump / Pour | Gas station pump, pouring a jerrycan (held while fuel flows) | cycles | — |
 | Repair | Repairing a vehicle (held while its window is open) | 1.2 s cycle | — |
@@ -37,4 +46,4 @@ Held actions end when their reason does (the window closes, the fuel stops) or w
 A click during a wind-up does not start another strike (`GameController._strikePending`); the cooldown and stamina are the domain's (`GameSession.MeleeAttack`, `Harvest`, `ThrowItem`).
 
 ## Not done yet
-Hand IK onto door handles and the steering wheel's rim (hands are aimed by arm angles, not solved onto the point), captured action clips (the actions are keyed poses), turning the upper body to aim while running, colonists' feet on slopes (only the survivor probes the ground), and per-action sounds beyond the swing, hit, door and pump.
+Captured action clips (the actions are keyed poses), turning the upper body to aim while running, colonists' feet on slopes (only the survivor probes the ground), and per-action sounds beyond the swing, hit, door and pump.

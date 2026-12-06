@@ -51,7 +51,7 @@ The tour drives commands, not the mouse and keyboard, and takes stills, so these
 | Grass removal | Look across meadows at noon and dusk: no popping grass and nothing left drawing near the camera (F3 → performance: the frame time should not jump when turning on the spot). |
 
 ## Known gaps
-- Hand IK onto door handles and the steering wheel is not solved; arms are posed toward the target (docs/ANIMATION.md).
+- Hand IK onto door handles and the steering wheel was added after this report (2026-12-06, docs/ANIMATION.md → Hand IK); the tour measures it.
 - Actions are keyed poses, not captured clips.
 - Interiors have no basements, balconies or irregular rooms; furniture size is not checked, only its position (docs/INTERIORS.md).
 - The fuel pump window is wider than its content needs.

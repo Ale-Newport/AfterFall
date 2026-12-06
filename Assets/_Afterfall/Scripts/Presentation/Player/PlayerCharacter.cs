@@ -145,20 +145,124 @@ namespace Afterfall.Presentation
         /// Held actions (searching, pumping, pouring, repairing) last until <see cref="EndAction"/> or until the
         /// thing they serve ends: the window closes, the fuel stops.
         /// </summary>
-        public float Act(BodyAction action, Vector3 target)
+        public float Act(BodyAction action, Vector3 target) => Act(action, target, null);
+
+        /// <summary>As <see cref="Act(BodyAction, Vector3)"/>, the hand following <paramref name="track"/> (a door handle as it swings).</summary>
+        public float Act(BodyAction action, Vector3 target, System.Func<Vector3> track)
         {
             if (Rig == null) return 0f;
-            Rig.PlayAction(action, target);
+            // A door's handle out of reach: step up to it first, then take it.
+            float walk = action == BodyAction.OpenDoor && Vehicle == null ? PlanApproach(target) : 0f;
+            if (walk > 0f)
+            {
+                _pendingAct = action;
+                _pendingTarget = target;
+                _pendingTrack = track;
+                _pendingAt = Time.time + walk;
+            }
+            else StartAct(action, target, track);
             _actFace = target;
-            _actFaceUntil = Time.time + (BodyActions.Held(action) ? 1e6f : BodyActions.Duration(action) * 0.8f);
-            return BodyActions.Duration(action) * BodyActions.Contact(action);
+            _actFaceUntil = Time.time + walk + (BodyActions.Held(action) ? 1e6f : BodyActions.Duration(action) * 0.8f);
+            return walk + BodyActions.Duration(action) * BodyActions.Contact(action);
         }
+
+        /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
+        private const float HandleStandOff = 0.5f;
+        private const float ApproachSpeed = 2.2f;
+
+        private BodyAction _pendingAct;
+        private Vector3 _pendingTarget;
+        private System.Func<Vector3> _pendingTrack;
+        private float _pendingAt;
+        private Vector3 _approachTo;
+        private float _approachSpeed, _approachUntil;
+        private System.Func<Vector3> _keepClearOf;
+        private float _keepClearUntil;
+
+        /// <summary>Plans a few steps to a spot from which the right hand reaches <paramref name="handle"/>; returns the seconds they take (0 when already in reach).</summary>
+        private float PlanApproach(Vector3 handle)
+        {
+            Vector3 to = handle - transform.position;
+            to.y = 0f;
+            float d = to.magnitude;
+            if (d < HandleStandOff + 0.15f) return 0f;
+            Vector3 dir = to / d;
+            // The right hand leads: stand a little to the left of the handle's line.
+            Vector3 right = Vector3.Cross(Vector3.up, dir);
+            _approachTo = handle - dir * HandleStandOff - right * 0.15f;
+            _approachTo.y = transform.position.y;
+            float dist = Vector3.Distance(transform.position, _approachTo);
+            float walk = Mathf.Min(dist / ApproachSpeed, 1.5f);
+            _approachSpeed = dist / Mathf.Max(0.05f, walk);
+            _approachUntil = Time.time + walk + 0.25f;
+            return walk;
+        }
+
+        private void StartAct(BodyAction action, Vector3 target, System.Func<Vector3> track)
+        {
+            Rig.PlayAction(action, track != null ? track() : target, track);
+            // While the hand rides a swinging door, step back out of its way.
+            _keepClearOf = track;
+            _keepClearUntil = track != null ? Time.time + BodyActions.Duration(action) : 0f;
+        }
+
+        /// <summary>Steps the body makes on its own: up to a handle, then clear of the door it pulls. False when there are none.</summary>
+        private bool AutoStep(Vector2 move, float dt, out Vector3 wish, out float speed)
+        {
+            wish = Vector3.zero;
+            speed = 0f;
+            if (_pendingAct != BodyAction.None && Time.time >= _pendingAt)
+            {
+                BodyAction act = _pendingAct;
+                _pendingAct = BodyAction.None;
+                StartAct(act, _pendingTarget, _pendingTrack);
+            }
+            if (move.sqrMagnitude > 0.01f)
+            {
+                // The player's own movement takes over.
+                _approachUntil = 0f;
+                _keepClearUntil = 0f;
+                return false;
+            }
+            if (Time.time < _approachUntil)
+            {
+                Vector3 to = _approachTo - transform.position;
+                to.y = 0f;
+                float d = to.magnitude;
+                if (d > 0.04f && dt > 0f)
+                {
+                    wish = to / d;
+                    speed = Mathf.Min(_approachSpeed, d / dt);
+                    return true;
+                }
+                _approachUntil = 0f;
+            }
+            if (Time.time < _keepClearUntil && _keepClearOf != null)
+            {
+                Vector3 away = transform.position - _keepClearOf();
+                away.y = 0f;
+                float d = away.magnitude;
+                if (d < HandleStandOff - 0.08f && d > 1e-3f && dt > 0f)
+                {
+                    wish = away / d;
+                    speed = Mathf.Min(1.6f, (HandleStandOff - d) / dt);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>Whether the survivor is stepping on their own (to a handle or clear of a door).</summary>
+        private bool AutoStepping => Time.time < _approachUntil || Time.time < _keepClearUntil;
 
         /// <summary>Eases out of the current body action.</summary>
         public void EndAction()
         {
             Rig?.StopAction();
             _actFaceUntil = 0f;
+            _pendingAct = BodyAction.None;
+            _approachUntil = 0f;
+            _keepClearUntil = 0f;
         }
 
         private Vector3 _actFace;
@@ -190,6 +294,9 @@ namespace Afterfall.Presentation
             if (Vehicle != null)
             {
                 Rig.SetSteer(Vehicle.Steer);
+                // Hands on the rim (or the quad's grips), turning with the steering.
+                Vehicle.SteeringGrips(out Vector3 gripL, out Vector3 gripR);
+                Rig.SetGrips(gripL, gripR);
                 Rig.SetDead(_gc.Session.Player.Vitals.IsDead);
                 Rig.Animate(0f, false, true, dt);
                 _gc.Session.ReportPlayerTransform(transform.position.ToSim(), transform.eulerAngles.y, new PlayerActivity { Driving = true });
@@ -226,14 +333,21 @@ namespace Afterfall.Presentation
             if (fwd.sqrMagnitude < 0.01f) fwd = transform.forward;
             Vector3 right = Vector3.Cross(Vector3.up, fwd);
             Vector3 wish = fwd * move.y + right * move.x;
+            Vector3 autoWish = Vector3.zero;
+            float autoSpeed = 0f;
+            bool auto = !dead && AutoStep(move, dt, out autoWish, out autoSpeed);
+            if (auto) wish = autoWish;
 
             bool moving = wish.sqrMagnitude > 0.01f;
-            IsSprinting = moving && wantSprint && !_crouching && _gc.Session.CanSprint && move.y > -0.2f;
+            IsSprinting = !auto && moving && wantSprint && !_crouching && _gc.Session.CanSprint && move.y > -0.2f;
             float speed = _crouching ? CrouchSpeed : IsSprinting ? SprintSpeed : _walkToggle ? WalkSpeed : RunSpeed;
             speed *= _gc.Session.SpeedMultiplier;
+            if (auto) speed = autoSpeed;
             Vector3 target = wish * speed;
             float accel = _cc.isGrounded ? 14f : 3f;
-            _velocity = Vector3.MoveTowards(_velocity, target, accel * speed * dt + 0.01f);
+            // Steps of its own are short and exact (they must end on the spot); the player's are eased.
+            if (auto) _velocity = target;
+            else _velocity = Vector3.MoveTowards(_velocity, target, accel * speed * dt + 0.01f);
 
             if (_cc.isGrounded)
             {
@@ -253,7 +367,7 @@ namespace Afterfall.Presentation
             if (!dead)
             {
                 Vector3 face = Time.time < _faceAimUntil || _gc.Build.IsPlacing || _aiming ? fwd : _velocity;
-                if (Time.time < _actFaceUntil && HorizontalSpeed < 0.9f) face = _actFace - transform.position;
+                if (Time.time < _actFaceUntil && (HorizontalSpeed < 0.9f || AutoStepping)) face = _actFace - transform.position;
                 else if (Time.time < _actFaceUntil) _actFaceUntil = 0f;
                 face.y = 0;
                 if (face.sqrMagnitude > 0.04f)

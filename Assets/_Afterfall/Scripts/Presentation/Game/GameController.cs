@@ -972,7 +972,14 @@ namespace Afterfall.Presentation
         {
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) return;
-            Player.Act(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Door ? BodyAction.OpenDoor : BodyAction.Reach, v.ReachPoint(part));
+            if (part.Part == Afterfall.Domain.Vehicles.VehiclePart.Door)
+            {
+                // The hand takes the handle, the latch gives at the contact moment, and the hand rides the door as it swings.
+                int door = part.Door;
+                float contact = Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHandle(door));
+                v.LatchDoor(door, contact);
+            }
+            else Player.Act(BodyAction.Reach, v.ReachPoint(part));
             Audio.PlayAt(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f);
         }
 

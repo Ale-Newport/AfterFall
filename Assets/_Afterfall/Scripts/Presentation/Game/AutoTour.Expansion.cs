@@ -168,6 +168,11 @@ namespace Afterfall.Presentation
             yield return Seconds(1.2f);
             Check(s.Player.InVehicle && gc.Player.Vehicle == view && gc.Player.Rig.Seated, "Unlocked the sedan with its key and got in: the survivor sits at the wheel");
             yield return Capture("61_in_the_sedan");
+            view.SteeringGrips(out Vector3 rimL, out Vector3 rimR);
+            float gapL = Vector3.Distance(gc.Player.Rig.GripPoint(false), rimL), gapR = Vector3.Distance(gc.Player.Rig.GripPoint(true), rimR);
+            Check(gapL < 0.04f && gapR < 0.04f, $"Both hands are on the steering wheel's rim (left {gapL * 100f:0.0} cm, right {gapR * 100f:0.0} cm from their grips)");
+            gc.CameraRig.Look(view.transform.eulerAngles.y + 90f, 4f);
+            yield return Capture("61b_hands_on_the_wheel");
             OpResult start = s.Vehicles.ToggleEngine();
             Check(start.Ok && sedan.EngineOn, "Started the engine: " + start.Message);
 
@@ -308,11 +313,18 @@ namespace Afterfall.Presentation
             Vector3 left = view.transform.position - view.transform.right * 2.0f + view.transform.forward * 0.3f;
             StandAndLook(gc, Ground(gc, left), view.DoorHandle(0));
             yield return Seconds(0.6f);
+            float stood = Vector3.Distance(Flat(gc.Player.transform.position), Flat(view.DoorHandle(0)));
             gc.VehicleAction(view, new VehicleView.Aimed(D, 0), s.Vehicles.SetDoor(car.Id, 0, true));
-            yield return Seconds(0.3f);
-            bool reaching = gc.Player.Rig.Action == BodyAction.OpenDoor;
-            yield return Seconds(0.7f);
-            Check(car.DoorOpen(0) && reaching, "Opened the cream sedan's driver door (the survivor grips the handle and pulls)");
+            yield return UntilContact(gc, BodyAction.OpenDoor);
+            float atContact = Vector3.Distance(gc.Player.Rig.GripPoint(true), view.DoorHandle(0));
+            float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(view.DoorHandle(0)));
+            gc.CameraRig.Look(gc.Player.transform.eulerAngles.y - 75f, 6f);
+            yield return Capture("66a_hand_on_the_door_handle");
+            yield return Seconds(0.12f);
+            float riding = Vector3.Distance(gc.Player.Rig.GripPoint(true), view.DoorHandle(0));
+            yield return Seconds(0.6f);
+            Check(car.DoorOpen(0) && atContact < 0.08f && riding < 0.15f,
+                $"Opened the cream sedan's driver door: stepped from {stood:0.0} m to {walked:0.0} m of the handle, the hand on it at the contact moment ({atContact * 100f:0} cm) and riding it as the door swings ({riding * 100f:0} cm)");
             yield return Capture("66_sedan_driver_door_open");
 
             // The glovebox, through the open door: the car's key is inside.
@@ -505,9 +517,16 @@ namespace Afterfall.Presentation
             Check(PathStatus(front + Vector3.up * 0.3f, inside0) != UnityEngine.AI.NavMeshPathStatus.PathComplete, "Agents cannot walk in through the closed entrance");
             StandAndLook(gc, At(-3f, plan.Depth * 0.5f + 1.2f, 0), entrance.Position.ToUnity());
             yield return null;
-            OpResult open = s.ToggleDoor(entrance.Id);
+            // Through the door's own interaction: the survivor steps up, takes the knob and pulls.
+            System.Func<Vector3> knob = entranceView.DoorHandle(gc.Player.transform.position);
+            entranceView.Interact(gc);
+            yield return UntilContact(gc, BodyAction.OpenDoor);
+            float knobGap = Vector3.Distance(gc.Player.Rig.GripPoint(true), knob());
+            gc.CameraRig.Look(gc.Player.transform.eulerAngles.y - 35f, 22f);
+            yield return Capture("50b_hand_on_the_entrance_door");
             yield return Seconds(1f);
-            Check(open.Ok && entrance.DoorOpen && !entranceView.DoorBlocksNavigation, "Opened the entrance: " + open.Message);
+            Check(entrance.DoorOpen && !entranceView.DoorBlocksNavigation && knobGap < 0.08f,
+                $"Opened the entrance: the hand was on the knob at the contact moment ({knobGap * 100f:0} cm)");
             UnityEngine.AI.NavMeshPathStatus toSecond = PathStatus(front + Vector3.up * 0.3f, upstairs2);
             Check(toSecond == UnityEngine.AI.NavMeshPathStatus.PathComplete, $"With the entrance open, agents can walk from the street up both flights to the second floor ({toSecond})");
             if (toSecond != UnityEngine.AI.NavMeshPathStatus.PathComplete)

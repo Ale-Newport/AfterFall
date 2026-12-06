@@ -34,6 +34,9 @@ namespace Afterfall.Presentation
         /// <summary>The grip in the model's right hand (held items hang here).</summary>
         public Transform Grip { get; private set; }
 
+        /// <summary>The middle of the model's left palm (where the left hand takes hold).</summary>
+        public Transform GripL { get; private set; }
+
         /// <summary>The model's chest bone (gear such as a backpack hangs here).</summary>
         public Transform Chest { get; private set; }
 
@@ -98,6 +101,10 @@ namespace Afterfall.Presentation
             grip.position = Vector3.Lerp(B("hand_r").position, B("middle_01_r").position, 0.55f);
             grip.localRotation = Quaternion.Inverse(hand.RestBone) * j.Hand.rotation;
             body.Grip = grip;
+            var gripL = new GameObject("GripL").transform;
+            gripL.SetParent(B("hand_l"), false);
+            gripL.position = bones.TryGetValue("middle_01_l", out Transform midL) ? Vector3.Lerp(B("hand_l").position, midL.position, 0.55f) : B("hand_l").position;
+            body.GripL = gripL;
             return body;
         }
 

@@ -179,7 +179,11 @@ namespace Afterfall.Presentation
             var gbox = new MeshBuilder();
             ShadedBox(gbox, new Vector3(0.42f, 0.885f, 0.652f), new Vector3(0.42f, 0.15f, 0.02f), Quaternion.identity, 0.006f, (p, n) => new Color(0.33f, 0.3f, 0.29f, 0.8f));
             ShadedBox(gbox, new Vector3(0.42f, 0.935f, 0.64f), new Vector3(0.08f, 0.015f, 0.01f), Quaternion.identity, 0.003f, (p, n) => new Color(0.6f, 0.6f, 0.6f, 1f));
-            Tyre(rubber, Matrix4x4.TRS(new Vector3(-0.38f, 1.02f, 0.58f), Quaternion.Euler(60f, 0f, 0f), Vector3.one), 0.19f, 0.16f, 0.03f, 12, false, new Color(0.25f, 0.24f, 0.23f, 1f));
+            // The steering wheel within a seated driver's reach, on a column from the dash.
+            Tyre(rubber, Matrix4x4.TRS(new Vector3(-0.38f, 0.98f, 0.44f), Quaternion.Euler(60f, 0f, 0f), Vector3.one), 0.19f, 0.16f, 0.03f, 12, false, new Color(0.25f, 0.24f, 0.23f, 1f));
+            trim.Color = new Color(0.2f, 0.19f, 0.19f, 0.6f);
+            trim.Cylinder(new Vector3(-0.38f, 0.98f, 0.44f), new Vector3(-0.38f, 0.88f, 0.7f), 0.03f, 0.035f, 8, true);
+            trim.Color = Color.white;
 
             var hoodHinge = new Vector3(0f, 0.92f, hoodBack);
             var lidHinge = new Vector3(0f, 1.0f, lidFront);
@@ -194,8 +198,8 @@ namespace Afterfall.Presentation
                 Lid = pickup ? null : Offset(NatureBuild(lid, "trunk lid"), lidHinge), LidHinge = lidHinge,
                 Tailgate = tailgate != null ? Offset(tailgate, gateHinge) : null, TailgateHinge = gateHinge,
                 Glovebox = Offset(NatureBuild(gbox, "glovebox lid"), gloveHinge), GloveboxHinge = gloveHinge,
-                // The wheel's rim at twenty to three (it leans back 60°; centre 0.58 forward of the seat point).
-                WheelLeft = new Vector3(-0.56f, 1.02f, 0.58f), WheelRight = new Vector3(-0.2f, 1.02f, 0.58f)
+                // The wheel's rim at twenty to three (it leans back 60°; centre 0.46 forward of the seat point).
+                WheelLeft = new Vector3(-0.56f, 0.98f, 0.44f), WheelRight = new Vector3(-0.2f, 0.98f, 0.44f)
             };
 
             // Doors: the side panel (rocker crease to window frame) and the window, lofted over the door's span.
