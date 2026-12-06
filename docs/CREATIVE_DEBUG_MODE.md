@@ -22,11 +22,12 @@ Enabling developer tools or switching to Creative sets `GameSettings.DeveloperTo
 | Mouse wheel | Cruise speed (2–600 m/s) |
 | F3 | Diagnostics overlay |
 
-All are rebindable in Settings → Controls.
+All are rebindable in Settings → Key bindings. The full list of every binding (on foot, vehicles, menus, creative) is in [CONTROLS.md](CONTROLS.md) and, in Spanish, [CONTROLES.md](CONTROLES.md). In the game, the panel's **Controls** tab and the F1 help window show the same table built from the live bindings (`ControlsReference`), so a rebound key appears there at once.
 
 ## Creative panel (F6)
 - **Items.** A searchable list of every item in `items.json`, read from `ItemCatalog` (`CreativeTools.SearchItems`): nothing is listed by hand, so new items appear on their own. It matches names, ids and tags; filters by category, favourites and recently spawned items (kept in PlayerPrefs); shows the icon, name, id, category, stack size, weight, durability, tags and description. The list is a virtualised `ListView`, so thousands of items stay responsive. Spawning goes through the normal inventory code: into the backpack (overflow is dropped at the survivor's feet, never lost), onto the ground in front, or into the last container opened. Durable items arrive at full durability; at most 999 per spawn.
 - **World.** Mode switch; flight toggle and speed; current coordinates; teleport to coordinates, to any point of interest, to the waypoint, or to a bookmark; "Back to previous location"; bookmarks (saved with the game as map markers); time of day (dawn, noon, dusk, night); weather (hold clear, overcast, rain or storm, or let it change naturally).
+- **Controls.** Every binding grouped as on foot, vehicles, menus and views, and creative tools: function, the current key, how to use it and whether it needs Creative or developer tools.
 - **Debug.** Which sections the F3 overlay shows; test spawns of a Wanderer or a Runner ahead of the survivor; remove all infected.
 
 ## Free flight (F7)
@@ -45,4 +46,4 @@ Sections, each switchable in the Debug tab: performance (FPS, CPU and GPU frame 
 
 ## Tests
 - Headless (`CreativeTests`, 10 tests): the browser lists the whole catalogue and filters; survival refuses spawning until tools are enabled and the save is then labelled; spawning into the backpack, the world and a container, with overflow kept; creative building is free, instant and ignores technology but keeps physical rules; survival building is unchanged; creative keeps the survivor unharmed; flying reveals nothing and the infected ignore a flying survivor; teleport history and bookmarks; mode, markers and waypoint survive saves, and old saves load as Survival.
-- In the build (`AutoTour.Expansion.cs`, run at the end of the full tour or alone with `-afterfall-tour-expansion`): the locked state, enabling tools, searching and spawning from the panel, a flight of more than 200 m without body animation and without revealing the map, landing on safe ground, a teleport to the quarry and back, creative building of a locked generator with no materials, invulnerability, the diagnostics overlay, and the save label.
+- In the build (`AutoTour.Expansion.cs`, run at the end of the full tour or alone with `-afterfall-tour-expansion`): the locked state, enabling tools, searching and spawning from the panel, a flight of more than 200 m without body animation and without revealing the map, landing on safe ground, a teleport to the quarry and back, creative building of a locked generator with no materials, invulnerability, the diagnostics overlay, the Controls tab and the F1 help (rows built from the live bindings), and the save label.

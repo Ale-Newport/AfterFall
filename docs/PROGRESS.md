@@ -1,17 +1,17 @@
 # Progress log
 
-_Last updated: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-11-29: **240/240 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-11-29: **240/240 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
-| Last Unity PlayMode run | 2026-11-28: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
-| Last player builds | 2026-11-28: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last headless tests | 2026-12-06: **254/254 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-06: **254/254 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last Unity PlayMode run | 2026-12-06: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
+| Last player builds | 2026-12-06: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
+| Last scripted tour of the build | 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
 | Last model gallery | 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
@@ -114,6 +114,15 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Not started
 Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, firearms, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Gameplay realism and interaction overhaul (session 9, 2026-12-06)
+- **The scrap bug.** Burnt-out wrecks looked like parked cars and gave scrap on E or a click. Wrecks are now drawn burnt and stripped and salvaged only with a held E; recognisable cars are seeded `VehicleState`s across the region, the basin and the valley's gas station (docs/VEHICLE_SYSTEM.md). Tested headlessly and in the tour.
+- **Vehicle parts and fuel.** Doors, trunk/bed/rack, glovebox, hood and filler; compartments with limits; gas station pumps with their own diesel, transfers over time, jerrycans with partial fills, pouring and siphoning (`FuelService`). Tested headlessly (`VehicleCompartmentTests`) and in the tour (fuel is conserved between the station and the can).
+- **Animation.** `BodyAction`s with contact moments for strikes, harvests, pick-ups, searches, doors, fuel, eating, drinking, throwing, repairs and getting in and out of vehicles; strafing and backpedalling while aiming; a walking pace; feet planted on slopes and steps (docs/ANIMATION.md). Seen in tour stills only; motion needs a person.
+- **Grass removed.** `GroundCover`, its shader, material and ground tint are deleted; nothing replaces them.
+- **Interiors.** `BuildingPlanValidator` checks every generated building as a room graph (docs/INTERIORS.md); 975 buildings of 11 kinds pass.
+- **Controls.** `ControlsReference` builds the F1 and F6 → Controls tables from the live bindings; docs/CONTROLS.md and docs/CONTROLES.md.
+- **Not done:** hand IK on handles and the wheel, captured action clips, basements and balconies, furniture footprints, a person playing it (docs/PLAYTEST_REALISM_OVERHAUL.md lists the manual checks).
 
 ## The Kessel Basin (session 8, 2026-11-28)
 - World version 3: 64 × 64 km generated in chunks on demand (`BasinWorld`, `TiledHeightField`, `ChunkStreaming`), Greater Millbrook in its corner, biomes (mountains with snow, moor, lakes, badlands, farmland, marsh, coast), twelve villages and towns, rivers, roads and rail with bridges, and Kesselmouth, a London-sized city of towers, mansion blocks, terraces, semis, docks and parks. Spatial indexes, compact saves (untouched nodes are not saved), streamed views, merged city meshes, a skyline, far terrain, snow and sand layers, a local detail map. See WORLD_GENERATION.md.
@@ -235,7 +244,7 @@ The game used to look like a grey-box prototype: flat-coloured cubes and cones, 
   - sacks, and a backpack for lost belongings.
 - **Ground:**
   - 512 px terrain layers with normal maps;
-  - instanced grass, flowers, ferns, reeds and pebbles around the camera;
+  - (the instanced grass, flowers and pebbles around the camera were removed in the realism overhaul: the terrain layers carry the ground on their own);
   - a lake shader with depth tint, fresnel and waves.
 - **Characters:** sculpted low-poly survivor, colonists and infected (faces, hair, clothes, backpack; gaunt infected with glowing eyes). Limbs bend at elbows and knees. The rig has swing, crouch, jump and death poses, and a model for every tool and weapon.
 - **Structures and machines:**
@@ -294,7 +303,7 @@ Bugs that only showed up in the engine, all fixed:
 - **Low.** Repairing a generator costs a circuit board however small the damage (repair costs round each material up). Lightning now damages before it breaks, but a rarer-material rule may be needed.
 - **Low.** Tree canopies can poke through structures built right next to them, and the camera can end up inside one.
 - **Medium.** UI windows are still slightly see-through.
-- **Medium — visuals judged on stills.** The gallery and tour take stills, so motion (wind sway, procedural animation, ground-cover pop-in) has not been seen by a person. Check them in the playtest.
+- **Medium — visuals judged on stills.** The gallery and tour take stills, so motion (wind sway, procedural animation) has not been seen by a person. Check them in the playtest.
 - **Medium.** A new game takes 2.4 s instead of 1.1 s: procedural textures and terrain layers are generated on load. This is shorter when the player spends a few seconds in the menu first.
 - **Low — draw calls.**
   - Characters use about 20 renderers each, and a POI house about 25 (one per material and part). The SRP batcher keeps this at 8.3 ms per frame, but crowds of infected may need merging.
@@ -302,7 +311,6 @@ Bugs that only showed up in the engine, all fixed:
 - **Low — close-up flaws.**
   - Rigid limb parts show seams at knees and elbows.
   - Terrain rock patches stretch on steep slopes (URP terrain has no triplanar mapping).
-  - Grass can poke through decoration that has no collider, such as porches.
 - **Low.** Low-sun shadows are deliberately dark (ACES). Raise the low-sun ambient if the playtest finds it too dark. The charcoal icon reads somewhat like dark stone.
 - **Low.** At 1600×900 the HUD vitals panel overlaps the bottom-left corner of centred windows, and the strategic view's left panel reaches a few pixels into it.
 - **Medium.** The fog of war is only partly opaque, and trees taller than its 9 m layer show through.
@@ -319,7 +327,7 @@ Bugs that only showed up in the engine, all fixed:
 
 ## Next development tasks
 0. **World expansion follow-ups**: colonists driving.
-1. **Playtest the acceptance scenario** ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.
+1. **Playtest the acceptance scenario and the realism overhaul's manual checks** (docs/PLAYTEST_REALISM_OVERHAUL.md) ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.
 2. Repairing worn weapons (a mechanic at a workbench); survivors who travel between places before they are found; tour waits that follow game time rather than the clock, so a loaded machine does not fail them.
 3. Conveyors (automation level 3) between storage and machines.
 4. Recorded audio where licensed assets are available; skinned characters to hide joint seams.

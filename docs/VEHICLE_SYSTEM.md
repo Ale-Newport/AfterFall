@@ -2,6 +2,18 @@
 
 Vehicles are real, saved world entities that can be found, unlocked or hotwired, driven, refuelled, repaired, loaded with cargo, parked and found again after a reload.
 
+## Vehicles, wrecks and scrap
+Four kinds of car-shaped thing exist, and each looks and behaves differently:
+
+| Kind | What it is | Looks like | E / LMB |
+|---|---|---|---|
+| Working vehicle | A `VehicleState` that can be driven (fuel, key or hotwire) | Painted body, glass, wheels, interior | Per part: doors, trunk, glovebox, hood, filler, seat |
+| Abandoned vehicle | A `VehicleState` that needs fuel, a battery, its key or repairs | The same, dirtier | Per part; the window says why it will not start |
+| Burnt-out wreck | A `wreck_car` resource node ("Burnt-Out Wreck") | Stripped, burnt, rusted shell: no glass, no wheels, dark corrosion | **Hold E** for 1.2 s to salvage scrap; LMB does nothing |
+| Salvage prop | Decorative scenery | — | Nothing |
+
+**The scrap bug.** Before this change, `wreck_car` nodes were drawn with the same body as a parked car and harvested on E or a left click, so clicking what looked like a normal car gave scrap. Now wrecks are drawn burnt and stripped, salvaging them is a deliberate hold with its own prompt ("[Hold E] Salvage for scrap — burnt out, not a working vehicle"), and recognisable cars across the world are real vehicles: the valley's gas station has a cream sedan (`vehicle:route9_sedan`, its key in its glovebox, an empty jerrycan in the trunk), the 2 km region parks cars along its roads (`vehicle:parked:{road}:{n}`, about one per 650 m, deterministic from the seed), and the basin parks them on city streets (`vehicle:park:{bi}:{bj}`) and country roads (`vehicle:road:{cx}_{cz}:{n}`). They are keyed seeds, created once, also in older saves (chunks seeded before they existed get them when next visited). A seeded car whose spot turns out to be inside a building or another vehicle is moved by its view to the nearest clear, level ground, and that position is saved.
+
 ## Types (Resources/Content/vehicles.json)
 | Id | Category | Drive | Tank | Use | Doors | Trunk | How it starts in the valley |
 |---|---|---|---|---|---|---|---|
@@ -20,7 +32,7 @@ Rules (`VehicleRules`), all with a reason when they refuse:
 - **Getting in**: a locked vehicle opens only with its key (a `key` item tagged with the vehicle's lock name); otherwise smash a window (X held for a second: loud, a little body damage, the doors can no longer be locked).
 - **Starting**: needs its key, the key in the ignition, or a hotwired ignition; a battery above 5 %, an engine above 10 % and fuel.
 - **Hotwiring** (an abstract skill check, no real-world procedure): hold F at the wheel for the vehicle's hotwiring time (5–8 s). It needs a screwdriver and uses a length of copper wire per attempt. The chance (10–95 %) improves with the Electrification technology, a charged battery and a sound engine, and drops with the vehicle's difficulty. Success lets it start without a key from then on; failure sparks, sets the horn off (a 32 m noise the infected follow) and chips the engine and battery. Rolled from the saved session random stream, so it is deterministic.
-- **Fuel**: litres = km × L/km × (0.6 + 0.4 × throttle) × (1 + wear) + idling time. The engine stalls when the tank is empty. A fuel can adds 12 L.
+- **Fuel**: litres = km × L/km × (0.6 + 0.4 × throttle) × (1 + wear) + idling time. The engine stalls when the tank is empty. A sealed fuel can adds 12 L; if the tank cannot take it all, the rest goes into a carried jerrycan with room, and without one the can is not opened (fuel is never spilled).
 - **Repairs** (hammer needed except for the battery): engine +40 % for 2 mechanical parts, body +35 % for 4 scrap metal, tyres +50 % for 1 part and 2 scrap, battery replaced with a battery.
 - **Crashes**: impacts above 4 m/s damage the body, and the engine once the body is weak; a crash above 14 m/s hurts the driver.
 - **The infected**: running one down kills it from about 25 km/h; infected attacking someone in a vehicle tear at its body instead until it gives way; a running engine is noise heard up to 22–30 m.
@@ -34,16 +46,37 @@ Rules (`VehicleRules`), all with a reason when they refuse:
 - **Layer**: vehicles use a new `Vehicle` physics layer: solid for people, placement and interaction, but left out of the NavMesh bake and ignored by the camera. A parked vehicle carves the NavMesh with an obstacle so agents walk around it.
 - **Driving**: E gets in (the driver's door swings open and the survivor sits at the wheel in a seated pose), W/S throttle and brake/reverse, A/D steer, Space handbrake, F engine on/off (hold F to hotwire), E gets out beside the driver's door (or the other side, or behind, wherever a person fits), R opens the vehicle window. A chase camera swings behind the vehicle when the mouse is left alone. A status line shows speed, fuel, the engine and how it starts, and condition.
 - **Lights and engine**: two headlights (one on the quad bike) and red tail lights come on with the engine at dusk, at night and in rain or storms; L switches them between automatic, always on and off. The engine is a procedural loop whose pitch and volume follow the revs, with a starter sound when it catches. Bodies and paint are mapped in the vehicle's own space, so nothing of the ground shows on them.
-- **Vehicle window** (R): condition and how it starts, refuel, repairs with their costs, lock and unlock with the key, claim for the settlement, open and close the doors, and the trunk beside the backpack.
+- **Parts** (`VehicleView.Parts.cs`): the prompt names the part under the crosshair, found in the vehicle's local space (`PartAt`): driver and passenger doors (left/right, front/rear on the sedan), the trunk lid (sedan), the tailgate and bed (pickup), the rack (quad bike), the hood, the fuel filler, the seat (through an open door, or the quad bike's saddle), the glovebox (through an open passenger door) and the body. **E** does the part's main thing, **F** its second:
+
+| Part | E | F |
+|---|---|---|
+| Closed door | Open it (unlocks with the key; says when it is locked or blocked by a wall or another car) | — |
+| Open driver door / seat | Get in (the survivor ducks in, then sits) | Close the door |
+| Open passenger door | Open the glovebox and look inside | Close the door |
+| Trunk / bed / rack | Open the lid or drop the tailgate, then look inside | Close it / raise the tailgate |
+| Hood | Open it (the release is inside: a locked car needs its key), then the engine bay | Close it |
+| Fuel filler | Pour the fullest jerrycan in | Siphon the tank into a jerrycan with room |
+| Body | The vehicle window (condition, key, claim) | — |
+
+  Doors, lid, tailgate, hood and glovebox are hinged panels that ease open and shut; open doors stick out and are solid (opening one checks the swing for walls and vehicles first). Locking closes the doors, the glovebox and a lidded trunk. Their state is saved (`DoorsOpen` bits, `TrunkOpen`, `HoodOpen`, `GloveboxOpen`).
+- **Compartments**: the trunk (sedan 12 slots, 120 kg), the pickup's open bed (24 slots, 400 kg, reachable over the side without dropping the tailgate) and the quad bike's rack (6 slots, 45 kg, open) are the `Storage` inventory; the glovebox is its own small inventory (4 slots, 3 kg, items up to 1.5 kg; none on the quad bike). `GameSession.CanAccess` refuses a closed or locked compartment with the reason, and the glovebox is reachable only through an open front door or from a seat.
+- **Repairs** of the engine and the battery need the hood open on vehicles with a hood; the body and tyres are repaired from outside. Repairs are refused from inside.
+- **Vehicle window**: R at or inside a vehicle, or E on its body, opens the overview (condition, how it starts, key and lock, claim, doors, the glovebox from inside, body and tyre repairs). Opening the trunk or the hood opens it in its compartment mode (trunk/bed/rack beside the backpack with "Take everything"; engine bay with the engine and battery repairs); the glovebox mode is the same for the glovebox. Walking away closes it.
 - **Map**: vehicles the survivor has been in, inspected or claimed appear on the map and minimap ("yours" when claimed).
 - **Persistence**: the moving vehicle's transform is written back while driven, and while it settles or is pushed when parked.
+
+## Fuel: pumps and jerrycans (Domain/Vehicles/Fuel.cs, Services/FuelService.cs)
+- **Gas station pumps** (`fuel_pump` nodes) hold a station tank: the first time a pump is used it gets 160–700 L from the seed (basin stations are dry one time in five; a pump siphoned in an older save keeps what was left). The amount is saved (`NodeDto.FuelLitres`). E at a pump opens the **pump window**: the litres left, every vehicle whose filler is within the hose's 5.5 m and every jerrycan in the backpack, each with its level and a Fill button (disabled with the reason as a tooltip), the transfer's progress and Stop. Closing the window or walking away stops the pump.
+- **Jerrycans**: `jerrycan_empty` (1.6 kg) and `jerrycan` (20 L). A can holds any amount: the fill is the stack's durability in decilitres, so it survives saves, transfers and trunks; slots and tooltips show "fuel 12.4 / 20 L" and an amber bar.
+- **Transfers** run over time (`FuelService`, 10 Hz): the pump's hand crank 1.2 L/s, pouring from a can 0.8 L/s, siphoning 0.4 L/s. Whole decilitres are taken from one end and given to the other, so fuel is conserved. A transfer stops by itself, with the reason, when the target is full, the source is empty, the pump runs dry or the survivor walks out of reach (2.6 m from the pump or the filler). While it runs the prompt shows the progress and E stops it; the survivor holds the nozzle or the can at the filler (`BodyAction.Pump` / `Pour`); the pump window plays the crank as it starts.
 
 ## Creative panel → Vehicles
 A searchable list of every vehicle type with its specification; spawn options for fuel (0/25/100 %), condition (25/60/100 %), locked, "give me its key" and paint. Spawning finds clear, level ground ahead with a physics box test (never inside buildings, on steep slopes, in water or on the survivor). The nearest creative vehicle can be refuelled and repaired, moved in front of you or deleted (its trunk spills on the ground).
 
 ## Tests
+- Headless (`VehicleCompartmentTests`, 9): doors open, close, lock and unlock with the key, and locking shuts them; the trunk, bed, rack and glovebox with their limits and reasons; the hood and engine repairs; pumping over time with fuel conserved; jerrycan fill, partial pours, trunk round trips, siphoning and stopping when walking away; a sealed can overflowing into a jerrycan; the new state through a save, and an older save gaining a glovebox; parked cars along the region's roads (deterministic) and in the basin's chunks; the wreck's deliberate salvage.
 - Headless (`VehicleTests`, 7): seeded placement and how each vehicle is reached; locked cars, keys and smashed windows; hotwiring needs, chance, consumption, consequences and determinism; fuel burn, stalling and refuelling; crashes, the infected and repairs; save and load with the trunk, keys and the driver; creative spawn, reset and delete.
 - In the build (tour `VehicleScene`): the sedan is locked; its key is found in the apartments; get in seated; start; drive more than 100 m along the road to the gas station (fuel and odometer change, upright); get out on safe ground; lock it; save, reload and find it where it was parked with the same fuel, locked, key in the backpack; get into the pickup, fail to start it, hotwire it, start it, run down an infected; ride the quad bike; spawn a pickup from the creative panel.
 
 ## Not done yet
-Passengers and colonists driving, motorcycles, bicycles, trucks, buses and tractors, tyre sounds, vehicle fuel from the gas station's pumps, damage visuals, towing. (Routes by road to the waypoint are in MAP_SYSTEM.md.)
+Passengers and colonists driving, motorcycles, bicycles, trucks, buses and tractors, tyre sounds, damage visuals, towing, per-door locks (all doors lock together), opening the hood from inside. (Routes by road to the waypoint are in MAP_SYSTEM.md.)

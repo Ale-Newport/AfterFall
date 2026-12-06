@@ -1,0 +1,40 @@
+# Character animation
+
+The survivor, colonists and the infected share one rig, `HumanoidRig` (Presentation/Player), which drives either the skinned MakeHuman models (docs/CHARACTER_PIPELINE.md) or the sculpted fallback bodies. Each frame it builds a `Pose` (pelvis, chest, head, arms, forearms, ankle targets and foot pitch), blends layers into it, and places the legs with two-bone IK so feet go exactly where the pose puts them.
+
+## Layers, in order
+1. **Base**: seated (driving), the infected's shamble with the captured limp, or locomotion.
+2. **Locomotion** (`HumanoidRig.cs`, `HumanoidRig.Locomotion.cs`): captured walk and run cycles (`GaitClips`) played by distance travelled, so a planted foot never slides; a captured creeping walk when crouched; captured weight shifts standing still and stepping round on the spot when turning; procedural jumping and landing. When the body faces one way and moves another (aiming with the right mouse button held, working, placing), the strides are rotated into the direction of travel: side steps that never cross the legs, and backpedalling with the toe-off reversed; the hips lead a little and the chest keeps facing forward. Walking pace (Left Alt) slows the cycle to the walk clip.
+3. **Actions** (`HumanoidRig.Actions.cs`): a `BodyAction` blended over the base (see below).
+4. **Tool swing** of colonists and the infected's claw (the older one-shot swing).
+5. **Ground** (`PlantFeet`, the survivor): a short probe under each foot finds the ground (terrain, floors, stairs, props); each foot is raised or lowered to it (±0.32 m) and tilted to its slope (±28°), and the hips drop by the lower foot's depth so both legs reach. Smoothed so steps and kerbs do not pop.
+6. Hit flinch, then death (knees buckle, the body topples about the feet).
+
+## Actions and their contact moment
+`BodyAction` has a pose over time, a length and a **contact** fraction (`BodyActions.Duration`, `BodyActions.Contact`): the moment its effect happens. `PlayerCharacter.Act(action, target)` plays it aimed at a world point (the hand reaches for it, the body turns to face it) and returns the seconds until contact; gameplay waits for that moment, so what is seen and what happens agree.
+
+| Action | Used for | Length · contact | What happens at contact |
+|---|---|---|---|
+| Punch | Bare hands, knife | 0.45 s · 38 % | Melee hit resolved (whoever is in reach then) |
+| Bat | Weapons | 0.62 s · 45 % | Melee hit |
+| Chop | Axe: trees, the infected | 0.75 s · 48 % | Hit or harvest |
+| Mine | Pickaxe: rock, ore | 0.8 s · 50 % | Harvest |
+| Hammer | Hammer; building (hold E), repairing structures and broken doors | 0.5 s · 42 % | Build step / repair |
+| Saw | Salvaging a burnt-out wreck | 0.9 s (held) | Salvage |
+| PickUp | Branch piles, stones, opening a dropped bundle | 0.95 s · 50 % | Items taken |
+| Harvest | Plants, crops, drinking from the lake | 1.1 s | Harvest |
+| Throw | A held stone (left click) | 0.8 s · 46 % | Release: the stone flies to the aim point, lands as a pickup and is heard there |
+| Eat / Drink | Using food or drink from the backpack | 1.5 / 1.6 s | (the item is used on the click; the gesture follows) |
+| Reach | Pump handle, switches, a vehicle's lid or hood | 0.7 s | — |
+| OpenDoor | Building doors, vehicle doors | 0.85 s · 40 % | Grip the handle, pull it round with a step back |
+| Search | Containers, trunks, gloveboxes (held while the window is open) | 1.3 s cycle | — |
+| Pump / Pour | Gas station pump, pouring a jerrycan (held while fuel flows) | cycles | — |
+| Repair | Repairing a vehicle (held while its window is open) | 1.2 s cycle | — |
+| EnterVehicle / ExitVehicle | Ducking in through the door, straightening up out of it | 0.7 s · 60 % / 0.6 s | Seated at contact |
+
+Held actions end when their reason does (the window closes, the fuel stops) or when the survivor walks off; whole-body actions are cancelled by moving faster than 0.9 m/s; seated, only hand actions play (the glovebox), and the hands on the wheel follow the steering.
+
+A click during a wind-up does not start another strike (`GameController._strikePending`); the cooldown and stamina are the domain's (`GameSession.MeleeAttack`, `Harvest`, `ThrowItem`).
+
+## Not done yet
+Hand IK onto door handles and the steering wheel's rim (hands are aimed by arm angles, not solved onto the point), captured action clips (the actions are keyed poses), turning the upper body to aim while running, colonists' feet on slopes (only the survivor probes the ground), and per-action sounds beyond the swing, hit, door and pump.
