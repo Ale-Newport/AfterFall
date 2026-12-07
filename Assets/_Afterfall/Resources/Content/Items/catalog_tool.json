@@ -307,8 +307,8 @@
  },
  {
   "id": "ball_peen_hammer_forged",
-  "name": "Ball Peen Hammer Forged",
-  "description": "Ball Peen Hammer Forged. A tool.",
+  "name": "Forged Ball Peen Hammer",
+  "description": "Forged Ball Peen Hammer. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "hammer",
@@ -324,7 +324,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "BP",
+  "icon": "FB",
   "color": "#8A8F96",
   "tool": {
    "type": "Hammer",
@@ -1592,8 +1592,8 @@
  },
  {
   "id": "club_hammer_forged",
-  "name": "Club Hammer Forged",
-  "description": "Club Hammer Forged. A tool.",
+  "name": "Forged Club Hammer",
+  "description": "Forged Club Hammer. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "hammer",
@@ -1609,7 +1609,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "CH",
+  "icon": "FC",
   "color": "#8A8F96",
   "tool": {
    "type": "Hammer",
@@ -1769,8 +1769,8 @@
  },
  {
   "id": "crowbar_forged",
-  "name": "Crowbar Forged",
-  "description": "Crowbar Forged. A tool for prying.",
+  "name": "Forged Crowbar",
+  "description": "Forged Crowbar. A tool for prying.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "crowbar",
@@ -1786,7 +1786,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "CF",
+  "icon": "FC",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -2614,8 +2614,8 @@
  },
  {
   "id": "garden_fork_forged",
-  "name": "Garden Fork Forged",
-  "description": "Garden Fork Forged. A tool for tilling.",
+  "name": "Forged Garden Fork",
+  "description": "Forged Garden Fork. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -2631,7 +2631,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "GF",
+  "icon": "FG",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -2735,8 +2735,8 @@
  },
  {
   "id": "garden_hoe_forged",
-  "name": "Garden Hoe Forged",
-  "description": "Garden Hoe Forged. A tool for tilling.",
+  "name": "Forged Garden Hoe",
+  "description": "Forged Garden Hoe. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -2753,7 +2753,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "GH",
+  "icon": "FG",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -2857,8 +2857,8 @@
  },
  {
   "id": "hammer_forged",
-  "name": "Hammer Forged",
-  "description": "Hammer Forged. A tool.",
+  "name": "Forged Hammer",
+  "description": "Forged Hammer. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "hammer",
@@ -2874,7 +2874,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "HF",
+  "icon": "FH",
   "color": "#8A8F96",
   "tool": {
    "type": "Hammer",
@@ -3040,8 +3040,8 @@
  },
  {
   "id": "hand_axe_forged",
-  "name": "Hand Axe Forged",
-  "description": "Hand Axe Forged. A tool.",
+  "name": "Forged Hand Axe",
+  "description": "Forged Hand Axe. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "axe",
@@ -3058,7 +3058,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "HA",
+  "icon": "FH",
   "color": "#8A8F96",
   "tool": {
    "type": "Axe",
@@ -3285,8 +3285,8 @@
  },
  {
   "id": "hand_scythe_forged",
-  "name": "Hand Scythe Forged",
-  "description": "Hand Scythe Forged. A tool for reaping.",
+  "name": "Forged Hand Scythe",
+  "description": "Forged Hand Scythe. A tool for reaping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -3303,7 +3303,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "HS",
+  "icon": "FH",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -4256,8 +4256,8 @@
  },
  {
   "id": "machete_forged",
-  "name": "Machete Forged",
-  "description": "Machete Forged. A melee weapon (slash).",
+  "name": "Forged Machete",
+  "description": "Forged Machete. A melee weapon (slash).",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -4273,7 +4273,7 @@
    "edged",
    "weapon"
   ],
-  "icon": "MF",
+  "icon": "FM",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -5036,8 +5036,8 @@
  },
  {
   "id": "needle_forged",
-  "name": "Needle Forged",
-  "description": "Needle Forged. A tool for sewing.",
+  "name": "Forged Needle",
+  "description": "Forged Needle. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -5053,7 +5053,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "NF",
+  "icon": "FN",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -5336,8 +5336,8 @@
  },
  {
   "id": "pick_axe_forged",
-  "name": "Pick Axe Forged",
-  "description": "Pick Axe Forged. A tool.",
+  "name": "Forged Pick Axe",
+  "description": "Forged Pick Axe. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "axe",
@@ -5353,7 +5353,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "PA",
+  "icon": "FP",
   "color": "#8A8F96",
   "tool": {
    "type": "Pickaxe",
@@ -6118,8 +6118,8 @@
  },
  {
   "id": "sheep_shears_forged",
-  "name": "Sheep Shears Forged",
-  "description": "Sheep Shears Forged. A tool for shearing.",
+  "name": "Forged Sheep Shears",
+  "description": "Forged Sheep Shears. A tool for shearing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -6135,7 +6135,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "SS",
+  "icon": "FS",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -6357,8 +6357,8 @@
  },
  {
   "id": "sledgehammer_forged",
-  "name": "Sledgehammer Forged",
-  "description": "Sledgehammer Forged. A tool.",
+  "name": "Forged Sledgehammer",
+  "description": "Forged Sledgehammer. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "hammer",
@@ -6374,7 +6374,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "SF",
+  "icon": "FS",
   "color": "#8A8F96",
   "tool": {
    "type": "Hammer",
@@ -6774,8 +6774,8 @@
  },
  {
   "id": "spade_forged",
-  "name": "Spade Forged",
-  "description": "Spade Forged. A tool for digging.",
+  "name": "Forged Spade",
+  "description": "Forged Spade. A tool for digging.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6791,7 +6791,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "SF",
+  "icon": "FS",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -7480,8 +7480,8 @@
  },
  {
   "id": "wood_axe_forged",
-  "name": "Wood Axe Forged",
-  "description": "Wood Axe Forged. A tool.",
+  "name": "Forged Wood Axe",
+  "description": "Forged Wood Axe. A tool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "axe",
@@ -7498,7 +7498,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "WA",
+  "icon": "FW",
   "color": "#8A8F96",
   "tool": {
    "type": "Axe",

@@ -396,6 +396,18 @@
   "category": "Unpacking"
  },
  {
+  "id": "unpack_beer_pack",
+  "name": "Open Beer Pack",
+  "inputs": [
+   "beer_pack:1"
+  ],
+  "outputs": [
+   "beer_can:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
   "id": "unpack_3030_box",
   "name": "Open Box of .30-30s",
   "inputs": [

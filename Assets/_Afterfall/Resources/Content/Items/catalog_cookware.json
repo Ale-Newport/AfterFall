@@ -2,7 +2,7 @@
  {
   "id": "baking_pan",
   "name": "Baking Pan",
-  "description": "Baking Pan. Cookware; heavy enough to swing in a pinch.",
+  "description": "Baking Pan. Cookware: it bakes bread, pies, cakes and cookies at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -29,14 +29,21 @@
    "knockback": 0.6,
    "critChance": 0.05,
    "staminaCost": 8.1,
-   "wearPerUse": 1
+   "wearPerUse": 1,
+   "actions": [
+    "bake"
+   ]
   },
   "art": {
    "shape": "tray",
    "colors": [
-    "#3A3A3E",
-    "#2B2B2B"
-   ]
+    "#5E6166"
+   ],
+   "p": {
+    "h": 0.05,
+    "w": 0.33,
+    "d": 0.23
+   }
   },
   "loot": [
    {
@@ -50,7 +57,7 @@
  {
   "id": "baking_tray",
   "name": "Baking Tray",
-  "description": "Baking Tray. Cookware; heavy enough to swing in a pinch.",
+  "description": "Baking Tray. Cookware: it bakes bread, pies, cakes and cookies at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -77,7 +84,10 @@
    "knockback": 0.6,
    "critChance": 0.05,
    "staminaCost": 8.1,
-   "wearPerUse": 1
+   "wearPerUse": 1,
+   "actions": [
+    "bake"
+   ]
   },
   "art": {
    "shape": "tray",
@@ -98,7 +108,7 @@
  {
   "id": "basting_brush",
   "name": "Basting Brush",
-  "description": "Basting Brush. A kitchen tool.",
+  "description": "Basting Brush. A kitchen tool: it glazes pies before they bake.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -117,7 +127,7 @@
   "icon": "BB",
   "color": "#C9CDD2",
   "art": {
-   "shape": "spatula",
+   "shape": "basting_brush",
    "colors": [
     "#C9CDD2",
     "#2B2B2B"
@@ -136,7 +146,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "baste"
+   ]
+  }
  },
  {
   "id": "beer",
@@ -263,41 +288,43 @@
  {
   "id": "beer_pack",
   "name": "Beer Pack",
-  "description": "Beer Pack. A kitchen tool.",
-  "category": "Tool",
+  "description": "Beer Pack. Six cans of beer; open the pack for them.",
+  "category": "FoodMedicine",
   "family": "cookware",
   "subcategory": "other",
-  "material": "metal",
   "rarity": "common",
   "reference": [
    "Base.BeerPack"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.122,
+  "maxStack": 1,
+  "weight": 2.138,
   "maxDurability": 0,
-  "tags": [
-   "utensil"
-  ],
   "icon": "BP",
-  "color": "#C9CDD2",
+  "color": "#C8A040",
   "art": {
    "shape": "drink_can",
    "colors": [
-    "#C9CDD2",
-    "#2B2B2B"
+    "#C8A040",
+    "#2E5E9E"
    ]
   },
   "loot": [
    {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
     "in": "kitchen",
-    "weight": 1.0,
+    "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
     "in": "counter",
-    "weight": 0.3,
+    "weight": 0.2,
     "min": 1,
     "max": 1
    }
@@ -434,45 +461,30 @@
  {
   "id": "bottle_opener",
   "name": "Bottle Opener",
-  "description": "Bottle Opener. Holds water and other drinks; fill it at a water source.",
+  "description": "Bottle Opener. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "bottle",
+  "material": "metal",
   "rarity": "common",
   "reference": [
    "Base.BottleOpener"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.175,
+  "maxStack": 4,
+  "weight": 0.105,
   "maxDurability": 0,
   "tags": [
-   "vessel"
+   "utensil"
   ],
   "icon": "BO",
-  "color": "#3E7B3A",
-  "fluid": {
-   "capacityMl": 750,
-   "accepts": [
-    "water",
-    "drink"
-   ],
-   "sipMl": 250,
-   "heatproof": false,
-   "startsWith": "",
-   "startsMl": 0
-  },
+  "color": "#C9CDD2",
   "art": {
-   "shape": "bottle",
+   "shape": "bottle_opener",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#5E6166",
-    "#9FC4E0"
-   ],
-   "p": {
-    "fill": 0.0
-   }
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
   },
   "loot": [
    {
@@ -482,61 +494,43 @@
     "max": 1
    },
    {
-    "in": "store",
+    "in": "counter",
     "weight": 0.3,
     "min": 1,
     "max": 1
-   },
-   {
-    "in": "general",
-    "weight": 0.2,
-    "min": 1,
-    "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "bottle_opener_keychain",
   "name": "Bottle Opener Keychain",
-  "description": "Bottle Opener Keychain. Holds water and other drinks; fill it at a water source.",
+  "description": "Bottle Opener Keychain. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "bottle",
+  "material": "metal",
   "rarity": "common",
   "reference": [
    "Base.BottleOpener_Keychain"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.22,
+  "maxStack": 4,
+  "weight": 0.132,
   "maxDurability": 0,
   "tags": [
-   "vessel"
+   "utensil"
   ],
   "icon": "BO",
-  "color": "#3E7B3A",
-  "fluid": {
-   "capacityMl": 750,
-   "accepts": [
-    "water",
-    "drink"
-   ],
-   "sipMl": 250,
-   "heatproof": false,
-   "startsWith": "",
-   "startsMl": 0
-  },
+  "color": "#C9CDD2",
   "art": {
-   "shape": "bottle",
+   "shape": "bottle_opener",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#5E6166",
-    "#9FC4E0"
-   ],
-   "p": {
-    "fill": 0.0
-   }
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
   },
   "loot": [
    {
@@ -546,18 +540,15 @@
     "max": 1
    },
    {
-    "in": "store",
+    "in": "counter",
     "weight": 0.3,
     "min": 1,
     "max": 1
-   },
-   {
-    "in": "general",
-    "weight": 0.2,
-    "min": 1,
-    "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "bowl",
@@ -1262,8 +1253,8 @@
  },
  {
   "id": "bucket_forged",
-  "name": "Bucket Forged",
-  "description": "Bucket Forged. Holds water and other drinks; fill it at a water source.",
+  "name": "Forged Bucket",
+  "description": "Forged Bucket. Holds water and other drinks; fill it at a water source.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1279,7 +1270,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "BF",
+  "icon": "FB",
   "color": "#8A8F96",
   "fluid": {
    "capacityMl": 10000,
@@ -1862,7 +1853,7 @@
  {
   "id": "carving_fork",
   "name": "Carving Fork",
-  "description": "Carving Fork. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
+  "description": "Carving Fork. A kitchen tool: it turns food in the pan. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -1901,6 +1892,21 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "turn"
+   ]
+  },
   "comfort": {
    "kind": "tableware"
   }
@@ -1973,7 +1979,7 @@
  {
   "id": "cheese_grater",
   "name": "Cheese Grater",
-  "description": "Cheese Grater. A kitchen tool.",
+  "description": "Cheese Grater. A kitchen tool: it grates cheese and potatoes.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -2011,7 +2017,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "grate"
+   ]
+  }
  },
  {
   "id": "chopsticks",
@@ -2727,7 +2748,7 @@
  {
   "id": "corkscrew",
   "name": "Corkscrew",
-  "description": "Corkscrew. A kitchen tool.",
+  "description": "Corkscrew. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -2746,7 +2767,7 @@
   "icon": "C",
   "color": "#C9CDD2",
   "art": {
-   "shape": "can_opener",
+   "shape": "corkscrew",
    "colors": [
     "#C9CDD2",
     "#2B2B2B"
@@ -2765,7 +2786,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "cutting_board_plastic",
@@ -3202,8 +3226,8 @@
  },
  {
   "id": "fork_forged",
-  "name": "Fork Forged",
-  "description": "Fork Forged. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
+  "name": "Forged Fork",
+  "description": "Forged Fork. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -3637,7 +3661,7 @@
  {
   "id": "griddle_pan",
   "name": "Griddle Pan",
-  "description": "Griddle Pan. Cookware; heavy enough to swing in a pinch.",
+  "description": "Griddle Pan. Cookware: it fries eggs, fish, meat and vegetables at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -3664,7 +3688,10 @@
    "knockback": 0.6,
    "critChance": 0.05,
    "staminaCost": 8.1,
-   "wearPerUse": 1
+   "wearPerUse": 1,
+   "actions": [
+    "fry"
+   ]
   },
   "art": {
    "shape": "pan",
@@ -3795,41 +3822,48 @@
  {
   "id": "ice_pick",
   "name": "Ice Pick",
-  "description": "Ice Pick. A kitchen tool.",
+  "description": "Ice Pick. A slim steel spike for breaking ice; a stabbing weapon in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
-  "material": "metal",
   "rarity": "common",
   "reference": [
    "Base.IcePick"
   ],
-  "handling": "light",
-  "maxStack": 4,
-  "weight": 0.104,
-  "maxDurability": 0,
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.149,
+  "maxDurability": 459,
   "tags": [
-   "utensil"
+   "weapon"
   ],
   "icon": "IP",
-  "color": "#C9CDD2",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.7,
+   "cooldown": 0.45,
+   "range": 1.4,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
   "art": {
-   "shape": "awl",
-   "colors": [
-    "#C9CDD2",
-    "#2B2B2B"
-   ]
+   "shape": "awl"
   },
   "loot": [
    {
     "in": "kitchen",
-    "weight": 1.0,
+    "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
     "in": "counter",
-    "weight": 0.3,
+    "weight": 0.2,
     "min": 1,
     "max": 1
    }
@@ -4089,8 +4123,8 @@
  },
  {
   "id": "kitchen_knife_forged",
-  "name": "Kitchen Knife Forged",
-  "description": "Kitchen Knife Forged. A melee weapon (stab).",
+  "name": "Forged Kitchen Knife",
+  "description": "Forged Kitchen Knife. A melee weapon (stab).",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "knife",
@@ -4106,7 +4140,7 @@
    "edged",
    "weapon"
   ],
-  "icon": "KK",
+  "icon": "FK",
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
@@ -4145,7 +4179,7 @@
  {
   "id": "kitchen_tongs",
   "name": "Kitchen Tongs",
-  "description": "Kitchen Tongs. A kitchen tool.",
+  "description": "Kitchen Tongs. A kitchen tool: it turns food in the pan.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -4183,7 +4217,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "turn"
+   ]
+  }
  },
  {
   "id": "knife_fillet",
@@ -4353,7 +4402,7 @@
  {
   "id": "ladle",
   "name": "Ladle",
-  "description": "Ladle. A kitchen tool.",
+  "description": "Ladle. A kitchen tool: it stirs pots and mixes doughs and batters.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -4391,7 +4440,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "stir"
+   ]
+  }
  },
  {
   "id": "lunchbox",
@@ -4509,8 +4573,8 @@
  },
  {
   "id": "meat_cleaver_forged",
-  "name": "Meat Cleaver Forged",
-  "description": "Meat Cleaver Forged. A melee weapon (stab).",
+  "name": "Forged Meat Cleaver",
+  "description": "Forged Meat Cleaver. A melee weapon (stab).",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "knife",
@@ -4526,7 +4590,7 @@
    "edged",
    "weapon"
   ],
-  "icon": "MC",
+  "icon": "FM",
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
@@ -4632,8 +4696,8 @@
  },
  {
   "id": "muffin_tray",
-  "name": "Tray Muffin",
-  "description": "Tray Muffin. Cookware; heavy enough to swing in a pinch.",
+  "name": "Muffin Tray",
+  "description": "Muffin Tray. Cookware for muffins and biscuits; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -4648,7 +4712,7 @@
   "tags": [
    "cookware"
   ],
-  "icon": "TM",
+  "icon": "MT",
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
@@ -4663,10 +4727,10 @@
    "wearPerUse": 1
   },
   "art": {
-   "shape": "tray",
+   "shape": "muffin_tray",
    "colors": [
-    "#3A3A3E",
-    "#2B2B2B"
+    "#8A8F96",
+    "#5E6166"
    ]
   },
   "loot": [
@@ -4856,7 +4920,7 @@
  {
   "id": "p38",
   "name": "P-38 Opener",
-  "description": "P-38 Opener. A kitchen tool.",
+  "description": "P-38 Opener. A kitchen tool: it opens sealed tins.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -4894,7 +4958,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "open_can"
+   ]
+  }
  },
  {
   "id": "paintbucket",
@@ -4966,7 +5045,7 @@
  {
   "id": "pan",
   "name": "Pan",
-  "description": "Pan. Cookware; heavy enough to swing in a pinch.",
+  "description": "Pan. Cookware: it fries eggs, fish, meat and vegetables at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -4993,7 +5072,10 @@
    "knockback": 0.6,
    "critChance": 0.05,
    "staminaCost": 8.1,
-   "wearPerUse": 1
+   "wearPerUse": 1,
+   "actions": [
+    "fry"
+   ]
   },
   "art": {
    "shape": "pan",
@@ -5016,8 +5098,8 @@
  },
  {
   "id": "pan_forged",
-  "name": "Pan Forged",
-  "description": "Pan Forged. Cookware; heavy enough to swing in a pinch.",
+  "name": "Forged Pan",
+  "description": "Forged Pan. Cookware: it fries eggs, fish, meat and vegetables at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -5032,7 +5114,7 @@
   "tags": [
    "cookware"
   ],
-  "icon": "PF",
+  "icon": "FP",
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
@@ -5044,7 +5126,10 @@
    "knockback": 0.6,
    "critChance": 0.05,
    "staminaCost": 8.1,
-   "wearPerUse": 1
+   "wearPerUse": 1,
+   "actions": [
+    "fry"
+   ]
   },
   "art": {
    "shape": "pan",
@@ -5068,7 +5153,7 @@
  {
   "id": "pizza_cutter",
   "name": "Pizza Cutter",
-  "description": "Pizza Cutter. A kitchen tool.",
+  "description": "Pizza Cutter. A kitchen tool: it slices pizza and pies.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -5087,7 +5172,7 @@
   "icon": "PC",
   "color": "#C9CDD2",
   "art": {
-   "shape": "can_opener",
+   "shape": "pizza_cutter",
    "colors": [
     "#C9CDD2",
     "#2B2B2B"
@@ -5106,7 +5191,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "slice"
+   ]
+  }
  },
  {
   "id": "plastic_cup",
@@ -5359,7 +5459,7 @@
  {
   "id": "pot",
   "name": "Pot",
-  "description": "Pot. Holds water and other drinks; fill it at a water source.",
+  "description": "Pot. Holds water and boils water, eggs and pasta at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -5373,6 +5473,7 @@
   "weight": 1.461,
   "maxDurability": 0,
   "tags": [
+   "cookware",
    "vessel"
   ],
   "icon": "P",
@@ -5420,14 +5521,29 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 8,
+   "cooldown": 1.0,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.6,
+   "wearPerUse": 1,
+   "actions": [
+    "boil"
+   ]
+  },
   "salvage": [
    "scrap_metal:1"
   ]
  },
  {
   "id": "pot_forged",
-  "name": "Pot Forged",
-  "description": "Pot Forged. Holds water and other drinks; fill it at a water source.",
+  "name": "Forged Pot",
+  "description": "Forged Pot. Holds water and boils water, eggs and pasta at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -5441,9 +5557,10 @@
   "weight": 1.595,
   "maxDurability": 0,
   "tags": [
+   "cookware",
    "vessel"
   ],
-  "icon": "PF",
+  "icon": "FP",
   "color": "#8A8F96",
   "fluid": {
    "capacityMl": 3000,
@@ -5488,6 +5605,21 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 8,
+   "cooldown": 1.0,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.6,
+   "wearPerUse": 1,
+   "actions": [
+    "boil"
+   ]
+  },
   "salvage": [
    "scrap_metal:1"
   ]
@@ -5495,7 +5627,7 @@
  {
   "id": "roasting_pan",
   "name": "Roasting Pan",
-  "description": "Roasting Pan. Cookware; heavy enough to swing in a pinch.",
+  "description": "Roasting Pan. Cookware: it bakes bread, pies, cakes and cookies at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "pan",
@@ -5522,14 +5654,21 @@
    "knockback": 0.6,
    "critChance": 0.05,
    "staminaCost": 8.1,
-   "wearPerUse": 1
+   "wearPerUse": 1,
+   "actions": [
+    "bake"
+   ]
   },
   "art": {
-   "shape": "pan",
+   "shape": "tray",
    "colors": [
-    "#3A3A3E",
-    "#2B2B2B"
-   ]
+    "#3A3A3E"
+   ],
+   "p": {
+    "h": 0.075,
+    "w": 0.4,
+    "d": 0.28
+   }
   },
   "loot": [
    {
@@ -5538,15 +5677,12 @@
     "min": 1,
     "max": 1
    }
-  ],
-  "salvage": [
-   "scrap_metal:1"
   ]
  },
  {
   "id": "rolling_pin",
   "name": "Rolling Pin",
-  "description": "Rolling Pin. A kitchen tool.",
+  "description": "Rolling Pin. A kitchen tool: it rolls out dough for pies and pizza.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5584,36 +5720,67 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "roll"
+   ]
+  }
  },
  {
   "id": "saucepan",
   "name": "Saucepan",
-  "description": "Saucepan. A kitchen tool.",
+  "description": "Saucepan. Holds water and boils water, eggs and pasta at a fire; heavy enough to swing in a pinch.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
-  "material": "metal",
   "rarity": "common",
   "reference": [
    "Base.Saucepan",
    "Base.SaucepanCopper"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.138,
+  "maxStack": 1,
+  "weight": 1.149,
   "maxDurability": 0,
   "tags": [
-   "utensil"
+   "cookware",
+   "vessel"
   ],
   "icon": "S",
-  "color": "#C9CDD2",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
   "art": {
-   "shape": "pot",
+   "shape": "saucepan",
    "colors": [
-    "#C9CDD2",
-    "#2B2B2B"
-   ]
+    "#2E5E9E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
   },
   "loot": [
    {
@@ -5623,12 +5790,33 @@
     "max": 1
    },
    {
-    "in": "counter",
+    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 8,
+   "cooldown": 1.0,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.6,
+   "wearPerUse": 1,
+   "actions": [
+    "boil"
+   ]
+  }
  },
  {
   "id": "silver_cup",
@@ -5701,7 +5889,7 @@
  {
   "id": "skewers_wooden",
   "name": "Wooden Skewers",
-  "description": "Wooden Skewers. A kitchen tool.",
+  "description": "Wooden Skewers. A kitchen tool: it toasts marshmallows over a fire.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -5739,12 +5927,27 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "skewer"
+   ]
+  }
  },
  {
   "id": "spatula",
   "name": "Spatula",
-  "description": "Spatula. A kitchen tool.",
+  "description": "Spatula. A kitchen tool: it turns food in the pan.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5782,12 +5985,27 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "turn"
+   ]
+  }
  },
  {
   "id": "spoon",
   "name": "Spoon",
-  "description": "Spoon. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
+  "description": "Spoon. A kitchen tool: it stirs pots and mixes doughs and batters. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5828,6 +6046,21 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "stir"
+   ]
+  },
   "comfort": {
    "kind": "tableware"
   }
@@ -5835,7 +6068,7 @@
  {
   "id": "spoon_bone",
   "name": "Spoon Bone",
-  "description": "Spoon Bone. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
+  "description": "Spoon Bone. A kitchen tool: it stirs pots and mixes doughs and batters. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5874,14 +6107,29 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "stir"
+   ]
+  },
   "comfort": {
    "kind": "tableware"
   }
  },
  {
   "id": "spoon_forged",
-  "name": "Spoon Forged",
-  "description": "Spoon Forged. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
+  "name": "Forged Spoon",
+  "description": "Forged Spoon. A kitchen tool: it stirs pots and mixes doughs and batters. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5897,7 +6145,7 @@
   "tags": [
    "utensil"
   ],
-  "icon": "SF",
+  "icon": "FS",
   "color": "#C9CDD2",
   "art": {
    "shape": "spoon",
@@ -5920,6 +6168,21 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "stir"
+   ]
+  },
   "comfort": {
    "kind": "tableware"
   }
@@ -6046,7 +6309,7 @@
  {
   "id": "strainer",
   "name": "Strainer",
-  "description": "Strainer. A kitchen tool.",
+  "description": "Strainer. A kitchen tool: it drains pasta.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -6065,7 +6328,7 @@
   "icon": "S",
   "color": "#C9CDD2",
   "art": {
-   "shape": "bowl",
+   "shape": "strainer",
    "colors": [
     "#C9CDD2",
     "#2B2B2B"
@@ -6084,7 +6347,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "strain"
+   ]
+  }
  },
  {
   "id": "teacup",
@@ -6200,7 +6478,7 @@
  {
   "id": "tin_opener",
   "name": "Tin Opener",
-  "description": "Tin Opener. A kitchen tool.",
+  "description": "Tin Opener. A kitchen tool: it opens sealed tins.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -6239,7 +6517,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "open_can"
+   ]
+  }
  },
  {
   "id": "vinegar_jug",
@@ -6436,7 +6729,7 @@
  {
   "id": "whisk",
   "name": "Whisk",
-  "description": "Whisk. A kitchen tool.",
+  "description": "Whisk. A kitchen tool: it stirs pots and mixes doughs and batters.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -6474,7 +6767,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "stir"
+   ]
+  }
  },
  {
   "id": "wooden_fork",
@@ -6525,7 +6833,7 @@
  {
   "id": "wooden_spoon",
   "name": "Wooden Spoon",
-  "description": "Wooden Spoon. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
+  "description": "Wooden Spoon. A kitchen tool: it stirs pots and mixes doughs and batters. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -6564,6 +6872,21 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "None",
+   "damage": 0,
+   "cooldown": 0.8,
+   "range": 1.0,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.0,
+   "wearPerUse": 1,
+   "actions": [
+    "stir"
+   ]
+  },
   "comfort": {
    "kind": "tableware"
   }

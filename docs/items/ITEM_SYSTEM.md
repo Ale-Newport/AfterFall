@@ -49,7 +49,7 @@ its id.
 | Block | Type | What it enables | Rules |
 |---|---|---|---|
 | `consumable` | `ConsumableEffect` | instant effect when used (bandage, medkit; the original food) | `SurvivalRules.Apply` |
-| `food` | `FoodStats` | eating, spoiling, cooking, food poisoning | `FoodRules` |
+| `food` | `FoodStats` | eating, spoiling, cooking, food poisoning; a sealed tin needs a tin opener or a knife; a dish keeps its pot, pan or bowl (see "The kitchen") | `FoodRules` |
 | `fluid` | `FluidContainerStats` | holding a fluid; fill, pour, drink, empty, boil | `FluidRules` |
 | `wear` | `WearableStats` | worn in an equipment slot (`EquipSlot`: head, face, eyes, ears, neck, torso layers, vest, hands, arm and leg guards, legs, feet, back, belt, finger, wrist, underwear): insulation, wind and rain, scratch and bite protection | `WearRules`: one item per slot in the survivor's worn inventory (saved, dropped on death); felt temperature and protection from infected hits |
 | `container` | `ContainerStats` | a bag or case with its own slots and weight limit | `BagRules`: put in, take out, empty; contents live in `ItemState.Contents` (saved and dropped with the bag) and weigh less by the bag's `weightReduction` while carried; never a bag that is not empty inside another |
@@ -173,8 +173,10 @@ pods. Animal husbandry (feed, brains, leashes, pet bowls) is not a system yet an
 A recipe can name the tools it needs (`RecipeDefinition.Tools`), each as a tool action: `saw`, `sew`, `punch`,
 `carve`, `cut`, `smith` (an anvil), `hammer`, `grip` (tongs or pliers), `drill`, `measure`, `screw`, `inspect` (a
 loupe), `shape` (a clay tool), `scrape` (a fleshing tool), `heading`, `knap`, `press` (an oil press), `draw` (a draw
-plate), `stoke` (bellows), `snip`, `grind` (a mortar and pestle), `file` or `sharpen`. `carve|cut` means either
-one will do. `ToolActions` (Domain/Items) finds the tool, describes it to the player ("a chisel or a knife") and
+plate), `stoke` (bellows), `snip`, `grind` (a mortar and pestle), `file` or `sharpen`; and in the kitchen `boil` (a
+pot or saucepan), `fry` (a frying pan), `bake` (a baking tray or pan), `stir` (a spoon, ladle or whisk), `turn` (a
+spatula, tongs or a carving fork), `grate`, `roll`, `strain`, `slice` (a pizza cutter), `skewer` and `baste`.
+`carve|cut` means either one will do. `ToolActions` (Domain/Items) finds the tool, describes it to the player ("a chisel or a knife") and
 wears it.
 
 - **Where tools are found.** In the backpack first, then in the storage of complete structures within
@@ -192,6 +194,40 @@ wears it.
   (`SharpenRules`, `GameSession.Sharpen`, `BodyAction.Saw`, applied at the contact). Each sharpening restores
   35 % of its full durability, never above new, and wears the sharpener; a blade at 95 % or more is "already
   sharp".
+
+## The kitchen
+
+Cooking is crafting at a lit campfire with the kitchen's tools (`catalog_kitchen`, 118 recipes; tools by action, as above):
+
+- **The dish keeps its vessel.** A stew, a soup, a pot of pasta or rice, an omelette or a pan of fried vegetables is
+  made in the pot, forged pot, saucepan, pan or bucket it names, and keeps it (`FoodStats.Returns`): eating it gives the
+  vessel back. Served into bowls by hand (with a spoon or ladle; pasta through a strainer), a pot fills two bowls, a
+  bucket four, and the empty pot comes back. Bowls of stew, soup, pasta and rice keep their bowl or clay bowl the same
+  way. Hot dishes warm whoever eats them; a pot holds two servings and a bucket four.
+- **Pots** take water and pasta or rice by hand, then simmer at the fire (stirred); stews are meat (beef, venison,
+  rabbit or chicken) with potato and carrots, soups are vegetables (cabbage, tomato, mushroom, leek), and a bucket
+  holds a double batch. A pot also boils and poaches eggs.
+- **Pans** fry eggs (scrambled, folded into an omelette), fish, chicken, shrimp, oysters, squid, tofu, onion rings,
+  chips, pancakes, grated potato pancakes, burgers, tacos and a warmed burrito, turned with a spatula or tongs.
+- **Baking**: bread, baguette, pie and cake doughs and five cookie doughs are mixed by hand and baked at the fire on a
+  baking tray or pan; muffin and biscuit trays are filled by hand and give the tray back with the bake. A meat pie is
+  rolled, filled, basted and baked; a sweet pie takes apples, pumpkin, wild berries or strawberries; a pizza is rolled,
+  grated and baked. A whole pie cuts into six slices and a pizza into four (a pizza cutter, or a knife). S'mores toast
+  on skewers.
+- **Cold food**: salads and fruit salads in a bowl and sandwiches, cut with a knife.
+- **Tins are sealed** (`FoodStats.Sealed`, `FoodRules.OpenerRequirement`): eating one needs a tin opener or a knife in
+  the backpack or in storage within reach. The opener is kept; a knife wears a little. The item's details say so.
+- **Colonists eat the catalogue's food** (`ColonySystem.BestConsumable`, `ExecuteEat`): they pick what fills them best
+  without waste, judged as it is now (stale food feeds less), and leave rotten food, raw meat and fish that must be
+  cooked, and tins nobody can open (an opener or a knife in their hands or the same store). They keep the bowl or pot,
+  can get food poisoning from stale food, remember a hot meal, and count the catalogue's food as food in store.
+
+Kitchen names were tidied ("Pot of Water and Pasta", "Bowl of Stew", "Forged Pot", "Slice of Pizza", "Processed
+Cheese"); a saucepan is a small pot (it held nothing before), an ice pick is a stabbing weapon, corkscrews and bottle
+openers are tableware, and a beer pack opens into six cans. New models: a saucepan, a pizza cutter, a strainer, a
+corkscrew, a basting brush, a bottle opener, a muffin tray (empty or filled) and a frying pan set down with a meal in
+it. Every dish shows what it holds: an open pot or saucepan of stew, soup, pasta or water, a bucket of soup, a bowl of
+stew or salad, a pan of eggs or vegetables, a tray of muffins.
 
 ## Comforts
 
@@ -306,6 +342,8 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   crate and a lit campfire: refused without the tool, then crafted with it (the tool is the one found, it
   wears and the outputs arrive); sharpening a blade worn to half with a whetstone or file (`sharpen`, `file`); keeping a comfort in a
   settlement's crate, where a recruited colonist must name its kind among their morale reasons, and not before (`comfort`);
+  eating a sealed tin, refused without an opener and eaten with each tin opener (`open_can`); every sealed tin is also
+  refused before it is eaten with an opener;
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -385,4 +423,4 @@ Needs whose system does not exist yet (animals, fishing and trapping, sleeping g
 explosives, music, smoking, cosmetics, and tool actions such as prying, wrenching or treating wounds) keep an
 item at VISUALIZED or lower; the coverage report lists them per family. Firearms, ammunition, accessories,
 lights, fire starting, seeds, fertiliser, sprays, the tilling, digging and reaping tool actions, the crafting
-tool actions, sharpening and comforts are implemented and swept.
+tool actions (the kitchen's too), sharpening, comforts and opening tins are implemented and swept.

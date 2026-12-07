@@ -262,7 +262,7 @@ NOUNS = {
 
 
 # Words that read better before the noun when an id puts them after it ("kneepad_tactical" -> "Tactical Knee Pad").
-FRONT = {"army", "military", "police", "swat", "sheriff", "ranger", "tactical", "rigid", "novelty", "drab", "fancy", "cheap",
+FRONT = {"forged", "army", "military", "police", "swat", "sheriff", "ranger", "tactical", "rigid", "novelty", "drab", "fancy", "cheap",
          "expensive", "classic", "digital", "sport", "sports", "workman", "protective", "civ", "civilian", "kids", "travel", "medical",
          "light", "heavy", "padded", "improvised", "crafted", "crude", "simple", "large", "small", "big", "mini", "long", "short", "old",
          "modern", "normal", "angus", "holstein", "simmental", "landrace", "appalachian", "swamp", "diamond", "ruby", "sapphire",
@@ -286,8 +286,33 @@ def plural(word):
     return word + "s"
 
 
+# Kitchen names the words alone get wrong ("Water Pot Pasta", "Processedcheese").
+KEY_NAMES = {
+    "water_pot_pasta": "Pot of Water and Pasta", "water_pot_pasta_forged": "Forged Pot of Water and Pasta",
+    "water_pot_rice": "Pot of Water and Rice", "water_pot_rice_forged": "Forged Pot of Water and Rice",
+    "water_saucepan_pasta": "Saucepan of Water and Pasta", "water_saucepan_rice": "Saucepan of Water and Rice",
+    "pasta_pot": "Pot of Pasta", "pasta_pot_forged": "Forged Pot of Pasta", "rice_pot": "Pot of Rice", "rice_pot_forged": "Forged Pot of Rice",
+    "pasta_pan": "Saucepan of Pasta", "rice_pan": "Saucepan of Rice", "pot_soup_forged": "Forged Pot of Soup", "pot_stew_forged": "Forged Pot of Stew",
+    "omelette": "Omelette in a Pan", "omelette_forged": "Omelette in a Forged Pan", "pan_fried_vegetables": "Pan of Fried Vegetables",
+    "pan_fried_vegetables_forged": "Forged Pan of Fried Vegetables", "griddle_pan_fried_vegetables": "Griddle Pan of Fried Vegetables",
+    "stew_bowl": "Bowl of Stew", "stew_bowl_clay": "Clay Bowl of Stew", "soup_bowl": "Bowl of Soup", "soup_bowl_clay": "Clay Bowl of Soup",
+    "pasta_bowl": "Bowl of Pasta", "pasta_bowl_clay": "Clay Bowl of Pasta", "rice_bowl": "Bowl of Rice", "rice_bowl_clay": "Clay Bowl of Rice",
+    "bean_bowl": "Bowl of Beans", "cereal_bowl": "Bowl of Cereal", "ramen_bowl": "Bowl of Ramen", "salad_clay": "Salad in a Clay Bowl",
+    "fruit_salad_clay": "Fruit Salad in a Clay Bowl", "baking_tray_muffin": "Tray of Muffin Batter", "muffintray_biscuit": "Tray of Biscuit Dough",
+    "muffin_tray": "Muffin Tray", "cake_batter": "Cake Batter", "cake_prep": "Cake Ready to Bake", "pie_prep": "Pie Ready to Bake",
+    "pie_dough": "Pie Dough", "cookies_oatmeal_dough": "Oatmeal Cookie Dough", "cookies_shortbread_dough": "Shortbread Dough",
+    "cookies_sugar_dough": "Sugar Cookie Dough", "cookies_chocolate_dough": "Chocolate Cookie Dough",
+    "cookie_chocolate_chip_dough": "Chocolate Chip Cookie Dough", "cake_cheese_cake": "Cheesecake", "cake_strawberry_shortcake": "Strawberry Shortcake",
+    "cake_velvet": "Red Velvet Cake", "cake_forest": "Black Forest Cake", "pie_key": "Key Lime Pie", "pie": "Slice of Pie",
+    "pizza_whole": "Whole Pizza", "pizza": "Slice of Pizza", "chocolate_chips": "Chocolate Chips", "processedcheese": "Processed Cheese",
+    "buns_hamburger": "Hamburger Buns", "tv_dinner": "TV Dinner", "chocolate_snack_cakes": "Chocolate Snack Cakes",
+}
+
+
 def display_name(key, family=""):
     """A readable English name for an AFTERFALL key."""
+    if key in KEY_NAMES:
+        return KEY_NAMES[key]
     toks = key.split("_")
     # "nails_box" -> "Box of Nails" (not for bags, drinks or the containers themselves).
     if len(toks) > 1 and toks[-1] in PACKS and family not in ("bag", "drink", "cookware") and toks[-2] not in CONTAINER_NOUNS:

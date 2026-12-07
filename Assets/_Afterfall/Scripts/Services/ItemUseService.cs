@@ -37,7 +37,7 @@ namespace Afterfall.Services
         {
             if (!Ready(out OpResult fail)) return fail;
             float before = _s.Player.Vitals.Sickness;
-            OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng);
+            OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng, _s.ToolSources());
             return Report(r, before);
         }
 

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Events;
@@ -106,15 +107,16 @@ namespace Afterfall.Presentation.UI
             }
         }
 
-        /// <summary>"Morale 62, content (heading for 70): a bed under a roof +8, well fed +6, Mara died −20".</summary>
+        /// <summary>The most reasons a mood line names; the rest are counted.</summary>
+        private const int MoodReasons = 8;
+
+        /// <summary>"Morale 62, content (heading for 70): Mara died −20, a bed under a roof +8, well fed +6": the strongest reasons first.</summary>
         private static string MoodLine(ColonistState c)
         {
             var parts = new List<string>();
-            foreach ((string reason, float points) in c.MoraleReasons)
-            {
-                if (parts.Count >= 4) break;
+            foreach ((string reason, float points) in c.MoraleReasons.OrderByDescending(r => System.Math.Abs(r.Points)).Take(MoodReasons))
                 parts.Add($"{reason} {(points > 0 ? "+" : "−")}{System.Math.Abs(points):0}");
-            }
+            if (c.MoraleReasons.Count > MoodReasons) parts.Add($"and {c.MoraleReasons.Count - MoodReasons} more");
             string trend = System.Math.Abs(c.MoraleTarget - c.Morale) < 1f ? "" : $" (heading for {c.MoraleTarget:0})";
             string strike = c.Leaving ? " — has given up on the settlement and is leaving"
                 : c.Striking && c.MiserableHours >= MoraleRules.LeaveWarnHours ? $" — refuses to work, and will leave in about {System.Math.Max(1f, MoraleRules.LeaveAfterHours - c.MiserableHours):0} h unless things improve"

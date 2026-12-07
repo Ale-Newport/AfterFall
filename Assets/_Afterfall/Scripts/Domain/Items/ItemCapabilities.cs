@@ -43,6 +43,9 @@ namespace Afterfall.Domain.Items
         /// <summary>Recognisable food group used by cooking and the UI ("fruit", "meat", "canned", ...).</summary>
         public string Group { get; set; } = "";
 
+        /// <summary>A sealed tin: eaten only with something to open it (<see cref="FoodRules.OpenerRequirement"/>).</summary>
+        public bool Sealed { get; set; }
+
         public float EffectiveHunger => Hunger > 0f ? Hunger : Calories / 8f;
         public float EffectiveRottenHours => RottenHours > 0f ? RottenHours : FreshHours * 2f;
         public bool Perishable => FreshHours > 0f;

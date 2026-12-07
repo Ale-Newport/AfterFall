@@ -489,8 +489,8 @@
  },
  {
   "id": "lantern_hurricane_forged",
-  "name": "Lantern Hurricane Forged",
-  "description": "Lantern Hurricane Forged. Lights 8 m around you for 12 hours on fuel; refill with oil. Lit with a flame.",
+  "name": "Forged Lantern Hurricane",
+  "description": "Forged Lantern Hurricane. Lights 8 m around you for 12 hours on fuel; refill with oil. Lit with a flame.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -503,7 +503,7 @@
   "maxStack": 1,
   "weight": 0.408,
   "maxDurability": 0,
-  "icon": "LH",
+  "icon": "FL",
   "color": "#E8E6E0",
   "art": {
    "shape": "lantern",

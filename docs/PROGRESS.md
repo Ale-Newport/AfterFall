@@ -1,17 +1,17 @@
 # Progress log
 
-_Last updated: 2026-12-07 (the item universe's fifth batch: comforts that cheer colonists from storage, and other uses for household odds and ends, 4046 reference ids TESTED). Earlier: 2026-12-07 (the item universe's fourth batch: tools in crafting and sharpening, 424 recipes that name their tools, 3914 reference ids TESTED). Earlier: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-07 (the item universe's sixth batch: the kitchen, 118 cooking recipes with cooking tools, meals that keep their pot or bowl, sealed tins, colonists eating the catalogue's food, 4064 reference ids TESTED). Earlier: 2026-12-07 (the item universe's fifth batch: comforts that cheer colonists from storage, and other uses for household odds and ends, 4046 reference ids TESTED). Earlier: 2026-12-07 (the item universe's fourth batch: tools in crafting and sharpening, 424 recipes that name their tools, 3914 reference ids TESTED). Earlier: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-12-07: **321/321 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-12-07: **321/321 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-12-07: **328/328 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-07: **328/328 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-12-07: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-12-07: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-12-07: the full tour with comforts in the settlement's crate (Mara names games, washing things and tableware among her reasons): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the tools scene (a board that needs a saw, a knife sharpened on a whetstone; `20e`–`20g`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last scripted tour of the build | 2026-12-07: the full tour with the kitchen scene (`21c3`, `21c4`): **1 failed check** (the hand on the sedan's driver door, by 1 cm and 9°, at about 40 fps while another app loaded the Mac), 0 errors logged; every kitchen check passed. 2026-12-07: the full tour with comforts in the settlement's crate (Mara names games, washing things and tableware among her reasons): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the tools scene (a board that needs a saw, a knife sharpened on a whetstone; `20e`–`20g`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
 | Last model gallery | 2026-12-07: items and icons sections (435 kit shapes, 3275 icons on 23 sheets), 0 errors logged, reviewed by eye. 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
@@ -114,6 +114,40 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Not started
 Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, explosives, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Item universe, sixth batch: the kitchen (2026-12-07)
+- **Cooking** (`catalog_kitchen`, 118 recipes at a lit campfire or by hand): stews, soups, pots of pasta and rice,
+  serving into bowls, eggs, fried food, pancakes, doughs and batters, bread, cakes, cookies, muffins, pies, pizza,
+  s'mores, salads and sandwiches. Eleven kitchen tool actions (boil, fry, bake, stir, turn, grate, roll, strain, slice,
+  skewer, baste) on pots, pans, trays, spoons, ladles, whisks, spatulas, tongs, a grater, a rolling pin, a strainer, a
+  pizza cutter, skewers and a basting brush.
+- **Meals keep their vessel**: a dish in a pot, pan, saucepan or bucket gives it back when eaten or served; bowls of
+  stew, soup, pasta and rice give back the bowl. A pot is two servings, a bucket four; hot dishes warm.
+- **Sealed tins**: eating one needs a tin opener or a knife (the P-38 and tin openers now open them).
+- **Colonists eat the catalogue's food** (`ColonySystem`): the most filling food without waste, judged by freshness;
+  never rotten food, raw meat or a tin they cannot open; the bowl is kept, a hot meal remembered, stale food can upset
+  them, and the catalogue's food counts as food in store.
+- **Fixes**: the saucepan holds water (it was a 0.14 kg utensil); an ice pick is a stabbing weapon; corkscrews and
+  bottle openers (a bottle opener held water) are tableware; a beer pack opens into six cans; kitchen names tidied
+  ("Pot of Water and Pasta", "Forged Pot", "Bowl of Stew", "Slice of Pizza").
+- **Fix**: an empty pot or saucepan is taken in hand like any tool (used, it had answered "The Pot is empty."); it is
+  drunk from only while it holds something.
+- **Models**: a saucepan, a pizza cutter, a strainer, a corkscrew, a basting brush, a bottle opener, a muffin tray
+  (empty or filled) and a frying pan set down with a meal; every dish shows its food (open pots and saucepans, buckets,
+  bowls, pans and trays; pots of water show the water). 73 items still use the stand-in model.
+- **UI**: an item's details say a tin is sealed and what a dish leaves when eaten. The colony panel names a colonist's
+  strongest morale reasons first, up to eight (it showed the first four, so a comfort or a hot meal rarely appeared). The tour cooks a beef stew at the
+  cold-snap campfire (`21c3_cooking_a_stew`), serves two bowls (`21c4_two_bowls_of_stew`), opens a tin with a tin
+  opener, and Mara eats a bowl of stew from the crate and keeps the bowl.
+- **Verification**: `KitchenTests` (7 tests); the sweep proves each kitchen tool by crafting with it and each tin opener
+  on a sealed tin. `tools/run-unity-checks.sh` keeps the display awake (`caffeinate -diu`) while the tour runs, so
+  its clock-timed checks are not failed by a sleeping display. 4064 reference ids TESTED (83.0 %), 2936 AFTERFALL items TESTED. Headless 328/328;
+  Unity EditMode 328/328 and PlayMode 7/7; the macOS build. The build's full tour logged 0 errors and passed every
+  kitchen check (the stew cooked and served into two bowls with the pot back, a tin refused and then opened, Mara's
+  bowl of stew eaten and the bowl kept; screenshots looked at), but failed 1 check: the hand on the sedan's driver
+  door (8 cm at contact against under 8 cm, the palm 49° off while riding the door against 40°). Another app was
+  loading the Mac and the tour ran at about 40 fps from the night scene on (120 fps at the last commit); a second
+  run under the same load (38 fps by the clock) failed 16 clock-timed checks. Not yet re-run on a quiet machine.
 
 ## Item universe, fifth batch: comforts and household odds and ends (2026-12-07)
 - **Comforts** (`ComfortStats`, `MoraleRules`, `ColonySystem.UpdateMorale`): 8 kinds (games, hygiene, sport, decor,
@@ -485,8 +519,8 @@ Bugs that only showed up in the engine, all fixed:
 ## Next development tasks
 0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): farming
    animal husbandry, fishing and trapping, sleeping gear and tents, vehicle parts fitted to vehicles, tool actions
-   (pry, wrench, treating wounds), the kitchen (cooking tools, meals, colonists eating catalogue food), the
-   construction and industrial materials no recipe or building uses yet, explosives,
+   (pry, wrench, treating wounds), the construction and industrial materials no recipe or building uses yet,
+   cosmetics, smoking, music, electronics and radios, explosives,
    colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 73 stand-in shapes, then
    placeable furniture (341 ids). A person should look at the item gallery and play with wearing, reading and bags.
 0. **World expansion follow-ups**: colonists driving.

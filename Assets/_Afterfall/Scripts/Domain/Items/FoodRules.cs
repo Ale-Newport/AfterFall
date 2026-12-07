@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Survival;
 
@@ -34,6 +35,30 @@ namespace Afterfall.Domain.Items
 
         /// <summary>Sickness added by one bout of food poisoning.</summary>
         public const float UpsetSickness = 35f;
+
+        /// <summary>What opens a sealed tin: a tin opener, or failing that a knife.</summary>
+        public const string OpenerRequirement = "open_can|cut";
+
+        /// <summary>A tool's name inside a sentence: "Tin Opener" → "tin opener"; words with digits ("P38") are kept.</summary>
+        private static string Common(string name)
+        {
+            string[] words = name.Split(' ');
+            for (int i = 0; i < words.Length; i++)
+            {
+                bool digits = false;
+                foreach (char ch in words[i]) digits |= char.IsDigit(ch);
+                if (!digits) words[i] = words[i].ToLowerInvariant();
+            }
+            return string.Join(" ", words);
+        }
+
+        /// <summary>
+        /// Whether a careful eater would eat it as it is: not rotten, and not raw when it must be cooked first.
+        /// Colonists only eat such food; the survivor may eat anything.
+        /// </summary>
+        public static bool IsSafeToEat(ItemDefinition def, ItemState state, double nowHours) =>
+            def?.Food != null && FreshnessOf(def, state, nowHours) != Freshness.Rotten &&
+            !(def.Food.UnsafeRaw && (state?.Cook ?? CookState.Raw) == CookState.Raw);
 
         /// <summary>Game hours since the food was made; 0 when it carries no date.</summary>
         public static double AgeHours(ItemState state, double nowHours) =>
@@ -102,9 +127,10 @@ namespace Afterfall.Domain.Items
 
         /// <summary>
         /// Eats one unit from <paramref name="slot"/>: applies its effect, may cause food poisoning
-        /// (<paramref name="rng"/>), and puts any leftover (a can, a wrapper) back into the inventory.
+        /// (<paramref name="rng"/>), and puts any leftover (a can, a wrapper) back into the inventory. A sealed tin is
+        /// opened first with a tin opener or a knife from <paramref name="tools"/> (the inventory itself when null).
         /// </summary>
-        public static OpResult Eat(Inventory inv, int slot, SurvivalState vitals, double nowHours, DeterministicRandom rng)
+        public static OpResult Eat(Inventory inv, int slot, SurvivalState vitals, double nowHours, DeterministicRandom rng, IReadOnlyList<Inventory> tools = null)
         {
             if (inv == null || slot < 0 || slot >= inv.SlotCount) return OpResult.Fail("invalid", "Nothing there.");
             ItemStack st = inv.GetSlot(slot);
@@ -112,6 +138,12 @@ namespace Afterfall.Domain.Items
                 return OpResult.Fail("not_food", "You cannot eat that.");
             if (vitals == null || vitals.IsDead) return OpResult.Fail("dead", "You cannot eat now.");
             if (inv.Available(st.ItemId) < 1) return OpResult.Fail("reserved", "Someone is about to take it.");
+            ToolRef opener = default;
+            if (def.Food.Sealed)
+            {
+                opener = ToolActions.Find(OpenerRequirement, tools ?? new[] { inv });
+                if (!opener.Found) return OpResult.Fail("sealed", $"The {Lower(def.Name)} is sealed: open it with a tin opener or a knife.");
+            }
             if (!string.IsNullOrEmpty(def.Food.Returns) && inv.Catalog.TryGet(def.Food.Returns, out _) && st.Quantity > 1
                 && inv.SpaceFor(def.Food.Returns) < 1)
                 return OpResult.Fail("no_space", "No room for what is left after eating.");
@@ -120,13 +152,16 @@ namespace Afterfall.Domain.Items
             float chance = SicknessChance(def, st.State, nowHours);
             Freshness fresh = FreshnessOf(def, st.State, nowHours);
             CookState cook = st.State?.Cook ?? CookState.Raw;
+            string openedWith = opener.Found ? opener.Inventory.Catalog.NameOf(opener.ItemId) : null;
             if (inv.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("invalid", "Nothing there.");
+            if (opener.Found) ToolActions.Wear(opener);
             SurvivalRules.Apply(vitals, effect);
             if (!string.IsNullOrEmpty(effect.Returns) && inv.Catalog.TryGet(effect.Returns, out _)) inv.AddUpTo(effect.Returns, 1);
 
             string what = cook == CookState.Cooked ? "cooked " + Lower(def.Name) : cook == CookState.Burnt ? "burnt " + Lower(def.Name) : Lower(def.Name);
             string msg = fresh == Freshness.Rotten ? $"Ate rotten {what}. It tasted foul." :
                 fresh == Freshness.Stale ? $"Ate stale {what}." : $"Ate {what}.";
+            if (openedWith != null) msg = $"Opened it with the {Common(openedWith)}. " + msg;
             if (chance > 0f && rng != null && rng.Chance(chance))
             {
                 Upset(vitals);

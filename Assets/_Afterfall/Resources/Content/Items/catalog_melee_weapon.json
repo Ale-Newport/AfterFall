@@ -429,8 +429,8 @@
  },
  {
   "id": "bar_bell_forged",
-  "name": "Bar Bell Forged",
-  "description": "Bar Bell Forged. A melee weapon (bash).",
+  "name": "Forged Bar Bell",
+  "description": "Forged Bar Bell. A melee weapon (bash).",
   "category": "Tool",
   "family": "melee_weapon",
   "subcategory": "pipe",
@@ -445,7 +445,7 @@
   "tags": [
    "weapon"
   ],
-  "icon": "BB",
+  "icon": "FB",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -3213,8 +3213,8 @@
  },
  {
   "id": "dumb_bell_forged",
-  "name": "Dumb Bell Forged",
-  "description": "Dumb Bell Forged. A melee weapon (bash).",
+  "name": "Forged Dumb Bell",
+  "description": "Forged Dumb Bell. A melee weapon (bash).",
   "category": "Tool",
   "family": "melee_weapon",
   "subcategory": "improvised",
@@ -3229,7 +3229,7 @@
   "tags": [
    "weapon"
   ],
-  "icon": "DB",
+  "icon": "FD",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -3769,8 +3769,8 @@
  },
  {
   "id": "garden_fork_head_forged",
-  "name": "Garden Fork Head Forged",
-  "description": "Garden Fork Head Forged. A melee weapon (bash).",
+  "name": "Forged Garden Fork Head",
+  "description": "Forged Garden Fork Head. A melee weapon (bash).",
   "category": "Tool",
   "family": "melee_weapon",
   "subcategory": "household",
@@ -3785,7 +3785,7 @@
   "tags": [
    "weapon"
   ],
-  "icon": "GF",
+  "icon": "FG",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
@@ -7703,8 +7703,8 @@
  },
  {
   "id": "scissors_forged",
-  "name": "Scissors Forged",
-  "description": "Scissors Forged. A melee weapon (stab).",
+  "name": "Forged Scissors",
+  "description": "Forged Scissors. A melee weapon (stab).",
   "category": "Tool",
   "family": "melee_weapon",
   "subcategory": "knife",
@@ -7720,7 +7720,7 @@
    "edged",
    "weapon"
   ],
-  "icon": "SF",
+  "icon": "FS",
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",

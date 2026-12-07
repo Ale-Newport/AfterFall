@@ -1133,7 +1133,7 @@
  },
  {
   "id": "work_needle_forged",
-  "name": "Needle Forged",
+  "name": "Forged Needle",
   "inputs": [
    "wire:1"
   ],
@@ -1150,7 +1150,7 @@
  },
  {
   "id": "work_bucket_forged",
-  "name": "Bucket Forged",
+  "name": "Forged Bucket",
   "inputs": [
    "sheet_metal:1",
    "iron_band:1"
@@ -1766,7 +1766,7 @@
  },
  {
   "id": "forge_spade_head_forged",
-  "name": "Forge Spade Head Forged",
+  "name": "Forge Forged Spade Head",
   "inputs": [
    "steel_ingot:2"
   ],

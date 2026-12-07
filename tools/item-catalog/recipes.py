@@ -110,6 +110,7 @@ UNPACK = {
     "garbagebag_box": ("garbagebag", 10), "candle_box": ("candle", 6), "light_bulb_box": ("light_bulb", 4), "battery_box": ("battery", 4),
     "money_bundle": ("money", 20), "egg_carton": ("egg", 12), "cigarette_carton": ("cigarette_pack", 10),
     "ripped_sheets_bundle": ("cloth", 6), "ripped_sheets_sterilized_bundle": ("cloth", 6), "magnesium_firestarter": ("magnesium_shavings", 6),
+    "beer_pack": ("beer_can", 6),
 }
 for box, (inside, q) in UNPACK.items():
     B.add("catalog_unpacking", f"unpack_{box}", f"Open {n(box)}", [(box, 1)], [(inside, q)], HAND, category="Unpacking", duration=1.0)
@@ -538,6 +539,135 @@ for gem in ("amethyst", "diamond", "emerald", "ruby", "sapphire", "crystal", "cr
           tools=("inspect", "grip"))
 for coin, metal in (("gold_coin", "gold_scrap"), ("silver_coin", "silver_scrap")):
     B.add("catalog_household", f"melt_{coin}", f"Melt {n(coin)}", [(coin, 4)], [(metal, 1)], FURNACE, category="Jewellery", duration=8.0)
+
+
+# ------------------------------------------------------------------------------------------------- the kitchen
+# Cooking at a campfire with the kitchen's tools, named by action: boil, fry, bake, stir, turn, grate, roll, strain, slice,
+# skewer, baste. A dish cooked in a pot, pan or bucket keeps the vessel until it is eaten or served into bowls.
+K = "catalog_kitchen"
+
+
+def cook(rid, name, inputs, outputs, tools=(), station=FIRE, duration=12.0, category="Cooking"):
+    B.add(K, rid, name, inputs, outputs, station, category=category, duration=duration, tools=tools)
+
+
+# Pasta and rice: water and the dry food go into the pot by hand, then it simmers at the fire.
+for vessel, pasta_water, rice_water, pasta, rice in (
+        ("pot", "water_pot_pasta", "water_pot_rice", "pasta_pot", "rice_pot"),
+        ("pot_forged", "water_pot_pasta_forged", "water_pot_rice_forged", "pasta_pot_forged", "rice_pot_forged"),
+        ("saucepan", "water_saucepan_pasta", "water_saucepan_rice", "pasta_pan", "rice_pan")):
+    cook(f"fill_{pasta_water}", n(pasta_water), [(vessel, 1), ("water_bottle", 1), ("macaroni", 1)], [(pasta_water, 1), ("empty_bottle", 1)],
+         station=HAND, duration=2.0, category="Kitchen prep")
+    cook(f"fill_{rice_water}", n(rice_water), [(vessel, 1), ("water_bottle", 1), ("rice", 1)], [(rice_water, 1), ("empty_bottle", 1)],
+         station=HAND, duration=2.0, category="Kitchen prep")
+    cook(f"cook_{pasta}", n(pasta), [(pasta_water, 1)], [(pasta, 1)], ("stir",), duration=15.0)
+    cook(f"cook_{rice}", n(rice), [(rice_water, 1)], [(rice, 1)], ("stir",), duration=15.0)
+
+# Stews: meat, potato and carrots simmered in water; soups from vegetables. A bucket holds a double batch.
+for meat in ("beef", "venison", "rabbitmeat", "chicken"):
+    for vessel, stew in (("pot", "pot_of_stew"), ("pot_forged", "pot_stew_forged")):
+        cook(f"stew_{meat}_{vessel}", n(stew), [(vessel, 1), ("water_bottle", 1), (meat, 1), ("potato", 1), ("carrots", 1)],
+             [(stew, 1), ("empty_bottle", 1)], ("stir",), duration=20.0)
+for meat in ("beef", "venison"):
+    cook(f"stew_{meat}_bucket", n("bucket_of_stew"), [("bucket", 1), ("water_bottle", 2), (meat, 2), ("potato", 2), ("carrots", 2)],
+         [("bucket_of_stew", 1), ("empty_bottle", 2)], ("stir",), duration=30.0)
+SOUPS = {"vegetable": [("cabbage", 1), ("carrots", 1), ("onion", 1)], "tomato": [("tomato", 2), ("onion", 1)],
+         "mushroom": [("mushroom", 2), ("onion", 1)], "leek": [("potato", 1), ("leek", 1), ("onion", 1)]}
+for kind, veg in SOUPS.items():
+    for vessel, soup in (("pot", "pot_of_soup"), ("pot_forged", "pot_soup_forged")):
+        cook(f"soup_{kind}_{vessel}", n(soup), [(vessel, 1), ("water_bottle", 1)] + veg, [(soup, 1), ("empty_bottle", 1)], ("stir",), duration=18.0)
+cook("soup_vegetable_bucket", n("bucket_of_soup"), [("bucket", 1), ("water_bottle", 2), ("cabbage", 2), ("carrots", 2), ("onion", 1)],
+     [("bucket_of_soup", 1), ("empty_bottle", 2)], ("stir",), duration=28.0)
+
+# Serving: a pot feeds two bowls, a bucket four; the pot comes back. Pasta is drained first.
+for dish, vessel, servings, bowl_dish, clay_dish, tool in (
+        ("pot_of_stew", "pot", 2, "stew_bowl", "stew_bowl_clay", "stir"), ("pot_stew_forged", "pot_forged", 2, "stew_bowl", "stew_bowl_clay", "stir"),
+        ("bucket_of_stew", "bucket", 4, "stew_bowl", "stew_bowl_clay", "stir"),
+        ("pot_of_soup", "pot", 2, "soup_bowl", "soup_bowl_clay", "stir"), ("pot_soup_forged", "pot_forged", 2, "soup_bowl", "soup_bowl_clay", "stir"),
+        ("bucket_of_soup", "bucket", 4, "soup_bowl", "soup_bowl_clay", "stir"),
+        ("pasta_pot", "pot", 2, "pasta_bowl", "pasta_bowl_clay", "strain"), ("pasta_pot_forged", "pot_forged", 2, "pasta_bowl", "pasta_bowl_clay", "strain"),
+        ("pasta_pan", "saucepan", 1, "pasta_bowl", "pasta_bowl_clay", "strain"),
+        ("rice_pot", "pot", 2, "rice_bowl", "rice_bowl_clay", "stir"), ("rice_pot_forged", "pot_forged", 2, "rice_bowl", "rice_bowl_clay", "stir"),
+        ("rice_pan", "saucepan", 1, "rice_bowl", "rice_bowl_clay", "stir")):
+    for bowl, out in (("bowl", bowl_dish), ("clay_bowl", clay_dish)):
+        into = ("clay bowls" if bowl == "clay_bowl" else "bowls") if servings > 1 else ("a clay bowl" if bowl == "clay_bowl" else "a bowl")
+        cook(f"serve_{dish}_{bowl}", f"Serve {n(dish)} into {into}", [(dish, 1), (bowl, servings)], [(out, servings), (vessel, 1)], (tool,),
+             station=HAND, duration=3.0, category="Serving")
+
+# Eggs.
+cook("boil_egg", n("egg_boiled"), [("egg", 1), ("water_bottle", 1)], [("egg_boiled", 1), ("empty_bottle", 1)], ("boil",), duration=8.0)
+cook("poach_egg", n("egg_poached"), [("egg", 1), ("water_bottle", 1)], [("egg_poached", 1), ("empty_bottle", 1)], ("boil",), duration=6.0)
+cook("scramble_eggs", n("egg_scrambled"), [("egg", 2), ("butter", 1)], [("egg_scrambled", 2)], ("fry", "stir"), duration=6.0)
+cook("fold_omelette", n("egg_omelette"), [("egg", 2), ("butter", 1)], [("egg_omelette", 1)], ("fry", "turn"), duration=6.0)
+for pan, omelette in (("pan", "omelette"), ("pan_forged", "omelette_forged")):
+    cook(f"cook_{omelette}", n(omelette), [(pan, 1), ("egg", 2), ("butter", 1)], [(omelette, 1)], ("turn",), duration=6.0)
+for pan, veg in (("pan", "pan_fried_vegetables"), ("pan_forged", "pan_fried_vegetables_forged"), ("griddle_pan", "griddle_pan_fried_vegetables")):
+    cook(f"cook_{veg}", n(veg), [(pan, 1), ("zucchini", 1), ("bell_pepper", 1), ("onion", 1)], [(veg, 1)], ("turn",), duration=10.0)
+
+# Frying in a pan, in an egg batter.
+for raw, fried in (("fish_fillet", "fish_fried"), ("chicken", "chicken_fried"), ("shrimp", "shrimp_fried"), ("oysters", "oysters_fried"),
+                   ("squid", "squid_calamari"), ("onion", "fried_onion_rings")):
+    cook(f"fry_{fried}", n(fried), [(raw, 1), ("egg", 1)], [(fried, 1)], ("fry", "turn"), duration=8.0)
+cook("fry_tofu", n("tofu_fried"), [("tofu", 1)], [("tofu_fried", 1)], ("fry", "turn"), duration=6.0)
+cook("fry_potatoes", n("french_fries"), [("potato", 2)], [("french_fries", 1)], ("fry",), duration=8.0)
+cook("fry_pancakes", n("pancakes"), [("pancake_mix", 1), ("egg", 1)], [("pancakes", 3)], ("stir", "fry", "turn"), duration=8.0)
+cook("fry_potato_pancakes", n("potato_pancakes"), [("potato", 2), ("egg", 1)], [("potato_pancakes", 2)], ("grate", "fry", "turn"), duration=8.0)
+cook("fry_burger", n("burger"), [("buns_hamburger", 1), ("meat_patty", 1)], [("burger", 1)], ("fry", "turn"), duration=8.0)
+cook("fry_tacos", n("taco"), [("taco_shell", 1), ("minced_meat", 1), ("cheese", 1)], [("taco", 2)], ("fry",), duration=8.0)
+cook("warm_burrito", n("burrito"), [("tortilla", 1), ("refried_beans", 1), ("cheese", 1)], [("burrito", 1)], ("fry",), duration=6.0)
+cook("toast_smores", n("smore"), [("graham_crackers", 1), ("chocolate", 1), ("marshmallows", 1)], [("smore", 2)], ("skewer",), duration=5.0)
+
+# Doughs and batters by hand, baked at the fire.
+cook("mix_bread_dough", n("bread_dough"), [("flour", 1), ("water_bottle", 1), ("yeast", 1)], [("bread_dough", 1), ("empty_bottle", 1)], ("stir",),
+     station=HAND, duration=4.0, category="Kitchen prep")
+cook("mix_baguette_dough", n("baguette_dough"), [("flour", 1), ("water_bottle", 1), ("yeast", 1), ("salt", 1)], [("baguette_dough", 1), ("empty_bottle", 1)],
+     ("stir",), station=HAND, duration=4.0, category="Kitchen prep")
+cook("mix_dough", n("dough"), [("flour", 1), ("water_bottle", 1)], [("dough", 1), ("empty_bottle", 1)], ("stir",), station=HAND, duration=3.0, category="Kitchen prep")
+cook("mix_pie_dough", n("pie_dough"), [("flour", 1), ("butter", 1)], [("pie_dough", 1)], ("stir",), station=HAND, duration=3.0, category="Kitchen prep")
+cook("mix_cake_batter", n("cake_batter"), [("flour", 1), ("egg", 2), ("sugar", 1), ("butter", 1)], [("cake_batter", 1)], ("stir",),
+     station=HAND, duration=4.0, category="Kitchen prep")
+COOKIE_DOUGH = {"cookies_sugar_dough": ("cookies_sugar", [("flour", 1), ("sugar", 1), ("butter", 1), ("egg", 1)]),
+                "cookies_chocolate_dough": ("cookies_chocolate", [("flour", 1), ("sugar", 1), ("butter", 1), ("cocoa_powder", 1)]),
+                "cookie_chocolate_chip_dough": ("cookie_chocolate_chip", [("flour", 1), ("sugar", 1), ("butter", 1), ("chocolate_chips", 1)]),
+                "cookies_oatmeal_dough": ("cookies_oatmeal", [("oats", 1), ("flour", 1), ("sugar", 1), ("butter", 1)]),
+                "cookies_shortbread_dough": ("cookies_shortbread", [("flour", 1), ("sugar", 1), ("butter", 1)])}
+for dough, (cookie, ins) in COOKIE_DOUGH.items():
+    cook(f"mix_{dough}", n(dough), ins, [(dough, 1)], ("stir",), station=HAND, duration=4.0, category="Kitchen prep")
+    cook(f"bake_{cookie}", n(cookie), [(dough, 1)], [(cookie, 6)], ("bake",), duration=12.0, category="Baking")
+cook("pour_muffin_batter", n("baking_tray_muffin"), [("muffin_tray", 1), ("flour", 1), ("egg", 1), ("sugar", 1)], [("baking_tray_muffin", 1)], ("stir",),
+     station=HAND, duration=4.0, category="Kitchen prep")
+cook("bake_muffins", n("muffin"), [("baking_tray_muffin", 1)], [("muffin", 6), ("muffin_tray", 1)], duration=15.0, category="Baking")
+cook("press_biscuit_dough", n("muffintray_biscuit"), [("muffin_tray", 1), ("flour", 1), ("butter", 1), ("baking_soda", 1)], [("muffintray_biscuit", 1)],
+     ("stir",), station=HAND, duration=4.0, category="Kitchen prep")
+cook("bake_biscuits", n("biscuit"), [("muffintray_biscuit", 1)], [("biscuit", 6), ("muffin_tray", 1)], duration=15.0, category="Baking")
+cook("bake_bread", n("bread"), [("bread_dough", 1)], [("bread", 1)], ("bake",), duration=25.0, category="Baking")
+cook("bake_baguette", n("baguette"), [("baguette_dough", 1)], [("baguette", 1)], ("bake",), duration=20.0, category="Baking")
+cook("bake_cornbread", n("cornbread"), [("cornmeal", 1), ("egg", 1), ("butter", 1)], [("cornbread", 1)], ("stir", "bake"), duration=20.0, category="Baking")
+cook("bake_cake", n("cake"), [("cake_batter", 1)], [("cake", 6)], ("bake",), duration=25.0, category="Baking")
+cook("fill_meat_pie", n("pie_prep"), [("pie_dough", 1), ("minced_meat", 1), ("onion", 1)], [("pie_prep", 1)], ("roll",), station=HAND, duration=4.0,
+     category="Kitchen prep")
+cook("bake_meat_pie", n("pie_whole"), [("pie_prep", 1)], [("pie_whole", 1)], ("bake", "baste"), duration=25.0, category="Baking")
+for fruit, q in (("apple", 2), ("pumpkin", 1), ("berries", 4), ("strawberry", 3)):
+    cook(f"bake_{fruit}_pie", n("pie_whole_sweet"), [("pie_dough", 1), (fruit, q), ("sugar", 1)], [("pie_whole_sweet", 1)], ("roll", "bake"),
+         duration=25.0, category="Baking")
+for whole in ("pie_whole", "pie_whole_sweet"):
+    cook(f"slice_{whole}", f"Slice {n(whole)}", [(whole, 1)], [("pie", 6)], ("slice|cut",), station=HAND, duration=2.0, category="Serving")
+cook("bake_pizza", n("pizza_whole"), [("dough", 1), ("tomato_paste", 1), ("cheese", 1)], [("pizza_whole", 1)], ("roll", "grate", "bake"),
+     duration=18.0, category="Baking")
+cook("bake_pepperoni_pizza", n("pizza_whole"), [("dough", 1), ("tomato_paste", 1), ("cheese", 1), ("pepperoni", 1)], [("pizza_whole", 1)],
+     ("roll", "grate", "bake"), duration=18.0, category="Baking")
+cook("slice_pizza", f"Slice {n('pizza_whole')}", [("pizza_whole", 1)], [("pizza", 4)], ("slice|cut",), station=HAND, duration=2.0, category="Serving")
+
+# Cold food by hand: salads in a bowl, sandwiches.
+for bowl, salad, fruit_salad in (("bowl", "salad", "fruit_salad"), ("clay_bowl", "salad_clay", "fruit_salad_clay")):
+    cook(f"make_{salad}", n(salad), [(bowl, 1), ("lettuce", 1), ("tomato", 1), ("cucumber", 1)], [(salad, 1)], ("cut",), station=HAND, duration=3.0,
+         category="Kitchen prep")
+    cook(f"make_{fruit_salad}", n(fruit_salad), [(bowl, 1), ("apple", 1), ("banana", 1), ("orange", 1)], [(fruit_salad, 1)], ("cut",), station=HAND,
+         duration=3.0, category="Kitchen prep")
+cook("make_sandwiches", n("sandwich"), [("bread", 1), ("ham", 1), ("cheese", 1)], [("sandwich", 2)], ("cut",), station=HAND, duration=3.0,
+     category="Kitchen prep")
+cook("make_baguette_sandwiches", n("baguette_sandwich"), [("baguette", 1), ("ham", 1), ("cheese", 1)], [("baguette_sandwich", 2)], ("cut",),
+     station=HAND, duration=3.0, category="Kitchen prep")
 
 
 # ------------------------------------------------------------------------------------------------- write

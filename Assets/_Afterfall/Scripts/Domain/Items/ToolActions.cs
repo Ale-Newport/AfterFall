@@ -98,6 +98,18 @@ namespace Afterfall.Domain.Items
                 case "till": return "a hoe or garden fork";
                 case "dig": return "a spade or shovel";
                 case "reap": return "a scythe or sickle";
+                case "open_can": return "a tin opener";
+                case "boil": return "a pot";
+                case "fry": return "a frying pan";
+                case "bake": return "a baking tray";
+                case "stir": return "a spoon, ladle or whisk";
+                case "turn": return "a spatula or tongs";
+                case "grate": return "a grater";
+                case "roll": return "a rolling pin";
+                case "strain": return "a strainer";
+                case "slice": return "a pizza cutter";
+                case "skewer": return "skewers";
+                case "baste": return "a basting brush";
                 default: return "a tool that can " + action.Replace('_', ' ');
             }
         }

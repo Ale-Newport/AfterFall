@@ -459,6 +459,8 @@ namespace Afterfall.Presentation.UI
                     + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
             ComfortKind comfort = d.Comfort != null ? ComfortStats.KindOf(d.Comfort.Kind) : null;
             if (comfort != null) lines.Add($"Comfort: {comfort.Reason} (colonists' morale +{comfort.Points:0} while one is in the settlement's storage)");
+            if (d.Food != null && d.Food.Sealed) lines.Add("Sealed tin: open it with a tin opener or a knife");
+            if (d.Food != null && !string.IsNullOrEmpty(d.Food.Returns)) lines.Add($"Leaves {items.NameOf(d.Food.Returns)} when eaten");
             if (SharpenRules.IsEdged(d)) lines.Add("Edged: a whetstone or a file brings the edge back");
             if (d.Tool != null)
             {

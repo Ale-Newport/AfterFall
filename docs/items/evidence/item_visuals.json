@@ -19,6 +19,7 @@
     "bandage_roll",
     "bandana",
     "bar",
+    "basting_brush",
     "bat",
     "baton",
     "battery_block",
@@ -40,6 +41,7 @@
     "book",
     "boots",
     "bottle",
+    "bottle_opener",
     "bow",
     "bowl",
     "bowling_pin",
@@ -100,6 +102,7 @@
     "cone",
     "cookie",
     "cooler",
+    "corkscrew",
     "corn",
     "cosmetic_jar",
     "crab",
@@ -256,6 +259,7 @@
     "motor_small",
     "mould",
     "mousetrap",
+    "muffin_tray",
     "muffler",
     "mug",
     "multitool",
@@ -282,6 +286,7 @@
     "paint_roller",
     "paintbrush",
     "pan",
+    "pan_meal",
     "pants",
     "paper_bag",
     "paperback",
@@ -307,6 +312,7 @@
     "pistol",
     "pitchfork",
     "pizza",
+    "pizza_cutter",
     "plank",
     "plank_weapon",
     "plant_pot",
@@ -343,6 +349,7 @@
     "sandpaper",
     "sandwich",
     "satchel",
+    "saucepan",
     "sausage",
     "saw",
     "sawblade",
@@ -401,6 +408,7 @@
     "sticks",
     "sticky_notes",
     "stone_tool",
+    "strainer",
     "straw",
     "suitcase",
     "sunflower_head",
@@ -2471,7 +2479,7 @@
       "awaiting": null,
       "handDrawn": false,
       "triangles": 60,
-      "iconCoverage": 0.297,
+      "iconCoverage": 0.319,
       "problem": null
     },
     "baking_soda": {
@@ -2493,12 +2501,12 @@
       "problem": null
     },
     "baking_tray_muffin": {
-      "shape": "bun",
+      "shape": "muffin_tray",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 288,
-      "iconCoverage": 0.363,
+      "triangles": 2136,
+      "iconCoverage": 0.273,
       "problem": null
     },
     "ball_peen_hammer": {
@@ -2907,12 +2915,12 @@
       "problem": null
     },
     "basting_brush": {
-      "shape": "spatula",
+      "shape": "basting_brush",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 132,
-      "iconCoverage": 0.104,
+      "triangles": 144,
+      "iconCoverage": 0.101,
       "problem": null
     },
     "bath_towel": {
@@ -2974,7 +2982,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -4581,21 +4589,21 @@
       "problem": null
     },
     "bottle_opener": {
-      "shape": "bottle",
+      "shape": "bottle_opener",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 376,
-      "iconCoverage": 0.167,
+      "triangles": 268,
+      "iconCoverage": 0.13,
       "problem": null
     },
     "bottle_opener_keychain": {
-      "shape": "bottle",
+      "shape": "bottle_opener",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 376,
-      "iconCoverage": 0.167,
+      "triangles": 268,
+      "iconCoverage": 0.13,
       "problem": null
     },
     "bouillon_cube": {
@@ -5202,21 +5210,21 @@
       "problem": null
     },
     "bucket_of_soup": {
-      "shape": "pot",
+      "shape": "bucket",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 342,
+      "iconCoverage": 0.434,
       "problem": null
     },
     "bucket_of_stew": {
-      "shape": "pot",
+      "shape": "bucket",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 342,
+      "iconCoverage": 0.434,
       "problem": null
     },
     "bucket_plaster": {
@@ -5332,7 +5340,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -6466,7 +6474,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -6637,7 +6645,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -8289,12 +8297,12 @@
       "problem": null
     },
     "corkscrew": {
-      "shape": "can_opener",
+      "shape": "corkscrew",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 228,
-      "iconCoverage": 0.225,
+      "triangles": 632,
+      "iconCoverage": 0.173,
       "problem": null
     },
     "corn": {
@@ -11272,7 +11280,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -11281,7 +11289,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -12708,12 +12716,12 @@
       "problem": null
     },
     "griddle_pan_fried_vegetables": {
-      "shape": "pan",
+      "shape": "pan_meal",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 378,
-      "iconCoverage": 0.162,
+      "triangles": 694,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "grill_brush": {
@@ -18549,21 +18557,21 @@
       "problem": null
     },
     "muffin_tray": {
-      "shape": "tray",
+      "shape": "muffin_tray",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 60,
-      "iconCoverage": 0.297,
+      "triangles": 1524,
+      "iconCoverage": 0.273,
       "problem": null
     },
     "muffintray_biscuit": {
-      "shape": "cookie",
+      "shape": "muffin_tray",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 288,
-      "iconCoverage": 0.427,
+      "triangles": 2136,
+      "iconCoverage": 0.273,
       "problem": null
     },
     "mug": {
@@ -19183,7 +19191,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -19287,21 +19295,21 @@
       "problem": null
     },
     "omelette": {
-      "shape": "bowl",
+      "shape": "pan_meal",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
-      "iconCoverage": 0.285,
+      "triangles": 694,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "omelette_forged": {
-      "shape": "bowl",
+      "shape": "pan_meal",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
-      "iconCoverage": 0.285,
+      "triangles": 694,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "onigiri": {
@@ -19548,21 +19556,21 @@
       "problem": null
     },
     "pan_fried_vegetables": {
-      "shape": "pan",
+      "shape": "pan_meal",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 378,
-      "iconCoverage": 0.162,
+      "triangles": 694,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "pan_fried_vegetables_forged": {
-      "shape": "pan",
+      "shape": "pan_meal",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 378,
-      "iconCoverage": 0.162,
+      "triangles": 694,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "pancake_mix": {
@@ -20182,7 +20190,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -20191,7 +20199,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -20200,17 +20208,17 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
     "pasta_pan": {
-      "shape": "pan",
+      "shape": "saucepan",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 378,
-      "iconCoverage": 0.162,
+      "triangles": 564,
+      "iconCoverage": 0.175,
       "problem": null
     },
     "pasta_pot": {
@@ -20218,8 +20226,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "pasta_pot_forged": {
@@ -20227,8 +20235,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "peach": {
@@ -20952,12 +20960,12 @@
       "problem": null
     },
     "pizza_cutter": {
-      "shape": "can_opener",
+      "shape": "pizza_cutter",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 228,
-      "iconCoverage": 0.225,
+      "triangles": 296,
+      "iconCoverage": 0.168,
       "problem": null
     },
     "pizza_whole": {
@@ -21406,8 +21414,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "pot_of_stew": {
@@ -21415,8 +21423,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "pot_soup_forged": {
@@ -21424,8 +21432,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "pot_stew_forged": {
@@ -21433,8 +21441,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "potato": {
@@ -22108,7 +22116,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -22207,7 +22215,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -22216,17 +22224,17 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
     "rice_pan": {
-      "shape": "pan",
+      "shape": "saucepan",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 378,
-      "iconCoverage": 0.162,
+      "triangles": 564,
+      "iconCoverage": 0.175,
       "problem": null
     },
     "rice_paper": {
@@ -22243,8 +22251,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "rice_pot_forged": {
@@ -22252,8 +22260,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "rice_vinegar": {
@@ -22383,12 +22391,12 @@
       "problem": null
     },
     "roasting_pan": {
-      "shape": "pan",
+      "shape": "tray",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 378,
-      "iconCoverage": 0.162,
+      "triangles": 60,
+      "iconCoverage": 0.33,
       "problem": null
     },
     "rock_candy": {
@@ -22630,7 +22638,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -22639,7 +22647,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -22707,12 +22715,12 @@
       "problem": null
     },
     "saucepan": {
-      "shape": "pot",
+      "shape": "saucepan",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 540,
+      "iconCoverage": 0.175,
       "problem": null
     },
     "sauger": {
@@ -25204,7 +25212,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -25213,7 +25221,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -25987,7 +25995,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -25996,7 +26004,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -26199,12 +26207,12 @@
       "problem": null
     },
     "strainer": {
-      "shape": "bowl",
+      "shape": "strainer",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
-      "iconCoverage": 0.285,
+      "triangles": 680,
+      "iconCoverage": 0.139,
       "problem": null
     },
     "straw": {
@@ -27238,7 +27246,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 242,
+      "triangles": 466,
       "iconCoverage": 0.285,
       "problem": null
     },
@@ -29191,8 +29199,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "water_pot_pasta_forged": {
@@ -29200,8 +29208,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "water_pot_rice": {
@@ -29209,8 +29217,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "water_pot_rice_forged": {
@@ -29218,8 +29226,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "water_purification_tablets": {
@@ -29254,8 +29262,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "water_saucepan_rice": {
@@ -29263,8 +29271,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 416,
-      "iconCoverage": 0.444,
+      "triangles": 360,
+      "iconCoverage": 0.442,
       "problem": null
     },
     "watered_can": {

@@ -109,6 +109,7 @@ namespace Afterfall.Tests
                         if (def.Tool.Can(action)) Capability(e, action, () => ok);
                 }
                 if (def.Comfort != null) Capability(e, "comfort", () => home.Keep(def));
+                if (def.Tool != null && def.Tool.Can("open_can")) Capability(e, "open_can", () => OpenTinWith(s, db, def));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -267,6 +268,12 @@ namespace Afterfall.Tests
         {
             int slot = Give(s, def);
             if (slot < 0) return "could not give it to the player";
+            if (def.Food.Sealed)
+            {
+                // A sealed tin waits for an opener.
+                if (s.UseItem(slot).Ok || s.Player.Inventory.Count(def.Id) != 1) return "a sealed tin was eaten without an opener";
+                if (!s.Player.Inventory.TryAdd("tin_opener", 1)) return "could not hold a tin opener";
+            }
             float hunger = s.Player.Vitals.Hunger;
             OpResult r = s.UseItem(slot);
             if (!r.Ok) return "eating refused: " + r.Message;
@@ -274,6 +281,24 @@ namespace Afterfall.Tests
             if (def.Food.Calories > 0 && s.Player.Vitals.Hunger <= hunger) return "eating did not feed";
             if (!string.IsNullOrEmpty(def.Food.Returns) && s.Player.Inventory.Count(def.Food.Returns) == 0 && s.World.Drops.Count == 0)
                 return "the leftover " + def.Food.Returns + " went missing";
+            return null;
+        }
+
+        /// <summary>A sealed tin with this opener in the bag: refused without it, eaten with it, and the opener kept.</summary>
+        private static string OpenTinWith(GameSession s, ContentDatabase db, ItemDefinition opener)
+        {
+            ItemDefinition tin = null;
+            foreach (ItemDefinition d in db.Items.All)
+                if (d.Food != null && d.Food.Sealed && (tin == null || string.CompareOrdinal(d.Id, tin.Id) < 0)) tin = d;
+            if (tin == null) return "no sealed tin in the catalogue";
+            int slot = Give(s, tin);
+            if (slot < 0) return "could not hold the tin";
+            if (s.UseItem(slot).Ok) return "the tin was eaten without an opener";
+            if (!s.Player.Inventory.TryAdd(opener.Id, 1, -1, NewItems.StateOf(opener))) return "could not hold the opener";
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "refused with the opener: " + r.Message;
+            if (s.Player.Inventory.Count(tin.Id) != 0) return "the tin was not eaten";
+            if (s.Player.Inventory.Count(opener.Id) != 1) return "the opener was used up";
             return null;
         }
 

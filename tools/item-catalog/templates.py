@@ -16,14 +16,57 @@ from vocab import color_of
 IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
                        "firearm", "ammo", "attachment", "light", "fire_start", "farming", "comfort"}
 
+# Kitchen actions the catalog_kitchen recipes ask for: proven by crafting, like the workshop's.
+COOKING_ACTIONS = {"boil", "fry", "bake", "stir", "turn", "grate", "roll", "strain", "slice", "skewer", "baste"}
 CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", "measure", "screw", "inspect", "shape", "scrape", "heading",
-                      "knap", "press", "draw", "stoke", "snip", "grind"}
+                      "knap", "press", "draw", "stoke", "snip", "grind"} | COOKING_ACTIONS
 SHARPENING_ACTIONS = {"sharpen", "file"}
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS
+# A sealed tin is eaten only after it is opened (FoodRules.OpenerRequirement): proven by eating one with the opener.
+FOOD_TOOL_ACTIONS = {"open_can"}
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
+
+# The kitchen's tools by item key and the actions they do.
+KITCHEN_TOOLS = {
+    "pot": ["boil"], "pot_forged": ["boil"], "saucepan": ["boil"],
+    "pan": ["fry"], "pan_forged": ["fry"], "griddle_pan": ["fry"],
+    "baking_pan": ["bake"], "baking_tray": ["bake"], "roasting_pan": ["bake"],
+    "spoon": ["stir"], "wooden_spoon": ["stir"], "spoon_bone": ["stir"], "spoon_forged": ["stir"], "ladle": ["stir"], "whisk": ["stir"],
+    "spatula": ["turn"], "kitchen_tongs": ["turn"], "carving_fork": ["turn"],
+    "cheese_grater": ["grate"], "rolling_pin": ["roll"], "strainer": ["strain"], "pizza_cutter": ["slice"],
+    "skewers_wooden": ["skewer"], "basting_brush": ["baste"], "tin_opener": ["open_can"], "p38": ["open_can"],
+}
+KITCHEN_WORDS = {"boil": "boils water, eggs and pasta at a fire", "fry": "fries eggs, fish, meat and vegetables at a fire",
+                 "bake": "bakes bread, pies, cakes and cookies at a fire", "stir": "stirs pots and mixes doughs and batters",
+                 "turn": "turns food in the pan", "grate": "grates cheese and potatoes", "roll": "rolls out dough for pies and pizza",
+                 "strain": "drains pasta", "slice": "slices pizza and pies", "skewer": "toasts marshmallows over a fire",
+                 "baste": "glazes pies before they bake", "open_can": "opens sealed tins"}
+
+
+def kitchen_words(actions):
+    return ", ".join(KITCHEN_WORDS[a] for a in actions)
+
+
+# Dishes in the vessel they were cooked or served in: (the vessel given back when it is eaten or served, servings).
+MEAL_IN = {
+    "pot_of_stew": ("pot", 2), "pot_of_soup": ("pot", 2), "pasta_pot": ("pot", 2), "rice_pot": ("pot", 2),
+    "pot_stew_forged": ("pot_forged", 2), "pot_soup_forged": ("pot_forged", 2), "pasta_pot_forged": ("pot_forged", 2), "rice_pot_forged": ("pot_forged", 2),
+    "bucket_of_stew": ("bucket", 4), "bucket_of_soup": ("bucket", 4), "pasta_pan": ("saucepan", 1), "rice_pan": ("saucepan", 1),
+    "omelette": ("pan", 1), "omelette_forged": ("pan_forged", 1), "pan_fried_vegetables": ("pan", 1), "pan_fried_vegetables_forged": ("pan_forged", 1),
+    "griddle_pan_fried_vegetables": ("griddle_pan", 1),
+    "stew_bowl": ("bowl", 1), "soup_bowl": ("bowl", 1), "pasta_bowl": ("bowl", 1), "rice_bowl": ("bowl", 1), "bean_bowl": ("bowl", 1),
+    "cereal_bowl": ("bowl", 1), "ramen_bowl": ("bowl", 1), "salad": ("bowl", 1), "fruit_salad": ("bowl", 1),
+    "stew_bowl_clay": ("clay_bowl", 1), "soup_bowl_clay": ("clay_bowl", 1), "pasta_bowl_clay": ("clay_bowl", 1), "rice_bowl_clay": ("clay_bowl", 1),
+    "salad_clay": ("clay_bowl", 1), "fruit_salad_clay": ("clay_bowl", 1),
+}
+# Batter and dough waiting in a tray to be baked: the tray comes back with the bake (or if it is eaten raw).
+PREP_IN = {"baking_tray_muffin": "muffin_tray", "muffintray_biscuit": "muffin_tray"}
+VESSEL_WEIGHT = {"pot": 1.4, "pot_forged": 1.6, "bucket": 1.2, "saucepan": 1.0, "pan": 1.1, "pan_forged": 1.1, "griddle_pan": 1.0,
+                 "bowl": 0.35, "clay_bowl": 0.4, "muffin_tray": 1.0}
+HOT_DISHES = ("stew", "soup", "pasta", "rice", "omelette", "fried_vegetables", "ramen", "bean")
 
 
 def h01(key, salt=""):
@@ -146,6 +189,7 @@ def food(c):
     colors = []
     p = {}
     returns = ""
+    sealed = False
 
     def any_of(d):
         for k in d:
@@ -159,6 +203,7 @@ def food(c):
         colors = ["#8A8F96", color_of(c.tokens, pick(c.key, ["#B03A2E", "#2E5E9E", "#3E7B3A", "#E2B93B", "#D9822B"]))]
         p = {"h": 0.11, "r": 0.038}
         returns = "tin_can"
+        sealed = True
         loot_entries = [("kitchen", 1.2), ("store", 0.8), ("counter", 0.3), ("general", 0.2)]
         if c.has("dented", "mystery"):
             colors[1] = "#7D7F82"
@@ -221,7 +266,7 @@ def food(c):
         if c.has("crayfish", "lobster", "shrimp", "mussels", "oysters", "squid"):
             shape, weight = ["crab", "fish"], 0.3
         if c.has("canned", "sardines"):
-            shape, fresh, unsafe, cookable, returns = ["tin", "can"], 0, False, False, "tin_can"
+            shape, fresh, unsafe, cookable, returns, sealed = ["tin", "can"], 0, False, False, "tin_can", True
         if c.has("fried", "sushi") and not c.has("frozen"):
             unsafe = c.has("sushi")
         loot_entries = [("fridge", 0.6), ("store", 0.2)]
@@ -394,6 +439,17 @@ def food(c):
         cookable = True
     if fresh == 0 and c.has("rotten"):
         fresh = 1
+    if c.key in MEAL_IN:
+        returns, servings = MEAL_IN[c.key]
+        kcal, stack = 500 * servings, 1
+        weight = VESSEL_WEIGHT[returns] + 0.4 * servings
+        if any(w in c.key for w in HOT_DISHES):
+            warmth = 6
+    elif c.key in PREP_IN:
+        returns, stack = PREP_IN[c.key], 1
+        weight = VESSEL_WEIGHT[returns] + 0.4
+    elif c.key in ("pie_whole", "pie_whole_sweet"):
+        kcal, weight, stack = 2400, 1.3, 1  # a whole pie cuts into six slices
     hunger = round(kcal / 8.0, 1)
     item_ = item(c, cat, vary(c.key, weight), stack=stack, color=colors[0] if colors else "#C9A26B",
                  desc=food_desc(c, fresh, cookable, unsafe), tags=["food"], handling="light")
@@ -403,9 +459,48 @@ def food(c):
     }
     if warmth:
         item_["food"]["warmth"] = warmth
-    item_["art"] = art(shape, colors, **p)
+    if sealed:
+        item_["food"]["sealed"] = True
+        item_["description"] += " Sealed: open it with a tin opener or a knife."
+    if c.key in MEAL_IN or c.key in PREP_IN:
+        vessel = MEAL_IN[c.key][0] if c.key in MEAL_IN else PREP_IN[c.key]
+        if c.key in MEAL_IN:
+            servings = MEAL_IN[c.key][1]
+            item_["description"] += (f" {servings} servings; serve it into bowls, or eat it all and keep the {vessel.replace('_', ' ')}." if servings > 1
+                                     else f" The {vessel.replace('_', ' ')} is kept when it is eaten.")
+        inside = dish_colour(c.key)
+        if vessel in ("pan", "pan_forged", "griddle_pan"):
+            item_["art"] = art(["pan_meal", "pan"], ["#3A3A3C", "#1E1E1E", inside])
+        elif vessel == "saucepan":
+            item_["art"] = art(["saucepan", "pot"], ["#B8BCC2", "#1E1E1E", inside], fill=0.7)
+        elif vessel in ("pot", "pot_forged"):
+            item_["art"] = art(["pot"], ["#5E6166", "#2B2B2B", "#5E6166", inside], fill=0.7)
+        elif vessel == "bucket":
+            item_["art"] = art(["bucket", "pot"], ["#9AA3AB", "#5D6166", inside], fill=0.75)
+        elif vessel in ("bowl", "clay_bowl") and "ramen" not in c.key:
+            item_["art"] = art(["bowl"], ["#E8E6E0" if vessel == "bowl" else "#B0623A", inside], fill=1)
+        elif vessel == "muffin_tray":
+            item_["art"] = art(["muffin_tray"], ["#8A8F96", "#5E6166", inside], fill=1)
+        else:
+            item_["art"] = art(shape, colors, **p)
+    elif shape and shape[0] == "bowl":
+        inside = dish_colour(c.key)
+        item_["art"] = art(shape, [colors[0], inside if inside != "#B07A3A" or len(colors) < 2 else colors[1]], **dict(p, fill=1))
+    else:
+        item_["art"] = art(shape, colors, **p)
     item_["loot"] = loot(*loot_entries)
     return item_, ["food"]
+
+
+DISH_COLOURS = [("fruit", "#D8503A"), ("omelette", "#E8C04A"), ("vegetables", "#8A9A4A"), ("salad", "#6BA83A"), ("pasta", "#E8D08E"),
+                ("rice", "#F0EAD8"), ("soup", "#C8782A"), ("bean", "#7A4A2A"), ("cereal", "#D8B878"), ("stew", "#8A5A2E"),
+                ("biscuit", "#E8D0A0"), ("muffin", "#EDE0C0"), ("oat", "#D8C8A0"), ("caviar", "#1E1E22"),
+                ("tofu", "#E8DCB8")]
+
+
+def dish_colour(key):
+    """The colour of what a pot, pan, bowl or tray holds, from the dish's name."""
+    return next((colour for word, colour in DISH_COLOURS if word in key), "#B07A3A")
 
 
 def food_desc(c, fresh, cookable, unsafe):
@@ -470,7 +565,7 @@ def drink(c):
 # ----------------------------------------------------------------------------------------------- cookware
 
 VESSELS = [
-    (("bucket",), "bucket", 10000, 1.2, True), (("pot", "saucepan"), "pot", 3000, 1.4, True),
+    (("bucket",), "bucket", 10000, 1.2, True), (("saucepan",), "saucepan", 2000, 1.0, True), (("pot",), "pot", 3000, 1.4, True),
     (("kettle",), "kettle", 1700, 1.0, True), (("canteen",), "canteen", 1000, 0.4, False),
     (("mug", "mugl", "teacup", "cup"), "mug", 330, 0.3, True), (("bowl",), "bowl", 500, 0.35, True), (("goblet",), "glass", 250, 0.3, False),
     (("flask",), "flask", 250, 0.25, False),
@@ -482,7 +577,14 @@ VESSELS = [
 def cookware(c):
     if c.sub in ("knife",) or c.has("cleaver"):
         return weapon_like(c, "knife", ToolDefaults("Knife", 9, 0.5, "Stab"), family_loot=[("kitchen", 1.0), ("counter", 0.3)])
-    if c.sub == "fluid_container" or c.has("bowl", "mug", "cup", "glass", "jar", "kettle", "bucket", "canteen", "bottle", "pot", "goblet", "flask"):
+    if c.key == "ice_pick":
+        return weapon_like(c, "awl", ToolDefaults("Weapon", 8, 0.45, "Stab", rng=1.4), family_loot=[("kitchen", 0.6), ("counter", 0.2)], weight=0.15,
+                           desc=f"{c.name}. A slim steel spike for breaking ice; a stabbing weapon in a pinch.")
+    if c.key == "beer_pack":
+        return plain(c, "FoodMedicine", ["drink_can"], ["#C8A040", "#2E5E9E"], 2.1, 1, f"{c.name}. Six cans of beer; open the pack for them.",
+                     [("store", 0.6), ("kitchen", 0.3), ("counter", 0.2)])
+    if (c.sub == "fluid_container" or c.has("bowl", "mug", "cup", "glass", "jar", "kettle", "bucket", "canteen", "bottle", "pot", "goblet", "flask", "saucepan")) \
+            and not c.has("opener"):
         for words, shape, cap, weight, heat in VESSELS:
             if c.has(*words) or any(w in c.key for w in words):
                 break
@@ -504,41 +606,65 @@ def cookware(c):
         it["fluid"] = {"capacityMl": cap, "accepts": accepts, "sipMl": 250, "heatproof": heat, "startsWith": start, "startsMl": cap if start else 0}
         it["art"] = art([shape, "jar"], colors, fill=0.0 if not start else 0.8)
         it["loot"] = loot(("kitchen", 1.0), ("store", 0.3), ("general", 0.2))
+        acts = KITCHEN_TOOLS.get(c.key, [])
+        if acts:
+            # A cooking pot: it holds water, and at a fire it boils; heavy enough to swing.
+            it["tool"] = tool_stats("Weapon", 8, 1.0, "Bash", knock=0.6, actions=acts)
+            it["description"] = f"{c.name}. Holds water and {kitchen_words(acts)}; heavy enough to swing in a pinch."
+            it["tags"] = sorted(set(it["tags"]) | {"cookware"})
+            return it, ["fluid", "melee"] + [f"tool:{a}" for a in acts]
         return it, ["fluid"]
     if c.sub == "pan" or c.has("tray", "pan", "griddle"):
-        it = item(c, "Tool", vary(c.key, 1.0), color="#3A3A3E", desc=f"{c.name}. Cookware; heavy enough to swing in a pinch.",
+        acts = KITCHEN_TOOLS.get(c.key, [])
+        use = f"Cookware: it {kitchen_words(acts)}" if acts else "Cookware for muffins and biscuits"
+        it = item(c, "Tool", vary(c.key, 1.0), color="#3A3A3E", desc=f"{c.name}. {use}; heavy enough to swing in a pinch.",
                   tags=["cookware"], handling="fist", durability=200)
-        it["tool"] = tool_stats("Weapon", 9, 0.9, "Bash", knock=0.6)
-        it["art"] = art(["pan"] if not c.has("tray", "muffin", "baking") else ["tray", "pan"], ["#3A3A3E", "#2B2B2B"])
+        it["tool"] = tool_stats("Weapon", 9, 0.9, "Bash", knock=0.6, actions=acts)
+        if c.has("muffin"):
+            it["art"] = art(["muffin_tray", "tray"], ["#8A8F96", "#5E6166"])
+        elif c.has("roasting"):
+            it["art"] = art(["tray"], ["#3A3A3E"], h=0.075, w=0.4, d=0.28)
+        elif c.has("baking") and c.has("pan"):
+            it["art"] = art(["tray"], ["#5E6166"], h=0.05, w=0.33, d=0.23)
+        else:
+            it["art"] = art(["pan"] if not c.has("tray", "muffin", "baking") else ["tray", "pan"], ["#3A3A3E", "#2B2B2B"])
         it["loot"] = loot(("kitchen", 1.0))
-        return it, ["melee"]
+        return it, ["melee"] + [f"tool:{a}" for a in acts]
     if c.sub == "storage_container" or c.has("cooler", "lunchbox", "cookie_jar", "box_of_jars"):
         return bag_like(c, slots=8 if c.has("cooler") else 4, maxw=10 if c.has("cooler") else 3, shape=["cooler"] if c.has("cooler") else ["jar"] if c.has("cookie_jar") else ["crate"] if c.has("box_of_jars") else ["lunchbox"] if c.has("lunchbox") else ["box"])
     # utensils, cutlery, small kitchen tools
     shape = ["utensil"]
     for words, s in ((("fork", "carving"), "fork"), (("spoon", "spork", "ladle"), "spoon"), (("whisk",), "whisk"), (("rolling",), "rolling_pin"),
                      (("spatula", "brush", "basting", "grill"), "spatula"), (("tongs",), "tongs"), (("grater",), "grater"),
-                     (("opener", "p38", "corkscrew"), "can_opener"), (("ice_pick",), "awl"), (("skewers",), "skewers"), (("chopsticks",), "chopsticks"),
-                     (("ladle",), "ladle"), (("cutting", "board"), "tray"), (("plate",), "plate"), (("strainer",), "bowl"),
-                     (("timer",), "timer"), (("mitt",), "oven_mitt"), (("cutter",), "can_opener"), (("knife",), "knife"),
-                     (("beer", "six_pack"), "drink_can"), (("saucepan",), "pot"), (("umbrella",), "umbrella"), (("pierced",), "plank")):
+                     (("corkscrew",), "corkscrew"), (("bottle",), "bottle_opener"), (("opener", "p38"), "can_opener"), (("skewers",), "skewers"),
+                     (("chopsticks",), "chopsticks"), (("ladle",), "ladle"), (("cutting", "board"), "tray"), (("plate",), "plate"),
+                     (("strainer",), "strainer"), (("timer",), "timer"), (("mitt",), "oven_mitt"), (("cutter",), "pizza_cutter"), (("knife",), "knife"),
+                     (("umbrella",), "umbrella"), (("pierced",), "plank")):
         if c.has(*words) or any(w in c.key for w in words):
             shape = [s]
             break
     if c.has("ladle"):
         shape = ["ladle"]
+    if c.has("basting"):
+        shape = ["basting_brush", "spatula"]
     wood = c.has("wooden", "chopsticks", "rolling", "cutting", "pierced")
     plastic = c.has("plastic")
     color = "#9C7048" if wood else ("#E8E6E0" if plastic else "#C9CDD2")
-    actions = ["open_can"] if c.has("opener", "p38") else []
-    it = item(c, "Tool", vary(c.key, 0.12), stack=1 if actions else 4, color=color, desc=f"{c.name}. A kitchen tool.",
+    actions = KITCHEN_TOOLS.get(c.key, [])
+    desc = f"{c.name}. A kitchen tool: it {kitchen_words(actions)}." if actions else f"{c.name}. A kitchen tool."
+    it = item(c, "Tool", vary(c.key, 0.12), stack=1 if "open_can" in actions else 4, color=color, desc=desc,
               tags=["utensil"], handling="light", material="wood" if wood else ("plastic" if plastic else "metal"))
     it["art"] = art(shape, [color, "#2B2B2B"]) if shape != ["umbrella"] else art(shape, ["#E2577A", "#E3CFA4"], l=0.2)
     it["loot"] = loot(("kitchen", 1.0), ("counter", 0.3))
+    needs = []
     if actions:
-        return it, ["tool:open_can"]
-    kind = comfort_kind(c)
-    return it, (as_comfort(it, kind) if kind == "tableware" else ["material"])
+        # No blade or weight to fight with: the tool's only use is its kitchen action.
+        it["tool"] = tool_stats("None", 0, 0.8, "Auto", rng=1.0, actions=actions)
+        needs = [f"tool:{a}" for a in actions]
+    kind = "tableware" if c.has("corkscrew") or "bottle_opener" in c.key else comfort_kind(c)
+    if kind == "tableware":
+        needs += as_comfort(it, kind)
+    return it, (needs or ["material"])
 
 
 # ----------------------------------------------------------------------------------------------- tools & weapons

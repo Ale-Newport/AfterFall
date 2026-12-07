@@ -1070,8 +1070,8 @@
  },
  {
   "id": "baking_tray_muffin",
-  "name": "Baking Tray Muffin",
-  "description": "Baking Tray Muffin. Keeps a few days. Better cooked.",
+  "name": "Tray of Muffin Batter",
+  "description": "Tray of Muffin Batter. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -1081,13 +1081,13 @@
    "Base.BakingTray_Muffin_Recipe"
   ],
   "handling": "light",
-  "maxStack": 6,
-  "weight": 0.146,
+  "maxStack": 1,
+  "weight": 1.364,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "BT",
+  "icon": "TO",
   "color": "#EDE0C0",
   "food": {
    "calories": 196,
@@ -1097,14 +1097,19 @@
    "cookable": true,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "muffin_tray",
    "group": "bakery"
   },
   "art": {
-   "shape": "bun",
+   "shape": "muffin_tray",
    "colors": [
+    "#8A8F96",
+    "#5E6166",
     "#EDE0C0"
-   ]
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -1529,8 +1534,8 @@
  },
  {
   "id": "bean_bowl",
-  "name": "Bean Bowl",
-  "description": "Bean Bowl. Spoils within a day.",
+  "name": "Bowl of Beans",
+  "description": "Bowl of Beans. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -1539,31 +1544,35 @@
    "Base.BeanBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.429,
+  "maxStack": 1,
+  "weight": 0.804,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "BB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 582,
-   "hunger": 69,
+   "calories": 529,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#7A4A2A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -2522,7 +2531,7 @@
  {
   "id": "bucket_of_soup",
   "name": "Bucket of Soup",
-  "description": "Bucket of Soup. Spoils within a day.",
+  "description": "Bucket of Soup. Spoils within a day. 4 servings; serve it into bowls, or eat it all and keep the bucket.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -2532,7 +2541,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.378,
+  "weight": 2.412,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -2540,26 +2549,26 @@
   "icon": "BO",
   "color": "#5E6166",
   "food": {
-   "calories": 489,
-   "hunger": 69,
+   "calories": 1778,
+   "hunger": 250,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bucket",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pot",
+   "shape": "bucket",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#9AA3AB",
+    "#5D6166",
+    "#C8782A"
    ],
    "p": {
-    "fill": 0.7
+    "fill": 0.75
    }
   },
   "loot": [
@@ -2580,7 +2589,7 @@
  {
   "id": "bucket_of_stew",
   "name": "Bucket of Stew",
-  "description": "Bucket of Stew. Spoils within a day.",
+  "description": "Bucket of Stew. Spoils within a day. 4 servings; serve it into bowls, or eat it all and keep the bucket.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -2590,7 +2599,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.734,
+  "weight": 3.034,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -2598,26 +2607,26 @@
   "icon": "BO",
   "color": "#5E6166",
   "food": {
-   "calories": 587,
-   "hunger": 69,
+   "calories": 2134,
+   "hunger": 250,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bucket",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pot",
+   "shape": "bucket",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#9AA3AB",
+    "#5D6166",
+    "#8A5A2E"
    ],
    "p": {
-    "fill": 0.7
+    "fill": 0.75
    }
   },
   "loot": [
@@ -2637,8 +2646,8 @@
  },
  {
   "id": "buns_hamburger",
-  "name": "Buns Hamburger",
-  "description": "Buns Hamburger. Keeps a few days.",
+  "name": "Hamburger Buns",
+  "description": "Hamburger Buns. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -2654,7 +2663,7 @@
   "tags": [
    "food"
   ],
-  "icon": "BH",
+  "icon": "HB",
   "color": "#E8E6E0",
   "food": {
    "calories": 611,
@@ -2672,7 +2681,10 @@
    "colors": [
     "#E8E6E0",
     "#C8A06A"
-   ]
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -3093,8 +3105,8 @@
  },
  {
   "id": "cake_batter",
-  "name": "Batter Cake",
-  "description": "Batter Cake. Keeps a few days. Better cooked.",
+  "name": "Cake Batter",
+  "description": "Cake Batter. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -3109,7 +3121,7 @@
   "tags": [
    "food"
   ],
-  "icon": "BC",
+  "icon": "CB",
   "color": "#EDE0C0",
   "food": {
    "calories": 212,
@@ -3210,8 +3222,8 @@
  },
  {
   "id": "cake_cheese_cake",
-  "name": "Cheese Cake Cake",
-  "description": "Cheese Cake Cake. Keeps a few days.",
+  "name": "Cheesecake",
+  "description": "Cheesecake. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -3226,7 +3238,7 @@
   "tags": [
    "food"
   ],
-  "icon": "CC",
+  "icon": "C",
   "color": "#C83A4A",
   "food": {
    "calories": 327,
@@ -3334,8 +3346,8 @@
  },
  {
   "id": "cake_forest",
-  "name": "Forest Cake",
-  "description": "Forest Cake. Keeps a few days.",
+  "name": "Black Forest Cake",
+  "description": "Black Forest Cake. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -3350,7 +3362,7 @@
   "tags": [
    "food"
   ],
-  "icon": "FC",
+  "icon": "BF",
   "color": "#E8C04A",
   "food": {
    "calories": 331,
@@ -3393,8 +3405,8 @@
  },
  {
   "id": "cake_prep",
-  "name": "Prep Cake",
-  "description": "Prep Cake. Keeps a few days. Better cooked.",
+  "name": "Cake Ready to Bake",
+  "description": "Cake Ready to Bake. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -3409,7 +3421,7 @@
   "tags": [
    "food"
   ],
-  "icon": "PC",
+  "icon": "CR",
   "color": "#EDE0C0",
   "food": {
    "calories": 202,
@@ -3451,8 +3463,8 @@
  },
  {
   "id": "cake_strawberry_shortcake",
-  "name": "Strawberry Shortcake Cake",
-  "description": "Strawberry Shortcake Cake. Keeps a few days.",
+  "name": "Strawberry Shortcake",
+  "description": "Strawberry Shortcake. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -3510,8 +3522,8 @@
  },
  {
   "id": "cake_velvet",
-  "name": "Velvet Cake",
-  "description": "Velvet Cake. Keeps a few days.",
+  "name": "Red Velvet Cake",
+  "description": "Red Velvet Cake. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -3526,7 +3538,7 @@
   "tags": [
    "food"
   ],
-  "icon": "VC",
+  "icon": "RV",
   "color": "#F2E8D8",
   "food": {
    "calories": 376,
@@ -4088,7 +4100,7 @@
  {
   "id": "canned_bell_pepper",
   "name": "Canned Bell Pepper",
-  "description": "Canned Bell Pepper. Keeps for a long time.",
+  "description": "Canned Bell Pepper. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4115,7 +4127,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4158,7 +4171,7 @@
  {
   "id": "canned_bolognese",
   "name": "Canned Bolognese",
-  "description": "Canned Bolognese. Keeps for a long time.",
+  "description": "Canned Bolognese. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4185,7 +4198,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4228,7 +4242,7 @@
  {
   "id": "canned_bolognese_box",
   "name": "Box of Canned Bologneses",
-  "description": "Box of Canned Bologneses. Keeps for a long time.",
+  "description": "Box of Canned Bologneses. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4254,7 +4268,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4297,7 +4312,7 @@
  {
   "id": "canned_broccoli",
   "name": "Canned Broccoli",
-  "description": "Canned Broccoli. Keeps for a long time.",
+  "description": "Canned Broccoli. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4324,7 +4339,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4367,7 +4383,7 @@
  {
   "id": "canned_cabbage",
   "name": "Canned Cabbage",
-  "description": "Canned Cabbage. Keeps for a long time.",
+  "description": "Canned Cabbage. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4394,7 +4410,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4437,7 +4454,7 @@
  {
   "id": "canned_carrots",
   "name": "Canned Carrots",
-  "description": "Canned Carrots. Keeps for a long time.",
+  "description": "Canned Carrots. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4466,7 +4483,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4509,7 +4527,7 @@
  {
   "id": "canned_carrots_box",
   "name": "Box of Canned Carrots",
-  "description": "Box of Canned Carrots. Keeps for a long time.",
+  "description": "Box of Canned Carrots. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4535,7 +4553,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4578,7 +4597,7 @@
  {
   "id": "canned_chili",
   "name": "Canned Chili",
-  "description": "Canned Chili. Keeps for a long time.",
+  "description": "Canned Chili. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4605,7 +4624,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4648,7 +4668,7 @@
  {
   "id": "canned_chili_box",
   "name": "Box of Canned Chilis",
-  "description": "Box of Canned Chilis. Keeps for a long time.",
+  "description": "Box of Canned Chilis. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4674,7 +4694,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4717,7 +4738,7 @@
  {
   "id": "canned_corn",
   "name": "Canned Corn",
-  "description": "Canned Corn. Keeps for a long time.",
+  "description": "Canned Corn. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4744,7 +4765,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4787,7 +4809,7 @@
  {
   "id": "canned_corn_box",
   "name": "Box of Canned Corns",
-  "description": "Box of Canned Corns. Keeps for a long time.",
+  "description": "Box of Canned Corns. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4813,7 +4835,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4856,7 +4879,7 @@
  {
   "id": "canned_corned_beef",
   "name": "Canned Corned Beef",
-  "description": "Canned Corned Beef. Keeps for a long time.",
+  "description": "Canned Corned Beef. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4883,7 +4906,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4926,7 +4950,7 @@
  {
   "id": "canned_corned_beef_box",
   "name": "Box of Canned Corned Beefs",
-  "description": "Box of Canned Corned Beefs. Keeps for a long time.",
+  "description": "Box of Canned Corned Beefs. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -4952,7 +4976,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -4995,7 +5020,7 @@
  {
   "id": "canned_eggplant",
   "name": "Canned Eggplant",
-  "description": "Canned Eggplant. Keeps for a long time.",
+  "description": "Canned Eggplant. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5022,7 +5047,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5065,7 +5091,7 @@
  {
   "id": "canned_fruit_beverage",
   "name": "Canned Fruit Beverage",
-  "description": "Canned Fruit Beverage. Keeps for a long time.",
+  "description": "Canned Fruit Beverage. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5092,7 +5118,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5135,7 +5162,7 @@
  {
   "id": "canned_fruit_beverage_box",
   "name": "Box of Canned Fruit Beverages",
-  "description": "Box of Canned Fruit Beverages. Keeps for a long time.",
+  "description": "Box of Canned Fruit Beverages. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5161,7 +5188,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5204,7 +5232,7 @@
  {
   "id": "canned_fruit_cocktail",
   "name": "Canned Fruit Cocktail",
-  "description": "Canned Fruit Cocktail. Keeps for a long time.",
+  "description": "Canned Fruit Cocktail. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5231,7 +5259,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5274,7 +5303,7 @@
  {
   "id": "canned_fruit_cocktail_box",
   "name": "Box of Canned Fruit Cocktails",
-  "description": "Box of Canned Fruit Cocktails. Keeps for a long time.",
+  "description": "Box of Canned Fruit Cocktails. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5300,7 +5329,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5343,7 +5373,7 @@
  {
   "id": "canned_leek",
   "name": "Canned Leek",
-  "description": "Canned Leek. Keeps for a long time.",
+  "description": "Canned Leek. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5370,7 +5400,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5413,7 +5444,7 @@
  {
   "id": "canned_milk",
   "name": "Canned Milk",
-  "description": "Canned Milk. Keeps for a long time.",
+  "description": "Canned Milk. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5440,7 +5471,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5483,7 +5515,7 @@
  {
   "id": "canned_milk_box",
   "name": "Box of Canned Milks",
-  "description": "Box of Canned Milks. Keeps for a long time.",
+  "description": "Box of Canned Milks. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5509,7 +5541,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5552,7 +5585,7 @@
  {
   "id": "canned_mushroom_soup",
   "name": "Canned Mushroom Soup",
-  "description": "Canned Mushroom Soup. Keeps for a long time.",
+  "description": "Canned Mushroom Soup. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5579,7 +5612,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5622,7 +5656,7 @@
  {
   "id": "canned_mushroom_soup_box",
   "name": "Box of Canned Mushroom Soups",
-  "description": "Box of Canned Mushroom Soups. Keeps for a long time.",
+  "description": "Box of Canned Mushroom Soups. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5648,7 +5682,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5691,7 +5726,7 @@
  {
   "id": "canned_peaches",
   "name": "Canned Peaches",
-  "description": "Canned Peaches. Keeps for a long time.",
+  "description": "Canned Peaches. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5718,7 +5753,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5761,7 +5797,7 @@
  {
   "id": "canned_peaches_box",
   "name": "Box of Canned Peaches",
-  "description": "Box of Canned Peaches. Keeps for a long time.",
+  "description": "Box of Canned Peaches. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5787,7 +5823,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5830,7 +5867,7 @@
  {
   "id": "canned_peas",
   "name": "Canned Peas",
-  "description": "Canned Peas. Keeps for a long time.",
+  "description": "Canned Peas. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5857,7 +5894,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5900,7 +5938,7 @@
  {
   "id": "canned_peas_box",
   "name": "Box of Canned Peas",
-  "description": "Box of Canned Peas. Keeps for a long time.",
+  "description": "Box of Canned Peas. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5926,7 +5964,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -5969,7 +6008,7 @@
  {
   "id": "canned_pineapple",
   "name": "Canned Pineapple",
-  "description": "Canned Pineapple. Keeps for a long time.",
+  "description": "Canned Pineapple. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -5996,7 +6035,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6039,7 +6079,7 @@
  {
   "id": "canned_pineapple_box",
   "name": "Box of Canned Pineapples",
-  "description": "Box of Canned Pineapples. Keeps for a long time.",
+  "description": "Box of Canned Pineapples. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6065,7 +6105,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6108,7 +6149,7 @@
  {
   "id": "canned_potato",
   "name": "Canned Potato",
-  "description": "Canned Potato. Keeps for a long time.",
+  "description": "Canned Potato. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6137,7 +6178,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6180,7 +6222,7 @@
  {
   "id": "canned_potato_box",
   "name": "Box of Canned Potatos",
-  "description": "Box of Canned Potatos. Keeps for a long time.",
+  "description": "Box of Canned Potatos. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6206,7 +6248,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6249,7 +6292,7 @@
  {
   "id": "canned_radish",
   "name": "Canned Radish",
-  "description": "Canned Radish. Keeps for a long time.",
+  "description": "Canned Radish. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6276,7 +6319,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6319,7 +6363,7 @@
  {
   "id": "canned_roe",
   "name": "Canned Roe",
-  "description": "Canned Roe. Keeps for a long time.",
+  "description": "Canned Roe. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "seafood",
@@ -6346,7 +6390,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "seafood"
+   "group": "seafood",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6389,7 +6434,7 @@
  {
   "id": "canned_sardines",
   "name": "Canned Sardines",
-  "description": "Canned Sardines. Keeps for a long time.",
+  "description": "Canned Sardines. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -6416,7 +6461,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "fish"
+   "group": "fish",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6459,7 +6505,7 @@
  {
   "id": "canned_sardines_box",
   "name": "Box of Canned Sardines",
-  "description": "Box of Canned Sardines. Keeps for a long time.",
+  "description": "Box of Canned Sardines. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -6485,7 +6531,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "fish"
+   "group": "fish",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6528,7 +6575,7 @@
  {
   "id": "canned_tomato",
   "name": "Canned Tomato",
-  "description": "Canned Tomato. Keeps for a long time.",
+  "description": "Canned Tomato. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6557,7 +6604,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6600,7 +6648,7 @@
  {
   "id": "canned_tomato_box",
   "name": "Box of Canned Tomatos",
-  "description": "Box of Canned Tomatos. Keeps for a long time.",
+  "description": "Box of Canned Tomatos. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -6626,7 +6674,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -6952,8 +7001,11 @@
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#1E1E22"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -7072,8 +7124,8 @@
  },
  {
   "id": "cereal_bowl",
-  "name": "Cereal Bowl",
-  "description": "Cereal Bowl. Spoils within a day.",
+  "name": "Bowl of Cereal",
+  "description": "Bowl of Cereal. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -7082,31 +7134,34 @@
    "Base.CerealBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.386,
+  "maxStack": 1,
+  "weight": 0.724,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 535,
-   "hunger": 69,
+   "calories": 486,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "bowl",
    "group": "meal"
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#D8B878"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -8140,8 +8195,8 @@
  },
  {
   "id": "chocolate_chips",
-  "name": "Chips Chocolate",
-  "description": "Chips Chocolate. Keeps for a long time.",
+  "name": "Chocolate Chips",
+  "description": "Chocolate Chips. Keeps for a long time.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "sweet",
@@ -8582,8 +8637,8 @@
  },
  {
   "id": "chocolate_snack_cakes",
-  "name": "Snack Cakes Chocolate",
-  "description": "Snack Cakes Chocolate. Keeps a few days.",
+  "name": "Chocolate Snack Cakes",
+  "description": "Chocolate Snack Cakes. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -8598,7 +8653,7 @@
   "tags": [
    "food"
   ],
-  "icon": "SC",
+  "icon": "CS",
   "color": "#D9A55A",
   "food": {
    "calories": 265,
@@ -9257,8 +9312,8 @@
  },
  {
   "id": "cookie_chocolate_chip_dough",
-  "name": "Chocolate Cookie Chip Dough",
-  "description": "Chocolate Cookie Chip Dough. Keeps a few days. Better cooked.",
+  "name": "Chocolate Chip Cookie Dough",
+  "description": "Chocolate Chip Cookie Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "sweet",
@@ -9452,8 +9507,8 @@
  },
  {
   "id": "cookies_chocolate_dough",
-  "name": "Chocolate Dough Cookies",
-  "description": "Chocolate Dough Cookies. Keeps a few days. Better cooked.",
+  "name": "Chocolate Cookie Dough",
+  "description": "Chocolate Cookie Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "sweet",
@@ -9468,7 +9523,7 @@
   "tags": [
    "food"
   ],
-  "icon": "CD",
+  "icon": "CC",
   "color": "#C98A4A",
   "food": {
    "calories": 151,
@@ -9576,8 +9631,8 @@
  },
  {
   "id": "cookies_oatmeal_dough",
-  "name": "Oatmeal Dough Cookies",
-  "description": "Oatmeal Dough Cookies. Keeps a few days. Better cooked.",
+  "name": "Oatmeal Cookie Dough",
+  "description": "Oatmeal Cookie Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -9592,7 +9647,7 @@
   "tags": [
    "food"
   ],
-  "icon": "OD",
+  "icon": "OC",
   "color": "#EDE0C0",
   "food": {
    "calories": 210,
@@ -9693,8 +9748,8 @@
  },
  {
   "id": "cookies_shortbread_dough",
-  "name": "Shortbread Dough Cookies",
-  "description": "Shortbread Dough Cookies. Keeps a few days. Better cooked.",
+  "name": "Shortbread Dough",
+  "description": "Shortbread Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -9816,8 +9871,8 @@
  },
  {
   "id": "cookies_sugar_dough",
-  "name": "Sugar Dough Cookies",
-  "description": "Sugar Dough Cookies. Keeps a few days. Better cooked.",
+  "name": "Sugar Cookie Dough",
+  "description": "Sugar Cookie Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "sweet",
@@ -9832,7 +9887,7 @@
   "tags": [
    "food"
   ],
-  "icon": "SD",
+  "icon": "SC",
   "color": "#C98A4A",
   "food": {
    "calories": 146,
@@ -11564,7 +11619,7 @@
  {
   "id": "dented_can",
   "name": "Dented Can",
-  "description": "Dented Can. Keeps for a long time.",
+  "description": "Dented Can. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -11590,7 +11645,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -11633,7 +11689,7 @@
  {
   "id": "dented_can_box",
   "name": "Dented Can Box",
-  "description": "Dented Can Box. Keeps for a long time.",
+  "description": "Dented Can Box. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -11659,7 +11715,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -14075,7 +14132,7 @@
  {
   "id": "fruit_salad",
   "name": "Fruit Salad",
-  "description": "Fruit Salad. Spoils within a day.",
+  "description": "Fruit Salad. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -14084,8 +14141,8 @@
    "Base.FruitSalad"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.411,
+  "maxStack": 1,
+  "weight": 0.77,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -14093,22 +14150,25 @@
   "icon": "FS",
   "color": "#E8E6E0",
   "food": {
-   "calories": 562,
-   "hunger": 69,
+   "calories": 511,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "bowl",
    "group": "meal"
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#D8503A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -14127,8 +14187,8 @@
  },
  {
   "id": "fruit_salad_clay",
-  "name": "Clay Fruit Salad",
-  "description": "Clay Fruit Salad. Spoils within a day.",
+  "name": "Fruit Salad in a Clay Bowl",
+  "description": "Fruit Salad in a Clay Bowl. Spoils within a day. The clay bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -14137,31 +14197,34 @@
    "Base.FruitSaladClay"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.398,
+  "maxStack": 1,
+  "weight": 0.795,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CF",
+  "icon": "FS",
   "color": "#E8E6E0",
   "food": {
-   "calories": 547,
-   "hunger": 69,
+   "calories": 498,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "clay_bowl",
    "group": "meal"
   },
   "art": {
    "shape": "bowl",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#B0623A",
+    "#D8503A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -15117,8 +15180,8 @@
  },
  {
   "id": "griddle_pan_fried_vegetables",
-  "name": "Fried Griddle Pan Vegetables",
-  "description": "Fried Griddle Pan Vegetables. Spoils within a day.",
+  "name": "Griddle Pan of Fried Vegetables",
+  "description": "Griddle Pan of Fried Vegetables. Spoils within a day. The griddle pan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -15128,35 +15191,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.499,
+  "weight": 1.312,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "FG",
+  "icon": "GP",
   "color": "#5E6166",
   "food": {
-   "calories": 522,
-   "hunger": 69,
+   "calories": 475,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "griddle_pan",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pan",
+   "shape": "pan_meal",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
-   ],
-   "p": {
-    "fill": 0.7
-   }
+    "#3A3A3C",
+    "#1E1E1E",
+    "#8A9A4A"
+   ]
   },
   "loot": [
    {
@@ -18895,8 +18955,8 @@
  },
  {
   "id": "muffintray_biscuit",
-  "name": "Muffintray Biscuit",
-  "description": "Muffintray Biscuit. Keeps a few days. Better cooked.",
+  "name": "Tray of Biscuit Dough",
+  "description": "Tray of Biscuit Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -18905,13 +18965,13 @@
    "Base.Muffintray_Biscuit"
   ],
   "handling": "light",
-  "maxStack": 6,
-  "weight": 0.141,
+  "maxStack": 1,
+  "weight": 1.316,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "MB",
+  "icon": "TO",
   "color": "#EDE0C0",
   "food": {
    "calories": 190,
@@ -18921,14 +18981,19 @@
    "cookable": true,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "muffin_tray",
    "group": "bakery"
   },
   "art": {
-   "shape": "cookie",
+   "shape": "muffin_tray",
    "colors": [
-    "#EDE0C0"
-   ]
+    "#8A8F96",
+    "#5E6166",
+    "#E8D0A0"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -19318,7 +19383,7 @@
  {
   "id": "mystery_can",
   "name": "Mystery Can",
-  "description": "Mystery Can. Keeps for a long time.",
+  "description": "Mystery Can. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -19344,7 +19409,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -19387,7 +19453,7 @@
  {
   "id": "mystery_can_box",
   "name": "Mystery Can Box",
-  "description": "Mystery Can Box. Keeps for a long time.",
+  "description": "Mystery Can Box. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -19413,7 +19479,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -19594,8 +19661,11 @@
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#D8C8A0"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -19858,8 +19928,8 @@
  },
  {
   "id": "omelette",
-  "name": "Omelette",
-  "description": "Omelette. Spoils within a day.",
+  "name": "Omelette in a Pan",
+  "description": "Omelette in a Pan. Spoils within a day. The pan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -19868,30 +19938,32 @@
    "Base.OmeletteRecipe"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.442,
+  "maxStack": 1,
+  "weight": 1.657,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "O",
+  "icon": "OI",
   "color": "#E8E6E0",
   "food": {
-   "calories": 596,
-   "hunger": 69,
+   "calories": 542,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pan",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "bowl",
+   "shape": "pan_meal",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
+    "#3A3A3C",
+    "#1E1E1E",
+    "#E8C04A"
    ]
   },
   "loot": [
@@ -19911,8 +19983,8 @@
  },
  {
   "id": "omelette_forged",
-  "name": "Omelette Forged",
-  "description": "Omelette Forged. Spoils within a day.",
+  "name": "Omelette in a Forged Pan",
+  "description": "Omelette in a Forged Pan. Spoils within a day. The pan forged is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -19921,30 +19993,32 @@
    "Base.OmeletteRecipeForged"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.436,
+  "maxStack": 1,
+  "weight": 1.637,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "OF",
+  "icon": "OI",
   "color": "#E8E6E0",
   "food": {
-   "calories": 590,
-   "hunger": 69,
+   "calories": 536,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pan_forged",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "bowl",
+   "shape": "pan_meal",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
+    "#3A3A3C",
+    "#1E1E1E",
+    "#E8C04A"
    ]
   },
   "loot": [
@@ -20428,8 +20502,8 @@
  },
  {
   "id": "pan_fried_vegetables",
-  "name": "Fried Pan Vegetables",
-  "description": "Fried Pan Vegetables. Spoils within a day.",
+  "name": "Pan of Fried Vegetables",
+  "description": "Pan of Fried Vegetables. Spoils within a day. The pan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -20440,35 +20514,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.764,
+  "weight": 1.654,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "FP",
+  "icon": "PO",
   "color": "#5E6166",
   "food": {
-   "calories": 595,
-   "hunger": 69,
+   "calories": 541,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pan",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pan",
+   "shape": "pan_meal",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
-   ],
-   "p": {
-    "fill": 0.7
-   }
+    "#3A3A3C",
+    "#1E1E1E",
+    "#8A9A4A"
+   ]
   },
   "loot": [
    {
@@ -20487,8 +20558,8 @@
  },
  {
   "id": "pan_fried_vegetables_forged",
-  "name": "Fried Pan Vegetables Forged",
-  "description": "Fried Pan Vegetables Forged. Spoils within a day.",
+  "name": "Forged Pan of Fried Vegetables",
+  "description": "Forged Pan of Fried Vegetables. Spoils within a day. The pan forged is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -20498,7 +20569,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.722,
+  "weight": 1.615,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -20506,27 +20577,24 @@
   "icon": "FP",
   "color": "#5E6166",
   "food": {
-   "calories": 584,
-   "hunger": 69,
+   "calories": 531,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pan_forged",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pan",
+   "shape": "pan_meal",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
-   ],
-   "p": {
-    "fill": 0.7
-   }
+    "#3A3A3C",
+    "#1E1E1E",
+    "#8A9A4A"
+   ]
   },
   "loot": [
    {
@@ -20755,8 +20823,11 @@
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#E8D08E"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -20775,8 +20846,8 @@
  },
  {
   "id": "pasta_bowl",
-  "name": "Pasta Bowl",
-  "description": "Pasta Bowl. Spoils within a day.",
+  "name": "Bowl of Pasta",
+  "description": "Bowl of Pasta. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -20785,31 +20856,35 @@
    "Base.PastaBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.44,
+  "maxStack": 1,
+  "weight": 0.825,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "PB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 594,
-   "hunger": 69,
+   "calories": 540,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#E8D08E"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -20828,8 +20903,8 @@
  },
  {
   "id": "pasta_bowl_clay",
-  "name": "Clay Pasta Bowl",
-  "description": "Clay Pasta Bowl. Spoils within a day.",
+  "name": "Clay Bowl of Pasta",
+  "description": "Clay Bowl of Pasta. Spoils within a day. The clay bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -20838,31 +20913,35 @@
    "Base.PastaBowlClay"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.401,
+  "maxStack": 1,
+  "weight": 0.802,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CP",
+  "icon": "CB",
   "color": "#E8E6E0",
   "food": {
-   "calories": 551,
-   "hunger": 69,
+   "calories": 501,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "clay_bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#B0623A",
+    "#E8D08E"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -20881,8 +20960,8 @@
  },
  {
   "id": "pasta_pan",
-  "name": "Pasta Pan",
-  "description": "Pasta Pan. Spoils within a day.",
+  "name": "Saucepan of Pasta",
+  "description": "Saucepan of Pasta. Spoils within a day. The saucepan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -20893,31 +20972,31 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.777,
+  "weight": 1.555,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "PP",
+  "icon": "SO",
   "color": "#5E6166",
   "food": {
-   "calories": 599,
-   "hunger": 69,
+   "calories": 544,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "saucepan",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pan",
+   "shape": "saucepan",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#B8BCC2",
+    "#1E1E1E",
+    "#E8D08E"
    ],
    "p": {
     "fill": 0.7
@@ -20940,8 +21019,8 @@
  },
  {
   "id": "pasta_pot",
-  "name": "Pasta Pot",
-  "description": "Pasta Pot. Spoils within a day.",
+  "name": "Pot of Pasta",
+  "description": "Pot of Pasta. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -20951,31 +21030,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.781,
+  "weight": 2.449,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "PP",
+  "icon": "PO",
   "color": "#5E6166",
   "food": {
-   "calories": 600,
-   "hunger": 69,
+   "calories": 1091,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#E8D08E"
    ],
    "p": {
     "fill": 0.7
@@ -20998,8 +21078,8 @@
  },
  {
   "id": "pasta_pot_forged",
-  "name": "Pasta Pot Forged",
-  "description": "Pasta Pot Forged. Spoils within a day.",
+  "name": "Forged Pot of Pasta",
+  "description": "Forged Pot of Pasta. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot forged.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -21009,31 +21089,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.59,
+  "weight": 2.385,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "PP",
+  "icon": "FP",
   "color": "#5E6166",
   "food": {
-   "calories": 547,
-   "hunger": 69,
+   "calories": 995,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot_forged",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#E8D08E"
    ],
    "p": {
     "fill": 0.7
@@ -21773,8 +21854,8 @@
  },
  {
   "id": "pie",
-  "name": "Pie",
-  "description": "Pie. Keeps a few days.",
+  "name": "Slice of Pie",
+  "description": "Slice of Pie. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -21789,7 +21870,7 @@
   "tags": [
    "food"
   ],
-  "icon": "P",
+  "icon": "SO",
   "color": "#D9A55A",
   "food": {
    "calories": 390,
@@ -21950,8 +22031,8 @@
  },
  {
   "id": "pie_dough",
-  "name": "Dough Pie",
-  "description": "Dough Pie. Keeps a few days. Better cooked.",
+  "name": "Pie Dough",
+  "description": "Pie Dough. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -21966,7 +22047,7 @@
   "tags": [
    "food"
   ],
-  "icon": "DP",
+  "icon": "PD",
   "color": "#EDE0C0",
   "food": {
    "calories": 205,
@@ -22008,8 +22089,8 @@
  },
  {
   "id": "pie_key",
-  "name": "Key Pie",
-  "description": "Key Pie. Keeps a few days.",
+  "name": "Key Lime Pie",
+  "description": "Key Lime Pie. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -22024,7 +22105,7 @@
   "tags": [
    "food"
   ],
-  "icon": "KP",
+  "icon": "KL",
   "color": "#D9A55A",
   "food": {
    "calories": 401,
@@ -22126,8 +22207,8 @@
  },
  {
   "id": "pie_prep",
-  "name": "Prep Pie",
-  "description": "Prep Pie. Keeps a few days. Better cooked.",
+  "name": "Pie Ready to Bake",
+  "description": "Pie Ready to Bake. Keeps a few days. Better cooked.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "bakery",
@@ -22142,7 +22223,7 @@
   "tags": [
    "food"
   ],
-  "icon": "PP",
+  "icon": "PR",
   "color": "#EDE0C0",
   "food": {
    "calories": 192,
@@ -22253,8 +22334,8 @@
    "Base.PieWholeRaw"
   ],
   "handling": "light",
-  "maxStack": 6,
-  "weight": 0.129,
+  "maxStack": 1,
+  "weight": 1.119,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -22262,8 +22343,8 @@
   "icon": "WP",
   "color": "#D9A55A",
   "food": {
-   "calories": 355,
-   "hunger": 50,
+   "calories": 2132,
+   "hunger": 300,
    "thirst": 0,
    "freshHours": 96,
    "cookable": false,
@@ -22312,8 +22393,8 @@
    "Base.PieWholeRawSweet"
   ],
   "handling": "light",
-  "maxStack": 6,
-  "weight": 0.154,
+  "maxStack": 1,
+  "weight": 1.331,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -22321,8 +22402,8 @@
   "icon": "WS",
   "color": "#D9A55A",
   "food": {
-   "calories": 408,
-   "hunger": 50,
+   "calories": 2446,
+   "hunger": 300,
    "thirst": 0,
    "freshHours": 96,
    "cookable": false,
@@ -22466,8 +22547,8 @@
  },
  {
   "id": "pizza",
-  "name": "Pizza",
-  "description": "Pizza. Spoils within a day.",
+  "name": "Slice of Pizza",
+  "description": "Slice of Pizza. Spoils within a day.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -22483,7 +22564,7 @@
   "tags": [
    "food"
   ],
-  "icon": "P",
+  "icon": "SO",
   "color": "#D9A55A",
   "food": {
    "calories": 603,
@@ -22524,8 +22605,8 @@
  },
  {
   "id": "pizza_whole",
-  "name": "Pizza Whole",
-  "description": "Pizza Whole. Spoils within a day.",
+  "name": "Whole Pizza",
+  "description": "Whole Pizza. Spoils within a day.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -22540,7 +22621,7 @@
   "tags": [
    "food"
   ],
-  "icon": "PW",
+  "icon": "WP",
   "color": "#D9A55A",
   "food": {
    "calories": 2056,
@@ -22871,7 +22952,7 @@
  {
   "id": "pot_of_soup",
   "name": "Pot of Soup",
-  "description": "Pot of Soup. Spoils within a day.",
+  "description": "Pot of Soup. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -22882,7 +22963,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.496,
+  "weight": 2.057,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -22890,23 +22971,24 @@
   "icon": "PO",
   "color": "#5E6166",
   "food": {
-   "calories": 521,
-   "hunger": 69,
+   "calories": 948,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#C8782A"
    ],
    "p": {
     "fill": 0.7
@@ -22930,7 +23012,7 @@
  {
   "id": "pot_of_stew",
   "name": "Pot of Stew",
-  "description": "Pot of Stew. Spoils within a day.",
+  "description": "Pot of Stew. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -22940,7 +23022,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.614,
+  "weight": 2.22,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -22948,23 +23030,24 @@
   "icon": "PO",
   "color": "#5E6166",
   "food": {
-   "calories": 554,
-   "hunger": 69,
+   "calories": 1007,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#8A5A2E"
    ],
    "p": {
     "fill": 0.7
@@ -22987,8 +23070,8 @@
  },
  {
   "id": "pot_soup_forged",
-  "name": "Pot Soup Forged",
-  "description": "Pot Soup Forged. Spoils within a day.",
+  "name": "Forged Pot of Soup",
+  "description": "Forged Pot of Soup. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot forged.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -22998,31 +23081,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.596,
+  "weight": 2.395,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "PS",
+  "icon": "FP",
   "color": "#5E6166",
   "food": {
-   "calories": 549,
-   "hunger": 69,
+   "calories": 998,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot_forged",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#C8782A"
    ],
    "p": {
     "fill": 0.7
@@ -23045,8 +23129,8 @@
  },
  {
   "id": "pot_stew_forged",
-  "name": "Pot Stew Forged",
-  "description": "Pot Stew Forged. Spoils within a day.",
+  "name": "Forged Pot of Stew",
+  "description": "Forged Pot of Stew. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot forged.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -23056,31 +23140,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.796,
+  "weight": 2.694,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "PS",
+  "icon": "FP",
   "color": "#5E6166",
   "food": {
-   "calories": 604,
-   "hunger": 69,
+   "calories": 1098,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot_forged",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#8A5A2E"
    ],
    "p": {
     "fill": 0.7
@@ -23345,8 +23430,8 @@
  },
  {
   "id": "processedcheese",
-  "name": "Processedcheese",
-  "description": "Processedcheese. Keeps a few days.",
+  "name": "Processed Cheese",
+  "description": "Processed Cheese. Keeps a few days.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "dairy",
@@ -23361,7 +23446,7 @@
   "tags": [
    "food"
   ],
-  "icon": "P",
+  "icon": "PC",
   "color": "#E8C04A",
   "food": {
    "calories": 240,
@@ -23634,8 +23719,8 @@
  },
  {
   "id": "ramen_bowl",
-  "name": "Ramen Bowl",
-  "description": "Ramen Bowl. Spoils within a day.",
+  "name": "Bowl of Ramen",
+  "description": "Bowl of Ramen. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -23644,24 +23729,25 @@
    "Base.RamenBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.367,
+  "maxStack": 1,
+  "weight": 0.688,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "RB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 514,
-   "hunger": 69,
+   "calories": 467,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "noodles",
@@ -23845,8 +23931,11 @@
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#7A4A2A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -23982,8 +24071,8 @@
  },
  {
   "id": "rice_bowl",
-  "name": "Rice Bowl",
-  "description": "Rice Bowl. Spoils within a day.",
+  "name": "Bowl of Rice",
+  "description": "Bowl of Rice. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -23992,31 +24081,35 @@
    "Base.RiceBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.439,
+  "maxStack": 1,
+  "weight": 0.822,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "RB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 592,
-   "hunger": 69,
+   "calories": 539,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#F0EAD8"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -24035,8 +24128,8 @@
  },
  {
   "id": "rice_bowl_clay",
-  "name": "Clay Rice Bowl",
-  "description": "Clay Rice Bowl. Spoils within a day.",
+  "name": "Clay Bowl of Rice",
+  "description": "Clay Bowl of Rice. Spoils within a day. The clay bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -24045,31 +24138,35 @@
    "Base.RiceBowlClay"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.415,
+  "maxStack": 1,
+  "weight": 0.83,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CR",
+  "icon": "CB",
   "color": "#E8E6E0",
   "food": {
-   "calories": 567,
-   "hunger": 69,
+   "calories": 515,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "clay_bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#B0623A",
+    "#F0EAD8"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -24088,8 +24185,8 @@
  },
  {
   "id": "rice_pan",
-  "name": "Rice Pan",
-  "description": "Rice Pan. Spoils within a day.",
+  "name": "Saucepan of Rice",
+  "description": "Saucepan of Rice. Spoils within a day. The saucepan is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -24100,31 +24197,31 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.522,
+  "weight": 1.332,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "RP",
+  "icon": "SO",
   "color": "#5E6166",
   "food": {
-   "calories": 529,
-   "hunger": 69,
+   "calories": 480,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "saucepan",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
-   "shape": "pan",
+   "shape": "saucepan",
    "colors": [
-    "#5E6166",
-    "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#B8BCC2",
+    "#1E1E1E",
+    "#F0EAD8"
    ],
    "p": {
     "fill": 0.7
@@ -24200,8 +24297,8 @@
  },
  {
   "id": "rice_pot",
-  "name": "Rice Pot",
-  "description": "Rice Pot. Spoils within a day.",
+  "name": "Pot of Rice",
+  "description": "Pot of Rice. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -24211,31 +24308,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.386,
+  "weight": 1.906,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "RP",
+  "icon": "PO",
   "color": "#5E6166",
   "food": {
-   "calories": 491,
-   "hunger": 69,
+   "calories": 893,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#F0EAD8"
    ],
    "p": {
     "fill": 0.7
@@ -24258,8 +24356,8 @@
  },
  {
   "id": "rice_pot_forged",
-  "name": "Rice Pot Forged",
-  "description": "Rice Pot Forged. Spoils within a day.",
+  "name": "Forged Pot of Rice",
+  "description": "Forged Pot of Rice. Spoils within a day. 2 servings; serve it into bowls, or eat it all and keep the pot forged.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -24269,31 +24367,32 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.788,
+  "weight": 2.683,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "RP",
+  "icon": "FP",
   "color": "#5E6166",
   "food": {
-   "calories": 602,
-   "hunger": 69,
+   "calories": 1094,
+   "hunger": 125,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "pot_forged",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "pot",
    "colors": [
     "#5E6166",
+    "#2B2B2B",
     "#5E6166",
-    "#5E6166",
-    "#B07A3A"
+    "#F0EAD8"
    ],
    "p": {
     "fill": 0.7
@@ -24748,7 +24847,7 @@
  {
   "id": "salad",
   "name": "Salad",
-  "description": "Salad. Spoils within a day.",
+  "description": "Salad. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -24757,8 +24856,8 @@
    "Base.Salad"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.403,
+  "maxStack": 1,
+  "weight": 0.756,
   "maxDurability": 0,
   "tags": [
    "food"
@@ -24766,22 +24865,25 @@
   "icon": "S",
   "color": "#E8E6E0",
   "food": {
-   "calories": 554,
-   "hunger": 69,
+   "calories": 503,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "bowl",
    "group": "meal"
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#6BA83A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -24800,8 +24902,8 @@
  },
  {
   "id": "salad_clay",
-  "name": "Clay Salad",
-  "description": "Clay Salad. Spoils within a day.",
+  "name": "Salad in a Clay Bowl",
+  "description": "Salad in a Clay Bowl. Spoils within a day. The clay bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -24810,31 +24912,34 @@
    "Base.SaladClay"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.393,
+  "maxStack": 1,
+  "weight": 0.786,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CS",
+  "icon": "SI",
   "color": "#E8E6E0",
   "food": {
-   "calories": 542,
-   "hunger": 69,
+   "calories": 493,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
+   "returns": "clay_bowl",
    "group": "meal"
   },
   "art": {
    "shape": "bowl",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#B0623A",
+    "#6BA83A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -26651,8 +26756,8 @@
  },
  {
   "id": "soup_bowl",
-  "name": "Soup Bowl",
-  "description": "Soup Bowl. Spoils within a day.",
+  "name": "Bowl of Soup",
+  "description": "Bowl of Soup. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -26661,31 +26766,35 @@
    "Base.SoupBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.366,
+  "maxStack": 1,
+  "weight": 0.686,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "SB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 513,
-   "hunger": 69,
+   "calories": 466,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#C8782A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -26704,8 +26813,8 @@
  },
  {
   "id": "soup_bowl_clay",
-  "name": "Clay Soup Bowl",
-  "description": "Clay Soup Bowl. Spoils within a day.",
+  "name": "Clay Bowl of Soup",
+  "description": "Clay Bowl of Soup. Spoils within a day. The clay bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -26714,31 +26823,35 @@
    "Base.SoupBowlClay"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.398,
+  "maxStack": 1,
+  "weight": 0.796,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CS",
+  "icon": "CB",
   "color": "#E8E6E0",
   "food": {
-   "calories": 548,
-   "hunger": 69,
+   "calories": 498,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "clay_bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#B0623A",
+    "#C8782A"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -27334,8 +27447,8 @@
  },
  {
   "id": "stew_bowl",
-  "name": "Stew Bowl",
-  "description": "Stew Bowl. Spoils within a day.",
+  "name": "Bowl of Stew",
+  "description": "Bowl of Stew. Spoils within a day. The bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -27344,31 +27457,35 @@
    "Base.StewBowl"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.341,
+  "maxStack": 1,
+  "weight": 0.639,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "SB",
+  "icon": "BO",
   "color": "#E8E6E0",
   "food": {
-   "calories": 485,
-   "hunger": 69,
+   "calories": 441,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#8A5A2E"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -27387,8 +27504,8 @@
  },
  {
   "id": "stew_bowl_clay",
-  "name": "Clay Stew Bowl",
-  "description": "Clay Stew Bowl. Spoils within a day.",
+  "name": "Clay Bowl of Stew",
+  "description": "Clay Bowl of Stew. Spoils within a day. The clay bowl is kept when it is eaten.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -27397,31 +27514,35 @@
    "Base.StewBowlClay"
   ],
   "handling": "light",
-  "maxStack": 2,
-  "weight": 0.381,
+  "maxStack": 1,
+  "weight": 0.763,
   "maxDurability": 0,
   "tags": [
    "food"
   ],
-  "icon": "CS",
+  "icon": "CB",
   "color": "#E8E6E0",
   "food": {
-   "calories": 530,
-   "hunger": 69,
+   "calories": 481,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": false,
    "unsafeRaw": false,
    "cookMinutes": 20,
-   "returns": "",
-   "group": "meal"
+   "returns": "clay_bowl",
+   "group": "meal",
+   "warmth": 6
   },
   "art": {
    "shape": "bowl",
    "colors": [
-    "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#B0623A",
+    "#8A5A2E"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -28654,7 +28775,7 @@
  {
   "id": "tinned_beans",
   "name": "Canned Beans",
-  "description": "Canned Beans. Keeps for a long time.",
+  "description": "Canned Beans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -28680,7 +28801,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -28723,7 +28845,7 @@
  {
   "id": "tinned_beans_box",
   "name": "Box of Canned Beans",
-  "description": "Box of Canned Beans. Keeps for a long time.",
+  "description": "Box of Canned Beans. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -28749,7 +28871,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -28792,7 +28915,7 @@
  {
   "id": "tinned_soup",
   "name": "Canned Soup",
-  "description": "Canned Soup. Keeps for a long time.",
+  "description": "Canned Soup. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -28819,7 +28942,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -28862,7 +28986,7 @@
  {
   "id": "tinned_soup_box",
   "name": "Box of Canned Soups",
-  "description": "Box of Canned Soups. Keeps for a long time.",
+  "description": "Box of Canned Soups. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -28888,7 +29012,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",
@@ -29089,8 +29214,11 @@
    "shape": "bowl",
    "colors": [
     "#E8E6E0",
-    "#C8A06A"
-   ]
+    "#E8DCB8"
+   ],
+   "p": {
+    "fill": 1
+   }
   },
   "loot": [
    {
@@ -29890,8 +30018,8 @@
  },
  {
   "id": "tv_dinner",
-  "name": "Dinner TV",
-  "description": "Dinner TV. Spoils within a day.",
+  "name": "TV Dinner",
+  "description": "TV Dinner. Spoils within a day.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meal",
@@ -29906,7 +30034,7 @@
   "tags": [
    "food"
   ],
-  "icon": "DT",
+  "icon": "TD",
   "color": "#8A8F96",
   "food": {
    "calories": 493,
@@ -30292,7 +30420,7 @@
  {
   "id": "water_ration_can_box",
   "name": "Water Ration Can Box",
-  "description": "Water Ration Can Box. Keeps for a long time.",
+  "description": "Water Ration Can Box. Keeps for a long time. Sealed: open it with a tin opener or a knife.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "canned",
@@ -30318,7 +30446,8 @@
    "unsafeRaw": false,
    "cookMinutes": 20,
    "returns": "tin_can",
-   "group": "canned"
+   "group": "canned",
+   "sealed": true
   },
   "art": {
    "shape": "can",

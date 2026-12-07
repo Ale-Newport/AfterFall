@@ -1,0 +1,2097 @@
+[
+ {
+  "id": "fill_water_pot_pasta",
+  "name": "Pot of Water and Pasta",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "macaroni:1"
+  ],
+  "outputs": [
+   "water_pot_pasta:1",
+   "empty_bottle:1"
+  ],
+  "duration": 2.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "fill_water_pot_rice",
+  "name": "Pot of Water and Rice",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "rice:1"
+  ],
+  "outputs": [
+   "water_pot_rice:1",
+   "empty_bottle:1"
+  ],
+  "duration": 2.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "cook_pasta_pot",
+  "name": "Pot of Pasta",
+  "inputs": [
+   "water_pot_pasta:1"
+  ],
+  "outputs": [
+   "pasta_pot:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 15.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_rice_pot",
+  "name": "Pot of Rice",
+  "inputs": [
+   "water_pot_rice:1"
+  ],
+  "outputs": [
+   "rice_pot:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 15.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fill_water_pot_pasta_forged",
+  "name": "Forged Pot of Water and Pasta",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "macaroni:1"
+  ],
+  "outputs": [
+   "water_pot_pasta_forged:1",
+   "empty_bottle:1"
+  ],
+  "duration": 2.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "fill_water_pot_rice_forged",
+  "name": "Forged Pot of Water and Rice",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "rice:1"
+  ],
+  "outputs": [
+   "water_pot_rice_forged:1",
+   "empty_bottle:1"
+  ],
+  "duration": 2.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "cook_pasta_pot_forged",
+  "name": "Forged Pot of Pasta",
+  "inputs": [
+   "water_pot_pasta_forged:1"
+  ],
+  "outputs": [
+   "pasta_pot_forged:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 15.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_rice_pot_forged",
+  "name": "Forged Pot of Rice",
+  "inputs": [
+   "water_pot_rice_forged:1"
+  ],
+  "outputs": [
+   "rice_pot_forged:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 15.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fill_water_saucepan_pasta",
+  "name": "Saucepan of Water and Pasta",
+  "inputs": [
+   "saucepan:1",
+   "water_bottle:1",
+   "macaroni:1"
+  ],
+  "outputs": [
+   "water_saucepan_pasta:1",
+   "empty_bottle:1"
+  ],
+  "duration": 2.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "fill_water_saucepan_rice",
+  "name": "Saucepan of Water and Rice",
+  "inputs": [
+   "saucepan:1",
+   "water_bottle:1",
+   "rice:1"
+  ],
+  "outputs": [
+   "water_saucepan_rice:1",
+   "empty_bottle:1"
+  ],
+  "duration": 2.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "cook_pasta_pan",
+  "name": "Saucepan of Pasta",
+  "inputs": [
+   "water_saucepan_pasta:1"
+  ],
+  "outputs": [
+   "pasta_pan:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 15.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_rice_pan",
+  "name": "Saucepan of Rice",
+  "inputs": [
+   "water_saucepan_rice:1"
+  ],
+  "outputs": [
+   "rice_pan:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 15.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_beef_pot",
+  "name": "Pot of Stew (Beef)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "beef:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_of_stew:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_beef_pot_forged",
+  "name": "Forged Pot of Stew (Beef)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "beef:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_stew_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_venison_pot",
+  "name": "Pot of Stew (Venison)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "venison:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_of_stew:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_venison_pot_forged",
+  "name": "Forged Pot of Stew (Venison)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "venison:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_stew_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_rabbitmeat_pot",
+  "name": "Pot of Stew (Rabbit Meat)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "rabbitmeat:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_of_stew:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_rabbitmeat_pot_forged",
+  "name": "Forged Pot of Stew (Rabbit Meat)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "rabbitmeat:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_stew_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_chicken_pot",
+  "name": "Pot of Stew (Chicken)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "chicken:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_of_stew:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_chicken_pot_forged",
+  "name": "Forged Pot of Stew (Chicken)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "chicken:1",
+   "potato:1",
+   "carrots:1"
+  ],
+  "outputs": [
+   "pot_stew_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 20.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_beef_bucket",
+  "name": "Bucket of Stew (Beef)",
+  "inputs": [
+   "bucket:1",
+   "water_bottle:2",
+   "beef:2",
+   "potato:2",
+   "carrots:2"
+  ],
+  "outputs": [
+   "bucket_of_stew:1",
+   "empty_bottle:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 30.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "stew_venison_bucket",
+  "name": "Bucket of Stew (Venison)",
+  "inputs": [
+   "bucket:1",
+   "water_bottle:2",
+   "venison:2",
+   "potato:2",
+   "carrots:2"
+  ],
+  "outputs": [
+   "bucket_of_stew:1",
+   "empty_bottle:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 30.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_vegetable_pot",
+  "name": "Pot of Soup (Cabbage)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "cabbage:1",
+   "carrots:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_of_soup:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_vegetable_pot_forged",
+  "name": "Forged Pot of Soup (Cabbage)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "cabbage:1",
+   "carrots:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_soup_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_tomato_pot",
+  "name": "Pot of Soup (Tomato)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "tomato:2",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_of_soup:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_tomato_pot_forged",
+  "name": "Forged Pot of Soup (Tomato)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "tomato:2",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_soup_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_mushroom_pot",
+  "name": "Pot of Soup (Mushroom)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "mushroom:2",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_of_soup:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_mushroom_pot_forged",
+  "name": "Forged Pot of Soup (Mushroom)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "mushroom:2",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_soup_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_leek_pot",
+  "name": "Pot of Soup (Potato)",
+  "inputs": [
+   "pot:1",
+   "water_bottle:1",
+   "potato:1",
+   "leek:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_of_soup:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_leek_pot_forged",
+  "name": "Forged Pot of Soup (Potato)",
+  "inputs": [
+   "pot_forged:1",
+   "water_bottle:1",
+   "potato:1",
+   "leek:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pot_soup_forged:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 18.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "soup_vegetable_bucket",
+  "name": "Bucket of Soup",
+  "inputs": [
+   "bucket:1",
+   "water_bottle:2",
+   "cabbage:2",
+   "carrots:2",
+   "onion:1"
+  ],
+  "outputs": [
+   "bucket_of_soup:1",
+   "empty_bottle:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir"
+  ],
+  "duration": 28.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "serve_pot_of_stew_bowl",
+  "name": "Serve Pot of Stew into bowls",
+  "inputs": [
+   "pot_of_stew:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "stew_bowl:2",
+   "pot:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_of_stew_clay_bowl",
+  "name": "Serve Pot of Stew into clay bowls",
+  "inputs": [
+   "pot_of_stew:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "stew_bowl_clay:2",
+   "pot:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_stew_forged_bowl",
+  "name": "Serve Forged Pot of Stew into bowls",
+  "inputs": [
+   "pot_stew_forged:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "stew_bowl:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_stew_forged_clay_bowl",
+  "name": "Serve Forged Pot of Stew into clay bowls",
+  "inputs": [
+   "pot_stew_forged:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "stew_bowl_clay:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_bucket_of_stew_bowl",
+  "name": "Serve Bucket of Stew into bowls",
+  "inputs": [
+   "bucket_of_stew:1",
+   "bowl:4"
+  ],
+  "outputs": [
+   "stew_bowl:4",
+   "bucket:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_bucket_of_stew_clay_bowl",
+  "name": "Serve Bucket of Stew into clay bowls",
+  "inputs": [
+   "bucket_of_stew:1",
+   "clay_bowl:4"
+  ],
+  "outputs": [
+   "stew_bowl_clay:4",
+   "bucket:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_of_soup_bowl",
+  "name": "Serve Pot of Soup into bowls",
+  "inputs": [
+   "pot_of_soup:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "soup_bowl:2",
+   "pot:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_of_soup_clay_bowl",
+  "name": "Serve Pot of Soup into clay bowls",
+  "inputs": [
+   "pot_of_soup:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "soup_bowl_clay:2",
+   "pot:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_soup_forged_bowl",
+  "name": "Serve Forged Pot of Soup into bowls",
+  "inputs": [
+   "pot_soup_forged:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "soup_bowl:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pot_soup_forged_clay_bowl",
+  "name": "Serve Forged Pot of Soup into clay bowls",
+  "inputs": [
+   "pot_soup_forged:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "soup_bowl_clay:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_bucket_of_soup_bowl",
+  "name": "Serve Bucket of Soup into bowls",
+  "inputs": [
+   "bucket_of_soup:1",
+   "bowl:4"
+  ],
+  "outputs": [
+   "soup_bowl:4",
+   "bucket:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_bucket_of_soup_clay_bowl",
+  "name": "Serve Bucket of Soup into clay bowls",
+  "inputs": [
+   "bucket_of_soup:1",
+   "clay_bowl:4"
+  ],
+  "outputs": [
+   "soup_bowl_clay:4",
+   "bucket:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pasta_pot_bowl",
+  "name": "Serve Pot of Pasta into bowls",
+  "inputs": [
+   "pasta_pot:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "pasta_bowl:2",
+   "pot:1"
+  ],
+  "tools": [
+   "strain"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pasta_pot_clay_bowl",
+  "name": "Serve Pot of Pasta into clay bowls",
+  "inputs": [
+   "pasta_pot:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "pasta_bowl_clay:2",
+   "pot:1"
+  ],
+  "tools": [
+   "strain"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pasta_pot_forged_bowl",
+  "name": "Serve Forged Pot of Pasta into bowls",
+  "inputs": [
+   "pasta_pot_forged:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "pasta_bowl:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "strain"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pasta_pot_forged_clay_bowl",
+  "name": "Serve Forged Pot of Pasta into clay bowls",
+  "inputs": [
+   "pasta_pot_forged:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "pasta_bowl_clay:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "strain"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pasta_pan_bowl",
+  "name": "Serve Saucepan of Pasta into a bowl",
+  "inputs": [
+   "pasta_pan:1",
+   "bowl:1"
+  ],
+  "outputs": [
+   "pasta_bowl:1",
+   "saucepan:1"
+  ],
+  "tools": [
+   "strain"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_pasta_pan_clay_bowl",
+  "name": "Serve Saucepan of Pasta into a clay bowl",
+  "inputs": [
+   "pasta_pan:1",
+   "clay_bowl:1"
+  ],
+  "outputs": [
+   "pasta_bowl_clay:1",
+   "saucepan:1"
+  ],
+  "tools": [
+   "strain"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_rice_pot_bowl",
+  "name": "Serve Pot of Rice into bowls",
+  "inputs": [
+   "rice_pot:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "rice_bowl:2",
+   "pot:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_rice_pot_clay_bowl",
+  "name": "Serve Pot of Rice into clay bowls",
+  "inputs": [
+   "rice_pot:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "rice_bowl_clay:2",
+   "pot:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_rice_pot_forged_bowl",
+  "name": "Serve Forged Pot of Rice into bowls",
+  "inputs": [
+   "rice_pot_forged:1",
+   "bowl:2"
+  ],
+  "outputs": [
+   "rice_bowl:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_rice_pot_forged_clay_bowl",
+  "name": "Serve Forged Pot of Rice into clay bowls",
+  "inputs": [
+   "rice_pot_forged:1",
+   "clay_bowl:2"
+  ],
+  "outputs": [
+   "rice_bowl_clay:2",
+   "pot_forged:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_rice_pan_bowl",
+  "name": "Serve Saucepan of Rice into a bowl",
+  "inputs": [
+   "rice_pan:1",
+   "bowl:1"
+  ],
+  "outputs": [
+   "rice_bowl:1",
+   "saucepan:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "serve_rice_pan_clay_bowl",
+  "name": "Serve Saucepan of Rice into a clay bowl",
+  "inputs": [
+   "rice_pan:1",
+   "clay_bowl:1"
+  ],
+  "outputs": [
+   "rice_bowl_clay:1",
+   "saucepan:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Serving"
+ },
+ {
+  "id": "boil_egg",
+  "name": "Boiled Egg",
+  "inputs": [
+   "egg:1",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "egg_boiled:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "boil"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "poach_egg",
+  "name": "Poached Egg",
+  "inputs": [
+   "egg:1",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "egg_poached:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "boil"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "scramble_eggs",
+  "name": "Scrambled Egg",
+  "inputs": [
+   "egg:2",
+   "butter:1"
+  ],
+  "outputs": [
+   "egg_scrambled:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "stir"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fold_omelette",
+  "name": "Egg Omelette",
+  "inputs": [
+   "egg:2",
+   "butter:1"
+  ],
+  "outputs": [
+   "egg_omelette:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_omelette",
+  "name": "Omelette in a Pan",
+  "inputs": [
+   "pan:1",
+   "egg:2",
+   "butter:1"
+  ],
+  "outputs": [
+   "omelette:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "turn"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_omelette_forged",
+  "name": "Omelette in a Forged Pan",
+  "inputs": [
+   "pan_forged:1",
+   "egg:2",
+   "butter:1"
+  ],
+  "outputs": [
+   "omelette_forged:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "turn"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_pan_fried_vegetables",
+  "name": "Pan of Fried Vegetables",
+  "inputs": [
+   "pan:1",
+   "zucchini:1",
+   "bell_pepper:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pan_fried_vegetables:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "turn"
+  ],
+  "duration": 10.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_pan_fried_vegetables_forged",
+  "name": "Forged Pan of Fried Vegetables",
+  "inputs": [
+   "pan_forged:1",
+   "zucchini:1",
+   "bell_pepper:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pan_fried_vegetables_forged:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "turn"
+  ],
+  "duration": 10.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "cook_griddle_pan_fried_vegetables",
+  "name": "Griddle Pan of Fried Vegetables",
+  "inputs": [
+   "griddle_pan:1",
+   "zucchini:1",
+   "bell_pepper:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "griddle_pan_fried_vegetables:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "turn"
+  ],
+  "duration": 10.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_fish_fried",
+  "name": "Fried Fish",
+  "inputs": [
+   "fish_fillet:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "fish_fried:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_chicken_fried",
+  "name": "Fried Chicken",
+  "inputs": [
+   "chicken:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "chicken_fried:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_shrimp_fried",
+  "name": "Fried Shrimp",
+  "inputs": [
+   "shrimp:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "shrimp_fried:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_oysters_fried",
+  "name": "Fried Oysters",
+  "inputs": [
+   "oysters:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "oysters_fried:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_squid_calamari",
+  "name": "Squid Calamari",
+  "inputs": [
+   "squid:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "squid_calamari:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_fried_onion_rings",
+  "name": "Fried Onion Rings",
+  "inputs": [
+   "onion:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "fried_onion_rings:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_tofu",
+  "name": "Fried Tofu",
+  "inputs": [
+   "tofu:1"
+  ],
+  "outputs": [
+   "tofu_fried:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_potatoes",
+  "name": "French Fries",
+  "inputs": [
+   "potato:2"
+  ],
+  "outputs": [
+   "french_fries:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_pancakes",
+  "name": "Pancakes",
+  "inputs": [
+   "pancake_mix:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "pancakes:3"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir",
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_potato_pancakes",
+  "name": "Potato Pancakes",
+  "inputs": [
+   "potato:2",
+   "egg:1"
+  ],
+  "outputs": [
+   "potato_pancakes:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "grate",
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_burger",
+  "name": "Burger",
+  "inputs": [
+   "buns_hamburger:1",
+   "meat_patty:1"
+  ],
+  "outputs": [
+   "burger:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry",
+   "turn"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "fry_tacos",
+  "name": "Taco",
+  "inputs": [
+   "taco_shell:1",
+   "minced_meat:1",
+   "cheese:1"
+  ],
+  "outputs": [
+   "taco:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry"
+  ],
+  "duration": 8.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "warm_burrito",
+  "name": "Burrito",
+  "inputs": [
+   "tortilla:1",
+   "refried_beans:1",
+   "cheese:1"
+  ],
+  "outputs": [
+   "burrito:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "fry"
+  ],
+  "duration": 6.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "toast_smores",
+  "name": "Smore",
+  "inputs": [
+   "graham_crackers:1",
+   "chocolate:1",
+   "marshmallows:1"
+  ],
+  "outputs": [
+   "smore:2"
+  ],
+  "station": "campfire",
+  "tools": [
+   "skewer"
+  ],
+  "duration": 5.0,
+  "category": "Cooking"
+ },
+ {
+  "id": "mix_bread_dough",
+  "name": "Bread Dough",
+  "inputs": [
+   "flour:1",
+   "water_bottle:1",
+   "yeast:1"
+  ],
+  "outputs": [
+   "bread_dough:1",
+   "empty_bottle:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "mix_baguette_dough",
+  "name": "Baguette Dough",
+  "inputs": [
+   "flour:1",
+   "water_bottle:1",
+   "yeast:1",
+   "salt:1"
+  ],
+  "outputs": [
+   "baguette_dough:1",
+   "empty_bottle:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "mix_dough",
+  "name": "Dough",
+  "inputs": [
+   "flour:1",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "dough:1",
+   "empty_bottle:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "mix_pie_dough",
+  "name": "Pie Dough",
+  "inputs": [
+   "flour:1",
+   "butter:1"
+  ],
+  "outputs": [
+   "pie_dough:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "mix_cake_batter",
+  "name": "Cake Batter",
+  "inputs": [
+   "flour:1",
+   "egg:2",
+   "sugar:1",
+   "butter:1"
+  ],
+  "outputs": [
+   "cake_batter:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "mix_cookies_sugar_dough",
+  "name": "Sugar Cookie Dough",
+  "inputs": [
+   "flour:1",
+   "sugar:1",
+   "butter:1",
+   "egg:1"
+  ],
+  "outputs": [
+   "cookies_sugar_dough:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_cookies_sugar",
+  "name": "Sugar Cookies",
+  "inputs": [
+   "cookies_sugar_dough:1"
+  ],
+  "outputs": [
+   "cookies_sugar:6"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 12.0,
+  "category": "Baking"
+ },
+ {
+  "id": "mix_cookies_chocolate_dough",
+  "name": "Chocolate Cookie Dough",
+  "inputs": [
+   "flour:1",
+   "sugar:1",
+   "butter:1",
+   "cocoa_powder:1"
+  ],
+  "outputs": [
+   "cookies_chocolate_dough:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_cookies_chocolate",
+  "name": "Chocolate Cookies",
+  "inputs": [
+   "cookies_chocolate_dough:1"
+  ],
+  "outputs": [
+   "cookies_chocolate:6"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 12.0,
+  "category": "Baking"
+ },
+ {
+  "id": "mix_cookie_chocolate_chip_dough",
+  "name": "Chocolate Chip Cookie Dough",
+  "inputs": [
+   "flour:1",
+   "sugar:1",
+   "butter:1",
+   "chocolate_chips:1"
+  ],
+  "outputs": [
+   "cookie_chocolate_chip_dough:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_cookie_chocolate_chip",
+  "name": "Chocolate Cookie Chip",
+  "inputs": [
+   "cookie_chocolate_chip_dough:1"
+  ],
+  "outputs": [
+   "cookie_chocolate_chip:6"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 12.0,
+  "category": "Baking"
+ },
+ {
+  "id": "mix_cookies_oatmeal_dough",
+  "name": "Oatmeal Cookie Dough",
+  "inputs": [
+   "oats:1",
+   "flour:1",
+   "sugar:1",
+   "butter:1"
+  ],
+  "outputs": [
+   "cookies_oatmeal_dough:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_cookies_oatmeal",
+  "name": "Oatmeal Cookies",
+  "inputs": [
+   "cookies_oatmeal_dough:1"
+  ],
+  "outputs": [
+   "cookies_oatmeal:6"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 12.0,
+  "category": "Baking"
+ },
+ {
+  "id": "mix_cookies_shortbread_dough",
+  "name": "Shortbread Dough",
+  "inputs": [
+   "flour:1",
+   "sugar:1",
+   "butter:1"
+  ],
+  "outputs": [
+   "cookies_shortbread_dough:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_cookies_shortbread",
+  "name": "Shortbread Cookies",
+  "inputs": [
+   "cookies_shortbread_dough:1"
+  ],
+  "outputs": [
+   "cookies_shortbread:6"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 12.0,
+  "category": "Baking"
+ },
+ {
+  "id": "pour_muffin_batter",
+  "name": "Tray of Muffin Batter",
+  "inputs": [
+   "muffin_tray:1",
+   "flour:1",
+   "egg:1",
+   "sugar:1"
+  ],
+  "outputs": [
+   "baking_tray_muffin:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_muffins",
+  "name": "Muffin",
+  "inputs": [
+   "baking_tray_muffin:1"
+  ],
+  "outputs": [
+   "muffin:6",
+   "muffin_tray:1"
+  ],
+  "station": "campfire",
+  "duration": 15.0,
+  "category": "Baking"
+ },
+ {
+  "id": "press_biscuit_dough",
+  "name": "Tray of Biscuit Dough",
+  "inputs": [
+   "muffin_tray:1",
+   "flour:1",
+   "butter:1",
+   "baking_soda:1"
+  ],
+  "outputs": [
+   "muffintray_biscuit:1"
+  ],
+  "tools": [
+   "stir"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_biscuits",
+  "name": "Biscuit",
+  "inputs": [
+   "muffintray_biscuit:1"
+  ],
+  "outputs": [
+   "biscuit:6",
+   "muffin_tray:1"
+  ],
+  "station": "campfire",
+  "duration": 15.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_bread",
+  "name": "Bread",
+  "inputs": [
+   "bread_dough:1"
+  ],
+  "outputs": [
+   "bread:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_baguette",
+  "name": "Baguette",
+  "inputs": [
+   "baguette_dough:1"
+  ],
+  "outputs": [
+   "baguette:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 20.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_cornbread",
+  "name": "Cornbread",
+  "inputs": [
+   "cornmeal:1",
+   "egg:1",
+   "butter:1"
+  ],
+  "outputs": [
+   "cornbread:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "stir",
+   "bake"
+  ],
+  "duration": 20.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_cake",
+  "name": "Cake",
+  "inputs": [
+   "cake_batter:1"
+  ],
+  "outputs": [
+   "cake:6"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "fill_meat_pie",
+  "name": "Pie Ready to Bake",
+  "inputs": [
+   "pie_dough:1",
+   "minced_meat:1",
+   "onion:1"
+  ],
+  "outputs": [
+   "pie_prep:1"
+  ],
+  "tools": [
+   "roll"
+  ],
+  "duration": 4.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "bake_meat_pie",
+  "name": "Whole Pie",
+  "inputs": [
+   "pie_prep:1"
+  ],
+  "outputs": [
+   "pie_whole:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "bake",
+   "baste"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_apple_pie",
+  "name": "Whole Sweet Pie (Apple)",
+  "inputs": [
+   "pie_dough:1",
+   "apple:2",
+   "sugar:1"
+  ],
+  "outputs": [
+   "pie_whole_sweet:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "roll",
+   "bake"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_pumpkin_pie",
+  "name": "Whole Sweet Pie (Pumpkin)",
+  "inputs": [
+   "pie_dough:1",
+   "pumpkin:1",
+   "sugar:1"
+  ],
+  "outputs": [
+   "pie_whole_sweet:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "roll",
+   "bake"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_berries_pie",
+  "name": "Whole Sweet Pie (Wild Berries)",
+  "inputs": [
+   "pie_dough:1",
+   "berries:4",
+   "sugar:1"
+  ],
+  "outputs": [
+   "pie_whole_sweet:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "roll",
+   "bake"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_strawberry_pie",
+  "name": "Whole Sweet Pie (Strawberry)",
+  "inputs": [
+   "pie_dough:1",
+   "strawberry:3",
+   "sugar:1"
+  ],
+  "outputs": [
+   "pie_whole_sweet:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "roll",
+   "bake"
+  ],
+  "duration": 25.0,
+  "category": "Baking"
+ },
+ {
+  "id": "slice_pie_whole",
+  "name": "Slice Whole Pie",
+  "inputs": [
+   "pie_whole:1"
+  ],
+  "outputs": [
+   "pie:6"
+  ],
+  "tools": [
+   "slice|cut"
+  ],
+  "duration": 2.0,
+  "category": "Serving"
+ },
+ {
+  "id": "slice_pie_whole_sweet",
+  "name": "Slice Whole Sweet Pie",
+  "inputs": [
+   "pie_whole_sweet:1"
+  ],
+  "outputs": [
+   "pie:6"
+  ],
+  "tools": [
+   "slice|cut"
+  ],
+  "duration": 2.0,
+  "category": "Serving"
+ },
+ {
+  "id": "bake_pizza",
+  "name": "Whole Pizza (Dough)",
+  "inputs": [
+   "dough:1",
+   "tomato_paste:1",
+   "cheese:1"
+  ],
+  "outputs": [
+   "pizza_whole:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "roll",
+   "grate",
+   "bake"
+  ],
+  "duration": 18.0,
+  "category": "Baking"
+ },
+ {
+  "id": "bake_pepperoni_pizza",
+  "name": "Whole Pizza (Pepperoni)",
+  "inputs": [
+   "dough:1",
+   "tomato_paste:1",
+   "cheese:1",
+   "pepperoni:1"
+  ],
+  "outputs": [
+   "pizza_whole:1"
+  ],
+  "station": "campfire",
+  "tools": [
+   "roll",
+   "grate",
+   "bake"
+  ],
+  "duration": 18.0,
+  "category": "Baking"
+ },
+ {
+  "id": "slice_pizza",
+  "name": "Slice Whole Pizza",
+  "inputs": [
+   "pizza_whole:1"
+  ],
+  "outputs": [
+   "pizza:4"
+  ],
+  "tools": [
+   "slice|cut"
+  ],
+  "duration": 2.0,
+  "category": "Serving"
+ },
+ {
+  "id": "make_salad",
+  "name": "Salad",
+  "inputs": [
+   "bowl:1",
+   "lettuce:1",
+   "tomato:1",
+   "cucumber:1"
+  ],
+  "outputs": [
+   "salad:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "make_fruit_salad",
+  "name": "Fruit Salad",
+  "inputs": [
+   "bowl:1",
+   "apple:1",
+   "banana:1",
+   "orange:1"
+  ],
+  "outputs": [
+   "fruit_salad:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "make_salad_clay",
+  "name": "Salad in a Clay Bowl",
+  "inputs": [
+   "clay_bowl:1",
+   "lettuce:1",
+   "tomato:1",
+   "cucumber:1"
+  ],
+  "outputs": [
+   "salad_clay:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "make_fruit_salad_clay",
+  "name": "Fruit Salad in a Clay Bowl",
+  "inputs": [
+   "clay_bowl:1",
+   "apple:1",
+   "banana:1",
+   "orange:1"
+  ],
+  "outputs": [
+   "fruit_salad_clay:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "make_sandwiches",
+  "name": "Sandwich",
+  "inputs": [
+   "bread:1",
+   "ham:1",
+   "cheese:1"
+  ],
+  "outputs": [
+   "sandwich:2"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ },
+ {
+  "id": "make_baguette_sandwiches",
+  "name": "Baguette Sandwich",
+  "inputs": [
+   "baguette:1",
+   "ham:1",
+   "cheese:1"
+  ],
+  "outputs": [
+   "baguette_sandwich:2"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Kitchen prep"
+ }
+]

@@ -44,7 +44,8 @@ for step in "${steps[@]}"; do
         && echo "build: Builds/macOS/AFTERFALL.app" || { echo "build: FAILED, see $OUT/build.log"; status=1; } ;;
     tour)
       rm -rf "$OUT/tour"
-      open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/$OUT/tour" \
+      # The tour's checks are timed by the clock: keep the display (and so the frame rate) awake while it runs.
+      caffeinate -diu open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/$OUT/tour" \
         -screen-fullscreen 0 -screen-width 1600 -screen-height 900 -logFile "$PWD/$OUT/tour-player.log"
       report="$OUT/tour/tour-report.txt"
       if [ -f "$report" ]; then

@@ -78,7 +78,7 @@
  },
  {
   "id": "assemble_ball_peen_hammer_ball_peen_hammer_head",
-  "name": "Assemble Ball Peen Hammer Forged",
+  "name": "Assemble Forged Ball Peen Hammer",
   "inputs": [
    "ball_peen_hammer_head:1",
    "small_handle:1"
@@ -92,7 +92,7 @@
  },
  {
   "id": "assemble_hammer_clawhammer_head",
-  "name": "Assemble Hammer Forged",
+  "name": "Assemble Forged Hammer",
   "inputs": [
    "clawhammer_head:1",
    "small_handle:1"
@@ -106,7 +106,7 @@
  },
  {
   "id": "assemble_club_hammer_club_hammer_head",
-  "name": "Assemble Club Hammer Forged",
+  "name": "Assemble Forged Club Hammer",
   "inputs": [
    "club_hammer_head:1",
    "small_handle:1"
@@ -134,7 +134,7 @@
  },
  {
   "id": "assemble_garden_hoe_garden_hoe_head",
-  "name": "Assemble Garden Hoe Forged",
+  "name": "Assemble Forged Garden Hoe",
   "inputs": [
    "garden_hoe_head:1",
    "long_handle:1"
@@ -148,7 +148,7 @@
  },
  {
   "id": "assemble_hand_axe_forged_hand_axe_head",
-  "name": "Assemble Hand Axe Forged",
+  "name": "Assemble Forged Hand Axe",
   "inputs": [
    "hand_axe_head:1",
    "small_handle:1"
@@ -162,7 +162,7 @@
  },
  {
   "id": "assemble_hand_scythe_hand_scythe_blade",
-  "name": "Assemble Hand Scythe Forged",
+  "name": "Assemble Forged Hand Scythe",
   "inputs": [
    "hand_scythe_blade:1",
    "small_handle:1"
@@ -191,7 +191,7 @@
  },
  {
   "id": "assemble_kitchen_knife_kitchen_knife_blade",
-  "name": "Assemble Kitchen Knife Forged",
+  "name": "Assemble Forged Kitchen Knife",
   "inputs": [
    "kitchen_knife_blade:1",
    "small_handle:1"
@@ -219,7 +219,7 @@
  },
  {
   "id": "assemble_machete_machete_blade",
-  "name": "Assemble Machete Forged",
+  "name": "Assemble Forged Machete",
   "inputs": [
    "machete_blade:1",
    "small_handle:1",
@@ -249,7 +249,7 @@
  },
  {
   "id": "assemble_meat_cleaver_forged_meat_cleaver_blade",
-  "name": "Assemble Meat Cleaver Forged",
+  "name": "Assemble Forged Meat Cleaver",
   "inputs": [
    "meat_cleaver_blade:1",
    "small_handle:1"
@@ -277,7 +277,7 @@
  },
  {
   "id": "assemble_pick_axe_forged_pick_axe_head",
-  "name": "Assemble Pick Axe Forged",
+  "name": "Assemble Forged Pick Axe",
   "inputs": [
    "pick_axe_head:1",
    "long_handle:1"
@@ -305,7 +305,7 @@
  },
  {
   "id": "assemble_scythe_scythe_blade",
-  "name": "Assemble Scythe Forged",
+  "name": "Assemble Forged Scythe",
   "inputs": [
    "scythe_blade:1",
    "long_handle:1"
@@ -319,7 +319,7 @@
  },
  {
   "id": "assemble_sledgehammer_sledgehammer_head",
-  "name": "Assemble Sledgehammer Forged",
+  "name": "Assemble Forged Sledgehammer",
   "inputs": [
    "sledgehammer_head:1",
    "long_handle:1"
@@ -347,7 +347,7 @@
  },
  {
   "id": "assemble_spade_forged_spade_head_forged",
-  "name": "Assemble Spade Forged",
+  "name": "Assemble Forged Spade",
   "inputs": [
    "spade_head_forged:1",
    "long_handle:1"
@@ -403,7 +403,7 @@
  },
  {
   "id": "assemble_wood_axe_forged_wood_axe_head",
-  "name": "Assemble Wood Axe Forged",
+  "name": "Assemble Forged Wood Axe",
   "inputs": [
    "wood_axe_head:1",
    "long_handle:1"

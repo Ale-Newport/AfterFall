@@ -288,7 +288,7 @@ namespace Afterfall.Domain.Colony
                 foreach (KeyValuePair<string, int> kv in st.Storage.Totals())
                 {
                     ItemDefinition d = _content.Items.Get(kv.Key);
-                    if (d?.Consumable?.Hunger > 0f) food += kv.Value;
+                    if (d?.Consumable?.Hunger > 0f || d?.Food?.EffectiveHunger > 0f) food += kv.Value;
                     if (d?.Comfort != null) comforts.Add(d.Comfort.Kind);
                 }
             foreach (EntityId id in SortedColonists())
@@ -1340,7 +1340,7 @@ namespace Afterfall.Domain.Colony
                 bool thirst = c.Vitals.Thirst < c.Vitals.Hunger;
                 foreach (Structure st in PlayerStorages())
                 {
-                    string food = BestConsumable(st.Storage, thirst);
+                    string food = BestConsumable(st.Storage, thirst, c);
                     if (food == null) continue;
                     var eat = new Job
                     {
@@ -1677,6 +1677,18 @@ namespace Afterfall.Domain.Colony
                 return;
             }
             if (!MoveTo(c, InventoryPosition(j.SourceInventory, c), dt, SourceArrive(j.SourceInventory))) return;
+            ItemDefinition food = _content.Items.Get(j.ItemId);
+            // A sealed tin needs a tin opener or a knife, in the colonist's hands or the same store.
+            ToolRef opener = default;
+            if (food.Food != null && food.Food.Sealed)
+            {
+                opener = ToolActions.Find(FoodRules.OpenerRequirement, new[] { c.Carry, src });
+                if (!opener.Found)
+                {
+                    Fail(c, j, "nothing to open the tin with");
+                    return;
+                }
+            }
             var taken = new List<ItemStack>();
             if (!src.CommitOutgoing(j.SourceToken, taken))
             {
@@ -1685,12 +1697,29 @@ namespace Afterfall.Domain.Colony
             }
             j.SourceToken = default;
             c.Activity = ColonistActivity.Eating;
-            ItemDefinition food = _content.Items.Get(j.ItemId);
-            SurvivalRules.Apply(c.Vitals, food.Consumable);
-            bool hot = food.Consumable != null && food.Consumable.Warmth > 0f;
+            ConsumableEffect effect = food.Consumable;
+            bool sick = false;
+            if (food.Food != null)
+            {
+                // Catalogue food as it is now: stale food feeds less, cooked food warms; a stale meal may still upset.
+                ItemState state = taken.Count > 0 ? taken[0].State : null;
+                double now = _world.Clock.GameHours;
+                effect = FoodRules.EffectOf(food, state, now);
+                float chance = FoodRules.SicknessChance(food, state, now);
+                if (opener.Found) ToolActions.Wear(opener);
+                sick = chance > 0f && DeterministicRandom.Derive(_world.Seed, "eat:" + c.Id.Value + ":" + (long)(_world.Clock.ElapsedSeconds * 1000.0)).Chance(chance);
+            }
+            if (effect != null) SurvivalRules.Apply(c.Vitals, effect);
+            bool hot = effect != null && effect.Warmth > 0f;
             MoraleRules.Remember(c, hot ? "a hot meal" : "a meal", hot ? 5f : 2f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 8f);
-            if (!string.IsNullOrEmpty(food.Consumable?.Returns) && !c.Carry.TryAdd(food.Consumable.Returns, 1))
-                _construction.CreateDrop(new List<ItemStack> { new ItemStack(food.Consumable.Returns, 1) }, c.Position, "Empty bottle", false);
+            if (sick)
+            {
+                FoodRules.Upset(c.Vitals);
+                MoraleRules.Remember(c, "food poisoning", -6f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 12f);
+            }
+            string left = effect?.Returns;
+            if (!string.IsNullOrEmpty(left) && _content.Items.TryGet(left, out _) && !c.Carry.TryAdd(left, 1))
+                _construction.CreateDrop(new List<ItemStack> { new ItemStack(left, 1) }, c.Position, _content.Items.NameOf(left), false);
             Complete(c, j);
         }
 
@@ -1826,20 +1855,51 @@ namespace Afterfall.Domain.Colony
             return best;
         }
 
-        private string BestConsumable(Inventory inv, bool thirst)
+        /// <summary>
+        /// The food or drink in <paramref name="inv"/> that best meets the colonist's need without waste. Catalogue food is
+        /// judged as it is now (stale food feeds less); rotten food, raw food that must be cooked and tins nobody can open
+        /// are left alone.
+        /// </summary>
+        private string BestConsumable(Inventory inv, bool thirst, ColonistState c)
         {
             string best = null;
-            float bestValue = 0f;
+            float bestScore = 0f;
+            float need = 100f - (thirst ? c.Vitals.Thirst : c.Vitals.Hunger);
+            double now = _world.Clock.GameHours;
             foreach (KeyValuePair<string, int> kv in inv.Totals())
             {
                 ItemDefinition d = _content.Items.Get(kv.Key);
-                if (d.Consumable == null || inv.Available(d.Id) <= 0) continue;
-                float value = thirst ? d.Consumable.Thirst : d.Consumable.Hunger;
-                if (value <= bestValue) continue;
-                bestValue = value;
+                if (d == null || inv.Available(d.Id) <= 0) continue;
+                float value;
+                if (d.Consumable != null) value = thirst ? d.Consumable.Thirst : d.Consumable.Hunger;
+                else if (d.Food != null)
+                {
+                    ItemStack next = NextTaken(inv, d.Id);
+                    if (!FoodRules.IsSafeToEat(d, next.State, now)) continue;
+                    if (d.Food.Sealed && !ToolActions.Find(FoodRules.OpenerRequirement, new[] { c.Carry, inv }).Found) continue;
+                    ConsumableEffect e = FoodRules.EffectOf(d, next.State, now);
+                    value = thirst ? e.Thirst : e.Hunger;
+                }
+                else continue;
+                if (value <= 0f) continue;
+                // What fills the need counts; what goes beyond it is partly wasted.
+                float score = Math.Min(value, need) - 0.25f * Math.Max(0f, value - need);
+                if (score <= bestScore) continue;
+                bestScore = score;
                 best = d.Id;
             }
             return best;
+        }
+
+        /// <summary>The stack a reservation of <paramref name="id"/> takes from first (the last slot holding it).</summary>
+        private static ItemStack NextTaken(Inventory inv, string id)
+        {
+            for (int i = inv.SlotCount - 1; i >= 0; i--)
+            {
+                ItemStack st = inv.GetSlot(i);
+                if (!st.IsEmpty && st.ItemId == id) return st;
+            }
+            return ItemStack.Empty;
         }
 
         private Vec3 JobPosition(Job j)

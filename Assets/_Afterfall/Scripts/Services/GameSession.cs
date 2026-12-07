@@ -218,7 +218,8 @@ namespace Afterfall.Services
             if (st.IsEmpty) return OpResult.Fail("empty", "Nothing there.");
             ItemDefinition def = Content.Items.Get(st.ItemId);
             if (def.Food != null) return ItemUse.Eat(slot);
-            if (def.Fluid != null) return ItemUse.Drink(slot);
+            // A pot or saucepan is drunk from while it holds something; empty, it is taken in hand like any tool.
+            if (def.Fluid != null && (def.Tool == null || FluidRules.FluidOf(st) != null)) return ItemUse.Drink(slot);
             if (def.Wear != null && def.Consumable == null) return Wear(slot);
             if (def.Readable != null && def.Consumable == null) return Read(slot);
             if (def.Consumable == null)

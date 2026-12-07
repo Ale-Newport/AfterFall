@@ -868,12 +868,19 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
 
             int potatoes = town.Crate.Storage.Count("potato");
+            // A bowl of stew in the crate: the most filling food there, so she eats it and keeps the bowl.
+            town.Crate.Storage.TryAdd("stew_bowl", 1);
+            int bowls = mara.Carry.Count("bowl") + town.Crate.Storage.Count("bowl");
             mara.Vitals.Hunger = 20f; // tour shortcut: a hungry colonist
             Time.timeScale = 4f;
             start = Time.realtimeSinceStartup;
             while (Time.realtimeSinceStartup - start < P(20f) && mara.Vitals.Hunger < 30f) yield return null;
             Time.timeScale = 1f;
             Check(mara.Vitals.Hunger >= 30f, $"{mara.Name} ate from the crate when hungry (hunger 20 -> {mara.Vitals.Hunger:0}, potatoes {potatoes} -> {town.Crate.Storage.Count("potato")})");
+            yield return Seconds(1f);
+            int kept = mara.Carry.Count("bowl") + town.Crate.Storage.Count("bowl");
+            Check(town.Crate.Storage.Count("stew_bowl") == 0 && kept == bowls + 1 && mara.MoraleReasons.Exists(m => m.Reason == "a hot meal"),
+                $"{mara.Name} ate the bowl of stew, a hot meal, and kept the bowl ({bowls} -> {kept} bowls)");
 
             Structure bed2 = null;
             yield return Construct(gc, "bed", town.Site + new Vector3(-3f, 0f, 2f), x => bed2 = x);
@@ -1205,6 +1212,7 @@ namespace Afterfall.Presentation
                 float bake = Time.realtimeSinceStartup + P(14f);
                 while (Time.realtimeSinceStartup < bake && bag.Count("baked_potato") == 0) yield return null;
                 Check(cook.Ok && bag.Count("baked_potato") > 0, $"A potato bakes over the fire ({cook.Message})");
+                yield return KitchenScene(gc, fire);
                 SkipTo(gc, 21.0);
                 StandAndLook(gc, fire.Position.ToUnity() + new Vector3(-4f, 0f, -3f), fire.Position.ToUnity());
                 yield return Seconds(1.5f);

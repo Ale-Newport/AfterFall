@@ -929,14 +929,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_apple_pie",
+        "recipe:make_fruit_salad",
+        "recipe:make_fruit_salad_clay"
+      ],
       "errors": []
     },
     "apron": {
@@ -3682,14 +3687,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_baguette"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_baguette_sandwiches"
+      ],
       "errors": []
     },
     "baguette_dough": {
@@ -3698,14 +3707,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_baguette_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_baguette"
+      ],
       "errors": []
     },
     "baguette_sandwich": {
@@ -3719,7 +3732,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:make_baguette_sandwiches"
       ],
       "usedBy": [],
       "errors": []
@@ -3759,7 +3773,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "bake"
       ],
       "sources": [
         "loot:kitchen"
@@ -3773,14 +3788,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:press_biscuit_dough"
+      ],
       "errors": []
     },
     "baking_tray": {
@@ -3789,7 +3807,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "bake"
       ],
       "sources": [
         "loot:kitchen"
@@ -3803,14 +3822,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:pour_muffin_batter"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_muffins"
+      ],
       "errors": []
     },
     "ball_peen_hammer": {
@@ -3905,14 +3928,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_fruit_salad",
+        "recipe:make_fruit_salad_clay"
+      ],
       "errors": []
     },
     "bandage": {
@@ -4543,7 +4570,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "baste"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -4720,13 +4750,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:stew_beef_pot",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_beef_bucket"
+      ],
       "errors": []
     },
     "beef_jerky": {
@@ -4789,7 +4824,8 @@
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:unpack_beer_pack"
       ],
       "usedBy": [],
       "errors": []
@@ -4832,12 +4868,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:counter",
-        "loot:kitchen"
+        "loot:kitchen",
+        "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:unpack_beer_pack"
+      ],
       "errors": []
     },
     "bell": {
@@ -4861,14 +4902,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_pan_fried_vegetables",
+        "recipe:cook_pan_fried_vegetables_forged",
+        "recipe:cook_griddle_pan_fried_vegetables"
+      ],
       "errors": []
     },
     "bell_pepper_bag_seed": {
@@ -5128,12 +5174,15 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "material"
       ],
       "sources": [
         "node:bush_berry"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_berries_pie"
+      ],
       "errors": []
     },
     "berry_poison_ivy": {
@@ -5269,7 +5318,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_biscuits"
       ],
       "usedBy": [],
       "errors": []
@@ -7631,12 +7681,11 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "comfort"
       ],
       "sources": [
-        "loot:general",
-        "loot:kitchen",
-        "loot:store"
+        "loot:counter",
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -7647,12 +7696,11 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "comfort"
       ],
       "sources": [
-        "loot:general",
-        "loot:kitchen",
-        "loot:store"
+        "loot:counter",
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -7688,7 +7736,21 @@
         "loot:store"
       ],
       "usedBy": [
-        "recipe:make_seed_paste_bowl"
+        "recipe:make_seed_paste_bowl",
+        "recipe:serve_pot_of_stew_bowl",
+        "recipe:serve_pot_stew_forged_bowl",
+        "recipe:serve_bucket_of_stew_bowl",
+        "recipe:serve_pot_of_soup_bowl",
+        "recipe:serve_pot_soup_forged_bowl",
+        "recipe:serve_bucket_of_soup_bowl",
+        "recipe:serve_pasta_pot_bowl",
+        "recipe:serve_pasta_pot_forged_bowl",
+        "recipe:serve_pasta_pan_bowl",
+        "recipe:serve_rice_pot_bowl",
+        "recipe:serve_rice_pot_forged_bowl",
+        "recipe:serve_rice_pan_bowl",
+        "recipe:make_salad",
+        "recipe:make_fruit_salad"
       ],
       "errors": []
     },
@@ -8103,14 +8165,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_bread"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_sandwiches"
+      ],
       "errors": []
     },
     "bread_dough": {
@@ -8119,14 +8185,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_bread_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_bread"
+      ],
       "errors": []
     },
     "bread_knife": {
@@ -8558,12 +8628,19 @@
       "sources": [
         "loot:general",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:serve_bucket_of_soup_bowl",
+        "recipe:serve_bucket_of_soup_clay_bowl",
+        "recipe:serve_bucket_of_stew_bowl",
+        "recipe:serve_bucket_of_stew_clay_bowl"
       ],
       "usedBy": [
         "recipe:fill_bucket_concrete",
         "recipe:fill_bucket_plaster",
-        "recipe:fill_bucket_wallpaper_paste"
+        "recipe:fill_bucket_wallpaper_paste",
+        "recipe:stew_beef_bucket",
+        "recipe:stew_venison_bucket",
+        "recipe:soup_vegetable_bucket"
       ],
       "errors": []
     },
@@ -8749,13 +8826,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:soup_vegetable_bucket"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_bucket_of_soup_bowl",
+        "recipe:serve_bucket_of_soup_clay_bowl"
+      ],
       "errors": []
     },
     "bucket_of_stew": {
@@ -8764,13 +8846,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:stew_beef_bucket",
+        "recipe:stew_venison_bucket"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_bucket_of_stew_bowl",
+        "recipe:serve_bucket_of_stew_clay_bowl"
+      ],
       "errors": []
     },
     "bucket_plaster": {
@@ -8976,13 +9064,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_burger"
+      ],
       "errors": []
     },
     "buns_hotdog": {
@@ -9010,7 +9101,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:fry_burger"
       ],
       "usedBy": [],
       "errors": []
@@ -9063,7 +9155,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:warm_burrito"
       ],
       "usedBy": [],
       "errors": []
@@ -9108,13 +9201,28 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:scramble_eggs",
+        "recipe:fold_omelette",
+        "recipe:cook_omelette",
+        "recipe:cook_omelette_forged",
+        "recipe:mix_pie_dough",
+        "recipe:mix_cake_batter",
+        "recipe:mix_cookies_sugar_dough",
+        "recipe:mix_cookies_chocolate_dough",
+        "recipe:mix_cookie_chocolate_chip_dough",
+        "recipe:mix_cookies_oatmeal_dough",
+        "recipe:mix_cookies_shortbread_dough",
+        "recipe:press_biscuit_dough",
+        "recipe:bake_cornbread"
+      ],
       "errors": []
     },
     "butter_knife": {
@@ -9157,7 +9265,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -9165,7 +9274,11 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_vegetable_bucket"
+      ],
       "errors": []
     },
     "cabbage_bag_seed": {
@@ -9228,7 +9341,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cake"
       ],
       "usedBy": [],
       "errors": []
@@ -9239,14 +9353,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_cake_batter"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cake"
+      ],
       "errors": []
     },
     "cake_carrot": {
@@ -10983,7 +11101,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -10991,7 +11110,21 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:stew_beef_pot",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_venison_pot",
+        "recipe:stew_venison_pot_forged",
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_rabbitmeat_pot_forged",
+        "recipe:stew_chicken_pot",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:stew_beef_bucket",
+        "recipe:stew_venison_bucket",
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_vegetable_bucket"
+      ],
       "errors": []
     },
     "carving_fork": {
@@ -11000,6 +11133,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "harvest",
+        "turn",
         "comfort"
       ],
       "sources": [
@@ -11682,13 +11817,21 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_tacos",
+        "recipe:warm_burrito",
+        "recipe:bake_pizza",
+        "recipe:bake_pepperoni_pizza",
+        "recipe:make_sandwiches",
+        "recipe:make_baguette_sandwiches"
+      ],
       "errors": []
     },
     "cheese_cloth": {
@@ -11714,7 +11857,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "grate"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -11791,13 +11937,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:stew_chicken_pot",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:fry_chicken_fried"
+      ],
       "errors": []
     },
     "chicken_chick_head": {
@@ -11889,7 +12040,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_chicken_fried"
       ],
       "usedBy": [],
       "errors": []
@@ -12076,7 +12228,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
@@ -12084,7 +12237,9 @@
         "loot:office",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:toast_smores"
+      ],
       "errors": []
     },
     "chocolate_butterscotch": {
@@ -12144,7 +12299,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
@@ -12152,7 +12308,9 @@
         "loot:office",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_cookie_chocolate_chip_dough"
+      ],
       "errors": []
     },
     "chocolate_covered_coffee_beans": {
@@ -13005,7 +13163,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:general",
@@ -13013,7 +13172,22 @@
         "loot:store",
         "recipe:fire_clay_bowl_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pot_of_stew_clay_bowl",
+        "recipe:serve_pot_stew_forged_clay_bowl",
+        "recipe:serve_bucket_of_stew_clay_bowl",
+        "recipe:serve_pot_of_soup_clay_bowl",
+        "recipe:serve_pot_soup_forged_clay_bowl",
+        "recipe:serve_bucket_of_soup_clay_bowl",
+        "recipe:serve_pasta_pot_clay_bowl",
+        "recipe:serve_pasta_pot_forged_clay_bowl",
+        "recipe:serve_pasta_pan_clay_bowl",
+        "recipe:serve_rice_pot_clay_bowl",
+        "recipe:serve_rice_pot_forged_clay_bowl",
+        "recipe:serve_rice_pan_clay_bowl",
+        "recipe:make_salad_clay",
+        "recipe:make_fruit_salad_clay"
+      ],
       "errors": []
     },
     "clay_bowl_unfired": {
@@ -13678,13 +13852,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_cookies_chocolate_dough"
+      ],
       "errors": []
     },
     "codpiece_leather": {
@@ -14120,7 +14297,8 @@
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cookie_chocolate_chip"
       ],
       "usedBy": [],
       "errors": []
@@ -14131,15 +14309,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_cookie_chocolate_chip_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cookie_chocolate_chip"
+      ],
       "errors": []
     },
     "cookie_jar": {
@@ -14204,7 +14386,8 @@
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cookies_chocolate"
       ],
       "usedBy": [],
       "errors": []
@@ -14215,15 +14398,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_cookies_chocolate_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cookies_chocolate"
+      ],
       "errors": []
     },
     "cookies_oatmeal": {
@@ -14237,7 +14424,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cookies_oatmeal"
       ],
       "usedBy": [],
       "errors": []
@@ -14248,14 +14436,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_cookies_oatmeal_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cookies_oatmeal"
+      ],
       "errors": []
     },
     "cookies_shortbread": {
@@ -14269,7 +14461,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cookies_shortbread"
       ],
       "usedBy": [],
       "errors": []
@@ -14280,14 +14473,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_cookies_shortbread_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cookies_shortbread"
+      ],
       "errors": []
     },
     "cookies_sugar": {
@@ -14302,7 +14499,8 @@
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cookies_sugar"
       ],
       "usedBy": [],
       "errors": []
@@ -14313,15 +14511,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_cookies_sugar_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cookies_sugar"
+      ],
       "errors": []
     },
     "cooking_mag": {
@@ -14592,7 +14794,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -14662,7 +14866,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_cornbread"
       ],
       "usedBy": [],
       "errors": []
@@ -14705,13 +14910,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_cornbread"
+      ],
       "errors": []
     },
     "correction_fluid": {
@@ -15568,7 +15776,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -15576,7 +15785,10 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_salad",
+        "recipe:make_salad_clay"
+      ],
       "errors": []
     },
     "cucumber_bag_seed": {
@@ -16954,14 +17166,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_pizza",
+        "recipe:bake_pepperoni_pizza"
+      ],
       "errors": []
     },
     "doughnut_chocolate": {
@@ -18084,14 +18301,34 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:fridge",
         "recipe:unpack_egg_carton"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:boil_egg",
+        "recipe:poach_egg",
+        "recipe:scramble_eggs",
+        "recipe:fold_omelette",
+        "recipe:cook_omelette",
+        "recipe:cook_omelette_forged",
+        "recipe:fry_fish_fried",
+        "recipe:fry_chicken_fried",
+        "recipe:fry_shrimp_fried",
+        "recipe:fry_oysters_fried",
+        "recipe:fry_squid_calamari",
+        "recipe:fry_fried_onion_rings",
+        "recipe:fry_pancakes",
+        "recipe:fry_potato_pancakes",
+        "recipe:mix_cake_batter",
+        "recipe:mix_cookies_sugar_dough",
+        "recipe:pour_muffin_batter",
+        "recipe:bake_cornbread"
+      ],
       "errors": []
     },
     "egg_boiled": {
@@ -18104,7 +18341,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:fridge"
+        "loot:fridge",
+        "recipe:boil_egg"
       ],
       "usedBy": [],
       "errors": []
@@ -18137,7 +18375,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:fridge"
+        "loot:fridge",
+        "recipe:fold_omelette"
       ],
       "usedBy": [],
       "errors": []
@@ -18152,7 +18391,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:fridge"
+        "loot:fridge",
+        "recipe:poach_egg"
       ],
       "usedBy": [],
       "errors": []
@@ -18167,7 +18407,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:fridge"
+        "loot:fridge",
+        "recipe:scramble_eggs"
       ],
       "usedBy": [],
       "errors": []
@@ -18376,14 +18617,44 @@
         "table:kitchen",
         "table:store",
         "node:scrap_pile",
+        "recipe:boil_egg",
         "recipe:boil_glue",
         "recipe:fill_bucket_concrete",
         "recipe:fill_bucket_plaster",
         "recipe:fill_bucket_wallpaper_paste",
+        "recipe:fill_water_pot_pasta",
+        "recipe:fill_water_pot_pasta_forged",
+        "recipe:fill_water_pot_rice",
+        "recipe:fill_water_pot_rice_forged",
+        "recipe:fill_water_saucepan_pasta",
+        "recipe:fill_water_saucepan_rice",
+        "recipe:mix_baguette_dough",
+        "recipe:mix_bread_dough",
+        "recipe:mix_dough",
         "recipe:mix_gardening_spray_aphids",
         "recipe:mix_gardening_spray_cigarettes",
         "recipe:mix_gardening_spray_milk",
-        "recipe:render_brain_glue"
+        "recipe:poach_egg",
+        "recipe:render_brain_glue",
+        "recipe:soup_mushroom_pot",
+        "recipe:soup_mushroom_pot_forged",
+        "recipe:soup_tomato_pot",
+        "recipe:soup_tomato_pot_forged",
+        "recipe:soup_vegetable_bucket",
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_leek_pot",
+        "recipe:soup_leek_pot_forged",
+        "recipe:stew_beef_bucket",
+        "recipe:stew_beef_pot",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_chicken_pot",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_rabbitmeat_pot_forged",
+        "recipe:stew_venison_bucket",
+        "recipe:stew_venison_pot",
+        "recipe:stew_venison_pot_forged"
       ],
       "usedBy": [
         "recipe:pump_water",
@@ -18954,13 +19225,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_fish_fried"
+      ],
       "errors": []
     },
     "fish_fingers": {
@@ -18988,7 +19262,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_fish_fried"
       ],
       "usedBy": [],
       "errors": []
@@ -19550,13 +19825,27 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_bread_dough",
+        "recipe:mix_baguette_dough",
+        "recipe:mix_dough",
+        "recipe:mix_pie_dough",
+        "recipe:mix_cake_batter",
+        "recipe:mix_cookies_sugar_dough",
+        "recipe:mix_cookies_chocolate_dough",
+        "recipe:mix_cookie_chocolate_chip_dough",
+        "recipe:mix_cookies_oatmeal_dough",
+        "recipe:mix_cookies_shortbread_dough",
+        "recipe:pour_muffin_batter",
+        "recipe:press_biscuit_dough"
+      ],
       "errors": []
     },
     "flute": {
@@ -19752,7 +20041,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:fry_potatoes"
       ],
       "usedBy": [],
       "errors": []
@@ -19782,7 +20072,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:fry_fried_onion_rings"
       ],
       "usedBy": [],
       "errors": []
@@ -19976,7 +20267,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:make_fruit_salad"
       ],
       "usedBy": [],
       "errors": []
@@ -19991,7 +20283,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:make_fruit_salad_clay"
       ],
       "usedBy": [],
       "errors": []
@@ -22048,14 +22341,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:toast_smores"
+      ],
       "errors": []
     },
     "granola_bar": {
@@ -22567,12 +22863,16 @@
       "integrated": true,
       "capabilities": [
         "melee",
-        "salvage"
+        "salvage",
+        "fry",
+        "material"
       ],
       "sources": [
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_griddle_pan_fried_vegetables"
+      ],
       "errors": []
     },
     "griddle_pan_fried_vegetables": {
@@ -22585,7 +22885,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_griddle_pan_fried_vegetables"
       ],
       "usedBy": [],
       "errors": []
@@ -23050,13 +23351,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_sandwiches",
+        "recipe:make_baguette_sandwiches"
+      ],
       "errors": []
     },
     "ham_radio": {
@@ -26783,7 +27088,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -29062,7 +29369,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "turn"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -29391,7 +29701,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "stir"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -30137,7 +30450,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -30145,7 +30459,10 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:soup_leek_pot",
+        "recipe:soup_leek_pot_forged"
+      ],
       "errors": []
     },
     "leek_bag_seed": {
@@ -30300,7 +30617,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -30308,7 +30626,10 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_salad",
+        "recipe:make_salad_clay"
+      ],
       "errors": []
     },
     "lettuce_bag_seed": {
@@ -31090,13 +31411,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fill_water_pot_pasta",
+        "recipe:fill_water_pot_pasta_forged",
+        "recipe:fill_water_saucepan_pasta"
+      ],
       "errors": []
     },
     "mace": {
@@ -32247,7 +32573,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
@@ -32255,7 +32582,9 @@
         "loot:office",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:toast_smores"
+      ],
       "errors": []
     },
     "mascot_suit": {
@@ -32475,13 +32804,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_burger"
+      ],
       "errors": []
     },
     "meat_steam_bun": {
@@ -32889,13 +33221,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_tacos",
+        "recipe:fill_meat_pie"
+      ],
       "errors": []
     },
     "minnow_lure": {
@@ -33223,7 +33559,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_muffins"
       ],
       "usedBy": [],
       "errors": []
@@ -33250,12 +33587,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "material"
       ],
       "sources": [
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:bake_biscuits",
+        "recipe:bake_muffins"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:pour_muffin_batter",
+        "recipe:press_biscuit_dough"
+      ],
       "errors": []
     },
     "muffintray_biscuit": {
@@ -33264,14 +33607,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:press_biscuit_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_biscuits"
+      ],
       "errors": []
     },
     "mug": {
@@ -33330,7 +33677,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -33338,7 +33686,10 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:soup_mushroom_pot",
+        "recipe:soup_mushroom_pot_forged"
+      ],
       "errors": []
     },
     "mushrooms_button": {
@@ -34379,13 +34730,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_cookies_oatmeal_dough"
+      ],
       "errors": []
     },
     "official_document": {
@@ -34563,7 +34917,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_omelette"
       ],
       "usedBy": [],
       "errors": []
@@ -34578,7 +34933,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_omelette_forged"
       ],
       "usedBy": [],
       "errors": []
@@ -34604,7 +34960,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -34612,7 +34969,22 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_tomato_pot",
+        "recipe:soup_tomato_pot_forged",
+        "recipe:soup_mushroom_pot",
+        "recipe:soup_mushroom_pot_forged",
+        "recipe:soup_leek_pot",
+        "recipe:soup_leek_pot_forged",
+        "recipe:soup_vegetable_bucket",
+        "recipe:cook_pan_fried_vegetables",
+        "recipe:cook_pan_fried_vegetables_forged",
+        "recipe:cook_griddle_pan_fried_vegetables",
+        "recipe:fry_fried_onion_rings",
+        "recipe:fill_meat_pie"
+      ],
       "errors": []
     },
     "onion_bag_seed": {
@@ -34654,14 +35026,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_fruit_salad",
+        "recipe:make_fruit_salad_clay"
+      ],
       "errors": []
     },
     "oregano": {
@@ -34747,13 +35123,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_oysters_fried"
+      ],
       "errors": []
     },
     "oysters_fried": {
@@ -34766,7 +35145,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_oysters_fried"
       ],
       "usedBy": [],
       "errors": []
@@ -34776,7 +35156,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "open_can"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -34977,12 +35360,17 @@
       "integrated": true,
       "capabilities": [
         "melee",
-        "salvage"
+        "salvage",
+        "fry",
+        "material"
       ],
       "sources": [
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_omelette",
+        "recipe:cook_pan_fried_vegetables"
+      ],
       "errors": []
     },
     "pan_forged": {
@@ -34992,12 +35380,17 @@
       "integrated": true,
       "capabilities": [
         "melee",
-        "salvage"
+        "salvage",
+        "fry",
+        "material"
       ],
       "sources": [
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_omelette_forged",
+        "recipe:cook_pan_fried_vegetables_forged"
+      ],
       "errors": []
     },
     "pan_fried_vegetables": {
@@ -35010,7 +35403,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_pan_fried_vegetables"
       ],
       "usedBy": [],
       "errors": []
@@ -35025,7 +35419,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_pan_fried_vegetables_forged"
       ],
       "usedBy": [],
       "errors": []
@@ -35036,14 +35431,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_pancakes"
+      ],
       "errors": []
     },
     "pancakes": {
@@ -35057,7 +35455,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_pancakes"
       ],
       "usedBy": [],
       "errors": []
@@ -36201,7 +36600,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_pasta_pan_bowl",
+        "recipe:serve_pasta_pot_bowl",
+        "recipe:serve_pasta_pot_forged_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -36216,7 +36618,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_pasta_pan_clay_bowl",
+        "recipe:serve_pasta_pot_clay_bowl",
+        "recipe:serve_pasta_pot_forged_clay_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -36227,13 +36632,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_pasta_pan"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pasta_pan_bowl",
+        "recipe:serve_pasta_pan_clay_bowl"
+      ],
       "errors": []
     },
     "pasta_pot": {
@@ -36242,13 +36652,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_pasta_pot"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pasta_pot_bowl",
+        "recipe:serve_pasta_pot_clay_bowl"
+      ],
       "errors": []
     },
     "pasta_pot_forged": {
@@ -36257,13 +36672,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_pasta_pot_forged"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pasta_pot_forged_bowl",
+        "recipe:serve_pasta_pot_forged_clay_bowl"
+      ],
       "errors": []
     },
     "peach": {
@@ -36528,13 +36948,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_pepperoni_pizza"
+      ],
       "errors": []
     },
     "perfume": {
@@ -36747,7 +37170,9 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:slice_pie_whole",
+        "recipe:slice_pie_whole_sweet"
       ],
       "usedBy": [],
       "errors": []
@@ -36790,14 +37215,22 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mix_pie_dough"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fill_meat_pie",
+        "recipe:bake_apple_pie",
+        "recipe:bake_pumpkin_pie",
+        "recipe:bake_berries_pie",
+        "recipe:bake_strawberry_pie"
+      ],
       "errors": []
     },
     "pie_key": {
@@ -36838,14 +37271,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_meat_pie"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_meat_pie"
+      ],
       "errors": []
     },
     "pie_pumpkin": {
@@ -36870,14 +37307,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_meat_pie"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:slice_pie_whole"
+      ],
       "errors": []
     },
     "pie_whole_sweet": {
@@ -36886,14 +37327,21 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:bake_apple_pie",
+        "recipe:bake_berries_pie",
+        "recipe:bake_pumpkin_pie",
+        "recipe:bake_strawberry_pie"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:slice_pie_whole_sweet"
+      ],
       "errors": []
     },
     "pierced_block_iron": {
@@ -37567,7 +38015,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:slice_pizza"
       ],
       "usedBy": [],
       "errors": []
@@ -37577,7 +38026,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "slice"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -37592,13 +38044,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:bake_pepperoni_pizza",
+        "recipe:bake_pizza"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:slice_pizza"
+      ],
       "errors": []
     },
     "plank_brake": {
@@ -38374,14 +38831,36 @@
       "integrated": true,
       "capabilities": [
         "fluid",
-        "salvage"
+        "melee",
+        "salvage",
+        "boil",
+        "material"
       ],
       "sources": [
         "loot:general",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:serve_pasta_pot_bowl",
+        "recipe:serve_pasta_pot_clay_bowl",
+        "recipe:serve_pot_of_soup_bowl",
+        "recipe:serve_pot_of_soup_clay_bowl",
+        "recipe:serve_pot_of_stew_bowl",
+        "recipe:serve_pot_of_stew_clay_bowl",
+        "recipe:serve_rice_pot_bowl",
+        "recipe:serve_rice_pot_clay_bowl"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fill_water_pot_pasta",
+        "recipe:fill_water_pot_rice",
+        "recipe:stew_beef_pot",
+        "recipe:stew_venison_pot",
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_chicken_pot",
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_tomato_pot",
+        "recipe:soup_mushroom_pot",
+        "recipe:soup_leek_pot"
+      ],
       "errors": []
     },
     "pot_forged": {
@@ -38391,14 +38870,36 @@
       "integrated": true,
       "capabilities": [
         "fluid",
-        "salvage"
+        "melee",
+        "salvage",
+        "boil",
+        "material"
       ],
       "sources": [
         "loot:general",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:serve_pasta_pot_forged_bowl",
+        "recipe:serve_pasta_pot_forged_clay_bowl",
+        "recipe:serve_pot_soup_forged_bowl",
+        "recipe:serve_pot_soup_forged_clay_bowl",
+        "recipe:serve_pot_stew_forged_bowl",
+        "recipe:serve_pot_stew_forged_clay_bowl",
+        "recipe:serve_rice_pot_forged_bowl",
+        "recipe:serve_rice_pot_forged_clay_bowl"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fill_water_pot_pasta_forged",
+        "recipe:fill_water_pot_rice_forged",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_venison_pot_forged",
+        "recipe:stew_rabbitmeat_pot_forged",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_tomato_pot_forged",
+        "recipe:soup_mushroom_pot_forged",
+        "recipe:soup_leek_pot_forged"
+      ],
       "errors": []
     },
     "pot_of_soup": {
@@ -38407,13 +38908,21 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:soup_mushroom_pot",
+        "recipe:soup_tomato_pot",
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_leek_pot"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pot_of_soup_bowl",
+        "recipe:serve_pot_of_soup_clay_bowl"
+      ],
       "errors": []
     },
     "pot_of_stew": {
@@ -38422,13 +38931,21 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:stew_beef_pot",
+        "recipe:stew_chicken_pot",
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_venison_pot"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pot_of_stew_bowl",
+        "recipe:serve_pot_of_stew_clay_bowl"
+      ],
       "errors": []
     },
     "pot_soup_forged": {
@@ -38437,13 +38954,21 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:soup_mushroom_pot_forged",
+        "recipe:soup_tomato_pot_forged",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_leek_pot_forged"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pot_soup_forged_bowl",
+        "recipe:serve_pot_soup_forged_clay_bowl"
+      ],
       "errors": []
     },
     "pot_stew_forged": {
@@ -38452,13 +38977,21 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:stew_rabbitmeat_pot_forged",
+        "recipe:stew_venison_pot_forged"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_pot_stew_forged_bowl",
+        "recipe:serve_pot_stew_forged_clay_bowl"
+      ],
       "errors": []
     },
     "potato": {
@@ -38474,7 +39007,21 @@
         "farm:planter_bed"
       ],
       "usedBy": [
-        "recipe:bake_potato"
+        "recipe:bake_potato",
+        "recipe:stew_beef_pot",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_venison_pot",
+        "recipe:stew_venison_pot_forged",
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_rabbitmeat_pot_forged",
+        "recipe:stew_chicken_pot",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:stew_beef_bucket",
+        "recipe:stew_venison_bucket",
+        "recipe:soup_leek_pot",
+        "recipe:soup_leek_pot_forged",
+        "recipe:fry_potatoes",
+        "recipe:fry_potato_pancakes"
       ],
       "errors": []
     },
@@ -38506,7 +39053,8 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_potato_pancakes"
       ],
       "usedBy": [],
       "errors": []
@@ -38793,7 +39341,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -38801,7 +39350,9 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_pumpkin_pie"
+      ],
       "errors": []
     },
     "pumpkin_bag_seed": {
@@ -39070,13 +39621,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_rabbitmeat_pot_forged"
+      ],
       "errors": []
     },
     "raccoon_boar_head": {
@@ -39665,13 +40220,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:warm_burrito"
+      ],
       "errors": []
     },
     "remote": {
@@ -39821,13 +40379,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fill_water_pot_rice",
+        "recipe:fill_water_pot_rice_forged",
+        "recipe:fill_water_saucepan_rice"
+      ],
       "errors": []
     },
     "rice_bowl": {
@@ -39840,7 +40403,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_rice_pan_bowl",
+        "recipe:serve_rice_pot_bowl",
+        "recipe:serve_rice_pot_forged_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -39855,7 +40421,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_rice_pan_clay_bowl",
+        "recipe:serve_rice_pot_clay_bowl",
+        "recipe:serve_rice_pot_forged_clay_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -39866,13 +40435,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_rice_pan"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_rice_pan_bowl",
+        "recipe:serve_rice_pan_clay_bowl"
+      ],
       "errors": []
     },
     "rice_paper": {
@@ -39896,13 +40470,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_rice_pot"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_rice_pot_bowl",
+        "recipe:serve_rice_pot_clay_bowl"
+      ],
       "errors": []
     },
     "rice_pot_forged": {
@@ -39911,13 +40490,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:cook_rice_pot_forged"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:serve_rice_pot_forged_bowl",
+        "recipe:serve_rice_pot_forged_clay_bowl"
+      ],
       "errors": []
     },
     "rice_vinegar": {
@@ -40163,7 +40747,7 @@
       "integrated": true,
       "capabilities": [
         "melee",
-        "salvage"
+        "bake"
       ],
       "sources": [
         "loot:kitchen"
@@ -40210,7 +40794,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "roll"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -40610,7 +41197,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:make_salad"
       ],
       "usedBy": [],
       "errors": []
@@ -40625,7 +41213,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:make_salad_clay"
       ],
       "usedBy": [],
       "errors": []
@@ -40666,14 +41255,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_baguette_dough"
+      ],
       "errors": []
     },
     "sandbag": {
@@ -40700,7 +41292,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:make_sandwiches"
       ],
       "usedBy": [],
       "errors": []
@@ -40743,13 +41336,26 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
-      "sources": [
-        "loot:counter",
-        "loot:kitchen",
-        "recipe:craft_saucepan"
+      "capabilities": [
+        "fluid",
+        "melee",
+        "boil",
+        "material"
       ],
-      "usedBy": [],
+      "sources": [
+        "loot:general",
+        "loot:kitchen",
+        "loot:store",
+        "recipe:craft_saucepan",
+        "recipe:serve_pasta_pan_bowl",
+        "recipe:serve_pasta_pan_clay_bowl",
+        "recipe:serve_rice_pan_bowl",
+        "recipe:serve_rice_pan_clay_bowl"
+      ],
+      "usedBy": [
+        "recipe:fill_water_saucepan_pasta",
+        "recipe:fill_water_saucepan_rice"
+      ],
       "errors": []
     },
     "sauger": {
@@ -43916,13 +44522,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_shrimp_fried"
+      ],
       "errors": []
     },
     "shrimp_dumpling": {
@@ -43950,7 +44559,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_shrimp_fried"
       ],
       "usedBy": [],
       "errors": []
@@ -44077,7 +44687,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "skewer"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -45155,7 +45768,8 @@
         "loot:counter",
         "loot:kitchen",
         "loot:office",
-        "loot:store"
+        "loot:store",
+        "recipe:toast_smores"
       ],
       "usedBy": [],
       "errors": []
@@ -45380,7 +45994,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_bucket_of_soup_bowl",
+        "recipe:serve_pot_of_soup_bowl",
+        "recipe:serve_pot_soup_forged_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -45395,7 +46012,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_bucket_of_soup_clay_bowl",
+        "recipe:serve_pot_of_soup_clay_bowl",
+        "recipe:serve_pot_soup_forged_clay_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -45571,7 +46191,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "turn"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -46314,6 +46937,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "harvest",
+        "stir",
         "comfort"
       ],
       "sources": [
@@ -46329,6 +46954,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "harvest",
+        "stir",
         "comfort"
       ],
       "sources": [
@@ -46345,6 +46972,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "harvest",
+        "stir",
         "comfort"
       ],
       "sources": [
@@ -46453,13 +47082,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_squid_calamari"
+      ],
       "errors": []
     },
     "squid_calamari": {
@@ -46472,7 +47104,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store"
+        "loot:store",
+        "recipe:fry_squid_calamari"
       ],
       "usedBy": [],
       "errors": []
@@ -46841,7 +47474,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_bucket_of_stew_bowl",
+        "recipe:serve_pot_of_stew_bowl",
+        "recipe:serve_pot_stew_forged_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -46856,7 +47492,10 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:serve_bucket_of_stew_clay_bowl",
+        "recipe:serve_pot_of_stew_clay_bowl",
+        "recipe:serve_pot_stew_forged_clay_bowl"
       ],
       "usedBy": [],
       "errors": []
@@ -47242,7 +47881,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "strain"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -47272,14 +47914,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_strawberry_pie"
+      ],
       "errors": []
     },
     "strawberry_bag_seed": {
@@ -47357,7 +48002,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
@@ -47365,7 +48011,19 @@
         "loot:office",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_cake_batter",
+        "recipe:mix_cookies_sugar_dough",
+        "recipe:mix_cookies_chocolate_dough",
+        "recipe:mix_cookie_chocolate_chip_dough",
+        "recipe:mix_cookies_oatmeal_dough",
+        "recipe:mix_cookies_shortbread_dough",
+        "recipe:pour_muffin_batter",
+        "recipe:bake_apple_pie",
+        "recipe:bake_pumpkin_pie",
+        "recipe:bake_berries_pie",
+        "recipe:bake_strawberry_pie"
+      ],
       "errors": []
     },
     "sugar_beet": {
@@ -47998,7 +48656,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:fry_tacos"
       ],
       "usedBy": [],
       "errors": []
@@ -48009,13 +48668,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_tacos"
+      ],
       "errors": []
     },
     "tactical_shotgun": {
@@ -48981,7 +49643,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "open_can"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -49237,7 +49902,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -49245,7 +49911,9 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:fry_tofu"
+      ],
       "errors": []
     },
     "tofu_fried": {
@@ -49258,7 +49926,8 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:kitchen"
+        "loot:kitchen",
+        "recipe:fry_tofu"
       ],
       "usedBy": [],
       "errors": []
@@ -49302,7 +49971,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -49310,7 +49980,12 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:soup_tomato_pot",
+        "recipe:soup_tomato_pot_forged",
+        "recipe:make_salad",
+        "recipe:make_salad_clay"
+      ],
       "errors": []
     },
     "tomato_bag_seed": {
@@ -49336,7 +50011,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -49344,7 +50020,10 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bake_pizza",
+        "recipe:bake_pepperoni_pizza"
+      ],
       "errors": []
     },
     "tomato_seed": {
@@ -49617,7 +50296,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
@@ -49625,7 +50305,9 @@
         "loot:office",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:warm_burrito"
+      ],
       "errors": []
     },
     "tortilla_chips": {
@@ -51939,13 +52621,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:stew_venison_pot",
+        "recipe:stew_venison_pot_forged",
+        "recipe:stew_venison_bucket"
+      ],
       "errors": []
     },
     "vermouth": {
@@ -52747,7 +53434,37 @@
         "recipe:fill_bucket_wallpaper_paste",
         "recipe:boil_glue",
         "recipe:render_brain_glue",
-        "recipe:make_ripped_sheets_sterilized_bundle_from_ripped_sheets_bundle"
+        "recipe:make_ripped_sheets_sterilized_bundle_from_ripped_sheets_bundle",
+        "recipe:fill_water_pot_pasta",
+        "recipe:fill_water_pot_rice",
+        "recipe:fill_water_pot_pasta_forged",
+        "recipe:fill_water_pot_rice_forged",
+        "recipe:fill_water_saucepan_pasta",
+        "recipe:fill_water_saucepan_rice",
+        "recipe:stew_beef_pot",
+        "recipe:stew_beef_pot_forged",
+        "recipe:stew_venison_pot",
+        "recipe:stew_venison_pot_forged",
+        "recipe:stew_rabbitmeat_pot",
+        "recipe:stew_rabbitmeat_pot_forged",
+        "recipe:stew_chicken_pot",
+        "recipe:stew_chicken_pot_forged",
+        "recipe:stew_beef_bucket",
+        "recipe:stew_venison_bucket",
+        "recipe:soup_vegetable_pot",
+        "recipe:soup_vegetable_pot_forged",
+        "recipe:soup_tomato_pot",
+        "recipe:soup_tomato_pot_forged",
+        "recipe:soup_mushroom_pot",
+        "recipe:soup_mushroom_pot_forged",
+        "recipe:soup_leek_pot",
+        "recipe:soup_leek_pot_forged",
+        "recipe:soup_vegetable_bucket",
+        "recipe:boil_egg",
+        "recipe:poach_egg",
+        "recipe:mix_bread_dough",
+        "recipe:mix_baguette_dough",
+        "recipe:mix_dough"
       ],
       "errors": []
     },
@@ -52785,15 +53502,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_water_pot_pasta"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_pasta_pot"
+      ],
       "errors": []
     },
     "water_pot_pasta_forged": {
@@ -52802,15 +53523,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_water_pot_pasta_forged"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_pasta_pot_forged"
+      ],
       "errors": []
     },
     "water_pot_rice": {
@@ -52819,15 +53544,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_water_pot_rice"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_rice_pot"
+      ],
       "errors": []
     },
     "water_pot_rice_forged": {
@@ -52836,15 +53565,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_water_pot_rice_forged"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_rice_pot_forged"
+      ],
       "errors": []
     },
     "water_purification_tablets": {
@@ -52904,15 +53637,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_water_saucepan_pasta"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_pasta_pan"
+      ],
       "errors": []
     },
     "water_saucepan_rice": {
@@ -52921,15 +53658,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:fill_water_saucepan_rice"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_rice_pan"
+      ],
       "errors": []
     },
     "watered_can": {
@@ -53194,7 +53935,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "harvest",
+        "stir"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -53787,6 +54531,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "harvest",
+        "stir",
         "comfort"
       ],
       "sources": [
@@ -54088,14 +54834,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mix_bread_dough",
+        "recipe:mix_baguette_dough"
+      ],
       "errors": []
     },
     "yellow_perch": {
@@ -54170,7 +54920,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -54178,7 +54929,11 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cook_pan_fried_vegetables",
+        "recipe:cook_pan_fried_vegetables_forged",
+        "recipe:cook_griddle_pan_fried_vegetables"
+      ],
       "errors": []
     },
     "zucchini_bag_seed": {

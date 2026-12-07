@@ -3374,8 +3374,8 @@
  },
  {
   "id": "spade_head_forged",
-  "name": "Spade Head Forged",
-  "description": "Spade Head Forged. A forged part, fitted to a handle at a workbench.",
+  "name": "Forged Spade Head",
+  "description": "Forged Spade Head. A forged part, fitted to a handle at a workbench.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "forged_component",
@@ -3387,7 +3387,7 @@
   "maxStack": 4,
   "weight": 0.866,
   "maxDurability": 0,
-  "icon": "SH",
+  "icon": "FS",
   "color": "#5E6166",
   "art": {
    "shape": "tool_head",

@@ -2921,8 +2921,8 @@
  },
  {
   "id": "water_pot_pasta",
-  "name": "Water Pot Pasta",
-  "description": "Water Pot Pasta. Drink it, or pour it out to use the container.",
+  "name": "Pot of Water and Pasta",
+  "description": "Pot of Water and Pasta. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "water",
@@ -2937,7 +2937,7 @@
   "tags": [
    "drink"
   ],
-  "icon": "WP",
+  "icon": "PO",
   "color": "#5E6166",
   "fluid": {
    "capacityMl": 2000,
@@ -2992,8 +2992,8 @@
  },
  {
   "id": "water_pot_pasta_forged",
-  "name": "Water Pot Pasta Forged",
-  "description": "Water Pot Pasta Forged. Drink it, or pour it out to use the container.",
+  "name": "Forged Pot of Water and Pasta",
+  "description": "Forged Pot of Water and Pasta. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "water",
@@ -3008,7 +3008,7 @@
   "tags": [
    "drink"
   ],
-  "icon": "WP",
+  "icon": "FP",
   "color": "#5E6166",
   "fluid": {
    "capacityMl": 2000,
@@ -3063,8 +3063,8 @@
  },
  {
   "id": "water_pot_rice",
-  "name": "Water Pot Rice",
-  "description": "Water Pot Rice. Drink it, or pour it out to use the container.",
+  "name": "Pot of Water and Rice",
+  "description": "Pot of Water and Rice. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "water",
@@ -3079,7 +3079,7 @@
   "tags": [
    "drink"
   ],
-  "icon": "WP",
+  "icon": "PO",
   "color": "#5E6166",
   "fluid": {
    "capacityMl": 2000,
@@ -3134,8 +3134,8 @@
  },
  {
   "id": "water_pot_rice_forged",
-  "name": "Water Pot Rice Forged",
-  "description": "Water Pot Rice Forged. Drink it, or pour it out to use the container.",
+  "name": "Forged Pot of Water and Rice",
+  "description": "Forged Pot of Water and Rice. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "water",
@@ -3150,7 +3150,7 @@
   "tags": [
    "drink"
   ],
-  "icon": "WP",
+  "icon": "FP",
   "color": "#5E6166",
   "fluid": {
    "capacityMl": 2000,
@@ -3274,8 +3274,8 @@
  },
  {
   "id": "water_saucepan_pasta",
-  "name": "Water Saucepan Pasta",
-  "description": "Water Saucepan Pasta. Drink it, or pour it out to use the container.",
+  "name": "Saucepan of Water and Pasta",
+  "description": "Saucepan of Water and Pasta. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "water",
@@ -3291,7 +3291,7 @@
   "tags": [
    "drink"
   ],
-  "icon": "WS",
+  "icon": "SO",
   "color": "#5E6166",
   "fluid": {
    "capacityMl": 2000,
@@ -3346,8 +3346,8 @@
  },
  {
   "id": "water_saucepan_rice",
-  "name": "Water Saucepan Rice",
-  "description": "Water Saucepan Rice. Drink it, or pour it out to use the container.",
+  "name": "Saucepan of Water and Rice",
+  "description": "Saucepan of Water and Rice. Drink it, or pour it out to use the container.",
   "category": "FoodMedicine",
   "family": "drink",
   "subcategory": "water",
@@ -3363,7 +3363,7 @@
   "tags": [
    "drink"
   ],
-  "icon": "WS",
+  "icon": "SO",
   "color": "#5E6166",
   "fluid": {
    "capacityMl": 2000,

@@ -295,14 +295,28 @@ namespace Afterfall.Presentation.Art.Items
                 .Lathe(m, Xf.Identity, 26);
         }
 
-        /// <summary>A cooking pot with lid and side handles: P r, h, lid (0 = no lid). Colours: body, handles, lid.</summary>
+        /// <summary>
+        /// A cooking pot with lid and side handles: P r, h, lid (0 = no lid), fill (0..1 of what it holds; a filled pot is
+        /// open unless lid says otherwise), glass (1 = it holds water). Colours: body, handles, lid, contents.
+        /// </summary>
         private static void Pot(ItemMesh m, ShapeArgs a)
         {
-            float r = a.P("r", 0.1f), h = a.P("h", 0.13f);
+            float r = a.P("r", 0.1f), h = a.P("h", 0.13f), fill = a.P("fill", 0f);
             Rgba body = a.C(0, "#AEB4BA"), handles = a.C(1, "#2B2B2B"), lid = a.C(2, a.Art.Color(0, "#AEB4BA"));
+            bool lidded = a.P("lid", fill > 0f ? 0f : 1f) > 0f;
             m.Surface = ItemSurface.Metal;
-            Prim.Lathe(m, Xf.Identity, new[] { r * 0.95f, r, r, r * 1.03f }, new[] { 0f, h * 0.05f, h * 0.96f, h }, 24, body, null, true, a.P("lid", 1f) <= 0f);
-            if (a.P("lid", 1f) > 0f)
+            if (fill > 0f && !lidded)
+            {
+                // Open: the outer wall up to the rim, the inner wall back down to the floor, and what it holds.
+                Prim.Lathe(m, Xf.Identity, new[] { r * 0.95f, r, r, r * 1.03f, r * 0.97f, r * 0.95f, 0.0005f },
+                    new[] { 0f, h * 0.05f, h * 0.96f, h, h, h * 0.08f, h * 0.06f }, 24, body, null, true, false);
+                m.Surface = a.P("glass", 0f) > 0f ? ItemSurface.Liquid : ItemSurface.Matte;
+                Prim.Disc(m, Xf.Identity, r * 0.96f, h * Math.Min(0.92f, Math.Max(0.1f, fill)), 24, P3.Up, a.C(3, "#B07A3A"));
+                m.Surface = ItemSurface.Metal;
+            }
+            else
+                Prim.Lathe(m, Xf.Identity, new[] { r * 0.95f, r, r, r * 1.03f }, new[] { 0f, h * 0.05f, h * 0.96f, h }, 24, body, null, true, !lidded);
+            if (lidded)
             {
                 Prim.Lathe(m, Xf.Move(0f, h, 0f), new[] { r * 1.04f, r * 0.8f, r * 0.2f }, new[] { 0f, h * 0.08f, h * 0.12f }, 24, lid);
                 m.Surface = ItemSurface.Plain;

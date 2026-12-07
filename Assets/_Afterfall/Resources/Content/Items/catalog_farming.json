@@ -4693,8 +4693,8 @@
  },
  {
   "id": "scythe_forged",
-  "name": "Scythe Forged",
-  "description": "Scythe Forged. A tool for reaping.",
+  "name": "Forged Scythe",
+  "description": "Forged Scythe. A tool for reaping.",
   "category": "Tool",
   "family": "farming",
   "subcategory": "tool",
@@ -4711,7 +4711,7 @@
    "tool",
    "weapon"
   ],
-  "icon": "SF",
+  "icon": "FS",
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",

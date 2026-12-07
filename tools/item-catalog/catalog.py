@@ -211,7 +211,7 @@ NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "
                  "fuel": "fuel", "material": "material", "tool:chop": "harvest", "tool:mine": "harvest", "tool:hammer": "hammer",
                  "tool:cut": "harvest", "firearm": "firearm", "ammo": "ammo", "attachment": "attachment", "light": "light",
                  "fire_start": "fire_start", "farming": "farming", "tool:till": "till", "tool:dig": "dig", "tool:reap": "reap",
-                 "comfort": "comfort"}
+                 "comfort": "comfort", "tool:open_can": "open_can"}
 # A crafting tool is proven by crafting a recipe that names it (and wearing it); a whetstone or file by sharpening a blade.
 NEED_EVIDENCE.update({f"tool:{a}": a for a in CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS})
 

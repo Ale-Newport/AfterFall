@@ -985,8 +985,8 @@
  },
  {
   "id": "forceps_forged",
-  "name": "Forceps Forged",
-  "description": "Forceps Forged. A medical instrument.",
+  "name": "Forged Forceps",
+  "description": "Forged Forceps. A medical instrument.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1834,8 +1834,8 @@
  },
  {
   "id": "tweezers_forged",
-  "name": "Tweezers Forged",
-  "description": "Tweezers Forged. A medical instrument.",
+  "name": "Forged Tweezers",
+  "description": "Forged Tweezers. A medical instrument.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1850,7 +1850,7 @@
    "instrument",
    "medical"
   ],
-  "icon": "TF",
+  "icon": "FT",
   "color": "#C9CDD2",
   "art": {
    "shape": "tweezers",

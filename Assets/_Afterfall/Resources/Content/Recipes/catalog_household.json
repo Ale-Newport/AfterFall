@@ -287,7 +287,7 @@
  },
  {
   "id": "craft_spoon_forged",
-  "name": "Spoon Forged",
+  "name": "Forged Spoon",
   "inputs": [
    "small_sheet_metal:1"
   ],
@@ -305,7 +305,7 @@
  },
  {
   "id": "craft_fork_forged",
-  "name": "Fork Forged",
+  "name": "Forged Fork",
   "inputs": [
    "small_sheet_metal:1"
   ],
