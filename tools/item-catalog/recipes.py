@@ -21,7 +21,7 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 CONTENT = os.path.join(ROOT, "Assets", "_Afterfall", "Resources", "Content")
 RECIPE_DIR = os.path.join(CONTENT, "Recipes")
 
-# Stations the player has: "" by hand, workbench and campfire (crafting stations); furnace and workshop are machines.
+# Stations the player has: "" by hand, workbench, campfire and quern (crafting stations); furnace and workshop are machines.
 HAND, BENCH, FIRE, FURNACE, SHOP = "", "workbench", "campfire", "furnace", "workshop"
 
 
@@ -748,6 +748,21 @@ B.add(W, "work_silver_earrings", n("earring_loop_med"), [("silver_sheet", 1)], [
       8.0, tools=("snip", "grip"))
 B.add(W, "dye_tshirt_tiedye", n("tshirt_tiedye"), [("tshirt", 1), ("industrial_dye", 1), ("water_bottle", 1)],
       [("tshirt_tiedye", 1), ("empty_bottle", 1)], HAND, category="Tailoring", duration=6.0)
+
+# Masonry and milling: a quern grinds grain to flour, faster and finer than a mortar; a folding barricade for the backpack.
+QUERN = "quern"
+M = "catalog_masonry"
+for grain in ("wheat", "barley", "rye"):
+    B.add(M, f"mill_flour_{grain}", f"{n('flour')} ({n(grain + '_sheaf').lower()})", [(f"{grain}_sheaf", 10)], [("flour", 1)], QUERN,
+          category="Milling", duration=10.0)
+B.add(M, "mill_cornflour", n("cornflour"), [("corn", 4)], [("cornflour", 1)], QUERN, category="Milling", duration=10.0)
+B.add(M, "mill_cornmeal", n("cornmeal"), [("corn", 3)], [("cornmeal", 1)], QUERN, category="Milling", duration=8.0)
+B.add(M, "grind_flour_wheat", f"{n('flour')} by hand", [("wheat_sheaf", 12)], [("flour", 1)], HAND, category="Milling", duration=40.0,
+      tools=("grind",))
+B.add(M, "grind_cornmeal", f"{n('cornmeal')} by hand", [("corn", 4)], [("cornmeal", 1)], HAND, category="Milling", duration=30.0,
+      tools=("grind",))
+B.add(M, "build_folding_barricade", n("barricade_cube_folded"), [("planks", 6), ("hinge", 4), ("nails", 8)], [("barricade_cube_folded", 1)],
+      BENCH, category="Carpentry", duration=16.0, tools=("saw", "hammer"))
 
 
 # ------------------------------------------------------------------------------------------------- write

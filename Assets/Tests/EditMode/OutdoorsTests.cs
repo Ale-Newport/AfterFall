@@ -332,7 +332,7 @@ namespace Afterfall.Tests
                     Assert.Contains(d.Tackle.Role, TackleStats.Roles, d.Id);
                 }
                 string b = CampRules.BuildingFor(d);
-                if (d.Camp == null && d.Trap == null)
+                if (d.Camp == null && d.Trap == null && string.IsNullOrEmpty(d.Deploys))
                 {
                     Assert.AreEqual("", b, d.Id);
                     continue;

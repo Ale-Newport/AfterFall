@@ -198,7 +198,7 @@ namespace Afterfall.Domain.Farming
                 return OpResult.Fail("inventory_full", "Make room for the empty bottle first.");
             }
             plot.Crop.Water = 100f;
-            return OpResult.Success("Watered the planter bed.");
+            return OpResult.Success($"Watered the {(_content.Building(plot.DefId)?.Name ?? "planter bed").ToLowerInvariant()}.");
         }
 
         /// <summary>

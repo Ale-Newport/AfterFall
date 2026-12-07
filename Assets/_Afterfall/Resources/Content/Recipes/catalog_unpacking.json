@@ -193,7 +193,7 @@
  },
  {
   "id": "unpack_claybag",
-  "name": "Open Claybag",
+  "name": "Open Bag of Clay",
   "inputs": [
    "claybag:1"
   ],

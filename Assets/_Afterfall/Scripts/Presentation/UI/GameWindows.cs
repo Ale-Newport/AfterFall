@@ -342,6 +342,8 @@ namespace Afterfall.Presentation.UI
                 foreach (string c in d.Trap.Catches) names.Add(Names.Common(items.NameOf(c)).Replace("dead ", ""));
                 return $"Trap: set it on the ground and bait it with food; it catches a {string.Join(" or a ", names)} about once every {d.Trap.Hours:0} game hours baited, three times slower unbaited";
             }
+            if (!string.IsNullOrEmpty(d.Deploys))
+                return "Barricade: set it up from the backpack across a gap or a doorway; it holds the infected back until they break it, and Hold X folds it up again";
             if (d.Camp != null)
                 return (CampRules.IsTent(d) ? "Pitch it: a shelter from the weather and a bed" : "Lay it out: a bed") +
                        " (sleep there to wake up there; a colonist can claim it)" + (d.Camp.Comfort > 0f ? $"; a colonist sleeps better in it (+{d.Camp.Comfort:0} morale)" : "");

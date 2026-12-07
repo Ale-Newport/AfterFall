@@ -16,9 +16,9 @@ namespace Afterfall.Tests
     /// contains (the survivor's kit, rolled loot, resource nodes, points of interest), works out by
     /// fixpoint everything the player can reach (items, tools, technologies, buildings, stations,
     /// recipes, crops) and fails if any content can never be obtained, built or crafted. The guarantee covers the
-    /// core content (recipes.json, buildings, technologies) on every seed. The catalogue's recipe packs
-    /// (Content/Recipes) use items that only some worlds roll, so <see cref="RecipeGraphTests"/> checks them over
-    /// everything the world's loot tables can hold instead.
+    /// core content (recipes.json, core buildings, technologies) on every seed. The catalogue's recipe packs
+    /// (Content/Recipes) and its buildings (<c>BuildingDefinition.Pack</c>) use items that only some worlds roll, so
+    /// <see cref="RecipeGraphTests"/> checks them over everything the world's loot tables can hold instead.
     /// </summary>
     public class ProgressionTests
     {
@@ -106,6 +106,9 @@ namespace Afterfall.Tests
         /// <summary>A recipe from recipes.json rather than a catalogue pack.</summary>
         private static bool IsCore(RecipeDefinition rec) => string.IsNullOrEmpty(rec.Pack);
 
+        /// <summary>A buildable building that is not one of the catalogue's.</summary>
+        private static bool IsCore(BuildingDefinition b) => b.Buildable && string.IsNullOrEmpty(b.Pack);
+
         private static bool Unlocked(string tech, Reach r) => string.IsNullOrEmpty(tech) || r.Techs.Contains(tech);
 
         private static bool Satisfied(UnlockCondition cond, Reach r, HashSet<string> pois)
@@ -129,7 +132,7 @@ namespace Afterfall.Tests
             Reach r = Explore(s);
 
             CollectionAssert.IsEmpty(c.Techs.Keys.Where(t => !r.Techs.Contains(t)).ToList(), "technologies that can never unlock");
-            CollectionAssert.IsEmpty(c.Buildings.Values.Where(b => b.Buildable && !r.Built.Contains(b.Id)).Select(b => b.Id).ToList(), "buildings that can never be built");
+            CollectionAssert.IsEmpty(c.Buildings.Values.Where(b => IsCore(b) && !r.Built.Contains(b.Id)).Select(b => b.Id).ToList(), "buildings that can never be built");
             CollectionAssert.IsEmpty(c.Recipes.Values.Where(rec => IsCore(rec) && !r.Recipes.Contains(rec.Id)).Select(rec => rec.Id).ToList(), "recipes that can never be crafted");
         }
 
@@ -142,8 +145,8 @@ namespace Afterfall.Tests
 
             var needed = new SortedSet<string>();
             foreach (RecipeDefinition rec in c.Recipes.Values.Where(IsCore)) foreach (ItemAmount a in rec.Inputs) needed.Add(a.ItemId);
-            foreach (BuildingDefinition b in c.Buildings.Values.Where(b => b.Buildable)) foreach (ItemAmount a in b.Cost) needed.Add(a.ItemId);
-            foreach (BuildingDefinition b in c.Buildings.Values.Where(b => b.Farm != null)) needed.Add(b.Farm.SeedItem);
+            foreach (BuildingDefinition b in c.Buildings.Values.Where(IsCore)) foreach (ItemAmount a in b.Cost) needed.Add(a.ItemId);
+            foreach (BuildingDefinition b in c.Buildings.Values.Where(b => b.Farm != null && string.IsNullOrEmpty(b.Pack))) needed.Add(b.Farm.SeedItem);
 
             CollectionAssert.IsEmpty(needed.Where(id => !r.Items.Contains(id)).ToList(), "items required by recipes or buildings that the world never provides");
         }

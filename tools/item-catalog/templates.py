@@ -23,7 +23,7 @@ CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", 
 SHARPENING_ACTIONS = {"sharpen", "file"}
 # A sealed tin is eaten only after it is opened (FoodRules.OpenerRequirement): proven by eating one with the opener.
 FOOD_TOOL_ACTIONS = {"open_can"}
-IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation"}
+IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
 
 TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
 
@@ -2218,6 +2218,25 @@ ODDS = {
     "vhs_home": {"name": "Home Video Tape", "needs": ["electronics"], "desc": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player."},
     "vhs_retail": {"name": "Film on Video Tape", "needs": ["electronics"], "desc": "Film on Video Tape. A shop-bought film; it plays in a video player."},
     "disc_retail": {"name": "Film on Disc", "needs": ["electronics"], "desc": "Film on Disc. A shop-bought film; it plays in a disc player."},
+    # masonry and earthworks (batch 9): what they weigh, and what they build
+    "sandbag": {"weight": 6.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#B5A57E", "#B5A57E"], "art_p": {"w": 0.5, "h": 0.32, "d": 0.24},
+                "desc": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows."},
+    "dirtbag": {"name": "Bag of Earth", "weight": 5.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#5A4632"],
+                "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
+                "desc": "Bag of Earth. Dug soil in a rubbish bag: it fills a sandbag, or a clay pot for planting."},
+    "claybag": {"name": "Bag of Clay", "weight": 5.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#9A6A48"],
+                "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Clay. Wet clay dug from a bank, for the potter."},
+    "gravelbag": {"name": "Bag of Gravel", "weight": 5.5, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#8C8A84"],
+                  "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Gravel. Small stones in a rubbish bag, for concrete."},
+    "grass_bag": {"name": "Bag of Grass Cuttings", "art_shape": "sack", "art_colors": ["#3E3A36", "#6E8A3E"], "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
+                  "desc": "Bag of Grass Cuttings. Cut grass in a rubbish bag: mulch that keeps a bed moist."},
+    "stone_wheel": {"name": "Millstone", "weight": 12.0, "stack": 2, "handling": "carried",
+                    "desc": "Millstone. A dressed stone disc with a hole through it: a pair of them on a frame is a quern that grinds grain to flour."},
+    "barricade_cube_folded": {"name": "Folding Barricade", "category": "Construction", "weight": 7.0, "stack": 1, "handling": "carried",
+                              "art_shape": "folding_barricade", "art_colors": ["#A7835B", "#C9A227", "#5A5F66"], "deploys": "unfolded_barricade",
+                              "needs": ["deploy"], "loot": [("workshop", 0.15), ("barn", 0.15)],
+                              "desc": "Folding Barricade. Two hinged frames of planks that fold flat: set up from the backpack, a barrier "
+                                      "across a gap that holds the infected back; Hold X folds it up again."},
 }
 
 
@@ -2241,6 +2260,12 @@ def finish(c, it, needs):
             a.pop("p", None)
         if "art_colors" in fix:
             a["colors"] = list(fix["art_colors"])
+        if "art_p" in fix:
+            a["p"] = dict(fix["art_p"])
+    if "handling" in fix:
+        it["handling"] = fix["handling"]
+    if "deploys" in fix:
+        it["deploys"] = fix["deploys"]
     if "tags" in fix:
         it["tags"] = sorted(set(it.get("tags") or []) | set(fix["tags"]))
     if "loot" in fix:

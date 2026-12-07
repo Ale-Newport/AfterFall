@@ -1,5 +1,7 @@
 using System.Collections.Generic;
+using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
@@ -22,6 +24,18 @@ namespace Afterfall.Tests
             List<string> unreachable = CatalogSweepTests.UnreachableRecipes(db);
             Assert.IsEmpty(unreachable, $"{unreachable.Count} recipes need something that cannot be obtained, for example:\n"
                 + string.Join("\n", unreachable.GetRange(0, System.Math.Min(30, unreachable.Count))));
+        }
+
+        [Test]
+        public void EveryCatalogueBuilding_CostsThingsThePlayerCanObtain()
+        {
+            ContentDatabase db = TestSupport.Content;
+            Assert.IsNotEmpty(db.Buildings.Values.Where(b => !string.IsNullOrEmpty(b.Pack)).ToList(), "the catalogue has buildings");
+            List<string> unbuildable = CatalogSweepTests.UnbuildableCatalogueBuildings(db);
+            Assert.IsEmpty(unbuildable, "catalogue buildings that cost something that cannot be obtained:\n" + string.Join("\n", unbuildable));
+            // The masonry chain: clay from a bag, pressed into a brick and fired.
+            AssertChain(db, "unpack_claybag", "press_clay_brick_unfired", "fire_clay_brick_unfired");
+            AssertChain(db, "stone_stone_block", "stone_stone_wheel");
         }
 
         [Test]

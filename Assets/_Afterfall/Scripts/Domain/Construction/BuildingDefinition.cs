@@ -194,6 +194,12 @@ namespace Afterfall.Domain.Construction
         public bool IsBed { get; set; }
 
         /// <summary>
+        /// The item catalogue's batch it belongs to ("" for core buildings). A core building can be built on every world;
+        /// a catalogue one may cost things that only some worlds' loot holds, like the catalogue's recipe packs.
+        /// </summary>
+        public string Pack { get; set; } = "";
+
+        /// <summary>
         /// Set up from an item (a sleeping bag, a tent, a trap) rather than built: placed finished, kept out of the build
         /// menu, and packed up whole (<c>ConstructionService.PlaceFromItem</c>, <c>PackUp</c>).
         /// </summary>
@@ -204,6 +210,9 @@ namespace Afterfall.Domain.Construction
 
         /// <summary>Counts as defensive perimeter (walls, barricades) for the threat director.</summary>
         public bool IsDefensive { get; set; }
+
+        /// <summary>Damage dealt back to an infected each time it strikes this structure (barbed wire cuts); 0 = none.</summary>
+        public float Thorns { get; set; }
 
         /// <summary>Must be placed within a few metres of open water (pumps).</summary>
         public bool RequiresWater { get; set; }

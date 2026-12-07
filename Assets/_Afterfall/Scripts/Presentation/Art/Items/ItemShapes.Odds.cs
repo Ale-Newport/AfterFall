@@ -4,7 +4,7 @@ namespace Afterfall.Presentation.Art.Items
 {
     /// <summary>
     /// The workshop's odds and ends: a grill brush, a belt buckle, a cork, a doorknob, a loose drawer, a fistful of
-    /// clutter, a blower fan and the junk a cast brings in. Colour 0 is the main material, 1 the secondary, 2 the detail.
+    /// clutter, a blower fan, the junk a cast brings in and a folding barricade folded flat. Colour 0 is the main material, 1 the secondary, 2 the detail.
     /// Real sizes in metres.
     /// </summary>
     public static partial class ItemShapes
@@ -20,6 +20,44 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "odds_and_ends", ItemPose.Flat, MatGrounded(OddsAndEnds));
             Add(g, "blower_fan", ItemPose.Upright, MatGrounded(BlowerFan));
             Add(g, "fishing_trash", ItemPose.Upright, MatGrounded(FishingTrash));
+            Add(g, "folding_barricade", ItemPose.Flat, MatGrounded(FoldingBarricade));
+        }
+
+        /// <summary>
+        /// A folding barricade folded flat: two frames of boards hinged along one long edge, the upper one's top board
+        /// painted in hazard stripes. P l (1.2 m). Colours: wood, stripe paint, iron.
+        /// </summary>
+        private static void FoldingBarricade(ItemMesh m, ShapeArgs a)
+        {
+            float l = L(a, 1.2f, 0.6f, 2.2f);
+            Rgba wood = a.C(0, "#A7835B"), paint = a.C(1, "#C9A227"), iron = a.C(2, "#5A5F66");
+            const float w = 0.46f, t = 0.022f;
+            for (int f = 0; f < 2; f++)
+            {
+                float y = t * 0.5f + f * t * 2.1f;
+                Rgba tone = f == 0 ? wood.Darker(0.12f) : wood;
+                m.Surface = ItemSurface.Wood;
+                Prim.Box(m, Xf.Move(0f, y, -w * 0.5f + 0.06f), l, t, 0.12f, tone);
+                Prim.Box(m, Xf.Move(0f, y, w * 0.5f - 0.05f), l, t, 0.1f, tone.Darker(0.05f));
+                foreach (float x in new[] { -l * 0.44f, l * 0.44f })
+                    Prim.Box(m, Xf.Move(x, y + t * 0.05f, 0f), 0.07f, t * 1.05f, w - 0.03f, tone.Darker(0.1f));
+            }
+            // Hazard stripes along the upper frame's top board.
+            m.Surface = ItemSurface.Painted;
+            const int stripes = 8;
+            float top = t * 2.1f + t;
+            for (int i = 0; i < stripes; i++)
+            {
+                float x = -l * 0.5f + l * (i + 0.5f) / stripes;
+                Prim.Box(m, Xf.Move(x, top + 0.0008f, -w * 0.5f + 0.06f), l / stripes * 0.98f, 0.0016f, 0.115f, i % 2 == 0 ? paint : new Rgba(0.12f, 0.12f, 0.12f, 1f));
+            }
+            // Iron hinges joining the frames along the back edge, and the rubber feet folded in.
+            m.Surface = ItemSurface.Metal;
+            foreach (float x in new[] { -l * 0.44f, l * 0.44f })
+            {
+                Prim.Box(m, Xf.Move(x, t * 1.55f, w * 0.5f + 0.004f), 0.08f, t * 3.1f, 0.006f, iron);
+                Prim.Cylinder(m, Xf.Move(x, t * 1.55f, w * 0.5f + 0.01f) * Xf.RotZ(90f), 0.006f, 0.08f, 8, iron.Darker(0.2f));
+            }
         }
 
         /// <summary>

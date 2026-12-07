@@ -4194,14 +4194,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:mining",
         "loot:workshop",
         "recipe:unpack_barbed_wire_stack",
         "recipe:work_barbed_wire"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:barbed_wire_fence"
+      ],
       "errors": []
     },
     "barbed_wire_stack": {
@@ -4260,12 +4264,15 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mill_flour_barley"
+      ],
       "errors": []
     },
     "barricade_cube_folded": {
@@ -4273,10 +4280,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "deploy"
+      ],
       "sources": [
-        "loot:toolbox",
-        "loot:workshop"
+        "loot:barn",
+        "loot:workshop",
+        "recipe:build_folding_barricade"
       ],
       "usedBy": [],
       "errors": []
@@ -13256,14 +13266,19 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:mining",
         "loot:workshop",
         "recipe:fire_clay_brick_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:brick_wall",
+        "build:fireplace"
+      ],
       "errors": []
     },
     "clay_brick_unfired": {
@@ -13424,13 +13439,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
         "recipe:fire_clay_pipe_segment_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:fireplace"
+      ],
       "errors": []
     },
     "clay_pipe_segment_unfired": {
@@ -13493,13 +13512,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
         "recipe:fire_clay_pot_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:clay_pot_planter"
+      ],
       "errors": []
     },
     "clay_pot_unfired": {
@@ -13562,13 +13585,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
         "recipe:fire_clay_shingle_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:shingled_roof"
+      ],
       "errors": []
     },
     "clay_shingle_unfired": {
@@ -13594,13 +13621,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
         "recipe:fire_clay_tile_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:tiled_roof"
+      ],
       "errors": []
     },
     "clay_tile_unfired": {
@@ -14285,7 +14316,9 @@
         "recipe:mix_concrete_powder"
       ],
       "usedBy": [
-        "recipe:fill_bucket_concrete"
+        "recipe:fill_bucket_concrete",
+        "build:brick_wall",
+        "build:fireplace"
       ],
       "errors": []
     },
@@ -14869,7 +14902,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn",
@@ -14877,7 +14911,11 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mill_cornflour",
+        "recipe:mill_cornmeal",
+        "recipe:grind_cornmeal"
+      ],
       "errors": []
     },
     "corn_bag_seed": {
@@ -14957,7 +14995,8 @@
       ],
       "sources": [
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:mill_cornflour"
       ],
       "usedBy": [],
       "errors": []
@@ -14973,7 +15012,9 @@
       ],
       "sources": [
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:grind_cornmeal",
+        "recipe:mill_cornmeal"
       ],
       "usedBy": [
         "recipe:bake_cornbread"
@@ -16941,7 +16982,8 @@
         "recipe:fill_dirtbag"
       ],
       "usedBy": [
-        "recipe:fill_sandbag"
+        "recipe:fill_sandbag",
+        "build:clay_pot_planter"
       ],
       "errors": []
     },
@@ -19986,7 +20028,11 @@
       ],
       "sources": [
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:grind_flour_wheat",
+        "recipe:mill_flour_barley",
+        "recipe:mill_flour_rye",
+        "recipe:mill_flour_wheat"
       ],
       "usedBy": [
         "recipe:mix_bread_dough",
@@ -21189,12 +21235,16 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:workshop",
         "recipe:blow_glass_panel"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:glazed_window_wall"
+      ],
       "errors": []
     },
     "glass_shiv": {
@@ -26405,7 +26455,8 @@
         "recipe:work_hinge"
       ],
       "usedBy": [
-        "recipe:build_toolbox_wooden"
+        "recipe:build_toolbox_wooden",
+        "recipe:build_folding_barricade"
       ],
       "errors": []
     },
@@ -34033,13 +34084,19 @@
       "usedBy": [
         "recipe:craft_trap_box",
         "recipe:craft_trap_crate",
+        "recipe:build_folding_barricade",
         "build:wall",
         "build:doorway",
         "build:window_wall",
         "build:roof",
         "build:storage_crate",
         "build:door_interior",
-        "build:door_entrance"
+        "build:door_entrance",
+        "build:glazed_window_wall",
+        "build:tiled_roof",
+        "build:shingled_roof",
+        "build:quern",
+        "build:barbed_wire_fence"
       ],
       "errors": []
     },
@@ -38394,6 +38451,7 @@
         "recipe:craft_trap_crate",
         "recipe:cooper_bucket_large_wood",
         "recipe:build_toolbox_wooden",
+        "recipe:build_folding_barricade",
         "build:foundation",
         "build:wall",
         "build:doorway",
@@ -38404,7 +38462,12 @@
         "build:planter_bed",
         "build:workshop",
         "build:door_interior",
-        "build:door_entrance"
+        "build:door_entrance",
+        "build:glazed_window_wall",
+        "build:tiled_roof",
+        "build:shingled_roof",
+        "build:quern",
+        "build:barbed_wire_fence"
       ],
       "errors": []
     },
@@ -41378,12 +41441,15 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mill_flour_rye"
+      ],
       "errors": []
     },
     "sage": {
@@ -41523,13 +41589,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:fill_sandbag"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:sandbag_wall"
+      ],
       "errors": []
     },
     "sandwich": {
@@ -48116,14 +48186,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:mining",
         "loot:workshop",
         "recipe:stone_stone_wheel"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "build:quern"
+      ],
       "errors": []
     },
     "stone_wheel_small": {
@@ -54234,12 +54308,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mill_flour_wheat",
+        "recipe:grind_flour_wheat"
+      ],
       "errors": []
     },
     "whetstone": {

@@ -2496,8 +2496,8 @@
  },
  {
   "id": "grass_bag",
-  "name": "Grass Bag",
-  "description": "Grass Bag. Farm supplies.",
+  "name": "Bag of Grass Cuttings",
+  "description": "Bag of Grass Cuttings. Cut grass in a rubbish bag: mulch that keeps a bed moist.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -2509,13 +2509,19 @@
   "maxStack": 4,
   "weight": 0.47,
   "maxDurability": 0,
-  "icon": "GB",
+  "icon": "BO",
   "color": "#8A6A4A",
   "art": {
-   "shape": "grass_bag",
+   "shape": "sack",
    "colors": [
-    "#8A6A4A"
-   ]
+    "#3E3A36",
+    "#6E8A3E"
+   ],
+   "p": {
+    "w": 0.4,
+    "h": 0.5,
+    "d": 0.2
+   }
   },
   "loot": [
    {

@@ -241,6 +241,12 @@ namespace Afterfall.Domain.AI
                 }
                 if (Construction.Damage(target, a.AttackDamage * StructureDamageMultiplier * _world.Settings.EnemyDamage, "the infected"))
                     z.BreachTarget = EntityId.None;
+                // Barbed wire cuts whoever tears at it.
+                if (def != null && def.Thorns > 0f && Damage(z.Id, def.Thorns, target.Position))
+                {
+                    z.BreachTarget = EntityId.None;
+                    return true;
+                }
             }
             Adapter.Apply(z, a, d, dt);
             return true;

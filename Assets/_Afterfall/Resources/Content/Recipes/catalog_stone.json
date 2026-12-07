@@ -122,7 +122,7 @@
  },
  {
   "id": "stone_stone_wheel",
-  "name": "Stone Wheel",
+  "name": "Millstone",
   "inputs": [
    "stone_block:2"
   ],

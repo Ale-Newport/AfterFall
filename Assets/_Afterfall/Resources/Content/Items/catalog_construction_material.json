@@ -45,8 +45,8 @@
  },
  {
   "id": "barricade_cube_folded",
-  "name": "Barricade Cube Folded",
-  "description": "Barricade Cube Folded. A component.",
+  "name": "Folding Barricade",
+  "description": "Folding Barricade. Two hinged frames of planks that fold flat: set up from the backpack, a barrier across a gap that holds the infected back; Hold X folds it up again.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "other",
@@ -54,32 +54,35 @@
   "reference": [
    "Base.BarricadeCube_Folded"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 0.497,
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 7.0,
   "maxDurability": 0,
-  "icon": "BC",
+  "icon": "FB",
   "color": "#8A8F96",
   "art": {
-   "shape": "barricade_cube_folded",
+   "shape": "folding_barricade",
    "colors": [
-    "#8A8F96"
+    "#A7835B",
+    "#C9A227",
+    "#5A5F66"
    ]
   },
   "loot": [
    {
     "in": "workshop",
-    "weight": 0.6,
+    "weight": 0.15,
     "min": 1,
     "max": 1
    },
    {
-    "in": "toolbox",
-    "weight": 0.3,
+    "in": "barn",
+    "weight": 0.15,
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "deploys": "unfolded_barricade"
  },
  {
   "id": "blower_fan",
@@ -1807,8 +1810,8 @@
  },
  {
   "id": "claybag",
-  "name": "Claybag",
-  "description": "Claybag. A component.",
+  "name": "Bag of Clay",
+  "description": "Bag of Clay. Wet clay dug from a bank, for the potter.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -1816,17 +1819,23 @@
   "reference": [
    "Base.Claybag"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 0.523,
+  "handling": "carried",
+  "maxStack": 5,
+  "weight": 5.0,
   "maxDurability": 0,
-  "icon": "C",
+  "icon": "BO",
   "color": "#8A8F96",
   "art": {
-   "shape": "claybag",
+   "shape": "sack",
    "colors": [
-    "#8A8F96"
-   ]
+    "#3E3A36",
+    "#9A6A48"
+   ],
+   "p": {
+    "w": 0.4,
+    "h": 0.5,
+    "d": 0.2
+   }
   },
   "loot": [
    {
@@ -2556,8 +2565,8 @@
  },
  {
   "id": "dirtbag",
-  "name": "Dirtbag",
-  "description": "Dirtbag. A component.",
+  "name": "Bag of Earth",
+  "description": "Bag of Earth. Dug soil in a rubbish bag: it fills a sandbag, or a clay pot for planting.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -2565,17 +2574,23 @@
   "reference": [
    "Base.Dirtbag"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 0.473,
+  "handling": "carried",
+  "maxStack": 5,
+  "weight": 5.0,
   "maxDurability": 0,
-  "icon": "D",
+  "icon": "BO",
   "color": "#8A8F96",
   "art": {
-   "shape": "dirtbag",
+   "shape": "sack",
    "colors": [
-    "#8A8F96"
-   ]
+    "#3E3A36",
+    "#5A4632"
+   ],
+   "p": {
+    "w": 0.4,
+    "h": 0.5,
+    "d": 0.2
+   }
   },
   "loot": [
    {
@@ -3323,8 +3338,8 @@
  },
  {
   "id": "gravelbag",
-  "name": "Gravelbag",
-  "description": "Gravelbag. A component.",
+  "name": "Bag of Gravel",
+  "description": "Bag of Gravel. Small stones in a rubbish bag, for concrete.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -3332,17 +3347,23 @@
   "reference": [
    "Base.Gravelbag"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 0.524,
+  "handling": "carried",
+  "maxStack": 5,
+  "weight": 5.5,
   "maxDurability": 0,
-  "icon": "G",
+  "icon": "BO",
   "color": "#8A8F96",
   "art": {
-   "shape": "gravelbag",
+   "shape": "sack",
    "colors": [
-    "#8A8F96"
-   ]
+    "#3E3A36",
+    "#8C8A84"
+   ],
+   "p": {
+    "w": 0.4,
+    "h": 0.5,
+    "d": 0.2
+   }
   },
   "loot": [
    {
@@ -5225,7 +5246,7 @@
  {
   "id": "sandbag",
   "name": "Sandbag",
-  "description": "Sandbag. A component.",
+  "description": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -5233,17 +5254,23 @@
   "reference": [
    "Base.Sandbag"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 0.525,
+  "handling": "carried",
+  "maxStack": 5,
+  "weight": 6.0,
   "maxDurability": 0,
   "icon": "S",
   "color": "#8A8F96",
   "art": {
-   "shape": "sandbag",
+   "shape": "sack",
    "colors": [
-    "#8A8F96"
-   ]
+    "#B5A57E",
+    "#B5A57E"
+   ],
+   "p": {
+    "w": 0.5,
+    "h": 0.32,
+    "d": 0.24
+   }
   },
   "loot": [
    {
@@ -5903,8 +5930,8 @@
  },
  {
   "id": "stone_wheel",
-  "name": "Stone Wheel",
-  "description": "Stone Wheel. Building material.",
+  "name": "Millstone",
+  "description": "Millstone. A dressed stone disc with a hole through it: a pair of them on a frame is a quern that grinds grain to flour.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "stone_earth",
@@ -5912,11 +5939,11 @@
   "reference": [
    "Base.StoneWheel"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 2.192,
+  "handling": "carried",
+  "maxStack": 2,
+  "weight": 12.0,
   "maxDurability": 0,
-  "icon": "SW",
+  "icon": "M",
   "color": "#B8B4AA",
   "art": {
    "shape": "rock",

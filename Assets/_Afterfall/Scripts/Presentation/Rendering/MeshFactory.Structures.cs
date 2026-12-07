@@ -845,25 +845,11 @@ namespace Afterfall.Presentation
         {
             k.GroundShade = false;
             float hx = sx * 0.5f, hz = sz * 0.5f;
+            RoofDeck(k, hx, hz, tone);
             Color beam = Scale(tone, 1.25f);
-            float[] beams = { -hz + 0.22f, -0.42f, 0.42f, hz - 0.22f };
-            for (int i = 0; i < beams.Length; i++)
-                k.Span(S.Timber, new Vector3(-hx + 0.03f, 0f, beams[i] - 0.05f), new Vector3(hx - 0.03f, 0.12f, beams[i] + 0.05f), Board(k, i, beam), 0.012f);
-            const int boards = 12;
-            float pitch = sx / boards;
-            for (int i = 0; i < boards; i++)
-            {
-                float x = -hx + pitch * (i + 0.5f);
-                k.Span(S.TimberV, new Vector3(x - pitch * 0.5f + 0.005f, 0.12f, -hz + 0.03f), new Vector3(x + pitch * 0.5f - 0.005f, 0.145f, hz - 0.03f), Board(k, 10 + i, Scale(tone, 1.4f)), 0.004f);
-            }
             int purlin = 0;
             foreach (float z in new[] { -1.2f, 0f, 1.2f })
                 k.Span(S.Timber, new Vector3(-hx + 0.03f, 0.145f, z - 0.035f), new Vector3(hx - 0.03f, 0.19f, z + 0.035f), Board(k, 30 + purlin++, beam), 0.008f);
-            Color fascia = Scale(tone, 1.1f);
-            k.Span(S.Timber, new Vector3(-hx, 0f, hz - 0.028f), new Vector3(hx, 0.19f, hz), Board(k, 40, fascia), 0.006f);
-            k.Span(S.Timber, new Vector3(-hx, 0f, -hz), new Vector3(hx, 0.19f, -hz + 0.028f), Board(k, 41, fascia), 0.006f);
-            k.Span(S.Timber, new Vector3(hx - 0.028f, 0f, -hz + 0.028f), new Vector3(hx, 0.19f, hz - 0.028f), Board(k, 42, fascia), 0.006f);
-            k.Span(S.Timber, new Vector3(-hx, 0f, -hz + 0.028f), new Vector3(-hx + 0.028f, 0.19f, hz - 0.028f), Board(k, 43, fascia), 0.006f);
 
             // Three overlapping sheets, the middle one lapped over its neighbours; weathered unevenly.
             const float amp = 0.011f, wave = 0.1f, overlap = 0.06f;

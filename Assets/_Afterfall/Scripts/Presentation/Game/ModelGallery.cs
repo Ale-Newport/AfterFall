@@ -173,6 +173,7 @@ namespace Afterfall.Presentation
                 n++;
             }
             yield return BuiltHouse();
+            yield return BuiltBrickHouse();
             // Placement ghosts and a blueprint, side by side.
             BuildingDefinition[] sample = _boot.Content.Buildings.Values.Where(d => d.Buildable).OrderBy(d => d.Id).Take(3).ToArray();
             GameObject row = Subject("ghosts");
@@ -213,6 +214,39 @@ namespace Afterfall.Presentation
             }
             yield return Shoot("structures/_built_house", house, 35f, 22f);
             yield return Shoot("structures/_built_house_back", house, 215f, 22f);
+            Destroy(house);
+        }
+
+        /// <summary>
+        /// Two foundation modules in brick: brick walls, glazed windows and a doorway under a tiled and a shingled roof,
+        /// a fireplace and a pot planter inside, and sandbags, barbed wire and a folding barricade in front.
+        /// </summary>
+        private IEnumerator BuiltBrickHouse()
+        {
+            var parts = new (string id, Vector3 pos, float yaw)[]
+            {
+                ("foundation", new Vector3(0f, 0f, 0f), 0f), ("foundation", new Vector3(3f, 0f, 0f), 0f),
+                ("doorway", new Vector3(0f, 0.4f, 1.5f), 0f), ("glazed_window_wall", new Vector3(3f, 0.4f, 1.5f), 0f),
+                ("brick_wall", new Vector3(0f, 0.4f, -1.5f), 0f), ("brick_wall", new Vector3(3f, 0.4f, -1.5f), 0f),
+                ("glazed_window_wall", new Vector3(-1.5f, 0.4f, 0f), 90f), ("brick_wall", new Vector3(4.5f, 0.4f, 0f), 90f),
+                ("tiled_roof", new Vector3(0f, 3.4f, 0f), 0f), ("shingled_roof", new Vector3(3f, 3.4f, 0f), 0f),
+                ("fireplace", new Vector3(3f, 0.4f, -0.8f), 0f), ("clay_pot_planter", new Vector3(-0.8f, 0.4f, 0.8f), 0f),
+                ("sandbag_wall", new Vector3(-0.5f, 0f, 4.5f), 0f), ("barbed_wire_fence", new Vector3(3.2f, 0f, 4.6f), 0f),
+                ("unfolded_barricade", new Vector3(1.3f, 0f, 3.2f), 0f), ("quern", new Vector3(6.2f, 0f, 1.5f), 0f),
+            };
+            GameObject house = Subject("built_brick_house");
+            foreach (var (id, pos, yaw) in parts)
+            {
+                if (!_boot.Content.Buildings.TryGetValue(id, out BuildingDefinition def)) continue;
+                var g = new GameObject(id);
+                g.transform.SetParent(house.transform, false);
+                g.transform.localPosition = pos;
+                g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                StructureVisuals.Build(g.transform, def, null, true);
+                if (def.Heater != null) Illuminate(g, def);
+            }
+            yield return Shoot("structures/_built_brick_house", house, 35f, 22f);
+            yield return Shoot("structures/_built_brick_house_back", house, 215f, 22f);
             Destroy(house);
         }
 

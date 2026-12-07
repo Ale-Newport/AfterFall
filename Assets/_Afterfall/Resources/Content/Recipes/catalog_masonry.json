@@ -1,0 +1,116 @@
+[
+ {
+  "id": "mill_flour_wheat",
+  "name": "Flour (wheat sheaf)",
+  "inputs": [
+   "wheat_sheaf:10"
+  ],
+  "outputs": [
+   "flour:1"
+  ],
+  "station": "quern",
+  "duration": 10.0,
+  "category": "Milling"
+ },
+ {
+  "id": "mill_flour_barley",
+  "name": "Flour (barley sheaf)",
+  "inputs": [
+   "barley_sheaf:10"
+  ],
+  "outputs": [
+   "flour:1"
+  ],
+  "station": "quern",
+  "duration": 10.0,
+  "category": "Milling"
+ },
+ {
+  "id": "mill_flour_rye",
+  "name": "Flour (rye sheaf)",
+  "inputs": [
+   "rye_sheaf:10"
+  ],
+  "outputs": [
+   "flour:1"
+  ],
+  "station": "quern",
+  "duration": 10.0,
+  "category": "Milling"
+ },
+ {
+  "id": "mill_cornflour",
+  "name": "Corn Flour",
+  "inputs": [
+   "corn:4"
+  ],
+  "outputs": [
+   "cornflour:1"
+  ],
+  "station": "quern",
+  "duration": 10.0,
+  "category": "Milling"
+ },
+ {
+  "id": "mill_cornmeal",
+  "name": "Cornmeal",
+  "inputs": [
+   "corn:3"
+  ],
+  "outputs": [
+   "cornmeal:1"
+  ],
+  "station": "quern",
+  "duration": 8.0,
+  "category": "Milling"
+ },
+ {
+  "id": "grind_flour_wheat",
+  "name": "Flour by hand",
+  "inputs": [
+   "wheat_sheaf:12"
+  ],
+  "outputs": [
+   "flour:1"
+  ],
+  "tools": [
+   "grind"
+  ],
+  "duration": 40.0,
+  "category": "Milling"
+ },
+ {
+  "id": "grind_cornmeal",
+  "name": "Cornmeal by hand",
+  "inputs": [
+   "corn:4"
+  ],
+  "outputs": [
+   "cornmeal:1"
+  ],
+  "tools": [
+   "grind"
+  ],
+  "duration": 30.0,
+  "category": "Milling"
+ },
+ {
+  "id": "build_folding_barricade",
+  "name": "Folding Barricade",
+  "inputs": [
+   "planks:6",
+   "hinge:4",
+   "nails:8"
+  ],
+  "outputs": [
+   "barricade_cube_folded:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 16.0,
+  "category": "Carpentry"
+ }
+]

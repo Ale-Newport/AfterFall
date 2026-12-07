@@ -115,6 +115,7 @@ namespace Afterfall.Tests
                 if (def.Trap != null) Capability(e, "trapping", () => TrapWith(s, db, def));
                 if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
                 if (def.HasTag(CompassRules.Tag)) Capability(e, "navigation", () => CompassWith(s, db, def));
+                if (!string.IsNullOrEmpty(def.Deploys)) Capability(e, "deploy", () => DeployWith(s, db, def));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -418,6 +419,26 @@ namespace Afterfall.Tests
             int back = SlotHolding(bag, def.Id);
             if (back < 0) return "it did not come back";
             if (def.HasDurability && bag.GetSlot(back).Durability != durability) return "it came back with different wear";
+            return null;
+        }
+
+        /// <summary>A barricade carried in the backpack is set up as a defensive structure that takes blows, and folds up again.</summary>
+        private static string DeployWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            Inventory bag = s.Player.Inventory;
+            OpResult r = s.PlaceFromItem(slot, s.Player.Position + new Vec3(-2f, 0f, -3f), 0f, new PlacementProbe(), out Structure st);
+            if (!r.Ok || st == null) return "could not set it up: " + r.Message;
+            BuildingDefinition b = db.Building(st.DefId);
+            if (b == null || !b.IsDefensive || !b.BlocksMovement) return "it does not stand in the way of the infected";
+            if (SlotHolding(bag, def.Id) >= 0) return "it was set up and still carried";
+            float health = st.Health;
+            s.Construction.Damage(st, 5f, "the infected");
+            if (st.Health >= health) return "it took no damage";
+            OpResult packed = s.Construction.PackUp(st, bag);
+            if (!packed.Ok) return "packing up was refused: " + packed.Message;
+            if (SlotHolding(bag, def.Id) < 0) return "it did not come back";
             return null;
         }
 
@@ -1237,6 +1258,22 @@ namespace Afterfall.Tests
                 if (!ToolsObtainable(r, src, providers)) missing.Add(r.Id + " (needs a tool: " + string.Join(", ", r.Tools) + ")");
                 var lacking = r.Inputs.FindAll(a => !src.ContainsKey(a.ItemId)).ConvertAll(a => a.ItemId);
                 if (lacking.Count > 0) missing.Add(r.Id + " (needs " + string.Join(", ", lacking) + ")");
+            }
+            missing.Sort(StringComparer.Ordinal);
+            return missing;
+        }
+
+        /// <summary>The catalogue's buildings (<c>BuildingDefinition.Pack</c>) whose cost or seed holds something that cannot be obtained.</summary>
+        internal static List<string> UnbuildableCatalogueBuildings(ContentDatabase db)
+        {
+            Dictionary<string, List<string>> src = Sources(db);
+            var missing = new List<string>();
+            foreach (BuildingDefinition b in db.Buildings.Values)
+            {
+                if (string.IsNullOrEmpty(b.Pack)) continue;
+                var lacking = b.Cost.FindAll(a => !src.ContainsKey(a.ItemId)).ConvertAll(a => a.ItemId);
+                if (b.Farm != null && !src.ContainsKey(b.Farm.SeedItem)) lacking.Add(b.Farm.SeedItem);
+                if (lacking.Count > 0) missing.Add(b.Id + " (needs " + string.Join(", ", lacking) + ")");
             }
             missing.Sort(StringComparer.Ordinal);
             return missing;

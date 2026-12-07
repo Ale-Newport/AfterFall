@@ -256,6 +256,7 @@ namespace Afterfall.Presentation
             yield return FarmScene(gc, town);
             yield return ToolsScene(gc, town);
             yield return OutdoorsScene(gc, town);
+            yield return MasonryScene(gc, town);
             yield return WeatherScene(gc, town);
             yield return GearScene(gc, town);
 
@@ -495,9 +496,9 @@ namespace Afterfall.Presentation
             done(town);
         }
 
-        private IEnumerator Construct(GameController gc, string defId, Vector3 near, Action<Structure> done, float minRadius = 0f, float maxRadius = 26f)
+        private IEnumerator Construct(GameController gc, string defId, Vector3 near, Action<Structure> done, float minRadius = 0f, float maxRadius = 26f, float yaw = 0f)
         {
-            Structure st = PlanNear(gc, defId, near, minRadius, out string reason, maxRadius);
+            Structure st = PlanNear(gc, defId, near, minRadius, out string reason, maxRadius, yaw);
             if (st == null)
             {
                 Line($"FAIL: could not plan {defId} near {Fmt(near)}: {reason}");
@@ -506,7 +507,27 @@ namespace Afterfall.Presentation
             StandAndLook(gc, StandSpot(gc, st), st.Position.ToUnity());
             yield return null;
             yield return null;
-            foreach (ItemAmount a in gc.Session.Construction.RemainingCost(st)) Grant(gc.Session.Player.Inventory, a.ItemId, a.Quantity);
+            // Heavy materials (bricks, sandbags) come in as many loads as the backpack carries, each delivered by working.
+            Inventory bag = gc.Session.Player.Inventory;
+            for (int load = 0; load < 12; load++)
+            {
+                List<ItemAmount> left = gc.Session.Construction.RemainingCost(st);
+                if (left.Count == 0) break;
+                int carried = 0;
+                foreach (ItemAmount a in left)
+                {
+                    int n = bag.AddUpTo(a.ItemId, a.Quantity);
+                    carried += n;
+                    _granted.TryGetValue(a.ItemId, out int had);
+                    _granted[a.ItemId] = had + n;
+                }
+                if (carried == 0)
+                {
+                    Line($"FAIL: could not carry the materials for {defId}: {string.Join(", ", left.Select(a => a.Quantity + " " + a.ItemId))}");
+                    yield break;
+                }
+                gc.Session.BuildStep(st.Id, 0f);
+            }
             int steps = 0;
             while (!st.IsComplete && steps++ < 400)
             {
@@ -605,7 +626,7 @@ namespace Afterfall.Presentation
             return false;
         }
 
-        private static Structure PlanNear(GameController gc, string defId, Vector3 near, float minRadius, out string reason, float maxRadius = 26f)
+        private static Structure PlanNear(GameController gc, string defId, Vector3 near, float minRadius, out string reason, float maxRadius = 26f, float yaw = 0f)
         {
             reason = "unknown building";
             BuildingDefinition def = gc.Session.Content.Building(defId);
@@ -617,7 +638,7 @@ namespace Afterfall.Presentation
                 for (int i = 0; i < steps; i++)
                 {
                     float a = i * Mathf.PI * 2f / steps;
-                    OpResult res = gc.Build.PlanAt(def, near + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), 0f, out Structure st);
+                    OpResult res = gc.Build.PlanAt(def, near + new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r), yaw, out Structure st);
                     if (res.Ok) return st;
                     reason = res.Message;
                 }

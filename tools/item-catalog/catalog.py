@@ -49,7 +49,7 @@ FAMILY_PRIORITY = ["farming", "food", "drink", "medical", "firearm", "ammunition
 SYSTEM_NOTES = {
     "wear": "equipment slots (worn items)", "container": "bags with their own contents", "readable": "reading",
     "firearm": "firearms", "ammo": "ammunition and magazines", "attachment": "firearm accessories", "explosive": "thrown and placed devices", "farming": "crops, fertiliser and sprays",
-    "animals": "animal husbandry", "fishing": "fishing", "trapping": "trapping", "sleep": "sleeping gear", "camp": "tents",
+    "animals": "animal husbandry", "fishing": "fishing", "trapping": "trapping", "sleep": "sleeping gear", "camp": "tents", "deploy": "set up from the backpack",
     "light": "hand-held lights", "fire_start": "lighting fires with tools", "radio": "radios", "power": "portable power",
     "electronics": "electrical devices", "vehicle_parts": "fitting vehicle parts", "locks": "padlocks and spare keys",
     "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action",
@@ -215,7 +215,7 @@ NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "
                  "comfort": "comfort", "tool:open_can": "open_can"}
 # A crafting tool is proven by crafting a recipe that names it (and wearing it); a whetstone or file by sharpening a blade.
 NEED_EVIDENCE.update({f"tool:{a}": a for a in CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS})
-NEED_EVIDENCE.update({"fishing": "fishing", "trapping": "trapping", "sleep": "sleep", "camp": "camp", "navigation": "navigation"})
+NEED_EVIDENCE.update({"fishing": "fishing", "trapping": "trapping", "sleep": "sleep", "camp": "camp", "navigation": "navigation", "deploy": "deploy"})
 
 
 def implemented(m, caps=None):

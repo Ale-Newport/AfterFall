@@ -258,6 +258,12 @@ namespace Afterfall.Domain.Items
                 CheckSetUp(db, i, i.Trap.Sets, who, errors);
             }
             if (i.Camp != null) CheckSetUp(db, i, i.Camp.Pitches, who, errors);
+            if (!string.IsNullOrEmpty(i.Deploys))
+            {
+                CheckSetUp(db, i, i.Deploys, who, errors);
+                BuildingDefinition b = db.Building(i.Deploys);
+                if (b != null && !b.IsDefensive) errors.Add($"{who}: a barricade's structure '{i.Deploys}' must be defensive.");
+            }
         }
 
         /// <summary>An item set up as a structure (a bed, a tent, a trap) names one placed from items, and is one per slot.</summary>

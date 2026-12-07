@@ -162,6 +162,7 @@
     "fleshing_tool",
     "flowers",
     "foam",
+    "folding_barricade",
     "fork",
     "fruit",
     "fuel_can",
@@ -2752,12 +2753,12 @@
       "problem": null
     },
     "barricade_cube_folded": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "barricade_cube_folded",
+      "shape": "folding_barricade",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 280,
+      "iconCoverage": 0.179,
       "problem": null
     },
     "baseball": {
@@ -7702,12 +7703,12 @@
       "problem": null
     },
     "claybag": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "claybag",
+      "shape": "sack",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 300,
+      "iconCoverage": 0.411,
       "problem": null
     },
     "cleaning_liquid": {
@@ -9412,12 +9413,12 @@
       "problem": null
     },
     "dirtbag": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "dirtbag",
+      "shape": "sack",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 300,
+      "iconCoverage": 0.411,
       "problem": null
     },
     "disc_retail": {
@@ -12481,12 +12482,12 @@
       "problem": null
     },
     "grass_bag": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "grass_bag",
+      "shape": "sack",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 300,
+      "iconCoverage": 0.411,
       "problem": null
     },
     "grass_tuft": {
@@ -12508,12 +12509,12 @@
       "problem": null
     },
     "gravelbag": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "gravelbag",
+      "shape": "sack",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 300,
+      "iconCoverage": 0.411,
       "problem": null
     },
     "gravy": {
@@ -22687,12 +22688,12 @@
       "problem": null
     },
     "sandbag": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "sandbag",
+      "shape": "sack",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 300,
+      "iconCoverage": 0.435,
       "problem": null
     },
     "sandwich": {

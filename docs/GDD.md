@@ -119,6 +119,13 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Improvising.** A paper clip bends into a hook, a cork into a float, a plastic spoon taped over a hook into a lure; epoxy mends a broken rod; tyre rubber and twine make sandals; a buckle and leather strips make a belt.
 - **A compass** in the backpack gives the exact heading under the minimap. A fire board lights fires with nothing from before, slowly and not every time.
 
+## 11g. Masonry, milling and earthworks
+- **Brick, glass and clay.** Fired bricks make walls more than twice as strong as wooden ones; a glass panel glazes a window wall; clay tiles and shingles make roofs that do not rot.
+- **A fire indoors.** A brick fireplace with a clay-pipe chimney warms a whole room, burns its logs slower than a campfire and cooks like one.
+- **Flour.** A quern of two millstones grinds the grain from the fields (wheat, barley and rye sheaves, corn) into flour; a mortar does it by hand, slowly.
+- **Earthworks and wire.** Sandbags stack into a wall that needs no foundation; barbed wire cuts the infected that tear at it, so a fence can kill a lone wanderer before it falls; a folding barricade is carried in the backpack and set up across a gap.
+- **A pot plant.** A clay pot of earth grows one plant indoors, watered by hand.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

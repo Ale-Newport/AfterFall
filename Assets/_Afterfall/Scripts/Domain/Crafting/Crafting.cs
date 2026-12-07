@@ -74,6 +74,7 @@ namespace Afterfall.Domain.Crafting
                 case "furnace": return "Furnace";
                 case "workshop": return "Machine Workshop";
                 case "campfire": return "Campfire";
+                case "quern": return "Quern";
                 default: return string.IsNullOrEmpty(station) ? "hands" : station;
             }
         }

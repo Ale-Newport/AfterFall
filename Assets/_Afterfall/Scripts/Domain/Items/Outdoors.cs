@@ -263,19 +263,21 @@ namespace Afterfall.Domain.Items
 
     /// <summary>
     /// Camping gear and traps set up from the backpack: a sleeping bag is laid out and a tent pitched as a bed (a respawn
-    /// point and a bed a colonist can claim; a tent also shelters), a trap is set on the ground. The structure keeps the
-    /// item, which comes back whole when it is packed up (<c>ConstructionService.PackUp</c>).
+    /// point and a bed a colonist can claim; a tent also shelters), a trap is set on the ground, a folding barricade is set
+    /// up across a gap. The structure keeps the item, which comes back whole when it is packed up
+    /// (<c>ConstructionService.PackUp</c>).
     /// </summary>
     public static class CampRules
     {
         /// <summary>The structure <paramref name="item"/> becomes when it is set up, or "".</summary>
         public static string BuildingFor(ItemDefinition item) =>
-            item?.Camp != null ? item.Camp.Pitches ?? "" : item?.Trap != null ? item.Trap.Sets ?? "" : "";
+            item?.Camp != null ? item.Camp.Pitches ?? "" : item?.Trap != null ? item.Trap.Sets ?? "" : item?.Deploys ?? "";
 
-        /// <summary>"Set up" in the item's own words: lay out a sleeping bag, pitch a tent, set a trap.</summary>
+        /// <summary>"Set up" in the item's own words: lay out a sleeping bag, pitch a tent, set a trap, set up a barricade.</summary>
         public static string Verb(ItemDefinition item, bool past = false)
         {
             if (item?.Trap != null) return "Set";
+            if (!string.IsNullOrEmpty(item?.Deploys)) return "Set up";
             if (IsTent(item)) return past ? "Pitched" : "Pitch";
             return past ? "Laid out" : "Lay out";
         }

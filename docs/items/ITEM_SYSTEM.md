@@ -292,8 +292,31 @@ fixes in `templates.py` → `ODDS`):
 - **Waiting honestly**: items whose words had made them look like workshop stock are filed under the system their real
   use needs instead: the clay smoking pipe (smoking), gunpowder (explosives), blunt medical scissors (treating wounds),
   credit cards (slipping a spring latch: locks), and video tapes and film discs (a television and player: electronics).
-  Clay bricks, tiles, shingles and pipes, glass panels, sandbags, barbed wire, stone wheels, wallpaper and the folding
-  barricade wait for the buildings that use them.
+  Clay bricks, tiles, shingles and pipes, glass panels, sandbags, barbed wire, millstones and the folding barricade are
+  built with (next section); wallpaper waits for wall finishes.
+
+## Masonry, milling and earthworks
+
+The building materials that nothing used before go into ten structures (`buildings.json`, models in
+`MeshFactory.Masonry.cs`) and the recipes of `catalog_masonry`:
+
+| Structure | Cost | What it does |
+|---|---|---|
+| Brick Wall (`brick_wall`) | 20 clay bricks, 2 concrete powder | a wall on a foundation edge, 700 health (a wooden wall has 300) |
+| Glazed Window Wall (`glazed_window_wall`) | 3 planks, 6 nails, a glass panel | a window wall whose glass closes the opening to the infected |
+| Tiled Roof, Shingled Roof (`tiled_roof`, `shingled_roof`) | 16 clay tiles or shingles, 3 planks, 6 nails | a roof (shelter, support for an upper floor), 450 health |
+| Brick Fireplace (`fireplace`) | 16 clay bricks, 3 clay pipe segments, concrete powder | a fire for indoors: 26 °C within 3.5 m fading to none at 7 m (a campfire: 22 °C, 5 m), logs last 11/8 as long, cooks like a campfire |
+| Quern (`quern`) | 2 millstones, 4 planks, 4 nails | the `quern` crafting station: ten wheat, barley or rye sheaves to flour, corn to corn flour or cornmeal |
+| Sandbag Wall (`sandbag_wall`) | 10 sandbags | a chest-high defensive wall that needs no foundation, 650 health |
+| Barbed Wire Fence (`barbed_wire_fence`) | 3 barbed wire, 2 planks, 4 nails | defensive; every blow an infected strikes it cuts that infected (`BuildingDefinition.Thorns`, 6 damage: a lone wanderer dies before the fence falls) |
+| Clay Pot Planter (`clay_pot_planter`) | a clay pot, a bag of earth | a one-plant farm that stands indoors, where no rain waters it |
+| Folding Barricade (`unfolded_barricade`) | set up from the item | a defensive barrier set up from the backpack (`ItemDefinition.Deploys`, `CampRules.BuildingFor`) and folded up again with Hold X |
+
+By hand, a mortar and pestle grinds twelve wheat sheaves to flour or four corn cobs to cornmeal, four times slower than
+the quern. A folding barricade is made at a workbench from planks, hinges and nails with a saw and a hammer. Weights
+were fixed on the way: a sandbag weighs 6 kg (was 0.5), bags of earth, clay and gravel 5–5.5 kg, a millstone 12 kg;
+sandbags and the bags of earth, clay, gravel and grass cuttings are drawn as filled sacks. The build menu also stops a
+second roof or foundation of another kind from being planned in a square that already has one.
 
 ## Comforts
 
@@ -413,7 +436,9 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   a rod refused with nothing on its line and bait used one per cast (`fishing`); setting each trap, baiting it and
   waiting until it catches, then packing it up with the catch (`trapping`); laying out each sleeping bag (`sleep`) and
   pitching each tent (`camp`) as a bed and a respawn point, dry inside a tent, and packing it up as worn as it was;
-  carrying each compass, with no heading read without it and the heading to the degree with it (`navigation`);
+  carrying each compass, with no heading read without it and the heading to the degree with it (`navigation`); setting
+  up each barricade carried in the backpack as a defensive structure in the infected's way that takes their blows, then
+  folding it up again (`deploy`);
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -465,11 +490,13 @@ A recipe whose items do not all exist is skipped and listed (`-v`). The crafting
 product, ingredient or category) and a "Can make now" filter; machines list their station's recipes.
 `RecipeGraphTests` checks that every recipe can be made from things the player can obtain (loot, catalogue
 loot, resource yields, crops, and what reachable recipes, leftovers and breaking down give), that the main chains
-run end to end, and that a catalogue recipe crafts through the game. `ProgressionTests` keeps its stricter
+run end to end, and that a catalogue recipe crafts through the game; it also checks that every catalogue building
+costs things the player can obtain. `ProgressionTests` keeps its stricter
 per-seed guarantee (on every checked seed, a new world provides everything) for the core content only
-(recipes.json, buildings, technologies): catalogue recipes use items that only some worlds roll, so they are
-optional side content rather than part of the guaranteed progression. Each recipe knows its pack
-(`RecipeDefinition.Pack`, empty for recipes.json). The generated family docs (docs/items/catalog) list the
+(recipes.json, core buildings, technologies): catalogue recipes and buildings use items that only some worlds roll,
+so they are optional side content rather than part of the guaranteed progression. Each recipe knows its pack
+(`RecipeDefinition.Pack`, empty for recipes.json), and so does each catalogue building (`BuildingDefinition.Pack`,
+`catalog_masonry` for the masonry batch's ten). The generated family docs (docs/items/catalog) list the
 recipes that make and use each item.
 
 ## Statuses

@@ -70,6 +70,34 @@ namespace Afterfall.Presentation
                 case "roof":
                     Roof(k, sx, sy, sz, wood);
                     break;
+                case "brick_wall":
+                    BrickWall(k, sx, sy, sz);
+                    break;
+                case "glazed_window_wall":
+                    GlazedWindowWall(k, sx, sy, sz, wood);
+                    break;
+                case "tiled_roof":
+                case "shingled_roof":
+                    ClayRoof(k, sx, sy, sz, wood, def.Visual == "shingled_roof");
+                    break;
+                case "fireplace":
+                    Fireplace(k, sx, sy, sz);
+                    break;
+                case "quern":
+                    Quern(k, sx, sy, sz, wood);
+                    break;
+                case "sandbag_wall":
+                    SandbagWall(k, sx, sy, sz);
+                    break;
+                case "barbed_wire_fence":
+                    BarbedWireFence(k, sx, sy, sz, wood);
+                    break;
+                case "pot_planter":
+                    PotPlanter(k, sx, sy, sz);
+                    break;
+                case "folding_barricade":
+                    FoldingBarricade(k, sx, sy, sz, wood);
+                    break;
                 case "crate":
                     Crate(k, sx, sy, sz, wood, def.Category == BuildingCategory.WorldProp);
                     break;
@@ -270,6 +298,9 @@ namespace Afterfall.Presentation
                     ColliderBox(root, "Footing", new Vector3(0f, -0.6f, 0f), new Vector3(sx * 0.95f, 1.2f, sz * 0.95f));
                     break;
                 case "wall":
+                case "brick_wall":
+                case "glazed_window_wall":
+                    // A glazed window is closed: the whole wall stops whoever comes at it.
                     WallColliders(root, sx, sy, sz, 0f, 0f, 0f);
                     break;
                 case "doorway":
@@ -279,7 +310,23 @@ namespace Afterfall.Presentation
                     WallColliders(root, sx, sy, sz, 1.2f, 1.0f, 2.1f);
                     break;
                 case "roof":
+                case "tiled_roof":
+                case "shingled_roof":
                     Shapes.NotWalkable(ColliderBox(root, "Roof", mid, whole));
+                    break;
+                case "fireplace":
+                    ColliderBox(root, "Hearth", new Vector3(0f, 0.68f, 0f), new Vector3(sx, 1.36f, sz));
+                    ColliderBox(root, "Chimney", new Vector3(0f, (1.36f + sy) * 0.5f, -sz * 0.5f + 0.3f), new Vector3(0.3f, sy - 1.36f, 0.3f));
+                    break;
+                case "quern":
+                case "sandbag_wall":
+                case "folding_barricade":
+                    RootCollider(root, mid, whole);
+                    break;
+                case "barbed_wire_fence":
+                    ColliderBox(root, "Fence", mid, new Vector3(sx, sy, 0.2f));
+                    break;
+                case "pot_planter":
                     break;
                 case "crate":
                     ColliderBox(root, "Crate", mid, whole);

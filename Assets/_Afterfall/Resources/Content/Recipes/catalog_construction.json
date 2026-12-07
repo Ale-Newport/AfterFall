@@ -104,7 +104,7 @@
  },
  {
   "id": "fill_gravelbag",
-  "name": "Gravelbag",
+  "name": "Bag of Gravel",
   "inputs": [
    "empty_sandbag:1",
    "stone:4"
@@ -117,7 +117,7 @@
  },
  {
   "id": "fill_dirtbag",
-  "name": "Dirtbag",
+  "name": "Bag of Earth",
   "inputs": [
    "garbagebag:1",
    "splinters:2"

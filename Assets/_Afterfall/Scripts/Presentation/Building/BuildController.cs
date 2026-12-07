@@ -437,14 +437,19 @@ namespace Afterfall.Presentation
             return false;
         }
 
-        /// <summary>The same piece already planned here; any wall-type piece occupies its edge in either orientation.</summary>
+        /// <summary>
+        /// The same piece already planned here. Any wall-type piece (wood, brick, glazed) occupies its edge in either
+        /// orientation; any foundation or roof (wooden, tiled, shingled) occupies its square whichever way it turns.
+        /// </summary>
         private bool DuplicateAt(Vector3 pos)
         {
-            bool wallSlot = _def.Snap == SnapMode.Wall;
+            SnapMode snap = _def.Snap;
+            bool wallSlot = snap == SnapMode.Wall;
             foreach (Structure s in _gc.Session.World.Structures.Values)
             {
-                bool sameSlot = s.DefId == _def.Id || (wallSlot && _gc.Session.Content.Building(s.DefId)?.Snap == SnapMode.Wall);
+                bool sameSlot = s.DefId == _def.Id || (snap != SnapMode.Free && _gc.Session.Content.Building(s.DefId)?.Snap == snap);
                 if (!sameSlot || Vector3.Distance(s.Position.ToUnity(), pos) >= 0.3f) continue;
+                if (snap == SnapMode.Foundation || snap == SnapMode.Roof) return true;
                 float turn = Mathf.Abs(Mathf.DeltaAngle(s.Yaw, _yawApplied));
                 if (turn < 5f || (wallSlot && turn > 175f)) return true;
             }
