@@ -126,6 +126,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Earthworks and wire.** Sandbags stack into a wall that needs no foundation; barbed wire cuts the infected that tear at it, so a fence can kill a lone wanderer before it falls; a folding barricade is carried in the backpack and set up across a gap.
 - **A pot plant.** A clay pot of earth grows one plant indoors, watered by hand.
 
+## 11h. Wall finishes
+- **Making a house a home.** Paint, wallpaper and plaster go on the inside of a settlement's walls: a brush for paint and wallpaper (with a bucket of paste), a trowel for plaster, nothing for spray paint. Plaster fills a damaged wall's cracks.
+- **Morale.** A colonist whose bed stands among finished walls is happier for it: a room that looks lived in is one reason more to stay.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

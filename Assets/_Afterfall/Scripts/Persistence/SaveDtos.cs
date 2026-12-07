@@ -169,6 +169,7 @@ namespace Afterfall.Persistence
         public bool Touched { get; set; }
         public string SourceItem { get; set; } = "";
         public int SourceDurability { get; set; } = -1;
+        public string Finish { get; set; } = "";
         public double CheckedHour { get; set; }
         public int StorageFilter { get; set; }
         public bool Enabled { get; set; } = true;

@@ -28,6 +28,9 @@ namespace Afterfall.Domain.Colony
         public float BedComfort;
         public string BedComfortReason;
 
+        /// <summary>Finished walls (painted, papered, plastered) around their bed (<c>WallFinishRules.FinishedWallsNear</c>).</summary>
+        public int FinishedWalls;
+
         /// <summary>Other living colonists in the settlement.</summary>
         public int Companions;
 
@@ -92,6 +95,7 @@ namespace Afterfall.Domain.Colony
             if (!at.HasBed) Add("no bed of their own", -10f);
             else Add(at.BedSheltered ? "a bed under a roof" : "a bed in the open", at.BedSheltered ? 8f : 2f);
             if (at.HasBed && at.BedComfort > 0f && !string.IsNullOrEmpty(at.BedComfortReason)) Add(at.BedComfortReason, at.BedComfort);
+            if (at.HasBed && at.FinishedWalls >= WallFinishRules.HomeWalls) Add(WallFinishRules.HomeReason, WallFinishRules.HomeMorale);
             if (at.Companions > 0) Add("company", Math.Min(6f, 3f * at.Companions));
             else Add("alone", -4f);
             if (at.StoredFood >= 10) Add("food in store", 5f);

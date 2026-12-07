@@ -24,12 +24,15 @@ SHARPENING_ACTIONS = {"sharpen", "file"}
 # A sealed tin is eaten only after it is opened (FoodRules.OpenerRequirement): proven by eating one with the opener.
 FOOD_TOOL_ACTIONS = {"open_can"}
 IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
+# Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
+IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
+FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS
 
 # The kitchen's tools by item key and the actions they do.
 KITCHEN_TOOLS = {
@@ -2153,6 +2156,9 @@ def _as_tool(it, actions, dmg=3, cooldown=0.6, durability=200, handling="one_han
 
 # Items whose words alone made them dead ends, wrong or mis-sized, by key: AFTERFALL's own names, weights and uses.
 # "needs" replaces the template's needs; "salvage" is what breaking the item down gives.
+PASTE = "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
+
+
 ODDS = {
     # hardware and stock that the workshop pack (recipes.py) now uses
     "nuts_bolts": {"name": "Nuts and Bolts", "weight": 0.02, "stack": 100,
@@ -2232,6 +2238,31 @@ ODDS = {
                   "desc": "Bag of Grass Cuttings. Cut grass in a rubbish bag: mulch that keeps a bed moist."},
     "stone_wheel": {"name": "Millstone", "weight": 12.0, "stack": 2, "handling": "carried",
                     "desc": "Millstone. A dressed stone disc with a hole through it: a pair of them on a frame is a quern that grinds grain to flour."},
+    # Wall finishes (WallFinishRules): one roll, tin or bucket does the inside of one wall.
+    "wallpaper": {"name": "Floral Wallpaper", "needs": ["finish"], "wall_finish": {"finish": "wallpaper", "tool": "paint", "with": PASTE},
+                  "desc": "Floral Wallpaper. A roll printed with small flowers: with a bucket of paste and a brush, it papers the inside of one wall."},
+    "wallpaper_stripe": {"name": "Striped Wallpaper", "needs": ["finish"], "wall_finish": {"finish": "wallpaper_stripe", "tool": "paint", "with": PASTE},
+                         "desc": "Striped Wallpaper. A roll in broad stripes: with a bucket of paste and a brush, it papers the inside of one wall."},
+    "wallpaper_chevron": {"name": "Chevron Wallpaper", "needs": ["finish"], "wall_finish": {"finish": "wallpaper_chevron", "tool": "paint", "with": PASTE},
+                          "desc": "Chevron Wallpaper. A roll in zigzag bands: with a bucket of paste and a brush, it papers the inside of one wall."},
+    "wallpaper_diamond": {"needs": ["finish"], "wall_finish": {"finish": "wallpaper_diamond", "tool": "paint", "with": PASTE},
+                          "desc": "Diamond Wallpaper. A roll printed with a lattice of diamonds: with a bucket of paste and a brush, it papers the inside of one wall."},
+    "paint": {"wall_finish": {"finish": "paint", "tool": "paint"}, "art_colors": ["#8FA287", "#B8BCC2"],
+              "desc": "Paint. A tin of sage-green emulsion: with a brush, it paints the inside of one wall."},
+    "paint_light": {"wall_finish": {"finish": "paint_light", "tool": "paint"}, "art_colors": ["#E8DFC8", "#B8BCC2"],
+                    "desc": "Light Paint. A tin of cream emulsion: with a brush, it paints the inside of one wall."},
+    "spray_paint": {"wall_finish": {"finish": "spray_paint", "tool": ""}, "art_colors": ["#6F7C88", "#B8BCC2"],
+                    "desc": "Spray Paint. A can of slate-grey paint that needs no brush: it sprays the inside of one wall."},
+    "bucket_plaster": {"name": "Bucket of Plaster", "needs": ["fluid", "finish"],
+                       "wall_finish": {"finish": "plaster", "tool": "plaster", "leaves": "bucket", "mends": True},
+                       "desc": "Bucket of Plaster. Wet plaster: with a trowel, it plasters the inside of one wall and fills its cracks; the bucket is left."},
+    "bucket_carved_plaster": {"name": "Carved Bucket of Plaster", "needs": ["fluid", "finish"],
+                              "wall_finish": {"finish": "plaster", "tool": "plaster", "leaves": "bucket_carved", "mends": True},
+                              "desc": "Carved Bucket of Plaster. Wet plaster in a carved wooden bucket: with a trowel, it plasters the inside of one wall and fills its cracks; the bucket is left."},
+    "bucket_wallpaper_paste": {"name": "Bucket of Wallpaper Paste", "wall_finish": {"finish": "", "leaves": "bucket"},
+                               "desc": "Bucket of Wallpaper Paste. Enough paste to hang one wall of wallpaper; the bucket is left."},
+    "bucket_carved_wallpaper_paste": {"name": "Carved Bucket of Wallpaper Paste", "wall_finish": {"finish": "", "leaves": "bucket_carved"},
+                                      "desc": "Carved Bucket of Wallpaper Paste. Enough paste to hang one wall of wallpaper; the carved bucket is left."},
     "barricade_cube_folded": {"name": "Folding Barricade", "category": "Construction", "weight": 7.0, "stack": 1, "handling": "carried",
                               "art_shape": "folding_barricade", "art_colors": ["#A7835B", "#C9A227", "#5A5F66"], "deploys": "unfolded_barricade",
                               "needs": ["deploy"], "loot": [("workshop", 0.15), ("barn", 0.15)],
@@ -2266,6 +2297,8 @@ def finish(c, it, needs):
         it["handling"] = fix["handling"]
     if "deploys" in fix:
         it["deploys"] = fix["deploys"]
+    if "wall_finish" in fix:
+        it["wallFinish"] = {k: v for k, v in fix["wall_finish"].items() if v not in ("", None, False)}
     if "tags" in fix:
         it["tags"] = sorted(set(it.get("tags") or []) | set(fix["tags"]))
     if "loot" in fix:

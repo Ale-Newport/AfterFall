@@ -344,6 +344,14 @@ namespace Afterfall.Presentation.UI
             }
             if (!string.IsNullOrEmpty(d.Deploys))
                 return "Barricade: set it up from the backpack across a gap or a doorway; it holds the infected back until they break it, and Hold X folds it up again";
+            if (WallFinishRules.IsFinish(d))
+            {
+                WallFinishStats f = d.WallFinish;
+                string needs = string.IsNullOrEmpty(f.Tool) ? "" : $" with {ToolActions.Describe(f.Tool)}";
+                if (!string.IsNullOrEmpty(f.With)) needs += $" and {items.NameOf(ToolActions.Alternatives(f.With)[0]).ToLowerInvariant()}";
+                return $"{WallFinishRules.Verb(f)}: stand inside a room by a wall and use it{needs}; the wall is {WallFinishRules.Describe(f.Finish)}" +
+                       (f.Mends ? " and its cracks are filled" : "") + ". Colonists sleeping among finished walls feel at home";
+            }
             if (d.Camp != null)
                 return (CampRules.IsTent(d) ? "Pitch it: a shelter from the weather and a bed" : "Lay it out: a bed") +
                        " (sleep there to wake up there; a colonist can claim it)" + (d.Camp.Comfort > 0f ? $"; a colonist sleeps better in it (+{d.Camp.Comfort:0} morale)" : "");
@@ -412,6 +420,12 @@ namespace Afterfall.Presentation.UI
             {
                 EntityId fireId = fire.Id;
                 _detailActions.Add(UiKit.Btn("Light the fire", () => Report(Gc.LightFire(fireId, slot)), "btn--small"));
+            }
+            if (WallFinishRules.IsFinish(d) && Gc.Session.WallToFinishNear(Gc.Session.Player.Position) is Structure wall)
+            {
+                EntityId wallId = wall.Id;
+                string wallName = (Gc.Session.Content.Building(wall.DefId)?.Name ?? "wall").ToLowerInvariant();
+                _detailActions.Add(UiKit.Btn($"{WallFinishRules.Verb(d.WallFinish)} the {wallName}", () => Report(Gc.FinishWall(wallId, slot)), "btn--small"));
             }
         }
 

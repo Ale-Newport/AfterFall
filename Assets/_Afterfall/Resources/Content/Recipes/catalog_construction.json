@@ -59,7 +59,7 @@
  },
  {
   "id": "fill_bucket_plaster",
-  "name": "Bucket Plaster",
+  "name": "Bucket of Plaster",
   "inputs": [
    "bucket:1",
    "plaster_powder:2",
@@ -75,7 +75,7 @@
  },
  {
   "id": "fill_bucket_wallpaper_paste",
-  "name": "Bucket Wallpaper Paste",
+  "name": "Bucket of Wallpaper Paste",
   "inputs": [
    "bucket:1",
    "wallpaper_paste_powder:2",

@@ -161,6 +161,7 @@ namespace Afterfall.Persistence
                 Touched = s.Touched,
                 SourceItem = s.SourceItem ?? "",
                 SourceDurability = s.SourceDurability,
+                Finish = s.Finish ?? "",
                 CheckedHour = s.CheckedHour,
                 StorageFilter = s.StorageFilter,
                 Enabled = s.Enabled,
@@ -289,6 +290,7 @@ namespace Afterfall.Persistence
                     Touched = sd.Touched,
                     SourceItem = sd.SourceItem ?? "",
                     SourceDurability = sd.SourceDurability,
+                    Finish = sd.Finish ?? "",
                     CheckedHour = sd.CheckedHour,
                     StorageFilter = sd.StorageFilter,
                     Enabled = sd.Enabled

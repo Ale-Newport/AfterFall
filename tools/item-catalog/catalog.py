@@ -53,7 +53,7 @@ SYSTEM_NOTES = {
     "light": "hand-held lights", "fire_start": "lighting fires with tools", "radio": "radios", "power": "portable power",
     "electronics": "electrical devices", "vehicle_parts": "fitting vehicle parts", "locks": "padlocks and spare keys",
     "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action",
-    "paint": "painting", "gas": "gas bottles", "navigation": "compasses",
+    "paint": "painting", "finish": "wall finishes", "gas": "gas bottles", "navigation": "compasses",
 }
 
 
@@ -216,6 +216,8 @@ NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "
 # A crafting tool is proven by crafting a recipe that names it (and wearing it); a whetstone or file by sharpening a blade.
 NEED_EVIDENCE.update({f"tool:{a}": a for a in CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS})
 NEED_EVIDENCE.update({"fishing": "fishing", "trapping": "trapping", "sleep": "sleep", "camp": "camp", "navigation": "navigation", "deploy": "deploy"})
+# Paint and wallpaper are proven by finishing a wall with them; brushes and trowels by finishing a wall with each.
+NEED_EVIDENCE.update({"paint": "finish", "finish": "finish", "tool:paint": "paint", "tool:plaster": "plaster"})
 
 
 def implemented(m, caps=None):

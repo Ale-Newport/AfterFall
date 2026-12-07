@@ -219,23 +219,24 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Two foundation modules in brick: brick walls, glazed windows and a doorway under a tiled and a shingled roof,
-        /// a fireplace and a pot planter inside, and sandbags, barbed wire and a folding barricade in front.
+        /// a fireplace and a pot planter inside, and sandbags, barbed wire and a folding barricade in front. Walls face
+        /// out as the build menu snaps them, and three are finished inside (wallpaper, plaster, paint).
         /// </summary>
         private IEnumerator BuiltBrickHouse()
         {
-            var parts = new (string id, Vector3 pos, float yaw)[]
+            var parts = new (string id, Vector3 pos, float yaw, string finish)[]
             {
-                ("foundation", new Vector3(0f, 0f, 0f), 0f), ("foundation", new Vector3(3f, 0f, 0f), 0f),
-                ("doorway", new Vector3(0f, 0.4f, 1.5f), 0f), ("glazed_window_wall", new Vector3(3f, 0.4f, 1.5f), 0f),
-                ("brick_wall", new Vector3(0f, 0.4f, -1.5f), 0f), ("brick_wall", new Vector3(3f, 0.4f, -1.5f), 0f),
-                ("glazed_window_wall", new Vector3(-1.5f, 0.4f, 0f), 90f), ("brick_wall", new Vector3(4.5f, 0.4f, 0f), 90f),
-                ("tiled_roof", new Vector3(0f, 3.4f, 0f), 0f), ("shingled_roof", new Vector3(3f, 3.4f, 0f), 0f),
-                ("fireplace", new Vector3(3f, 0.4f, -0.8f), 0f), ("clay_pot_planter", new Vector3(-0.8f, 0.4f, 0.8f), 0f),
-                ("sandbag_wall", new Vector3(-0.5f, 0f, 4.5f), 0f), ("barbed_wire_fence", new Vector3(3.2f, 0f, 4.6f), 0f),
-                ("unfolded_barricade", new Vector3(1.3f, 0f, 3.2f), 0f), ("quern", new Vector3(6.2f, 0f, 1.5f), 0f),
+                ("foundation", new Vector3(0f, 0f, 0f), 0f, ""), ("foundation", new Vector3(3f, 0f, 0f), 0f, ""),
+                ("doorway", new Vector3(0f, 0.4f, 1.5f), 0f, ""), ("glazed_window_wall", new Vector3(3f, 0.4f, 1.5f), 0f, ""),
+                ("brick_wall", new Vector3(0f, 0.4f, -1.5f), 180f, "wallpaper"), ("brick_wall", new Vector3(3f, 0.4f, -1.5f), 180f, "plaster"),
+                ("glazed_window_wall", new Vector3(-1.5f, 0.4f, 0f), 270f, "paint"), ("brick_wall", new Vector3(4.5f, 0.4f, 0f), 90f, ""),
+                ("tiled_roof", new Vector3(0f, 3.4f, 0f), 0f, ""), ("shingled_roof", new Vector3(3f, 3.4f, 0f), 0f, ""),
+                ("fireplace", new Vector3(3f, 0.4f, -0.8f), 0f, ""), ("clay_pot_planter", new Vector3(-0.8f, 0.4f, 0.8f), 0f, ""),
+                ("sandbag_wall", new Vector3(-0.5f, 0f, 4.5f), 0f, ""), ("barbed_wire_fence", new Vector3(3.2f, 0f, 4.6f), 0f, ""),
+                ("unfolded_barricade", new Vector3(1.3f, 0f, 3.2f), 0f, ""), ("quern", new Vector3(6.2f, 0f, 1.5f), 0f, ""),
             };
             GameObject house = Subject("built_brick_house");
-            foreach (var (id, pos, yaw) in parts)
+            foreach (var (id, pos, yaw, finish) in parts)
             {
                 if (!_boot.Content.Buildings.TryGetValue(id, out BuildingDefinition def)) continue;
                 var g = new GameObject(id);
@@ -244,6 +245,12 @@ namespace Afterfall.Presentation
                 g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 StructureVisuals.Build(g.transform, def, null, true);
                 if (def.Heater != null) Illuminate(g, def);
+                Mesh lining = finish.Length > 0 ? FinishLinings.For(def.Visual, def.SizeX, def.SizeY, def.SizeZ) : null;
+                if (lining == null) continue;
+                var l = new GameObject("Finish");
+                l.transform.SetParent(g.transform, false);
+                l.AddComponent<MeshFilter>().sharedMesh = lining;
+                l.AddComponent<MeshRenderer>().sharedMaterial = FinishLinings.Material(finish);
             }
             yield return Shoot("structures/_built_brick_house", house, 35f, 22f);
             yield return Shoot("structures/_built_brick_house_back", house, 215f, 22f);

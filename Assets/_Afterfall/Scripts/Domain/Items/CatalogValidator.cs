@@ -264,6 +264,31 @@ namespace Afterfall.Domain.Items
                 BuildingDefinition b = db.Building(i.Deploys);
                 if (b != null && !b.IsDefensive) errors.Add($"{who}: a barricade's structure '{i.Deploys}' must be defensive.");
             }
+            if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
+        }
+
+        /// <summary>A wall finish names a known finish (or is a paste that leaves something), a tool some item has, and pastes that exist.</summary>
+        private static void CheckWallFinish(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            WallFinishStats f = i.WallFinish;
+            if (string.IsNullOrEmpty(f.Finish))
+            {
+                if (string.IsNullOrEmpty(f.Leaves)) errors.Add($"{who}: a paste with no finish must say what it leaves.");
+            }
+            else if (!WallFinishRules.Finishes.ContainsKey(f.Finish)) errors.Add($"{who}: unknown wall finish '{f.Finish}'.");
+            if (!string.IsNullOrEmpty(f.Tool))
+            {
+                bool toolExists = false;
+                foreach (ItemDefinition d in db.Items.All) toolExists |= d.Tool != null && d.Tool.Can(f.Tool);
+                if (!toolExists) errors.Add($"{who}: no tool can '{f.Tool}' for its wall finish.");
+            }
+            foreach (string w in ToolActions.Alternatives(f.With))
+            {
+                ItemDefinition paste = db.Items.Get(w);
+                if (paste == null) errors.Add($"{who}: its wall finish uses unknown item '{w}'.");
+                else if (paste.WallFinish == null || WallFinishRules.IsFinish(paste)) errors.Add($"{who}: '{w}' is not a paste.");
+            }
+            if (!string.IsNullOrEmpty(f.Leaves) && db.Items.Get(f.Leaves) == null) errors.Add($"{who}: its wall finish leaves unknown item '{f.Leaves}'.");
         }
 
         /// <summary>An item set up as a structure (a bed, a tent, a trap) names one placed from items, and is one per slot.</summary>

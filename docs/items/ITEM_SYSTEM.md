@@ -293,7 +293,7 @@ fixes in `templates.py` → `ODDS`):
   use needs instead: the clay smoking pipe (smoking), gunpowder (explosives), blunt medical scissors (treating wounds),
   credit cards (slipping a spring latch: locks), and video tapes and film discs (a television and player: electronics).
   Clay bricks, tiles, shingles and pipes, glass panels, sandbags, barbed wire, millstones and the folding barricade are
-  built with (next section); wallpaper waits for wall finishes.
+  built with (next section); wallpaper goes on walls (wall finishes, below).
 
 ## Masonry, milling and earthworks
 
@@ -317,6 +317,27 @@ the quern. A folding barricade is made at a workbench from planks, hinges and na
 were fixed on the way: a sandbag weighs 6 kg (was 0.5), bags of earth, clay and gravel 5–5.5 kg, a millstone 12 kg;
 sandbags and the bags of earth, clay, gravel and grass cuttings are drawn as filled sacks. The build menu also stops a
 second roof or foundation of another kind from being planned in a square that already has one.
+
+## Wall finishes
+
+Paint, wallpaper and plaster go on the inside face of a wall (any wall that snaps to a foundation edge: wooden,
+brick, window, glazed or doorway), the face toward its foundation, so the survivor stands inside the room to do it
+(`WallFinishRules`, `GameSession.FinishWall`; in the backpack, the item's "Paint / Paper / Plaster the wall" button
+when a wall is in reach). Each item carries a `wallFinish` (`WallFinishStats`): the finish it leaves, the tool action
+it needs, a paste used up with it and what is left afterwards.
+
+| Item | Needs | Leaves the wall |
+|---|---|---|
+| Paint, Light Paint (a tin each) | a paintbrush (`paint`: Paintbrush, Crafted Paintbrush, Brush) | painted sage green or cream |
+| Spray Paint | nothing | sprayed slate grey |
+| Floral, Striped, Chevron and Diamond Wallpaper (a roll each) | a paintbrush and a bucket of wallpaper paste (plain or carved; the bucket comes back) | papered |
+| Bucket of Plaster, Carved Bucket of Plaster | a trowel (`plaster`: Plaster Trowel, Masons Trowel, Masons Trowel Wood) | plastered, its cracks filled (mended to full health); the bucket comes back |
+
+The finish is saved with the wall (`Structure.Finish`) and drawn as a lining over the studs or bricks, cut round a
+door or window (`FinishLinings`, with wallpaper and painted-plaster textures in `FinishSurfaces` whose UVs run in
+metres from the wall's corner, so wallpaper drops hang straight). A colonist whose bed has at least two finished walls
+within 3.2 m on its floor counts "a room with finished walls" among their reasons (+4 morale). Painting over a finish
+replaces it; the same finish again is refused, unless plaster has cracks to fill.
 
 ## Comforts
 
@@ -438,7 +459,9 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   pitching each tent (`camp`) as a bed and a respawn point, dry inside a tent, and packing it up as worn as it was;
   carrying each compass, with no heading read without it and the heading to the degree with it (`navigation`); setting
   up each barricade carried in the backpack as a defensive structure in the infected's way that takes their blows, then
-  folding it up again (`deploy`);
+  folding it up again (`deploy`); putting each paint, wallpaper and plaster on a wall from inside the room, with the
+  paste used up and the bucket given back (`finish`), and finishing a wall with each paintbrush (`paint`) and trowel
+  (`plaster`), which wears;
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.

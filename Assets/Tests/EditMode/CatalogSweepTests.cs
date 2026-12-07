@@ -65,6 +65,8 @@ namespace Afterfall.Tests
             var shop = new CraftCorner(s, db, s.Player.Position + new Vec3(0f, 0f, 20f));
             // A settlement of one colonist and a crate, to see what a comfort in store does for morale.
             var home = new ComfortHome();
+            // A wall on a foundation, to paint, paper and plaster.
+            var walls = new FinishCorner(s, db, s.Player.Position + new Vec3(-20f, 0f, 0f));
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -116,6 +118,10 @@ namespace Afterfall.Tests
                 if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
                 if (def.HasTag(CompassRules.Tag)) Capability(e, "navigation", () => CompassWith(s, db, def));
                 if (!string.IsNullOrEmpty(def.Deploys)) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (WallFinishRules.IsFinish(def)) Capability(e, "finish", () => walls.FinishWith(def));
+                if (def.Tool != null)
+                    foreach (string action in FinishCorner.Actions)
+                        if (def.Tool.Can(action)) Capability(e, action, () => walls.FinishUsing(def, action));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -970,7 +976,7 @@ namespace Afterfall.Tests
         private sealed class CraftCorner
         {
             // Actions proven elsewhere (gathering, building, sharpening): crafting is not their evidence.
-            private static readonly HashSet<string> OtherEvidence = new HashSet<string>(StringComparer.Ordinal) { "hammer", "cut", "chop", "mine", "sharpen", "file", "till", "dig", "reap" };
+            private static readonly HashSet<string> OtherEvidence = new HashSet<string>(StringComparer.Ordinal) { "hammer", "cut", "chop", "mine", "sharpen", "file", "till", "dig", "reap", "paint", "plaster" };
             private readonly GameSession _s;
             private readonly ContentDatabase _db;
             private readonly Vec3 _spot;
@@ -1277,6 +1283,106 @@ namespace Afterfall.Tests
             }
             missing.Sort(StringComparer.Ordinal);
             return missing;
+        }
+
+        /// <summary>
+        /// A wall on a foundation, away from the rest, to put every finish on and to finish with every brush and trowel:
+        /// the wall is stripped before each.
+        /// </summary>
+        private sealed class FinishCorner
+        {
+            /// <summary>The tool actions that put a finish on a wall.</summary>
+            public static readonly string[] Actions = { "paint", "plaster" };
+
+            private readonly GameSession _s;
+            private readonly ContentDatabase _db;
+            private readonly Structure _wall;
+
+            public FinishCorner(GameSession s, ContentDatabase db, Vec3 at)
+            {
+                _s = s;
+                _db = db;
+                TestSupport.Build(s.World, "foundation", at);
+                BuildingDefinition f = db.Building("foundation");
+                _wall = TestSupport.Build(s.World, "wall", new Vec3(at.X, at.Y + f.SizeY, at.Z + f.SizeX * 0.5f));
+            }
+
+            /// <summary>Puts <paramref name="def"/>'s finish on the wall, with a tool and paste from the shelf if it needs them.</summary>
+            public string FinishWith(ItemDefinition def)
+            {
+                WallFinishStats f = def.WallFinish;
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!string.IsNullOrEmpty(f.Tool))
+                {
+                    ItemDefinition tool = FirstTool(f.Tool);
+                    if (tool == null) return "no tool can " + f.Tool;
+                    bag.TryAdd(tool.Id, 1);
+                }
+                if (!string.IsNullOrEmpty(f.With) && !bag.TryAdd(ToolActions.Alternatives(f.With)[0], 1)) return "could not hold " + f.With;
+                return Apply(def, f);
+            }
+
+            /// <summary>Finishes the wall with <paramref name="tool"/> doing <paramref name="action"/>, and checks it wore.</summary>
+            public string FinishUsing(ItemDefinition tool, string action)
+            {
+                ItemDefinition material = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (WallFinishRules.IsFinish(d) && d.WallFinish.Tool == action && (material == null || string.CompareOrdinal(d.Id, material.Id) < 0)) material = d;
+                if (material == null) return "nothing is put on a wall with " + action;
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!bag.TryAdd(tool.Id, 1)) return "could not hold the tool";
+                if (!string.IsNullOrEmpty(material.WallFinish.With) && !bag.TryAdd(ToolActions.Alternatives(material.WallFinish.With)[0], 1)) return "could not hold the paste";
+                int slot = SlotHolding(bag, tool.Id);
+                int before = bag.GetSlot(slot).Durability;
+                string err = Apply(material, material.WallFinish);
+                if (err != null) return err;
+                slot = SlotHolding(bag, tool.Id);
+                if (slot >= 0 && tool.MaxDurability > 0 && bag.GetSlot(slot).Durability >= before) return "the tool did not wear";
+                return null;
+            }
+
+            private string Apply(ItemDefinition def, WallFinishStats f)
+            {
+                Vec3 was = _s.Player.Position;
+                try
+                {
+                    return ApplyHere(def, f);
+                }
+                finally
+                {
+                    _s.Player.Position = was;
+                }
+            }
+
+            private string ApplyHere(ItemDefinition def, WallFinishStats f)
+            {
+                Inventory bag = _s.Player.Inventory;
+                _wall.Finish = "";
+                _wall.Health = _db.Building(_wall.DefId).MaxHealth * 0.5f;
+                if (!bag.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "could not hold it";
+                // A metre inside the room, in front of the wall.
+                _s.Player.Position = new Vec3(_wall.Position.X, _wall.Position.Y, _wall.Position.Z - 1f);
+                _s.Player.NextActionTime = 0;
+                OpResult r = _s.FinishWall(_wall.Id, SlotHolding(bag, def.Id));
+                if (!r.Ok) return "finishing was refused: " + r.Message;
+                if (_wall.Finish != f.Finish) return $"the wall shows '{_wall.Finish}', not '{f.Finish}'";
+                if (bag.Count(def.Id) != 0) return "it was not used up";
+                if (!string.IsNullOrEmpty(f.With) && bag.Count(ToolActions.Alternatives(f.With)[0]) != 0) return "the paste was not used up";
+                if (!string.IsNullOrEmpty(f.Leaves) && bag.Count(f.Leaves) != 1) return "nothing was left of it";
+                if (f.Mends && _wall.Health < _db.Building(_wall.DefId).MaxHealth) return "the cracks were not filled";
+                bag.ClearAll();
+                return null;
+            }
+
+            private ItemDefinition FirstTool(string action)
+            {
+                ItemDefinition best = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (d.Tool != null && d.Tool.Can(action) && (best == null || string.CompareOrdinal(d.Id, best.Id) < 0)) best = d;
+                return best;
+            }
         }
 
         /// <summary>What each item is used for besides its own capabilities: recipe inputs and building costs.</summary>

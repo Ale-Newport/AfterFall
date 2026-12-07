@@ -8605,7 +8605,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "paint"
       ],
       "sources": [
         "loot:barn",
@@ -8732,7 +8733,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid"
+        "fluid",
+        "finish"
       ],
       "sources": [
         "loot:general",
@@ -8903,7 +8905,8 @@
       "integrated": true,
       "capabilities": [
         "fluid",
-        "salvage"
+        "salvage",
+        "finish"
       ],
       "sources": [
         "loot:general",
@@ -32876,7 +32879,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "plaster"
       ],
       "sources": [
         "loot:barn",
@@ -32892,7 +32896,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "plaster"
       ],
       "sources": [
         "loot:barn",
@@ -35562,7 +35567,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:store",
         "loot:workshop"
@@ -35575,7 +35582,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:store",
         "loot:workshop"
@@ -35589,7 +35598,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "paint"
       ],
       "sources": [
         "loot:barn",
@@ -35605,7 +35615,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "paint"
       ],
       "sources": [
         "loot:barn",
@@ -38531,7 +38542,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "plaster"
       ],
       "sources": [
         "loot:barn",
@@ -47385,7 +47397,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:store",
         "loot:workshop"
@@ -53725,7 +53739,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop"
@@ -53738,7 +53754,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop"
@@ -53751,7 +53769,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop"
@@ -53782,7 +53802,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "finish"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop"

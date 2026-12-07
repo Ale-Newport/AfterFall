@@ -187,6 +187,9 @@ namespace Afterfall.Presentation
         private Material _fireMat, _lampMat;
         private Vector3 _indicatorScale = Vector3.one, _fireScale = Vector3.one;
         private float _vibe;
+        // A wall's finish as drawn, and the lining that shows it (FinishLinings).
+        private string _finish = "";
+        private GameObject _lining;
 
         public bool HoldToInteract => !BuiltComplete;
         public bool PrimaryHarvests => false;
@@ -346,9 +349,27 @@ namespace Afterfall.Presentation
 
         /// <summary>Updates animated state (machine activity, lights) from the domain.</summary>
         /// <param name="cropForm">How the planted crop looks (<c>SeedStats.Form</c>); null for structures that grow nothing.</param>
+        /// <summary>Lines the wall's inside face with its finish (paint, wallpaper, plaster), or takes the lining away.</summary>
+        private void SetFinish(string finish)
+        {
+            _finish = finish;
+            if (_lining != null) Destroy(_lining);
+            _lining = null;
+            Mesh mesh = finish.Length == 0 ? null : FinishLinings.For(Def.Visual, Def.SizeX, Def.SizeY, Def.SizeZ);
+            if (mesh == null) return;
+            _lining = new GameObject("Finish");
+            _lining.transform.SetParent(transform, false);
+            _lining.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var r = _lining.AddComponent<MeshRenderer>();
+            r.sharedMaterial = FinishLinings.Material(finish);
+            // The wall behind casts the shadow; a one-sided lining would leak light through it.
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
         public void RefreshVisualState(Structure s, float dt, string cropForm = null)
         {
             if (s == null || !s.IsComplete) return;
+            if ((s.Finish ?? "") != _finish) SetFinish(s.Finish ?? "");
             if (_leaf != null && Def.IsDoor) AnimateDoor(s, dt);
             if (_engine != null && s.Generator != null)
             {

@@ -61,6 +61,9 @@ namespace Afterfall.Domain.Construction
         /// <summary>That item's durability (-1: none or full).</summary>
         public int SourceDurability { get; set; } = -1;
 
+        /// <summary>A wall's finish on its inside face (paint, wallpaper, plaster; <c>WallFinishRules</c>), or "".</summary>
+        public string Finish { get; set; } = "";
+
         /// <summary>For a trap: the game hour up to which its chances of a catch have been rolled.</summary>
         public double CheckedHour { get; set; }
 

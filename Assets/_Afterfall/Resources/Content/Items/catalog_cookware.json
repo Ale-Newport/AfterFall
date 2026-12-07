@@ -993,8 +993,8 @@
  },
  {
   "id": "bucket_carved_plaster",
-  "name": "Bucket Carved Plaster",
-  "description": "Bucket Carved Plaster. Holds water and other drinks; fill it at a water source.",
+  "name": "Carved Bucket of Plaster",
+  "description": "Carved Bucket of Plaster. Wet plaster in a carved wooden bucket: with a trowel, it plasters the inside of one wall and fills its cracks; the bucket is left.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1010,7 +1010,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "BC",
+  "icon": "CB",
   "color": "#8A8F96",
   "fluid": {
    "capacityMl": 10000,
@@ -1054,12 +1054,18 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "plaster",
+   "tool": "plaster",
+   "leaves": "bucket_carved",
+   "mends": true
+  }
  },
  {
   "id": "bucket_carved_wallpaper_paste",
-  "name": "Bucket Carved Wallpaper Paste",
-  "description": "Bucket Carved Wallpaper Paste. Holds water and other drinks; fill it at a water source.",
+  "name": "Carved Bucket of Wallpaper Paste",
+  "description": "Carved Bucket of Wallpaper Paste. Enough paste to hang one wall of wallpaper; the carved bucket is left.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1075,7 +1081,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "BC",
+  "icon": "CB",
   "color": "#8A8F96",
   "fluid": {
    "capacityMl": 10000,
@@ -1119,7 +1125,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "leaves": "bucket_carved"
+  }
  },
  {
   "id": "bucket_cement_clay",
@@ -1389,8 +1398,8 @@
  },
  {
   "id": "bucket_plaster",
-  "name": "Bucket Plaster",
-  "description": "Bucket Plaster. Holds water and other drinks; fill it at a water source.",
+  "name": "Bucket of Plaster",
+  "description": "Bucket of Plaster. Wet plaster: with a trowel, it plasters the inside of one wall and fills its cracks; the bucket is left.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1406,7 +1415,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "BP",
+  "icon": "BO",
   "color": "#8A8F96",
   "fluid": {
    "capacityMl": 10000,
@@ -1451,14 +1460,20 @@
     "max": 1
    }
   ],
+  "wallFinish": {
+   "finish": "plaster",
+   "tool": "plaster",
+   "leaves": "bucket",
+   "mends": true
+  },
   "salvage": [
    "scrap_metal:1"
   ]
  },
  {
   "id": "bucket_wallpaper_paste",
-  "name": "Bucket Wallpaper Paste",
-  "description": "Bucket Wallpaper Paste. Holds water and other drinks; fill it at a water source.",
+  "name": "Bucket of Wallpaper Paste",
+  "description": "Bucket of Wallpaper Paste. Enough paste to hang one wall of wallpaper; the bucket is left.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1474,7 +1489,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "BW",
+  "icon": "BO",
   "color": "#8A8F96",
   "fluid": {
    "capacityMl": 10000,
@@ -1519,6 +1534,9 @@
     "max": 1
    }
   ],
+  "wallFinish": {
+   "leaves": "bucket"
+  },
   "salvage": [
    "scrap_metal:1"
   ]

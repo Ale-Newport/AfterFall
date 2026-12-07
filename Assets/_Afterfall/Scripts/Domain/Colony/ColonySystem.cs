@@ -301,6 +301,7 @@ namespace Afterfall.Domain.Colony
                     at.HasBed = true;
                     at.BedSheltered = Climate.IsSheltered(_world, _content, bed.Position + new Vec3(0f, 0.5f, 0f));
                     at.BedComfort = CampRules.BedComfort(_content, bed, out at.BedComfortReason);
+                    at.FinishedWalls = WallFinishRules.FinishedWallsNear(_world, _content, bed.Position);
                 }
                 bool was = c.Striking;
                 c.MoraleTarget = MoraleRules.Step(c, at, now, dt, _world.Clock.SecondsPerGameHour, c.MoraleReasons);

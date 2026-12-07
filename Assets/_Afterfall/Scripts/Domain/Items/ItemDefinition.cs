@@ -233,6 +233,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A sleeping bag or a tent, laid out or pitched as a bed (<c>CampRules</c>); null otherwise.</summary>
         public CampStats Camp { get; set; }
 
+        /// <summary>Paint, wallpaper or plaster for the inside of a wall (<c>WallFinishRules</c>); null otherwise.</summary>
+        public WallFinishStats WallFinish { get; set; }
+
         /// <summary>
         /// The defensive structure it is set up as from the backpack (a folding barricade unfolded across a gap), packed up
         /// whole again (<c>CampRules.BuildingFor</c>); empty otherwise.

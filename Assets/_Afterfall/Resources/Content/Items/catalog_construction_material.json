@@ -4237,7 +4237,7 @@
  {
   "id": "paint",
   "name": "Paint",
-  "description": "Paint. Paint.",
+  "description": "Paint. A tin of sage-green emulsion: with a brush, it paints the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "paint",
@@ -4266,7 +4266,7 @@
   "art": {
    "shape": "can",
    "colors": [
-    "#E8E6E0",
+    "#8FA287",
     "#B8BCC2"
    ]
   },
@@ -4283,12 +4283,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "paint",
+   "tool": "paint"
+  }
  },
  {
   "id": "paint_light",
   "name": "Light Paint",
-  "description": "Light Paint. Paint.",
+  "description": "Light Paint. A tin of cream emulsion: with a brush, it paints the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "paint",
@@ -4306,7 +4310,7 @@
   "art": {
    "shape": "can",
    "colors": [
-    "#E8E6E0",
+    "#E8DFC8",
     "#B8BCC2"
    ]
   },
@@ -4323,7 +4327,11 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "paint_light",
+   "tool": "paint"
+  }
  },
  {
   "id": "paperclip",
@@ -5848,7 +5856,7 @@
  {
   "id": "spray_paint",
   "name": "Spray Paint",
-  "description": "Spray Paint. Paint.",
+  "description": "Spray Paint. A can of slate-grey paint that needs no brush: it sprays the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "paint",
@@ -5865,7 +5873,7 @@
   "art": {
    "shape": "spray_can",
    "colors": [
-    "#E8E6E0",
+    "#6F7C88",
     "#B8BCC2"
    ]
   },
@@ -5882,7 +5890,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "spray_paint"
+  }
  },
  {
   "id": "stone_block",
@@ -6424,8 +6435,8 @@
  },
  {
   "id": "wallpaper",
-  "name": "Wallpaper",
-  "description": "Wallpaper. A component.",
+  "name": "Floral Wallpaper",
+  "description": "Floral Wallpaper. A roll printed with small flowers: with a bucket of paste and a brush, it papers the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -6439,7 +6450,7 @@
   "maxStack": 10,
   "weight": 0.522,
   "maxDurability": 0,
-  "icon": "W",
+  "icon": "FW",
   "color": "#8A8F96",
   "art": {
    "shape": "wallpaper",
@@ -6460,12 +6471,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "wallpaper",
+   "tool": "paint",
+   "with": "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
+  }
  },
  {
   "id": "wallpaper_chevron",
-  "name": "Wallpaper Chevron",
-  "description": "Wallpaper Chevron. A component.",
+  "name": "Chevron Wallpaper",
+  "description": "Chevron Wallpaper. A roll in zigzag bands: with a bucket of paste and a brush, it papers the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -6477,7 +6493,7 @@
   "maxStack": 10,
   "weight": 0.557,
   "maxDurability": 0,
-  "icon": "WC",
+  "icon": "CW",
   "color": "#8A8F96",
   "art": {
    "shape": "wallpaper_chevron",
@@ -6498,12 +6514,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "wallpaper_chevron",
+   "tool": "paint",
+   "with": "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
+  }
  },
  {
   "id": "wallpaper_diamond",
   "name": "Diamond Wallpaper",
-  "description": "Diamond Wallpaper. A component.",
+  "description": "Diamond Wallpaper. A roll printed with a lattice of diamonds: with a bucket of paste and a brush, it papers the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -6536,12 +6557,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "wallpaper_diamond",
+   "tool": "paint",
+   "with": "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
+  }
  },
  {
   "id": "wallpaper_stripe",
-  "name": "Wallpaper Stripe",
-  "description": "Wallpaper Stripe. A component.",
+  "name": "Striped Wallpaper",
+  "description": "Striped Wallpaper. A roll in broad stripes: with a bucket of paste and a brush, it papers the inside of one wall.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -6554,7 +6580,7 @@
   "maxStack": 10,
   "weight": 0.543,
   "maxDurability": 0,
-  "icon": "WS",
+  "icon": "SW",
   "color": "#8A8F96",
   "art": {
    "shape": "wallpaper_stripe",
@@ -6575,7 +6601,12 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "wallFinish": {
+   "finish": "wallpaper_stripe",
+   "tool": "paint",
+   "with": "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
+  }
  },
  {
   "id": "welding_rods",
