@@ -99,6 +99,9 @@ namespace Afterfall.Domain.AI
         public Func<float> SightFactor { get; set; }
 
         public Func<float> HearingFactor { get; set; }
+
+        /// <summary>Metres lit by the survivor's carried light (0 when none is on): a lit survivor is seen at night as by day.</summary>
+        public Func<float> PlayerLightRadius { get; set; }
         public NoiseBoard Noise { get; } = new NoiseBoard();
         public IZombieWorldAdapter Adapter { get; set; } = new DirectZombieAdapter();
 
@@ -129,6 +132,7 @@ namespace Afterfall.Domain.AI
             float daylight = _world.Clock.Daylight01;
             float sightFactor = SightFactor?.Invoke() ?? 1f;
             float hearingFactor = HearingFactor?.Invoke() ?? 1f;
+            float playerDaylight = (PlayerLightRadius?.Invoke() ?? 0f) > 0f ? 1f : daylight;
             var toRemove = new List<EntityId>();
 
             var ids = new List<EntityId>(_world.Zombies.Keys);
@@ -152,7 +156,7 @@ namespace Afterfall.Domain.AI
                     if (alive && p.TargetDistance <= a.SightRange * 1.2f)
                     {
                         bool los = Adapter.HasLineOfSight(z, player.Position);
-                        p.TargetVisible = PerceptionRules.CanSee(z, a, player.Position, daylight, player.Activity.Crouching, player.Activity.Sprinting, los, sightFactor);
+                        p.TargetVisible = PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, los, sightFactor);
                     }
                 }
                 // Colonists are prey too: the nearest visible living one wins if closer than a visible player.

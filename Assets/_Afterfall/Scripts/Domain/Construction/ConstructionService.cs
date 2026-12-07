@@ -251,6 +251,8 @@ namespace Afterfall.Domain.Construction
             s.Delivered.Clear();
             StructureFactory.InitializeComponents(_world, _content, s);
             _world.RegisterStructureInventories(s);
+            // A new fire is laid, not lit: it needs fuel and a flame (matches, a lighter).
+            if (s.Heater != null) s.Enabled = false;
             if (s.Power != null)
             {
                 PowerLinker.AutoConnect(_world, _content, s);

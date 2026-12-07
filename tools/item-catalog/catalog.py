@@ -48,7 +48,7 @@ FAMILY_PRIORITY = ["farming", "food", "drink", "medical", "firearm", "ammunition
 
 SYSTEM_NOTES = {
     "wear": "equipment slots (worn items)", "container": "bags with their own contents", "readable": "reading",
-    "firearm": "firearms and ammunition", "explosive": "thrown and placed devices", "farming": "crops beyond potatoes",
+    "firearm": "firearms", "ammo": "ammunition and magazines", "attachment": "firearm accessories", "explosive": "thrown and placed devices", "farming": "crops beyond potatoes",
     "animals": "animal husbandry", "fishing": "fishing", "trapping": "trapping", "sleep": "sleeping gear", "camp": "tents",
     "light": "hand-held lights", "fire_start": "lighting fires with tools", "radio": "radios", "power": "portable power",
     "electronics": "electrical devices", "vehicle_parts": "fitting vehicle parts", "locks": "padlocks and spare keys",
@@ -209,7 +209,8 @@ def load_json(path):
 # The sweep check (CatalogSweepTests) that proves each need works for an item.
 NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "container": "container", "food": "food", "fluid": "fluid", "consumable": "consumable", "melee": "melee", "harvest": "harvest",
                  "fuel": "fuel", "material": "material", "tool:chop": "harvest", "tool:mine": "harvest", "tool:hammer": "hammer",
-                 "tool:cut": "harvest"}
+                 "tool:cut": "harvest", "firearm": "firearm", "ammo": "ammo", "attachment": "attachment", "light": "light",
+                 "fire_start": "fire_start"}
 
 
 def implemented(m, caps=None):

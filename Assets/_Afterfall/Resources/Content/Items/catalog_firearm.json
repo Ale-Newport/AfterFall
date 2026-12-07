@@ -2,7 +2,7 @@
  {
   "id": "assault_rifle",
   "name": "Assault Rifle",
-  "description": "Assault Rifle. A firearm; without its ammunition it is a club.",
+  "description": "Assault Rifle. A firearm that takes a 30-round magazine. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -56,12 +56,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "556_rounds",
+   "magazine": "rifle_magazine",
+   "capacity": 0,
+   "damage": 34,
+   "range": 55,
+   "accuracy": 0.84,
+   "pellets": 1,
+   "noise": 75,
+   "cooldown": 0.15,
+   "reloadSeconds": 2.4,
+   "jamChance": 0.015,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "bolt_rifle",
   "name": "Bolt Rifle",
-  "description": "Bolt Rifle. A firearm; without its ammunition it is a club.",
+  "description": "Bolt Rifle. A firearm that holds 5 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -114,12 +133,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "308_rounds",
+   "magazine": "",
+   "capacity": 5,
+   "damage": 70,
+   "range": 90,
+   "accuracy": 0.92,
+   "pellets": 1,
+   "noise": 90,
+   "cooldown": 1.2,
+   "reloadSeconds": 3.0,
+   "jamChance": 0.006,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "double_barrel_shotgun",
   "name": "Double Barrel Shotgun",
-  "description": "Double Barrel Shotgun. A firearm; without its ammunition it is a club.",
+  "description": "Double Barrel Shotgun. A firearm that holds 2 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "shotgun",
@@ -172,12 +210,32 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "shotgun_shells",
+   "magazine": "",
+   "capacity": 2,
+   "damage": 24,
+   "range": 14,
+   "accuracy": 0.9,
+   "pellets": 3,
+   "noise": 82,
+   "cooldown": 0.35,
+   "reloadSeconds": 2.4,
+   "jamChance": 0.004,
+   "slots": [
+    "optic",
+    "rail",
+    "barrel",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "double_barrel_shotgun_sawnoff",
   "name": "Sawnoff Double Barrel Shotgun",
-  "description": "Sawnoff Double Barrel Shotgun. A firearm; without its ammunition it is a club.",
+  "description": "Sawnoff Double Barrel Shotgun. A firearm that holds 2 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "shotgun",
@@ -230,12 +288,30 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "shotgun_shells",
+   "magazine": "",
+   "capacity": 2,
+   "damage": 26,
+   "range": 9,
+   "accuracy": 0.94,
+   "pellets": 4,
+   "noise": 86,
+   "cooldown": 0.35,
+   "reloadSeconds": 2.2,
+   "jamChance": 0.004,
+   "slots": [
+    "optic",
+    "rail",
+    "barrel"
+   ]
+  }
  },
  {
   "id": "heavy_pistol",
   "name": "Heavy Pistol",
-  "description": "Heavy Pistol. A firearm; without its ammunition it is a club.",
+  "description": "Heavy Pistol. A firearm that takes a 8-round magazine. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "pistol",
@@ -285,12 +361,29 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "45_rounds",
+   "magazine": "pistol_magazine_heavy",
+   "capacity": 0,
+   "damage": 34,
+   "range": 22,
+   "accuracy": 0.78,
+   "pellets": 1,
+   "noise": 48,
+   "cooldown": 0.45,
+   "reloadSeconds": 1.8,
+   "jamChance": 0.012,
+   "slots": [
+    "optic",
+    "rail"
+   ]
+  }
  },
  {
   "id": "hunting_rifle",
   "name": "Hunting Rifle",
-  "description": "Hunting Rifle. A firearm; without its ammunition it is a club.",
+  "description": "Hunting Rifle. A firearm that holds 4 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -343,12 +436,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "308_rounds",
+   "magazine": "",
+   "capacity": 4,
+   "damage": 66,
+   "range": 80,
+   "accuracy": 0.9,
+   "pellets": 1,
+   "noise": 88,
+   "cooldown": 1.1,
+   "reloadSeconds": 3.0,
+   "jamChance": 0.006,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "lever_carbine",
   "name": "Lever Carbine",
-  "description": "Lever Carbine. A firearm; without its ammunition it is a club.",
+  "description": "Lever Carbine. A firearm that holds 6 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -401,12 +513,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "3030_rounds",
+   "magazine": "",
+   "capacity": 6,
+   "damage": 48,
+   "range": 50,
+   "accuracy": 0.84,
+   "pellets": 1,
+   "noise": 78,
+   "cooldown": 0.65,
+   "reloadSeconds": 3.2,
+   "jamChance": 0.008,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "lever_rifle",
   "name": "Lever Rifle",
-  "description": "Lever Rifle. A firearm; without its ammunition it is a club.",
+  "description": "Lever Rifle. A firearm that holds 7 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -459,12 +590,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "3030_rounds",
+   "magazine": "",
+   "capacity": 7,
+   "damage": 50,
+   "range": 60,
+   "accuracy": 0.86,
+   "pellets": 1,
+   "noise": 80,
+   "cooldown": 0.7,
+   "reloadSeconds": 3.4,
+   "jamChance": 0.008,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "magnum_pistol",
   "name": "Magnum Pistol",
-  "description": "Magnum Pistol. A firearm; without its ammunition it is a club.",
+  "description": "Magnum Pistol. A firearm that takes a 7-round magazine. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "pistol",
@@ -514,12 +664,29 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "44_rounds",
+   "magazine": "magnum_pistol_magazine",
+   "capacity": 0,
+   "damage": 46,
+   "range": 26,
+   "accuracy": 0.74,
+   "pellets": 1,
+   "noise": 55,
+   "cooldown": 0.6,
+   "reloadSeconds": 2.0,
+   "jamChance": 0.015,
+   "slots": [
+    "optic",
+    "rail"
+   ]
+  }
  },
  {
   "id": "pistol",
   "name": "Pistol",
-  "description": "Pistol. A firearm; without its ammunition it is a club.",
+  "description": "Pistol. A firearm that takes a 15-round magazine. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "pistol",
@@ -569,12 +736,29 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "9mm_rounds",
+   "magazine": "pistol_magazine",
+   "capacity": 0,
+   "damage": 28,
+   "range": 22,
+   "accuracy": 0.8,
+   "pellets": 1,
+   "noise": 45,
+   "cooldown": 0.35,
+   "reloadSeconds": 1.8,
+   "jamChance": 0.012,
+   "slots": [
+    "optic",
+    "rail"
+   ]
+  }
  },
  {
   "id": "revolver",
   "name": "Revolver",
-  "description": "Revolver. A firearm; without its ammunition it is a club.",
+  "description": "Revolver. A firearm that holds 6 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "revolver",
@@ -624,12 +808,28 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "357_rounds",
+   "magazine": "",
+   "capacity": 6,
+   "damage": 40,
+   "range": 24,
+   "accuracy": 0.8,
+   "pellets": 1,
+   "noise": 52,
+   "cooldown": 0.55,
+   "reloadSeconds": 3.0,
+   "jamChance": 0.004,
+   "slots": [
+    "optic"
+   ]
+  }
  },
  {
   "id": "revolver_long",
   "name": "Long Revolver",
-  "description": "Long Revolver. A firearm; without its ammunition it is a club.",
+  "description": "Long Revolver. A firearm that holds 6 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "revolver",
@@ -679,12 +879,28 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "44_rounds",
+   "magazine": "",
+   "capacity": 6,
+   "damage": 48,
+   "range": 30,
+   "accuracy": 0.82,
+   "pellets": 1,
+   "noise": 58,
+   "cooldown": 0.6,
+   "reloadSeconds": 3.2,
+   "jamChance": 0.004,
+   "slots": [
+    "optic"
+   ]
+  }
  },
  {
   "id": "revolver_short",
   "name": "Short Revolver",
-  "description": "Short Revolver. A firearm; without its ammunition it is a club.",
+  "description": "Short Revolver. A firearm that holds 5 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "revolver",
@@ -734,12 +950,28 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "38_rounds",
+   "magazine": "",
+   "capacity": 5,
+   "damage": 26,
+   "range": 14,
+   "accuracy": 0.74,
+   "pellets": 1,
+   "noise": 42,
+   "cooldown": 0.5,
+   "reloadSeconds": 2.8,
+   "jamChance": 0.004,
+   "slots": [
+    "optic"
+   ]
+  }
  },
  {
   "id": "semi_auto_rifle",
   "name": "Semi Auto Rifle",
-  "description": "Semi Auto Rifle. A firearm; without its ammunition it is a club.",
+  "description": "Semi Auto Rifle. A firearm that takes a 20-round magazine. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -792,12 +1024,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "308_rounds",
+   "magazine": "battle_rifle_magazine",
+   "capacity": 0,
+   "damage": 52,
+   "range": 65,
+   "accuracy": 0.84,
+   "pellets": 1,
+   "noise": 85,
+   "cooldown": 0.35,
+   "reloadSeconds": 2.6,
+   "jamChance": 0.015,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "shotgun",
   "name": "Shotgun",
-  "description": "Shotgun. A firearm; without its ammunition it is a club.",
+  "description": "Shotgun. A firearm that holds 6 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "shotgun",
@@ -850,12 +1101,32 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "shotgun_shells",
+   "magazine": "",
+   "capacity": 6,
+   "damage": 22,
+   "range": 14,
+   "accuracy": 0.9,
+   "pellets": 3,
+   "noise": 80,
+   "cooldown": 0.9,
+   "reloadSeconds": 3.6,
+   "jamChance": 0.01,
+   "slots": [
+    "optic",
+    "rail",
+    "barrel",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "shotgun_sawnoff",
   "name": "Sawnoff Shotgun",
-  "description": "Sawnoff Shotgun. A firearm; without its ammunition it is a club.",
+  "description": "Sawnoff Shotgun. A firearm that holds 4 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "shotgun",
@@ -908,12 +1179,30 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "shotgun_shells",
+   "magazine": "",
+   "capacity": 4,
+   "damage": 24,
+   "range": 9,
+   "accuracy": 0.94,
+   "pellets": 4,
+   "noise": 85,
+   "cooldown": 0.9,
+   "reloadSeconds": 3.2,
+   "jamChance": 0.012,
+   "slots": [
+    "optic",
+    "rail",
+    "barrel"
+   ]
+  }
  },
  {
   "id": "tactical_shotgun",
   "name": "Tactical Shotgun",
-  "description": "Tactical Shotgun. A firearm; without its ammunition it is a club.",
+  "description": "Tactical Shotgun. A firearm that holds 8 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "shotgun",
@@ -966,12 +1255,32 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "shotgun_shells",
+   "magazine": "",
+   "capacity": 8,
+   "damage": 22,
+   "range": 15,
+   "accuracy": 0.92,
+   "pellets": 3,
+   "noise": 80,
+   "cooldown": 0.8,
+   "reloadSeconds": 3.8,
+   "jamChance": 0.01,
+   "slots": [
+    "optic",
+    "rail",
+    "barrel",
+    "stock",
+    "sling"
+   ]
+  }
  },
  {
   "id": "varmint_rifle",
   "name": "Varmint Rifle",
-  "description": "Varmint Rifle. A firearm; without its ammunition it is a club.",
+  "description": "Varmint Rifle. A firearm that holds 5 rounds. Loud enough to draw every infected nearby; without ammunition it is a club.",
   "category": "Tool",
   "family": "firearm",
   "subcategory": "rifle",
@@ -1024,6 +1333,25 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firearm": {
+   "ammo": "556_rounds",
+   "magazine": "",
+   "capacity": 5,
+   "damage": 36,
+   "range": 70,
+   "accuracy": 0.92,
+   "pellets": 1,
+   "noise": 70,
+   "cooldown": 0.9,
+   "reloadSeconds": 2.8,
+   "jamChance": 0.006,
+   "slots": [
+    "optic",
+    "rail",
+    "stock",
+    "sling"
+   ]
+  }
  }
 ]

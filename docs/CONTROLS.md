@@ -17,12 +17,13 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 | Crouch | C or Left Ctrl (toggle) | Quieter, slower; stands only with room above | No |
 | Jump | Space | Uses stamina | No |
 | Interact | E | Pick up, open, search, talk, get on a ladder (at its foot or from its landing), use a part of a vehicle; hold E on a blueprint to build, on a burnt-out wreck to salvage | No |
-| Attack / harvest / throw | Left mouse button | With the held tool or weapon; a held stone is thrown where you aim (it lands as a pickup and the infected go to the noise); never salvages wrecks | No |
+| Attack / harvest / throw / shoot | Left mouse button | With the held tool or weapon; a held stone is thrown where you aim (it lands as a pickup and the infected go to the noise); a loaded firearm fires along the crosshair (loud: the infected far around hear it), an empty one is swung as a club; never salvages wrecks | No |
 | Cancel placement | Right mouse button | | No |
 | Hotbar | 1 – 8 | Equip the slot's item | No |
 | Drop held item | Q | | No |
 | Demolish / smash window | X (hold) | Removes your structure; at a locked vehicle, smashes a window (loud) | No |
-| Rotate blueprint / vehicle window | R | Rotates while placing; at a vehicle opens its window | No |
+| Rotate blueprint / vehicle window / reload | R | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam | No |
+| Carried light | L | A torch, lantern or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter | No |
 | Vehicle part's second action | F | Close a door, raise a tailgate, siphon fuel into a jerrycan | No |
 
 ## Vehicles

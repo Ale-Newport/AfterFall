@@ -291,6 +291,67 @@ namespace Afterfall.Presentation.UI
             return sb.ToString();
         }
 
+        /// <summary>What the gear buttons depend on: rounds, magazine, jam and accessories; a light on or spent; a fire to light.</summary>
+        private string GearKey(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items)
+        {
+            if (d.Firearm == null && d.Magazine == null && d.Light == null && d.FireStarter == null) return "";
+            var sb = new System.Text.StringBuilder("|g");
+            if (d.Firearm != null || d.Magazine != null) sb.Append(ItemState.StackKey(st.State));
+            if (d.Light != null) sb.Append(LightRules.IsOn(st) ? "on" : "off");
+            if (LightRules.Spent(st) > 0f) sb.Append("spent");
+            if (d.FireStarter != null && Gc.Session.UnlitFireNear(Gc.Session.Player.Position) != null) sb.Append("fire");
+            if (d.Firearm != null)
+                for (int i = 0; i < inv.SlotCount; i++)
+                {
+                    ItemStack p = inv.GetSlot(i);
+                    if (!p.IsEmpty && items.TryGet(p.ItemId, out ItemDefinition pd) && pd.Attachment != null && FirearmRules.Fits(d, pd, out _)) sb.Append(',').Append(i);
+                }
+            return sb.ToString();
+        }
+
+        /// <summary>Reload, unload, fit and remove accessories; switch a light; refill; light a fire nearby.</summary>
+        private void GearActions(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items, int slot)
+        {
+            if (d.Firearm != null || d.Magazine != null)
+            {
+                string load = d.Magazine != null ? "Load" : FirearmRules.IsJammed(st) ? "Clear jam" : "Reload";
+                _detailActions.Add(UiKit.Btn(load, () => Report(Gc.Reload(slot)), "btn--small"));
+                if (FirearmRules.Rounds(st) > 0 || FirearmRules.InsertedMagazine(st) != null)
+                    _detailActions.Add(UiKit.Btn("Unload", () => Report(Gc.Session.Unload(slot)), "btn--small"));
+            }
+            if (d.Firearm != null)
+            {
+                IReadOnlyList<string> parts = FirearmRules.Parts(st);
+                for (int p = 0; p < parts.Count; p++)
+                {
+                    int index = p;
+                    _detailActions.Add(UiKit.Btn($"Remove {items.NameOf(parts[p])}", () => Report(Gc.Session.Detach(slot, index)), "btn--small"));
+                }
+                var offered = new HashSet<string>();
+                for (int b = 0; b < inv.SlotCount && offered.Count < 3; b++)
+                {
+                    ItemStack pb = inv.GetSlot(b);
+                    if (pb.IsEmpty || offered.Contains(pb.ItemId) || !items.TryGet(pb.ItemId, out ItemDefinition pd) || pd.Attachment == null || !FirearmRules.Fits(d, pd, out _)) continue;
+                    offered.Add(pb.ItemId);
+                    int partSlot = b;
+                    _detailActions.Add(UiKit.Btn($"Fit {pd.Name}", () => Report(Gc.Session.Attach(slot, partSlot)), "btn--small"));
+                }
+            }
+            if (d.Light != null)
+            {
+                bool on = LightRules.IsOn(st);
+                string label = d.Light.NeedsFlame ? (on ? "Put out" : "Light") : on ? "Switch off" : "Switch on";
+                _detailActions.Add(UiKit.Btn(label, () => Report(Gc.Session.ToggleLight(slot)), "btn--small"));
+            }
+            if (!string.IsNullOrEmpty(d.Light?.Refill ?? d.FireStarter?.Refill) && LightRules.Spent(st) > 0f)
+                _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            if (d.FireStarter != null && Gc.Session.UnlitFireNear(Gc.Session.Player.Position) is Structure fire)
+            {
+                EntityId fireId = fire.Id;
+                _detailActions.Add(UiKit.Btn("Light the fire", () => Report(Gc.LightFire(fireId, slot)), "btn--small"));
+            }
+        }
+
         private void RefreshDetail(Inventory inv, ItemCatalog items)
         {
             ItemStack st = _selected >= 0 ? inv.GetSlot(_selected) : ItemStack.Empty;
@@ -345,8 +406,19 @@ namespace Afterfall.Presentation.UI
                 if (inside.Count > 0) lines.Add("Inside: " + string.Join(", ", inside.Select(c => $"{c.Quantity} {items.NameOf(c.ItemId)}")));
             }
             if (d.IsSalvageable) lines.Add("Breaks down into: " + string.Join(", ", d.Salvage.Select(x => $"{x.Quantity} {Gc.Session.Content.Items.NameOf(x.ItemId)}")));
+            if (d.Firearm != null)
+            {
+                ShotStats shot = FirearmRules.Stats(d, st, items);
+                lines.Add($"Firearm: {FirearmRules.Describe(d, st, items)}");
+                lines.Add($"Damage {shot.Damage:0}{(shot.Pellets > 1 ? $" ×{shot.Pellets} pellets" : "")} · range {shot.Range:0} m · accuracy {shot.Accuracy * 100f:0} % · heard {shot.Noise:0} m away · jams {FirearmRules.JamChance(d, st) * 100f:0.#} %");
+            }
+            if (d.Magazine != null) lines.Add($"Magazine: {FirearmRules.Describe(d, st, items)}");
+            if (d.Attachment != null)
+                lines.Add($"Firearm accessory ({d.Attachment.Slot})" + (d.Attachment.Fits != null && d.Attachment.Fits.Length > 0 ? " for " + string.Join(", ", d.Attachment.Fits) : ""));
+            if (d.Light != null) lines.Add("Light: " + LightRules.Describe(d, st, items));
+            if (d.FireStarter != null) lines.Add(FireStartRules.Describe(d, st, items));
             _detailText.text = string.Join("\n", lines);
-            string bagKey = BagKey(inv, st, items);
+            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();
@@ -380,6 +452,7 @@ namespace Afterfall.Presentation.UI
                         shown++;
                     }
                 }
+                GearActions(inv, st, d, items, slot);
                 _detailActions.Add(UiKit.Btn("Drop 1", () => Report(Gc.Session.DropFromSlot(slot, 1)), "btn--small"));
                 _detailActions.Add(UiKit.Btn("Drop stack", () => { Report(Gc.Session.DropFromSlot(slot, 9999)); _selected = -1; }, "btn--small"));
             }
@@ -561,7 +634,12 @@ namespace Afterfall.Presentation.UI
             var statusRow = Root.Put(UiKit.Div("row"));
             _status = statusRow.Put(UiKit.Text("", "subtitle"));
             statusRow.Add(UiKit.Div("spacer"));
-            _toggle = statusRow.Put(UiKit.Btn("Switch off", () => { Report(Gc.Session.ToggleEnabled(_id)); }, "btn--small"));
+            _toggle = statusRow.Put(UiKit.Btn("Switch off", () =>
+            {
+                // A fire is lit by hand at the fire (the survivor crouches and strikes a match); the rest switch.
+                bool light = Gc.Session.World.Structures.TryGetValue(_id, out Structure fs) && fs.Heater != null && !fs.Enabled;
+                Report(light ? Gc.LightFire(_id) : Gc.Session.ToggleEnabled(_id));
+            }, "btn--small"));
             statusRow.Add(UiKit.Btn("Repair", () => Report(Gc.Session.Repair(_id)), "btn--small"));
             _detail = Root.Put(UiKit.Text("", "wrap"));
             _progress = Root.Put(new Bar(new Color(0.8f, 0.6f, 0.25f)));

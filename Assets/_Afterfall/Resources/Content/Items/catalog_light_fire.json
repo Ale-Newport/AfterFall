@@ -2,7 +2,7 @@
  {
   "id": "blow_torch",
   "name": "Blow Torch",
-  "description": "Blow Torch. A light.",
+  "description": "Blow Torch. Lights campfires, candles, torches and lanterns: 60 lights, refilled with a propane refill.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -41,12 +41,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 60,
+   "reliability": 0.98,
+   "refill": "propane_refill"
+  }
  },
  {
   "id": "candle",
   "name": "Candle",
-  "description": "Candle. A light.",
+  "description": "Candle. Lights 4 m around you for 6 hours until it burns down. Lit with a flame.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -57,7 +62,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.356,
+  "weight": 0.134,
   "maxDurability": 0,
   "icon": "C",
   "color": "#2E5E9E",
@@ -86,12 +91,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "light": {
+   "radius": 4,
+   "hours": 6,
+   "power": "flame",
+   "refill": "",
+   "needsFlame": true,
+   "burnsAway": true
+  }
  },
  {
   "id": "candle_box",
   "name": "Box of Candles",
-  "description": "Box of Candles. A light.",
+  "description": "Box of Candles. Open it for the candles inside.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -135,7 +148,7 @@
  {
   "id": "flash_light_angle_head",
   "name": "Light Flash Angle Head",
-  "description": "Light Flash Angle Head. A light.",
+  "description": "Light Flash Angle Head. Lights 12 m around you for 10 hours on batteries; refill with fresh batteries. The infected see a light at night.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -175,6 +188,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 12,
+   "hours": 10,
+   "power": "battery",
+   "refill": "battery_box",
+   "needsFlame": false,
+   "burnsAway": false
+  },
   "salvage": [
    "copper_wire:1",
    "scrap_metal:1"
@@ -183,7 +204,7 @@
  {
   "id": "flash_light_angle_head_army",
   "name": "Light Army Flash Angle Head",
-  "description": "Light Army Flash Angle Head. A light.",
+  "description": "Light Army Flash Angle Head. Lights 13 m around you for 12 hours on batteries; refill with fresh batteries. The infected see a light at night.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -223,6 +244,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 13,
+   "hours": 12,
+   "power": "battery",
+   "refill": "battery_box",
+   "needsFlame": false,
+   "burnsAway": false
+  },
   "salvage": [
    "copper_wire:1",
    "scrap_metal:1"
@@ -231,7 +260,7 @@
  {
   "id": "flashlight_crafted",
   "name": "Crafted Flashlight",
-  "description": "Crafted Flashlight. A light.",
+  "description": "Crafted Flashlight. Lights 11 m around you for 8 hours on batteries; refill with fresh batteries. The infected see a light at night.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -271,6 +300,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 11,
+   "hours": 8,
+   "power": "battery",
+   "refill": "battery_box",
+   "needsFlame": false,
+   "burnsAway": false
+  },
   "salvage": [
    "copper_wire:1",
    "scrap_metal:1"
@@ -279,7 +316,7 @@
  {
   "id": "hand_torch",
   "name": "Hand Torch",
-  "description": "Hand Torch. A light.",
+  "description": "Hand Torch. Lights 10 m around you for 8 hours on batteries; refill with fresh batteries. The infected see a light at night.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -294,7 +331,7 @@
   "icon": "HT",
   "color": "#E8E6E0",
   "art": {
-   "shape": "torch",
+   "shape": "flashlight",
    "colors": [
     "#E8E6E0"
    ]
@@ -318,12 +355,24 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "light": {
+   "radius": 10,
+   "hours": 8,
+   "power": "battery",
+   "refill": "battery_box",
+   "needsFlame": false,
+   "burnsAway": false
+  },
+  "salvage": [
+   "copper_wire:1",
+   "scrap_metal:1"
   ]
  },
  {
   "id": "lantern_electric_crafted",
   "name": "Crafted Lantern Electric",
-  "description": "Crafted Lantern Electric. A light.",
+  "description": "Crafted Lantern Electric. Lights 9 m around you for 14 hours on batteries; refill with fresh batteries. The infected see a light at night.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -363,6 +412,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 9,
+   "hours": 14,
+   "power": "battery",
+   "refill": "battery_box",
+   "needsFlame": false,
+   "burnsAway": false
+  },
   "salvage": [
    "copper_wire:1",
    "scrap_metal:1"
@@ -371,7 +428,7 @@
  {
   "id": "lantern_hurricane",
   "name": "Lantern Hurricane",
-  "description": "Lantern Hurricane. A light.",
+  "description": "Lantern Hurricane. Lights 8 m around you for 10 hours on fuel; refill with oil. Lit with a flame.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -418,6 +475,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 8,
+   "hours": 10,
+   "power": "fuel",
+   "refill": "oil",
+   "needsFlame": true,
+   "burnsAway": false
+  },
   "salvage": [
    "scrap_metal:1"
   ]
@@ -425,7 +490,7 @@
  {
   "id": "lantern_hurricane_forged",
   "name": "Lantern Hurricane Forged",
-  "description": "Lantern Hurricane Forged. A light.",
+  "description": "Lantern Hurricane Forged. Lights 8 m around you for 12 hours on fuel; refill with oil. Lit with a flame.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -466,6 +531,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 8,
+   "hours": 12,
+   "power": "fuel",
+   "refill": "oil",
+   "needsFlame": true,
+   "burnsAway": false
+  },
   "salvage": [
    "scrap_metal:1"
   ]
@@ -473,7 +546,7 @@
  {
   "id": "lantern_propane",
   "name": "Lantern Propane",
-  "description": "Lantern Propane. A light.",
+  "description": "Lantern Propane. Lights 10 m around you for 8 hours on fuel; refill with a propane refill. Lit with a flame.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -513,6 +586,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 10,
+   "hours": 8,
+   "power": "fuel",
+   "refill": "propane_refill",
+   "needsFlame": true,
+   "burnsAway": false
+  },
   "salvage": [
    "scrap_metal:1"
   ]
@@ -520,7 +601,7 @@
  {
   "id": "lighter",
   "name": "Lighter",
-  "description": "Lighter. Lights fires.",
+  "description": "Lighter. Lights campfires, candles, torches and lanterns: 120 lights, refilled with lighter fluid.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "fire_starter",
@@ -529,7 +610,7 @@
    "Base.Lighter"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.054,
   "maxDurability": 0,
   "icon": "L",
@@ -559,12 +640,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 120,
+   "reliability": 0.92,
+   "refill": "lighter_fluid"
+  }
  },
  {
   "id": "lighter_battery",
   "name": "Lighter Battery",
-  "description": "Lighter Battery. Lights fires.",
+  "description": "Lighter Battery. Lights campfires, candles, torches and lanterns: 200 lights, refilled with fresh batteries.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "fire_starter",
@@ -573,7 +659,7 @@
    "Base.Lighter_Battery"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.045,
   "maxDurability": 0,
   "icon": "LB",
@@ -603,12 +689,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 200,
+   "reliability": 0.97,
+   "refill": "battery_box"
+  }
  },
  {
   "id": "lighter_bbq",
   "name": "Lighter Barbecue",
-  "description": "Lighter Barbecue. Lights fires.",
+  "description": "Lighter Barbecue. Lights campfires, candles, torches and lanterns: 150 lights, refilled with lighter fluid.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "fire_starter",
@@ -617,7 +708,7 @@
    "Base.LighterBBQ"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.043,
   "maxDurability": 0,
   "icon": "LB",
@@ -647,12 +738,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 150,
+   "reliability": 0.95,
+   "refill": "lighter_fluid"
+  }
  },
  {
   "id": "lighter_disposable",
   "name": "Lighter Disposable",
-  "description": "Lighter Disposable. Lights fires.",
+  "description": "Lighter Disposable. Lights campfires, candles, torches and lanterns: 100 lights.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "fire_starter",
@@ -661,7 +757,7 @@
    "Base.LighterDisposable"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.051,
   "maxDurability": 0,
   "icon": "LD",
@@ -691,12 +787,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 100,
+   "reliability": 0.9,
+   "refill": ""
+  }
  },
  {
   "id": "lighter_fluid",
   "name": "Lighter Fluid",
-  "description": "Lighter Fluid. Lights fires.",
+  "description": "Lighter Fluid. Refills a lighter.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "fire_starter",
@@ -706,20 +807,20 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.043,
+  "weight": 0.258,
   "maxDurability": 0,
   "icon": "LF",
-  "color": "#C9A227",
+  "color": "#E8E6E0",
   "art": {
    "shape": "bottle",
    "colors": [
-    "#C9A227"
+    "#E8E6E0"
    ]
   },
   "loot": [
    {
     "in": "kitchen",
-    "weight": 0.6,
+    "weight": 0.4,
     "min": 1,
     "max": 1
    },
@@ -730,7 +831,7 @@
     "max": 1
    },
    {
-    "in": "counter",
+    "in": "toolbox",
     "weight": 0.4,
     "min": 1,
     "max": 1
@@ -740,7 +841,7 @@
  {
   "id": "matchbox",
   "name": "Matchbox",
-  "description": "Matchbox. Lights fires.",
+  "description": "Matchbox. Lights campfires, candles, torches and lanterns: 30 lights.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -749,7 +850,7 @@
    "Base.Matchbox"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.051,
   "maxDurability": 0,
   "icon": "M",
@@ -779,12 +880,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 30,
+   "reliability": 0.85,
+   "refill": ""
+  }
  },
  {
   "id": "matches",
   "name": "Matches",
-  "description": "Matches. Lights fires.",
+  "description": "Matches. Lights campfires, candles, torches and lanterns: 12 lights.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "fire_starter",
@@ -793,7 +899,7 @@
    "Base.Matches"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.056,
   "maxDurability": 0,
   "icon": "M",
@@ -823,12 +929,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fireStarter": {
+   "uses": 12,
+   "reliability": 0.8,
+   "refill": ""
+  }
  },
  {
   "id": "pen_light",
   "name": "Light Pen",
-  "description": "Light Pen. A light.",
+  "description": "Light Pen. Lights 5 m around you for 6 hours on batteries; refill with fresh batteries. The infected see a light at night.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -838,7 +949,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.401,
+  "weight": 0.15,
   "maxDurability": 0,
   "icon": "LP",
   "color": "#C0392B",
@@ -868,6 +979,14 @@
     "max": 1
    }
   ],
+  "light": {
+   "radius": 5,
+   "hours": 6,
+   "power": "battery",
+   "refill": "battery_box",
+   "needsFlame": false,
+   "burnsAway": false
+  },
   "salvage": [
    "copper_wire:1",
    "scrap_metal:1"
@@ -876,7 +995,7 @@
  {
   "id": "propane_refill",
   "name": "Propane Refill",
-  "description": "Propane Refill. A light.",
+  "description": "Propane Refill. Refills a propane lantern or a blowtorch.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -884,9 +1003,9 @@
   "reference": [
    "Base.Propane_Refill"
   ],
-  "handling": "one_hand",
+  "handling": "light",
   "maxStack": 1,
-  "weight": 0.398,
+  "weight": 0.298,
   "maxDurability": 0,
   "icon": "PR",
   "color": "#E8E6E0",
@@ -898,8 +1017,14 @@
   },
   "loot": [
    {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
     "in": "general",
-    "weight": 0.6,
+    "weight": 0.4,
     "min": 1,
     "max": 1
    },
@@ -908,19 +1033,13 @@
     "weight": 0.4,
     "min": 1,
     "max": 1
-   },
-   {
-    "in": "kitchen",
-    "weight": 0.2,
-    "min": 1,
-    "max": 1
    }
   ]
  },
  {
   "id": "torch",
   "name": "Torch",
-  "description": "Torch. A light.",
+  "description": "Torch. Lights 7 m around you for 2 hours until it burns down. Lit with a flame.",
   "category": "Tool",
   "family": "light_fire",
   "subcategory": "light",
@@ -933,11 +1052,13 @@
   "weight": 0.383,
   "maxDurability": 0,
   "icon": "T",
-  "color": "#E8E6E0",
+  "color": "#7A5634",
   "art": {
    "shape": "torch",
    "colors": [
-    "#E8E6E0"
+    "#7A5634",
+    "#3A2E24",
+    "#F39C12"
    ]
   },
   "loot": [
@@ -959,6 +1080,14 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "light": {
+   "radius": 7,
+   "hours": 2,
+   "power": "flame",
+   "refill": "",
+   "needsFlame": true,
+   "burnsAway": true
+  }
  }
 ]

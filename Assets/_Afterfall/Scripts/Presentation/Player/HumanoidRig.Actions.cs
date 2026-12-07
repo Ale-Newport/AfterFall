@@ -41,7 +41,13 @@ namespace Afterfall.Presentation
         /// <summary>Ducking in through a door (entering a vehicle).</summary>
         EnterVehicle,
         /// <summary>Climbing out and straightening up.</summary>
-        ExitVehicle
+        ExitVehicle,
+        /// <summary>A firearm raised in both hands to the shoulder, the kick of the shot, and lowered.</summary>
+        Shoot,
+        /// <summary>The weapon held low, the left hand down to the belt and back up to seat a magazine or rounds.</summary>
+        Reload,
+        /// <summary>Crouched at a fire, striking a match or a lighter and cupping the flame down to the kindling.</summary>
+        Kindle
     }
 
     /// <summary>
@@ -74,6 +80,9 @@ namespace Afterfall.Presentation
                 case BodyAction.Repair: return 1.2f;
                 case BodyAction.EnterVehicle: return 0.7f;
                 case BodyAction.ExitVehicle: return 0.6f;
+                case BodyAction.Shoot: return 0.55f;
+                case BodyAction.Reload: return 1.1f;
+                case BodyAction.Kindle: return 1.6f;
                 default: return 0.5f;
             }
         }
@@ -94,6 +103,9 @@ namespace Afterfall.Presentation
                 case BodyAction.Eat: return 0.45f;
                 case BodyAction.Drink: return 0.4f;
                 case BodyAction.EnterVehicle: return 0.6f;
+                case BodyAction.Shoot: return 0.3f;
+                case BodyAction.Reload: return 0.72f;
+                case BodyAction.Kindle: return 0.6f;
                 default: return 0.45f;
             }
         }
@@ -104,7 +116,7 @@ namespace Afterfall.Presentation
         /// <summary>Actions that bend the whole body (walking off cancels them; arm-only actions carry on while walking).</summary>
         public static bool FullBody(BodyAction a) =>
             a == BodyAction.PickUp || a == BodyAction.Search || a == BodyAction.Harvest || a == BodyAction.Repair ||
-            a == BodyAction.Pour || a == BodyAction.EnterVehicle || a == BodyAction.ExitVehicle;
+            a == BodyAction.Pour || a == BodyAction.EnterVehicle || a == BodyAction.ExitVehicle || a == BodyAction.Kindle;
     }
 
     public sealed partial class HumanoidRig
@@ -491,6 +503,59 @@ namespace Afterfall.Presentation
                     // Getting out starts folded (just out of the seat) and straightens up.
                     float k = act == BodyAction.ExitVehicle ? 1f - Ease((t - 0.1f) / 0.9f) : Env(t, 0.4f, 0.4f);
                     return Blend(b, duck, k);
+                }
+                case BodyAction.Shoot:
+                {
+                    // Both hands up at shoulder height along the line of sight; the shot kicks the arms up and the chest back.
+                    Pose aim = b;
+                    aim.ArmR = new Vector3(-86f, -6f, 4f);
+                    aim.ForeR = -8f;
+                    aim.ArmL = new Vector3(-80f, 26f, -6f);
+                    aim.ForeL = -32f;
+                    aim.ChestRot = new Vector3(b.ChestRot.x + 2f, b.ChestRot.y + 8f, 0f);
+                    aim.HeadRot = new Vector3(4f, -4f, 0f);
+                    float kick = t < 0.3f ? 0f : Mathf.Max(0f, 1f - (t - 0.3f) / 0.2f);
+                    aim.ArmR.x -= 16f * kick;
+                    aim.ArmL.x -= 12f * kick;
+                    aim.ChestRot.x -= 5f * kick;
+                    return Blend(b, aim, Env(t, 0.26f, 0.3f));
+                }
+                case BodyAction.Reload:
+                {
+                    Pose hold = b;
+                    hold.ArmR = new Vector3(-48f, -16f, 10f);
+                    hold.ForeR = -78f;
+                    hold.HeadRot = new Vector3(20f, 0f, 0f);
+                    hold.ChestRot.x = b.ChestRot.x + 8f;
+                    Pose fetch = hold;
+                    fetch.ArmL = new Vector3(10f, 12f, -20f);
+                    fetch.ForeL = -42f;
+                    Pose seat = hold;
+                    seat.ArmL = new Vector3(-50f, 30f, -8f);
+                    seat.ForeL = -74f;
+                    Pose cur = t < 0.35f ? Blend(hold, fetch, Ease(t / 0.35f)) : t < 0.72f ? Blend(fetch, seat, Ease((t - 0.35f) / 0.37f)) : seat;
+                    // The magazine seated: a push of the left hand.
+                    if (t >= 0.66f && t < 0.8f) cur.ArmL.x -= 8f * Mathf.Sin((t - 0.66f) / 0.14f * Mathf.PI);
+                    return Blend(b, cur, Env(t, 0.18f, 0.2f));
+                }
+                case BodyAction.Kindle:
+                {
+                    // Down on the heels at the fire: strike (the right hand flicks out along the left), then cup the flame in.
+                    Pose low = b;
+                    low.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - 0.4f, b.Pelvis.z - 0.04f);
+                    low.PelvisRot = new Vector3(16f, b.PelvisRot.y, 0f);
+                    low.ChestRot = new Vector3(30f, 0f, 0f);
+                    low.HeadRot = new Vector3(10f, 0f, 0f);
+                    low.FootL = new Vector3(b.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.12f);
+                    low.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.1f);
+                    low.FootPitchL = 0f;
+                    low.FootPitchR = 25f;
+                    Vector3 fire = _actHasTarget ? ActionTarget(0.25f, 0.5f) : new Vector3(0.05f, 0.25f, 0.5f);
+                    float lift = 1f - Ease((t - 0.55f) / 0.25f);
+                    float flick = Mathf.Clamp01(1f - Mathf.Abs(t - 0.5f) / 0.08f);
+                    AimArm(ref low, true, fire + new Vector3(0.08f + 0.12f * flick, 0.16f * lift, 0.02f * flick));
+                    AimArm(ref low, false, fire + new Vector3(-0.08f, 0.13f * lift, 0f));
+                    return Blend(b, low, Env(t, 0.25f, 0.2f));
                 }
             }
             return p;

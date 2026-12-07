@@ -2,7 +2,7 @@
  {
   "id": "ammo_straps",
   "name": "Ammo Straps",
-  "description": "Ammo Straps. A firearm accessory.",
+  "description": "Ammo Straps. A firearm accessory (sling, rifle/shotgun): reload ×0.7.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "sling",
@@ -35,12 +35,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "sling",
+   "fits": [
+    "rifle",
+    "shotgun"
+   ],
+   "reload": 0.7
+  }
  },
  {
   "id": "choke_tube",
   "name": "Choke Tube",
-  "description": "Choke Tube. A firearm accessory.",
+  "description": "Choke Tube. A firearm accessory (barrel, shotgun): range +3, accuracy +0.04.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "barrel",
@@ -73,12 +81,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "barrel",
+   "fits": [
+    "shotgun"
+   ],
+   "range": 3,
+   "accuracy": 0.04
+  }
  },
  {
   "id": "choke_tube_improved",
   "name": "Choke Tube Improved",
-  "description": "Choke Tube Improved. A firearm accessory.",
+  "description": "Choke Tube Improved. A firearm accessory (barrel, shotgun): range +5, accuracy +0.06.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "barrel",
@@ -111,12 +127,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "barrel",
+   "fits": [
+    "shotgun"
+   ],
+   "range": 5,
+   "accuracy": 0.06
+  }
  },
  {
   "id": "gun_light",
   "name": "Light Gun",
-  "description": "Light Gun. A firearm accessory.",
+  "description": "Light Gun. A firearm accessory (rail): lightRadius 12.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "other",
@@ -149,12 +173,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "rail",
+   "fits": [],
+   "lightRadius": 12
+  }
  },
  {
   "id": "laser",
   "name": "Laser",
-  "description": "Laser. A firearm accessory.",
+  "description": "Laser. A firearm accessory (rail): accuracy +0.08.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "scope",
@@ -187,12 +216,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "rail",
+   "fits": [],
+   "accuracy": 0.08
+  }
  },
  {
   "id": "recoil_pad",
   "name": "Recoil Pad",
-  "description": "Recoil Pad. A firearm accessory.",
+  "description": "Recoil Pad. A firearm accessory (stock, rifle/shotgun): cooldown ×0.85.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "stock",
@@ -225,12 +259,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "stock",
+   "fits": [
+    "rifle",
+    "shotgun"
+   ],
+   "cooldown": 0.85
+  }
  },
  {
   "id": "red_dot",
   "name": "Red Dot",
-  "description": "Red Dot. A firearm accessory.",
+  "description": "Red Dot. A firearm accessory (optic): accuracy +0.1.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "other",
@@ -263,12 +305,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "optic",
+   "fits": [],
+   "accuracy": 0.1
+  }
  },
  {
   "id": "tritium_sights",
   "name": "Tritium Sights",
-  "description": "Tritium Sights. A firearm accessory.",
+  "description": "Tritium Sights. A firearm accessory (optic, pistol/revolver): accuracy +0.07.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "scope",
@@ -301,12 +348,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "optic",
+   "fits": [
+    "pistol",
+    "revolver"
+   ],
+   "accuracy": 0.07
+  }
  },
  {
   "id": "x2_scope",
   "name": "2x Scope",
-  "description": "2x Scope. A firearm accessory.",
+  "description": "2x Scope. A firearm accessory (optic, rifle): range +15, accuracy +0.05.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "scope",
@@ -339,12 +394,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "optic",
+   "fits": [
+    "rifle"
+   ],
+   "range": 15,
+   "accuracy": 0.05
+  }
  },
  {
   "id": "x4_scope",
   "name": "4x Scope",
-  "description": "4x Scope. A firearm accessory.",
+  "description": "4x Scope. A firearm accessory (optic, rifle): range +30, accuracy +0.06, cooldown ×1.1.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "scope",
@@ -377,12 +440,21 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "optic",
+   "fits": [
+    "rifle"
+   ],
+   "range": 30,
+   "accuracy": 0.06,
+   "cooldown": 1.1
+  }
  },
  {
   "id": "x8_scope",
   "name": "8x Scope",
-  "description": "8x Scope. A firearm accessory.",
+  "description": "8x Scope. A firearm accessory (optic, rifle): range +50, accuracy +0.07, cooldown ×1.25.",
   "category": "Mechanical",
   "family": "weapon_part",
   "subcategory": "scope",
@@ -415,6 +487,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "attachment": {
+   "slot": "optic",
+   "fits": [
+    "rifle"
+   ],
+   "range": 50,
+   "accuracy": 0.07,
+   "cooldown": 1.25
+  }
  }
 ]

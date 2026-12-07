@@ -22,6 +22,7 @@ namespace Afterfall.Services
         private float _lastHungerWarn = 100f;
         private float _lastThirstWarn = 100f;
         private float _lastWarmthWarn = 100f;
+        private readonly List<string> _lightNotes = new List<string>();
 
         public PlayerSystem(GameSession session)
         {
@@ -79,6 +80,11 @@ namespace Afterfall.Services
             ItemDefinition read = ReadingRules.Tick(p, _session.Content.Items, dt, w.Clock.SecondsPerGameHour, out string stopped);
             if (stopped != null) _session.Events.Publish(new Notification(stopped, Severity.Info));
             if (read != null) _session.Events.Publish(new Notification(ReadingRules.Finish(read, _session.Tech).Message, Severity.Success));
+
+            // Lights that are on use their battery or fuel; a candle or torch burns away.
+            _lightNotes.Clear();
+            LightRules.Tick(p.Inventory, _session.Content.Items, dt / w.Clock.SecondsPerGameHour, _lightNotes);
+            foreach (string note in _lightNotes) _session.Events.Publish(new Notification(note, Severity.Warning));
 
             RecordAcquisitions(p.Inventory);
 

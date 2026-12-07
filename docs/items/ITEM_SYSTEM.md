@@ -56,6 +56,11 @@ its id.
 | `salvage` | `ItemAmount[]` | breaking the item down into base materials (cloth, scrap metal, wire, boards, parts) | `SalvageRules.BreakDown`: all or nothing, never a bag or vessel that is not empty |
 | `readable` | `ReadableStats` | reading time, subject, technology and recipes taught | `ReadingRules`: reading takes its game minutes standing still (moving, driving or a hit puts it down; saved mid-read), relaxes (stamina), is remembered as `ReadItem` technology progress, and a manual teaches its technology when the prerequisites are known. Recipes taught are not used yet |
 | `tool` | `ToolStats` | gathering, actions (`Can("saw")`), melee: damage, swing style, knockback, critical hits | `HarvestRules`, combat |
+| `firearm` | `FirearmStats` | a firearm: the rounds it takes, its magazine or its own capacity, damage, range, accuracy, pellets, how far it is heard, cooldown, reload time, jam chance, accessory slots | `FirearmRules` + `GameSession.Fire/Reload/Unload/Attach/Detach` (see "Firearms" below) |
+| `magazine` | `MagazineStats` | a detachable magazine: the rounds it takes and how many | `FirearmRules.LoadMagazine`, swapped in by `Reload` |
+| `attachment` | `AttachmentStats` | a firearm accessory: its slot (optic, rail, barrel, stock, sling), the kinds it fits, range, accuracy, cooldown and reload changes, a weapon light | `FirearmRules.Fits/Attach/Detach/Stats` |
+| `light` | `LightStats` | a carried light: radius, hours of battery or fuel, power (battery, fuel, flame), refill item, needs a flame to light, burns away | `LightRules` (see "Lights and fire" below) |
+| `fireStarter` | `FireStarterStats` | matches, lighters, a blowtorch: uses, reliability, refill item | `FireStartRules`, `GameSession.LightFire` |
 | `art` | `ItemArt` | the shape archetype and parameters of its model and icon | item model kit |
 | `loot` | `ItemLoot[]` | where it turns up: loot context (a loot table id), weight, amount | catalogue loot pass |
 
@@ -73,6 +78,9 @@ stack; values stay in range; returned items, fluids, technologies, recipes and l
 - `Wet`, `Dirt`: 0..1 for clothing.
 - `Contents`: a bag's slots, positions kept; a bag may hold a bag, but not deeper.
 - `Name`, `Repairs`.
+- `Rounds`, `Magazine`, `Jammed`, `Parts`: a firearm's rounds (in it, or in the magazine inserted), the
+  magazine inserted, whether it is jammed, and the accessories fitted; a magazine's rounds.
+- `Spent` (0..1 of a light's battery or fuel, or of a fire starter's uses) and `On` (a light switched on).
 
 Stacks merge only when `ItemState.StackKey` matches (everything but the creation time). Merged food takes
 the quantity-weighted average age. `Inventory.SpaceFor(id, state)` and `CanFitStacks` count only stacks
@@ -88,7 +96,47 @@ filling and warming.
 
 `SlotDto.State` (`ItemStateDto`) stores the state with every field optional. Plain items write exactly
 what they wrote before, and older saves load with no state. Unknown fluids and unknown items inside bags
-are dropped with a warning, like unknown items elsewhere (`WorldStateMapper.FromDto`).
+are dropped with a warning, like unknown items elsewhere (`WorldStateMapper.FromDto`). So are an unknown
+magazine (with its rounds) and unknown accessories on a firearm; a firearm from an older save loads empty.
+
+## Firearms
+
+Abstract game rules, not real-world gunsmithing: no manufacturing, assembly or modification instructions,
+no real makes. A firearm (`FirearmRules`):
+
+- is loaded with `Reload` (R, or the item's Reload button): a jam is cleared first; a weapon that takes
+  magazines puts in the fullest magazine carried (the one inside goes back to the backpack), or tops up
+  the one inside from loose rounds, or fills an empty magazine and puts it in; a weapon with its own
+  capacity (revolvers, shotguns, bolt and lever rifles) takes loose rounds. `Reload(..., checkOnly)` says
+  whether it would do something before the hands start the motion. `Unload` takes the magazine out whole,
+  or the rounds out loose: no round is ever lost or made.
+- fires (`GameSession.Fire`, at the contact moment of `BodyAction.Shoot`): uses one round, wears the weapon
+  by one point, and is heard `Noise` metres away (`EmitNoise`, "gunshot"), which brings the infected to
+  look. The presentation passes the infected along the crosshair, nearest first and not behind a wall; up to
+  `Pellets` of them are hit, each with `HitChance` (accuracy, falling off with distance, nothing past twice
+  the range) for `DamageAt` (60 % beyond its range).
+- jams by `JamChance`: the weapon's own plus up to 25 % more as it wears out (squared). A jammed weapon
+  does not fire until reloaded; the round stays in it.
+- takes one accessory per slot that it has, of a kind it fits: optics, rails (a weapon light lights the
+  way while the weapon is held), barrels (shotgun chokes), stocks and slings. `Stats` applies them.
+- with no rounds it is still the club its `tool` block describes.
+
+## Lights and fire
+
+`LightRules`: a light is switched on and off (the light key L switches the one that is on off, or the held
+light, or the first one carried, on); a flame light (candle, torch, oil or propane lantern) is lit with a
+flame: a fire starter's use, or another flame light already burning. While on, it drains its `Hours` over
+game time (`PlayerSystem` ticks it in the survivor's inventory); when spent it goes out, or burns away
+(candles, torches). A battery or fuel light is refilled with its refill item (`Refill`). The brightest
+light on, or the weapon light on the held firearm, gives `GameSession.LightRadius`: the presentation shows
+it (`CarriedLight`), and the infected see a lit survivor at night as if by day.
+
+`FireStartRules`: each strike uses one of a starter's uses whether or not it catches; rain on an exposed
+spot lowers the chance by up to 60 %. An empty box of matches is thrown away; an empty lighter is kept and
+refilled. Fires are lit, not switched on: a campfire is built laid but unlit, `GameSession.LightFire`
+(crouching at it, `BodyAction.Kindle`) lights it with a flame when it has fuel and the survivor is within
+reach, and a fire that burns out goes cold and must be relit. A new game's start cache holds a box of
+matches.
 
 ## Art
 
@@ -161,7 +209,14 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   swinging a weapon at an infected (`MeleeAttack` must do damage), harvesting a node that takes the tool
   (`GameSession.Harvest`), loading a campfire with fuel, wearing and taking off clothing (warmer, better
   protected), breaking an item down into its materials, reading it to the end (remembered, a manual's
-  technology taught), and putting nails in a bag, saving it, and taking them out again;
+  technology taught), and putting nails in a bag, saving it, and taking them out again; loading a firearm
+  from loose rounds and an empty magazine, shooting an infected until it is hit and unloading it with every
+  round accounted for (`firearm`; each round and magazine through the first firearm that takes it, a
+  magazine also filled on its own: `ammo`); fitting an accessory to a firearm it fits, checking that it
+  changes the shot, and taking it off (`attachment`); switching a light on (with matches for a flame
+  light), checking it lights the survivor's surroundings, draining it until it goes out or burns away and
+  refilling it (`light`); lighting a fuelled, put-out campfire (`fire_start`); and refilling a spent light
+  or fire starter with each refill item;
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -232,7 +287,7 @@ Every in-scope reference id has one status in `REFERENCE_ITEMS.csv`; only the la
 Internal reference ids (wound overlays, body parts, test items) are out of scope and listed with the
 reason. Nothing is counted as play-tested: no human play-test has happened.
 
-Needs whose system does not exist yet (lights, fire starting,
-firearms, farming beyond potatoes, animals, fishing and trapping, sleeping gear, vehicle parts, locks,
-music, smoking, cosmetics, and tool actions such as sawing, digging or sewing) keep an item at
-VISUALIZED or lower; the coverage report lists them per family.
+Needs whose system does not exist yet (farming beyond potatoes, animals, fishing and trapping, sleeping
+gear, vehicle parts, locks, explosives, music, smoking, cosmetics, and tool actions such as sawing, digging
+or sewing) keep an item at VISUALIZED or lower; the coverage report lists them per family. Firearms,
+ammunition, accessories, lights and fire starting are implemented and swept.

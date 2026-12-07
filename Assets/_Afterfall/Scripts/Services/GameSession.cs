@@ -23,7 +23,7 @@ namespace Afterfall.Services
     /// system, and exposes player commands. Presentation code calls these commands instead of
     /// mutating domain objects directly, so all rules (range, stamina, transactions) apply.
     /// </summary>
-    public sealed class GameSession
+    public sealed partial class GameSession
     {
         public const float InteractRange = 3.6f;
         public const float StationRange = 5f;
@@ -68,6 +68,7 @@ namespace Afterfall.Services
             Heaters = new HeaterSystem(World, Content);
             Zombies.SightFactor = () => WeatherReadout.Of(World).SightFactor;
             Zombies.HearingFactor = () => WeatherReadout.Of(World).HearingFactor;
+            Zombies.PlayerLightRadius = () => LightRadius;
             _playerSystem = new PlayerSystem(this);
             Creative = new CreativeTools(this);
             Vehicles = new VehicleService(this);
@@ -800,6 +801,13 @@ namespace Afterfall.Services
         public OpResult ToggleEnabled(EntityId structureId)
         {
             if (!World.Structures.TryGetValue(structureId, out Structure s) || !s.PlayerBuilt) return OpResult.Fail("missing", "Not found.");
+            // A fire is lit with a flame (matches, a lighter), not switched on; putting it out needs nothing.
+            if (s.Heater != null && !s.Enabled) return LightFire(structureId);
+            if (s.Heater != null)
+            {
+                s.Enabled = false;
+                return OpResult.Success("You put the fire out.");
+            }
             s.Enabled = !s.Enabled;
             return OpResult.Success(s.Enabled ? "Switched on." : "Switched off.");
         }

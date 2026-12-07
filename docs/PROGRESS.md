@@ -1,17 +1,17 @@
 # Progress log
 
-_Last updated: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-12-07: **287/287 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-12-07: **287/287 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-12-07: **300/300 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-07: **300/300 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-12-07: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-12-07: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last scripted tour of the build | 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
 | Last model gallery | 2026-12-07: items and icons sections (435 kit shapes, 3275 icons on 23 sheets), 0 errors logged, reviewed by eye. 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
@@ -113,7 +113,39 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 - **Survival:** health, stamina, hunger, thirst, carry weight and body warmth are done. Fatigue, injuries and infection are not.
 
 ## Not started
-Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, firearms, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, explosives, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Item universe, second batch: firearms, lights and fire (2026-12-07)
+Game-level rules only: no real-world manufacturing, assembly or modification of weapons, no real makes
+(docs/items/ITEM_SYSTEM.md, "Firearms" and "Lights and fire").
+- **Firearms** (`FirearmRules`, `GameSession.Gear`): 18 firearms, 32 rounds, boxes and magazines, 11 accessories, 21 lights, candles and fire starters.
+  Loading from loose rounds or magazines (the fullest one carried goes in), one round per shot, wear per shot, jams
+  that grow with wear and are cleared by reloading, unloading with every round kept, pellets for shotguns, hit
+  chance and damage by distance, accessories one per slot where they fit (optics, rails, chokes, stocks, slings, a
+  weapon light). A shot is heard 42–90 m away and the infected come to look. An empty firearm is a club.
+- **Lights and fire** (`LightRules`, `FireStartRules`): torches, lanterns and candles switched on (a flame light
+  lit with a match or another flame), draining over game time, going out or burning away, refilled with batteries,
+  oil, propane or lighter fluid. A carried light shows (`CarriedLight`: a beam or a flickering glow) and lets the
+  infected see the survivor at night as by day. Fires are lit, not switched on: a new campfire is laid unlit, a
+  fire that burns out goes cold, and `GameSession.LightFire` (in reach, with fuel and a flame; rain can blow it out)
+  lights it. The start cache has a box of matches.
+- **Presentation**: left click fires a loaded firearm along the crosshair (`BodyAction.Shoot`, the shot at its
+  contact; muzzle flash, a procedural gunshot); R reloads or clears a jam (`BodyAction.Reload`, only when it would
+  do something); L switches the carried light; a campfire's Light button and a fire starter's "Light the fire"
+  crouch and strike (`BodyAction.Kindle`). The inventory shows rounds, accessories, jam chance, light and uses left,
+  with Reload, Load, Unload, Fit, Remove, Switch on/off, Light, Put out, Refill and Light the fire buttons.
+- **Saves**: `ItemState` gained `Rounds`, `Magazine`, `Jammed`, `Parts`, `Spent` and `On`, all optional in
+  `ItemStateDto`; older saves load, an unknown magazine or accessory is dropped with a warning.
+- **Fix found on the way**: a heater handing over from one log to the next at the exact end of a tick went out for
+  one tick (`HeaterSystem.Burn`), which the new "burnt out goes cold" rule turned into a dead fire.
+- **Verification**: the catalogue sweep loads, fires and unloads every firearm, every round and magazine through a
+  firearm that takes it, fits every accessory, switches on, drains and refills every light, lights a campfire with
+  every fire starter and uses every refill item; `GearTests` (13 tests) cover the rules, saves and perception. The
+  four families are TESTED (82 items, 93 reference ids; 3642 reference ids TESTED, 74.4 %). Headless 300/300; Unity EditMode 300/300
+  and PlayMode 7/7. The tour lights its campfire with matches and, at night, switches on a torch, loads a pistol by
+  hand and shoots an infected (screenshots `21c2`, `23`, `23b`, `23c`).
+- **Not done**: explosives, colonists lighting fires or using firearms, repairing worn firearms. No human has fired
+  a shot or lit a fire by hand.
 
 ## Item universe expansion (session 10, 2026-12-06 to 12-07)
 The reference census of Project Zomboid Build 42.22.2 (ids and classification only; no art, text, code or recipe data
@@ -368,9 +400,9 @@ Bugs that only showed up in the engine, all fixed:
 - Not yet measured (needs playtests): time to first construction, time to first machine output, playtime without critical bugs.
 
 ## Next development tasks
-0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): firearms and
-   ammunition, farming (more crops and seeds), vehicle parts fitted to vehicles, tool actions (pry, drill, till,
-   saw), lights and fire starting, recipes taught by books, a bag worn on the back, the 113 stand-in shapes, then
+0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): farming
+   (more crops and seeds), vehicle parts fitted to vehicles, tool actions (pry, drill, till, saw), explosives,
+   colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 113 stand-in shapes, then
    placeable furniture (341 ids). A person should look at the item gallery and play with wearing, reading and bags.
 0. **World expansion follow-ups**: colonists driving.
 1. **Playtest the acceptance scenario and the realism overhaul's manual checks** (docs/PLAYTEST_REALISM_OVERHAUL.md) ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.

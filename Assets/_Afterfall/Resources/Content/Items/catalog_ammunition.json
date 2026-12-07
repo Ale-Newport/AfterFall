@@ -2,7 +2,7 @@
  {
   "id": "3030_box",
   "name": "Box of .30-30s",
-  "description": "Box of .30-30s. Ammunition for a firearm.",
+  "description": "Box of .30-30s. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -45,7 +45,7 @@
  {
   "id": "3030_carton",
   "name": "Carton of .30-30s",
-  "description": "Carton of .30-30s. Ammunition for a firearm.",
+  "description": "Carton of .30-30s. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -131,7 +131,7 @@
  {
   "id": "308_box",
   "name": "Box of .308s",
-  "description": "Box of .308s. Ammunition for a firearm.",
+  "description": "Box of .308s. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -174,7 +174,7 @@
  {
   "id": "308_carton",
   "name": "Carton of .308s",
-  "description": "Carton of .308s. Ammunition for a firearm.",
+  "description": "Carton of .308s. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -303,7 +303,7 @@
  {
   "id": "357_rounds_box",
   "name": "Box of .357 Rounds",
-  "description": "Box of .357 Rounds. Ammunition for a firearm.",
+  "description": "Box of .357 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -346,7 +346,7 @@
  {
   "id": "357_rounds_carton",
   "name": "Carton of .357 Rounds",
-  "description": "Carton of .357 Rounds. Ammunition for a firearm.",
+  "description": "Carton of .357 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -432,7 +432,7 @@
  {
   "id": "38_rounds_box",
   "name": "Box of .38 Rounds",
-  "description": "Box of .38 Rounds. Ammunition for a firearm.",
+  "description": "Box of .38 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -475,7 +475,7 @@
  {
   "id": "38_rounds_carton",
   "name": "Carton of .38 Rounds",
-  "description": "Carton of .38 Rounds. Ammunition for a firearm.",
+  "description": "Carton of .38 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -561,7 +561,7 @@
  {
   "id": "44_rounds_box",
   "name": "Box of .44 Rounds",
-  "description": "Box of .44 Rounds. Ammunition for a firearm.",
+  "description": "Box of .44 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -604,7 +604,7 @@
  {
   "id": "44_rounds_carton",
   "name": "Carton of .44 Rounds",
-  "description": "Carton of .44 Rounds. Ammunition for a firearm.",
+  "description": "Carton of .44 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -690,7 +690,7 @@
  {
   "id": "45_rounds_box",
   "name": "Box of .45 Rounds",
-  "description": "Box of .45 Rounds. Ammunition for a firearm.",
+  "description": "Box of .45 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -733,7 +733,7 @@
  {
   "id": "45_rounds_carton",
   "name": "Carton of .45 Rounds",
-  "description": "Carton of .45 Rounds. Ammunition for a firearm.",
+  "description": "Carton of .45 Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -776,7 +776,7 @@
  {
   "id": "556_box",
   "name": "Box of 5.56s",
-  "description": "Box of 5.56s. Ammunition for a firearm.",
+  "description": "Box of 5.56s. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -819,7 +819,7 @@
  {
   "id": "556_carton",
   "name": "Carton of 5.56s",
-  "description": "Carton of 5.56s. Ammunition for a firearm.",
+  "description": "Carton of 5.56s. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -948,7 +948,7 @@
  {
   "id": "9mm_rounds_box",
   "name": "Box of 9 mm Rounds",
-  "description": "Box of 9 mm Rounds. Ammunition for a firearm.",
+  "description": "Box of 9 mm Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -991,7 +991,7 @@
  {
   "id": "9mm_rounds_carton",
   "name": "Carton of 9 mm Rounds",
-  "description": "Carton of 9 mm Rounds. Ammunition for a firearm.",
+  "description": "Carton of 9 mm Rounds. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -1034,7 +1034,7 @@
  {
   "id": "battle_rifle_magazine",
   "name": "Battle Rifle Magazine",
-  "description": "Battle Rifle Magazine. Ammunition for a firearm.",
+  "description": "Battle Rifle Magazine. Holds 20 rounds; load it, then put it in the weapon.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "magazine",
@@ -1072,12 +1072,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "magazine": {
+   "ammo": "308_rounds",
+   "capacity": 20
+  }
  },
  {
   "id": "magnum_pistol_magazine",
   "name": "Magnum Pistol Magazine",
-  "description": "Magnum Pistol Magazine. Ammunition for a firearm.",
+  "description": "Magnum Pistol Magazine. Holds 7 rounds; load it, then put it in the weapon.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "magazine",
@@ -1115,12 +1119,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "magazine": {
+   "ammo": "44_rounds",
+   "capacity": 7
+  }
  },
  {
   "id": "pistol_magazine",
   "name": "Pistol Magazine",
-  "description": "Pistol Magazine. Ammunition for a firearm.",
+  "description": "Pistol Magazine. Holds 15 rounds; load it, then put it in the weapon.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "magazine",
@@ -1158,12 +1166,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "magazine": {
+   "ammo": "9mm_rounds",
+   "capacity": 15
+  }
  },
  {
   "id": "pistol_magazine_heavy",
   "name": "Heavy Pistol Magazine",
-  "description": "Heavy Pistol Magazine. Ammunition for a firearm.",
+  "description": "Heavy Pistol Magazine. Holds 8 rounds; load it, then put it in the weapon.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "magazine",
@@ -1201,12 +1213,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "magazine": {
+   "ammo": "45_rounds",
+   "capacity": 8
+  }
  },
  {
   "id": "rifle_magazine",
   "name": "Rifle Magazine",
-  "description": "Rifle Magazine. Ammunition for a firearm.",
+  "description": "Rifle Magazine. Holds 30 rounds; load it, then put it in the weapon.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "magazine",
@@ -1245,7 +1261,11 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "magazine": {
+   "ammo": "556_rounds",
+   "capacity": 30
+  }
  },
  {
   "id": "shotgun_shells",
@@ -1293,7 +1313,7 @@
  {
   "id": "shotgun_shells_box",
   "name": "Box of Shotgun Shells",
-  "description": "Box of Shotgun Shells. Ammunition for a firearm.",
+  "description": "Box of Shotgun Shells. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",
@@ -1336,7 +1356,7 @@
  {
   "id": "shotgun_shells_carton",
   "name": "Carton of Shotgun Shells",
-  "description": "Carton of Shotgun Shells. Ammunition for a firearm.",
+  "description": "Carton of Shotgun Shells. Open it for the rounds inside.",
   "category": "Mechanical",
   "family": "ammunition",
   "subcategory": "box",

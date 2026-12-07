@@ -49,10 +49,29 @@ namespace Afterfall.Domain.Items
         /// <summary>Times it was mended (each repair restores less).</summary>
         public int Repairs { get; }
 
+        /// <summary>Rounds loaded: in a firearm (in its inserted magazine when it takes one) or in a magazine.</summary>
+        public int Rounds { get; }
+
+        /// <summary>The magazine item inserted in a firearm; null for none.</summary>
+        public string Magazine { get; }
+
+        /// <summary>The firearm jammed and must be cleared before it fires again.</summary>
+        public bool Jammed { get; }
+
+        /// <summary>Accessories fitted to a firearm (item ids); null for none.</summary>
+        public IReadOnlyList<string> Parts { get; }
+
+        /// <summary>0..1 of a light's battery or fuel, or of a fire starter's uses, that is used up (0 = full).</summary>
+        public float Spent { get; }
+
+        /// <summary>A light is switched on (or lit).</summary>
+        public bool On { get; }
+
         private string _key;
 
         public ItemState(double created = double.NaN, CookState cook = CookState.Raw, string fluid = null, int fluidMl = 0,
-            float wet = 0f, float dirt = 0f, IReadOnlyList<ItemStack> contents = null, string name = null, int repairs = 0)
+            float wet = 0f, float dirt = 0f, IReadOnlyList<ItemStack> contents = null, string name = null, int repairs = 0,
+            int rounds = 0, string magazine = null, bool jammed = false, IReadOnlyList<string> parts = null, float spent = 0f, bool on = false)
         {
             Created = created;
             Cook = cook;
@@ -63,6 +82,12 @@ namespace Afterfall.Domain.Items
             Contents = contents == null || contents.Count == 0 || AllEmpty(contents) ? null : Compact(contents);
             Name = string.IsNullOrEmpty(name) ? null : name;
             Repairs = Math.Max(0, repairs);
+            Rounds = Math.Max(0, rounds);
+            Magazine = string.IsNullOrEmpty(magazine) ? null : magazine;
+            Jammed = jammed;
+            Parts = parts == null || parts.Count == 0 ? null : Array.AsReadOnly(new List<string>(parts).ToArray());
+            Spent = Clamp01(spent);
+            On = on;
         }
 
         public static readonly ItemState Default = new ItemState();
@@ -72,16 +97,25 @@ namespace Afterfall.Domain.Items
         public bool HasContents => Contents != null;
 
         /// <summary>True when nothing distinguishes it from a plain item (it can be stored as null).</summary>
-        public bool IsDefault => !HasCreated && Cook == CookState.Raw && !HasFluid && Wet <= 0f && Dirt <= 0f && !HasContents && Name == null && Repairs == 0;
+        public bool IsDefault => !HasCreated && Cook == CookState.Raw && !HasFluid && Wet <= 0f && Dirt <= 0f && !HasContents && Name == null && Repairs == 0 &&
+                                 Rounds == 0 && Magazine == null && !Jammed && Parts == null && Spent <= 0f && !On;
 
-        public ItemState WithCreated(double hours) => new ItemState(hours, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs);
-        public ItemState WithCook(CookState cook) => new ItemState(Created, cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs);
-        public ItemState WithFluid(string fluid, int ml) => new ItemState(Created, Cook, fluid, ml, Wet, Dirt, Contents, Name, Repairs);
-        public ItemState WithWet(float wet) => new ItemState(Created, Cook, Fluid, FluidMl, wet, Dirt, Contents, Name, Repairs);
-        public ItemState WithDirt(float dirt) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, dirt, Contents, Name, Repairs);
-        public ItemState WithContents(IReadOnlyList<ItemStack> contents) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, contents, Name, Repairs);
-        public ItemState WithName(string name) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, name, Repairs);
-        public ItemState WithRepairs(int repairs) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, repairs);
+        public ItemState WithCreated(double hours) => new ItemState(hours, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithCook(CookState cook) => new ItemState(Created, cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithFluid(string fluid, int ml) => new ItemState(Created, Cook, fluid, ml, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithWet(float wet) => new ItemState(Created, Cook, Fluid, FluidMl, wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithDirt(float dirt) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithContents(IReadOnlyList<ItemStack> contents) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithName(string name) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithRepairs(int repairs) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, repairs, Rounds, Magazine, Jammed, Parts, Spent, On);
+        public ItemState WithRounds(int rounds) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, rounds, Magazine, Jammed, Parts, Spent, On);
+
+        /// <summary>A firearm with <paramref name="magazine"/> inserted (null: none) holding <paramref name="rounds"/>.</summary>
+        public ItemState WithMagazine(string magazine, int rounds) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, rounds, magazine, Jammed, Parts, Spent, On);
+        public ItemState WithJammed(bool jammed) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, jammed, Parts, Spent, On);
+        public ItemState WithParts(IReadOnlyList<string> parts) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, parts, Spent, On);
+        public ItemState WithSpent(float spent) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, spent, On);
+        public ItemState WithOn(bool on) => new ItemState(Created, Cook, Fluid, FluidMl, Wet, Dirt, Contents, Name, Repairs, Rounds, Magazine, Jammed, Parts, Spent, on);
 
         /// <summary>Null for the default state, so plain items stay plain in saves and comparisons.</summary>
         public static ItemState Normalize(ItemState s) => s == null || s.IsDefault ? null : s;
@@ -103,6 +137,12 @@ namespace Afterfall.Domain.Items
             if (s.Name != null) b.Append('n').Append(s.Name.Length).Append(':').Append(s.Name);
             if (s.Repairs > 0) b.Append('r').Append(s.Repairs);
             if (s.HasContents) b.Append("#bag"); // never equal in practice: containers do not stack
+            if (s.Rounds > 0) b.Append('a').Append(s.Rounds);
+            if (s.Magazine != null) b.Append('m').Append(s.Magazine).Append(';');
+            if (s.Jammed) b.Append('j');
+            if (s.Parts != null) b.Append('p').Append(string.Join(",", s.Parts)).Append(';');
+            if (s.Spent > 0f) b.Append('s').Append(Math.Round(s.Spent * 1000f).ToString(CultureInfo.InvariantCulture));
+            if (s.On) b.Append('o');
             s._key = b.ToString();
             return s._key;
         }
@@ -134,6 +174,12 @@ namespace Afterfall.Domain.Items
             if (HasContents) b.Append(Contents.Count).Append(" stacks inside ");
             if (Name != null) b.Append('"').Append(Name).Append("\" ");
             if (Repairs > 0) b.Append("mended ").Append(Repairs).Append(' ');
+            if (Rounds > 0) b.Append(Rounds).Append(" rounds ");
+            if (Magazine != null) b.Append("magazine ").Append(Magazine).Append(' ');
+            if (Jammed) b.Append("jammed ");
+            if (Parts != null) b.Append("fitted ").Append(string.Join("+", Parts)).Append(' ');
+            if (Spent > 0f) b.Append("spent ").Append(Spent.ToString("0.###", CultureInfo.InvariantCulture)).Append(' ');
+            if (On) b.Append("on ");
             return b.ToString().TrimEnd();
         }
 

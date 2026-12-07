@@ -192,6 +192,119 @@ namespace Afterfall.Domain.Items
         public string Color(int index, string fallback) => Colors != null && index < Colors.Length && !string.IsNullOrEmpty(Colors[index]) ? Colors[index] : fallback;
     }
 
+    /// <summary>
+    /// A firearm's game statistics (<see cref="FirearmRules"/>). Deliberately abstract: what it fires, how many rounds it
+    /// holds, how hard and how far it hits, how loud it is and how often it jams. Nothing describes how one works.
+    /// </summary>
+    public sealed class FirearmStats
+    {
+        /// <summary>The round item it fires ("9mm_rounds", "shotgun_shells").</summary>
+        public string Ammo { get; set; } = "";
+
+        /// <summary>The detachable magazine item it takes; "" when it is loaded round by round (cylinder, tube, internal).</summary>
+        public string Magazine { get; set; } = "";
+
+        /// <summary>Rounds it holds when it takes no magazine.</summary>
+        public int Capacity { get; set; } = 6;
+
+        /// <summary>Damage of a hit within <see cref="Range"/> (an infected has about 60 health).</summary>
+        public float Damage { get; set; } = 30f;
+
+        /// <summary>Metres within which it hits reliably; hits fall off to twice this.</summary>
+        public float Range { get; set; } = 25f;
+
+        /// <summary>0..1: the chance to hit a target at point-blank range.</summary>
+        public float Accuracy { get; set; } = 0.8f;
+
+        /// <summary>Targets one shot can hit (shot spreads; 1 for a single bullet).</summary>
+        public int Pellets { get; set; } = 1;
+
+        /// <summary>Metres the shot is heard: the infected come to look.</summary>
+        public float Noise { get; set; } = 50f;
+
+        /// <summary>Seconds between shots.</summary>
+        public float Cooldown { get; set; } = 0.5f;
+
+        /// <summary>Seconds one reload keeps the survivor busy.</summary>
+        public float ReloadSeconds { get; set; } = 2f;
+
+        /// <summary>0..1: chance a shot jams in perfect condition; worn weapons jam more (<see cref="FirearmRules.JamChance"/>).</summary>
+        public float JamChance { get; set; } = 0.01f;
+
+        /// <summary>Accessory slots it takes ("optic", "rail", "barrel", "stock", "sling").</summary>
+        public string[] Slots { get; set; } = Array.Empty<string>();
+    }
+
+    /// <summary>A detachable magazine: the round it holds and how many.</summary>
+    public sealed class MagazineStats
+    {
+        public string Ammo { get; set; } = "";
+        public int Capacity { get; set; } = 10;
+    }
+
+    /// <summary>
+    /// A firearm accessory fitted to one of a weapon's slots: it changes the weapon's game statistics (reach, accuracy,
+    /// handling, noise) or adds a light. It is clipped on and off whole; nothing about it is built or modified.
+    /// </summary>
+    public sealed class AttachmentStats
+    {
+        /// <summary>The slot it takes ("optic", "rail", "barrel", "stock", "sling").</summary>
+        public string Slot { get; set; } = "optic";
+
+        /// <summary>Weapon kinds it fits (the firearm's subcategory: "pistol", "revolver", "rifle", "shotgun"); empty = any.</summary>
+        public string[] Fits { get; set; } = Array.Empty<string>();
+
+        /// <summary>Metres added to the weapon's range.</summary>
+        public float Range { get; set; }
+
+        /// <summary>Added to the hit chance (0..1).</summary>
+        public float Accuracy { get; set; }
+
+        /// <summary>Multiplier on the time between shots (a recoil pad 0.85).</summary>
+        public float Cooldown { get; set; } = 1f;
+
+        /// <summary>Multiplier on reload time (ammunition straps 0.7).</summary>
+        public float Reload { get; set; } = 1f;
+
+        /// <summary>Metres lit while the weapon is held (a weapon light).</summary>
+        public float LightRadius { get; set; }
+    }
+
+    /// <summary>A light carried by hand: what powers it, how far it lights and how long it lasts (<see cref="LightRules"/>).</summary>
+    public sealed class LightStats
+    {
+        /// <summary>Metres lit around the survivor while it is on.</summary>
+        public float Radius { get; set; } = 10f;
+
+        /// <summary>Game hours it lasts from full while on.</summary>
+        public float Hours { get; set; } = 8f;
+
+        /// <summary>"battery", "fuel" (oil, propane) or "flame" (a candle or torch that burns itself away).</summary>
+        public string Power { get; set; } = "battery";
+
+        /// <summary>Item used up to refill it (fresh batteries, a propane cylinder); "" = it cannot be refilled.</summary>
+        public string Refill { get; set; } = "";
+
+        /// <summary>It is lit with a flame (a match, a lighter, a fire): candles, torches, oil and propane lanterns.</summary>
+        public bool NeedsFlame { get; set; }
+
+        /// <summary>It is gone when spent (a candle burnt down, a torch burnt out).</summary>
+        public bool BurnsAway { get; set; }
+    }
+
+    /// <summary>Something that makes a flame: matches, lighters, a blowtorch (<see cref="FireStartRules"/>).</summary>
+    public sealed class FireStarterStats
+    {
+        /// <summary>Flames it gives from full (matches in the box, lights of a lighter).</summary>
+        public int Uses { get; set; } = 20;
+
+        /// <summary>0..1: chance one try catches in dry, calm air (rain and wind lower it).</summary>
+        public float Reliability { get; set; } = 0.9f;
+
+        /// <summary>Item used up to refill it (lighter fluid, a propane cylinder, batteries); "" = thrown away when spent.</summary>
+        public string Refill { get; set; } = "";
+    }
+
     /// <summary>Where an item turns up in the world: a loot context, its weight in that context's pool and the amount.</summary>
     public sealed class ItemLoot
     {

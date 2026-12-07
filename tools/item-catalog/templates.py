@@ -13,7 +13,8 @@ import hashlib
 from vocab import color_of
 
 # Systems that exist in AFTERFALL today (the report checks `needs` against this).
-IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys"}
+IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
+                       "firearm", "ammo", "attachment", "light", "fire_start"}
 
 TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut"}
 
@@ -696,6 +697,64 @@ def tool(c):
     return it, needs
 
 
+# Game statistics of each firearm (AFTERFALL's own balance; an infected has 60 health). Calibres are just ammunition
+# items: nothing here describes how a weapon works or is made.
+#   key: (ammo, magazine or "", capacity, damage, range m, accuracy, pellets, noise m, cooldown s, reload s, jam chance)
+GUNS = {
+    "pistol": ("9mm_rounds", "pistol_magazine", 0, 28, 22, 0.80, 1, 45, 0.35, 1.8, 0.012),
+    "heavy_pistol": ("45_rounds", "pistol_magazine_heavy", 0, 34, 22, 0.78, 1, 48, 0.45, 1.8, 0.012),
+    "magnum_pistol": ("44_rounds", "magnum_pistol_magazine", 0, 46, 26, 0.74, 1, 55, 0.6, 2.0, 0.015),
+    "revolver": ("357_rounds", "", 6, 40, 24, 0.80, 1, 52, 0.55, 3.0, 0.004),
+    "revolver_short": ("38_rounds", "", 5, 26, 14, 0.74, 1, 42, 0.5, 2.8, 0.004),
+    "revolver_long": ("44_rounds", "", 6, 48, 30, 0.82, 1, 58, 0.6, 3.2, 0.004),
+    "assault_rifle": ("556_rounds", "rifle_magazine", 0, 34, 55, 0.84, 1, 75, 0.15, 2.4, 0.015),
+    "semi_auto_rifle": ("308_rounds", "battle_rifle_magazine", 0, 52, 65, 0.84, 1, 85, 0.35, 2.6, 0.015),
+    "bolt_rifle": ("308_rounds", "", 5, 70, 90, 0.92, 1, 90, 1.2, 3.0, 0.006),
+    "hunting_rifle": ("308_rounds", "", 4, 66, 80, 0.90, 1, 88, 1.1, 3.0, 0.006),
+    "varmint_rifle": ("556_rounds", "", 5, 36, 70, 0.92, 1, 70, 0.9, 2.8, 0.006),
+    "lever_rifle": ("3030_rounds", "", 7, 50, 60, 0.86, 1, 80, 0.7, 3.4, 0.008),
+    "lever_carbine": ("3030_rounds", "", 6, 48, 50, 0.84, 1, 78, 0.65, 3.2, 0.008),
+    "shotgun": ("shotgun_shells", "", 6, 22, 14, 0.90, 3, 80, 0.9, 3.6, 0.01),
+    "tactical_shotgun": ("shotgun_shells", "", 8, 22, 15, 0.92, 3, 80, 0.8, 3.8, 0.01),
+    "shotgun_sawnoff": ("shotgun_shells", "", 4, 24, 9, 0.94, 4, 85, 0.9, 3.2, 0.012),
+    "double_barrel_shotgun": ("shotgun_shells", "", 2, 24, 14, 0.90, 3, 82, 0.35, 2.4, 0.004),
+    "double_barrel_shotgun_sawnoff": ("shotgun_shells", "", 2, 26, 9, 0.94, 4, 86, 0.35, 2.2, 0.004),
+}
+
+# Detachable magazines: key -> (ammo, capacity).
+MAGAZINES = {
+    "pistol_magazine": ("9mm_rounds", 15), "pistol_magazine_heavy": ("45_rounds", 8), "magnum_pistol_magazine": ("44_rounds", 7),
+    "rifle_magazine": ("556_rounds", 30), "battle_rifle_magazine": ("308_rounds", 20),
+}
+
+# Accessories: key -> (slot, fits, {stat: value}). Slots: optic, rail, barrel, stock, sling.
+ATTACHMENTS = {
+    "choke_tube": ("barrel", ["shotgun"], {"range": 3, "accuracy": 0.04}),
+    "choke_tube_improved": ("barrel", ["shotgun"], {"range": 5, "accuracy": 0.06}),
+    "gun_light": ("rail", [], {"lightRadius": 12}),
+    "red_dot": ("optic", [], {"accuracy": 0.1}),
+    "x2_scope": ("optic", ["rifle"], {"range": 15, "accuracy": 0.05}),
+    "x4_scope": ("optic", ["rifle"], {"range": 30, "accuracy": 0.06, "cooldown": 1.1}),
+    "x8_scope": ("optic", ["rifle"], {"range": 50, "accuracy": 0.07, "cooldown": 1.25}),
+    "laser": ("rail", [], {"accuracy": 0.08}),
+    "tritium_sights": ("optic", ["pistol", "revolver"], {"accuracy": 0.07}),
+    "ammo_straps": ("sling", ["rifle", "shotgun"], {"reload": 0.7}),
+    "recoil_pad": ("stock", ["rifle", "shotgun"], {"cooldown": 0.85}),
+}
+
+
+def gun_slots(key, kind):
+    if kind in ("pistol",):
+        return ["optic", "rail"]
+    if kind == "revolver":
+        return ["optic"]
+    if "sawnoff" in key:
+        return ["optic", "rail", "barrel"]
+    if kind == "shotgun":
+        return ["optic", "rail", "barrel", "stock", "sling"]
+    return ["optic", "rail", "stock", "sling"]
+
+
 def firearm(c):
     kind = c.sub
     shape = {"pistol": "pistol", "revolver": "revolver"}.get(kind, "long_gun")
@@ -708,9 +767,17 @@ def firearm(c):
             p["l"] = 0.95
     it, needs = weapon_like(c, shape, ToolDefaults("Weapon", 7, 0.9, "Bash", 1.8, shape == "long_gun", knock=0.5),
                             [("study", 0.15), ("general", 0.05)], weight=1.0 if shape != "long_gun" else 3.6,
-                            desc=f"{c.name}. A firearm; without its ammunition it is a club.", extra_needs=["firearm"])
+                            desc=f"{c.name}. A firearm: loud enough to draw every infected nearby. Without ammunition it is a club.",
+                            extra_needs=["firearm"])
     it["art"] = art([shape], ["#2E2F33", "#7A5634" if shape != "pistol" else "#3A3A3E"], **p)
     it["family"], it["rarity"], it["tags"] = "firearm", "rare", ["firearm", "weapon"]
+    g = GUNS.get(c.key)
+    if g:
+        ammo, mag, cap, dmg, rng, acc, pel, noise, cd, rel, jam = g
+        it["firearm"] = {"ammo": ammo, "magazine": mag, "capacity": cap if not mag else 0, "damage": dmg, "range": rng, "accuracy": acc,
+                         "pellets": pel, "noise": noise, "cooldown": cd, "reloadSeconds": rel, "jamChance": jam, "slots": gun_slots(c.key, kind)}
+        holds = f"takes a {MAGAZINES[mag][1]}-round magazine" if mag else f"holds {cap} rounds"
+        it["description"] = f"{c.name}. A firearm that {holds}. Loud enough to draw every infected nearby; without ammunition it is a club."
     return it, needs
 
 
@@ -727,7 +794,15 @@ def ammunition(c):
               desc=f"{c.name}. Ammunition for a firearm.", handling="light")
     it["art"] = art(shape, ["#3E5A3A" if shape == ["ammo_box"] else "#C9A227", "#E8E6E0", "#C9A227"])
     it["loot"] = loot(("study", 0.15), ("general", 0.05))
-    return it, ["firearm"]
+    if shape == ["ammo_box"]:
+        # A box is opened into its rounds (an unpacking recipe).
+        it["description"] = f"{c.name}. Open it for the rounds inside."
+        return it, ["material"]
+    if c.key in MAGAZINES:
+        ammo, cap = MAGAZINES[c.key]
+        it["magazine"] = {"ammo": ammo, "capacity": cap}
+        it["description"] = f"{c.name}. Holds {cap} rounds; load it, then put it in the weapon."
+    return it, ["ammo"]
 
 
 def weapon_part(c):
@@ -736,7 +811,13 @@ def weapon_part(c):
     it = item(c, "Mechanical", 0.3, rarity="rare", color="#2B2B2E", tags=["weapon_part"], desc=f"{c.name}. A firearm accessory.")
     it["art"] = art(shape, ["#2B2B2E", "#C0392B"], kind=kind)
     it["loot"] = loot(("study", 0.1))
-    return it, ["firearm"]
+    a = ATTACHMENTS.get(c.key)
+    if a:
+        slot, fits, stats = a
+        it["attachment"] = dict({"slot": slot, "fits": fits}, **stats)
+        what = ", ".join(f"{k} {'+' if k in ('range', 'accuracy') else '×' if k in ('cooldown', 'reload') else ''}{v:g}" for k, v in stats.items())
+        it["description"] = f"{c.name}. A firearm accessory ({slot}" + (f", {'/'.join(fits)}" if fits else "") + f"): {what}."
+    return it, ["attachment"]
 
 
 def explosive(c):
@@ -1210,7 +1291,7 @@ def electronics(c):
     if s == "consumable" or c.has("battery", "tape"):
         return plain(c, "Electrical", (["battery_block"] if c.has("car", "9v", "lantern") else ["battery_cell"]) if c.has("battery") else ["tape_roll"], ["#26262A", "#C9A227"],
                      0.1 if not c.has("car") else 14.0, 20 if not c.has("car") else 1, f"{c.name}.", [("electrical_minor", 0.8), ("workshop", 0.4)],
-                     needs=("power",) if c.has("battery") else ("material",), art_p={"size": 1} if c.has("car") else None)
+                     needs=(("light",) if c.key == "battery_box" else ("power",)) if c.has("battery") else ("material",), art_p={"size": 1} if c.has("car") else None)
     shape = next((s for words, s in ELECTRONIC_SHAPES if c.has(*words) or any("_" in w and w in c.key for w in words)), "appliance")
     need = "radio" if c.has("radio", "ham", "walkie", "man_pack") else ("power" if c.has("generator") else "electronics")
     # The appliance shape is a toaster, a blender, a microwave or a hair dryer.
@@ -1222,15 +1303,62 @@ def electronics(c):
                  [("electrical", 0.6), ("office", 0.4), ("general", 0.3)], needs=(need,), art_p=art_p)
 
 
+# Fire starters: key -> (uses, reliability, refill item or "").
+FIRE_STARTERS = {
+    "matches": (12, 0.8, ""), "matchbox": (30, 0.85, ""), "lighter": (120, 0.92, "lighter_fluid"),
+    "lighter_bbq": (150, 0.95, "lighter_fluid"), "lighter_disposable": (100, 0.9, ""), "lighter_battery": (200, 0.97, "battery_box"),
+    "blow_torch": (60, 0.98, "propane_refill"),
+}
+
+# Lights: key -> (radius m, hours, power, refill item or "", needs a flame, burns away).
+LIGHTS = {
+    "candle": (4, 6, "flame", "", True, True), "torch": (7, 2, "flame", "", True, True),
+    "flashlight_crafted": (11, 8, "battery", "battery_box", False, False), "hand_torch": (10, 8, "battery", "battery_box", False, False),
+    "pen_light": (5, 6, "battery", "battery_box", False, False), "lantern_electric_crafted": (9, 14, "battery", "battery_box", False, False),
+    "flash_light_angle_head": (12, 10, "battery", "battery_box", False, False), "flash_light_angle_head_army": (13, 12, "battery", "battery_box", False, False),
+    "lantern_hurricane": (8, 10, "fuel", "oil", True, False), "lantern_hurricane_forged": (8, 12, "fuel", "oil", True, False),
+    "lantern_propane": (10, 8, "fuel", "propane_refill", True, False),
+}
+
+# How a refill item reads in a description.
+REFILL_WORDS = {"battery_box": "fresh batteries", "lighter_fluid": "lighter fluid", "propane_refill": "a propane refill", "oil": "oil"}
+
+# Items whose only job is to refill a light or a fire starter (the sweep refills one with them).
+REFILLS = {"lighter_fluid": "fire_start", "propane_refill": "light"}
+
+
 def light_fire(c):
-    if c.sub == "fire_starter" or c.has("lighter", "matches", "matchbox", "fluid"):
-        shape = (["matches"] if c.has("matches", "matchbox") else ["lighter"]) if not c.has("fluid") else ["bottle"]
-        return plain(c, "Tool", shape, [pick(c.key, ["#B03A2E", "#2E5E9E", "#26262A", "#C9A227"])], 0.05, 4 if not c.has("fluid") else 1,
-                     f"{c.name}. Lights fires.", [("kitchen", 0.6), ("general", 0.4), ("counter", 0.4)], needs=("fire_start",))
-    shape = (["headlamp"] if c.has("head", "headlamp", "miner") else ["flashlight"] if c.has("flashlight", "flash", "pen") else ["lantern"] if c.has("lantern") else
-             ["candle"] if c.has("candle") else ["torch"] if c.has("torch") and not c.has("blow") else ["blowtorch"] if c.has("blow") else ["gas_bottle"])
-    return plain(c, "Tool", shape, [pick(c.key, ["#26262A", "#C0392B", "#2E5E9E", "#E8E6E0"])], 0.4, 1,
-                 f"{c.name}. A light.", [("general", 0.6), ("toolbox", 0.4), ("kitchen", 0.2)], needs=("light",), handling="one_hand")
+    if c.key in FIRE_STARTERS:
+        uses, rel, refill = FIRE_STARTERS[c.key]
+        shape = ["matches"] if c.has("matches", "matchbox") else ["blowtorch"] if c.has("blow") else ["lighter"]
+        colors = [pick(c.key, ["#B03A2E", "#2E5E9E", "#26262A", "#C9A227"])] if shape != ["blowtorch"] else ["#2E5E9E"]
+        it, needs = plain(c, "Tool", shape, colors, 0.05 if shape != ["blowtorch"] else 0.4, 1,
+                          f"{c.name}. Lights campfires, candles, torches and lanterns: {uses} lights" + (f", refilled with {REFILL_WORDS[refill]}." if refill else "."),
+                          [("kitchen", 0.6), ("general", 0.4), ("counter", 0.4)] if shape != ["blowtorch"] else [("general", 0.6), ("toolbox", 0.4), ("kitchen", 0.2)],
+                          needs=("fire_start",), handling="light" if shape != ["blowtorch"] else "one_hand")
+        it["fireStarter"] = {"uses": uses, "reliability": rel, "refill": refill}
+        return it, needs
+    if c.key in REFILLS:
+        shape = ["bottle"] if c.has("fluid") else ["gas_bottle"]
+        return plain(c, "Tool", shape, [pick(c.key, ["#C9A227", "#E8E6E0"])], 0.3, 1, f"{c.name}. Refills " + ("a lighter." if c.has("fluid") else "a propane lantern or a blowtorch."),
+                     [("kitchen", 0.4), ("general", 0.4), ("toolbox", 0.4)], needs=(REFILLS[c.key],))
+    if c.key in LIGHTS:
+        radius, hours, power, refill, flame, burns = LIGHTS[c.key]
+        shape = (["headlamp"] if c.has("head", "headlamp", "miner") else ["flashlight"] if c.has("flashlight", "flash", "pen") or power == "battery" and not c.has("lantern")
+                 else ["lantern"] if c.has("lantern") else ["candle"] if c.has("candle") else ["torch"])
+        colors = ["#7A5634", "#3A2E24", "#F39C12"] if shape == ["torch"] else [pick(c.key, ["#26262A", "#C0392B", "#2E5E9E", "#E8E6E0"])]
+        how = {"battery": "on batteries", "fuel": "on fuel", "flame": "until it burns down"}[power]
+        it, needs = plain(c, "Tool", shape, colors, 0.15 if c.has("pen", "candle") else 0.4, 1,
+                          f"{c.name}. Lights {radius} m around you for {hours} hours {how}" + (f"; refill with {REFILL_WORDS[refill]}" if refill else "") +
+                          (". Lit with a flame." if flame else ". The infected see a light at night."),
+                          [("general", 0.6), ("toolbox", 0.4), ("kitchen", 0.2)], needs=("light",), handling="one_hand")
+        it["light"] = {"radius": radius, "hours": hours, "power": power, "refill": refill, "needsFlame": flame, "burnsAway": burns}
+        return it, needs
+    if c.has("box"):
+        # A box of candles is opened into candles (an unpacking recipe).
+        return plain(c, "Tool", ["candle"], ["#C0392B"], 0.4, 1, f"{c.name}. Open it for the candles inside.", [("general", 0.6), ("toolbox", 0.4), ("kitchen", 0.2)],
+                     needs=("material",), handling="one_hand")
+    return plain(c, "Tool", [c.key], ["#8A8A8A"], 0.3, 1, f"{c.name}.", [("general", 0.4)], needs=("light",), handling="one_hand")
 
 
 def farming(c):

@@ -13092,12 +13092,12 @@
       "problem": null
     },
     "hand_torch": {
-      "shape": "torch",
+      "shape": "flashlight",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 240,
-      "iconCoverage": 0.107,
+      "triangles": 126,
+      "iconCoverage": 0.165,
       "problem": null
     },
     "handbag": {

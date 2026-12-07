@@ -80,6 +80,23 @@ namespace Afterfall.Persistence
 
         public string Name { get; set; }
         public int? Repairs { get; set; }
+
+        /// <summary>Rounds loaded in a firearm or magazine.</summary>
+        public int? Rounds { get; set; }
+
+        /// <summary>The magazine inserted in a firearm.</summary>
+        public string Magazine { get; set; }
+
+        public bool? Jammed { get; set; }
+
+        /// <summary>Accessories fitted to a firearm.</summary>
+        public List<string> Parts { get; set; }
+
+        /// <summary>0..1 of a light's charge or a fire starter's uses spent.</summary>
+        public float? Spent { get; set; }
+
+        /// <summary>A light switched on.</summary>
+        public bool? On { get; set; }
     }
 
     public sealed class InventoryDto

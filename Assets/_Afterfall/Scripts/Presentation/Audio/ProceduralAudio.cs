@@ -45,6 +45,15 @@ namespace Afterfall.Presentation
                 // A hand pump's crank: a ratchet of ticks over the gurgle of fuel.
                 case "pump": return Clip(name, 0.9f, (t, i) => (Mathf.Repeat(t * 9f, 1f) < 0.08f ? Noise(rnd) * 0.35f : 0f) + Lowpass(Noise(rnd), 0.05f, i) * 0.5f * Env(t, 0.05f, 0.8f));
                 case "click": return Clip(name, 0.04f, (t, i) => Mathf.Sin(2 * Mathf.PI * 1800 * t) * 0.25f * Env(t, 0.001f, 0.035f));
+                // A shot: a sharp crack, a low thump, and the boom rolling away.
+                case "gunshot": return Clip(name, 1.2f, (t, i) => Noise(rnd) * 0.95f * Env(t, 0.0005f, 0.025f) + Mathf.Sin(2 * Mathf.PI * 62 * t) * 0.55f * Env(t, 0.001f, 0.09f)
+                    + Lowpass(Noise(rnd), 0.05f, i) * 3.2f * Env(t, 0.004f, 0.45f));
+                // A magazine seated or a cylinder closed: two metal clicks.
+                case "reload": return Clip(name, 0.42f, (t, i) => (Step(t, 0f, 0.035f) + Step(t, 0.27f, 0.31f)) * (Mathf.Sin(2 * Mathf.PI * 2300 * t) * 0.3f + Noise(rnd) * 0.35f)
+                    + Lowpass(Noise(rnd), 0.2f, i) * 0.2f * Step(t, 0.05f, 0.25f));
+                // A match struck: the scrape, then the flare.
+                case "match_strike": return Clip(name, 0.6f, (t, i) => Bandpass(Noise(rnd), i) * 0.8f * Env(t, 0.01f, 0.1f)
+                    + Lowpass(Noise(rnd), 0.3f, i) * 0.45f * Step(t, 0.09f, 0.6f) * Env(t - 0.09f, 0.02f, 0.35f));
                 case "alert": return Clip(name, 0.5f, (t, i) => Mathf.Sin(2 * Mathf.PI * (t < 0.25f ? 660 : 440) * t) * 0.3f * Env(t, 0.01f, 0.48f));
                 case "warning": return Clip(name, 1.6f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 55 * t) + Mathf.Sin(2 * Mathf.PI * 82 * t) * 0.6f) * 0.3f * Mathf.Sin(Mathf.PI * t / 1.6f));
                 case "loop_generator": return Loop(name, 1f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 50 * t) * 0.4f + Saw(100, t) * 0.15f + Lowpass(Noise(rnd), 0.1f, i) * 0.2f) * (0.75f + 0.25f * Mathf.Sin(2 * Mathf.PI * 12 * t)));

@@ -40,7 +40,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -89,7 +91,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -104,7 +108,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -153,7 +159,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -202,7 +210,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -251,7 +261,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -334,7 +346,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -349,7 +363,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -710,7 +726,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -1077,7 +1095,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -4550,6 +4569,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "light",
+        "fire_start",
         "material"
       ],
       "sources": [
@@ -4566,7 +4587,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -5438,7 +5461,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:general",
         "loot:kitchen",
@@ -5604,7 +5629,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -9563,7 +9589,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "light"
+      ],
       "sources": [
         "loot:general",
         "loot:kitchen",
@@ -12113,7 +12141,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -12125,7 +12155,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -16621,7 +16653,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -16636,7 +16669,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -18884,7 +18918,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -18900,7 +18935,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -18916,7 +18952,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -22432,7 +22469,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -22883,7 +22922,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage",
+        "light"
+      ],
       "sources": [
         "loot:general",
         "loot:kitchen",
@@ -25266,7 +25308,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -26238,7 +26281,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -29003,7 +29047,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -29037,7 +29082,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -29053,7 +29099,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -29069,7 +29116,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -29276,7 +29324,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -29841,7 +29891,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -29856,7 +29907,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -29935,7 +29987,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -29949,7 +30003,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -29963,7 +30019,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -29977,7 +30035,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -29991,11 +30051,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
-        "loot:counter",
         "loot:general",
-        "loot:kitchen"
+        "loot:kitchen",
+        "loot:toolbox"
       ],
       "usedBy": [],
       "errors": []
@@ -31256,7 +31318,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -31270,7 +31333,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -31793,11 +31858,14 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
-        "loot:kitchen"
+        "loot:kitchen",
+        "table:start_cache"
       ],
       "usedBy": [],
       "errors": []
@@ -31807,7 +31875,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -33845,7 +33915,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "light"
       ],
       "sources": [
         "loot:counter",
@@ -35786,7 +35857,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "light"
       ],
       "sources": [
         "loot:general",
@@ -36899,7 +36971,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -36930,7 +37003,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -36943,7 +37018,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -38119,7 +38196,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "light",
+        "fire_start"
+      ],
       "sources": [
         "loot:general",
         "loot:kitchen",
@@ -38898,7 +38978,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -38910,7 +38992,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -39072,7 +39156,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -39117,7 +39202,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -39132,7 +39218,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -39296,7 +39383,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -40887,7 +40976,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -42801,7 +42891,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -42833,7 +42924,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -42847,7 +42939,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "ammo"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -47172,7 +47266,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -48710,7 +48805,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "light"
+      ],
       "sources": [
         "loot:general",
         "loot:kitchen",
@@ -49167,7 +49264,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -51007,7 +51106,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "firearm"
       ],
       "sources": [
         "loot:general",
@@ -53077,7 +53177,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -53089,7 +53191,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],
@@ -53101,7 +53205,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "attachment"
+      ],
       "sources": [
         "loot:study"
       ],

@@ -200,6 +200,21 @@ namespace Afterfall.Domain.Items
         /// <summary>What breaking one down gives (rags from clothing, wire and scrap from a radio); null when it cannot be (<see cref="SalvageRules"/>).</summary>
         public List<ItemAmount> Salvage { get; set; }
 
+        /// <summary>A firearm (<see cref="FirearmRules"/>); null otherwise.</summary>
+        public FirearmStats Firearm { get; set; }
+
+        /// <summary>A detachable magazine; null otherwise.</summary>
+        public MagazineStats Magazine { get; set; }
+
+        /// <summary>A firearm accessory; null otherwise.</summary>
+        public AttachmentStats Attachment { get; set; }
+
+        /// <summary>A hand-held light (<see cref="LightRules"/>); null otherwise.</summary>
+        public LightStats Light { get; set; }
+
+        /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
+        public FireStarterStats FireStarter { get; set; }
+
         public bool HasDurability => MaxDurability > 0;
         public bool IsStackable => MaxStack > 1 && !HasDurability;
         public bool IsFood => Food != null;
@@ -210,6 +225,9 @@ namespace Afterfall.Domain.Items
         public bool IsConsumable => Consumable != null;
         public bool IsTool => Tool != null;
         public bool IsSalvageable => Salvage != null && Salvage.Count > 0;
+        public bool IsFirearm => Firearm != null;
+        public bool IsLight => Light != null;
+        public bool IsFireStarter => FireStarter != null;
 
         public bool HasTag(string tag)
         {

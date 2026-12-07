@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
     /// controllers and UI attachment, advances the simulation, and routes input by mode
     /// (third person, strategic view, building, windows, death).
     /// </summary>
-    public sealed class GameController : MonoBehaviour
+    public sealed partial class GameController : MonoBehaviour
     {
         public const float AutosaveInterval = 300f;
 
@@ -166,6 +166,7 @@ namespace Afterfall.Presentation
             Audio = new GameObject("Audio").AddComponent<AudioDirector>();
             Audio.transform.SetParent(transform, false);
             Audio.Initialize(this);
+            InitializeGear();
             Session.Zombies.Adapter = new NavZombieAdapter(this);
             Subscribe();
             Ui.AttachGame(this);
@@ -490,6 +491,11 @@ namespace Afterfall.Presentation
                 Toast(locked.Message, locked.Ok ? Severity.Info : Severity.Warning);
             }
 
+            // R with a firearm (not at a door or a vehicle, which R locks or opens): reload or clear a jam.
+            if (i.Rotate.WasPressedThisFrame() && Session.HeldFirearm != null && !(_target is VehicleView) && !(_target is StructureView rd && rd.Def.IsDoor))
+                Warn(Reload());
+            if (i.Lights.WasPressedThisFrame()) ToggleCarriedLight();
+
             if (_target is VehicleView car)
             {
                 if (i.Rotate.WasPressedThisFrame()) OpenVehicle(car);
@@ -521,6 +527,7 @@ namespace Afterfall.Presentation
             }
             else _demolishHold = 0f;
 
+            if (i.Primary.WasPressedThisFrame() && TriggerHeldFirearm()) return;
             if (i.Primary.WasPressedThisFrame() || (i.Primary.IsPressed() && Session.Now >= Session.Player.NextActionTime && _target is ResourceNodeView held && held.PrimaryHarvests))
             {
                 if (_target is ResourceNodeView node && node.PrimaryHarvests) HarvestTarget(node);

@@ -404,13 +404,21 @@ namespace Afterfall.Domain.Weather
                 if (!s.Enabled)
                 {
                     h.Lit = false;
-                    h.Status = FuelSecondsLeft(h, spec) > 0f ? "Put out — light it to burn" : "Put out — add logs or charcoal, then light it";
+                    h.Status = FuelSecondsLeft(h, spec) > 0f ? "Out — light it to burn" : "Out — add logs or charcoal, then light it";
                     continue;
                 }
                 float rate = 1f;
                 if (weather.Rain > 0.05f && Climate.IsExposed(_world, _content, s)) rate += weather.Rain;
+                bool wasLit = h.Lit;
                 Burn(h, spec, (float)dt * rate);
                 h.Lit = h.BurnRemaining > 0f;
+                if (wasLit && !h.Lit)
+                {
+                    // Burnt out: the embers die, and it needs a flame again (FireStartRules) once it has fuel.
+                    s.Enabled = false;
+                    h.Status = "Burnt out — add logs or charcoal, then light it";
+                    continue;
+                }
                 float left = FuelSecondsLeft(h, spec);
                 h.Status = h.Lit
                     ? $"Burning — about {left / _world.Clock.SecondsPerGameHour:0.#} h of fuel{(rate > 1.05f ? " (the rain makes it burn faster)" : "")}"
@@ -422,7 +430,9 @@ namespace Afterfall.Domain.Weather
         {
             while (seconds > 0f)
             {
-                if (h.BurnRemaining >= seconds)
+                // A log that ends exactly now hands over to the next one in the same tick, so the fire never
+                // looks burnt out between two logs (a burnt-out fire must be lit again).
+                if (h.BurnRemaining > seconds)
                 {
                     h.BurnRemaining -= seconds;
                     return;

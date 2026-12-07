@@ -254,6 +254,7 @@ namespace Afterfall.Presentation
             yield return PowerGrid(gc, town);
             yield return Gathering(gc, town);
             yield return WeatherScene(gc, town);
+            yield return GearScene(gc, town);
 
             SkipTo(gc, 22.0);
             Time.timeScale = 4f;
@@ -1165,6 +1166,30 @@ namespace Afterfall.Presentation
                 Grant(bag, "wood", 6);
                 yield return Deposit(gc, fire, "wood", 6, fire.Heater.Fuel);
                 StandAndLook(gc, fire.Position.ToUnity() + new Vector3(1.3f, 0f, 0.6f), fire.Position.ToUnity());
+                Check(!fire.Enabled && !fire.Heater.Lit, $"The new campfire is laid with wood but not lit: it takes a flame ({fire.Heater.Status})");
+                // Lit by hand: the survivor crouches and strikes a match (a match can go out; strike again).
+                int boxes = bag.Count("matchbox");
+                Grant(bag, "matchbox", 1);
+                bool kneeled = false;
+                for (int tries = 0; tries < 6 && !fire.Enabled; tries++)
+                {
+                    OpResult strike = gc.LightFire(fire.Id);
+                    if (!strike.Ok && strike.Code != "busy") Line("Lighting the campfire: " + strike.Message);
+                    if (strike.Ok && !kneeled)
+                    {
+                        // From the side, so the crouch and the hands at the fire are seen.
+                        Vector3 toFire = fire.Position.ToUnity() - gc.Player.transform.position;
+                        gc.CameraRig.Look(Mathf.Atan2(toFire.x, toFire.z) * Mathf.Rad2Deg - 80f, 18f);
+                        yield return UntilContact(gc, BodyAction.Kindle);
+                        yield return Capture("21c2_lighting_the_campfire");
+                        kneeled = true;
+                    }
+                    yield return Seconds(1.2f);
+                }
+                Check(fire.Enabled, $"The survivor crouched and lit the campfire with matches ({bag.Count("matchbox")} box left)");
+                // The box goes back so the backpack is as the later scenes expect.
+                for (int i = 0; i < bag.SlotCount && bag.Count("matchbox") > boxes; i++)
+                    if (bag.GetSlot(i).ItemId == "matchbox") bag.TakeFromSlot(i, 1);
                 yield return Seconds(1.5f);
                 Check(fire.Heater.Lit && s.Player.FeltTemperatureC > 10f, $"The campfire burns ({fire.Heater.Status}) and warms the survivor to {s.Player.FeltTemperatureC:0} °C");
                 Grant(bag, "potato", 1);

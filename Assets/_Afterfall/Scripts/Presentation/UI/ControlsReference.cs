@@ -54,12 +54,13 @@ namespace Afterfall.Presentation.UI
                 R("Crouch", Both(i.Crouch) + " (toggle)", "Silent footsteps; stands only with room above"),
                 R("Jump", K(i.Jump), "Uses stamina"),
                 R("Interact", K(i.Interact), "Pick up, open, search, get on a ladder; hold on a blueprint to build, on a burnt-out wreck to salvage"),
-                R("Attack / harvest / throw", K(i.Primary), "With the held tool or weapon; a held stone is thrown where you aim"),
+                R("Attack / harvest / throw / shoot", K(i.Primary), "With the held tool or weapon; a held stone is thrown, a loaded firearm fires where you aim (loud)"),
                 R("Aim (strafe)", K(i.Secondary) + " (hold)", "Face the view while moving: side steps and backpedalling; cancels placement"),
                 R("Hotbar", "1 – 8", "Equip the slot"),
                 R("Drop held item", K(i.Drop), ""),
                 R("Demolish / smash window", K(i.Deconstruct) + " (hold)", "Your structures; at a locked vehicle, a window (loud)"),
-                R("Rotate blueprint / vehicle window", K(i.Rotate), "While placing / at a vehicle")
+                R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm (also clears a jam)"),
+                R("Carried light", K(i.Lights), "Torch, lantern or candle on and off; a flame light takes a match")
             };
             var car = new List<Row>
             {

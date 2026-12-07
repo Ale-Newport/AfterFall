@@ -540,7 +540,13 @@ namespace Afterfall.Persistence
                 Wet = s.Wet > 0f ? s.Wet : (float?)null,
                 Dirt = s.Dirt > 0f ? s.Dirt : (float?)null,
                 Name = s.Name,
-                Repairs = s.Repairs > 0 ? s.Repairs : (int?)null
+                Repairs = s.Repairs > 0 ? s.Repairs : (int?)null,
+                Rounds = s.Rounds > 0 ? s.Rounds : (int?)null,
+                Magazine = s.Magazine,
+                Jammed = s.Jammed ? true : (bool?)null,
+                Parts = s.Parts != null ? new List<string>(s.Parts) : null,
+                Spent = s.Spent > 0f ? s.Spent : (float?)null,
+                On = s.On ? true : (bool?)null
             };
             if (s.HasContents)
             {
@@ -600,8 +606,27 @@ namespace Afterfall.Persistence
                     contents = new List<ItemStack>(slots);
                 }
             }
+            // A magazine or accessory that no longer exists is dropped (with its rounds), like unknown items elsewhere.
+            string magazine = dto.Magazine;
+            int rounds = dto.Rounds ?? 0;
+            if (!string.IsNullOrEmpty(magazine) && !content.Items.TryGet(magazine, out _))
+            {
+                warnings?.Add($"{where}: unknown magazine '{magazine}' and its {rounds} rounds removed.");
+                magazine = null;
+                rounds = 0;
+            }
+            List<string> parts = null;
+            if (dto.Parts != null)
+            {
+                parts = new List<string>();
+                foreach (string p in dto.Parts)
+                {
+                    if (!string.IsNullOrEmpty(p) && content.Items.TryGet(p, out _)) parts.Add(p);
+                    else warnings?.Add($"{where}: unknown accessory '{p}' removed.");
+                }
+            }
             return ItemState.Normalize(new ItemState(dto.Created ?? double.NaN, cook, fluid, fluid == null ? 0 : dto.FluidMl ?? 0,
-                dto.Wet ?? 0f, dto.Dirt ?? 0f, contents, dto.Name, dto.Repairs ?? 0));
+                dto.Wet ?? 0f, dto.Dirt ?? 0f, contents, dto.Name, dto.Repairs ?? 0, rounds, magazine, dto.Jammed ?? false, parts, dto.Spent ?? 0f, dto.On ?? false));
         }
 
         /// <summary>Bags inside bags: a bag may hold a bag, but that one's contents are its last level.</summary>

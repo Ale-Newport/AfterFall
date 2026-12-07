@@ -17,12 +17,13 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Agacharse | C o Ctrl izquierdo (alternar) | Más silencioso y lento; solo se levanta si hay espacio | No |
 | Saltar | Espacio | Gasta aguante | No |
 | Interactuar | E | Recoger, abrir, registrar, hablar, subirse a una escalera de mano (al pie o desde su plataforma), usar una parte de un vehículo; mantener E sobre un plano para construir, o sobre un coche calcinado para desguazarlo | No |
-| Atacar / recolectar / lanzar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); nunca desguaza chatarra | No |
+| Atacar / recolectar / lanzar / disparar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); un arma de fuego cargada dispara hacia la mira (hace mucho ruido: la oyen los infectados de lejos), descargada se usa como porra; nunca desguaza chatarra | No |
 | Cancelar colocación | Botón derecho | | No |
 | Barra rápida | 1 – 8 | Equipa el objeto de la ranura | No |
 | Soltar objeto | Q | | No |
 | Demoler / romper ventanilla | X (mantener) | Quita una estructura tuya; en un vehículo cerrado, rompe una ventanilla (hace ruido) | No |
-| Girar plano / ventana del vehículo | R | Gira mientras colocas; junto a un vehículo abre su ventana | No |
+| Girar plano / ventana del vehículo / recargar | R | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla | No |
+| Luz que llevas | L | Enciende y apaga una linterna, un farol o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero | No |
 | Segunda acción de una parte del vehículo | F | Cerrar una puerta, subir la compuerta, sacar combustible a un bidón | No |
 
 ## Vehículos

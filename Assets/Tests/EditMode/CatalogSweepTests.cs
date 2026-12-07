@@ -52,6 +52,8 @@ namespace Afterfall.Tests
             GameSession s = TestSupport.NewSession(Seed);
             Structure campfire = TestSupport.Build(s.World, "campfire", s.Player.Position + new Vec3(6f, 0f, 0f));
             ZombieState dummy = null;
+            Dictionary<string, ItemDefinition> gunFor = GunsByAmmo(db);
+            Dictionary<string, List<ItemDefinition>> refilled = RefilledBy(db);
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -78,6 +80,17 @@ namespace Afterfall.Tests
                 if (def.Wear != null) Capability(e, "wear", () => WearIt(s, def));
                 if (def.Readable != null) Capability(e, "readable", () => ReadIt(s, def));
                 if (def.Container != null) Capability(e, "container", () => CarryIn(s, db, def));
+                if (def.Firearm != null) Capability(e, "firearm", () => Shoot(s, db, def, ref dummy));
+                if (gunFor.TryGetValue(def.Id, out ItemDefinition takesIt)) Capability(e, "ammo", () => ShootWith(s, db, def, takesIt, ref dummy));
+                if (def.Attachment != null) Capability(e, "attachment", () => FitIt(s, db, def));
+                if (def.Light != null) Capability(e, "light", () => LightIt(s, db, def));
+                if (def.FireStarter != null) Capability(e, "fire_start", () => LightCampfire(s, campfire, def));
+                if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
+                    foreach (ItemDefinition target in refills)
+                    {
+                        string name = target.Light != null ? "light" : "fire_start";
+                        if (!e.Capabilities.Contains(name)) Capability(e, name, () => RefillWith(s, def, target));
+                    }
                 if (e.UsedBy.Count > 0) e.Capabilities.Add("material");
             }
 
@@ -415,6 +428,201 @@ namespace Afterfall.Tests
             if (fuel == null) return "the campfire has no fuel store";
             fuel.ClearAll();
             if (!fuel.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "the campfire will not take it as fuel";
+            return null;
+        }
+
+        // ------------------------------------------------------------------ firearms, lights and fire
+
+        /// <summary>For each round and magazine, the first firearm that takes it.</summary>
+        private static Dictionary<string, ItemDefinition> GunsByAmmo(ContentDatabase db)
+        {
+            var map = new Dictionary<string, ItemDefinition>(StringComparer.Ordinal);
+            foreach (ItemDefinition d in db.Items.All)
+            {
+                if (d.Firearm == null) continue;
+                if (!string.IsNullOrEmpty(d.Firearm.Ammo) && !map.ContainsKey(d.Firearm.Ammo)) map[d.Firearm.Ammo] = d;
+                if (!string.IsNullOrEmpty(d.Firearm.Magazine) && !map.ContainsKey(d.Firearm.Magazine)) map[d.Firearm.Magazine] = d;
+            }
+            return map;
+        }
+
+        /// <summary>For each refill item, the lights (first) and fire starters it refills.</summary>
+        private static Dictionary<string, List<ItemDefinition>> RefilledBy(ContentDatabase db)
+        {
+            var map = new Dictionary<string, List<ItemDefinition>>(StringComparer.Ordinal);
+            foreach (ItemDefinition d in db.Items.All)
+            {
+                string refill = d.Light?.Refill ?? d.FireStarter?.Refill;
+                if (string.IsNullOrEmpty(refill)) continue;
+                if (!map.TryGetValue(refill, out List<ItemDefinition> list)) map[refill] = list = new List<ItemDefinition>();
+                if (d.Light != null) list.Insert(0, d);
+                else list.Add(d);
+            }
+            return map;
+        }
+
+        /// <summary>Loads the firearm from loose rounds (and an empty magazine), shoots a dummy until it is hit, then unloads it.</summary>
+        private static string Shoot(GameSession s, ContentDatabase db, ItemDefinition gun, ref ZombieState dummy)
+        {
+            int slot = Give(s, gun);
+            if (slot < 0) return "could not give it to the player";
+            if (!s.UseItem(slot).Ok) return "equipping refused";
+            if (s.HeldFirearm != gun) return "not held as a firearm";
+            FirearmStats f = gun.Firearm;
+            Inventory inv = s.Player.Inventory;
+            int load = f.Capacity;
+            if (FirearmRules.UsesMagazine(gun))
+            {
+                ItemDefinition mag = db.Items.Get(f.Magazine);
+                if (!inv.TryAdd(mag.Id, 1, -1, NewItems.StateOf(mag))) return "could not give it its magazine";
+                load = mag.Magazine.Capacity;
+            }
+            int carried = load + 5;
+            if (!inv.TryAdd(f.Ammo, carried)) return "could not give it its rounds";
+            OpResult r = s.Reload();
+            if (!r.Ok) return "loading refused: " + r.Message;
+            int inGun = FirearmRules.Rounds(inv.GetSlot(slot));
+            if (inGun <= 0) return "nothing loaded";
+            if (inv.Count(f.Ammo) + inGun != carried) return "rounds appeared or vanished while loading";
+
+            if (dummy == null || dummy.IsDead || !s.World.Zombies.ContainsKey(dummy.Id))
+                dummy = s.Zombies.Spawn(s.Player.Position + new Vec3(4f, 0f, 0f), "wanderer", DeterministicRandom.Derive(Seed, "sweep:" + gun.Id));
+            dummy.Position = s.Player.Position + new Vec3(4f, 0f, 0f);
+            dummy.Health = 10000f;
+            int fired = 0;
+            for (int i = 0; i < 20 && dummy.Health >= 10000f; i++)
+            {
+                s.Player.NextActionTime = 0;
+                r = s.Fire(new[] { dummy.Id });
+                if (r.Ok) fired++;
+                else if (r.Code == "jammed") s.Reload();
+                else return "shot refused: " + r.Message;
+            }
+            if (dummy.Health >= 10000f) return "twenty shots at 4 m and no hit";
+            if (FirearmRules.Rounds(inv.GetSlot(slot)) != inGun - fired) return "a shot did not use one round";
+
+            s.Player.NextActionTime = 0;
+            r = s.Unload(slot);
+            if (!r.Ok) return "unloading refused: " + r.Message;
+            ItemStack after = inv.GetSlot(slot);
+            if (FirearmRules.Rounds(after) != 0 || FirearmRules.InsertedMagazine(after) != null) return "still loaded after unloading";
+            int back = inv.Count(f.Ammo);
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                ItemStack st = inv.GetSlot(i);
+                if (!st.IsEmpty && st.ItemId == f.Magazine) back += FirearmRules.Rounds(st);
+            }
+            if (back != carried - fired) return $"unloading gave back {back} rounds of {carried - fired}";
+            return null;
+        }
+
+        /// <summary>A round or magazine: a magazine is filled on its own first; then the firearm that takes it is loaded and fired.</summary>
+        private static string ShootWith(GameSession s, ContentDatabase db, ItemDefinition ammo, ItemDefinition gun, ref ZombieState dummy)
+        {
+            if (ammo.Magazine != null)
+            {
+                int slot = Give(s, ammo);
+                if (slot < 0) return "could not give it to the player";
+                s.Player.Inventory.TryAdd(ammo.Magazine.Ammo, ammo.Magazine.Capacity + 3);
+                OpResult r = s.Reload(slot);
+                if (!r.Ok) return "filling the magazine refused: " + r.Message;
+                if (FirearmRules.Rounds(s.Player.Inventory.GetSlot(slot)) != ammo.Magazine.Capacity) return "the magazine was not filled";
+            }
+            string shot = Shoot(s, db, gun, ref dummy);
+            return shot == null ? null : $"in the {gun.Id}: {shot}";
+        }
+
+        /// <summary>Fits the accessory to a firearm it fits, checks it changes the firearm, and takes it off again.</summary>
+        private static string FitIt(GameSession s, ContentDatabase db, ItemDefinition part)
+        {
+            ItemDefinition gun = null;
+            foreach (ItemDefinition d in db.Items.All)
+                if (d.Firearm != null && FirearmRules.Fits(d, part, out _)) { gun = d; break; }
+            if (gun == null) return "fits no firearm";
+            int gunSlot = Give(s, gun);
+            if (gunSlot < 0) return "could not give the firearm";
+            Inventory inv = s.Player.Inventory;
+            inv.TryAdd(part.Id, 1, -1, NewItems.StateOf(part));
+            int partSlot = -1;
+            for (int i = 0; i < inv.SlotCount; i++) if (inv.GetSlot(i).ItemId == part.Id) partSlot = i;
+            ShotStats before = FirearmRules.Stats(gun, inv.GetSlot(gunSlot), db.Items);
+            OpResult r = s.Attach(gunSlot, partSlot);
+            if (!r.Ok) return "fitting refused: " + r.Message;
+            ShotStats with = FirearmRules.Stats(gun, inv.GetSlot(gunSlot), db.Items);
+            if (inv.Count(part.Id) != 0 || FirearmRules.Parts(inv.GetSlot(gunSlot)).Count != 1) return "not moved onto the firearm";
+            if (with.Range == before.Range && with.Accuracy == before.Accuracy && with.Cooldown == before.Cooldown
+                && with.ReloadSeconds == before.ReloadSeconds && with.LightRadius == before.LightRadius) return "fitting it changes nothing";
+            r = s.Detach(gunSlot, 0);
+            if (!r.Ok) return "taking it off refused: " + r.Message;
+            if (inv.Count(part.Id) != 1 || FirearmRules.Parts(inv.GetSlot(gunSlot)).Count != 0) return "not back in the backpack";
+            return null;
+        }
+
+        /// <summary>Switches the light on (with matches if it needs a flame), checks it lights, drains it, and refills it.</summary>
+        private static string LightIt(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            Inventory inv = s.Player.Inventory;
+            if (def.Light.NeedsFlame) inv.TryAdd("matchbox", 1, -1, NewItems.StateOf(db.Items.Get("matchbox")));
+            OpResult r = default;
+            for (int i = 0; i < 10 && !LightRules.IsOn(inv.GetSlot(slot)); i++) r = s.ToggleLight(slot);
+            if (!LightRules.IsOn(inv.GetSlot(slot))) return "switching on refused: " + r.Message;
+            if (s.LightRadius < def.Light.Radius) return "carrying it lit lights nothing";
+            var notes = new List<string>();
+            LightRules.Tick(inv, db.Items, def.Light.Hours * 0.5, notes);
+            float spent = LightRules.Spent(inv.GetSlot(slot));
+            if (spent < 0.45f || spent > 0.55f) return $"half its hours left it {spent:0.00} spent";
+            LightRules.Tick(inv, db.Items, def.Light.Hours * 0.6, notes);
+            if (def.Light.BurnsAway)
+                return inv.Count(def.Id) == 0 && notes.Count == 1 ? null : "did not burn away";
+            if (LightRules.IsOn(inv.GetSlot(slot)) || notes.Count != 1) return "did not go out when spent";
+            if (s.LightRadius > 0f) return "still lights when spent";
+            if (string.IsNullOrEmpty(def.Light.Refill)) return null;
+            inv.TryAdd(def.Light.Refill, 1, -1, NewItems.StateOf(db.Items.Get(def.Light.Refill)));
+            r = s.Refill(slot);
+            if (!r.Ok) return "refilling refused: " + r.Message;
+            if (LightRules.Spent(inv.GetSlot(slot)) != 0f || inv.Count(def.Light.Refill) != 0) return "refilling did not use the refill or fill it";
+            return null;
+        }
+
+        /// <summary>Lights the fuelled, put-out campfire with the fire starter, trying again if the flame goes out.</summary>
+        private static string LightCampfire(GameSession s, Structure campfire, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            campfire.Heater.Fuel.ClearAll();
+            campfire.Heater.Fuel.TryAdd("wood", 2);
+            campfire.Enabled = false;
+            s.Player.Position = campfire.Position + new Vec3(1.5f, 0f, 0f);
+            int uses = FireStartRules.UsesLeft(def, s.Player.Inventory.GetSlot(slot));
+            OpResult r = default;
+            for (int i = 0; i < 10 && !campfire.Enabled; i++)
+            {
+                s.Player.NextActionTime = 0;
+                r = s.LightFire(campfire.Id, slot);
+                if (!r.Ok && r.Code != "did_not_catch") return "lighting refused: " + r.Message;
+            }
+            bool lit = campfire.Enabled;
+            campfire.Enabled = false;
+            if (!lit) return "ten tries and the fire never caught: " + r.Message;
+            ItemStack st = s.Player.Inventory.GetSlot(slot);
+            if (st.ItemId == def.Id && FireStartRules.UsesLeft(def, st) >= uses) return "lighting it used nothing";
+            return null;
+        }
+
+        /// <summary>Refills a spent light or fire starter with the refill item.</summary>
+        private static string RefillWith(GameSession s, ItemDefinition refill, ItemDefinition target)
+        {
+            int slot = Give(s, target);
+            if (slot < 0) return "could not give the " + target.Id;
+            Inventory inv = s.Player.Inventory;
+            ItemStack st = inv.GetSlot(slot);
+            inv.SetSlotRaw(slot, st.WithState((st.State ?? ItemState.Default).WithSpent(1f)));
+            inv.TryAdd(refill.Id, 1, -1, NewItems.StateOf(refill));
+            OpResult r = s.Refill(slot);
+            if (!r.Ok) return $"refilling the {target.Id} refused: " + r.Message;
+            if (inv.Count(refill.Id) != 0 || LightRules.Spent(inv.GetSlot(slot)) != 0f) return $"the {target.Id} was not refilled";
             return null;
         }
 

@@ -92,6 +92,8 @@ namespace Afterfall.Domain.Items
                 if (i.Wear != null) CheckWear(i, who, errors);
                 if (i.Container != null) CheckContainer(i, who, errors);
                 if (i.Readable != null) CheckReadable(db, i, who, errors);
+                if (i.Firearm != null || i.Magazine != null || i.Attachment != null) CheckFirearm(db, i, who, errors);
+                if (i.Light != null || i.FireStarter != null) CheckLight(db, i, who, errors);
                 if (i.Salvage != null)
                     foreach (ItemAmount a in i.Salvage)
                     {
@@ -161,6 +163,61 @@ namespace Afterfall.Domain.Items
             if (c.MaxWeight <= 0f) errors.Add($"{who}: bag needs a positive weight limit.");
             if (c.WeightReduction < 0f || c.WeightReduction > 0.9f) errors.Add($"{who}: weight reduction must be 0..0.9.");
             if (i.Fluid != null || i.Food != null) errors.Add($"{who}: a bag cannot also be a vessel or food.");
+        }
+
+        private static void CheckFirearm(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            if (i.MaxStack != 1) errors.Add($"{who}: firearms, magazines and accessories carry their own state and must have MaxStack 1.");
+            if (i.Firearm != null)
+            {
+                FirearmStats f = i.Firearm;
+                if (!db.Items.TryGet(f.Ammo ?? "", out ItemDefinition ammo)) errors.Add($"{who}: fires unknown ammunition '{f.Ammo}'.");
+                else if (!ammo.IsStackable) errors.Add($"{who}: its ammunition '{f.Ammo}' must stack.");
+                if (!string.IsNullOrEmpty(f.Magazine))
+                {
+                    if (!db.Items.TryGet(f.Magazine, out ItemDefinition mag) || mag.Magazine == null) errors.Add($"{who}: takes unknown magazine '{f.Magazine}'.");
+                    else if (mag.Magazine.Ammo != f.Ammo) errors.Add($"{who}: its magazine holds {mag.Magazine.Ammo}, not {f.Ammo}.");
+                }
+                else if (f.Capacity < 1) errors.Add($"{who}: a firearm without a magazine needs a capacity of at least 1.");
+                if (f.Damage <= 0f || f.Range <= 0f || f.Cooldown <= 0f || f.ReloadSeconds <= 0f) errors.Add($"{who}: firearm damage, range, cooldown and reload time must be positive.");
+                if (f.Accuracy <= 0f || f.Accuracy > 1f || f.JamChance < 0f || f.JamChance > 1f) errors.Add($"{who}: accuracy must be 0..1 (above 0) and jam chance 0..1.");
+                if (f.Pellets < 1 || f.Noise < 0f) errors.Add($"{who}: at least one pellet and no negative noise.");
+                if (!i.HasDurability) errors.Add($"{who}: a firearm needs a condition (durability).");
+            }
+            if (i.Magazine != null)
+            {
+                if (!db.Items.Contains(i.Magazine.Ammo ?? "")) errors.Add($"{who}: magazine holds unknown ammunition '{i.Magazine.Ammo}'.");
+                if (i.Magazine.Capacity < 1) errors.Add($"{who}: magazine capacity must be at least 1.");
+            }
+            if (i.Attachment != null)
+            {
+                AttachmentStats a = i.Attachment;
+                if (string.IsNullOrEmpty(a.Slot)) errors.Add($"{who}: accessory has no slot.");
+                if (a.Cooldown <= 0f || a.Reload <= 0f || a.LightRadius < 0f) errors.Add($"{who}: accessory multipliers must be positive and its light radius not negative.");
+                bool fitsOne = false;
+                foreach (ItemDefinition g in db.Items.All)
+                    if (g.Firearm != null && FirearmRules.Fits(g, i, out _)) { fitsOne = true; break; }
+                if (!fitsOne) errors.Add($"{who}: fits no firearm in the catalogue.");
+            }
+        }
+
+        private static void CheckLight(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            if (i.MaxStack != 1) errors.Add($"{who}: lights and fire starters keep their own charge and must have MaxStack 1.");
+            if (i.Light != null)
+            {
+                LightStats l = i.Light;
+                if (l.Radius <= 0f || l.Hours <= 0f) errors.Add($"{who}: a light needs a positive radius and duration.");
+                if (l.Power != "battery" && l.Power != "fuel" && l.Power != "flame") errors.Add($"{who}: unknown light power '{l.Power}'.");
+                if (!string.IsNullOrEmpty(l.Refill) && !db.Items.Contains(l.Refill)) errors.Add($"{who}: refilled with unknown item '{l.Refill}'.");
+                if (l.BurnsAway && !string.IsNullOrEmpty(l.Refill)) errors.Add($"{who}: a light that burns away cannot be refilled.");
+            }
+            if (i.FireStarter != null)
+            {
+                FireStarterStats f = i.FireStarter;
+                if (f.Uses < 1 || f.Reliability <= 0f || f.Reliability > 1f) errors.Add($"{who}: a fire starter needs at least one use and a reliability in 0..1.");
+                if (!string.IsNullOrEmpty(f.Refill) && !db.Items.Contains(f.Refill)) errors.Add($"{who}: refilled with unknown item '{f.Refill}'.");
+            }
         }
 
         private static void CheckReadable(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
