@@ -159,6 +159,9 @@ namespace Afterfall.Persistence
                 LockId = s.LockId,
                 SeedKey = s.SeedKey,
                 Touched = s.Touched,
+                SourceItem = s.SourceItem ?? "",
+                SourceDurability = s.SourceDurability,
+                CheckedHour = s.CheckedHour,
                 StorageFilter = s.StorageFilter,
                 Enabled = s.Enabled,
                 Storage = ToDto(s.Storage)
@@ -284,6 +287,9 @@ namespace Afterfall.Persistence
                     LockId = sd.LockId ?? "",
                     SeedKey = sd.SeedKey ?? "",
                     Touched = sd.Touched,
+                    SourceItem = sd.SourceItem ?? "",
+                    SourceDurability = sd.SourceDurability,
+                    CheckedHour = sd.CheckedHour,
                     StorageFilter = sd.StorageFilter,
                     Enabled = sd.Enabled
                 };

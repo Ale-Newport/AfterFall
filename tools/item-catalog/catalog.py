@@ -214,6 +214,7 @@ NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "
                  "comfort": "comfort", "tool:open_can": "open_can"}
 # A crafting tool is proven by crafting a recipe that names it (and wearing it); a whetstone or file by sharpening a blade.
 NEED_EVIDENCE.update({f"tool:{a}": a for a in CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS})
+NEED_EVIDENCE.update({"fishing": "fishing", "trapping": "trapping", "sleep": "sleep", "camp": "camp"})
 
 
 def implemented(m, caps=None):

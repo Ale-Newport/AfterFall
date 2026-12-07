@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 
 namespace Afterfall.Domain.Items
@@ -242,6 +243,32 @@ namespace Afterfall.Domain.Items
                 if (!string.IsNullOrEmpty(g.Empty) && !db.Items.Contains(g.Empty)) errors.Add($"{who}: leaves unknown item '{g.Empty}'.");
             }
             if (i.Comfort != null && ComfortStats.KindOf(i.Comfort.Kind) == null) errors.Add($"{who}: unknown comfort kind '{i.Comfort.Kind}'.");
+            if (i.Tackle != null)
+            {
+                if (Array.IndexOf(TackleStats.Roles, i.Tackle.Role) < 0) errors.Add($"{who}: unknown tackle role '{i.Tackle.Role}'.");
+                if (i.Tackle.Bonus < 0f || i.Tackle.Bonus > 0.5f) errors.Add($"{who}: a tackle bonus must be 0..0.5.");
+                if (i.Tackle.LossChance < 0f || i.Tackle.LossChance > 1f) errors.Add($"{who}: a tackle loss chance must be 0..1.");
+            }
+            if (i.Trap != null)
+            {
+                if (i.Trap.Catches.Length == 0) errors.Add($"{who}: a trap must catch something.");
+                foreach (string c in i.Trap.Catches)
+                    if (!db.Items.Contains(c)) errors.Add($"{who}: catches unknown item '{c}'.");
+                if (i.Trap.Hours < 1f) errors.Add($"{who}: a trap needs at least an hour per catch.");
+                CheckSetUp(db, i, i.Trap.Sets, who, errors);
+            }
+            if (i.Camp != null) CheckSetUp(db, i, i.Camp.Pitches, who, errors);
+        }
+
+        /// <summary>An item set up as a structure (a bed, a tent, a trap) names one placed from items, and is one per slot.</summary>
+        private static void CheckSetUp(ContentDatabase db, ItemDefinition i, string building, string who, List<string> errors)
+        {
+            BuildingDefinition b = string.IsNullOrEmpty(building) ? null : db.Building(building);
+            if (b == null) errors.Add($"{who}: sets up unknown structure '{building}'.");
+            else if (!b.FromItem) errors.Add($"{who}: sets up '{building}', which is not placed from an item.");
+            else if (i.Trap != null && b.Storage == null) errors.Add($"{who}: a trap's structure '{building}' needs storage for the bait and the catch.");
+            else if (i.Camp != null && !b.IsBed) errors.Add($"{who}: camping gear's structure '{building}' must be a bed.");
+            if (i.MaxStack != 1) errors.Add($"{who}: an item set up as a structure must have MaxStack 1.");
         }
 
         /// <summary>How a growing plant can look (<see cref="SeedStats.Form"/>).</summary>

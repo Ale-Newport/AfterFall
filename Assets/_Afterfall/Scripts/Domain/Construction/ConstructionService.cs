@@ -50,7 +50,7 @@ namespace Afterfall.Domain.Construction
         public static PlacementResult Evaluate(BuildingDefinition def, PlacementProbe probe, TechnologyState tech, TechnologyService techService, Inventory builder, bool creative = false)
         {
             var r = new PlacementResult();
-            if (!def.Buildable) r.Reasons.Add($"{def.Name} cannot be built.");
+            if (!def.Buildable && !def.FromItem) r.Reasons.Add($"{def.Name} cannot be built.");
             if (!creative && !tech.IsUnlocked(def.RequiredTech))
                 r.Reasons.Add(techService != null ? techService.DescribeRequirements(def.RequiredTech) : $"Requires technology {def.RequiredTech}.");
             if (!probe.InsideMap) r.Reasons.Add("Outside the playable area.");
@@ -183,6 +183,7 @@ namespace Afterfall.Domain.Construction
             structure = null;
             BuildingDefinition def = _content.Building(defId);
             if (def == null) return OpResult.Fail("unknown", $"Unknown building '{defId}'.");
+            if (def.FromItem) return OpResult.Fail("from_item", $"A {def.Name.ToLowerInvariant()} is set up from the backpack, not built.");
             bool creative = Creative;
             PlacementResult check = PlacementRules.Evaluate(def, probe ?? new PlacementProbe(), _world.Tech, _tech, builder, creative);
             if (!check.Valid) return OpResult.Fail("invalid_placement", string.Join(" ", check.Reasons));
@@ -284,6 +285,8 @@ namespace Afterfall.Domain.Construction
                 _world.MarkPowerTopologyChanged();
             }
             _world.MarkChanged();
+            // Gear set up from the backpack is not construction: no milestone, no "completed" notice.
+            if (def.FromItem) return;
             if (s.PlayerBuilt)
             {
                 _world.Metrics.StructuresBuilt++;
@@ -292,6 +295,51 @@ namespace Afterfall.Domain.Construction
             _bus?.Publish(new BuildingCompleted(s.Id, s.DefId));
             _bus?.Publish(new Notification($"{def.Name} completed.", Severity.Success));
             _tech?.Record(UnlockTrigger.BuildStructure, s.DefId);
+        }
+
+        /// <summary>
+        /// Lays out, pitches or sets the item in <paramref name="slot"/> (a sleeping bag, a tent, a trap) as the structure it
+        /// becomes, finished on the spot. The item goes into it and comes back whole when it is packed up.
+        /// </summary>
+        public OpResult PlaceFromItem(Inventory from, int slot, Vec3 position, float yaw, PlacementProbe probe, out Structure structure)
+        {
+            structure = null;
+            if (from == null || slot < 0 || slot >= from.SlotCount || from.GetSlot(slot).IsEmpty) return OpResult.Fail("missing", "Nothing to set up.");
+            ItemStack st = from.GetSlot(slot);
+            if (!_content.Items.TryGet(st.ItemId, out ItemDefinition item)) return OpResult.Fail("unknown", "Unknown item.");
+            string defId = CampRules.BuildingFor(item);
+            BuildingDefinition def = defId.Length > 0 ? _content.Building(defId) : null;
+            if (def == null || !def.FromItem) return OpResult.Fail("not_placeable", $"The {Names.Common(item.Name)} cannot be set up.");
+            PlacementResult check = PlacementRules.Evaluate(def, probe ?? new PlacementProbe(), _world.Tech, _tech, from, Creative);
+            if (!check.Valid) return OpResult.Fail("invalid_placement", string.Join(" ", check.Reasons));
+            ItemStack taken = from.TakeFromSlot(slot, 1);
+            if (taken.IsEmpty) return OpResult.Fail("reserved", $"The {Names.Common(item.Name)} is in use.");
+            structure = StructureFactory.Create(_world, def, position, yaw, StructureState.Blueprint);
+            structure.SourceItem = taken.ItemId;
+            structure.SourceDurability = item.HasDurability ? taken.Durability : -1;
+            structure.CheckedHour = _world.Clock.GameHours;
+            _world.AddStructure(structure);
+            _bus?.Publish(new BuildingPlaced(structure.Id, def.Id));
+            Complete(structure);
+            return OpResult.Success($"{CampRules.Verb(item, true)} the {Names.Common(item.Name)}.");
+        }
+
+        /// <summary>
+        /// Packs up a structure set up from an item: what it holds (a catch, bait) goes to <paramref name="to"/>, then the
+        /// item itself, whole; whatever does not fit is left on the ground.
+        /// </summary>
+        public OpResult PackUp(Structure s, Inventory to)
+        {
+            if (s == null || string.IsNullOrEmpty(s.SourceItem)) return OpResult.Fail("invalid", "That was not set up from an item.");
+            string name = Names.Common(_content.Items.NameOf(s.SourceItem));
+            if (s.Storage != null && to != null) InventoryTransfers.TransferAll(s.Storage, to);
+            SpillContents(s);
+            bool durable = _content.Items.TryGet(s.SourceItem, out ItemDefinition item) && item.HasDurability;
+            bool kept = to != null && to.TryAdd(s.SourceItem, 1, durable ? s.SourceDurability : -1);
+            if (!kept) CreateDrop(new List<ItemStack> { new ItemStack(s.SourceItem, 1, durable ? s.SourceDurability : 0) }, s.Position, "The " + name, false);
+            _world.RemoveStructure(s.Id);
+            _bus?.Publish(new BuildingRemoved(s.Id, s.DefId, "packed up"));
+            return OpResult.Success(kept ? $"Packed up the {name}." : $"Packed up the {name}; there was no room for it, so it is on the ground.");
         }
 
         /// <summary>Cancels a blueprint, returning delivered materials (overflow is dropped on the ground, never lost).</summary>
@@ -311,6 +359,7 @@ namespace Afterfall.Domain.Construction
         {
             if (s == null) return OpResult.Fail("invalid", "Nothing to demolish.");
             if (!s.IsComplete) return CancelBlueprint(s, refundTo);
+            if (!string.IsNullOrEmpty(s.SourceItem)) return PackUp(s, refundTo);
             bool creative = Creative;
             if (!s.PlayerBuilt && !creative) return OpResult.Fail("not_owned", "You can only demolish your own structures.");
             BuildingDefinition def = _content.Building(s.DefId);

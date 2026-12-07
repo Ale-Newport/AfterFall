@@ -55,6 +55,18 @@ namespace Afterfall.Domain.Construction
         /// </summary>
         public string SeedKey { get; set; } = "";
 
+        /// <summary>The item it was set up from (a sleeping bag, a tent, a trap), given back when it is packed up; "" for builds.</summary>
+        public string SourceItem { get; set; } = "";
+
+        /// <summary>That item's durability (-1: none or full).</summary>
+        public int SourceDurability { get; set; } = -1;
+
+        /// <summary>For a trap: the game hour up to which its chances of a catch have been rolled.</summary>
+        public double CheckedHour { get; set; }
+
+        /// <summary>Set up from an item rather than built: gear, never settlement storage.</summary>
+        public bool IsGear => !string.IsNullOrEmpty(SourceItem);
+
         /// <summary>
         /// A seeded fitting whose contents have changed since it was generated (a world that streams in
         /// chunks keeps these; untouched ones are dropped far away and made again from the layout).

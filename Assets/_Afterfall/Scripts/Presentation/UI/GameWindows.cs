@@ -321,6 +321,33 @@ namespace Afterfall.Presentation.UI
 
         private static bool IsFarmItem(ItemDefinition d) => d.Seed != null || d.Garden != null || d.HasTag("seed");
 
+        /// <summary>What fishing tackle, a trap or camping gear does, in a line of the item's details.</summary>
+        private static string OutdoorsLine(ItemDefinition d, ItemCatalog items)
+        {
+            if (d.Tackle != null)
+            {
+                switch (d.Tackle.Role)
+                {
+                    case "rod": return "Fishing rod: cast it from the water's edge with a hook or a lure carried; bait and a float help";
+                    case "net": return "Fishing net: cast it from the water's edge; it takes small fish and needs no hook";
+                    case "hook": return $"Hook for a fishing rod's line; lost now and then with a fish ({d.Tackle.LossChance * 100f:0} %)";
+                    case "lure": return $"Lure for a fishing rod's line: more bites (+{d.Tackle.Bonus * 100f:0} %); lost now and then ({d.Tackle.LossChance * 100f:0} %)";
+                    case "float": return $"Float for a fishing line: a bite is seen sooner (+{d.Tackle.Bonus * 100f:0} %)";
+                    default: return $"Bait: one is used per cast and draws more bites (+{d.Tackle.Bonus * 100f:0} %)";
+                }
+            }
+            if (d.Trap != null)
+            {
+                var names = new List<string>();
+                foreach (string c in d.Trap.Catches) names.Add(Names.Common(items.NameOf(c)).Replace("dead ", ""));
+                return $"Trap: set it on the ground and bait it with food; it catches a {string.Join(" or a ", names)} about once every {d.Trap.Hours:0} game hours baited, three times slower unbaited";
+            }
+            if (d.Camp != null)
+                return (CampRules.IsTent(d) ? "Pitch it: a shelter from the weather and a bed" : "Lay it out: a bed") +
+                       " (sleep there to wake up there; a colonist can claim it)" + (d.Camp.Comfort > 0f ? $"; a colonist sleeps better in it (+{d.Camp.Comfort:0} morale)" : "");
+            return "";
+        }
+
         /// <summary>An edged item offers Sharpen while it is dull and a whetstone or file is carried.</summary>
         private string SharpenKey(Inventory inv, int slot, ItemDefinition d) =>
             SharpenRules.IsEdged(d) ? "|s" + (SharpenRules.Can(inv, slot).Ok ? "1" : "0") : "";
@@ -470,6 +497,8 @@ namespace Afterfall.Presentation.UI
                     if (d.Tool.Can(a)) roles.Add(ToolActions.Noun(a));
                 if (roles.Count > 0) lines.Add("Works as " + string.Join(", ", roles) + " in crafting");
             }
+            string outdoors = OutdoorsLine(d, items);
+            if (outdoors.Length > 0) lines.Add(outdoors);
             _detailText.text = string.Join("\n", lines);
             string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
@@ -484,6 +513,8 @@ namespace Afterfall.Presentation.UI
                 if (d.Wear != null) _detailActions.Add(UiKit.Btn("Wear", () => Report(Gc.Session.Wear(slot)), "btn--small"));
                 if (d.IsSalvageable) _detailActions.Add(UiKit.Btn("Break down", () => Report(Gc.Session.BreakDown(slot)), "btn--small"));
                 if (SharpenRules.IsEdged(d) && SharpenRules.Can(inv, slot).Ok) _detailActions.Add(UiKit.Btn("Sharpen", () => Report(Gc.Sharpen(slot)), "btn--small"));
+                if (FishingRules.IsRodOrNet(d)) _detailActions.Add(UiKit.Btn("Fish", () => Report(Gc.Fish(slot)), "btn--small"));
+                if (CampRules.BuildingFor(d).Length > 0) _detailActions.Add(UiKit.Btn(CampRules.Verb(d), () => Report(Gc.SetUpItem(slot)), "btn--small"));
                 if (IsFarmItem(d) && Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position) != null)
                 {
                     string verb = d.Garden == null ? "Plant" : d.Garden.Effect == GardenStats.Protect ? "Spray the crop" : "Fertilise the plot";

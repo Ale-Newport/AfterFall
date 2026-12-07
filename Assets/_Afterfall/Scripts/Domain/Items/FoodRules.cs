@@ -39,19 +39,6 @@ namespace Afterfall.Domain.Items
         /// <summary>What opens a sealed tin: a tin opener, or failing that a knife.</summary>
         public const string OpenerRequirement = "open_can|cut";
 
-        /// <summary>A tool's name inside a sentence: "Tin Opener" → "tin opener"; words with digits ("P38") are kept.</summary>
-        private static string Common(string name)
-        {
-            string[] words = name.Split(' ');
-            for (int i = 0; i < words.Length; i++)
-            {
-                bool digits = false;
-                foreach (char ch in words[i]) digits |= char.IsDigit(ch);
-                if (!digits) words[i] = words[i].ToLowerInvariant();
-            }
-            return string.Join(" ", words);
-        }
-
         /// <summary>
         /// Whether a careful eater would eat it as it is: not rotten, and not raw when it must be cooked first.
         /// Colonists only eat such food; the survivor may eat anything.
@@ -161,7 +148,7 @@ namespace Afterfall.Domain.Items
             string what = cook == CookState.Cooked ? "cooked " + Lower(def.Name) : cook == CookState.Burnt ? "burnt " + Lower(def.Name) : Lower(def.Name);
             string msg = fresh == Freshness.Rotten ? $"Ate rotten {what}. It tasted foul." :
                 fresh == Freshness.Stale ? $"Ate stale {what}." : $"Ate {what}.";
-            if (openedWith != null) msg = $"Opened it with the {Common(openedWith)}. " + msg;
+            if (openedWith != null) msg = $"Opened it with the {Names.Common(openedWith)}. " + msg;
             if (chance > 0f && rng != null && rng.Chance(chance))
             {
                 Upset(vitals);

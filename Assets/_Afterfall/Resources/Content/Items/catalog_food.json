@@ -64,7 +64,7 @@
  {
   "id": "alligator_gar",
   "name": "Alligator Gar",
-  "description": "Alligator Gar. Spoils within a day. Cook it before eating.",
+  "description": "Alligator Gar. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -73,17 +73,18 @@
    "Base.AligatorGar"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.672,
+  "maxStack": 1,
+  "weight": 7.835,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "AG",
   "color": "#6A7A8A",
   "food": {
-   "calories": 274,
-   "hunger": 31,
+   "calories": 3834,
+   "hunger": 438,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -99,7 +100,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.372
+    "l": 0.516
    }
   },
   "loot": [
@@ -952,7 +953,7 @@
  {
   "id": "bait_fish",
   "name": "Bait Fish",
-  "description": "Bait Fish. Spoils within a day. Cook it before eating.",
+  "description": "Bait Fish. Spoils within a day. Cook it before eating. Caught with a rod or a net. Good bait for fishing.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -962,16 +963,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.565,
+  "weight": 0.047,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "BF",
   "color": "#9AA8B0",
   "food": {
-   "calories": 238,
-   "hunger": 31,
+   "calories": 38,
+   "hunger": 5,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -980,6 +982,10 @@
    "returns": "",
    "group": "fish"
   },
+  "tackle": {
+   "role": "bait",
+   "bonus": 0.18
+  },
   "art": {
    "shape": "fish",
    "colors": [
@@ -987,7 +993,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.265
+    "l": 0.099
    }
   },
   "loot": [
@@ -1997,7 +2003,7 @@
  {
   "id": "black_crappie",
   "name": "Black Crappie",
-  "description": "Black Crappie. Spoils within a day. Cook it before eating.",
+  "description": "Black Crappie. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -2007,16 +2013,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.583,
+  "weight": 0.389,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "BC",
   "color": "#26262A",
   "food": {
-   "calories": 244,
-   "hunger": 31,
+   "calories": 195,
+   "hunger": 25,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -2032,7 +2039,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.283
+    "l": 0.199
    }
   },
   "loot": [
@@ -2106,7 +2113,7 @@
  {
   "id": "blue_catfish",
   "name": "Blue Catfish",
-  "description": "Blue Catfish. Spoils within a day. Cook it before eating.",
+  "description": "Blue Catfish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -2115,17 +2122,18 @@
    "Base.BlueCatfish"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.516,
+  "maxStack": 1,
+  "weight": 4.298,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "BC",
   "color": "#2E5E9E",
   "food": {
-   "calories": 222,
-   "hunger": 31,
+   "calories": 2219,
+   "hunger": 312,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -2141,7 +2149,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.216
+    "l": 0.462
    }
   },
   "loot": [
@@ -2162,7 +2170,7 @@
  {
   "id": "bluegill",
   "name": "Bluegill",
-  "description": "Bluegill. Spoils within a day. Cook it before eating.",
+  "description": "Bluegill. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -2172,16 +2180,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.513,
+  "weight": 0.171,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "B",
   "color": "#8A9AA0",
   "food": {
-   "calories": 221,
-   "hunger": 31,
+   "calories": 88,
+   "hunger": 12,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -2197,7 +2206,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.213
+    "l": 0.158
    }
   },
   "loot": [
@@ -7235,7 +7244,7 @@
  {
   "id": "channel_catfish",
   "name": "Channel Catfish",
-  "description": "Channel Catfish. Spoils within a day. Cook it before eating.",
+  "description": "Channel Catfish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -7244,17 +7253,18 @@
    "Base.ChannelCatfish"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.632,
+  "maxStack": 2,
+  "weight": 2.317,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "CC",
   "color": "#7A8A6A",
   "food": {
-   "calories": 261,
-   "hunger": 31,
+   "calories": 1147,
+   "hunger": 138,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -7270,7 +7280,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.332
+    "l": 0.351
    }
   },
   "loot": [
@@ -10292,7 +10302,7 @@
  {
   "id": "crayfish",
   "name": "Crayfish",
-  "description": "Crayfish. Spoils within a day. Cook it before eating.",
+  "description": "Crayfish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -10302,16 +10312,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.324,
+  "weight": 0.054,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "C",
   "color": "#8A9AA0",
   "food": {
-   "calories": 266,
-   "hunger": 31,
+   "calories": 43,
+   "hunger": 5,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -10938,8 +10949,8 @@
  },
  {
   "id": "dead_bird",
-  "name": "Bird Dead",
-  "description": "Bird Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Bird",
+  "description": "Dead Bird. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -10954,7 +10965,7 @@
   "tags": [
    "food"
   ],
-  "icon": "BD",
+  "icon": "DB",
   "color": "#6B5A4A",
   "food": {
    "calories": 217,
@@ -10995,8 +11006,8 @@
  },
  {
   "id": "dead_mouse",
-  "name": "Mouse Dead",
-  "description": "Mouse Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Mouse",
+  "description": "Dead Mouse. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11011,7 +11022,7 @@
   "tags": [
    "food"
   ],
-  "icon": "MD",
+  "icon": "DM",
   "color": "#6B5A4A",
   "food": {
    "calories": 193,
@@ -11052,8 +11063,8 @@
  },
  {
   "id": "dead_mouse_pups",
-  "name": "Mouse Pups Dead",
-  "description": "Mouse Pups Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Mouse Pups",
+  "description": "Dead Mouse Pups. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11068,7 +11079,7 @@
   "tags": [
    "food"
   ],
-  "icon": "MP",
+  "icon": "DM",
   "color": "#6B5A4A",
   "food": {
    "calories": 187,
@@ -11109,8 +11120,8 @@
  },
  {
   "id": "dead_mouse_pups_skinned",
-  "name": "Mouse Pups Skinned Dead",
-  "description": "Mouse Pups Skinned Dead. Keeps a few days. Cook it before eating.",
+  "name": "Skinned Mouse Pups",
+  "description": "Skinned Mouse Pups. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11125,7 +11136,7 @@
   "tags": [
    "food"
   ],
-  "icon": "MP",
+  "icon": "SM",
   "color": "#6B5A4A",
   "food": {
    "calories": 209,
@@ -11166,8 +11177,8 @@
  },
  {
   "id": "dead_mouse_skinned",
-  "name": "Mouse Skinned Dead",
-  "description": "Mouse Skinned Dead. Keeps a few days. Cook it before eating.",
+  "name": "Skinned Mouse",
+  "description": "Skinned Mouse. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11182,7 +11193,7 @@
   "tags": [
    "food"
   ],
-  "icon": "MS",
+  "icon": "SM",
   "color": "#6B5A4A",
   "food": {
    "calories": 185,
@@ -11223,8 +11234,8 @@
  },
  {
   "id": "dead_rabbit",
-  "name": "Rabbit Dead",
-  "description": "Rabbit Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Rabbit",
+  "description": "Dead Rabbit. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11239,7 +11250,7 @@
   "tags": [
    "food"
   ],
-  "icon": "RD",
+  "icon": "DR",
   "color": "#6B5A4A",
   "food": {
    "calories": 222,
@@ -11280,8 +11291,8 @@
  },
  {
   "id": "dead_rat",
-  "name": "Rat Dead",
-  "description": "Rat Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Rat",
+  "description": "Dead Rat. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11296,7 +11307,7 @@
   "tags": [
    "food"
   ],
-  "icon": "RD",
+  "icon": "DR",
   "color": "#6B5A4A",
   "food": {
    "calories": 217,
@@ -11337,8 +11348,8 @@
  },
  {
   "id": "dead_rat_baby",
-  "name": "Rat Baby Dead",
-  "description": "Rat Baby Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Baby Rat",
+  "description": "Dead Baby Rat. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11353,7 +11364,7 @@
   "tags": [
    "food"
   ],
-  "icon": "RB",
+  "icon": "DB",
   "color": "#6B5A4A",
   "food": {
    "calories": 189,
@@ -11394,8 +11405,8 @@
  },
  {
   "id": "dead_rat_baby_skinned",
-  "name": "Rat Baby Skinned Dead",
-  "description": "Rat Baby Skinned Dead. Keeps a few days. Cook it before eating.",
+  "name": "Skinned Baby Rat",
+  "description": "Skinned Baby Rat. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11410,7 +11421,7 @@
   "tags": [
    "food"
   ],
-  "icon": "RB",
+  "icon": "SB",
   "color": "#6B5A4A",
   "food": {
    "calories": 222,
@@ -11451,8 +11462,8 @@
  },
  {
   "id": "dead_rat_skinned",
-  "name": "Rat Skinned Dead",
-  "description": "Rat Skinned Dead. Keeps a few days. Cook it before eating.",
+  "name": "Skinned Rat",
+  "description": "Skinned Rat. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11467,7 +11478,7 @@
   "tags": [
    "food"
   ],
-  "icon": "RS",
+  "icon": "SR",
   "color": "#6B5A4A",
   "food": {
    "calories": 219,
@@ -11508,8 +11519,8 @@
  },
  {
   "id": "dead_squirrel",
-  "name": "Squirrel Dead",
-  "description": "Squirrel Dead. Keeps a few days. Cook it before eating.",
+  "name": "Dead Squirrel",
+  "description": "Dead Squirrel. Keeps a few days. Cook it before eating.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "meat",
@@ -11524,7 +11535,7 @@
   "tags": [
    "food"
   ],
-  "icon": "SD",
+  "icon": "DS",
   "color": "#6B5A4A",
   "food": {
    "calories": 220,
@@ -13291,7 +13302,7 @@
  {
   "id": "flathead_catfish",
   "name": "Flathead Catfish",
-  "description": "Flathead Catfish. Spoils within a day. Cook it before eating.",
+  "description": "Flathead Catfish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -13300,17 +13311,18 @@
    "Base.FlatheadCatfish"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.526,
+  "maxStack": 1,
+  "weight": 3.948,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "FC",
   "color": "#7A8A6A",
   "food": {
-   "calories": 225,
-   "hunger": 31,
+   "calories": 2029,
+   "hunger": 281,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -13326,7 +13338,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.226
+    "l": 0.446
    }
   },
   "loot": [
@@ -13636,7 +13648,7 @@
  {
   "id": "freshwater_drum",
   "name": "Freshwater Drum",
-  "description": "Freshwater Drum. Spoils within a day. Cook it before eating.",
+  "description": "Freshwater Drum. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -13645,17 +13657,18 @@
    "Base.FreshwaterDrum"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.613,
+  "maxStack": 2,
+  "weight": 1.84,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "FD",
   "color": "#A0A08A",
   "food": {
-   "calories": 254,
-   "hunger": 31,
+   "calories": 916,
+   "hunger": 112,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -13671,7 +13684,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.313
+    "l": 0.328
    }
   },
   "loot": [
@@ -15072,7 +15085,7 @@
  {
   "id": "green_sunfish",
   "name": "Green Sunfish",
-  "description": "Green Sunfish. Spoils within a day. Cook it before eating.",
+  "description": "Green Sunfish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -15082,16 +15095,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.522,
+  "weight": 0.13,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "GS",
   "color": "#3E7B3A",
   "food": {
-   "calories": 224,
-   "hunger": 31,
+   "calories": 67,
+   "hunger": 9,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -15107,7 +15121,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.222
+    "l": 0.143
    }
   },
   "loot": [
@@ -16887,7 +16901,7 @@
  {
   "id": "largemouth_bass",
   "name": "Largemouth Bass",
-  "description": "Largemouth Bass. Spoils within a day. Cook it before eating.",
+  "description": "Largemouth Bass. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -16896,17 +16910,18 @@
    "Base.LargemouthBass"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.58,
+  "maxStack": 2,
+  "weight": 1.547,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "LB",
   "color": "#6A7A8A",
   "food": {
-   "calories": 243,
-   "hunger": 31,
+   "calories": 779,
+   "hunger": 100,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -16922,7 +16937,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.28
+    "l": 0.316
    }
   },
   "loot": [
@@ -19154,7 +19169,7 @@
  {
   "id": "muskellunge",
   "name": "Muskellunge",
-  "description": "Muskellunge. Spoils within a day. Cook it before eating.",
+  "description": "Muskellunge. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -19163,17 +19178,18 @@
    "Base.Muskellunge"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.671,
+  "maxStack": 1,
+  "weight": 6.711,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "M",
   "color": "#6A7A8A",
   "food": {
-   "calories": 274,
-   "hunger": 31,
+   "calories": 3285,
+   "hunger": 375,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -19189,7 +19205,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.371
+    "l": 0.491
    }
   },
   "loot": [
@@ -20395,7 +20411,7 @@
  {
   "id": "paddlefish",
   "name": "Paddlefish",
-  "description": "Paddlefish. Spoils within a day. Cook it before eating.",
+  "description": "Paddlefish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -20404,17 +20420,18 @@
    "Base.Paddlefish"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.546,
+  "maxStack": 1,
+  "weight": 8.195,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "P",
   "color": "#6A7A8A",
   "food": {
-   "calories": 232,
-   "hunger": 31,
+   "calories": 4178,
+   "hunger": 562,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -20430,7 +20447,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.246
+    "l": 0.562
    }
   },
   "loot": [
@@ -23843,7 +23860,7 @@
  {
   "id": "redear_sunfish",
   "name": "Redear Sunfish",
-  "description": "Redear Sunfish. Spoils within a day. Cook it before eating.",
+  "description": "Redear Sunfish. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -23853,16 +23870,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.58,
+  "weight": 0.242,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "RS",
   "color": "#7A8A6A",
   "food": {
-   "calories": 243,
-   "hunger": 31,
+   "calories": 122,
+   "hunger": 16,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -23878,7 +23896,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.28
+    "l": 0.17
    }
   },
   "loot": [
@@ -25015,7 +25033,7 @@
  {
   "id": "salmon",
   "name": "Salmon",
-  "description": "Salmon. Spoils within a day. Cook it before eating.",
+  "description": "Salmon. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -25024,17 +25042,18 @@
    "Base.Salmon"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.661,
+  "maxStack": 1,
+  "weight": 3.858,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "S",
   "color": "#E8896B",
   "food": {
-   "calories": 270,
-   "hunger": 31,
+   "calories": 1893,
+   "hunger": 219,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -25050,7 +25069,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.361
+    "l": 0.41
    }
   },
   "loot": [
@@ -25188,7 +25207,7 @@
  {
   "id": "sauger",
   "name": "Sauger",
-  "description": "Sauger. Spoils within a day. Cook it before eating.",
+  "description": "Sauger. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -25197,17 +25216,18 @@
    "Base.Sauger"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.516,
+  "maxStack": 2,
+  "weight": 0.688,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "S",
   "color": "#A0A08A",
   "food": {
-   "calories": 222,
-   "hunger": 31,
+   "calories": 355,
+   "hunger": 50,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -25223,7 +25243,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.216
+    "l": 0.251
    }
   },
   "loot": [
@@ -26467,7 +26487,7 @@
  {
   "id": "smallmouth_bass",
   "name": "Smallmouth Bass",
-  "description": "Smallmouth Bass. Spoils within a day. Cook it before eating.",
+  "description": "Smallmouth Bass. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -26476,17 +26496,18 @@
    "Base.SmallmouthBass"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.614,
+  "maxStack": 2,
+  "weight": 1.229,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "SB",
   "color": "#8A9AA0",
   "food": {
-   "calories": 255,
-   "hunger": 31,
+   "calories": 612,
+   "hunger": 75,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -26502,7 +26523,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.314
+    "l": 0.287
    }
   },
   "loot": [
@@ -27104,7 +27125,7 @@
  {
   "id": "spotted_bass",
   "name": "Spotted Bass",
-  "description": "Spotted Bass. Spoils within a day. Cook it before eating.",
+  "description": "Spotted Bass. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -27113,17 +27134,18 @@
    "Base.SpottedBass"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.617,
+  "maxStack": 2,
+  "weight": 1.029,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "SB",
   "color": "#8A9AA0",
   "food": {
-   "calories": 256,
-   "hunger": 31,
+   "calories": 512,
+   "hunger": 62,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -27139,7 +27161,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.317
+    "l": 0.27
    }
   },
   "loot": [
@@ -27626,7 +27648,7 @@
  {
   "id": "striped_bass",
   "name": "Striped Bass",
-  "description": "Striped Bass. Spoils within a day. Cook it before eating.",
+  "description": "Striped Bass. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -27635,17 +27657,18 @@
    "Base.StripedBass"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.63,
+  "maxStack": 1,
+  "weight": 3.677,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "SB",
   "color": "#6A7A8A",
   "food": {
-   "calories": 260,
-   "hunger": 31,
+   "calories": 1821,
+   "hunger": 219,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -27661,7 +27684,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.33
+    "l": 0.41
    }
   },
   "loot": [
@@ -30301,7 +30324,7 @@
  {
   "id": "walleye",
   "name": "Walleye",
-  "description": "Walleye. Spoils within a day. Cook it before eating.",
+  "description": "Walleye. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -30310,17 +30333,18 @@
    "Base.Walleye"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.549,
+  "maxStack": 2,
+  "weight": 1.281,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "W",
   "color": "#A0A08A",
   "food": {
-   "calories": 233,
-   "hunger": 31,
+   "calories": 652,
+   "hunger": 88,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -30336,7 +30360,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.249
+    "l": 0.302
    }
   },
   "loot": [
@@ -30664,7 +30688,7 @@
  {
   "id": "white_bass",
   "name": "White Bass",
-  "description": "White Bass. Spoils within a day. Cook it before eating.",
+  "description": "White Bass. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -30673,17 +30697,18 @@
    "Base.WhiteBass"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 0.626,
+  "maxStack": 2,
+  "weight": 0.731,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "WB",
   "color": "#E8E6E0",
   "food": {
-   "calories": 259,
-   "hunger": 31,
+   "calories": 362,
+   "hunger": 44,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -30699,7 +30724,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.326
+    "l": 0.24
    }
   },
   "loot": [
@@ -30720,7 +30745,7 @@
  {
   "id": "white_crappie",
   "name": "White Crappie",
-  "description": "White Crappie. Spoils within a day. Cook it before eating.",
+  "description": "White Crappie. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -30730,16 +30755,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.554,
+  "weight": 0.369,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "WC",
   "color": "#E8E6E0",
   "food": {
-   "calories": 235,
-   "hunger": 31,
+   "calories": 188,
+   "hunger": 25,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -30755,7 +30781,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.254
+    "l": 0.199
    }
   },
   "loot": [
@@ -30891,7 +30917,7 @@
  {
   "id": "worm",
   "name": "Worm",
-  "description": "Worm. Keeps a few days. Cook it before eating.",
+  "description": "Worm. Keeps a few days. Cook it before eating. Good bait for fishing.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "insect",
@@ -30918,6 +30944,10 @@
    "cookMinutes": 20,
    "returns": "",
    "group": "insect"
+  },
+  "tackle": {
+   "role": "bait",
+   "bonus": 0.15
   },
   "art": {
    "shape": "grub",
@@ -31000,7 +31030,7 @@
  {
   "id": "yellow_perch",
   "name": "Yellow Perch",
-  "description": "Yellow Perch. Spoils within a day. Cook it before eating.",
+  "description": "Yellow Perch. Spoils within a day. Cook it before eating. Caught with a rod or a net.",
   "category": "FoodMedicine",
   "family": "food",
   "subcategory": "fish",
@@ -31010,16 +31040,17 @@
   ],
   "handling": "light",
   "maxStack": 4,
-  "weight": 0.523,
+  "weight": 0.262,
   "maxDurability": 0,
   "tags": [
+   "catch",
    "food"
   ],
   "icon": "YP",
   "color": "#E2B93B",
   "food": {
-   "calories": 224,
-   "hunger": 31,
+   "calories": 135,
+   "hunger": 19,
    "thirst": 0,
    "freshHours": 24,
    "cookable": true,
@@ -31035,7 +31066,7 @@
     "#EDE6D8"
    ],
    "p": {
-    "l": 0.223
+    "l": 0.181
    }
   },
   "loot": [

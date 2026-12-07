@@ -224,6 +224,15 @@ namespace Afterfall.Domain.Items
         /// <summary>A comfort that cheers colonists while it is in the settlement's storage (<c>MoraleRules</c>); null otherwise.</summary>
         public ComfortStats Comfort { get; set; }
 
+        /// <summary>Fishing tackle: a rod, a net, a hook, a lure, a float or bait (<c>FishingRules</c>); null otherwise.</summary>
+        public TackleStats Tackle { get; set; }
+
+        /// <summary>A trap for small game, set on the ground (<c>TrapRules</c>); null otherwise.</summary>
+        public TrapStats Trap { get; set; }
+
+        /// <summary>A sleeping bag or a tent, laid out or pitched as a bed (<c>CampRules</c>); null otherwise.</summary>
+        public CampStats Camp { get; set; }
+
         public bool HasDurability => MaxDurability > 0;
         public bool IsStackable => MaxStack > 1 && !HasDurability;
         public bool IsFood => Food != null;

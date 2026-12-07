@@ -229,7 +229,7 @@ namespace Afterfall.Domain.Industry
             foreach (EntityId id in _world.SortedStructureIds())
             {
                 Structure o = _world.Structures[id];
-                if (o.Storage == null || !o.IsComplete || !o.PlayerBuilt || o.Id == s.Id) continue;
+                if (o.Storage == null || o.IsGear || !o.IsComplete || !o.PlayerBuilt || o.Id == s.Id) continue;
                 if (Vec3.Distance(o.Position, s.Position) <= range) list.Add(o);
             }
             list.Sort((a, b) => Vec3.Distance(a.Position, s.Position).CompareTo(Vec3.Distance(b.Position, s.Position)));

@@ -23,6 +23,8 @@ CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", 
 SHARPENING_ACTIONS = {"sharpen", "file"}
 # A sealed tin is eaten only after it is opened (FoodRules.OpenerRequirement): proven by eating one with the opener.
 FOOD_TOOL_ACTIONS = {"open_can"}
+IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp"}
+
 TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
@@ -190,6 +192,7 @@ def food(c):
     p = {}
     returns = ""
     sealed = False
+    catch = False
 
     def any_of(d):
         for k in d:
@@ -267,6 +270,14 @@ def food(c):
             shape, weight = ["crab", "fish"], 0.3
         if c.has("canned", "sardines"):
             shape, fresh, unsafe, cookable, returns, sealed = ["tin", "can"], 0, False, False, "tin_can", True
+        if c.key in FISH_KG:
+            # A whole fish as caught: its weight sets its length on the model, what it feeds and how many stack.
+            weight = FISH_KG[c.key]
+            if shape[0] == "fish":
+                p = {"l": round(min(0.95, max(0.07, 0.27 * weight ** (1 / 3))), 3)}
+            kcal = round(max(40, 500 * weight))
+            stack = 4 if weight < 0.6 else (2 if weight < 2.5 else 1)
+            catch = True
         if c.has("fried", "sushi") and not c.has("frozen"):
             unsafe = c.has("sushi")
         loot_entries = [("fridge", 0.6), ("store", 0.2)]
@@ -459,6 +470,12 @@ def food(c):
     }
     if warmth:
         item_["food"]["warmth"] = warmth
+    if catch:
+        item_["tags"] = sorted(set(item_["tags"]) | {"catch"})
+        item_["description"] += " Caught with a rod or a net."
+    if c.key in BAIT_FOODS:
+        item_["tackle"] = {"role": "bait", "bonus": BAIT_FOODS[c.key]}
+        item_["description"] += " Good bait for fishing."
     if sealed:
         item_["food"]["sealed"] = True
         item_["description"] += " Sealed: open it with a tin opener or a knife."
@@ -491,6 +508,15 @@ def food(c):
     item_["loot"] = loot(*loot_entries)
     return item_, ["food"]
 
+
+# Whole fish a cast can bring in, and what each weighs (kg): panfish are light and common, big river fish rare.
+FISH_KG = {"bait_fish": 0.05, "crayfish": 0.05, "green_sunfish": 0.15, "bluegill": 0.2, "redear_sunfish": 0.25, "yellow_perch": 0.3,
+           "black_crappie": 0.4, "white_crappie": 0.4, "white_bass": 0.7, "sauger": 0.8, "spotted_bass": 1.0, "smallmouth_bass": 1.2,
+           "walleye": 1.4, "largemouth_bass": 1.6, "freshwater_drum": 1.8, "channel_catfish": 2.2, "striped_bass": 3.5, "salmon": 3.5,
+           "flathead_catfish": 4.5, "blue_catfish": 5.0, "muskellunge": 6.0, "alligator_gar": 7.0, "paddlefish": 9.0}
+
+# Food that also baits a hook (the chance it adds to a cast).
+BAIT_FOODS = {"worm": 0.15, "bait_fish": 0.18}
 
 DISH_COLOURS = [("fruit", "#D8503A"), ("omelette", "#E8C04A"), ("vegetables", "#8A9A4A"), ("salad", "#6BA83A"), ("pasta", "#E8D08E"),
                 ("rice", "#F0EAD8"), ("soup", "#C8782A"), ("bean", "#7A4A2A"), ("cereal", "#D8B878"), ("stew", "#8A5A2E"),
@@ -1728,26 +1754,81 @@ def animal_product(c):
     return plain(c, "Natural", [c.key], ["#B8996B"], 0.05, 20, f"{c.name}.", [("barn", 0.4)])
 
 
+# Tackle: role, the chance it adds to a cast, the chance a hook or lure is lost with a fish.
+TACKLE = {"fishing_hook": ("hook", 0.0, 0.12), "fishing_hook_bone": ("hook", 0.0, 0.25), "fishing_hook_forged": ("hook", 0.0, 0.08),
+          "jig_lure": ("lure", 0.1, 0.06), "minnow_lure": ("lure", 0.12, 0.06), "bobber": ("float", 0.05, 0.0),
+          "chum": ("bait", 0.15, 0.0), "fish_guts": ("bait", 0.12, 0.0), "fish_roe_sac": ("bait", 0.1, 0.0),
+          "fishing_rod": ("rod", 0.05, 0.0), "crafted_fishing_rod": ("rod", 0.0, 0.0), "fishing_net": ("net", 0.0, 0.0)}
+
+# Traps: the structure each becomes when set, what it catches, the mean game hours to a catch baited.
+TRAPS = {"trap_snare": ("set_snare", ["dead_rabbit", "dead_squirrel"], 16), "trap_stick": ("set_snare", ["dead_bird", "dead_squirrel"], 18),
+         "trap_mouse": ("set_spring_trap", ["dead_mouse", "dead_rat"], 8),
+         "trap_box": ("set_cage_trap", ["dead_rabbit", "dead_squirrel", "dead_bird"], 14),
+         "trap_crate": ("set_cage_trap", ["dead_rabbit", "dead_rat", "dead_squirrel"], 14),
+         "trap_cage": ("set_cage_trap", ["dead_rabbit", "dead_squirrel", "dead_rat"], 12)}
+
+
+# Bait that is not a worm: guts and chum look like the meat they are, roe like a cluster of eggs.
+BAIT_ART = {"fish_guts": (["meat"], ["#9C3B3B", "#7A5A3A"]), "chum": (["meat"], ["#8E4A3E", "#B87A6A"]),
+            "fish_roe_sac": (["bunch"], ["#E8742A", "#F2A65A"])}
+
+
+def tackle(it, key):
+    role, bonus, loss = TACKLE[key]
+    it["tackle"] = {"role": role, "bonus": bonus, "lossChance": loss} if loss else {"role": role, "bonus": bonus}
+    return it
+
+
 def fishing(c):
+    if c.key in ("fishing_rod_break", "broken_fishing_net"):
+        return plain(c, "Tool", ["fishing_rod"] if c.has("rod") else ["net"], ["#2B2B2B", "#C9A227"] if c.has("rod") else ["#B8996B"], 0.7, 1,
+                     f"{c.name}. Mend it with new line." if c.has("rod") else f"{c.name}. Mend it with twine.", [("barn", 0.4)])
+    if c.key == "gaffhook":
+        it, needs = weapon_like(c, "awl", ToolDefaults("Weapon", 7, 0.7, "Stab", 1.6), [("barn", 0.4), ("general", 0.2)], weight=0.9)
+        it["description"] = f"{c.name}. A hook on a pole for landing big fish; it stabs as well."
+        return it, needs
+    if c.key in TACKLE and TACKLE[c.key][0] in ("hook", "lure", "float", "bait"):
+        role = TACKLE[c.key][0]
+        shape, colours = BAIT_ART.get(c.key, (["grub"] if role == "bait" else ["hook"] if role == "hook" else ["fishing_lure"], ["#C9A227", "#C0392B"]))
+        it, needs = plain(c, "Natural", shape, colours, 0.02, 20, f"{c.name}. Fishing tackle: " + {"hook": "a hook for a rod's line.", "lure": "a lure for a rod's line; fish take it more often.",
+                                                                                           "float": "a float that shows a bite.", "bait": "bait; one is used per cast."}[role],
+                          [("barn", 0.6), ("general", 0.3)], needs=("fishing",))
+        return tackle(it, c.key), needs
     if c.sub == "bait" or c.has("chum", "guts", "roe", "lure", "hook", "bobber"):
         return plain(c, "Natural", ["grub"] if c.has("worm", "grub", "bait", "chum", "guts", "roe") and not c.has("hook", "lure", "bobber") else ["hook"] if c.has("hook") else ["fishing_lure"],
                      ["#C9A227", "#C0392B"], 0.02, 20, f"{c.name}. Fishing tackle.", [("barn", 0.6), ("general", 0.3)], needs=("fishing",))
     if c.has("rod"):
         it, _ = weapon_like(c, "fishing_rod", ToolDefaults("Weapon", 3, 0.8, "Bash", 2.0, actions=("fish",)), [("barn", 0.6), ("general", 0.3)], weight=0.8)
-        return it, ["fishing"]
-    if c.sub == "trap" or c.has("trap", "snare"):
-        return plain(c, "Tool", ["trap"], ["#8A8F96", "#9C7048"], 1.5, 1, f"{c.name}. Catches small game.", [("barn", 0.6), ("general", 0.2)], needs=("trapping",))
+        it["description"] = f"{c.name}. Cast it from the water's edge with a hook or a lure carried."
+        return tackle(it, c.key) if c.key in TACKLE else it, ["fishing", "melee"]
+    if c.key in TRAPS:
+        sets, catches, hours = TRAPS[c.key]
+        it, needs = plain(c, "Tool", ["trap"], ["#8A8F96", "#9C7048"], 1.5, 1, f"{c.name}. Set it on the ground and bait it with food; it catches small game.",
+                          [("barn", 0.6), ("general", 0.2)], needs=("trapping",))
+        it["trap"] = {"catches": catches, "hours": hours, "sets": sets}
+        return it, needs
     if c.has("net"):
-        return plain(c, "Tool", ["net"], ["#B8996B"], 1.0, 1, f"{c.name}.", [("barn", 0.5)], needs=("fishing",))
+        it, needs = plain(c, "Tool", ["net"], ["#B8996B"], 1.0, 1, f"{c.name}. Cast it from the water's edge for small fish.", [("barn", 0.5)], needs=("fishing",))
+        return tackle(it, c.key) if c.key in TACKLE else it, needs
     return plain(c, "Salvaged", [c.key], ["#8A8A8A"], 0.3, 4, f"{c.name}.", [("barn", 0.3)])
+
+
+# Sleeping bags: the morale a colonist sleeping in one gets (cheap bags none). Tents: the structure each pitches.
+SLEEPING_BAGS = {"sleeping_bag_cheap": 0, "sleeping_bag_cheap_green": 0, "sleeping_bag": 2, "sleeping_bag_hide": 2, "sleeping_bag_high_quality": 3}
+TENTS = {"tent": "pitched_tent", "camping_tent_kit": "pitched_tent", "hide_tent": "pitched_hide_tent", "improvised_tent_kit": "pitched_improvised_tent"}
 
 
 def camping(c):
     if c.sub == "sleeping" or c.has("sleeping"):
-        return plain(c, "Tool", ["sleeping_bag"], [color_of(c.tokens, "#2E5E9E"), "#26262A"], 2.0, 1, f"{c.name}. Sleep warm away from a bed.",
-                     [("general", 0.4), ("store", 0.3)], needs=("sleep",), handling="carried")
+        it, needs = plain(c, "Tool", ["sleeping_bag"], [color_of(c.tokens, "#2E5E9E"), "#26262A"], 2.0, 1, f"{c.name}. Lay it out as a bed away from home.",
+                          [("general", 0.4), ("store", 0.3)], needs=("sleep",), handling="carried")
+        it["camp"] = {"pitches": "laid_sleeping_bag", "comfort": SLEEPING_BAGS.get(c.key, 1)}
+        return it, needs
     if c.sub == "tent" or c.has("tent"):
-        return plain(c, "Tool", ["tent_bag"], ["#3E7B3A", "#26262A"], 4.0, 1, f"{c.name}. A shelter to pitch.", [("general", 0.3), ("store", 0.2)], needs=("camp",), handling="carried")
+        it, needs = plain(c, "Tool", ["tent_bag"], ["#7A5A3A" if c.has("hide") else "#3E7B3A", "#26262A"], 4.0, 1, f"{c.name}. Pitch it as a shelter and a bed.",
+                          [("general", 0.3), ("store", 0.2)], needs=("camp",), handling="carried")
+        it["camp"] = {"pitches": TENTS.get(c.key, "pitched_tent")}
+        return it, needs
     if c.has("magnesium"):
         # Shavings from the block and a strike of its steel: many fires, less sure than a match.
         it = item(c, "Tool", 0.08, color="#9EA3A8", tags=["fire"], handling="light", desc=f"{c.name}. Scrape shavings and strike sparks into them: many fires, less sure than a match.")

@@ -64,6 +64,9 @@ its id.
 | `seed` | `SeedStats` | sowing: the crop it grows, growing time, yield, seeds returned, whether it is reaped (grain), its growing form (leafy, grain, tall, vine, flower) | `FarmingSystem.Plan/Plant/Harvest` (see "Farming" below) |
 | `garden` | `GardenStats` | treating a plot: fertiliser (faster growth) or a crop spray (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
 | `comfort` | `ComfortStats` | a comfort for a settlement: games, hygiene, sport, decor, tableware, toys, curios or writing | `MoraleRules`: while one is in the settlement's storage, colonists' morale rises by its kind's points, each kind once (see "Comforts" below) |
+| `tackle` | `TackleStats` | fishing tackle: a rod or a net (cast from the water's edge), a hook or a lure (a rod's line), a float, bait; the chance each adds to a cast and how often a hook or lure is lost | `FishingRules` (see "The outdoors" below) |
+| `trap` | `TrapStats` | a trap: what it catches, the mean game hours to a catch when baited, the structure it becomes when set | `TrapRules`, `TrapSystem` |
+| `camp` | `CampStats` | a sleeping bag or a tent: the structure it becomes when laid out or pitched, the morale a colonist sleeping in it gets | `CampRules`, `ConstructionService.PlaceFromItem/PackUp` |
 | `art` | `ItemArt` | the shape archetype and parameters of its model and icon | item model kit |
 | `loot` | `ItemLoot[]` | where it turns up: loot context (a loot table id), weight, amount | catalogue loot pass |
 
@@ -229,6 +232,39 @@ corkscrew, a basting brush, a bottle opener, a muffin tray (empty or filled) and
 it. Every dish shows what it holds: an open pot or saucepan of stew, soup, pasta or water, a bucket of soup, a bowl of
 stew or salad, a pan of eggs or vegetables, a tray of muffins.
 
+## The outdoors
+
+Fishing, trapping and camping (`Outdoors.cs`; recipes in `catalog_outdoors`, 33 of them):
+
+- **Fishing** (`FishingRules`, `GameSession.CanFish/Fish`): a rod or a net is cast from the water's edge (open water
+  within reach, as for filling a bottle). A rod needs a hook or a lure carried for its line; a lure, a float and bait
+  each add to the chance of a bite (a rod 35 %, a net 30 %, at most 90 %), and one bait is used per cast. What bites is
+  one of the catalogue's 23 whole fish (tagged `catch`), lighter ones far more often (the chance goes as one over the
+  weight); a net takes only fish up to 0.8 kg and needs no hook. A fish can take the hook or the lure with it, and the
+  rod wears on each catch. Nothing biting, the line now and then drags up rubbish. The roll comes from the world seed
+  and the time, so it is the same after a load. In the game the survivor throws the line toward the water and the
+  catch comes in a few seconds after it lands (`GameController.Fish`).
+- **Whole fish** have realistic weights (from a bait fish of about 50 g to a paddlefish of about 8 kg), which set their length on the
+  model, the calories they give and how many stack. They are cleaned with a knife into fillets (about two per kg) and
+  guts; guts, roe and chum are bait.
+- **Traps** (`TrapRules`, `TrapSystem`): a snare, a stick trap, a mouse trap or a box, crate or cage trap is set on
+  the ground from the backpack and becomes a small structure with two slots. Food put in it is bait. Each game hour it
+  holds no catch it rolls for one: one in the trap's hours when baited (a catch takes one bait), a third of that bare.
+  The catch (a dead rabbit, squirrel, bird, mouse or rat, by trap) waits in it until it is checked; a full trap leaves
+  its bait. Hours are rolled from the world seed, the trap and the hour, and the hour reached is saved
+  (`Structure.CheckedHour`), so time away still counts and a load rolls the same.
+- **Sleeping bags and tents** (`CampRules`): laid out or pitched from the backpack, each becomes a bed: sleeping there
+  makes it the respawn point, and a colonist can claim it. A tent (a ridge tent, a hide tent or a lean-to) keeps the
+  weather off whoever is inside (`BuildingDefinition.Shelter`, `Climate.IsSheltered`), so a colonist sleeping in one has
+  a bed under a roof; one sleeping in a good sleeping bag gets a little more ("a warm sleeping bag").
+- **Set up from the backpack, packed up whole** (`ConstructionService.PlaceFromItem`, `PackUp`): such structures
+  (`fromItem`, never in the build menu) are aimed like a building and placed at once by hand; the structure keeps the
+  item and its wear (`Structure.SourceItem`, `SourceDurability`, saved). Holding X packs it up: what it holds (a catch,
+  bait) and the item itself come back. They are gear, not the settlement's storage: colonists neither haul into a trap
+  nor count its bait as food in store.
+- **Crafting**: a rod from a stick and fishing line, a net from twine; a broken rod mended with new line and a broken
+  net with twine; snares, stick, box, crate and cage traps; an improvised tent kit; chum from fish guts.
+
 ## Comforts
 
 Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;
@@ -343,7 +379,10 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   wears and the outputs arrive); sharpening a blade worn to half with a whetstone or file (`sharpen`, `file`); keeping a comfort in a
   settlement's crate, where a recruited colonist must name its kind among their morale reasons, and not before (`comfort`);
   eating a sealed tin, refused without an opener and eaten with each tin opener (`open_can`); every sealed tin is also
-  refused before it is eaten with an opener;
+  refused before it is eaten with an opener; casting from the lake's edge with each piece of tackle until a fish bites,
+  a rod refused with nothing on its line and bait used one per cast (`fishing`); setting each trap, baiting it and
+  waiting until it catches, then packing it up with the catch (`trapping`); laying out each sleeping bag (`sleep`) and
+  pitching each tent (`camp`) as a bed and a respawn point, dry inside a tent, and packing it up as worn as it was;
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -419,8 +458,8 @@ Every in-scope reference id has one status in `REFERENCE_ITEMS.csv`; only the la
 Internal reference ids (wound overlays, body parts, test items) are out of scope and listed with the
 reason. Nothing is counted as play-tested: no human play-test has happened.
 
-Needs whose system does not exist yet (animals, fishing and trapping, sleeping gear, vehicle parts, locks,
-explosives, music, smoking, cosmetics, and tool actions such as prying, wrenching or treating wounds) keep an
-item at VISUALIZED or lower; the coverage report lists them per family. Firearms, ammunition, accessories,
-lights, fire starting, seeds, fertiliser, sprays, the tilling, digging and reaping tool actions, the crafting
-tool actions (the kitchen's too), sharpening, comforts and opening tins are implemented and swept.
+Needs whose system does not exist yet (animals, vehicle parts, locks, explosives, music, smoking, cosmetics,
+and tool actions such as prying, wrenching or treating wounds) keep an item at VISUALIZED or lower; the
+coverage report lists them per family. Firearms, ammunition, accessories, lights, fire starting, seeds,
+fertiliser, sprays, the tilling, digging and reaping tool actions, the crafting tool actions (the kitchen's
+too), sharpening, comforts, opening tins, fishing, trapping, sleeping bags and tents are implemented and swept.

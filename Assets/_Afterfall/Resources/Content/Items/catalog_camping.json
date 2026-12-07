@@ -2,7 +2,7 @@
  {
   "id": "camping_tent_kit",
   "name": "Camping Tent Kit",
-  "description": "Camping Tent Kit. A shelter to pitch.",
+  "description": "Camping Tent Kit. Pitch it as a shelter and a bed.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "tent",
@@ -38,6 +38,9 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "pitched_tent"
+  },
   "salvage": [
    "cloth:4"
   ]
@@ -120,7 +123,7 @@
  {
   "id": "hide_tent",
   "name": "Hide Tent",
-  "description": "Hide Tent. A shelter to pitch.",
+  "description": "Hide Tent. Pitch it as a shelter and a bed.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "tent",
@@ -134,11 +137,11 @@
   "weight": 3.656,
   "maxDurability": 0,
   "icon": "HT",
-  "color": "#3E7B3A",
+  "color": "#7A5A3A",
   "art": {
    "shape": "tent_bag",
    "colors": [
-    "#3E7B3A",
+    "#7A5A3A",
     "#26262A"
    ]
   },
@@ -156,6 +159,9 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "pitched_hide_tent"
+  },
   "salvage": [
    "leather_strips:4"
   ]
@@ -163,7 +169,7 @@
  {
   "id": "improvised_tent_kit",
   "name": "Improvised Tent Kit",
-  "description": "Improvised Tent Kit. A shelter to pitch.",
+  "description": "Improvised Tent Kit. Pitch it as a shelter and a bed.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "tent",
@@ -199,6 +205,9 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "pitched_improvised_tent"
+  },
   "salvage": [
    "cloth:4"
   ]
@@ -296,7 +305,7 @@
  {
   "id": "sleeping_bag",
   "name": "Sleeping Bag",
-  "description": "Sleeping Bag. Sleep warm away from a bed.",
+  "description": "Sleeping Bag. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",
@@ -342,6 +351,10 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "laid_sleeping_bag",
+   "comfort": 2
+  },
   "salvage": [
    "cloth:4"
   ]
@@ -349,7 +362,7 @@
  {
   "id": "sleeping_bag_cheap",
   "name": "Cheap Sleeping Bag",
-  "description": "Cheap Sleeping Bag. Sleep warm away from a bed.",
+  "description": "Cheap Sleeping Bag. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",
@@ -387,6 +400,10 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "laid_sleeping_bag",
+   "comfort": 0
+  },
   "salvage": [
    "cloth:4"
   ]
@@ -394,7 +411,7 @@
  {
   "id": "sleeping_bag_cheap_green",
   "name": "Cheap Green Sleeping Bag",
-  "description": "Cheap Green Sleeping Bag. Sleep warm away from a bed.",
+  "description": "Cheap Green Sleeping Bag. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",
@@ -430,6 +447,10 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "laid_sleeping_bag",
+   "comfort": 0
+  },
   "salvage": [
    "cloth:4"
   ]
@@ -437,7 +458,7 @@
  {
   "id": "sleeping_bag_hide",
   "name": "Sleeping Bag Hide",
-  "description": "Sleeping Bag Hide. Sleep warm away from a bed.",
+  "description": "Sleeping Bag Hide. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",
@@ -473,6 +494,10 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "laid_sleeping_bag",
+   "comfort": 2
+  },
   "salvage": [
    "leather_strips:4"
   ]
@@ -480,7 +505,7 @@
  {
   "id": "sleeping_bag_high_quality",
   "name": "Sleeping Bag High Quality",
-  "description": "Sleeping Bag High Quality. Sleep warm away from a bed.",
+  "description": "Sleeping Bag High Quality. Lay it out as a bed away from home.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "sleeping",
@@ -516,6 +541,10 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "laid_sleeping_bag",
+   "comfort": 3
+  },
   "salvage": [
    "cloth:4"
   ]
@@ -569,7 +598,7 @@
  {
   "id": "tent",
   "name": "Tent",
-  "description": "Tent. A shelter to pitch.",
+  "description": "Tent. Pitch it as a shelter and a bed.",
   "category": "Tool",
   "family": "camping",
   "subcategory": "tent",
@@ -611,6 +640,9 @@
     "max": 1
    }
   ],
+  "camp": {
+   "pitches": "pitched_tent"
+  },
   "salvage": [
    "cloth:4"
   ]

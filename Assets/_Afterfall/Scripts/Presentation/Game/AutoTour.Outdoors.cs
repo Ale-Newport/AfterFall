@@ -1,0 +1,178 @@
+using System.Collections;
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.Weather;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using UnityEngine;
+using EntityId = Afterfall.Core.EntityId;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The scripted tour's outdoors scene on the far shore of the lake: fishing with a rod (refused without a hook, then
+    /// cast with a hook, chum and a bobber until a fish bites), a tent pitched and a sleeping bag laid out as beds, a snare
+    /// set and baited that catches something, and everything packed up again.
+    /// </summary>
+    public sealed partial class AutoTour
+    {
+        private IEnumerator OutdoorsScene(GameController gc, Settlement town)
+        {
+            GameSession s = gc.Session;
+            Inventory bag = s.Player.Inventory;
+            WorldLayout layout = s.World.Layout;
+            string[] used = { "fishing_rod", "fishing_hook", "chum", "bobber", "tent", "sleeping_bag", "trap_snare", "carrots" };
+            var had = new int[used.Length];
+            for (int k = 0; k < used.Length; k++) had[k] = bag.Count(used[k]);
+            // Everything the backpack held, so the scene can leave it as it found it (the catch and any rubbish included).
+            var before = new Dictionary<string, int>();
+            foreach (KeyValuePair<string, int> kv in bag.Totals()) before[kv.Key] = kv.Value;
+            List<ItemDefinition> fish = FishingRules.Catches(s.Content.Items, false);
+            var fishHad = new Dictionary<string, int>();
+            foreach (ItemDefinition f in fish) fishHad[f.Id] = bag.Count(f.Id);
+            EntityId spawn = s.Player.SpawnStructureId;
+
+            // The far shore: out from the lake's centre, away from the settlement, to the first dry ground.
+            Vec3 c = layout.LakeCenter;
+            Vector3 away = Flat(layout.LakeCenter.ToUnity() - town.Site).normalized;
+            if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
+            float r = 0f;
+            while (r < layout.LakeRadius * 3f && layout.IsWater(c.X + away.x * r, c.Z + away.z * r)) r += 0.5f;
+            Vector3 shore = Ground(gc, new Vec3(c.X + away.x * (r + 1.2f), c.Y, c.Z + away.z * (r + 1.2f)).ToUnity());
+            Vector3 lake = layout.LakeCenter.ToUnity();
+            StandAndLook(gc, shore, new Vector3(lake.x, shore.y, lake.z));
+            yield return Seconds(0.5f);
+
+            // A rod needs a hook or a lure on its line. It goes into the last hotbar slot and into the survivor's hand.
+            int selected = s.Player.SelectedHotbar, hand = PlayerState.HotbarSize - 1;
+            Grant(bag, "fishing_rod", 1);
+            int rodWas = SlotOf(bag, "fishing_rod");
+            if (rodWas >= 0 && rodWas != hand) bag.MoveSlot(rodWas, hand);
+            s.Player.SelectedHotbar = hand;
+            OpResult bare = s.CanFish(SlotOf(bag, "fishing_rod"));
+            Grant(bag, "fishing_hook", 1);
+            Grant(bag, "bobber", 1);
+            int casts = 0, tries = 0;
+            OpResult last = OpResult.Fail("none", "no cast");
+            while (casts < 10 && tries++ < 20 && Caught(bag, fish, fishHad) == null)
+            {
+                if (bag.Count("chum") == 0) Grant(bag, "chum", 2);
+                if (bag.Count("fishing_hook") == 0) Grant(bag, "fishing_hook", 1);
+                s.Player.NextActionTime = 0;
+                OpResult cast = gc.Fish(SlotOf(bag, "fishing_rod"));
+                if (!cast.Ok && cast.Message.Length > 0)
+                {
+                    last = cast;
+                    break;
+                }
+                if (cast.Ok)
+                {
+                    casts++;
+                    if (casts == 1)
+                    {
+                        yield return Seconds(0.5f);
+                        yield return Capture("20h_casting_a_line");
+                    }
+                }
+                // Wait for the line to come in (the bite wait is game time, which runs slower when frames are slow).
+                yield return UntilLineIn(gc, P(GameController.BiteWait + 20f));
+                if (cast.Ok) last = gc.LastFish;
+                else if (gc.FishPending) break;
+            }
+            yield return UntilLineIn(gc, P(GameController.BiteWait + 20f));
+            string landed = Caught(bag, fish, fishHad);
+            Check(!bare.Ok && bare.Message.Contains("hook") && landed != null,
+                $"Fishing from the far shore: refused without a hook ({bare.Message}); with a hook, chum and a bobber a {s.Content.Items.NameOf(landed ?? "?")} bit in {casts} cast(s) ({last.Message})");
+            // The rod back where it came from, and the hand as it was.
+            if (rodWas >= 0 && rodWas != hand && !bag.GetSlot(hand).IsEmpty && bag.GetSlot(hand).ItemId == "fishing_rod") bag.MoveSlot(hand, rodWas);
+            s.Player.SelectedHotbar = selected;
+
+            // Camp: a tent pitched up from the shore and a sleeping bag laid out beside it.
+            Vector3 side = Vector3.Cross(Vector3.up, away).normalized;
+            Vector3 camp = Ground(gc, shore + away * 5f);
+            Grant(bag, "tent", 1);
+            Grant(bag, "sleeping_bag", 1);
+            float yaw = Quaternion.LookRotation(-away).eulerAngles.y - 90f;
+            OpResult pitched = gc.Build.FromItemAt(s.Content.Building("pitched_tent"), SlotOf(bag, "tent"), camp, yaw, out Structure tent);
+            OpResult laid = gc.Build.FromItemAt(s.Content.Building("laid_sleeping_bag"), SlotOf(bag, "sleeping_bag"), camp + side * 3f, yaw, out Structure bed);
+            bool dry = tent != null && Climate.IsSheltered(s.World, s.Content, tent.Position + new Vec3(0f, 0.5f, 0f));
+            Check(pitched.Ok && laid.Ok && tent != null && bed != null && bag.Count("tent") == had[4] && bag.Count("sleeping_bag") == had[5] && dry,
+                $"A tent was pitched ({pitched.Message}), dry inside, and a sleeping bag laid out beside it ({laid.Message})");
+            OpResult rest = OpResult.Fail("none", "no bed");
+            if (bed != null)
+            {
+                StandAndLook(gc, bed.Position.ToUnity() + side * 1.2f, bed.Position.ToUnity());
+                yield return null;
+                rest = s.SetSpawnPoint(bed.Id);
+            }
+            Check(rest.Ok && s.Player.SpawnStructureId == (bed != null ? bed.Id : EntityId.None), $"Resting on the sleeping bag makes it the respawn point ({rest.Message})");
+            StandAndLook(gc, camp - away * 4.5f + side * 5f + Vector3.up * 0.5f, camp + side * 1.5f);
+            yield return Seconds(1f);
+            yield return Capture("20i_camp_by_the_lake");
+
+            // A snare, baited with a carrot; four days pass for it.
+            Grant(bag, "trap_snare", 1);
+            Grant(bag, "carrots", 1);
+            Vector3 snareAt = Ground(gc, camp - side * 3f);
+            OpResult set = gc.Build.FromItemAt(s.Content.Building("set_snare"), SlotOf(bag, "trap_snare"), snareAt, yaw, out Structure snare);
+            string catchId = null;
+            if (snare != null)
+            {
+                StandAndLook(gc, StandSpot(gc, snare), snare.Position.ToUnity());
+                yield return null;
+                yield return Deposit(gc, snare, "carrots", 1, snare.Storage);
+                catchId = TrapRules.Check(s.World, s.Content, snare, s.World.Clock.GameHours + 96.0);
+            }
+            Check(set.Ok && catchId != null && snare.Storage.Count(catchId) == 1 && snare.Storage.Count("carrots") == 0,
+                $"A snare was set ({set.Message}), baited with a carrot, and in four days caught a {s.Content.Items.NameOf(catchId ?? "?")} (the bait taken)");
+            if (snare != null)
+            {
+                gc.Ui.OpenContainer(snare.Storage.Id, "Snare", () => { });
+                yield return Seconds(0.6f);
+                yield return Capture("20j_a_catch_in_the_snare");
+                gc.Ui.CloseWindow();
+            }
+
+            // Packed up: the catch and every piece of gear come back to the backpack.
+            int caughtBefore = catchId != null ? bag.Count(catchId) : 0;
+            var packed = new List<string>();
+            foreach (Structure st in new[] { snare, bed, tent })
+            {
+                if (st == null) continue;
+                StandAndLook(gc, StandSpot(gc, st), st.Position.ToUnity());
+                yield return null;
+                OpResult p = s.Demolish(st.Id);
+                packed.Add(p.Message);
+            }
+            Check(bag.Count("trap_snare") == had[6] + 1 && bag.Count("tent") == had[4] + 1 && bag.Count("sleeping_bag") == had[5] + 1 &&
+                  (catchId == null || bag.Count(catchId) == caughtBefore + 1) && (tent == null || !s.World.Structures.ContainsKey(tent.Id)),
+                $"Packed up the snare, the sleeping bag and the tent; each came back whole, with the catch ({string.Join(" ", packed)})");
+
+            s.Player.SpawnStructureId = spawn;
+            var extra = new List<KeyValuePair<string, int>>();
+            foreach (KeyValuePair<string, int> kv in bag.Totals())
+            {
+                int was = before.TryGetValue(kv.Key, out int n) ? n : 0;
+                if (kv.Value > was) extra.Add(new KeyValuePair<string, int>(kv.Key, kv.Value - was));
+            }
+            foreach (KeyValuePair<string, int> kv in extra) bag.TryRemove(kv.Key, kv.Value);
+        }
+
+        /// <summary>Waits until a cast line is in, or <paramref name="budget"/> real seconds pass.</summary>
+        private static IEnumerator UntilLineIn(GameController gc, float budget)
+        {
+            float until = Time.realtimeSinceStartup + budget;
+            while (gc.FishPending && Time.realtimeSinceStartup < until) yield return null;
+        }
+
+        /// <summary>The fish (or anything a cast brings in) the backpack holds more of than before, or null.</summary>
+        private static string Caught(Inventory bag, List<ItemDefinition> fish, Dictionary<string, int> before)
+        {
+            foreach (ItemDefinition f in fish)
+                if (bag.Count(f.Id) > before[f.Id]) return f.Id;
+            return null;
+        }
+    }
+}

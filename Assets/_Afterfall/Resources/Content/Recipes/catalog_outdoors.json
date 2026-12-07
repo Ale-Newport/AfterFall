@@ -1,0 +1,526 @@
+[
+ {
+  "id": "clean_alligator_gar",
+  "name": "Clean Alligator Gar",
+  "inputs": [
+   "alligator_gar:1"
+  ],
+  "outputs": [
+   "fish_fillet:16",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_black_crappie",
+  "name": "Clean Black Crappie",
+  "inputs": [
+   "black_crappie:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_blue_catfish",
+  "name": "Clean Blue Catfish",
+  "inputs": [
+   "blue_catfish:1"
+  ],
+  "outputs": [
+   "fish_fillet:9",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_bluegill",
+  "name": "Clean Bluegill",
+  "inputs": [
+   "bluegill:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_channel_catfish",
+  "name": "Clean Channel Catfish",
+  "inputs": [
+   "channel_catfish:1"
+  ],
+  "outputs": [
+   "fish_fillet:5",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_flathead_catfish",
+  "name": "Clean Flathead Catfish",
+  "inputs": [
+   "flathead_catfish:1"
+  ],
+  "outputs": [
+   "fish_fillet:8",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_freshwater_drum",
+  "name": "Clean Freshwater Drum",
+  "inputs": [
+   "freshwater_drum:1"
+  ],
+  "outputs": [
+   "fish_fillet:4",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_green_sunfish",
+  "name": "Clean Green Sunfish",
+  "inputs": [
+   "green_sunfish:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_largemouth_bass",
+  "name": "Clean Largemouth Bass",
+  "inputs": [
+   "largemouth_bass:1"
+  ],
+  "outputs": [
+   "fish_fillet:3",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_muskellunge",
+  "name": "Clean Muskellunge",
+  "inputs": [
+   "muskellunge:1"
+  ],
+  "outputs": [
+   "fish_fillet:13",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_paddlefish",
+  "name": "Clean Paddlefish",
+  "inputs": [
+   "paddlefish:1"
+  ],
+  "outputs": [
+   "fish_fillet:16",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_redear_sunfish",
+  "name": "Clean Redear Sunfish",
+  "inputs": [
+   "redear_sunfish:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_salmon",
+  "name": "Clean Salmon",
+  "inputs": [
+   "salmon:1"
+  ],
+  "outputs": [
+   "fish_fillet:8",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_sauger",
+  "name": "Clean Sauger",
+  "inputs": [
+   "sauger:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_smallmouth_bass",
+  "name": "Clean Smallmouth Bass",
+  "inputs": [
+   "smallmouth_bass:1"
+  ],
+  "outputs": [
+   "fish_fillet:2",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_spotted_bass",
+  "name": "Clean Spotted Bass",
+  "inputs": [
+   "spotted_bass:1"
+  ],
+  "outputs": [
+   "fish_fillet:2",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_striped_bass",
+  "name": "Clean Striped Bass",
+  "inputs": [
+   "striped_bass:1"
+  ],
+  "outputs": [
+   "fish_fillet:7",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_walleye",
+  "name": "Clean Walleye",
+  "inputs": [
+   "walleye:1"
+  ],
+  "outputs": [
+   "fish_fillet:3",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_white_bass",
+  "name": "Clean White Bass",
+  "inputs": [
+   "white_bass:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_white_crappie",
+  "name": "Clean White Crappie",
+  "inputs": [
+   "white_crappie:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "clean_yellow_perch",
+  "name": "Clean Yellow Perch",
+  "inputs": [
+   "yellow_perch:1"
+  ],
+  "outputs": [
+   "fish_fillet:1",
+   "fish_guts:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "make_chum",
+  "name": "Chum",
+  "inputs": [
+   "fish_guts:2"
+  ],
+  "outputs": [
+   "chum:4"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 3.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "craft_crafted_fishing_rod",
+  "name": "Crafted Fishing Rod",
+  "inputs": [
+   "long_stick:1",
+   "fishing_line:1"
+  ],
+  "outputs": [
+   "crafted_fishing_rod:1"
+  ],
+  "tools": [
+   "carve|cut"
+  ],
+  "duration": 6.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "mend_fishing_rod",
+  "name": "Mend a fishing rod",
+  "inputs": [
+   "fishing_rod_break:1",
+   "fishing_line:1"
+  ],
+  "outputs": [
+   "fishing_rod:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 5.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "mend_fishing_rod_premium",
+  "name": "Mend a fishing rod (premium line)",
+  "inputs": [
+   "fishing_rod_break:1",
+   "premium_fishing_line:1"
+  ],
+  "outputs": [
+   "fishing_rod:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 5.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "make_fishing_net",
+  "name": "Fishing Net",
+  "inputs": [
+   "twine:6"
+  ],
+  "outputs": [
+   "fishing_net:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 20.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "mend_fishing_net",
+  "name": "Mend a fishing net",
+  "inputs": [
+   "broken_fishing_net:1",
+   "twine:2"
+  ],
+  "outputs": [
+   "fishing_net:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 8.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "craft_trap_snare",
+  "name": "Snare",
+  "inputs": [
+   "wire:1",
+   "wooden_stick:2"
+  ],
+  "outputs": [
+   "trap_snare:1"
+  ],
+  "duration": 5.0,
+  "category": "Trapping"
+ },
+ {
+  "id": "craft_trap_stick",
+  "name": "Stick Trap",
+  "inputs": [
+   "wooden_stick:3",
+   "twine:1"
+  ],
+  "outputs": [
+   "trap_stick:1"
+  ],
+  "tools": [
+   "carve|cut"
+  ],
+  "duration": 5.0,
+  "category": "Trapping"
+ },
+ {
+  "id": "craft_trap_box",
+  "name": "Box Trap",
+  "inputs": [
+   "planks:4",
+   "nails:4"
+  ],
+  "outputs": [
+   "trap_box:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
+  ],
+  "duration": 10.0,
+  "category": "Trapping"
+ },
+ {
+  "id": "craft_trap_crate",
+  "name": "Crate Trap",
+  "inputs": [
+   "planks:3",
+   "nails:2",
+   "wire:1"
+  ],
+  "outputs": [
+   "trap_crate:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
+  ],
+  "duration": 10.0,
+  "category": "Trapping"
+ },
+ {
+  "id": "craft_trap_cage",
+  "name": "Cage Trap",
+  "inputs": [
+   "wire:4"
+  ],
+  "outputs": [
+   "trap_cage:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "snip"
+  ],
+  "duration": 12.0,
+  "category": "Trapping"
+ },
+ {
+  "id": "craft_improvised_tent_kit",
+  "name": "Improvised Tent Kit",
+  "inputs": [
+   "tarp:1",
+   "long_stick:2",
+   "twine:1"
+  ],
+  "outputs": [
+   "improvised_tent_kit:1"
+  ],
+  "duration": 8.0,
+  "category": "Camping"
+ }
+]

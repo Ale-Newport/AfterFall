@@ -2,7 +2,7 @@
  {
   "id": "bobber",
   "name": "Bobber",
-  "description": "Bobber. Fishing tackle.",
+  "description": "Bobber. Fishing tackle: a float that shows a bite.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -36,12 +36,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "float",
+   "bonus": 0.05
+  }
  },
  {
   "id": "broken_fishing_net",
   "name": "Fishing Broken Net",
-  "description": "Fishing Broken Net.",
+  "description": "Fishing Broken Net. Mend it with twine.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -51,7 +55,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.974,
+  "weight": 0.682,
   "maxDurability": 0,
   "icon": "FB",
   "color": "#B8996B",
@@ -64,7 +68,7 @@
   "loot": [
    {
     "in": "barn",
-    "weight": 0.5,
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }
@@ -73,7 +77,7 @@
  {
   "id": "chum",
   "name": "Chum",
-  "description": "Chum. Fishing tackle.",
+  "description": "Chum. Fishing tackle: bait; one is used per cast.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "bait",
@@ -86,12 +90,12 @@
   "weight": 0.019,
   "maxDurability": 0,
   "icon": "C",
-  "color": "#C9A227",
+  "color": "#8E4A3E",
   "art": {
-   "shape": "grub",
+   "shape": "meat",
    "colors": [
-    "#C9A227",
-    "#C0392B"
+    "#8E4A3E",
+    "#B87A6A"
    ]
   },
   "loot": [
@@ -107,12 +111,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "bait",
+   "bonus": 0.15
+  }
  },
  {
   "id": "crafted_fishing_rod",
   "name": "Crafted Fishing Rod",
-  "description": "Crafted Fishing Rod. A melee weapon (bash).",
+  "description": "Crafted Fishing Rod. Cast it from the water's edge with a hook or a lure carried.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing_tool",
@@ -160,12 +168,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "rod",
+   "bonus": 0.0
+  }
  },
  {
   "id": "fish_guts",
   "name": "Fish Guts",
-  "description": "Fish Guts. Fishing tackle.",
+  "description": "Fish Guts. Fishing tackle: bait; one is used per cast.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "bait",
@@ -178,12 +190,12 @@
   "weight": 0.017,
   "maxDurability": 0,
   "icon": "FG",
-  "color": "#C9A227",
+  "color": "#9C3B3B",
   "art": {
-   "shape": "grub",
+   "shape": "meat",
    "colors": [
-    "#C9A227",
-    "#C0392B"
+    "#9C3B3B",
+    "#7A5A3A"
    ]
   },
   "loot": [
@@ -199,12 +211,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "bait",
+   "bonus": 0.12
+  }
  },
  {
   "id": "fish_roe_sac",
   "name": "Fish Roe Sac",
-  "description": "Fish Roe Sac. Fishing tackle.",
+  "description": "Fish Roe Sac. Fishing tackle: bait; one is used per cast.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "bait",
@@ -217,12 +233,12 @@
   "weight": 0.019,
   "maxDurability": 0,
   "icon": "FR",
-  "color": "#C9A227",
+  "color": "#E8742A",
   "art": {
-   "shape": "grub",
+   "shape": "bunch",
    "colors": [
-    "#C9A227",
-    "#C0392B"
+    "#E8742A",
+    "#F2A65A"
    ]
   },
   "loot": [
@@ -238,12 +254,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "bait",
+   "bonus": 0.1
+  }
  },
  {
   "id": "fishing_hook",
   "name": "Fishing Hook",
-  "description": "Fishing Hook. Fishing tackle.",
+  "description": "Fishing Hook. Fishing tackle: a hook for a rod's line.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -277,12 +297,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "hook",
+   "bonus": 0.0,
+   "lossChance": 0.12
+  }
  },
  {
   "id": "fishing_hook_bone",
   "name": "Fishing Hook Bone",
-  "description": "Fishing Hook Bone. Fishing tackle.",
+  "description": "Fishing Hook Bone. Fishing tackle: a hook for a rod's line.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -316,7 +341,12 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "hook",
+   "bonus": 0.0,
+   "lossChance": 0.25
+  }
  },
  {
   "id": "fishing_hook_box",
@@ -360,7 +390,7 @@
  {
   "id": "fishing_hook_forged",
   "name": "Fishing Hook Forged",
-  "description": "Fishing Hook Forged. Fishing tackle.",
+  "description": "Fishing Hook Forged. Fishing tackle: a hook for a rod's line.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -394,12 +424,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "hook",
+   "bonus": 0.0,
+   "lossChance": 0.08
+  }
  },
  {
   "id": "fishing_net",
   "name": "Fishing Net",
-  "description": "Fishing Net.",
+  "description": "Fishing Net. Cast it from the water's edge for small fish.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -426,12 +461,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "net",
+   "bonus": 0.0
+  }
  },
  {
   "id": "fishing_rod",
   "name": "Fishing Rod",
-  "description": "Fishing Rod. A melee weapon (bash).",
+  "description": "Fishing Rod. Cast it from the water's edge with a hook or a lure carried.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing_tool",
@@ -479,12 +518,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "rod",
+   "bonus": 0.05
+  }
  },
  {
   "id": "fishing_rod_break",
   "name": "Fishing Rod Break",
-  "description": "Fishing Rod Break. A melee weapon (bash).",
+  "description": "Fishing Rod Break. Mend it with new line.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing_tool",
@@ -492,43 +535,23 @@
   "reference": [
    "Base.FishingRodBreak"
   ],
-  "handling": "one_hand",
+  "handling": "light",
   "maxStack": 1,
-  "weight": 0.887,
-  "maxDurability": 414,
-  "tags": [
-   "weapon"
-  ],
+  "weight": 0.803,
+  "maxDurability": 0,
   "icon": "FR",
-  "color": "#8A8F96",
-  "tool": {
-   "type": "Weapon",
-   "damage": 3.0,
-   "cooldown": 0.8,
-   "range": 2.0,
-   "swing": "Bash",
-   "twoHanded": false,
-   "knockback": 0.4,
-   "critChance": 0.05,
-   "staminaCost": 5.3,
-   "wearPerUse": 1,
-   "actions": [
-    "fish"
-   ]
-  },
+  "color": "#2B2B2B",
   "art": {
-   "shape": "fishing_rod"
+   "shape": "fishing_rod",
+   "colors": [
+    "#2B2B2B",
+    "#C9A227"
+   ]
   },
   "loot": [
    {
     "in": "barn",
-    "weight": 0.6,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "general",
-    "weight": 0.3,
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }
@@ -536,8 +559,8 @@
  },
  {
   "id": "fishing_trash",
-  "name": "Fishing Trash",
-  "description": "Fishing Trash.",
+  "name": "Junk from the Water",
+  "description": "Junk from the Water.",
   "category": "Salvaged",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -549,7 +572,7 @@
   "maxStack": 4,
   "weight": 0.295,
   "maxDurability": 0,
-  "icon": "FT",
+  "icon": "JF",
   "color": "#8A8A8A",
   "art": {
    "shape": "fishing_trash",
@@ -569,30 +592,48 @@
  {
   "id": "gaffhook",
   "name": "Gaff Hook",
-  "description": "Gaff Hook.",
-  "category": "Salvaged",
+  "description": "Gaff Hook. A hook on a pole for landing big fish; it stabs as well.",
+  "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "fishing_tool",
   "rarity": "common",
   "reference": [
    "Base.Gaffhook"
   ],
-  "handling": "light",
-  "maxStack": 4,
-  "weight": 0.259,
-  "maxDurability": 0,
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.798,
+  "maxDurability": 380,
+  "tags": [
+   "weapon"
+  ],
   "icon": "GH",
-  "color": "#8A8A8A",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.2,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.2,
+   "wearPerUse": 1
+  },
   "art": {
-   "shape": "gaffhook",
-   "colors": [
-    "#8A8A8A"
-   ]
+   "shape": "awl"
   },
   "loot": [
    {
     "in": "barn",
-    "weight": 0.3,
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
     "min": 1,
     "max": 1
    }
@@ -601,7 +642,7 @@
  {
   "id": "jig_lure",
   "name": "Jig Lure",
-  "description": "Jig Lure. Fishing tackle.",
+  "description": "Jig Lure. Fishing tackle: a lure for a rod's line; fish take it more often.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -635,12 +676,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "lure",
+   "bonus": 0.1,
+   "lossChance": 0.06
+  }
  },
  {
   "id": "minnow_lure",
   "name": "Minnow Lure",
-  "description": "Minnow Lure. Fishing tackle.",
+  "description": "Minnow Lure. Fishing tackle: a lure for a rod's line; fish take it more often.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -674,12 +720,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tackle": {
+   "role": "lure",
+   "bonus": 0.12,
+   "lossChance": 0.06
+  }
  },
  {
   "id": "trap_box",
-  "name": "Box of Traps",
-  "description": "Box of Traps. Catches small game.",
+  "name": "Box Trap",
+  "description": "Box Trap. Set it on the ground and bait it with food; it catches small game.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "trap",
@@ -691,7 +742,7 @@
   "maxStack": 1,
   "weight": 1.501,
   "maxDurability": 0,
-  "icon": "BO",
+  "icon": "BT",
   "color": "#8A8F96",
   "art": {
    "shape": "trap",
@@ -713,12 +764,21 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "trap": {
+   "catches": [
+    "dead_rabbit",
+    "dead_squirrel",
+    "dead_bird"
+   ],
+   "hours": 14,
+   "sets": "set_cage_trap"
+  }
  },
  {
   "id": "trap_cage",
-  "name": "Trap Cage",
-  "description": "Trap Cage. Catches small game.",
+  "name": "Cage Trap",
+  "description": "Cage Trap. Set it on the ground and bait it with food; it catches small game.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "trap",
@@ -730,7 +790,7 @@
   "maxStack": 1,
   "weight": 1.521,
   "maxDurability": 0,
-  "icon": "TC",
+  "icon": "CT",
   "color": "#8A8F96",
   "art": {
    "shape": "trap",
@@ -752,12 +812,21 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "trap": {
+   "catches": [
+    "dead_rabbit",
+    "dead_squirrel",
+    "dead_rat"
+   ],
+   "hours": 12,
+   "sets": "set_cage_trap"
+  }
  },
  {
   "id": "trap_crate",
-  "name": "Crate of Traps",
-  "description": "Crate of Traps. Catches small game.",
+  "name": "Crate Trap",
+  "description": "Crate Trap. Set it on the ground and bait it with food; it catches small game.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "trap",
@@ -769,7 +838,7 @@
   "maxStack": 1,
   "weight": 1.506,
   "maxDurability": 0,
-  "icon": "CO",
+  "icon": "CT",
   "color": "#8A8F96",
   "art": {
    "shape": "trap",
@@ -791,12 +860,21 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "trap": {
+   "catches": [
+    "dead_rabbit",
+    "dead_rat",
+    "dead_squirrel"
+   ],
+   "hours": 14,
+   "sets": "set_cage_trap"
+  }
  },
  {
   "id": "trap_mouse",
-  "name": "Trap Mouse",
-  "description": "Trap Mouse. Catches small game.",
+  "name": "Mouse Trap",
+  "description": "Mouse Trap. Set it on the ground and bait it with food; it catches small game.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "trap",
@@ -808,7 +886,7 @@
   "maxStack": 1,
   "weight": 1.286,
   "maxDurability": 0,
-  "icon": "TM",
+  "icon": "MT",
   "color": "#8A8F96",
   "art": {
    "shape": "trap",
@@ -830,12 +908,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "trap": {
+   "catches": [
+    "dead_mouse",
+    "dead_rat"
+   ],
+   "hours": 8,
+   "sets": "set_spring_trap"
+  }
  },
  {
   "id": "trap_snare",
-  "name": "Trap Snare",
-  "description": "Trap Snare. Catches small game.",
+  "name": "Snare",
+  "description": "Snare. Set it on the ground and bait it with food; it catches small game.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "trap",
@@ -847,7 +933,7 @@
   "maxStack": 1,
   "weight": 1.562,
   "maxDurability": 0,
-  "icon": "TS",
+  "icon": "S",
   "color": "#8A8F96",
   "art": {
    "shape": "trap",
@@ -869,12 +955,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "trap": {
+   "catches": [
+    "dead_rabbit",
+    "dead_squirrel"
+   ],
+   "hours": 16,
+   "sets": "set_snare"
+  }
  },
  {
   "id": "trap_stick",
-  "name": "Trap Stick",
-  "description": "Trap Stick. Catches small game.",
+  "name": "Stick Trap",
+  "description": "Stick Trap. Set it on the ground and bait it with food; it catches small game.",
   "category": "Tool",
   "family": "fishing_hunting",
   "subcategory": "trap",
@@ -886,7 +980,7 @@
   "maxStack": 1,
   "weight": 1.628,
   "maxDurability": 0,
-  "icon": "TS",
+  "icon": "ST",
   "color": "#8A8F96",
   "art": {
    "shape": "trap",
@@ -908,6 +1002,14 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "trap": {
+   "catches": [
+    "dead_bird",
+    "dead_squirrel"
+   ],
+   "hours": 18,
+   "sets": "set_snare"
+  }
  }
 ]

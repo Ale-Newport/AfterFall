@@ -193,6 +193,15 @@ namespace Afterfall.Domain.Construction
         /// <summary>Sleeping spot: sets the respawn point and allows sleeping.</summary>
         public bool IsBed { get; set; }
 
+        /// <summary>
+        /// Set up from an item (a sleeping bag, a tent, a trap) rather than built: placed finished, kept out of the build
+        /// menu, and packed up whole (<c>ConstructionService.PlaceFromItem</c>, <c>PackUp</c>).
+        /// </summary>
+        public bool FromItem { get; set; }
+
+        /// <summary>What is under it is out of the weather, as under a roof (a tent).</summary>
+        public bool Shelter { get; set; }
+
         /// <summary>Counts as defensive perimeter (walls, barricades) for the threat director.</summary>
         public bool IsDefensive { get; set; }
 

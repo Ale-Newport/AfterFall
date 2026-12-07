@@ -97,6 +97,7 @@ namespace Afterfall.Services
             Scheduler.Register(new VehicleSystem(this), 1);
             Scheduler.Register(Fuel, 10);
             Scheduler.Register(new ResourceRespawnSystem(World, Content), 0.2);
+            Scheduler.Register(new TrapSystem(World, Content), 1.0);
             Scheduler.RestorePhases(World.TickPhases);
 
             // A chunked world makes its surroundings now, so the first frame has ground, loot and trees.
@@ -557,6 +558,33 @@ namespace Afterfall.Services
             return list;
         }
 
+        /// <summary>Whether the rod or net in <paramref name="slot"/> can be cast here and now, and why not.</summary>
+        public OpResult CanFish(int slot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            OpResult can = FishingRules.CanFish(Player.Inventory, slot);
+            if (!can.Ok) return can;
+            if (!ItemUse.NearWater(Player.Position)) return OpResult.Fail("no_water", "Fishing needs open water: stand at the edge of a lake or a river.");
+            return OpResult.Success();
+        }
+
+        /// <summary>One cast with the rod or net in <paramref name="slot"/>; what bites is rolled from the world seed and the time.</summary>
+        public OpResult Fish(int slot)
+        {
+            OpResult can = CanFish(slot);
+            if (!can.Ok) return can;
+            DeterministicRandom rng = DeterministicRandom.Derive(World.Seed, "fish:" + (long)(World.Clock.ElapsedSeconds * 1000.0));
+            return FishingRules.Fish(Player.Inventory, slot, rng, out _);
+        }
+
+        /// <summary>Lays out, pitches or sets the item in <paramref name="slot"/> (a sleeping bag, a tent, a trap) where it was aimed.</summary>
+        public OpResult PlaceFromItem(int slot, Vec3 position, float yaw, PlacementProbe probe, out Structure structure)
+        {
+            structure = null;
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return Construction.PlaceFromItem(Player.Inventory, slot, position, yaw, probe, out structure);
+        }
+
         /// <summary>Whether the edged item in <paramref name="slot"/> can be sharpened now, and why not.</summary>
         public OpResult CanSharpen(int slot)
         {
@@ -878,7 +906,7 @@ namespace Afterfall.Services
         /// </summary>
         public OpResult SetStorageAccepts(EntityId structureId, ItemCategory category, bool accept)
         {
-            if (!World.Structures.TryGetValue(structureId, out Structure s) || !s.PlayerBuilt || !s.IsComplete || s.Storage == null || s.Machine != null)
+            if (!World.Structures.TryGetValue(structureId, out Structure s) || !s.PlayerBuilt || !s.IsComplete || s.Storage == null || s.Machine != null || s.IsGear)
                 return OpResult.Fail("not_storage", "Only your finished storage can be designated.");
             int all = 0;
             foreach (ItemCategory c in (ItemCategory[])Enum.GetValues(typeof(ItemCategory))) all |= 1 << (int)c;

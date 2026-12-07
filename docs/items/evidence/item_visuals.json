@@ -7172,12 +7172,12 @@
       "problem": null
     },
     "chum": {
-      "shape": "grub",
+      "shape": "meat",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 160,
-      "iconCoverage": 0.211,
+      "triangles": 52,
+      "iconCoverage": 0.378,
       "problem": null
     },
     "cider": {
@@ -10709,12 +10709,12 @@
       "problem": null
     },
     "fish_guts": {
-      "shape": "grub",
+      "shape": "meat",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 160,
-      "iconCoverage": 0.211,
+      "triangles": 52,
+      "iconCoverage": 0.381,
       "problem": null
     },
     "fish_roe": {
@@ -10727,12 +10727,12 @@
       "problem": null
     },
     "fish_roe_sac": {
-      "shape": "grub",
+      "shape": "bunch",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 160,
-      "iconCoverage": 0.211,
+      "triangles": 984,
+      "iconCoverage": 0.203,
       "problem": null
     },
     "fishing_hook": {
@@ -11330,12 +11330,12 @@
       "problem": null
     },
     "gaffhook": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "gaffhook",
+      "shape": "awl",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 144,
+      "iconCoverage": 0.094,
       "problem": null
     },
     "gaiter": {

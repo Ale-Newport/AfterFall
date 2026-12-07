@@ -9,6 +9,7 @@ using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Technology;
+using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -110,6 +111,9 @@ namespace Afterfall.Tests
                 }
                 if (def.Comfort != null) Capability(e, "comfort", () => home.Keep(def));
                 if (def.Tool != null && def.Tool.Can("open_can")) Capability(e, "open_can", () => OpenTinWith(s, db, def));
+                if (def.Tackle != null) Capability(e, "fishing", () => FishWith(s, db, def));
+                if (def.Trap != null) Capability(e, "trapping", () => TrapWith(s, db, def));
+                if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -299,6 +303,120 @@ namespace Afterfall.Tests
             if (!r.Ok) return "refused with the opener: " + r.Message;
             if (s.Player.Inventory.Count(tin.Id) != 0) return "the tin was not eaten";
             if (s.Player.Inventory.Count(opener.Id) != 1) return "the opener was used up";
+            return null;
+        }
+
+        private static int SlotHolding(Inventory inv, string id)
+        {
+            for (int i = 0; i < inv.SlotCount; i++)
+                if (!inv.GetSlot(i).IsEmpty && inv.GetSlot(i).ItemId == id) return i;
+            return -1;
+        }
+
+        /// <summary>Fish in the inventory, leaving out <paramref name="except"/> (bait that is also a fish).</summary>
+        private static int Caught(Inventory inv, string except)
+        {
+            int n = 0;
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                ItemStack st = inv.GetSlot(i);
+                if (!st.IsEmpty && st.ItemId != except && inv.Catalog.Get(st.ItemId).HasTag(FishingRules.CatchTag)) n += st.Quantity;
+            }
+            return n;
+        }
+
+        /// <summary>
+        /// Casts from the lake's edge with this tackle (with a plain rod, and a hook unless it is a hook or a lure, where it is
+        /// not a rod or a net) until a fish bites. A rod with nothing on its line is refused; bait is used one per cast.
+        /// </summary>
+        private static string FishWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            bool caster = FishingRules.IsRodOrNet(def);
+            ItemDefinition rod = caster ? def : db.Items.Get("fishing_rod");
+            if (rod == null || rod.Tackle == null) return "no fishing rod in the catalogue";
+            if (Give(s, rod) < 0) return "could not hold the rod";
+            Inventory bag = s.Player.Inventory;
+            if (!caster && !bag.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "could not hold it";
+            Vec3 home = s.Player.Position;
+            try
+            {
+                WorldLayout l = s.World.Layout;
+                float r = 0f;
+                while (r < l.LakeRadius * 3f && l.IsWater(l.LakeCenter.X + r, l.LakeCenter.Z)) r += 0.5f;
+                s.Player.Position = l.Ground(l.LakeCenter.X + r + 1f, l.LakeCenter.Z);
+                bool line = def.Tackle.Role == "hook" || def.Tackle.Role == "lure";
+                bool bait = def.Tackle.Role == "bait";
+                if (rod.Tackle.Role == "rod" && !line)
+                {
+                    if (s.CanFish(SlotHolding(bag, rod.Id)).Ok) return "a rod could be cast with nothing on its line";
+                    if (!bag.TryAdd("fishing_hook", 1)) return "could not hold a hook";
+                }
+                for (int cast = 0; cast < 60; cast++)
+                {
+                    s.World.Clock.Advance(7.0);
+                    if (!caster && bag.Count(def.Id) == 0)
+                    {
+                        if (!bait && !line) return "the tackle was used up";
+                        bag.TryAdd(def.Id, 1, -1, NewItems.StateOf(def));
+                    }
+                    if (!line && rod.Tackle.Role == "rod" && bag.Count("fishing_hook") == 0) bag.TryAdd("fishing_hook", 1);
+                    int slot = SlotHolding(bag, rod.Id);
+                    if (slot < 0) return "the rod broke";
+                    int baitBefore = bag.Count(def.Id), before = Caught(bag, def.Id);
+                    OpResult c = s.Fish(slot);
+                    if (!c.Ok) return "the cast was refused: " + c.Message;
+                    if (bait && !def.HasTag(FishingRules.CatchTag) && bag.Count(def.Id) != baitBefore - 1) return "a cast did not use one bait";
+                    if (Caught(bag, def.Id) > before) return null;
+                }
+                return "nothing bit in 60 casts";
+            }
+            finally
+            {
+                s.Player.Position = home;
+            }
+        }
+
+        /// <summary>Sets the trap, baits it with a carrot, lets days pass until it catches, and packs it up with the catch.</summary>
+        private static string TrapWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            Inventory bag = s.Player.Inventory;
+            OpResult set = s.PlaceFromItem(slot, s.Player.Position + new Vec3(2f, 0f, -3f), 0f, new PlacementProbe(), out Structure trap);
+            if (!set.Ok || trap == null) return "could not set it: " + set.Message;
+            if (bag.Count(def.Id) != 0) return "it stayed in the backpack";
+            if (trap.Storage == null || !trap.Storage.TryAdd("carrots", 1)) return "could not bait it";
+            string caught = null;
+            for (int i = 0; i < 4 && caught == null; i++) caught = TrapRules.Check(s.World, db, trap, trap.CheckedHour + 96.0);
+            if (caught == null) return "caught nothing in sixteen baited days";
+            if (trap.Storage.Count("carrots") != 0) return "the catch left the bait";
+            OpResult packed = s.Construction.PackUp(trap, bag);
+            if (!packed.Ok) return "packing up was refused: " + packed.Message;
+            if (bag.Count(def.Id) != 1 || bag.Count(caught) != 1) return "packing up did not give back the trap and its catch";
+            if (s.World.Structures.ContainsKey(trap.Id)) return "the trap was left standing";
+            return null;
+        }
+
+        /// <summary>Lays out or pitches it: a bed (a respawn point), dry inside if a tent; packed up, it comes back as it was.</summary>
+        private static string CampWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            Inventory bag = s.Player.Inventory;
+            int durability = bag.GetSlot(slot).Durability;
+            OpResult r = s.PlaceFromItem(slot, s.Player.Position + new Vec3(-2f, 0f, -3f), 0f, new PlacementProbe(), out Structure st);
+            if (!r.Ok || st == null) return "could not set it up: " + r.Message;
+            if (db.Building(st.DefId)?.IsBed != true) return "it is not a bed";
+            if (CampRules.IsTent(def) && !Climate.IsSheltered(s.World, db, st.Position + new Vec3(0f, 0.5f, 0f))) return "it is not dry inside";
+            EntityId spawn = s.Player.SpawnStructureId;
+            OpResult rest = s.SetSpawnPoint(st.Id);
+            s.Player.SpawnStructureId = spawn;
+            if (!rest.Ok) return "it is no respawn point: " + rest.Message;
+            OpResult packed = s.Construction.PackUp(st, bag);
+            if (!packed.Ok) return "packing up was refused: " + packed.Message;
+            int back = SlotHolding(bag, def.Id);
+            if (back < 0) return "it did not come back";
+            if (def.HasDurability && bag.GetSlot(back).Durability != durability) return "it came back with different wear";
             return null;
         }
 

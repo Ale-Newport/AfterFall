@@ -109,6 +109,11 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - Fertiliser, compost or manure on a plot makes the next crop grow half as fast again; a crop spray (mixed in an empty sprayer) adds one to its harvest.
 - A harvest gives the crop and some seeds back (potatoes: 3–5, +16 food each, and 1–2 seeds). Grain cut by hand gives half its crop; a scythe or sickle gives all of it.
 
+## 11e. The outdoors
+- **Fishing.** At the edge of a lake or river a rod is cast with a hook or a lure carried for its line; bait (worms, chum, guts, roe, a bait fish), a lure and a float bring more bites. Small fish bite often and big ones rarely, a net takes only small fish, and a fish can take the hook with it. Whole fish are cleaned with a knife into fillets.
+- **Trapping.** Snares and box, crate, cage and mouse traps are set on the ground and baited with food; in the hours that pass they catch a rabbit, a squirrel, a bird, a mouse or a rat, sooner when baited, and keep it until checked.
+- **Camping.** A sleeping bag is laid out and a tent pitched anywhere as a bed: the survivor wakes up there after death, and a colonist can make it their bed. A tent keeps the rain and snow off. Everything packs up again whole, with whatever a trap caught.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

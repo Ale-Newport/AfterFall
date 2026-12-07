@@ -306,6 +306,13 @@ KEY_NAMES = {
     "cake_velvet": "Red Velvet Cake", "cake_forest": "Black Forest Cake", "pie_key": "Key Lime Pie", "pie": "Slice of Pie",
     "pizza_whole": "Whole Pizza", "pizza": "Slice of Pizza", "chocolate_chips": "Chocolate Chips", "processedcheese": "Processed Cheese",
     "buns_hamburger": "Hamburger Buns", "tv_dinner": "TV Dinner", "chocolate_snack_cakes": "Chocolate Snack Cakes",
+    # Traps are named for what they are, not as packaging ("Box of Traps"); small game as caught.
+    "trap_box": "Box Trap", "trap_crate": "Crate Trap", "trap_cage": "Cage Trap", "trap_mouse": "Mouse Trap",
+    "trap_snare": "Snare", "trap_stick": "Stick Trap", "fishing_trash": "Junk from the Water",
+    "dead_bird": "Dead Bird", "dead_mouse": "Dead Mouse", "dead_mouse_pups": "Dead Mouse Pups",
+    "dead_mouse_pups_skinned": "Skinned Mouse Pups", "dead_mouse_skinned": "Skinned Mouse", "dead_rabbit": "Dead Rabbit",
+    "dead_rat": "Dead Rat", "dead_rat_baby": "Dead Baby Rat", "dead_rat_baby_skinned": "Skinned Baby Rat",
+    "dead_rat_skinned": "Skinned Rat", "dead_squirrel": "Dead Squirrel",
 }
 
 

@@ -300,6 +300,7 @@ namespace Afterfall.Domain.Colony
                 {
                     at.HasBed = true;
                     at.BedSheltered = Climate.IsSheltered(_world, _content, bed.Position + new Vec3(0f, 0.5f, 0f));
+                    at.BedComfort = CampRules.BedComfort(_content, bed, out at.BedComfortReason);
                 }
                 bool was = c.Striking;
                 c.MoraleTarget = MoraleRules.Step(c, at, now, dt, _world.Clock.SecondsPerGameHour, c.MoraleReasons);
@@ -1828,7 +1829,7 @@ namespace Afterfall.Domain.Colony
             foreach (EntityId id in _world.SortedStructureIds())
             {
                 Structure s = _world.Structures[id];
-                if (s.PlayerBuilt && s.IsComplete && s.Storage != null) list.Add(s);
+                if (s.PlayerBuilt && s.IsComplete && s.Storage != null && !s.IsGear) list.Add(s);
             }
             return list;
         }

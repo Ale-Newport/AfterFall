@@ -148,7 +148,14 @@ namespace Afterfall.Domain.Weather
                 Structure s = w.Structures[id];
                 if (!s.IsComplete) continue;
                 BuildingDefinition def = content.Building(s.DefId);
-                if (def == null || def.Snap != SnapMode.Roof) continue;
+                if (def == null) continue;
+                if (def.Shelter)
+                {
+                    // Inside a tent: under its canvas, within its footprint.
+                    if (p.Y >= s.Position.Y - 0.3f && p.Y <= s.Position.Y + def.SizeY && Inside(p, s.Position, s.Yaw, def.SizeX * 0.5f, def.SizeZ * 0.5f)) return true;
+                    continue;
+                }
+                if (def.Snap != SnapMode.Roof) continue;
                 float above = s.Position.Y - p.Y;
                 if (above < 0.8f || above > 5.5f) continue;
                 if (Inside(p, s.Position, s.Yaw, def.SizeX * 0.5f + 0.2f, def.SizeZ * 0.5f + 0.2f)) return true;

@@ -350,6 +350,54 @@ namespace Afterfall.Domain.Items
     }
 
     /// <summary>
+    /// Fishing tackle (<c>FishingRules</c>): a rod or a net to fish with, a hook or a lure for the rod's line, a float that
+    /// shows a bite, and bait that draws fish. A rod needs a hook or a lure carried; a net needs nothing else.
+    /// </summary>
+    public sealed class TackleStats
+    {
+        /// <summary>rod, net, hook, lure, float or bait.</summary>
+        public string Role { get; set; } = "";
+
+        /// <summary>Added to the chance that a cast brings something in (0..1).</summary>
+        public float Bonus { get; set; }
+
+        /// <summary>For a hook or a lure: the chance it is lost with each fish landed (a snapped line, a swallowed hook).</summary>
+        public float LossChance { get; set; }
+
+        /// <summary>Every role a piece of tackle can have.</summary>
+        public static readonly string[] Roles = { "rod", "net", "hook", "lure", "float", "bait" };
+    }
+
+    /// <summary>
+    /// A trap for small game (<c>TrapRules</c>): set on the ground from the backpack, it catches one of <see cref="Catches"/>
+    /// now and then, sooner when baited with food, and holds it until it is checked.
+    /// </summary>
+    public sealed class TrapStats
+    {
+        /// <summary>Item ids of what it can catch (dead small animals).</summary>
+        public string[] Catches { get; set; } = Array.Empty<string>();
+
+        /// <summary>The mean game hours to a catch while it is baited; unbaited it takes three times as long.</summary>
+        public float Hours { get; set; } = 12f;
+
+        /// <summary>The structure it becomes when set.</summary>
+        public string Sets { get; set; } = "";
+    }
+
+    /// <summary>
+    /// Camping gear (<c>CampRules</c>): a sleeping bag laid out or a tent pitched from the backpack becomes a bed (a
+    /// respawn point, and a bed a colonist can claim); a tent also shelters what is under it. Packed up, it comes back.
+    /// </summary>
+    public sealed class CampStats
+    {
+        /// <summary>The structure it becomes when laid out or pitched.</summary>
+        public string Pitches { get; set; } = "";
+
+        /// <summary>Morale a colonist sleeping in it gets on top of having a bed (a warm bag, a dry tent).</summary>
+        public float Comfort { get; set; }
+    }
+
+    /// <summary>
     /// Something that makes a settlement feel lived in (games, toys, tableware, decorations, things to wash with): while one
     /// is in the settlement's storage, colonists' morale rises by its kind's points (<c>MoraleRules</c>). Each kind counts
     /// once, however many of it there are.

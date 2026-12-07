@@ -575,13 +575,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_alligator_gar"
+      ],
       "errors": []
     },
     "allsorts": {
@@ -3744,7 +3747,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "fishing"
       ],
       "sources": [
         "loot:fridge",
@@ -5346,13 +5350,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_black_crappie"
+      ],
       "errors": []
     },
     "black_robe": {
@@ -5614,13 +5621,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_blue_catfish"
+      ],
       "errors": []
     },
     "blue_pen": {
@@ -5644,13 +5654,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_bluegill"
+      ],
       "errors": []
     },
     "bobber": {
@@ -5658,7 +5671,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general"
@@ -8513,11 +8528,15 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mend_fishing_net"
+      ],
       "errors": []
     },
     "broom": {
@@ -9754,7 +9773,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camp"
       ],
       "sources": [
         "loot:general",
@@ -11749,13 +11769,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_channel_catfish"
+      ],
       "errors": []
     },
     "charcoal": {
@@ -12578,10 +12601,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:make_chum"
       ],
       "usedBy": [],
       "errors": []
@@ -15293,11 +15319,13 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "fishing"
       ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_crafted_fishing_rod"
       ],
       "usedBy": [],
       "errors": []
@@ -19230,7 +19258,28 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store"
+        "loot:store",
+        "recipe:clean_alligator_gar",
+        "recipe:clean_black_crappie",
+        "recipe:clean_blue_catfish",
+        "recipe:clean_bluegill",
+        "recipe:clean_channel_catfish",
+        "recipe:clean_flathead_catfish",
+        "recipe:clean_freshwater_drum",
+        "recipe:clean_green_sunfish",
+        "recipe:clean_largemouth_bass",
+        "recipe:clean_muskellunge",
+        "recipe:clean_paddlefish",
+        "recipe:clean_redear_sunfish",
+        "recipe:clean_salmon",
+        "recipe:clean_sauger",
+        "recipe:clean_smallmouth_bass",
+        "recipe:clean_spotted_bass",
+        "recipe:clean_striped_bass",
+        "recipe:clean_walleye",
+        "recipe:clean_white_bass",
+        "recipe:clean_white_crappie",
+        "recipe:clean_yellow_perch"
       ],
       "usedBy": [
         "recipe:fry_fish_fried"
@@ -19273,12 +19322,38 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing",
+        "material"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:clean_alligator_gar",
+        "recipe:clean_black_crappie",
+        "recipe:clean_blue_catfish",
+        "recipe:clean_bluegill",
+        "recipe:clean_channel_catfish",
+        "recipe:clean_flathead_catfish",
+        "recipe:clean_freshwater_drum",
+        "recipe:clean_green_sunfish",
+        "recipe:clean_largemouth_bass",
+        "recipe:clean_muskellunge",
+        "recipe:clean_paddlefish",
+        "recipe:clean_redear_sunfish",
+        "recipe:clean_salmon",
+        "recipe:clean_sauger",
+        "recipe:clean_smallmouth_bass",
+        "recipe:clean_spotted_bass",
+        "recipe:clean_striped_bass",
+        "recipe:clean_walleye",
+        "recipe:clean_white_bass",
+        "recipe:clean_white_crappie",
+        "recipe:clean_yellow_perch"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_chum"
+      ],
       "errors": []
     },
     "fish_roe": {
@@ -19301,7 +19376,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general"
@@ -19314,7 +19391,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general",
@@ -19328,7 +19407,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general",
@@ -19359,7 +19440,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general"
@@ -19372,13 +19455,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
         "recipe:craft_fishing_line"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:craft_crafted_fishing_rod",
+        "recipe:mend_fishing_rod"
+      ],
       "errors": []
     },
     "fishing_mag": {
@@ -19403,9 +19491,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
-        "loot:barn"
+        "loot:barn",
+        "recipe:make_fishing_net",
+        "recipe:mend_fishing_net"
       ],
       "usedBy": [],
       "errors": []
@@ -19416,11 +19508,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "fishing"
       ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:mend_fishing_rod",
+        "recipe:mend_fishing_rod_premium"
       ],
       "usedBy": [],
       "errors": []
@@ -19431,13 +19526,15 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "material"
       ],
       "sources": [
-        "loot:barn",
-        "loot:general"
+        "loot:barn"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mend_fishing_rod",
+        "recipe:mend_fishing_rod_premium"
+      ],
       "errors": []
     },
     "fishing_trash": {
@@ -19584,13 +19681,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_flathead_catfish"
+      ],
       "errors": []
     },
     "flax": {
@@ -20053,13 +20153,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_freshwater_drum"
+      ],
       "errors": []
     },
     "fried_onion_rings": {
@@ -20382,9 +20485,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee"
+      ],
       "sources": [
-        "loot:barn"
+        "loot:barn",
+        "loot:general"
       ],
       "usedBy": [],
       "errors": []
@@ -22782,13 +22888,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_green_sunfish"
+      ],
       "errors": []
     },
     "greenpeas": {
@@ -26213,7 +26322,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camp"
       ],
       "sources": [
         "loot:general",
@@ -27203,11 +27313,13 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camp"
       ],
       "sources": [
         "loot:general",
-        "loot:store"
+        "loot:store",
+        "recipe:craft_improvised_tent_kit"
       ],
       "usedBy": [],
       "errors": []
@@ -28408,7 +28520,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general"
@@ -30054,13 +30168,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_largemouth_bass"
+      ],
       "errors": []
     },
     "laser": {
@@ -31298,14 +31415,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:general",
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:craft_crafted_fishing_rod",
+        "recipe:craft_improvised_tent_kit"
+      ],
       "errors": []
     },
     "loupe": {
@@ -33239,7 +33360,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fishing"
+      ],
       "sources": [
         "loot:barn",
         "loot:general"
@@ -33715,13 +33838,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_muskellunge"
+      ],
       "errors": []
     },
     "mussels": {
@@ -33824,6 +33950,8 @@
         "recipe:unpack_nails_box"
       ],
       "usedBy": [
+        "recipe:craft_trap_box",
+        "recipe:craft_trap_crate",
         "build:wall",
         "build:doorway",
         "build:window_wall",
@@ -35210,13 +35338,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_paddlefish"
+      ],
       "errors": []
     },
     "padlock": {
@@ -38159,6 +38290,8 @@
         "recipe:craft_checker_board",
         "recipe:craft_backgammon_board",
         "recipe:craft_pierced_wood",
+        "recipe:craft_trap_box",
+        "recipe:craft_trap_crate",
         "build:foundation",
         "build:wall",
         "build:doorway",
@@ -39112,13 +39245,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
         "recipe:craft_premium_fishing_line"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mend_fishing_rod_premium"
+      ],
       "errors": []
     },
     "present": {
@@ -40205,13 +40342,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_redear_sunfish"
+      ],
       "errors": []
     },
     "refried_beans": {
@@ -41240,13 +41380,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_salmon"
+      ],
       "errors": []
     },
     "salt": {
@@ -41364,13 +41507,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_sauger"
+      ],
       "errors": []
     },
     "sausage": {
@@ -45138,7 +45284,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "sleep"
       ],
       "sources": [
         "loot:general",
@@ -45153,7 +45300,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "sleep"
       ],
       "sources": [
         "loot:general",
@@ -45168,7 +45316,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "sleep"
       ],
       "sources": [
         "loot:general",
@@ -45183,7 +45332,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "sleep"
       ],
       "sources": [
         "loot:general",
@@ -45198,7 +45348,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "sleep"
       ],
       "sources": [
         "loot:general",
@@ -45596,13 +45747,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_smallmouth_bass"
+      ],
       "errors": []
     },
     "smashed_bottle": {
@@ -47021,13 +47175,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_spotted_bass"
+      ],
       "errors": []
     },
     "spray_paint": {
@@ -47987,13 +48144,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_striped_bass"
+      ],
       "errors": []
     },
     "sugar": {
@@ -48792,7 +48952,8 @@
         "recipe:make_tarp_from_tarp_piece"
       ],
       "usedBy": [
-        "recipe:make_tarp_piece_from_tarp"
+        "recipe:make_tarp_piece_from_tarp",
+        "recipe:craft_improvised_tent_kit"
       ],
       "errors": []
     },
@@ -48897,7 +49058,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camp"
       ],
       "sources": [
         "loot:general",
@@ -50547,10 +50709,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "trapping"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_trap_box"
       ],
       "usedBy": [],
       "errors": []
@@ -50560,10 +50725,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "trapping"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_trap_cage"
       ],
       "usedBy": [],
       "errors": []
@@ -50573,10 +50741,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "trapping"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_trap_crate"
       ],
       "usedBy": [],
       "errors": []
@@ -50586,7 +50757,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "trapping"
+      ],
       "sources": [
         "loot:barn",
         "loot:general"
@@ -50599,10 +50772,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "trapping"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_trap_snare"
       ],
       "usedBy": [],
       "errors": []
@@ -50612,10 +50788,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "trapping"
+      ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_trap_stick"
       ],
       "usedBy": [],
       "errors": []
@@ -52228,7 +52407,11 @@
         "recipe:bundle_leather_strips",
         "recipe:make_rope_from_twine",
         "recipe:make_burlap_piece_from_twine",
-        "recipe:craft_christmas_wreath"
+        "recipe:craft_christmas_wreath",
+        "recipe:make_fishing_net",
+        "recipe:mend_fishing_net",
+        "recipe:craft_trap_stick",
+        "recipe:craft_improvised_tent_kit"
       ],
       "errors": []
     },
@@ -53313,13 +53496,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_walleye"
+      ],
       "errors": []
     },
     "wallpaper": {
@@ -53995,13 +54181,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_white_bass"
+      ],
       "errors": []
     },
     "white_crappie": {
@@ -54010,13 +54199,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_white_crappie"
+      ],
       "errors": []
     },
     "wild_eggs": {
@@ -54234,7 +54426,10 @@
         "recipe:craft_strainer",
         "recipe:craft_corkscrew",
         "recipe:craft_grill_brush",
-        "recipe:craft_clipboard"
+        "recipe:craft_clipboard",
+        "recipe:craft_trap_snare",
+        "recipe:craft_trap_crate",
+        "recipe:craft_trap_cage"
       ],
       "errors": []
     },
@@ -54549,14 +54744,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:general",
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:craft_trap_snare",
+        "recipe:craft_trap_stick"
+      ],
       "errors": []
     },
     "wooden_stick_can": {
@@ -54663,7 +54862,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "fishing"
       ],
       "sources": [
         "loot:barn"
@@ -54854,13 +55054,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:clean_yellow_perch"
+      ],
       "errors": []
     },
     "yoghurt": {

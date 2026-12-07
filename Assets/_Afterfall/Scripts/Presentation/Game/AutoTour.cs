@@ -255,6 +255,7 @@ namespace Afterfall.Presentation
             yield return Gathering(gc, town);
             yield return FarmScene(gc, town);
             yield return ToolsScene(gc, town);
+            yield return OutdoorsScene(gc, town);
             yield return WeatherScene(gc, town);
             yield return GearScene(gc, town);
 

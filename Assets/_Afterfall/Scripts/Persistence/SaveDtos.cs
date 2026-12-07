@@ -167,6 +167,9 @@ namespace Afterfall.Persistence
         public string LockId { get; set; } = "";
         public string SeedKey { get; set; } = "";
         public bool Touched { get; set; }
+        public string SourceItem { get; set; } = "";
+        public int SourceDurability { get; set; } = -1;
+        public double CheckedHour { get; set; }
         public int StorageFilter { get; set; }
         public bool Enabled { get; set; } = true;
         public InventoryDto Storage { get; set; }

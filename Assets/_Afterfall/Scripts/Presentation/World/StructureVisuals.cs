@@ -79,6 +79,23 @@ namespace Afterfall.Presentation
                 case "bed":
                     Bed(k, sx, sy, sz, color);
                     break;
+                case "sleeping_bag_laid":
+                    SleepingBagLaid(k, sx, sz, color);
+                    break;
+                case "tent":
+                case "hide_tent":
+                case "lean_to":
+                    Tent(k, def.Visual, sx, sy, sz, color);
+                    break;
+                case "cage_trap":
+                    CageTrap(k, sx, sy, sz);
+                    break;
+                case "snare":
+                    Snare(k, sx, sz);
+                    break;
+                case "spring_trap":
+                    SpringTrap(k, sx, sz);
+                    break;
                 case "barricade":
                     Barricade(k, sx, sy, sz, wood);
                     break;
@@ -271,6 +288,13 @@ namespace Afterfall.Presentation
                     RootCollider(root, new Vector3(0f, 0.5f, 0f), new Vector3(sx, 1f, sz));
                     break;
                 case "bed":
+                case "sleeping_bag_laid":
+                case "tent":
+                case "hide_tent":
+                case "lean_to":
+                case "cage_trap":
+                case "snare":
+                case "spring_trap":
                 case "planter":
                 case "field":
                 case "campfire":

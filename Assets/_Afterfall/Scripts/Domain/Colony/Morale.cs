@@ -24,6 +24,10 @@ namespace Afterfall.Domain.Colony
         /// <summary>Their bed is under a roof.</summary>
         public bool BedSheltered;
 
+        /// <summary>Extra morale from what their bed is (a warm sleeping bag, a dry tent; <c>CampRules.BedComfort</c>), and why.</summary>
+        public float BedComfort;
+        public string BedComfortReason;
+
         /// <summary>Other living colonists in the settlement.</summary>
         public int Companions;
 
@@ -87,6 +91,7 @@ namespace Afterfall.Domain.Colony
             if (v.Health < v.MaxHealth * 0.5f) Add("hurt", -10f);
             if (!at.HasBed) Add("no bed of their own", -10f);
             else Add(at.BedSheltered ? "a bed under a roof" : "a bed in the open", at.BedSheltered ? 8f : 2f);
+            if (at.HasBed && at.BedComfort > 0f && !string.IsNullOrEmpty(at.BedComfortReason)) Add(at.BedComfortReason, at.BedComfort);
             if (at.Companions > 0) Add("company", Math.Min(6f, 3f * at.Companions));
             else Add("alone", -4f);
             if (at.StoredFood >= 10) Add("food in store", 5f);

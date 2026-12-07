@@ -547,6 +547,50 @@ for coin, metal in (("gold_coin", "gold_scrap"), ("silver_coin", "silver_scrap")
 K = "catalog_kitchen"
 
 
+# ------------------------------------------------------------------------------------------------- the outdoors
+O = "catalog_outdoors"
+
+
+def catches():
+    """Whole fish a cast brings in (tagged "catch"), with their weights, from the generated catalogue."""
+    out = {}
+    for path in sorted(glob.glob(os.path.join(CONTENT, "Items", "catalog_*.json"))):
+        data = json.load(open(path, encoding="utf-8"))
+        for it in data["items"] if isinstance(data, dict) else data:
+            if "catch" in (it.get("tags") or []):
+                out[it["id"]] = it.get("weight", 0.5)
+    return out
+
+
+# A caught fish is cleaned with a knife into fillets (about two per kilo) and guts for bait; guts make chum.
+for fish, kg in sorted(catches().items()):
+    if fish in ("bait_fish", "crayfish") or kg < 0.1:
+        continue
+    B.add(O, f"clean_{fish}", f"Clean {n(fish)}", [(fish, 1)], [("fish_fillet", max(1, round(kg * 2))), ("fish_guts", 1)], HAND,
+          category="Fishing", duration=4.0, tools=("cut",))
+B.add(O, "make_chum", n("chum"), [("fish_guts", 2)], [("chum", 4)], HAND, category="Fishing", duration=3.0, tools=("cut",))
+# Rods and nets: made, and mended with new line or twine.
+B.add(O, "craft_crafted_fishing_rod", n("crafted_fishing_rod"), [("long_stick", 1), ("fishing_line", 1)], [("crafted_fishing_rod", 1)], HAND,
+      category="Fishing", duration=6.0, tools=("carve|cut",))
+B.add(O, "mend_fishing_rod", "Mend a fishing rod", [("fishing_rod_break", 1), ("fishing_line", 1)], [("fishing_rod", 1)], HAND, category="Fishing",
+      duration=5.0, tools=("cut",))
+B.add(O, "mend_fishing_rod_premium", "Mend a fishing rod (premium line)", [("fishing_rod_break", 1), ("premium_fishing_line", 1)], [("fishing_rod", 1)],
+      HAND, category="Fishing", duration=5.0, tools=("cut",))
+B.add(O, "make_fishing_net", n("fishing_net"), [("twine", 6)], [("fishing_net", 1)], HAND, category="Fishing", duration=20.0, tools=("cut",))
+B.add(O, "mend_fishing_net", "Mend a fishing net", [("broken_fishing_net", 1), ("twine", 2)], [("fishing_net", 1)], HAND, category="Fishing",
+      duration=8.0, tools=("cut",))
+# Traps and camping gear.
+B.add(O, "craft_trap_snare", n("trap_snare"), [("wire", 1), ("wooden_stick", 2)], [("trap_snare", 1)], HAND, category="Trapping", duration=5.0)
+B.add(O, "craft_trap_stick", n("trap_stick"), [("wooden_stick", 3), ("twine", 1)], [("trap_stick", 1)], HAND, category="Trapping", duration=5.0,
+      tools=("carve|cut",))
+B.add(O, "craft_trap_box", n("trap_box"), [("planks", 4), ("nails", 4)], [("trap_box", 1)], BENCH, category="Trapping", duration=10.0, tools=("saw",))
+B.add(O, "craft_trap_crate", n("trap_crate"), [("planks", 3), ("nails", 2), ("wire", 1)], [("trap_crate", 1)], BENCH, category="Trapping",
+      duration=10.0, tools=("saw",))
+B.add(O, "craft_trap_cage", n("trap_cage"), [("wire", 4)], [("trap_cage", 1)], BENCH, category="Trapping", duration=12.0, tools=("snip",))
+B.add(O, "craft_improvised_tent_kit", n("improvised_tent_kit"), [("tarp", 1), ("long_stick", 2), ("twine", 1)], [("improvised_tent_kit", 1)], HAND,
+      category="Camping", duration=8.0)
+
+
 def cook(rid, name, inputs, outputs, tools=(), station=FIRE, duration=12.0, category="Cooking"):
     B.add(K, rid, name, inputs, outputs, station, category=category, duration=duration, tools=tools)
 

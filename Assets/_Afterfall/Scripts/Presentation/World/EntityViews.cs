@@ -420,7 +420,14 @@ namespace Afterfall.Presentation
                 return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}";
             }
             if (Def.IsDoor) return DoorPrompt(gc, s);
-            string own = s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
+            string own = !string.IsNullOrEmpty(s.SourceItem) ? "  · [Hold X] Pack up" : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
+            if (!string.IsNullOrEmpty(s.SourceItem) && s.Storage != null)
+            {
+                // A trap: what it holds, and whether it is baited.
+                TrapStats trap = TrapRules.StatsOf(gc.Session.Content, s);
+                string state = trap != null && TrapRules.HasCatch(s, trap) ? "something is caught in it" : trap != null && TrapRules.BaitSlot(s, trap) >= 0 ? "baited, waiting" : "not baited (put food in it)";
+                return $"[E] Check the {Names.Common(Def.Name)} — {state}{own}";
+            }
             if (NeedsRepair(s))
                 return $"[E] Repair {Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){(Def.IsBroken(s.Health) ? " — BROKEN" : "")} — {RepairCostText(gc, s)}{own}";
             if (s.Crop != null && Def.Farm != null)

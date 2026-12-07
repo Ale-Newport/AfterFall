@@ -24,6 +24,10 @@ namespace Afterfall.Presentation
         private PlacementProbe _probe = new PlacementProbe();
         private readonly Collider[] _overlaps = new Collider[16];
 
+        // Set when the ghost is an item being laid out, pitched or set (a sleeping bag, a tent, a trap).
+        private int _itemSlot = -1;
+        private string _itemId;
+
         public bool IsPlacing => _def != null;
         public BuildingDefinition Current => _def;
         public PlacementResult LastResult { get; private set; }
@@ -53,11 +57,45 @@ namespace Afterfall.Presentation
             Shapes.SetLayerRecursive(_ghost, Layers.Ghost);
         }
 
+        /// <summary>Places the item in <paramref name="slot"/> as the structure it becomes, aimed like a building.</summary>
+        public void BeginFromItem(BuildingDefinition def, int slot, string itemId, string verb)
+        {
+            CreateGhost(def);
+            _itemSlot = slot;
+            _itemId = itemId;
+            _gc.Toast($"{verb} the {Names.Common(_gc.Session.Content.Items.NameOf(itemId))}: LMB place · R rotate · RMB/Esc cancel", Severity.Info);
+        }
+
+        /// <summary>
+        /// Sets up the item in <paramref name="slot"/> on the surface under <paramref name="point"/> with the same probe and
+        /// rules as aiming it. Used by the scripted tour.
+        /// </summary>
+        public OpResult FromItemAt(BuildingDefinition def, int slot, Vector3 point, float yaw, out Structure structure)
+        {
+            structure = null;
+            CreateGhost(def);
+            _itemSlot = slot;
+            _itemId = _gc.Session.Player.Inventory.GetSlot(slot).ItemId;
+            _yaw = yaw;
+            OpResult r;
+            if (!Physics.Raycast(point + Vector3.up * 80f, Vector3.down, out RaycastHit hit, 160f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore))
+                r = OpResult.Fail("no_surface", "No surface below.");
+            else
+            {
+                Evaluate(hit, false);
+                r = Place(out structure);
+            }
+            Cancel();
+            return r;
+        }
+
         public void Cancel()
         {
             if (_ghost != null) Destroy(_ghost);
             _ghost = null;
             _def = null;
+            _itemSlot = -1;
+            _itemId = null;
             LastResult = null;
         }
 
@@ -148,10 +186,19 @@ namespace Afterfall.Presentation
 
         private void TryPlace()
         {
+            bool fromItem = _itemSlot >= 0;
             OpResult r = Place(out Structure s);
             if (!r.Ok)
             {
                 _gc.Toast(r.Message, Severity.Warning);
+                return;
+            }
+            if (fromItem)
+            {
+                // One item, one placement: the hands lay it down where it was aimed.
+                _gc.Player.Act(BodyAction.PickUp, _position + Vector3.up * 0.2f);
+                _gc.Toast(r.Message, Severity.Success);
+                Cancel();
                 return;
             }
             List<ItemAmount> missing = _gc.Session.Construction.RemainingCost(s);
@@ -163,6 +210,16 @@ namespace Afterfall.Presentation
             s = null;
             if (LastResult == null) return OpResult.Fail("no_surface", "No valid surface.");
             if (!LastResult.Valid) return OpResult.Fail("invalid", string.Join(" ", LastResult.Reasons));
+            if (_itemSlot >= 0)
+            {
+                // The item may have moved in the backpack while it was being aimed: find it again.
+                Inventory inv = _gc.Session.Player.Inventory;
+                int slot = _itemSlot < inv.SlotCount && !inv.GetSlot(_itemSlot).IsEmpty && inv.GetSlot(_itemSlot).ItemId == _itemId ? _itemSlot : -1;
+                for (int i = 0; i < inv.SlotCount && slot < 0; i++)
+                    if (!inv.GetSlot(i).IsEmpty && inv.GetSlot(i).ItemId == _itemId) slot = i;
+                if (slot < 0) return OpResult.Fail("missing", $"The {Names.Common(_gc.Session.Content.Items.NameOf(_itemId))} is no longer in the backpack.");
+                return _gc.Session.PlaceFromItem(slot, _position.ToSim(), _yawApplied, _probe, out s);
+            }
             return _gc.Session.PlaceBlueprint(_def.Id, _position.ToSim(), _yawApplied, _probe, out s);
         }
 
