@@ -360,7 +360,7 @@
  {
   "id": "bbq_starter_fluid",
   "name": "Barbecue Starter Fluid",
-  "description": "Barbecue Starter Fluid.",
+  "description": "Barbecue Starter Fluid. Squirted into a fire it burns hot for a minute or so.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -372,6 +372,9 @@
   "maxStack": 1,
   "weight": 0.273,
   "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
   "icon": "BS",
   "color": "#2E5E9E",
   "art": {
@@ -395,7 +398,8 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "burnSeconds": 90
  },
  {
   "id": "beaver_plush",
@@ -1862,8 +1866,8 @@
  },
  {
   "id": "disc_retail",
-  "name": "Disc Retail",
-  "description": "Disc Retail.",
+  "name": "Film on Disc",
+  "description": "Film on Disc. A shop-bought film; it plays in a disc player.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -1875,7 +1879,7 @@
   "maxStack": 1,
   "weight": 0.317,
   "maxDurability": 0,
-  "icon": "DR",
+  "icon": "FO",
   "color": "#2E5E9E",
   "art": {
    "shape": "disc",
@@ -1947,7 +1951,7 @@
  {
   "id": "dog_chew",
   "name": "Dog Chew",
-  "description": "Dog Chew.",
+  "description": "Dog Chew. A rawhide bone, chewed: somebody's dog. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1988,7 +1992,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "dog_plush",
@@ -4924,7 +4931,7 @@
  {
   "id": "oxygen_tank",
   "name": "Oxygen Tank",
-  "description": "Oxygen Tank.",
+  "description": "Oxygen Tank. An empty medical oxygen cylinder: broken down, scrap metal.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -4934,16 +4941,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 2.902,
+  "weight": 3.5,
   "maxDurability": 0,
   "icon": "OT",
   "color": "#2E5E9E",
   "art": {
    "shape": "gas_bottle",
    "colors": [
-    "#2E5E9E",
-    "#E8E6E0",
-    "#C9A227"
+    "#3E7B3A",
+    "#B8BCC2"
    ]
   },
   "loot": [
@@ -4959,6 +4965,9 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "scrap_metal:2"
   ]
  },
  {
@@ -6089,6 +6098,45 @@
    {
     "in": "wardrobe",
     "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smoking_pipe",
+  "name": "Smoking Pipe",
+  "description": "Smoking Pipe. A clay tobacco pipe.",
+  "category": "Salvaged",
+  "family": "household",
+  "subcategory": "tobacco",
+  "rarity": "common",
+  "reference": [
+   "Base.SmokingPipe"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "smoking_pipe",
+   "colors": [
+    "#B0623A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.3,
     "min": 1,
     "max": 1
    }
@@ -8025,8 +8073,8 @@
  },
  {
   "id": "vhs_home",
-  "name": "VHS Home",
-  "description": "VHS Home.",
+  "name": "Home Video Tape",
+  "description": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -8038,7 +8086,7 @@
   "maxStack": 1,
   "weight": 0.32,
   "maxDurability": 0,
-  "icon": "VH",
+  "icon": "HV",
   "color": "#B03A2E",
   "art": {
    "shape": "video_tape",
@@ -8065,8 +8113,8 @@
  },
  {
   "id": "vhs_retail",
-  "name": "VHS Retail",
-  "description": "VHS Retail.",
+  "name": "Film on Video Tape",
+  "description": "Film on Video Tape. A shop-bought film; it plays in a video player.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -8078,7 +8126,7 @@
   "maxStack": 1,
   "weight": 0.313,
   "maxDurability": 0,
-  "icon": "VR",
+  "icon": "FO",
   "color": "#E8E6E0",
   "art": {
    "shape": "video_tape",

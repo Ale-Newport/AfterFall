@@ -84,7 +84,7 @@
  {
   "id": "blower_fan",
   "name": "Blower Fan",
-  "description": "Blower Fan. A component.",
+  "description": "Blower Fan. A squirrel-cage blower from a furnace or a car heater: broken down, its small motor is worth keeping.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -93,14 +93,16 @@
    "Base.BlowerFan"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.485,
+  "maxStack": 1,
+  "weight": 2.2,
   "maxDurability": 0,
   "icon": "BF",
   "color": "#8A8F96",
   "art": {
    "shape": "blower_fan",
    "colors": [
+    "#5E6166",
+    "#2B2B2B",
     "#8A8F96"
    ]
   },
@@ -117,6 +119,10 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "electric_motor:1",
+   "scrap_metal:1"
   ]
  },
  {
@@ -192,7 +198,7 @@
  {
   "id": "buckle",
   "name": "Buckle",
-  "description": "Buckle. A component.",
+  "description": "Buckle. With two leather strips, a belt.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -202,14 +208,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.449,
+  "weight": 0.04,
   "maxDurability": 0,
   "icon": "B",
   "color": "#8A8F96",
   "art": {
    "shape": "buckle",
    "colors": [
-    "#8A8F96"
+    "#B8BCC2",
+    "#6E7378"
    ]
   },
   "loot": [
@@ -1221,20 +1228,23 @@
  },
  {
   "id": "clay_jar_glazed",
-  "name": "Clay Jar Glazed",
-  "description": "Clay Jar Glazed. Clay ware.",
-  "category": "Construction",
+  "name": "Glazed Clay Jar",
+  "description": "Glazed Clay Jar. Glazed inside, it holds two litres of water without seeping.",
+  "category": "Tool",
   "family": "construction_material",
-  "subcategory": "stone_earth",
+  "subcategory": "fluid_container",
   "rarity": "common",
   "reference": [
    "Base.ClayJarGlazed"
   ],
   "handling": "light",
-  "maxStack": 10,
+  "maxStack": 1,
   "weight": 0.853,
   "maxDurability": 0,
-  "icon": "CJ",
+  "tags": [
+   "vessel"
+  ],
+  "icon": "GC",
   "color": "#3E6E8E",
   "art": {
    "shape": "jar",
@@ -1257,7 +1267,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250
+  }
  },
  {
   "id": "clay_jar_unfired",
@@ -2609,7 +2627,7 @@
  {
   "id": "doorknob",
   "name": "Doorknob",
-  "description": "Doorknob. Hardware.",
+  "description": "Doorknob. Solid brass: broken down, scrap metal.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "fastener",
@@ -2619,15 +2637,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.053,
+  "weight": 0.35,
   "maxDurability": 0,
   "icon": "D",
   "color": "#8A8F96",
   "art": {
    "shape": "doorknob",
    "colors": [
-    "#8A8F96",
-    "#C9A227"
+    "#C9A227",
+    "#8A6E2A"
    ]
   },
   "loot": [
@@ -2643,12 +2661,15 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "scrap_metal:1"
   ]
  },
  {
   "id": "drawer",
   "name": "Drawer",
-  "description": "Drawer. A component.",
+  "description": "Drawer. Pried apart at a workbench it gives planks and nails back.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -2657,14 +2678,16 @@
    "Base.Drawer"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.46,
+  "maxStack": 1,
+  "weight": 2.4,
   "maxDurability": 0,
   "icon": "D",
   "color": "#8A8F96",
   "art": {
    "shape": "drawer",
    "colors": [
+    "#9C7048",
+    "#C9A26B",
     "#8A8F96"
    ]
   },
@@ -2730,7 +2753,7 @@
  {
   "id": "epoxy",
   "name": "Epoxy",
-  "description": "Epoxy. Adhesive.",
+  "description": "Epoxy. A strong two-part glue: it mends a broken fishing rod.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -3338,8 +3361,8 @@
  },
  {
   "id": "gun_powder",
-  "name": "Gun Powder",
-  "description": "Gun Powder. A component.",
+  "name": "Gunpowder",
+  "description": "Gunpowder. Black powder for reloading and blasting.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -3351,7 +3374,7 @@
   "maxStack": 10,
   "weight": 0.549,
   "maxDurability": 0,
-  "icon": "GP",
+  "icon": "G",
   "color": "#8A8F96",
   "art": {
    "shape": "gun_powder",
@@ -3441,7 +3464,7 @@
  {
   "id": "hinge",
   "name": "Hinge",
-  "description": "Hinge. Hardware.",
+  "description": "Hinge. A wooden toolbox's lid swings on two of them.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "fastener",
@@ -3646,7 +3669,7 @@
  {
   "id": "latch",
   "name": "Latch",
-  "description": "Latch. A component.",
+  "description": "Latch. Keeps a lid shut: a wooden toolbox needs one, and two hinges.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -3656,7 +3679,7 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.528,
+  "weight": 0.12,
   "maxDurability": 0,
   "icon": "L",
   "color": "#8A8F96",
@@ -4077,8 +4100,8 @@
  },
  {
   "id": "nuts_bolts",
-  "name": "Nuts Bolts",
-  "description": "Nuts Bolts. Hardware.",
+  "name": "Nuts and Bolts",
+  "description": "Nuts and Bolts. Turned home with a wrench, six of them and two small sheets make a set of mechanical parts.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "fastener",
@@ -4087,10 +4110,10 @@
    "Base.NutsBolts"
   ],
   "handling": "light",
-  "maxStack": 50,
-  "weight": 0.055,
+  "maxStack": 100,
+  "weight": 0.02,
   "maxDurability": 0,
-  "icon": "NB",
+  "icon": "NA",
   "color": "#8A8F96",
   "art": {
    "shape": "bolt",
@@ -4284,7 +4307,7 @@
  {
   "id": "paperclip",
   "name": "Paper Clip",
-  "description": "Paper Clip. A component.",
+  "description": "Paper Clip. Bent with pliers it makes a fishing hook, or the pin through a cork float.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -4293,8 +4316,8 @@
    "Base.Paperclip"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.538,
+  "maxStack": 100,
+  "weight": 0.002,
   "maxDurability": 0,
   "icon": "PC",
   "color": "#8A8F96",
@@ -5240,7 +5263,7 @@
  {
   "id": "scotchtape",
   "name": "Clear Tape",
-  "description": "Clear Tape. Material for sewing and building.",
+  "description": "Clear Tape. Light tape: it holds the bowl of a plastic spoon over a hook as a lure.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "textile",
@@ -5255,9 +5278,10 @@
   "icon": "CT",
   "color": "#3F5F8A",
   "art": {
-   "shape": "cloth",
+   "shape": "tape_roll",
    "colors": [
-    "#3F5F8A"
+    "#D8E4E8",
+    "#8A9AA0"
    ]
   },
   "loot": [
@@ -5711,24 +5735,24 @@
  {
   "id": "silver_sheet",
   "name": "Silver Sheet",
-  "description": "Silver Sheet. Material for sewing and building.",
-  "category": "Construction",
+  "description": "Silver Sheet. Thin enough to snip and bend into jewellery.",
+  "category": "Processed",
   "family": "construction_material",
-  "subcategory": "textile",
+  "subcategory": "metal",
   "rarity": "rare",
   "reference": [
    "Base.SilverSheet"
   ],
   "handling": "light",
   "maxStack": 20,
-  "weight": 0.327,
+  "weight": 0.4,
   "maxDurability": 0,
   "icon": "SS",
   "color": "#B8BCC2",
   "art": {
-   "shape": "cloth",
+   "shape": "sheet_metal",
    "colors": [
-    "#B8BCC2"
+    "#C8CCD2"
    ]
   },
   "loot": [
@@ -5924,18 +5948,21 @@
  {
   "id": "stone_wheel_small",
   "name": "Small Stone Wheel",
-  "description": "Small Stone Wheel. Building material.",
-  "category": "Construction",
+  "description": "Small Stone Wheel. A sandstone grinding wheel: run against a dull blade, it grinds an edge back.",
+  "category": "Tool",
   "family": "construction_material",
   "subcategory": "stone_earth",
   "rarity": "common",
   "reference": [
    "Base.StoneWheelSmall"
   ],
-  "handling": "light",
-  "maxStack": 10,
-  "weight": 1.887,
-  "maxDurability": 0,
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.9,
+  "maxDurability": 236,
+  "tags": [
+   "tool"
+  ],
   "icon": "SS",
   "color": "#B8B4AA",
   "art": {
@@ -5963,7 +5990,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "sharpen"
+   ]
+  }
  },
  {
   "id": "string",
@@ -6232,7 +6274,7 @@
  {
   "id": "tire_piece",
   "name": "Tire Piece",
-  "description": "Tire Piece. A component.",
+  "description": "Tire Piece. Rubber cut from an old tyre: two make the soles of a pair of sandals.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "plastic_rubber",
@@ -6242,7 +6284,7 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.506,
+  "weight": 0.6,
   "maxDurability": 0,
   "icon": "TP",
   "color": "#8A8F96",
@@ -6511,7 +6553,7 @@
  {
   "id": "welding_rods",
   "name": "Welding Rods",
-  "description": "Welding Rods. A component.",
+  "description": "Welding Rods. At a powered workshop, a rod welds three pieces of scrap into a sheet of metal.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",

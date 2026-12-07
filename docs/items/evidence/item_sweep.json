@@ -619,8 +619,7 @@
         "recipe:smelt_aluminum_scrap"
       ],
       "usedBy": [
-        "recipe:make_brass",
-        "recipe:work_small_sheet"
+        "recipe:make_brass"
       ],
       "errors": []
     },
@@ -4678,7 +4677,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fuel"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -5127,7 +5128,8 @@
       "sources": [
         "loot:general",
         "loot:store",
-        "loot:wardrobe"
+        "loot:wardrobe",
+        "recipe:make_belt"
       ],
       "usedBy": [],
       "errors": []
@@ -5607,7 +5609,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop"
@@ -5676,7 +5680,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:make_cork_bobber"
       ],
       "usedBy": [],
       "errors": []
@@ -8806,7 +8811,8 @@
       "sources": [
         "loot:general",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:cooper_bucket_large_wood"
       ],
       "usedBy": [],
       "errors": []
@@ -8938,13 +8944,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:work_buckle"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_belt"
+      ],
       "errors": []
     },
     "bull_head_angus": {
@@ -11351,6 +11361,7 @@
         "recipe:blow_lantern_glass",
         "recipe:fire_ceramic_crucible_unfired",
         "recipe:pour_ceramic_crucible_iron",
+        "recipe:pour_ceramic_crucible_iron_cast",
         "recipe:pour_ceramic_crucible_steel"
       ],
       "usedBy": [
@@ -11373,7 +11384,8 @@
         "recipe:crucible_iron"
       ],
       "usedBy": [
-        "recipe:pour_ceramic_crucible_iron"
+        "recipe:pour_ceramic_crucible_iron",
+        "recipe:pour_ceramic_crucible_iron_cast"
       ],
       "errors": []
     },
@@ -11505,13 +11517,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:mining",
         "loot:workshop",
-        "recipe:fire_ceramic_ingot_cast_unfired"
+        "recipe:fire_ceramic_ingot_cast_unfired",
+        "recipe:pour_ceramic_crucible_iron_cast"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:pour_ceramic_crucible_iron_cast"
+      ],
       "errors": []
     },
     "ceramic_ingot_cast_unfired": {
@@ -13338,7 +13355,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fluid"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
@@ -13708,7 +13727,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -14208,7 +14229,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "navigation"
+      ],
       "sources": [
         "loot:general"
       ],
@@ -14745,13 +14768,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:mining",
         "loot:workshop",
         "recipe:work_copper_sheet"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:work_small_sheet"
+      ],
       "errors": []
     },
     "copper_wire": {
@@ -14772,6 +14799,7 @@
         "node:scrap_pile",
         "node:wreck_car",
         "node:transformer_wreck",
+        "recipe:draw_copper_wire_sheet",
         "recipe:work_copper_wire"
       ],
       "usedBy": [
@@ -14806,13 +14834,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
         "recipe:craft_cork"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_cork_bobber"
+      ],
       "errors": []
     },
     "corkscrew": {
@@ -15469,7 +15501,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "pry"
       ],
       "sources": [
         "loot:barn",
@@ -15485,7 +15518,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "pry"
       ],
       "sources": [
         "loot:barn",
@@ -16959,7 +16993,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -17147,7 +17183,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
@@ -17297,12 +17335,16 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:pry_apart_drawer"
+      ],
       "errors": []
     },
     "dress": {
@@ -18221,7 +18263,8 @@
       "sources": [
         "loot:bathroom",
         "loot:study",
-        "loot:wardrobe"
+        "loot:wardrobe",
+        "recipe:work_silver_earrings"
       ],
       "usedBy": [],
       "errors": []
@@ -18647,6 +18690,7 @@
         "node:scrap_pile",
         "recipe:boil_egg",
         "recipe:boil_glue",
+        "recipe:dye_tshirt_tiedye",
         "recipe:fill_bucket_concrete",
         "recipe:fill_bucket_plaster",
         "recipe:fill_bucket_wallpaper_paste",
@@ -18794,14 +18838,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:office",
         "loot:toolbox",
         "loot:workshop",
         "recipe:mix_epoxy"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:glue_fishing_rod"
+      ],
       "errors": []
     },
     "eraser": {
@@ -19392,14 +19440,18 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fishing"
+        "fishing",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:general",
+        "recipe:bend_paperclip_hook",
         "recipe:unpack_fishing_hook_box"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:tape_spoon_lure"
+      ],
       "errors": []
     },
     "fishing_hook_bone": {
@@ -19514,6 +19566,7 @@
       "sources": [
         "loot:barn",
         "loot:general",
+        "recipe:glue_fishing_rod",
         "recipe:mend_fishing_rod",
         "recipe:mend_fishing_rod_premium"
       ],
@@ -19533,7 +19586,8 @@
       ],
       "usedBy": [
         "recipe:mend_fishing_rod",
-        "recipe:mend_fishing_rod_premium"
+        "recipe:mend_fishing_rod_premium",
+        "recipe:glue_fishing_rod"
       ],
       "errors": []
     },
@@ -19542,7 +19596,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage"
+      ],
       "sources": [
         "loot:barn"
       ],
@@ -23005,7 +23061,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "scrape"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -26337,13 +26396,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:work_hinge"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:build_toolbox_wooden"
+      ],
       "errors": []
     },
     "hobby_horse": {
@@ -27346,12 +27409,16 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:mining",
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:dye_tshirt_tiedye"
+      ],
       "errors": []
     },
     "insect_repellent": {
@@ -27391,13 +27458,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:mining",
         "loot:workshop",
         "recipe:work_iron_band_small"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cooper_bucket_large_wood"
+      ],
       "errors": []
     },
     "iron_bar": {
@@ -27499,6 +27570,7 @@
         "table:workshop",
         "recipe:knock_iron_ingot_mold",
         "recipe:pour_ceramic_crucible_iron",
+        "recipe:pour_ceramic_crucible_iron_cast",
         "recipe:pour_ceramic_crucible_small_iron",
         "recipe:smelt_crude_sword_shard",
         "recipe:smelt_hematite",
@@ -30199,13 +30271,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:work_latch"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:build_toolbox_wooden"
+      ],
       "errors": []
     },
     "lavender": {
@@ -30524,7 +30600,8 @@
         "recipe:assemble_long_knife_crude_long_blade_crude",
         "recipe:pack_frame",
         "recipe:pack_frame_large",
-        "recipe:bundle_leather_strips"
+        "recipe:bundle_leather_strips",
+        "recipe:make_belt"
       ],
       "errors": []
     },
@@ -31453,7 +31530,8 @@
       "integrated": true,
       "capabilities": [
         "melee",
-        "salvage"
+        "salvage",
+        "wrench"
       ],
       "sources": [
         "loot:barn",
@@ -32984,6 +33062,7 @@
         "table:workshop",
         "node:scrap_pile",
         "node:wreck_car",
+        "recipe:bolt_mechanical_parts",
         "recipe:mech_parts"
       ],
       "usedBy": [
@@ -33365,7 +33444,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:tape_spoon_lure"
       ],
       "usedBy": [],
       "errors": []
@@ -33947,6 +34027,7 @@
         "table:workshop",
         "recipe:forge_nails",
         "recipe:nails",
+        "recipe:pry_apart_drawer",
         "recipe:unpack_nails_box"
       ],
       "usedBy": [
@@ -34828,13 +34909,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:work_nuts_bolts"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bolt_mechanical_parts"
+      ],
       "errors": []
     },
     "oatmeal": {
@@ -35012,11 +35097,15 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cut_tire_pieces"
+      ],
       "errors": []
     },
     "olives": {
@@ -35237,7 +35326,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -36529,14 +36620,19 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:craft_paperclip",
         "recipe:unpack_paperclip_box"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:bend_paperclip_hook",
+        "recipe:make_cork_bobber"
+      ],
       "errors": []
     },
     "paperclip_box": {
@@ -37588,10 +37684,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fire_start"
+      ],
       "sources": [
-        "loot:counter",
-        "loot:kitchen",
+        "loot:barn",
+        "loot:general",
         "recipe:craft_pierced_wood"
       ],
       "usedBy": [],
@@ -38063,7 +38161,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "wrench"
       ],
       "sources": [
         "loot:barn",
@@ -38260,6 +38359,7 @@
         "material"
       ],
       "sources": [
+        "recipe:pry_apart_drawer",
         "recipe:saw_planks",
         "recipe:split_planks"
       ],
@@ -38292,6 +38392,8 @@
         "recipe:craft_pierced_wood",
         "recipe:craft_trap_box",
         "recipe:craft_trap_crate",
+        "recipe:cooper_bucket_large_wood",
+        "recipe:build_toolbox_wooden",
         "build:foundation",
         "build:wall",
         "build:doorway",
@@ -38428,13 +38530,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "comfort"
+        "comfort",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:tape_spoon_lure"
+      ],
       "errors": []
     },
     "plastic_tray": {
@@ -40007,7 +40112,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "pry"
       ],
       "sources": [
         "loot:barn",
@@ -40134,7 +40240,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "wrench"
       ],
       "sources": [
         "loot:barn",
@@ -41768,7 +41875,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:wardrobe",
@@ -41776,7 +41885,9 @@
         "recipe:craft_scotchtape",
         "recipe:unpack_adhesive_tape_box"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:tape_spoon_lure"
+      ],
       "errors": []
     },
     "scout_cookies": {
@@ -41836,6 +41947,7 @@
         "recipe:hammer_crude_sword_blade_no_tang",
         "recipe:hammer_crude_sword_blade_no_tang_short",
         "recipe:hammer_long_blade_crude",
+        "recipe:weld_sheet_metal",
         "build:generator",
         "build:lamp",
         "build:battery_bank",
@@ -42676,7 +42788,8 @@
       "sources": [
         "loot:mining",
         "loot:workshop",
-        "recipe:cast_sheet_metal"
+        "recipe:cast_sheet_metal",
+        "recipe:weld_sheet_metal"
       ],
       "usedBy": [
         "recipe:work_small_sheet_metal",
@@ -43775,7 +43888,8 @@
       ],
       "sources": [
         "loot:store",
-        "loot:wardrobe"
+        "loot:wardrobe",
+        "recipe:make_shoes_tire_sandals"
       ],
       "usedBy": [],
       "errors": []
@@ -44801,14 +44915,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:wardrobe",
         "loot:workshop",
         "recipe:work_silver_sheet"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:work_silver_earrings"
+      ],
       "errors": []
     },
     "simple_syrup": {
@@ -45641,13 +45759,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:mining",
         "loot:workshop",
         "recipe:work_small_sheet"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:draw_copper_wire_sheet"
+      ],
       "errors": []
     },
     "small_sheet_metal": {
@@ -45675,7 +45797,8 @@
         "recipe:craft_kitchen_tongs",
         "recipe:craft_cheese_grater",
         "recipe:craft_pizza_cutter",
-        "recipe:craft_tsquare"
+        "recipe:craft_tsquare",
+        "recipe:bolt_mechanical_parts"
       ],
       "errors": []
     },
@@ -45871,8 +45994,8 @@
       "integrated": true,
       "capabilities": [],
       "sources": [
-        "loot:mining",
-        "loot:workshop",
+        "loot:counter",
+        "loot:study",
         "recipe:fire_smoking_pipe_unfired"
       ],
       "usedBy": [],
@@ -48008,7 +48131,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "sharpen"
+      ],
       "sources": [
         "loot:barn",
         "loot:mining",
@@ -49898,7 +50024,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "wrench"
       ],
       "sources": [
         "loot:barn",
@@ -49913,12 +50040,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:cut_tire_pieces"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:make_shoes_tire_sandals"
+      ],
       "errors": []
     },
     "tire_pump": {
@@ -50386,7 +50518,8 @@
       "sources": [
         "loot:general",
         "loot:store",
-        "loot:wardrobe"
+        "loot:wardrobe",
+        "recipe:build_toolbox_wooden"
       ],
       "usedBy": [],
       "errors": []
@@ -51514,13 +51647,16 @@
       "integrated": true,
       "capabilities": [
         "salvage",
-        "wear"
+        "wear",
+        "material"
       ],
       "sources": [
         "loot:store",
         "loot:wardrobe"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:dye_tshirt_tiedye"
+      ],
       "errors": []
     },
     "tshirt_army": {
@@ -51903,7 +52039,8 @@
       ],
       "sources": [
         "loot:store",
-        "loot:wardrobe"
+        "loot:wardrobe",
+        "recipe:dye_tshirt_tiedye"
       ],
       "usedBy": [],
       "errors": []
@@ -52411,7 +52548,8 @@
         "recipe:make_fishing_net",
         "recipe:mend_fishing_net",
         "recipe:craft_trap_stick",
-        "recipe:craft_improvised_tent_kit"
+        "recipe:craft_improvised_tent_kit",
+        "recipe:make_shoes_tire_sandals"
       ],
       "errors": []
     },
@@ -53650,7 +53788,8 @@
         "recipe:poach_egg",
         "recipe:mix_bread_dough",
         "recipe:mix_baguette_dough",
-        "recipe:mix_dough"
+        "recipe:mix_dough",
+        "recipe:dye_tshirt_tiedye"
       ],
       "errors": []
     },
@@ -54009,13 +54148,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:toolbox",
         "loot:workshop",
         "recipe:work_welding_rods"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:weld_sheet_metal"
+      ],
       "errors": []
     },
     "wheat_bag_seed": {
@@ -54877,7 +55020,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "wrench"
       ],
       "sources": [
         "loot:barn",

@@ -529,7 +529,7 @@
  },
  {
   "id": "cast_sheet_metal",
-  "name": "Metal Sheet",
+  "name": "Metal Sheet (Clay Sheet Mold)",
   "inputs": [
    "clay_sheet_mold:1",
    "iron_ingot:2"
@@ -629,7 +629,7 @@
  },
  {
   "id": "work_copper_wire",
-  "name": "Copper Wire",
+  "name": "Copper Wire (Copper Ingot)",
   "inputs": [
    "copper_ingot:1"
   ],
@@ -736,12 +736,12 @@
  },
  {
   "id": "work_small_sheet",
-  "name": "Small Sheet",
+  "name": "Small Copper Sheet",
   "inputs": [
-   "aluminum:1"
+   "copper_sheet:1"
   ],
   "outputs": [
-   "small_sheet:2"
+   "small_sheet:4"
   ],
   "station": "workbench",
   "tools": [
@@ -879,7 +879,7 @@
  },
  {
   "id": "work_nuts_bolts",
-  "name": "Nuts Bolts",
+  "name": "Nuts and Bolts",
   "inputs": [
    "small_bar:1"
   ],

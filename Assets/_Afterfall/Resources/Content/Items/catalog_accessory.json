@@ -836,8 +836,8 @@
  },
  {
   "id": "earring_loop_top_small",
-  "name": "Small Loop Top",
-  "description": "Small Loop Top. Worn on the ears.",
+  "name": "Small Top Loop Earring",
+  "description": "Small Top Loop Earring. Worn on the ears.",
   "category": "Salvaged",
   "family": "accessory",
   "subcategory": "jewelry",
@@ -855,7 +855,7 @@
    "accessory",
    "wearable"
   ],
-  "icon": "SL",
+  "icon": "ST",
   "color": "#C9A227",
   "wear": {
    "slot": "Ears",

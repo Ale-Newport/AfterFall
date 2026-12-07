@@ -1321,8 +1321,8 @@
  },
  {
   "id": "bucket_large_wood",
-  "name": "Large Bucket Wood",
-  "description": "Large Bucket Wood. Holds water and other drinks; fill it at a water source.",
+  "name": "Large Wooden Bucket",
+  "description": "Large Wooden Bucket. Holds water and other drinks; fill it at a water source.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1338,7 +1338,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "LB",
+  "icon": "LW",
   "color": "#9C7048",
   "fluid": {
    "capacityMl": 10000,
@@ -1525,8 +1525,8 @@
  },
  {
   "id": "bucket_wood",
-  "name": "Bucket Wood",
-  "description": "Bucket Wood. Holds water and other drinks; fill it at a water source.",
+  "name": "Wooden Bucket",
+  "description": "Wooden Bucket. Holds water and other drinks; fill it at a water source.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "fluid_container",
@@ -1542,7 +1542,7 @@
   "tags": [
    "vessel"
   ],
-  "icon": "BW",
+  "icon": "WB",
   "color": "#9C7048",
   "fluid": {
    "capacityMl": 10000,
@@ -3715,7 +3715,7 @@
  {
   "id": "grill_brush",
   "name": "Grill Brush",
-  "description": "Grill Brush. A kitchen tool.",
+  "description": "Grill Brush. A stiff wire brush: it scrubs a grill clean, and the last of the flesh off a scraped hide.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -3724,20 +3724,20 @@
   "reference": [
    "Base.GrillBrush"
   ],
-  "handling": "light",
-  "maxStack": 4,
+  "handling": "one_hand",
+  "maxStack": 1,
   "weight": 0.11,
-  "maxDurability": 0,
+  "maxDurability": 195,
   "tags": [
-   "utensil"
+   "tool"
   ],
   "icon": "GB",
   "color": "#C9CDD2",
   "art": {
-   "shape": "spatula",
+   "shape": "grill_brush",
    "colors": [
-    "#C9CDD2",
-    "#2B2B2B"
+    "#9C7048",
+    "#B8BCC2"
    ]
   },
   "loot": [
@@ -3753,7 +3753,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "scrape"
+   ]
+  }
  },
  {
   "id": "hot_water_bottle",

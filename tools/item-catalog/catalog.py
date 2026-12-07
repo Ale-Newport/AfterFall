@@ -133,6 +133,7 @@ def build(write=True):
                 outside[ref] = "deferred: placeable furniture (a later batch)"
             continue
         it, needs = built
+        needs = templates.finish(ctx, it, needs)
         it["family"] = family if it.get("family") in (None, "", family) else it["family"]
         resolve_art(it, shapes)
         needs = templates.salvage(ctx, it, needs)
@@ -214,7 +215,7 @@ NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "
                  "comfort": "comfort", "tool:open_can": "open_can"}
 # A crafting tool is proven by crafting a recipe that names it (and wearing it); a whetstone or file by sharpening a blade.
 NEED_EVIDENCE.update({f"tool:{a}": a for a in CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS})
-NEED_EVIDENCE.update({"fishing": "fishing", "trapping": "trapping", "sleep": "sleep", "camp": "camp"})
+NEED_EVIDENCE.update({"fishing": "fishing", "trapping": "trapping", "sleep": "sleep", "camp": "camp", "navigation": "navigation"})
 
 
 def implemented(m, caps=None):

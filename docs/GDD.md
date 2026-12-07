@@ -114,6 +114,11 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Trapping.** Snares and box, crate, cage and mouse traps are set on the ground and baited with food; in the hours that pass they catch a rabbit, a squirrel, a bird, a mouse or a rat, sooner when baited, and keep it until checked.
 - **Camping.** A sleeping bag is laid out and a tent pitched anywhere as a bed: the survivor wakes up there after death, and a colonist can make it their bed. A tent keeps the rain and snow off. Everything packs up again whole, with whatever a trap caught.
 
+## 11f. The workshop's odds and ends
+- **Hardware and stock have uses.** Nuts and bolts are turned into mechanical parts with a wrench; hinges and a latch make a wooden toolbox; small iron bands hoop a wooden bucket; a drawer is pried apart with a crowbar for its planks and nails; copper sheet becomes wire; molten iron is poured into a ceramic cast that is used again; a powered workshop welds scrap into sheet with welding rods.
+- **Improvising.** A paper clip bends into a hook, a cork into a float, a plastic spoon taped over a hook into a lure; epoxy mends a broken rod; tyre rubber and twine make sandals; a buckle and leather strips make a belt.
+- **A compass** in the backpack gives the exact heading under the minimap. A fire board lights fires with nothing from before, slowly and not every time.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

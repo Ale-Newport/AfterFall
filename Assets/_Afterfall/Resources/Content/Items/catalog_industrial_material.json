@@ -437,7 +437,7 @@
  {
   "id": "ceramic_ingot_cast",
   "name": "Ceramic Ingot Cast",
-  "description": "Ceramic Ingot Cast. Metal stock.",
+  "description": "Ceramic Ingot Cast. Molten iron from a crucible is poured into it; it comes out whole and is used again.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "metal",
@@ -864,7 +864,7 @@
  {
   "id": "copper_sheet",
   "name": "Copper Sheet",
-  "description": "Copper Sheet. Metal stock.",
+  "description": "Copper Sheet. Cut into small sheets, and those into wire.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "metal",
@@ -1636,7 +1636,7 @@
  {
   "id": "industrial_dye",
   "name": "Industrial Dye",
-  "description": "Industrial Dye. An industrial material.",
+  "description": "Industrial Dye. A strong powder dye: tied up and soaked in it, a white T-shirt comes out tie-dyed.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "chemical",
@@ -1712,7 +1712,7 @@
  {
   "id": "iron_band_small",
   "name": "Small Iron Band",
-  "description": "Small Iron Band. Metal stock.",
+  "description": "Small Iron Band. Two of them hoop three planks into a large wooden bucket.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "metal",
@@ -3181,8 +3181,8 @@
  },
  {
   "id": "small_sheet",
-  "name": "Small Sheet",
-  "description": "Small Sheet. Metal stock.",
+  "name": "Small Copper Sheet",
+  "description": "Small Copper Sheet. Snipped into strips and drawn, it makes copper wire.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "metal",
@@ -3194,12 +3194,12 @@
   "maxStack": 20,
   "weight": 1.027,
   "maxDurability": 0,
-  "icon": "SS",
-  "color": "#8A8F96",
+  "icon": "SC",
+  "color": "#B87333",
   "art": {
    "shape": "sheet_metal",
    "colors": [
-    "#8A8F96"
+    "#B87333"
    ]
   },
   "loot": [
@@ -3297,47 +3297,9 @@
   ]
  },
  {
-  "id": "smoking_pipe",
-  "name": "Smoking Pipe",
-  "description": "Smoking Pipe. Metal stock.",
-  "category": "Processed",
-  "family": "industrial_material",
-  "subcategory": "metal",
-  "rarity": "common",
-  "reference": [
-   "Base.SmokingPipe"
-  ],
-  "handling": "light",
-  "maxStack": 20,
-  "weight": 1.083,
-  "maxDurability": 0,
-  "icon": "SP",
-  "color": "#8A8F96",
-  "art": {
-   "shape": "pipe",
-   "colors": [
-    "#8A8F96"
-   ]
-  },
-  "loot": [
-   {
-    "in": "workshop",
-    "weight": 0.6,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "mining",
-    "weight": 0.5,
-    "min": 1,
-    "max": 1
-   }
-  ]
- },
- {
   "id": "smoking_pipe_unfired",
-  "name": "Smoking Pipe Unfired",
-  "description": "Smoking Pipe Unfired. Metal stock.",
+  "name": "Unfired Clay Pipe",
+  "description": "Unfired Clay Pipe. Shaped clay: fired in a furnace, a tobacco pipe.",
   "category": "Processed",
   "family": "industrial_material",
   "subcategory": "metal",
@@ -3346,15 +3308,16 @@
    "Base.SmokingPipeUnfired"
   ],
   "handling": "light",
-  "maxStack": 20,
-  "weight": 1.048,
+  "maxStack": 1,
+  "weight": 0.08,
   "maxDurability": 0,
-  "icon": "SP",
+  "icon": "UC",
   "color": "#8A8F96",
   "art": {
-   "shape": "pipe",
+   "shape": "smoking_pipe",
    "colors": [
-    "#8A8F96"
+    "#C99A72",
+    "#8E6A44"
    ]
   },
   "loot": [

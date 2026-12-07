@@ -572,8 +572,8 @@
  },
  {
   "id": "clitter",
-  "name": "Clitter",
-  "description": "Clitter.",
+  "name": "Odds and Ends",
+  "description": "Odds and Ends. A fistful of clutter from the back of a drawer: sorted, a few paper clips and a rubber band.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -582,15 +582,15 @@
    "Base.Clitter"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.301,
+  "maxStack": 10,
+  "weight": 0.15,
   "maxDurability": 0,
-  "icon": "C",
+  "icon": "OA",
   "color": "#7A5634",
   "art": {
-   "shape": "clitter",
+   "shape": "odds_and_ends",
    "colors": [
-    "#7A5634",
+    "#B03A2E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -608,6 +608,10 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "paperclip:2",
+   "rubber_band:1"
   ]
  },
  {
@@ -690,7 +694,7 @@
  {
   "id": "cork",
   "name": "Cork",
-  "description": "Cork.",
+  "description": "Cork. It floats: with a paper clip through it, a fishing float.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -707,9 +711,8 @@
   "art": {
    "shape": "cork",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#C9A227"
+    "#C49A6C",
+    "#7A3A3A"
    ]
   },
   "loot": [
@@ -773,7 +776,7 @@
  {
   "id": "credit_card",
   "name": "Credit Card",
-  "description": "Credit Card.",
+  "description": "Credit Card. Worthless now, but stiff and thin enough to slip a spring latch.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -788,7 +791,7 @@
   "icon": "CC",
   "color": "#B03A2E",
   "art": {
-   "shape": "playing_cards",
+   "shape": "card",
    "colors": [
     "#B03A2E",
     "#E8E6E0",
@@ -812,8 +815,8 @@
  },
  {
   "id": "credit_card_stolen",
-  "name": "Credit Card Stolen",
-  "description": "Credit Card Stolen.",
+  "name": "Stolen Credit Card",
+  "description": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -825,10 +828,10 @@
   "maxStack": 10,
   "weight": 0.018,
   "maxDurability": 0,
-  "icon": "CC",
+  "icon": "SC",
   "color": "#2E5E9E",
   "art": {
-   "shape": "playing_cards",
+   "shape": "card",
    "colors": [
     "#2E5E9E",
     "#E8E6E0",

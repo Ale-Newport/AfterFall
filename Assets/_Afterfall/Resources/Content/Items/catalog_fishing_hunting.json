@@ -351,7 +351,7 @@
  {
   "id": "fishing_hook_box",
   "name": "Box of Fishing Hooks",
-  "description": "Box of Fishing Hooks. Fishing tackle.",
+  "description": "Box of Fishing Hooks. Opened, twenty hooks.",
   "category": "Natural",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -560,7 +560,7 @@
  {
   "id": "fishing_trash",
   "name": "Junk from the Water",
-  "description": "Junk from the Water.",
+  "description": "Junk from the Water. A rusted can wound in old line, brought in on a cast: broken down, a little scrap.",
   "category": "Salvaged",
   "family": "fishing_hunting",
   "subcategory": "fishing",
@@ -577,7 +577,9 @@
   "art": {
    "shape": "fishing_trash",
    "colors": [
-    "#8A8A8A"
+    "#7A5634",
+    "#9A9A9A",
+    "#3E7B3A"
    ]
   },
   "loot": [
@@ -587,6 +589,9 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "scrap_metal:1"
   ]
  },
  {

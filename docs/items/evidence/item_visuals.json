@@ -33,6 +33,7 @@
     "blade_blank",
     "blister_pack",
     "block",
+    "blower_fan",
     "blowtorch",
     "board_game",
     "bolt",
@@ -53,6 +54,7 @@
     "briefcase",
     "broom",
     "bucket",
+    "buckle",
     "bun",
     "bunch",
     "burger",
@@ -102,6 +104,7 @@
     "cone",
     "cookie",
     "cooler",
+    "cork",
     "corkscrew",
     "corn",
     "cosmetic_jar",
@@ -120,7 +123,9 @@
     "disc",
     "doll",
     "donut",
+    "doorknob",
     "draw_plate",
+    "drawer",
     "dress",
     "drill",
     "drink_can",
@@ -150,6 +155,7 @@
     "fish",
     "fishing_lure",
     "fishing_rod",
+    "fishing_trash",
     "flare",
     "flashlight",
     "flask",
@@ -179,6 +185,7 @@
     "golf_tee",
     "grater",
     "grenade",
+    "grill_brush",
     "grub",
     "guitar",
     "gun_part",
@@ -274,6 +281,7 @@
     "notebook",
     "nut",
     "nuts",
+    "odds_and_ends",
     "oil_press",
     "onion",
     "ore",
@@ -3473,12 +3481,12 @@
       "problem": null
     },
     "blower_fan": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "blower_fan",
+      "shape": "blower_fan",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1040,
+      "iconCoverage": 0.491,
       "problem": null
     },
     "blue_catfish": {
@@ -5255,12 +5263,12 @@
       "problem": null
     },
     "buckle": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "buckle",
+      "shape": "buckle",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 272,
+      "iconCoverage": 0.265,
       "problem": null
     },
     "bull_head_angus": {
@@ -7730,12 +7738,12 @@
       "problem": null
     },
     "clitter": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "clitter",
+      "shape": "odds_and_ends",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 695,
+      "iconCoverage": 0.201,
       "problem": null
     },
     "closed_umbrella": {
@@ -8288,12 +8296,12 @@
       "problem": null
     },
     "cork": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "cork",
+      "shape": "cork",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 488,
+      "iconCoverage": 0.296,
       "problem": null
     },
     "corkscrew": {
@@ -8594,21 +8602,21 @@
       "problem": null
     },
     "credit_card": {
-      "shape": "playing_cards",
+      "shape": "card",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 980,
-      "iconCoverage": 0.254,
+      "triangles": 134,
+      "iconCoverage": 0.271,
       "problem": null
     },
     "credit_card_stolen": {
-      "shape": "playing_cards",
+      "shape": "card",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 980,
-      "iconCoverage": 0.254,
+      "triangles": 134,
+      "iconCoverage": 0.271,
       "problem": null
     },
     "cricket": {
@@ -9548,12 +9556,12 @@
       "problem": null
     },
     "doorknob": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "doorknob",
+      "shape": "doorknob",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 616,
+      "iconCoverage": 0.371,
       "problem": null
     },
     "double_barrel_shotgun": {
@@ -9629,12 +9637,12 @@
       "problem": null
     },
     "drawer": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "drawer",
+      "shape": "drawer",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 184,
+      "iconCoverage": 0.385,
       "problem": null
     },
     "dress": {
@@ -10817,12 +10825,12 @@
       "problem": null
     },
     "fishing_trash": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "fishing_trash",
+      "shape": "fishing_trash",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1104,
+      "iconCoverage": 0.303,
       "problem": null
     },
     "flame_trap": {
@@ -12725,12 +12733,12 @@
       "problem": null
     },
     "grill_brush": {
-      "shape": "spatula",
+      "shape": "grill_brush",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 132,
-      "iconCoverage": 0.104,
+      "triangles": 908,
+      "iconCoverage": 0.092,
       "problem": null
     },
     "grocery_bag": {
@@ -22877,12 +22885,12 @@
       "problem": null
     },
     "scotchtape": {
-      "shape": "cloth",
+      "shape": "tape_roll",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 875,
-      "iconCoverage": 0.324,
+      "triangles": 616,
+      "iconCoverage": 0.337,
       "problem": null
     },
     "scout_cookies": {
@@ -24524,12 +24532,12 @@
       "problem": null
     },
     "silver_sheet": {
-      "shape": "cloth",
+      "shape": "sheet_metal",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 875,
-      "iconCoverage": 0.323,
+      "triangles": 92,
+      "iconCoverage": 0.268,
       "problem": null
     },
     "simple_syrup": {
@@ -25055,12 +25063,12 @@
       "problem": null
     },
     "smoking_pipe": {
-      "shape": "pipe",
+      "shape": "smoking_pipe",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 792,
-      "iconCoverage": 0.123,
+      "triangles": 560,
+      "iconCoverage": 0.122,
       "problem": null
     },
     "smoking_pipe_tobacco": {
@@ -25073,12 +25081,12 @@
       "problem": null
     },
     "smoking_pipe_unfired": {
-      "shape": "pipe",
+      "shape": "smoking_pipe",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 792,
-      "iconCoverage": 0.128,
+      "triangles": 560,
+      "iconCoverage": 0.122,
       "problem": null
     },
     "smore": {

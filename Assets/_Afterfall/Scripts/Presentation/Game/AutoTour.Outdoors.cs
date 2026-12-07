@@ -12,7 +12,8 @@ using EntityId = Afterfall.Core.EntityId;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The scripted tour's outdoors scene on the far shore of the lake: fishing with a rod (refused without a hook, then
+    /// The scripted tour's outdoors scene on the far shore of the lake, with a compass in the backpack giving the heading
+    /// under the minimap: fishing with a rod (refused without a hook, then
     /// cast with a hook, chum and a bobber until a fish bites), a tent pitched and a sleeping bag laid out as beds, a snare
     /// set and baited that catches something, and everything packed up again.
     /// </summary>
@@ -44,6 +45,14 @@ namespace Afterfall.Presentation
             Vector3 lake = layout.LakeCenter.ToUnity();
             StandAndLook(gc, shore, new Vector3(lake.x, shore.y, lake.z));
             yield return Seconds(0.5f);
+
+            // A compass in the backpack puts the heading under the minimap (it shows in the screenshots below).
+            bool hadCompass = CompassRules.Carried(bag, s.Content.Items);
+            string noHeading = CompassRules.Reading(bag, s.Content.Items, 0f);
+            Grant(bag, "compass_directional", 1);
+            yield return null;
+            string heading = CompassRules.Reading(bag, s.Content.Items, gc.CameraRig.ViewTransform.eulerAngles.y);
+            Check((hadCompass || noHeading.Length == 0) && heading.StartsWith("Heading "), $"A compass in the backpack gives the heading under the minimap ({heading})");
 
             // A rod needs a hook or a lure on its line. It goes into the last hotbar slot and into the survivor's hand.
             int selected = s.Player.SelectedHotbar, hand = PlayerState.HotbarSize - 1;

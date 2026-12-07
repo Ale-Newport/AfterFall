@@ -1,0 +1,266 @@
+[
+ {
+  "id": "bolt_mechanical_parts",
+  "name": "Mechanical Parts (Nuts and Bolts)",
+  "inputs": [
+   "nuts_bolts:6",
+   "small_sheet_metal:2"
+  ],
+  "outputs": [
+   "mechanical_parts:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "wrench"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 8.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "draw_copper_wire_sheet",
+  "name": "Copper Wire (Small Copper Sheet)",
+  "inputs": [
+   "small_sheet:1"
+  ],
+  "outputs": [
+   "copper_wire:2"
+  ],
+  "station": "workbench",
+  "tools": [
+   "snip",
+   "draw"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 5.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "pour_ceramic_crucible_iron_cast",
+  "name": "Iron Ingot",
+  "inputs": [
+   "ceramic_crucible_iron:1",
+   "ceramic_ingot_cast:1"
+  ],
+  "outputs": [
+   "iron_ingot:2",
+   "ceramic_crucible:1",
+   "ceramic_ingot_cast:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 3.0,
+  "category": "Casting"
+ },
+ {
+  "id": "weld_sheet_metal",
+  "name": "Metal Sheet (Scrap Metal)",
+  "inputs": [
+   "scrap_metal:3",
+   "welding_rods:1"
+  ],
+  "outputs": [
+   "sheet_metal:1"
+  ],
+  "station": "workshop",
+  "duration": 12.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "cooper_bucket_large_wood",
+  "name": "Large Wooden Bucket",
+  "inputs": [
+   "planks:3",
+   "iron_band_small:2"
+  ],
+  "outputs": [
+   "bucket_large_wood:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 12.0,
+  "category": "Carpentry"
+ },
+ {
+  "id": "build_toolbox_wooden",
+  "name": "Wooden Toolbox",
+  "inputs": [
+   "planks:2",
+   "hinge:2",
+   "latch:1"
+  ],
+  "outputs": [
+   "toolbox_wooden:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "screw"
+  ],
+  "duration": 10.0,
+  "category": "Carpentry"
+ },
+ {
+  "id": "pry_apart_drawer",
+  "name": "Pry apart a drawer",
+  "inputs": [
+   "drawer:1"
+  ],
+  "outputs": [
+   "planks:2",
+   "nails:3"
+  ],
+  "station": "workbench",
+  "tools": [
+   "pry"
+  ],
+  "duration": 4.0,
+  "category": "Carpentry"
+ },
+ {
+  "id": "make_belt",
+  "name": "Belt",
+  "inputs": [
+   "leather_strips:2",
+   "buckle:1"
+  ],
+  "outputs": [
+   "belt:1"
+  ],
+  "tools": [
+   "punch|cut",
+   "sew"
+  ],
+  "duration": 6.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "cut_tire_pieces",
+  "name": "Tire Piece",
+  "inputs": [
+   "old_tire:1"
+  ],
+  "outputs": [
+   "tire_piece:6"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw|cut"
+  ],
+  "duration": 8.0,
+  "category": "Salvage"
+ },
+ {
+  "id": "make_shoes_tire_sandals",
+  "name": "Tire Sandals",
+  "inputs": [
+   "tire_piece:2",
+   "twine:1"
+  ],
+  "outputs": [
+   "shoes_tire_sandals:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 8.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "bend_paperclip_hook",
+  "name": "Fishing Hook",
+  "inputs": [
+   "paperclip:1"
+  ],
+  "outputs": [
+   "fishing_hook:1"
+  ],
+  "tools": [
+   "grip"
+  ],
+  "duration": 2.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "make_cork_bobber",
+  "name": "Bobber",
+  "inputs": [
+   "cork:1",
+   "paperclip:1"
+  ],
+  "outputs": [
+   "bobber:1"
+  ],
+  "tools": [
+   "carve|cut"
+  ],
+  "duration": 3.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "tape_spoon_lure",
+  "name": "Minnow Lure",
+  "inputs": [
+   "plastic_spoon:1",
+   "fishing_hook:1",
+   "scotchtape:1"
+  ],
+  "outputs": [
+   "minnow_lure:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 4.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "glue_fishing_rod",
+  "name": "Mend a fishing rod (epoxy)",
+  "inputs": [
+   "fishing_rod_break:1",
+   "epoxy:1"
+  ],
+  "outputs": [
+   "fishing_rod:1"
+  ],
+  "duration": 6.0,
+  "category": "Fishing"
+ },
+ {
+  "id": "work_silver_earrings",
+  "name": "Medium Loop Earring",
+  "inputs": [
+   "silver_sheet:1"
+  ],
+  "outputs": [
+   "earring_loop_med:2"
+  ],
+  "station": "workbench",
+  "tools": [
+   "snip",
+   "grip"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "dye_tshirt_tiedye",
+  "name": "Tie-Dye T-Shirt",
+  "inputs": [
+   "tshirt:1",
+   "industrial_dye:1",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "tshirt_tiedye:1",
+   "empty_bottle:1"
+  ],
+  "duration": 6.0,
+  "category": "Tailoring"
+ }
+]

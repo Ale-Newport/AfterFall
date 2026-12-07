@@ -114,6 +114,7 @@ namespace Afterfall.Tests
                 if (def.Tackle != null) Capability(e, "fishing", () => FishWith(s, db, def));
                 if (def.Trap != null) Capability(e, "trapping", () => TrapWith(s, db, def));
                 if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
+                if (def.HasTag(CompassRules.Tag)) Capability(e, "navigation", () => CompassWith(s, db, def));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -662,13 +663,26 @@ namespace Afterfall.Tests
                 s.Player.NextActionTime = 0;
                 r = s.Fire(new[] { dummy.Id });
                 if (r.Ok) fired++;
-                else if (r.Code == "jammed") s.Reload();
+                else if (r.Code == "jammed")
+                {
+                    // Clearing a jam is a reload, once the jammed trigger pull is over.
+                    s.Player.NextActionTime = 0;
+                    OpResult cleared = s.Reload();
+                    if (!cleared.Ok) return "clearing a jam refused: " + cleared.Message;
+                }
                 else return "shot refused: " + r.Message;
             }
             if (dummy.Health >= 10000f) return "twenty shots at 4 m and no hit";
             if (FirearmRules.Rounds(inv.GetSlot(slot)) != inGun - fired) return "a shot did not use one round";
 
             s.Player.NextActionTime = 0;
+            if (FirearmRules.Rounds(inv.GetSlot(slot)) == 0 && FirearmRules.InsertedMagazine(inv.GetSlot(slot)) == null)
+            {
+                // The shots emptied it (a two-round shotgun that missed first): load it again, so unloading is still tried.
+                r = s.Reload();
+                if (!r.Ok) return "reloading refused: " + r.Message;
+                s.Player.NextActionTime = 0;
+            }
             r = s.Unload(slot);
             if (!r.Ok) return "unloading refused: " + r.Message;
             ItemStack after = inv.GetSlot(slot);
@@ -985,7 +999,21 @@ namespace Afterfall.Tests
 
             private Inventory Home(ItemDefinition d) => d.Weight > 20f ? _crate.Storage : _s.Player.Inventory;
 
+            /// <summary>Crafts at the corner, then puts the player back where they stood (other checks aim from there).</summary>
             public string CraftWith(ItemDefinition def, string action)
+            {
+                Vec3 stood = _s.Player.Position;
+                try
+                {
+                    return CraftAtCorner(def, action);
+                }
+                finally
+                {
+                    _s.Player.Position = stood;
+                }
+            }
+
+            private string CraftAtCorner(ItemDefinition def, string action)
             {
                 RecipeDefinition r = _recipeFor[action];
                 Inventory bag = _s.Player.Inventory;
@@ -1034,6 +1062,16 @@ namespace Afterfall.Tests
                     if (bag.Count(o.ItemId) + _crate.Storage.Count(o.ItemId) < o.Quantity) return $"{r.Id} did not make {o.ItemId}";
                 return null;
             }
+        }
+
+        /// <summary>Carries the compass: the heading reads to the degree with it and not at all without it.</summary>
+        private static string CompassWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            s.Player.Inventory.ClearAll();
+            if (CompassRules.Reading(s.Player.Inventory, db.Items, 47f).Length > 0) return "a heading without a compass";
+            if (Give(s, def) < 0) return "could not give it to the player";
+            string read = CompassRules.Reading(s.Player.Inventory, db.Items, 407f);
+            return read == "Heading 047\u00B0 NE" ? null : $"read \"{read}\"";
         }
 
         /// <summary>Sharpens a dull edged blade with the whetstone or file: the blade comes back and the sharpener wears.</summary>

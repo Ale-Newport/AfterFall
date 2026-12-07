@@ -1317,8 +1317,8 @@
  },
  {
   "id": "scissors_blunt_medical",
-  "name": "Medical Scissors Blunt",
-  "description": "Medical Scissors Blunt. Medical supplies.",
+  "name": "Blunt Medical Scissors",
+  "description": "Blunt Medical Scissors. Round-tipped, for cutting dressings and clothing away from a wound.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "supply",
@@ -1332,7 +1332,7 @@
   "tags": [
    "medical"
   ],
-  "icon": "MS",
+  "icon": "BM",
   "color": "#E8E6E0",
   "art": {
    "shape": "scissors",

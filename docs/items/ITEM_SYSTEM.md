@@ -176,7 +176,8 @@ pods. Animal husbandry (feed, brains, leashes, pet bowls) is not a system yet an
 A recipe can name the tools it needs (`RecipeDefinition.Tools`), each as a tool action: `saw`, `sew`, `punch`,
 `carve`, `cut`, `smith` (an anvil), `hammer`, `grip` (tongs or pliers), `drill`, `measure`, `screw`, `inspect` (a
 loupe), `shape` (a clay tool), `scrape` (a fleshing tool), `heading`, `knap`, `press` (an oil press), `draw` (a draw
-plate), `stoke` (bellows), `snip`, `grind` (a mortar and pestle), `file` or `sharpen`; and in the kitchen `boil` (a
+plate), `stoke` (bellows), `snip`, `grind` (a mortar and pestle), `wrench` (a wrench, ratchet or tire iron turning nuts and
+bolts), `pry` (a crowbar or spike puller), `file` or `sharpen`; and in the kitchen `boil` (a
 pot or saucepan), `fry` (a frying pan), `bake` (a baking tray or pan), `stir` (a spoon, ladle or whisk), `turn` (a
 spatula, tongs or a carving fork), `grate`, `roll`, `strain`, `slice` (a pizza cutter), `skewer` and `baste`.
 `carve|cut` means either one will do. `ToolActions` (Domain/Items) finds the tool, describes it to the player ("a chisel or a knife") and
@@ -264,6 +265,35 @@ Fishing, trapping and camping (`Outdoors.cs`; recipes in `catalog_outdoors`, 33 
   nor count its bait as food in store.
 - **Crafting**: a rod from a stick and fishing line, a net from twine; a broken rod mended with new line and a broken
   net with twine; snares, stick, box, crate and cage traps; an improvised tent kit; chum from fish guts.
+
+## The workshop's odds and ends
+
+Hardware, sheet and loose parts that nothing used before get a use (recipes in `catalog_workshop`, 16 of them; item
+fixes in `templates.py` → `ODDS`):
+
+- **Hardware**: six nuts and bolts and two small sheets are turned into mechanical parts with a wrench (the `wrench`
+  action: a wrench, pipe wrench, ratchet, lug wrench or tire iron); two hinges, a latch and two planks make a wooden
+  toolbox; two small iron bands hoop three planks into a large wooden bucket; a loose drawer is pried apart with a
+  crowbar for two planks and three nails (the `pry` action). Prying doors and barricades open, and wheel nuts on a car,
+  wait for the locks and vehicle-parts batches.
+- **Metal**: copper sheet is cut into small copper sheets and those into wire; molten iron from a crucible is poured
+  into a ceramic ingot cast that comes out whole (two ingots, the cast and the empty crucible back); a powered workshop
+  welds three pieces of scrap into a sheet of metal with a welding rod; silver sheet is snipped and bent into earrings.
+- **Fishing and odd jobs**: a paper clip bent with pliers is a hook; a cork with a clip through it is a float; a plastic
+  spoon taped over a hook is a lure; epoxy mends a broken rod; tyre pieces (cut from an old tyre) and twine make
+  sandals; two leather strips and a buckle make a belt; industrial dye turns a T-shirt tie-dyed.
+- **Their own use**: barbecue starter fluid burns as fuel; a grill brush scrapes (`scrape`, like a fleshing tool); a
+  small stone wheel sharpens blades; the fire board (a notched board spun with a stick) lights fires, slowly and
+  unsurely (30 %), a dozen times; a glazed clay jar holds two litres of water; a dog chew is a keepsake (a comfort).
+- **Broken down**: a doorknob and an oxygen tank to scrap, a blower fan to its electric motor and scrap, junk from the
+  water to scrap, odds and ends to paper clips and a rubber band.
+- **The compass** (`CompassRules`, Domain/Items): carried anywhere in the backpack, it puts the heading to the degree
+  ("Heading 047° NE") under the minimap; without one the minimap still marks north.
+- **Waiting honestly**: items whose words had made them look like workshop stock are filed under the system their real
+  use needs instead: the clay smoking pipe (smoking), gunpowder (explosives), blunt medical scissors (treating wounds),
+  credit cards (slipping a spring latch: locks), and video tapes and film discs (a television and player: electronics).
+  Clay bricks, tiles, shingles and pipes, glass panels, sandbags, barbed wire, stone wheels, wallpaper and the folding
+  barricade wait for the buildings that use them.
 
 ## Comforts
 
@@ -383,6 +413,7 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   a rod refused with nothing on its line and bait used one per cast (`fishing`); setting each trap, baiting it and
   waiting until it catches, then packing it up with the catch (`trapping`); laying out each sleeping bag (`sleep`) and
   pitching each tent (`camp`) as a bed and a respawn point, dry inside a tent, and packing it up as worn as it was;
+  carrying each compass, with no heading read without it and the heading to the degree with it (`navigation`);
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -459,7 +490,8 @@ Internal reference ids (wound overlays, body parts, test items) are out of scope
 reason. Nothing is counted as play-tested: no human play-test has happened.
 
 Needs whose system does not exist yet (animals, vehicle parts, locks, explosives, music, smoking, cosmetics,
-and tool actions such as prying, wrenching or treating wounds) keep an item at VISUALIZED or lower; the
+and tool actions such as treating wounds, lifting or towing) keep an item at VISUALIZED or lower; the
 coverage report lists them per family. Firearms, ammunition, accessories, lights, fire starting, seeds,
 fertiliser, sprays, the tilling, digging and reaping tool actions, the crafting tool actions (the kitchen's
-too), sharpening, comforts, opening tins, fishing, trapping, sleeping bags and tents are implemented and swept.
+too, wrenching and prying included), sharpening, comforts, opening tins, fishing, trapping, sleeping bags, tents and
+compasses are implemented and swept.

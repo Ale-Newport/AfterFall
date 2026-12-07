@@ -313,6 +313,10 @@ KEY_NAMES = {
     "dead_mouse_pups_skinned": "Skinned Mouse Pups", "dead_mouse_skinned": "Skinned Mouse", "dead_rabbit": "Dead Rabbit",
     "dead_rat": "Dead Rat", "dead_rat_baby": "Dead Baby Rat", "dead_rat_baby_skinned": "Skinned Baby Rat",
     "dead_rat_skinned": "Skinned Rat", "dead_squirrel": "Dead Squirrel",
+    # Workshop goods named as said, not as filed.
+    "bucket_large_wood": "Large Wooden Bucket", "bucket_wood": "Wooden Bucket", "earring_loop_lrg": "Large Loop Earring",
+    "earring_loop_med": "Medium Loop Earring", "earring_loop_both_small": "Small Loop Earrings", "earring_loop_top_small": "Small Top Loop Earring",
+    "ceramic_ingot_cast": "Ceramic Ingot Cast", "clay_jar_glazed": "Glazed Clay Jar",
 }
 
 

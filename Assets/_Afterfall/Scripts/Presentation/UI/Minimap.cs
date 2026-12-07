@@ -166,7 +166,9 @@ namespace Afterfall.Presentation.UI
             string waypoint = !nav.HasWaypoint ? ""
                 : guidance != null ? $"{nav.WaypointLabel} · {guidance}"
                 : $"{nav.WaypointLabel} · {MapGeometry.Distance(Vec3.DistanceXZ(new Vec3(me.x, 0f, me.z), nav.Waypoint))}\u00A0{MapGeometry.Cardinal(MapGeometry.Bearing(new Vec3(me.x, 0f, me.z), nav.Waypoint))}";
-            _info.text = string.Join("\n", new[] { place, waypoint }).Trim('\n');
+            // A compass in the backpack gives the heading to the degree.
+            string bearing = Afterfall.Domain.Items.CompassRules.Reading(_gc.Session.Player.Inventory, _gc.Session.Content.Items, heading);
+            _info.text = string.Join("\n", new[] { place, waypoint, bearing }).Trim('\n').Replace("\n\n", "\n");
             UiKit.Show(_info, _info.text.Length > 0);
         }
     }

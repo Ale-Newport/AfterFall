@@ -4879,8 +4879,8 @@
  },
  {
   "id": "earring_loop_both_small",
-  "name": "Small Loop Both",
-  "description": "Small Loop Both. Worn on the ears.",
+  "name": "Small Loop Earrings",
+  "description": "Small Loop Earrings. Worn on the ears.",
   "category": "Salvaged",
   "family": "clothing",
   "subcategory": "head",
@@ -4942,8 +4942,8 @@
  },
  {
   "id": "earring_loop_lrg",
-  "name": "Loop Large",
-  "description": "Loop Large. Worn on the ears.",
+  "name": "Large Loop Earring",
+  "description": "Large Loop Earring. Worn on the ears.",
   "category": "Salvaged",
   "family": "clothing",
   "subcategory": "head",
@@ -5005,8 +5005,8 @@
  },
  {
   "id": "earring_loop_med",
-  "name": "Loop Medium",
-  "description": "Loop Medium. Worn on the ears.",
+  "name": "Medium Loop Earring",
+  "description": "Medium Loop Earring. Worn on the ears.",
   "category": "Salvaged",
   "family": "clothing",
   "subcategory": "head",
@@ -5024,7 +5024,7 @@
    "clothing",
    "wearable"
   ],
-  "icon": "LM",
+  "icon": "ML",
   "color": "#7D7F82",
   "wear": {
    "slot": "Ears",

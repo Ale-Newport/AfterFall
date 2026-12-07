@@ -792,7 +792,7 @@
  },
  {
   "id": "shape_smoking_pipe_unfired",
-  "name": "Shape Smoking Pipe Unfired",
+  "name": "Shape Unfired Clay Pipe",
   "inputs": [
    "clay:1"
   ],

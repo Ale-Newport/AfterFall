@@ -19,11 +19,11 @@ IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "flui
 # Kitchen actions the catalog_kitchen recipes ask for: proven by crafting, like the workshop's.
 COOKING_ACTIONS = {"boil", "fry", "bake", "stir", "turn", "grate", "roll", "strain", "slice", "skewer", "baste"}
 CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", "measure", "screw", "inspect", "shape", "scrape", "heading",
-                      "knap", "press", "draw", "stoke", "snip", "grind"} | COOKING_ACTIONS
+                      "knap", "press", "draw", "stoke", "snip", "grind", "wrench", "pry"} | COOKING_ACTIONS
 SHARPENING_ACTIONS = {"sharpen", "file"}
 # A sealed tin is eaten only after it is opened (FoodRules.OpenerRequirement): proven by eating one with the opener.
 FOOD_TOOL_ACTIONS = {"open_can"}
-IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp"}
+IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation"}
 
 TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS
 
@@ -2137,4 +2137,130 @@ def salvage(c, it, needs):
     it["salvage"] = [f"{i}:{q}" for i, q in out]
     if set(needs) <= {"material"}:
         return ["salvage"]
+    return needs
+
+
+# ----------------------------------------------------------------------------------------------- the workshop's odds and ends
+
+def _as_tool(it, actions, dmg=3, cooldown=0.6, durability=200, handling="one_hand"):
+    """Makes a plain item a hand tool that does <actions> (proven by crafting or sharpening with it)."""
+    it["category"] = "Tool"
+    it["handling"] = handling
+    it["maxDurability"] = int(vary(it["id"], durability, 0.2, "dur"))
+    it["tags"] = sorted((set(it.get("tags") or []) - {"utensil"}) | {"tool"})
+    it["tool"] = tool_stats("Weapon", dmg, cooldown, "Bash", 1.4, actions=actions)
+
+
+# Items whose words alone made them dead ends, wrong or mis-sized, by key: AFTERFALL's own names, weights and uses.
+# "needs" replaces the template's needs; "salvage" is what breaking the item down gives.
+ODDS = {
+    # hardware and stock that the workshop pack (recipes.py) now uses
+    "nuts_bolts": {"name": "Nuts and Bolts", "weight": 0.02, "stack": 100,
+                   "desc": "Nuts and Bolts. Turned home with a wrench, six of them and two small sheets make a set of mechanical parts."},
+    "paperclip": {"weight": 0.002, "stack": 100, "desc": "Paper Clip. Bent with pliers it makes a fishing hook, or the pin through a cork float."},
+    "latch": {"weight": 0.12, "desc": "Latch. Keeps a lid shut: a wooden toolbox needs one, and two hinges."},
+    "hinge": {"desc": "Hinge. A wooden toolbox's lid swings on two of them."},
+    "buckle": {"weight": 0.04, "art_shape": "buckle", "art_colors": ["#B8BCC2", "#6E7378"], "desc": "Buckle. With two leather strips, a belt."},
+    "iron_band_small": {"desc": "Small Iron Band. Two of them hoop three planks into a large wooden bucket."},
+    "ceramic_ingot_cast": {"desc": "Ceramic Ingot Cast. Molten iron from a crucible is poured into it; it comes out whole and is used again."},
+    "welding_rods": {"desc": "Welding Rods. At a powered workshop, a rod welds three pieces of scrap into a sheet of metal."},
+    "copper_sheet": {"desc": "Copper Sheet. Cut into small sheets, and those into wire."},
+    "small_sheet": {"name": "Small Copper Sheet", "color": "#B87333", "art_colors": ["#B87333"],
+                    "desc": "Small Copper Sheet. Snipped into strips and drawn, it makes copper wire."},
+    "silver_sheet": {"category": "Processed", "sub": "metal", "weight": 0.4, "art_shape": "sheet_metal", "art_colors": ["#C8CCD2"],
+                     "desc": "Silver Sheet. Thin enough to snip and bend into jewellery."},
+    "tire_piece": {"weight": 0.6, "desc": "Tire Piece. Rubber cut from an old tyre: two make the soles of a pair of sandals."},
+    "epoxy": {"desc": "Epoxy. A strong two-part glue: it mends a broken fishing rod."},
+    "cork": {"art_shape": "cork", "art_colors": ["#C49A6C", "#7A3A3A"], "desc": "Cork. It floats: with a paper clip through it, a fishing float."},
+    "scotchtape": {"art_shape": "tape_roll", "art_colors": ["#D8E4E8", "#8A9AA0"],
+                   "desc": "Clear Tape. Light tape: it holds the bowl of a plastic spoon over a hook as a lure."},
+    "industrial_dye": {"desc": "Industrial Dye. A strong powder dye: tied up and soaked in it, a white T-shirt comes out tie-dyed."},
+    "drawer": {"weight": 2.4, "stack": 1, "art_shape": "drawer", "art_colors": ["#9C7048", "#C9A26B", "#8A8F96"], "desc": "Drawer. Pried apart at a workbench it gives planks and nails back."},
+    # broken down
+    "doorknob": {"weight": 0.35, "art_shape": "doorknob", "art_colors": ["#C9A227", "#8A6E2A"], "desc": "Doorknob. Solid brass: broken down, scrap metal.", "salvage": [("scrap_metal", 1)], "needs": ["salvage"]},
+    "blower_fan": {"weight": 2.2, "stack": 1, "art_shape": "blower_fan", "art_colors": ["#5E6166", "#2B2B2B", "#8A8F96"], "desc": "Blower Fan. A squirrel-cage blower from a furnace or a car heater: broken down, its small motor is worth keeping.",
+                   "salvage": [("electric_motor", 1), ("scrap_metal", 1)], "needs": ["salvage"]},
+    "oxygen_tank": {"weight": 3.5, "art_colors": ["#3E7B3A", "#B8BCC2"], "desc": "Oxygen Tank. An empty medical oxygen cylinder: broken down, scrap metal.",
+                    "salvage": [("scrap_metal", 2)], "needs": ["salvage"]},
+    "fishing_trash": {"art_shape": "fishing_trash", "art_colors": ["#7A5634", "#9A9A9A", "#3E7B3A"], "desc": "Junk from the Water. A rusted can wound in old line, brought in on a cast: broken down, a little scrap.",
+                      "salvage": [("scrap_metal", 1)], "needs": ["salvage"]},
+    "clitter": {"name": "Odds and Ends", "weight": 0.15, "stack": 10, "art_shape": "odds_and_ends", "art_colors": ["#B03A2E", "#E8E6E0", "#C9A227"],
+                "desc": "Odds and Ends. A fistful of clutter from the back of a drawer: sorted, a few paper clips and a rubber band.",
+                "salvage": [("paperclip", 2), ("rubber_band", 1)], "needs": ["salvage"]},
+    # their own use
+    "bbq_starter_fluid": {"burn": 90, "needs": ["fuel"], "desc": "Barbecue Starter Fluid. Squirted into a fire it burns hot for a minute or so."},
+    "grill_brush": {"tool": ("scrape",), "stack": 1, "art_shape": "grill_brush", "art_colors": ["#9C7048", "#B8BCC2"],
+                    "desc": "Grill Brush. A stiff wire brush: it scrubs a grill clean, and the last of the flesh off a scraped hide."},
+    "stone_wheel_small": {"tool": ("sharpen",), "weight": 1.9, "stack": 1,
+                          "desc": "Small Stone Wheel. A sandstone grinding wheel: run against a dull blade, it grinds an edge back."},
+    "pierced_wood": {"name": "Fire Board", "category": "Tool", "weight": 0.3, "stack": 1, "fire": (12, 0.3),
+                     "loot": [("general", 0.2), ("barn", 0.3)], "needs": ["fire_start"],
+                     "desc": "Fire Board. A board with a notch and a socket worn into it: a stick spun in the socket smoulders an ember. "
+                             "Slow and unsure, but it needs nothing from before, and wears through after a dozen fires."},
+    "clay_jar_glazed": {"category": "Tool", "sub": "fluid_container", "stack": 1, "fluid": 2000, "needs": ["fluid"], "tags": ["vessel"],
+                        "desc": "Glazed Clay Jar. Glazed inside, it holds two litres of water without seeping."},
+    "dog_chew": {"comfort": "curios", "desc": "Dog Chew. A rawhide bone, chewed: somebody's dog."},
+    "fishing_hook_box": {"needs": ["material"], "desc": "Box of Fishing Hooks. Opened, twenty hooks."},
+    "compass_directional": {"name": "Compass", "tags": ["compass"], "needs": ["navigation"],
+                            "desc": "Compass. Carried, it gives your heading in degrees under the minimap."},
+    # waiting honestly for the system their real use needs
+    "smoking_pipe": {"family": "household", "category": "Salvaged", "sub": "tobacco", "weight": 0.06, "stack": 1, "art_shape": "smoking_pipe",
+                     "art_colors": ["#B0623A", "#5A3A24"], "loot": [("counter", 0.3), ("study", 0.3)], "needs": ["smoking"],
+                     "desc": "Smoking Pipe. A clay tobacco pipe."},
+    "smoking_pipe_unfired": {"name": "Unfired Clay Pipe", "weight": 0.08, "stack": 1, "art_shape": "smoking_pipe", "art_colors": ["#C99A72", "#8E6A44"],
+                             "desc": "Unfired Clay Pipe. Shaped clay: fired in a furnace, a tobacco pipe."},
+    "gun_powder": {"name": "Gunpowder", "needs": ["explosive"], "desc": "Gunpowder. Black powder for reloading and blasting."},
+    "scissors_blunt_medical": {"name": "Blunt Medical Scissors", "needs": ["tool:treat_wound"],
+                               "desc": "Blunt Medical Scissors. Round-tipped, for cutting dressings and clothing away from a wound."},
+    "credit_card": {"needs": ["locks"], "art_shape": "card", "desc": "Credit Card. Worthless now, but stiff and thin enough to slip a spring latch."},
+    "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
+                           "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch."},
+    "vhs_home": {"name": "Home Video Tape", "needs": ["electronics"], "desc": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player."},
+    "vhs_retail": {"name": "Film on Video Tape", "needs": ["electronics"], "desc": "Film on Video Tape. A shop-bought film; it plays in a video player."},
+    "disc_retail": {"name": "Film on Disc", "needs": ["electronics"], "desc": "Film on Disc. A shop-bought film; it plays in a disc player."},
+}
+
+
+def finish(c, it, needs):
+    """Applies ODDS to a freshly built item; returns the item's needs."""
+    fix = ODDS.get(c.key)
+    if not fix:
+        return needs
+    for key, field in (("name", "name"), ("category", "category"), ("weight", "weight"), ("stack", "maxStack"), ("family", "family"), ("color", "color"),
+                       ("sub", "subcategory")):
+        if key in fix:
+            it[field] = fix[key]
+    if "name" in fix:
+        it["icon"] = "".join(w[0] for w in fix["name"].split()[:2]).upper()
+    if "desc" in fix:
+        it["description"] = fix["desc"]
+    if "art_shape" in fix or "art_colors" in fix:
+        a = it.setdefault("art", {})
+        if "art_shape" in fix:
+            a["shape"] = [fix["art_shape"]]
+            a.pop("p", None)
+        if "art_colors" in fix:
+            a["colors"] = list(fix["art_colors"])
+    if "tags" in fix:
+        it["tags"] = sorted(set(it.get("tags") or []) | set(fix["tags"]))
+    if "loot" in fix:
+        it["loot"] = loot(*fix["loot"])
+    if "salvage" in fix:
+        it["salvage"] = [f"{i}:{q}" for i, q in fix["salvage"]]
+    if "burn" in fix:
+        it["burnSeconds"] = fix["burn"]
+        it["tags"] = sorted(set(it.get("tags") or []) | {"fuel"})
+    if "fire" in fix:
+        uses, rel = fix["fire"]
+        it["fireStarter"] = {"uses": uses, "reliability": rel, "refill": ""}
+        it["tags"] = sorted((set(it.get("tags") or []) - {"utensil"}) | {"fire"})
+    if "fluid" in fix:
+        it["fluid"] = {"capacityMl": fix["fluid"], "accepts": ["water", "drink"], "sipMl": 250}
+    if "tool" in fix:
+        _as_tool(it, fix["tool"])
+        needs = [f"tool:{a}" for a in fix["tool"]]
+    if "comfort" in fix:
+        needs = as_comfort(it, fix["comfort"])
+    if "needs" in fix:
+        needs = list(fix["needs"])
     return needs

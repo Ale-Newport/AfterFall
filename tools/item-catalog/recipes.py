@@ -232,7 +232,7 @@ STOCK = [
     ("iron_band", [("iron_ingot", 1)], 2), ("iron_band_small", [("iron_band", 1)], 2), ("wire", [("iron_ingot", 1)], 4),
     ("copper_wire", [("copper_ingot", 1)], 6), ("copper_sheet", [("copper_ingot", 2)], 1), ("barbed_wire", [("wire", 3)], 1),
     ("heavy_chain_link", [("pierced_chunk_iron", 1)], 2), ("heavy_chain", [("heavy_chain_link", 6)], 1),
-    ("small_sheet_metal", [("sheet_metal", 1)], 4), ("small_sheet", [("aluminum", 1)], 2), ("gold_sheet", [("gold_bar", 1)], 2),
+    ("small_sheet_metal", [("sheet_metal", 1)], 4), ("small_sheet", [("copper_sheet", 1)], 4), ("gold_sheet", [("gold_bar", 1)], 2),
     ("silver_sheet", [("silver_bar", 1)], 2), ("buckle", [("brass_ingot", 1)], 4), ("button", [("brass_ingot", 1)], 12),
     ("hinge", [("small_sheet_metal", 1), ("screws", 4)], 2), ("latch", [("small_sheet_metal", 1), ("screws", 2)], 1),
     ("doorknob", [("brass_ingot", 1), ("screws", 2)], 1), ("nuts_bolts", [("small_bar", 1)], 8), ("screws", [("small_bar", 1)], 20),
@@ -712,6 +712,42 @@ cook("make_sandwiches", n("sandwich"), [("bread", 1), ("ham", 1), ("cheese", 1)]
      category="Kitchen prep")
 cook("make_baguette_sandwiches", n("baguette_sandwich"), [("baguette", 1), ("ham", 1), ("cheese", 1)], [("baguette_sandwich", 2)], ("cut",),
      station=HAND, duration=3.0, category="Kitchen prep")
+
+
+# ------------------------------------------------------------------------------------------------- the workshop's odds and ends
+# Hardware, sheet and odd parts that nothing used before: bolted into mechanical parts, cut into wire, poured into a
+# reusable cast, welded, coopered and fitted into buckets, boxes, belts and sandals, bent into hooks and floats.
+W = "catalog_workshop"
+B.add(W, "bolt_mechanical_parts", n("mechanical_parts"), [("nuts_bolts", 6), ("small_sheet_metal", 2)], [("mechanical_parts", 1)], BENCH,
+      "metalworking", "Metalworking", 8.0, tools=("wrench",))
+B.add(W, "draw_copper_wire_sheet", n("copper_wire"), [("small_sheet", 1)], [("copper_wire", 2)], BENCH, "metalworking", "Metalworking", 5.0,
+      tools=("snip", "draw"))
+B.add(W, "pour_ceramic_crucible_iron_cast", n("iron_ingot"), [("ceramic_crucible_iron", 1), ("ceramic_ingot_cast", 1)],
+      [("iron_ingot", 2), ("ceramic_crucible", 1), ("ceramic_ingot_cast", 1)], BENCH, "metalworking", "Casting", 3.0)
+B.add(W, "weld_sheet_metal", n("sheet_metal"), [("scrap_metal", 3), ("welding_rods", 1)], [("sheet_metal", 1)], SHOP, "", "Metalworking", 12.0)
+B.add(W, "cooper_bucket_large_wood", n("bucket_large_wood"), [("planks", 3), ("iron_band_small", 2)], [("bucket_large_wood", 1)], BENCH,
+      category="Carpentry", duration=12.0, tools=("saw", "hammer"))
+B.add(W, "build_toolbox_wooden", n("toolbox_wooden"), [("planks", 2), ("hinge", 2), ("latch", 1)], [("toolbox_wooden", 1)], BENCH,
+      category="Carpentry", duration=10.0, tools=("saw", "screw"))
+B.add(W, "pry_apart_drawer", "Pry apart a drawer", [("drawer", 1)], [("planks", 2), ("nails", 3)], BENCH, category="Carpentry", duration=4.0,
+      tools=("pry",))
+B.add(W, "make_belt", n("belt"), [("leather_strips", 2), ("buckle", 1)], [("belt", 1)], HAND, category="Tailoring", duration=6.0,
+      tools=("punch|cut", "sew"))
+B.add(W, "cut_tire_pieces", n("tire_piece"), [("old_tire", 1)], [("tire_piece", 6)], BENCH, category="Salvage", duration=8.0, tools=("saw|cut",))
+B.add(W, "make_shoes_tire_sandals", n("shoes_tire_sandals"), [("tire_piece", 2), ("twine", 1)], [("shoes_tire_sandals", 1)], HAND,
+      category="Tailoring", duration=8.0, tools=("cut",))
+B.add(W, "bend_paperclip_hook", n("fishing_hook"), [("paperclip", 1)], [("fishing_hook", 1)], HAND, category="Fishing", duration=2.0,
+      tools=("grip",))
+B.add(W, "make_cork_bobber", n("bobber"), [("cork", 1), ("paperclip", 1)], [("bobber", 1)], HAND, category="Fishing", duration=3.0,
+      tools=("carve|cut",))
+B.add(W, "tape_spoon_lure", n("minnow_lure"), [("plastic_spoon", 1), ("fishing_hook", 1), ("scotchtape", 1)], [("minnow_lure", 1)], HAND,
+      category="Fishing", duration=4.0, tools=("cut",))
+B.add(W, "glue_fishing_rod", "Mend a fishing rod (epoxy)", [("fishing_rod_break", 1), ("epoxy", 1)], [("fishing_rod", 1)], HAND,
+      category="Fishing", duration=6.0)
+B.add(W, "work_silver_earrings", n("earring_loop_med"), [("silver_sheet", 1)], [("earring_loop_med", 2)], BENCH, "metalworking", "Jewellery",
+      8.0, tools=("snip", "grip"))
+B.add(W, "dye_tshirt_tiedye", n("tshirt_tiedye"), [("tshirt", 1), ("industrial_dye", 1), ("water_bottle", 1)],
+      [("tshirt_tiedye", 1), ("empty_bottle", 1)], HAND, category="Tailoring", duration=6.0)
 
 
 # ------------------------------------------------------------------------------------------------- write

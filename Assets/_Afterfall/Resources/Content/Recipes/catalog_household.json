@@ -858,7 +858,7 @@
  },
  {
   "id": "craft_pierced_wood",
-  "name": "Pierced Wood",
+  "name": "Fire Board",
   "inputs": [
    "planks:1"
   ],
