@@ -29,6 +29,9 @@ namespace Afterfall.Domain.World
         public const float CarryComfortKg = 35f;
         public const float CarryMaxKg = 55f;
 
+        /// <summary>Slots of the worn inventory: at least one per equipment slot.</summary>
+        public const int WornSlots = 24;
+
         /// <summary>Stable id of the player entity (owner of the backpack inventory).</summary>
         public EntityId Id { get; set; }
 
@@ -36,7 +39,13 @@ namespace Afterfall.Domain.World
         public float Yaw { get; set; }
         public SurvivalState Vitals { get; set; } = new SurvivalState();
         public Inventory Inventory { get; set; }
+
+        /// <summary>Clothing, armour and accessories being worn, one per <see cref="Afterfall.Domain.Items.EquipSlot"/> (see <see cref="Afterfall.Domain.Items.WearRules"/>); null until something is worn in older saves and bare test worlds.</summary>
+        public Inventory Worn { get; set; }
         public CraftingQueue Crafting { get; set; } = new CraftingQueue();
+
+        /// <summary>The book, magazine or document being read (null when not reading).</summary>
+        public ReadingState Reading { get; set; }
 
         /// <summary>Selected hotbar slot (0-7); hotbar slots are the first slots of the inventory.</summary>
         public int SelectedHotbar { get; set; }

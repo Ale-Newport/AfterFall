@@ -67,6 +67,7 @@ namespace Afterfall.Services
                         // Each fixture rolls from its own stream, so adding fixtures never changes others' loot.
                         var rng = DeterministicRandom.Derive(world.Seed, "fixture:" + f.Key);
                         foreach (ItemAmount a in table.Roll(rng, world.Settings.LootAbundance)) s.Storage.AddUpTo(a.ItemId, a.Quantity);
+                        CatalogLoot.Fill(content, s.Storage, f.LootTable, world.Seed, "fixture:" + f.Key, world.Settings.LootAbundance);
                     }
                     foreach (string lockId in f.KeysInside)
                         if (content.Items.Contains(DoorRules.KeyItem)) s.Storage.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, lockId));

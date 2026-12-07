@@ -33,13 +33,24 @@ namespace Afterfall.Tests
             List<ItemDefinition> axes = s.Creative.SearchItems("AXE");
             CollectionAssert.Contains(axes.Select(d => d.Id).ToList(), "stone_axe");
             CollectionAssert.Contains(axes.Select(d => d.Id).ToList(), "stone_pickaxe");
-            Assert.IsTrue(axes.All(d => d.Name.ToLowerInvariant().Contains("axe") || d.Id.Contains("axe")));
+            Assert.IsTrue(axes.All(d => d.Name.ToLowerInvariant().Contains("axe") || d.Id.Contains("axe") || (d.Subcategory ?? "").Contains("axe") || (d.Material ?? "").Contains("axe")));
 
             List<ItemDefinition> fuel = s.Creative.SearchItems("fuel");
             CollectionAssert.Contains(fuel.Select(d => d.Id).ToList(), "wood", "tags match too");
 
             List<ItemDefinition> tools = s.Creative.SearchItems("", ItemCategory.Tool);
             Assert.IsTrue(tools.Count > 0 && tools.All(d => d.Category == ItemCategory.Tool));
+
+            // Family and capability facets, and searching by family or subcategory words.
+            List<ItemDefinition> clothing = s.Creative.SearchItems("", null, "clothing");
+            Assert.Greater(clothing.Count, 100);
+            Assert.IsTrue(clothing.All(d => d.Family == "clothing"));
+            List<ItemDefinition> weapons = s.Creative.SearchItems("", null, null, "weapon");
+            Assert.IsTrue(weapons.Count > 50 && weapons.All(d => d.Tool != null && d.Tool.Damage > 0f));
+            List<ItemDefinition> cannedFood = s.Creative.SearchItems("", null, "food", "food");
+            Assert.IsTrue(cannedFood.All(d => d.Family == "food" && d.Food != null));
+            Assert.Greater(s.Creative.SearchItems("melee_weapon").Count, 50, "the family name finds its items");
+            foreach (string f in ItemFamilies.All) Assert.IsNotNull(s.Creative.SearchItems("", null, f));
         }
 
         [Test]

@@ -1,0 +1,691 @@
+[
+ {
+  "id": "carve_small_handle",
+  "name": "Small Handle",
+  "inputs": [
+   "planks:1"
+  ],
+  "outputs": [
+   "small_handle:2"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Tools"
+ },
+ {
+  "id": "carve_long_handle",
+  "name": "Long Handle",
+  "inputs": [
+   "planks:2"
+  ],
+  "outputs": [
+   "long_handle:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Tools"
+ },
+ {
+  "id": "carve_katana_handle",
+  "name": "Katana Handle",
+  "inputs": [
+   "small_handle:1",
+   "leather_strips:2"
+  ],
+  "outputs": [
+   "katana_handle:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_ball_peen_hammer_ball_peen_hammer_head",
+  "name": "Assemble Ball Peen Hammer Forged",
+  "inputs": [
+   "ball_peen_hammer_head:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "ball_peen_hammer_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_hammer_clawhammer_head",
+  "name": "Assemble Hammer Forged",
+  "inputs": [
+   "clawhammer_head:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "hammer_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_club_hammer_club_hammer_head",
+  "name": "Assemble Club Hammer Forged",
+  "inputs": [
+   "club_hammer_head:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "club_hammer_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_axe_fire_axe_head",
+  "name": "Assemble Axe (Fire Axe Head)",
+  "inputs": [
+   "fire_axe_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "axe:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_garden_hoe_garden_hoe_head",
+  "name": "Assemble Garden Hoe Forged",
+  "inputs": [
+   "garden_hoe_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "garden_hoe_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_hand_axe_forged_hand_axe_head",
+  "name": "Assemble Hand Axe Forged",
+  "inputs": [
+   "hand_axe_head:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "hand_axe_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_hand_scythe_hand_scythe_blade",
+  "name": "Assemble Hand Scythe Forged",
+  "inputs": [
+   "hand_scythe_blade:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "hand_scythe_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_hunting_knife_hunting_knife_blade",
+  "name": "Assemble Hunting Knife Forged",
+  "inputs": [
+   "hunting_knife_blade:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "hunting_knife_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_kitchen_knife_kitchen_knife_blade",
+  "name": "Assemble Kitchen Knife Forged",
+  "inputs": [
+   "kitchen_knife_blade:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "kitchen_knife_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_large_knife_large_knife_blade",
+  "name": "Assemble Large Knife",
+  "inputs": [
+   "large_knife_blade:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "large_knife:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_machete_machete_blade",
+  "name": "Assemble Machete Forged",
+  "inputs": [
+   "machete_blade:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "machete_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_machete_crude_machete_blade_no_tang",
+  "name": "Assemble Crude Machete",
+  "inputs": [
+   "machete_blade_no_tang:1",
+   "small_handle:1",
+   "duct_tape:1"
+  ],
+  "outputs": [
+   "machete_crude:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_meat_cleaver_forged_meat_cleaver_blade",
+  "name": "Assemble Meat Cleaver Forged",
+  "inputs": [
+   "meat_cleaver_blade:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "meat_cleaver_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_axe_old_axe_head",
+  "name": "Assemble Axe (Old Axe Head)",
+  "inputs": [
+   "old_axe_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "axe:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_pick_axe_forged_pick_axe_head",
+  "name": "Assemble Pick Axe Forged",
+  "inputs": [
+   "pick_axe_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "pick_axe_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_rake_rake_head",
+  "name": "Assemble Rake",
+  "inputs": [
+   "rake_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "rake:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_scythe_scythe_blade",
+  "name": "Assemble Scythe Forged",
+  "inputs": [
+   "scythe_blade:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "scythe_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_sledgehammer_sledgehammer_head",
+  "name": "Assemble Sledgehammer Forged",
+  "inputs": [
+   "sledgehammer_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "sledgehammer_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_smithing_hammer_smithing_hammer_head",
+  "name": "Assemble Smithing Hammer",
+  "inputs": [
+   "smithing_hammer_head:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "smithing_hammer:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_spade_forged_spade_head_forged",
+  "name": "Assemble Spade Forged",
+  "inputs": [
+   "spade_head_forged:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "spade_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_shovel_spade_head",
+  "name": "Assemble Shovel",
+  "inputs": [
+   "spade_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "shovel:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_spear_crafted_spear_head",
+  "name": "Assemble Crafted Spear",
+  "inputs": [
+   "spear_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "spear_crafted:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_spear_long_spear_head_long",
+  "name": "Assemble Long Spear",
+  "inputs": [
+   "spear_head_long:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "spear_long:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_wood_axe_forged_wood_axe_head",
+  "name": "Assemble Wood Axe Forged",
+  "inputs": [
+   "wood_axe_head:1",
+   "long_handle:1"
+  ],
+  "outputs": [
+   "wood_axe_forged:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_mace_mace_head",
+  "name": "Assemble Mace",
+  "inputs": [
+   "mace_head:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "mace:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_sword_sword_blade",
+  "name": "Assemble Sword (Sword Blade)",
+  "inputs": [
+   "sword_blade:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "sword:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_sword_sword_blade_no_tang",
+  "name": "Assemble Sword (Sword Blade No Tang)",
+  "inputs": [
+   "sword_blade_no_tang:1",
+   "katana_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "sword:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_short_sword_short_sword_blade",
+  "name": "Assemble Short Sword (Short Sword Blade)",
+  "inputs": [
+   "short_sword_blade:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "short_sword:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_short_sword_short_sword_blade_no_tang",
+  "name": "Assemble Short Sword (Short Sword Blade No Tang)",
+  "inputs": [
+   "short_sword_blade_no_tang:1",
+   "small_handle:1",
+   "duct_tape:1"
+  ],
+  "outputs": [
+   "short_sword:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_katana_katana_blade",
+  "name": "Assemble Katana",
+  "inputs": [
+   "katana_blade:1",
+   "katana_handle:1"
+  ],
+  "outputs": [
+   "katana:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_crude_sword_crude_sword_blade",
+  "name": "Assemble Crude Sword (Crude Sword Blade)",
+  "inputs": [
+   "crude_sword_blade:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "crude_sword:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_crude_sword_short_crude_sword_blade_short",
+  "name": "Assemble Crude Sword Short (Crude Sword Blade Short)",
+  "inputs": [
+   "crude_sword_blade_short:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "crude_sword_short:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_crude_sword_crude_sword_blade_no_tang",
+  "name": "Assemble Crude Sword (Crude Sword Blade No Tang)",
+  "inputs": [
+   "crude_sword_blade_no_tang:1",
+   "small_handle:1",
+   "duct_tape:1"
+  ],
+  "outputs": [
+   "crude_sword:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_crude_sword_short_crude_sword_blade_no_tang_short",
+  "name": "Assemble Crude Sword Short (Crude Sword Blade No Tang Short)",
+  "inputs": [
+   "crude_sword_blade_no_tang_short:1",
+   "small_handle:1",
+   "duct_tape:1"
+  ],
+  "outputs": [
+   "crude_sword_short:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_crude_knife_crude_blade",
+  "name": "Assemble Crude Knife",
+  "inputs": [
+   "crude_blade:1",
+   "small_handle:1",
+   "duct_tape:1"
+  ],
+  "outputs": [
+   "crude_knife:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_long_knife_crude_long_blade_crude",
+  "name": "Assemble Long Knife Crude",
+  "inputs": [
+   "long_blade_crude:1",
+   "small_handle:1",
+   "leather_strips:1"
+  ],
+  "outputs": [
+   "long_knife_crude:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_hatchet_bone_hatchet_head_bone",
+  "name": "Assemble Hatchet Bone",
+  "inputs": [
+   "hatchet_head_bone:1",
+   "small_handle:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "hatchet_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_axe_stone_stone_axe_head",
+  "name": "Assemble Axe Stone",
+  "inputs": [
+   "stone_axe_head:1",
+   "small_handle:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "axe_stone:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_stone_maul_stone_maul_head",
+  "name": "Assemble Stone Maul",
+  "inputs": [
+   "stone_maul_head:1",
+   "long_handle:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "stone_maul:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_mace_stone_stone_mace_head",
+  "name": "Assemble Mace Stone",
+  "inputs": [
+   "stone_mace_head:1",
+   "small_handle:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "mace_stone:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_stone_knife_long_stone_blade",
+  "name": "Assemble Long Stone Knife",
+  "inputs": [
+   "stone_blade:1",
+   "small_handle:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "stone_knife_long:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_spear_stone_long_stone_blade_long",
+  "name": "Assemble Long Stone Spear",
+  "inputs": [
+   "stone_blade_long:1",
+   "long_handle:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "spear_stone_long:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_plank_sawblade_circular_sawblade",
+  "name": "Assemble Saw Blade Plank",
+  "inputs": [
+   "circular_sawblade:1",
+   "planks:1"
+  ],
+  "outputs": [
+   "plank_sawblade:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_small_saw_small_sawblade",
+  "name": "Assemble Small Saw",
+  "inputs": [
+   "small_sawblade:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "small_saw:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ },
+ {
+  "id": "assemble_saw_hacksaw_blade",
+  "name": "Assemble Saw",
+  "inputs": [
+   "hacksaw_blade:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "saw:1"
+  ],
+  "station": "workbench",
+  "duration": 5.0,
+  "category": "Tools"
+ }
+]

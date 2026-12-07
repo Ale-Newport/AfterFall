@@ -1,0 +1,913 @@
+[
+ {
+  "id": "bobber",
+  "name": "Bobber",
+  "description": "Bobber. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.Bobber"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.021,
+  "maxDurability": 0,
+  "icon": "B",
+  "color": "#C9A227",
+  "art": {
+   "shape": "fishing_lure",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broken_fishing_net",
+  "name": "Fishing Broken Net",
+  "description": "Fishing Broken Net.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.BrokenFishingNet"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.974,
+  "maxDurability": 0,
+  "icon": "FB",
+  "color": "#B8996B",
+  "art": {
+   "shape": "net",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chum",
+  "name": "Chum",
+  "description": "Chum. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "bait",
+  "rarity": "common",
+  "reference": [
+   "Base.Chum"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#C9A227",
+  "art": {
+   "shape": "grub",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crafted_fishing_rod",
+  "name": "Crafted Fishing Rod",
+  "description": "Crafted Fishing Rod. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "fishing_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.CraftedFishingRod"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.898,
+  "maxDurability": 438,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.8,
+   "cooldown": 0.8,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "fish"
+   ]
+  },
+  "art": {
+   "shape": "fishing_rod"
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fish_guts",
+  "name": "Fish Guts",
+  "description": "Fish Guts. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "bait",
+  "rarity": "common",
+  "reference": [
+   "Base.FishGuts"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.017,
+  "maxDurability": 0,
+  "icon": "FG",
+  "color": "#C9A227",
+  "art": {
+   "shape": "grub",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fish_roe_sac",
+  "name": "Fish Roe Sac",
+  "description": "Fish Roe Sac. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "bait",
+  "rarity": "common",
+  "reference": [
+   "Base.FishRoeSac"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "FR",
+  "color": "#C9A227",
+  "art": {
+   "shape": "grub",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_hook",
+  "name": "Fishing Hook",
+  "description": "Fishing Hook. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingHook"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.022,
+  "maxDurability": 0,
+  "icon": "FH",
+  "color": "#C9A227",
+  "art": {
+   "shape": "hook",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_hook_bone",
+  "name": "Fishing Hook Bone",
+  "description": "Fishing Hook Bone. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingHook_Bone"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.02,
+  "maxDurability": 0,
+  "icon": "FH",
+  "color": "#C9A227",
+  "art": {
+   "shape": "hook",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_hook_box",
+  "name": "Box of Fishing Hooks",
+  "description": "Box of Fishing Hooks. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingHookBox"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.018,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "hook",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_hook_forged",
+  "name": "Fishing Hook Forged",
+  "description": "Fishing Hook Forged. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingHook_Forged"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.021,
+  "maxDurability": 0,
+  "icon": "FH",
+  "color": "#C9A227",
+  "art": {
+   "shape": "hook",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_net",
+  "name": "Fishing Net",
+  "description": "Fishing Net.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingNet"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.916,
+  "maxDurability": 0,
+  "icon": "FN",
+  "color": "#B8996B",
+  "art": {
+   "shape": "net",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_rod",
+  "name": "Fishing Rod",
+  "description": "Fishing Rod. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "fishing_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingRod"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.744,
+  "maxDurability": 402,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.9,
+   "cooldown": 0.8,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "fish"
+   ]
+  },
+  "art": {
+   "shape": "fishing_rod"
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_rod_break",
+  "name": "Fishing Rod Break",
+  "description": "Fishing Rod Break. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "fishing_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingRodBreak"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.887,
+  "maxDurability": 414,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.0,
+   "cooldown": 0.8,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "fish"
+   ]
+  },
+  "art": {
+   "shape": "fishing_rod"
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fishing_trash",
+  "name": "Fishing Trash",
+  "description": "Fishing Trash.",
+  "category": "Salvaged",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.FishingTrash"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.295,
+  "maxDurability": 0,
+  "icon": "FT",
+  "color": "#8A8A8A",
+  "art": {
+   "shape": "fishing_trash",
+   "colors": [
+    "#8A8A8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gaffhook",
+  "name": "Gaff Hook",
+  "description": "Gaff Hook.",
+  "category": "Salvaged",
+  "family": "fishing_hunting",
+  "subcategory": "fishing_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Gaffhook"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.259,
+  "maxDurability": 0,
+  "icon": "GH",
+  "color": "#8A8A8A",
+  "art": {
+   "shape": "gaffhook",
+   "colors": [
+    "#8A8A8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jig_lure",
+  "name": "Jig Lure",
+  "description": "Jig Lure. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.JigLure"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.021,
+  "maxDurability": 0,
+  "icon": "JL",
+  "color": "#C9A227",
+  "art": {
+   "shape": "fishing_lure",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "minnow_lure",
+  "name": "Minnow Lure",
+  "description": "Minnow Lure. Fishing tackle.",
+  "category": "Natural",
+  "family": "fishing_hunting",
+  "subcategory": "fishing",
+  "rarity": "common",
+  "reference": [
+   "Base.MinnowLure"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "ML",
+  "color": "#C9A227",
+  "art": {
+   "shape": "fishing_lure",
+   "colors": [
+    "#C9A227",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trap_box",
+  "name": "Box of Traps",
+  "description": "Box of Traps. Catches small game.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "trap",
+  "rarity": "common",
+  "reference": [
+   "Base.TrapBox"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.501,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trap",
+   "colors": [
+    "#8A8F96",
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trap_cage",
+  "name": "Trap Cage",
+  "description": "Trap Cage. Catches small game.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "trap",
+  "rarity": "common",
+  "reference": [
+   "Base.TrapCage"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.521,
+  "maxDurability": 0,
+  "icon": "TC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trap",
+   "colors": [
+    "#8A8F96",
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trap_crate",
+  "name": "Crate of Traps",
+  "description": "Crate of Traps. Catches small game.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "trap",
+  "rarity": "common",
+  "reference": [
+   "Base.TrapCrate"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.506,
+  "maxDurability": 0,
+  "icon": "CO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trap",
+   "colors": [
+    "#8A8F96",
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trap_mouse",
+  "name": "Trap Mouse",
+  "description": "Trap Mouse. Catches small game.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "trap",
+  "rarity": "common",
+  "reference": [
+   "Base.TrapMouse"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.286,
+  "maxDurability": 0,
+  "icon": "TM",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trap",
+   "colors": [
+    "#8A8F96",
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trap_snare",
+  "name": "Trap Snare",
+  "description": "Trap Snare. Catches small game.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "trap",
+  "rarity": "common",
+  "reference": [
+   "Base.TrapSnare"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.562,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trap",
+   "colors": [
+    "#8A8F96",
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trap_stick",
+  "name": "Trap Stick",
+  "description": "Trap Stick. Catches small game.",
+  "category": "Tool",
+  "family": "fishing_hunting",
+  "subcategory": "trap",
+  "rarity": "common",
+  "reference": [
+   "Base.TrapStick"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.628,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trap",
+   "colors": [
+    "#8A8F96",
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

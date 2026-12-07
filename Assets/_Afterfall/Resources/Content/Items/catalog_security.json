@@ -1,0 +1,195 @@
+[
+ {
+  "id": "car_key",
+  "name": "Car Key",
+  "description": "Car Key. Opens something somewhere.",
+  "category": "Mechanical",
+  "family": "security",
+  "subcategory": "car_key",
+  "rarity": "common",
+  "reference": [
+   "Base.CarKey"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.022,
+  "maxDurability": 0,
+  "icon": "CK",
+  "color": "#C9A227",
+  "art": {
+   "shape": "key",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "combination_padlock",
+  "name": "Combination Padlock",
+  "description": "Combination Padlock. Locks a door or a crate.",
+  "category": "Mechanical",
+  "family": "security",
+  "subcategory": "padlock",
+  "rarity": "common",
+  "reference": [
+   "Base.CombinationPadlock"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.265,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "padlock",
+   "colors": [
+    "#B8BCC2",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "key_blank",
+  "name": "Key Blank",
+  "description": "Key Blank. Opens something somewhere.",
+  "category": "Mechanical",
+  "family": "security",
+  "subcategory": "key",
+  "rarity": "common",
+  "reference": [
+   "Base.Key_Blank"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.018,
+  "maxDurability": 0,
+  "icon": "KB",
+  "color": "#C9A227",
+  "art": {
+   "shape": "key",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "key_padlock",
+  "name": "Key Padlock",
+  "description": "Key Padlock. Locks a door or a crate.",
+  "category": "Mechanical",
+  "family": "security",
+  "subcategory": "padlock",
+  "rarity": "common",
+  "reference": [
+   "Base.KeyPadlock"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "icon": "KP",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "padlock",
+   "colors": [
+    "#B8BCC2",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "padlock",
+  "name": "Padlock",
+  "description": "Padlock. Locks a door or a crate.",
+  "category": "Mechanical",
+  "family": "security",
+  "subcategory": "padlock",
+  "rarity": "common",
+  "reference": [
+   "Base.Padlock"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.318,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "padlock",
+   "colors": [
+    "#B8BCC2",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

@@ -1,0 +1,11064 @@
+[
+ {
+  "id": "athletic_cup",
+  "name": "Athletic Cup",
+  "description": "Athletic Cup. Worn on the underwear.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "underwear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.AthleticCup"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.113,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AC",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Underwear",
+   "insulation": 0.9,
+   "wind": 0,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "groin"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "underwear",
+   "colors": [
+    "#7D7F82",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "chainmail_hand",
+  "name": "Chainmail Hand",
+  "description": "Chainmail Hand. Worn on the hands.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "hands",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Chainmail_Hand_L",
+   "Base.Chainmail_Hand_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.162,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CH",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Hands",
+   "insulation": 2.2,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 50,
+   "bite": 35,
+   "mobility": 0.85,
+   "covers": [
+    "hands"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gloves",
+   "colors": [
+    "#E8E6E0",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "chainmail_sleeve",
+  "name": "Chainmail Sleeve",
+  "description": "Chainmail Sleeve. Worn on the whole body.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "body",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Chainmail_SleeveFull_L",
+   "Base.Chainmail_SleeveFull_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.505,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CS",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Body",
+   "insulation": 4.8,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 40,
+   "bite": 30,
+   "mobility": 0.85,
+   "covers": [
+    "torso",
+    "arms",
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jumpsuit",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "codpiece_leather",
+  "name": "Leather Codpiece",
+  "description": "Leather Codpiece. Worn on the whole body.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "body",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Codpiece_Leather"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.956,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LC",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Body",
+   "insulation": 5.5,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 30,
+   "bite": 15,
+   "mobility": 1.0,
+   "covers": [
+    "torso",
+    "arms",
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jumpsuit",
+   "colors": [
+    "#5A3A24",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:2"
+  ]
+ },
+ {
+  "id": "codpiece_metal",
+  "name": "Metal Codpiece",
+  "description": "Metal Codpiece. Worn on the whole body.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "body",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Codpiece_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.064,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MC",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Body",
+   "insulation": 4.3,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 15,
+   "bite": 5,
+   "mobility": 1.0,
+   "covers": [
+    "torso",
+    "arms",
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jumpsuit",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "cuirass_bone",
+  "name": "Bone Cuirass",
+  "description": "Bone Cuirass. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_Bone"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.904,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BC",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.8,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#E3D9C1",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cuirass_coat_of_plates",
+  "name": "Coat of Plates",
+  "description": "Coat of Plates. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_CoatOfPlates"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.958,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CO",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 8.8,
+   "wind": 0.6,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#B8996B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:2"
+  ]
+ },
+ {
+  "id": "cuirass_magazine",
+  "name": "Magazine",
+  "description": "Magazine. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_Magazine"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.596,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#26262A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "cuirass_metal",
+  "name": "Metal Cuirass",
+  "description": "Metal Cuirass. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.285,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MC",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:2"
+  ]
+ },
+ {
+  "id": "cuirass_metal_scrap",
+  "name": "Metal Scrap Cuirass",
+  "description": "Metal Scrap Cuirass. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_MetalScrap"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.061,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.8,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#E8E6E0",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "cuirass_tire",
+  "name": "Tire Cuirass",
+  "description": "Tire Cuirass. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_Tire"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.625,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TC",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.7,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#3F5F8A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cuirass_wood",
+  "name": "Wood Cuirass",
+  "description": "Wood Cuirass. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_Wood"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.274,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WC",
+  "color": "#9C7048",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 0.85,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#9C7048",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "elbow_pad",
+  "name": "Elbow Pad",
+  "description": "Elbow Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ElbowPad_Left",
+   "Base.ElbowPad_Left_TINT",
+   "Base.ElbowPad_Right",
+   "Base.ElbowPad_Right_TINT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.629,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "EP",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "elbow_pad_leather",
+  "name": "Leather Elbow Pad",
+  "description": "Leather Elbow Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.ElbowPad_Left_Leather",
+   "Base.ElbowPad_Right_Leather"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.684,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LE",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 50,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#5A3A24",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:2"
+  ]
+ },
+ {
+  "id": "elbow_pad_military",
+  "name": "Military Elbow Pad",
+  "description": "Military Elbow Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.ElbowPad_Left_Military",
+   "Base.ElbowPad_Right_Military"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.904,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "ME",
+  "color": "#56613A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#56613A",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "elbow_pad_sport",
+  "name": "Sport Elbow Pad",
+  "description": "Sport Elbow Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ElbowPad_Left_Sport",
+   "Base.ElbowPad_Right_Sport"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.611,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SE",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B8996B",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "elbow_pad_tactical",
+  "name": "Tactical Elbow Pad",
+  "description": "Tactical Elbow Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.ElbowPad_Left_Tactical",
+   "Base.ElbowPad_Right_Tactical"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.869,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TE",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7D7F82",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "elbow_pad_workman",
+  "name": "Workman Elbow Pad",
+  "description": "Workman Elbow Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ElbowPad_Left_Workman",
+   "Base.ElbowPad_Right_Workman"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.644,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WE",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "gaiter",
+  "name": "Gaiter",
+  "description": "Gaiter. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "body",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gaiter_Left",
+   "Base.Gaiter_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.686,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "G",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "gloves_armour_metal",
+  "name": "Metal Armour Gloves",
+  "description": "Metal Armour Gloves. Worn on the hands.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "hands",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gloves_MetalArmour"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.163,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MA",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Hands",
+   "insulation": 1.7,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 50,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "hands"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gloves",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "gloves_armour_metal_scrap",
+  "name": "Metal Armour Scrap Gloves",
+  "description": "Metal Armour Scrap Gloves. Worn on the hands.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "hands",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gloves_MetalScrapArmour"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.168,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MA",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Hands",
+   "insulation": 2.3,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 50,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "hands"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gloves",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "gloves_boxing",
+  "name": "Boxing Gloves",
+  "description": "Boxing Gloves. Worn on the hands.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "hands",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gloves_BoxingBlue",
+   "Base.Gloves_BoxingRed"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.11,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BG",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Hands",
+   "insulation": 1.8,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 25,
+   "bite": 10,
+   "mobility": 1.0,
+   "covers": [
+    "hands"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gloves",
+   "colors": [
+    "#3E7B3A",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "gloves_ice_hockey_gloves",
+  "name": "Ice Hockey Gloves Gloves",
+  "description": "Ice Hockey Gloves Gloves. Worn on the hands.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "hands",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gloves_IceHockeyGloves",
+   "Base.Gloves_IceHockeyGloves_Black",
+   "Base.Gloves_IceHockeyGloves_Blue",
+   "Base.Gloves_IceHockeyGloves_White"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.089,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "IH",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Hands",
+   "insulation": 1.9,
+   "wind": 0.4,
+   "water": 0.2,
+   "scratch": 25,
+   "bite": 10,
+   "mobility": 1.0,
+   "covers": [
+    "hands"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gloves",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "gorget_burlap",
+  "name": "Gorget Burlap",
+  "description": "Gorget Burlap. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gorget_Burlap"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "GB",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "scarf",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "gorget_denim",
+  "name": "Denim Gorget",
+  "description": "Denim Gorget. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gorget_Denim"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "DG",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 17,
+   "bite": 10,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "scarf",
+   "colors": [
+    "#3F5F8A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "gorget_leather",
+  "name": "Leather Gorget",
+  "description": "Leather Gorget. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Gorget_Leather"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LG",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 17,
+   "bite": 10,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "scarf",
+   "colors": [
+    "#5A3A24",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:1"
+  ]
+ },
+ {
+  "id": "gorget_metal",
+  "name": "Metal Gorget",
+  "description": "Metal Gorget. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gorget_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "scarf",
+   "colors": [
+    "#7A5634",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "gorget_rag",
+  "name": "Gorget Rag",
+  "description": "Gorget Rag. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Gorget_Rag"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "GR",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "scarf",
+   "colors": [
+    "#6E4A8E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "gorget_wrap_leather",
+  "name": "Leather Gorget Wrap",
+  "description": "Leather Gorget Wrap. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Gorget_LeatherWrap"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LG",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 17,
+   "bite": 10,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "scarf",
+   "colors": [
+    "#5A3A24",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:1"
+  ]
+ },
+ {
+  "id": "greave",
+  "name": "Greave",
+  "description": "Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Greave_Left",
+   "Base.Greave_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.684,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "G",
+  "color": "#26262A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "greave_body_armour",
+  "name": "Body Armour Greave",
+  "description": "Body Armour Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveBodyArmour_Left",
+   "Base.GreaveBodyArmour_Left_Desert",
+   "Base.GreaveBodyArmour_Right",
+   "Base.GreaveBodyArmour_Right_Desert"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.333,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BA",
+  "color": "#26262A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_body_armour_army",
+  "name": "Army Body Armour Greave",
+  "description": "Army Body Armour Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.GreaveBodyArmour_Left_Army",
+   "Base.GreaveBodyArmour_Right_Army"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.114,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AB",
+  "color": "#56613A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#56613A",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_body_armour_civ",
+  "name": "Civilian Body Armour Greave",
+  "description": "Civilian Body Armour Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveBodyArmour_Left_Civ",
+   "Base.GreaveBodyArmour_Right_Civ"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.461,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CB",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_body_armour_police",
+  "name": "Police Body Armour Greave",
+  "description": "Police Body Armour Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.GreaveBodyArmour_Left_Police",
+   "Base.GreaveBodyArmour_Right_Police"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.209,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PB",
+  "color": "#24324E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#24324E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_body_armour_swat",
+  "name": "SWAT Body Armour Greave",
+  "description": "SWAT Body Armour Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.GreaveBodyArmour_Left_SWAT",
+   "Base.GreaveBodyArmour_Right_SWAT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.432,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SB",
+  "color": "#1F2226",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#1F2226",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_bone",
+  "name": "Bone Greave",
+  "description": "Bone Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveBone_Left",
+   "Base.GreaveBone_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.742,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BG",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E3D9C1",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "greave_magazine",
+  "name": "Magazine",
+  "description": "Magazine. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveMagazine_Left",
+   "Base.GreaveMagazine_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.435,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_scrap",
+  "name": "Scrap Greave",
+  "description": "Scrap Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveScrap_Left",
+   "Base.GreaveScrap_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.812,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SG",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "greave_spike",
+  "name": "Spike Greave",
+  "description": "Spike Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveSpike_Left",
+   "Base.GreaveSpike_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.433,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "greave_spike_scrap",
+  "name": "Spike Scrap Greave",
+  "description": "Spike Scrap Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveSpikeScrap_Left",
+   "Base.GreaveSpikeScrap_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.439,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SS",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7A5634",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "greave_tire",
+  "name": "Tire Greave",
+  "description": "Tire Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveTire_Left",
+   "Base.GreaveTire_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.12,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TG",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "greave_wood",
+  "name": "Wood Greave",
+  "description": "Wood Greave. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.GreaveWood_Left",
+   "Base.GreaveWood_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.742,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WG",
+  "color": "#9C7048",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#9C7048",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_army",
+  "name": "Army Hat",
+  "description": "Army Hat. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Hat_Army",
+   "Base.Hat_ArmyDesert",
+   "Base.Hat_ArmyDesertNew"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.23,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AH",
+  "color": "#56613A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.2,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 35,
+   "bite": 27,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "hat",
+   "colors": [
+    "#56613A",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "hat_baseball_helmet",
+  "name": "Baseball Helmet",
+  "description": "Baseball Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_BaseballHelmet",
+   "Base.Hat_BaseballHelmet_KY",
+   "Base.Hat_BaseballHelmet_Rangers",
+   "Base.Hat_BaseballHelmet_Z"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.162,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BH",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.2,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#B03A2E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_bicycle_helmet",
+  "name": "Bicycle Helmet",
+  "description": "Bicycle Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_BicycleHelmet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.163,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BH",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.2,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_boxing",
+  "name": "Boxing Hat",
+  "description": "Boxing Hat. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_BoxingBlue",
+   "Base.Hat_BoxingRed"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.129,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BH",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.3,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "hat",
+   "colors": [
+    "#6E4A8E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "hat_builders_respirator",
+  "name": "Builders Respirator",
+  "description": "Builders Respirator. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_BuildersRespirator",
+   "Base.Hat_BuildersRespirator_nofilter"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.085,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BR",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gas_mask",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "hat_crash_helmet",
+  "name": "Crash Helmet",
+  "description": "Crash Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_CrashHelmet",
+   "Base.Hat_CrashHelmetFULL",
+   "Base.Hat_CrashHelmetFULL_Black"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.139,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CH",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.2,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#B03A2E",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_crash_helmet_police",
+  "name": "Police Crash Helmet",
+  "description": "Police Crash Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Hat_CrashHelmet_Police"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.147,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PC",
+  "color": "#24324E",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.1,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#24324E",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_crash_helmet_spiked",
+  "name": "Spiked Crash Helmet",
+  "description": "Spiked Crash Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_CrashHelmetFULL_Black_Spiked",
+   "Base.Hat_CrashHelmetFULL_Spiked"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.13,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SC",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.1,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_crash_helmet_stars",
+  "name": "Crash Helmet Stars",
+  "description": "Crash Helmet Stars. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_CrashHelmet_Stars"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.169,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CH",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.2,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_dust_mask",
+  "name": "Dust Mask",
+  "description": "Dust Mask. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_DustMask"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.101,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "DM",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#7D7F82",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_fireman",
+  "name": "Fireman Hat",
+  "description": "Fireman Hat. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_Fireman"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.144,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "FH",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.3,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 25,
+   "bite": 12,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_football_helmet",
+  "name": "Football Helmet",
+  "description": "Football Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_FootballHelmet",
+   "Base.Hat_FootballHelmet_Blue",
+   "Base.Hat_FootballHelmet_Red",
+   "Base.Hat_FootballHelmet_White"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.158,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "FH",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.3,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_gas_mask",
+  "name": "Gas Mask",
+  "description": "Gas Mask. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_GasMask",
+   "Base.Hat_GasMask_nofilter"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.104,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "GM",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gas_mask",
+   "colors": [
+    "#7D7F82",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "hat_gas_mask_improvised",
+  "name": "Improvised Gas Mask",
+  "description": "Improvised Gas Mask. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_ImprovisedGasMask",
+   "Base.Hat_ImprovisedGasMask_nofilter"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.089,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "IG",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "gas_mask",
+   "colors": [
+    "#E8E6E0",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "hat_hard_hat",
+  "name": "Hard Hat",
+  "description": "Hard Hat. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HardHat"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.14,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HH",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.1,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#26262A",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_hard_hat_miner",
+  "name": "Hard Hat Miner",
+  "description": "Hard Hat Miner. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HardHat_Miner"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.162,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HH",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Head",
+   "insulation": 1.8,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#B8996B",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_helmet",
+  "name": "Helmet",
+  "description": "Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_SPHhelmet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.157,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "H",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.0,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#26262A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_helmet_metal",
+  "name": "Metal Helmet",
+  "description": "Metal Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_MetalHelmet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.146,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MH",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.0,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#B8996B",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "hat_helmet_metal_scrap",
+  "name": "Metal Helmet Scrap",
+  "description": "Metal Helmet Scrap. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_MetalScrapHelmet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.153,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MH",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.2,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "hat_hockey_helmet",
+  "name": "Hockey Helmet",
+  "description": "Hockey Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HockeyHelmet",
+   "Base.Hat_HockeyHelmet_TINT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.163,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HH",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 1.9,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_hockey_mask",
+  "name": "Hockey Mask",
+  "description": "Hockey Mask. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HockeyMask",
+   "Base.Hat_HockeyMask_Copper",
+   "Base.Hat_HockeyMask_Gold",
+   "Base.Hat_HockeyMask_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.104,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HM",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#7A5634",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_hockey_mask_hide",
+  "name": "Hockey Mask Hide",
+  "description": "Hockey Mask Hide. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HockeyMask_Hide"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.093,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HM",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:1"
+  ]
+ },
+ {
+  "id": "hat_hockey_mask_metal",
+  "name": "Metal Hockey Mask",
+  "description": "Metal Hockey Mask. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HockeyMask_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.086,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MH",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.0,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#7D7F82",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "hat_hockey_mask_metal_scrap",
+  "name": "Metal Hockey Mask Scrap",
+  "description": "Metal Hockey Mask Scrap. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HockeyMask_MetalScrap"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.101,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MH",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "hat_hockey_mask_wood",
+  "name": "Hockey Mask Wood",
+  "description": "Hockey Mask Wood. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_HockeyMask_Wood"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.11,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HM",
+  "color": "#9C7048",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#9C7048",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_jockey_helmet",
+  "name": "Jockey Helmet",
+  "description": "Jockey Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_JockeyHelmet01",
+   "Base.Hat_JockeyHelmet02",
+   "Base.Hat_JockeyHelmet03",
+   "Base.Hat_JockeyHelmet04",
+   "Base.Hat_JockeyHelmet05",
+   "Base.Hat_JockeyHelmet06"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.133,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "JH",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.1,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#3F5F8A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_mask",
+  "name": "Mask",
+  "description": "Mask. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_NBCmask",
+   "Base.Hat_NBCmask_nofilter"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.096,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.0,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#26262A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_mask_bone",
+  "name": "Mask Bone",
+  "description": "Mask Bone. Worn on the face.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "face",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_BoneMask"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.093,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MB",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#E3D9C1",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_riding_helmet",
+  "name": "Riding Helmet",
+  "description": "Riding Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Hat_RidingHelmet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.166,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "RH",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.0,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 10,
+   "bite": 2,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_riot_helmet",
+  "name": "Riot Helmet",
+  "description": "Riot Helmet. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Hat_RiotHelmet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.27,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "RH",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.0,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 35,
+   "bite": 27,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hat_swat",
+  "name": "SWAT Hat",
+  "description": "SWAT Hat. Worn on the head.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "head",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Hat_SWAT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.228,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SH",
+  "color": "#1F2226",
+  "wear": {
+   "slot": "Head",
+   "insulation": 2.0,
+   "wind": 0.2,
+   "water": 0.2,
+   "scratch": 35,
+   "bite": 27,
+   "mobility": 1.0,
+   "covers": [
+    "head"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "helmet",
+   "colors": [
+    "#1F2226",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hazmat_suit",
+  "name": "Hazmat Suit",
+  "description": "Hazmat Suit. Worn on the whole body.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "full_body",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.HazmatSuit"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.968,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HS",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Body",
+   "insulation": 6.5,
+   "wind": 0.4,
+   "water": 1,
+   "scratch": 50,
+   "bite": 45,
+   "mobility": 0.85,
+   "covers": [
+    "torso",
+    "arms",
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jumpsuit",
+   "colors": [
+    "#B8996B",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "style": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "ice_hockey_neck_guard",
+  "name": "Ice Hockey Neck Guard",
+  "description": "Ice Hockey Neck Guard. Worn on the body, over everything.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.IceHockeyNeckGuard"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.91,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "IH",
+  "color": "#26262A",
+  "wear": {
+   "slot": "TorsoOuter",
+   "insulation": 5.2,
+   "wind": 0.5,
+   "water": 0.3,
+   "scratch": 20,
+   "bite": 8,
+   "mobility": 1.0,
+   "covers": [
+    "torso",
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jacket",
+   "colors": [
+    "#26262A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "jacket_fireman",
+  "name": "Fireman Jacket",
+  "description": "Fireman Jacket. Worn on the body, over everything.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "torso_outer",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Jacket_Fireman"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.119,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "FJ",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "TorsoOuter",
+   "insulation": 5.4,
+   "wind": 0.5,
+   "water": 0.3,
+   "scratch": 35,
+   "bite": 18,
+   "mobility": 1.0,
+   "covers": [
+    "torso",
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jacket",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "kneepad",
+  "name": "Knee Pad",
+  "description": "Knee Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Kneepad_Left",
+   "Base.Kneepad_Left_TINT",
+   "Base.Kneepad_Right",
+   "Base.Kneepad_Right_TINT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.711,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "KP",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "kneepad_leather",
+  "name": "Leather Knee Pad",
+  "description": "Leather Knee Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Kneepad_Left_Leather",
+   "Base.Kneepad_Right_Leather"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.719,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LK",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 50,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#5A3A24",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:2"
+  ]
+ },
+ {
+  "id": "kneepad_military",
+  "name": "Military Knee Pad",
+  "description": "Military Knee Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Kneepad_Left_Military",
+   "Base.Kneepad_Right_Military"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.151,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MK",
+  "color": "#56613A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#56613A",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "kneepad_sport",
+  "name": "Sport Knee Pad",
+  "description": "Sport Knee Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Kneepad_Left_Sport",
+   "Base.Kneepad_Right_Sport"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.888,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SK",
+  "color": "#26262A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "kneepad_tactical",
+  "name": "Tactical Knee Pad",
+  "description": "Tactical Knee Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Kneepad_Left_Tactical",
+   "Base.Kneepad_Right_Tactical"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.334,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TK",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7A5634",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "kneepad_workman",
+  "name": "Workman Knee Pad",
+  "description": "Workman Knee Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Kneepad_Left_Workman",
+   "Base.Kneepad_Right_Workman"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.791,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WK",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "necklace_choker_bone",
+  "name": "Choker Bone",
+  "description": "Choker Bone. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_Choker_Bone"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.052,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CB",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#E3D9C1",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scba",
+  "name": "SCBA",
+  "description": "SCBA. Worn on the whole body.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "body",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.SCBA",
+   "Base.SCBA_notank"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.852,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "S",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Body",
+   "insulation": 6.1,
+   "wind": 0.4,
+   "water": 1,
+   "scratch": 35,
+   "bite": 35,
+   "mobility": 0.85,
+   "covers": [
+    "torso",
+    "arms",
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jumpsuit",
+   "colors": [
+    "#B03A2E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "shin_knee_guard",
+  "name": "Shin Knee Guard",
+  "description": "Shin Knee Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuard_L",
+   "Base.ShinKneeGuard_L_TINT",
+   "Base.ShinKneeGuard_R",
+   "Base.ShinKneeGuard_R_TINT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.775,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SK",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_baseball",
+  "name": "Baseball Shin Guard",
+  "description": "Baseball Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuard_L_Baseball",
+   "Base.ShinKneeGuard_R_Baseball"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.91,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BS",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_ice_hockey",
+  "name": "Ice Hockey Shin Guard",
+  "description": "Ice Hockey Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuard_L_IceHockey",
+   "Base.ShinKneeGuard_R_IceHockey"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.746,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "IH",
+  "color": "#26262A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_metal",
+  "name": "Metal Shin Guard",
+  "description": "Metal Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuard_L_Metal",
+   "Base.ShinKneeGuard_R_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.809,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_protective",
+  "name": "Protective Shin Guard",
+  "description": "Protective Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuard_L_Protective",
+   "Base.ShinKneeGuard_R_Protective"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.732,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PS",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_spike",
+  "name": "Spike Shin Guard",
+  "description": "Spike Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuardSpike_L",
+   "Base.ShinKneeGuardSpike_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.264,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SS",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_spike_baseball",
+  "name": "Spike Baseball Shin Guard",
+  "description": "Spike Baseball Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuardSpike_L_Baseball",
+   "Base.ShinKneeGuardSpike_R_Baseball"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.267,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SB",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_spike_ice_hockey",
+  "name": "Spike Ice Hockey Shin Guard",
+  "description": "Spike Ice Hockey Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuardSpike_L_IceHockey",
+   "Base.ShinKneeGuardSpike_R_IceHockey"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.415,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SI",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3F5F8A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_spike_metal",
+  "name": "Metal Spike Shin Guard",
+  "description": "Metal Spike Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuardSpike_L_Metal",
+   "Base.ShinKneeGuardSpike_R_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.423,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shin_knee_guard_spike_protective",
+  "name": "Protective Spike Shin Guard",
+  "description": "Protective Spike Shin Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ShinKneeGuardSpike_L_Protective",
+   "Base.ShinKneeGuardSpike_R_Protective"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.125,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PS",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "shinpad",
+  "name": "Shin Pad",
+  "description": "Shin Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shinpad_L",
+   "Base.Shinpad_L_Blue",
+   "Base.Shinpad_L_White",
+   "Base.Shinpad_R",
+   "Base.Shinpad_R_Blue",
+   "Base.Shinpad_R_White"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.71,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SP",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3F5F8A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shinpad_hockey_goalie",
+  "name": "Shin Pad Hockey Goalie",
+  "description": "Shin Pad Hockey Goalie. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shinpad_HockeyGoalie_L",
+   "Base.Shinpad_HockeyGoalie_L_Blue",
+   "Base.Shinpad_HockeyGoalie_L_Red",
+   "Base.Shinpad_HockeyGoalie_L_White",
+   "Base.Shinpad_HockeyGoalie_R",
+   "Base.Shinpad_HockeyGoalie_R_Blue",
+   "Base.Shinpad_HockeyGoalie_R_Red",
+   "Base.Shinpad_HockeyGoalie_R_White"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.685,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SP",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shinpad_rigid",
+  "name": "Rigid Shin Pad",
+  "description": "Rigid Shin Pad. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shinpad_L_Rigid",
+   "Base.Shinpad_R_Rigid"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.748,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "RS",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpad_articulated_metal",
+  "name": "Metal Articulated Shoulder Pad",
+  "description": "Metal Articulated Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Articulated_L_Metal",
+   "Base.Shoulderpad_Articulated_R_Metal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.538,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MA",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7D7F82",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shoulderpad_articulated_spike",
+  "name": "Articulated Spike Shoulder Pad",
+  "description": "Articulated Spike Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_ArticulatedSpike_L",
+   "Base.Shoulderpad_ArticulatedSpike_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.062,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AS",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "shoulderpad_bone",
+  "name": "Bone Shoulder Pad",
+  "description": "Bone Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Bone_L",
+   "Base.Shoulderpad_Bone_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.675,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BS",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E3D9C1",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shoulderpad_football",
+  "name": "Football Shoulder Pad",
+  "description": "Football Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Football_L",
+   "Base.Shoulderpad_Football_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.593,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "FS",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpad_football_spiked",
+  "name": "Spiked Football Shoulder Pad",
+  "description": "Spiked Football Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Football_Spiked_L",
+   "Base.Shoulderpad_Football_Spiked_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.528,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SF",
+  "color": "#26262A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpad_metal",
+  "name": "Metal Shoulder Pad",
+  "description": "Metal Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Metal_L",
+   "Base.Shoulderpad_Metal_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.572,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3F5F8A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shoulderpad_metal_scrap",
+  "name": "Metal Scrap Shoulder Pad",
+  "description": "Metal Scrap Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_MetalScrap_L",
+   "Base.Shoulderpad_MetalScrap_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.627,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shoulderpad_spike_metal",
+  "name": "Metal Spike Shoulder Pad",
+  "description": "Metal Spike Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_MetalSpike_L",
+   "Base.Shoulderpad_MetalSpike_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.917,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7A5634",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shoulderpad_spike_metal_scrap",
+  "name": "Metal Spike Scrap Shoulder Pad",
+  "description": "Metal Spike Scrap Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_MetalSpikeScrap_L",
+   "Base.Shoulderpad_MetalSpikeScrap_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.942,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#26262A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "shoulderpad_tire",
+  "name": "Tire Shoulder Pad",
+  "description": "Tire Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Tire_L",
+   "Base.Shoulderpad_Tire_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.862,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TS",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shoulderpad_wood",
+  "name": "Wood Shoulder Pad",
+  "description": "Wood Shoulder Pad. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpad_Wood_L",
+   "Base.Shoulderpad_Wood_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.643,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WS",
+  "color": "#9C7048",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#9C7048",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shoulderpads_football",
+  "name": "Shoulder Pads Football",
+  "description": "Shoulder Pads Football. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpads_Football"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.585,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SP",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B8996B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpads_football_top",
+  "name": "Shoulder Pads Football Top",
+  "description": "Shoulder Pads Football Top. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpads_FootballOnTop"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.656,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SP",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpads_football_top_spiked",
+  "name": "Spiked Shoulder Pads Football Top",
+  "description": "Spiked Shoulder Pads Football Top. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpads_FootballOnTop_Spiked"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.622,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SS",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpads_ice_hockey",
+  "name": "Shoulder Pads Ice Hockey",
+  "description": "Shoulder Pads Ice Hockey. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpads_IceHockey"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.561,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SP",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "shoulderpads_ice_hockey_top",
+  "name": "Shoulder Pads Ice Hockey Top",
+  "description": "Shoulder Pads Ice Hockey Top. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Shoulderpads_IceHockeyOnTop"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.563,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SP",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "thigh_artic_metal",
+  "name": "Metal Articulated Thigh Guard",
+  "description": "Metal Articulated Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Thigh_ArticMetal_L",
+   "Base.Thigh_ArticMetal_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.833,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MA",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7D7F82",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "thigh_body_armour",
+  "name": "Body Armour Thigh Guard",
+  "description": "Body Armour Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighBodyArmour_L",
+   "Base.ThighBodyArmour_L_Desert",
+   "Base.ThighBodyArmour_R",
+   "Base.ThighBodyArmour_R_Desert"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.174,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BA",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7A5634",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "thigh_body_armour_army",
+  "name": "Army Body Armour Thigh Guard",
+  "description": "Army Body Armour Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.ThighBodyArmour_L_Army",
+   "Base.ThighBodyArmour_R_Army"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.222,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AB",
+  "color": "#56613A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#56613A",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "thigh_body_armour_civ",
+  "name": "Civilian Body Armour Thigh Guard",
+  "description": "Civilian Body Armour Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighBodyArmour_L_Civ",
+   "Base.ThighBodyArmour_R_Civ"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.326,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CB",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "thigh_body_armour_police",
+  "name": "Police Body Armour Thigh Guard",
+  "description": "Police Body Armour Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.ThighBodyArmour_L_Police",
+   "Base.ThighBodyArmour_R_Police"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.424,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PB",
+  "color": "#24324E",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#24324E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "thigh_body_armour_swat",
+  "name": "SWAT Body Armour Thigh Guard",
+  "description": "SWAT Body Armour Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.ThighBodyArmour_L_SWAT",
+   "Base.ThighBodyArmour_R_SWAT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.206,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SB",
+  "color": "#1F2226",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#1F2226",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "thigh_bone",
+  "name": "Bone Thigh Guard",
+  "description": "Bone Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighBone_L",
+   "Base.ThighBone_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.785,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BT",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E3D9C1",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thigh_magazine",
+  "name": "Magazine",
+  "description": "Magazine. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighMagazine_L",
+   "Base.ThighMagazine_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.381,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#26262A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "thigh_metal",
+  "name": "Metal Thigh Guard",
+  "description": "Metal Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighMetal_L",
+   "Base.ThighMetal_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.737,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MT",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B8996B",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "thigh_protective",
+  "name": "Protective Thigh Guard",
+  "description": "Protective Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighProtective_L",
+   "Base.ThighProtective_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.792,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PT",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7D7F82",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "thigh_scrap_metal",
+  "name": "Metal Scrap Thigh Guard",
+  "description": "Metal Scrap Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighScrapMetal_L",
+   "Base.ThighScrapMetal_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.874,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B8996B",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "thigh_spike_metal",
+  "name": "Metal Spike Thigh Guard",
+  "description": "Metal Spike Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighMetalSpike_L",
+   "Base.ThighMetalSpike_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.136,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#26262A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#26262A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "thigh_spike_scrap_metal",
+  "name": "Metal Spike Scrap Thigh Guard",
+  "description": "Metal Spike Scrap Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighScrapMetalSpike_L",
+   "Base.ThighScrapMetalSpike_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.461,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MS",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3F5F8A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "thigh_tire",
+  "name": "Tire Thigh Guard",
+  "description": "Tire Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighTire_L",
+   "Base.ThighTire_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.243,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TT",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thigh_wood",
+  "name": "Wood Thigh Guard",
+  "description": "Wood Thigh Guard. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.ThighWood_L",
+   "Base.ThighWood_R"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.746,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WT",
+  "color": "#9C7048",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#9C7048",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tie",
+  "name": "Tie",
+  "description": "Tie. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Tie_Full",
+   "Base.Tie_Worn"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "T",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "tie",
+   "colors": [
+    "#7A5634",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "tie_bow_tie",
+  "name": "Tie Bow Tie",
+  "description": "Tie Bow Tie. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Tie_BowTieFull",
+   "Base.Tie_BowTieWorn"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TB",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "tie",
+   "colors": [
+    "#7D7F82",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "tie_novelty",
+  "name": "Novelty Tie",
+  "description": "Novelty Tie. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Tie_Full_Spiffo",
+   "Base.Tie_Worn_Spiffo"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "NT",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "tie",
+   "colors": [
+    "#7A5634",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "trousers_fireman",
+  "name": "Fireman Trousers",
+  "description": "Fireman Trousers. Worn on the legs.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "legs",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Trousers_Fireman"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.539,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "FT",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Legs",
+   "insulation": 2.7,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 30,
+   "bite": 16,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pants",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "vambrace",
+  "name": "Vambrace",
+  "description": "Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vambrace_Left",
+   "Base.Vambrace_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.534,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "V",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2"
+  ]
+ },
+ {
+  "id": "vambrace_body_armour",
+  "name": "Body Armour Vambrace",
+  "description": "Body Armour Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vambrace_BodyArmour_Left",
+   "Base.Vambrace_BodyArmour_Left_Desert",
+   "Base.Vambrace_BodyArmour_Right",
+   "Base.Vambrace_BodyArmour_Right_Desert"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.089,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BA",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#7D7F82",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vambrace_body_armour_army",
+  "name": "Army Body Armour Vambrace",
+  "description": "Army Body Armour Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vambrace_BodyArmour_Left_Army",
+   "Base.Vambrace_BodyArmour_Right_Army"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.868,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AB",
+  "color": "#56613A",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#56613A",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "vambrace_body_armour_civ",
+  "name": "Civilian Body Armour Vambrace",
+  "description": "Civilian Body Armour Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vambrace_BodyArmour_Left_Civ",
+   "Base.Vambrace_BodyArmour_Right_Civ"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.972,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CB",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "vambrace_body_armour_police",
+  "name": "Police Body Armour Vambrace",
+  "description": "Police Body Armour Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vambrace_BodyArmour_Left_Police",
+   "Base.Vambrace_BodyArmour_Right_Police"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.87,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PB",
+  "color": "#24324E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#24324E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "vambrace_body_armour_swat",
+  "name": "SWAT Body Armour Vambrace",
+  "description": "SWAT Body Armour Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vambrace_BodyArmour_Left_SWAT",
+   "Base.Vambrace_BodyArmour_Right_SWAT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.001,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SB",
+  "color": "#1F2226",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#1F2226",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "vambrace_bone",
+  "name": "Bone Vambrace",
+  "description": "Bone Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceBone_Left",
+   "Base.VambraceBone_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.599,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BV",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E3D9C1",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vambrace_leather",
+  "name": "Leather Vambrace",
+  "description": "Leather Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Vambrace_Leather_Left",
+   "Base.Vambrace_Leather_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.674,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LV",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 50,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#5A3A24",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:2"
+  ]
+ },
+ {
+  "id": "vambrace_magazine",
+  "name": "Magazine",
+  "description": "Magazine. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceMagazine_Left",
+   "Base.VambraceMagazine_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.009,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "vambrace_metal",
+  "name": "Metal Vambrace",
+  "description": "Metal Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vambrace_FullMetal_Left",
+   "Base.Vambrace_FullMetal_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.655,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "MV",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "vambrace_scrap",
+  "name": "Scrap Vambrace",
+  "description": "Scrap Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceScrap_Left",
+   "Base.VambraceScrap_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.575,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SV",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "vambrace_spike",
+  "name": "Spike Vambrace",
+  "description": "Spike Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceSpike_Left",
+   "Base.VambraceSpike_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.939,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SV",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "vambrace_spike_leather",
+  "name": "Leather Spike Vambrace",
+  "description": "Leather Spike Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Vambrace_LeatherSpike_Left",
+   "Base.Vambrace_LeatherSpike_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.089,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LS",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 75,
+   "bite": 60,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#5A3A24",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:3"
+  ]
+ },
+ {
+  "id": "vambrace_spike_scrap",
+  "name": "Spike Scrap Vambrace",
+  "description": "Spike Scrap Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceSpikeScrap_Left",
+   "Base.VambraceSpikeScrap_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.094,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SS",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B8996B",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "vambrace_tire",
+  "name": "Tire Vambrace",
+  "description": "Tire Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceTire_Left",
+   "Base.VambraceTire_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.968,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TV",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 60,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#B03A2E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vambrace_wood",
+  "name": "Wood Vambrace",
+  "description": "Wood Vambrace. Worn on the arms, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.VambraceWood_Left",
+   "Base.VambraceWood_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.611,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "WV",
+  "color": "#9C7048",
+  "wear": {
+   "slot": "ArmGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#9C7048",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vest",
+  "name": "Vest",
+  "description": "Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_DefaultTEXTURE",
+   "Base.Vest_DefaultTEXTURE_TINT",
+   "Base.Vest_Hunting_Camo",
+   "Base.Vest_Hunting_CamoGreen",
+   "Base.Vest_Hunting_Grey",
+   "Base.Vest_Hunting_Khaki",
+   "Base.Vest_Hunting_Orange"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.073,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "V",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.0,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#26262A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_biker_leather",
+  "name": "Leather Biker Vest",
+  "description": "Leather Biker Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_Leather_Biker"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.115,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LB",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 55,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#5A3A24",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:4"
+  ]
+ },
+ {
+  "id": "vest_bullet",
+  "name": "Bullet Vest",
+  "description": "Bullet Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_BulletDesert",
+   "Base.Vest_BulletDesertNew"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.596,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "BV",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.0,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#B03A2E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_bullet_army",
+  "name": "Army Bullet Vest",
+  "description": "Army Bullet Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_BulletArmy"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.517,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "AB",
+  "color": "#56613A",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.8,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#56613A",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_bullet_civilian",
+  "name": "Civilian Bullet Vest",
+  "description": "Civilian Bullet Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_BulletCivilian"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.217,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CB",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.7,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#6E4A8E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_bullet_drab",
+  "name": "Drab Bullet Vest",
+  "description": "Drab Bullet Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_BulletOliveDrab"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.021,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "DB",
+  "color": "#5E6B3E",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.2,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#5E6B3E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_bullet_police",
+  "name": "Police Bullet Vest",
+  "description": "Police Bullet Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_BulletPolice"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.725,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "PB",
+  "color": "#24324E",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#24324E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:2"
+  ]
+ },
+ {
+  "id": "vest_bullet_swat",
+  "name": "SWAT Bullet Vest",
+  "description": "SWAT Bullet Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_BulletSWAT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 3.37,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "SB",
+  "color": "#1F2226",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 65,
+   "bite": 50,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#1F2226",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:2"
+  ]
+ },
+ {
+  "id": "vest_catcher_vest",
+  "name": "Catcher Vest Vest",
+  "description": "Catcher Vest Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_CatcherVest",
+   "Base.Vest_CatcherVest_Blue",
+   "Base.Vest_CatcherVest_Green",
+   "Base.Vest_CatcherVest_Red"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.727,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "CV",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.8,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#3F5F8A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_foreman",
+  "name": "Foreman Vest",
+  "description": "Foreman Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_Foreman"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.734,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "FV",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.8,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_high_viz",
+  "name": "High Viz Vest",
+  "description": "High Viz Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Vest_HighViz"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.905,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "HV",
+  "color": "#D7E33A",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.0,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#D7E33A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_leather",
+  "name": "Leather Vest",
+  "description": "Leather Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_Leather",
+   "Base.Vest_Leather_BarrelDogs",
+   "Base.Vest_Leather_WildRaccoons"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.922,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LV",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 1.7,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 55,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#5A3A24",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:4"
+  ]
+ },
+ {
+  "id": "vest_rodents_leather_iron",
+  "name": "Leather Rodents Iron Vest",
+  "description": "Leather Rodents Iron Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_Leather_IronRodents"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 1.86,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LR",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 55,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#5A3A24",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "vest_trucker",
+  "name": "Trucker Vest",
+  "description": "Trucker Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_Trucker"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.071,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "TV",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.2,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 40,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#B8996B",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "vest_veteran_leather",
+  "name": "Leather Veteran Vest",
+  "description": "Leather Veteran Vest. Worn on the chest, over clothes.",
+  "category": "Salvaged",
+  "family": "armor",
+  "subcategory": "armor",
+  "material": "leather",
+  "rarity": "common",
+  "reference": [
+   "Base.Vest_Leather_Veteran"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 2.199,
+  "maxDurability": 0,
+  "tags": [
+   "armor",
+   "wearable"
+  ],
+  "icon": "LV",
+  "color": "#5A3A24",
+  "wear": {
+   "slot": "Vest",
+   "insulation": 2.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 55,
+   "bite": 35,
+   "mobility": 0.92,
+   "covers": [
+    "torso"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "armor_vest",
+   "colors": [
+    "#5A3A24",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "leather": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:4"
+  ]
+ }
+]

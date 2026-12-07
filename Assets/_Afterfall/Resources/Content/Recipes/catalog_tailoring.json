@@ -1,0 +1,1808 @@
+[
+ {
+  "id": "sew_bag_satchel_cloth_burlap",
+  "name": "Sew Satchel Cloth Burlap",
+  "inputs": [
+   "burlap_piece:3",
+   "thread:1"
+  ],
+  "outputs": [
+   "bag_satchel_cloth_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_satchel_cloth_cotton",
+  "name": "Sew Cotton Satchel Cloth",
+  "inputs": [
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "bag_satchel_cloth_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_satchel_cloth_denim",
+  "name": "Sew Denim Satchel Cloth",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "bag_satchel_cloth_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_satchel_light_cloth_denim",
+  "name": "Sew Light Denim Satchel Cloth",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "bag_satchel_light_cloth_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bandeau_burlap",
+  "name": "Sew Bandeau Burlap",
+  "inputs": [
+   "burlap_piece:1",
+   "thread:1"
+  ],
+  "outputs": [
+   "bandeau_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bandeau_denim",
+  "name": "Sew Denim Bandeau",
+  "inputs": [
+   "denim_strips:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "bandeau_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_briefs_burlap",
+  "name": "Sew Burlap Briefs",
+  "inputs": [
+   "burlap_piece:1",
+   "thread:1"
+  ],
+  "outputs": [
+   "briefs_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_briefs_denim",
+  "name": "Sew Denim Briefs",
+  "inputs": [
+   "denim_strips:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "briefs_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_crafted_burlap",
+  "name": "Sew Crafted Burlap Dress",
+  "inputs": [
+   "burlap_piece:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_crafted_cotton",
+  "name": "Sew Crafted Cotton Dress",
+  "inputs": [
+   "cloth:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_crafted_denim",
+  "name": "Sew Crafted Denim Dress",
+  "inputs": [
+   "denim_strips:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_light_crafted_denim",
+  "name": "Sew Light Crafted Denim Dress",
+  "inputs": [
+   "denim_strips:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_light_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_light_long_crafted_denim",
+  "name": "Sew Light Long Crafted Denim Dress",
+  "inputs": [
+   "denim_strips:10",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_light_long_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_long_crafted_burlap",
+  "name": "Sew Long Crafted Burlap Dress",
+  "inputs": [
+   "burlap_piece:5",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_long_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_long_crafted_cotton",
+  "name": "Sew Long Crafted Cotton Dress",
+  "inputs": [
+   "cloth:10",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_long_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_long_crafted_denim",
+  "name": "Sew Long Crafted Denim Dress",
+  "inputs": [
+   "denim_strips:10",
+   "thread:1"
+  ],
+  "outputs": [
+   "dress_long_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gloves_wrap_burlap",
+  "name": "Sew Wrap Burlap Gloves",
+  "inputs": [
+   "burlap_piece:1",
+   "thread:1"
+  ],
+  "outputs": [
+   "gloves_wrap_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gloves_wrap_denim",
+  "name": "Sew Denim Wrap Gloves",
+  "inputs": [
+   "denim_strips:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "gloves_wrap_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gorget_burlap",
+  "name": "Sew Gorget Burlap",
+  "inputs": [
+   "burlap_piece:1",
+   "thread:1"
+  ],
+  "outputs": [
+   "gorget_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gorget_denim",
+  "name": "Sew Denim Gorget",
+  "inputs": [
+   "denim_strips:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "gorget_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_head_sack_burlap",
+  "name": "Sew Head Sack Burlap",
+  "inputs": [
+   "burlap_piece:1",
+   "thread:1"
+  ],
+  "outputs": [
+   "hat_head_sack_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_head_sack_cotton",
+  "name": "Sew Cotton Head Sack",
+  "inputs": [
+   "cloth:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "hat_head_sack_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_shemagh_burlap",
+  "name": "Sew Shemagh Burlap Hat",
+  "inputs": [
+   "burlap_piece:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "hat_shemagh_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_shemagh_cotton",
+  "name": "Sew Cotton Shemagh Hat",
+  "inputs": [
+   "cloth:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "hat_shemagh_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_shemagh_face_burlap",
+  "name": "Sew Shemagh Face Burlap Hat",
+  "inputs": [
+   "burlap_piece:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "hat_shemagh_face_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_shemagh_face_cotton",
+  "name": "Sew Cotton Shemagh Face Hat",
+  "inputs": [
+   "cloth:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "hat_shemagh_face_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_long_johns_bottoms_crafted_burlap",
+  "name": "Sew Long Johns Bottoms Crafted Burlap",
+  "inputs": [
+   "burlap_piece:3",
+   "thread:1"
+  ],
+  "outputs": [
+   "long_johns_bottoms_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_long_johns_bottoms_crafted_cotton",
+  "name": "Sew Long Johns Bottoms Crafted Cotton",
+  "inputs": [
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "long_johns_bottoms_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_long_johns_crafted_burlap",
+  "name": "Sew Long Johns Crafted Burlap",
+  "inputs": [
+   "burlap_piece:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "long_johns_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_long_johns_crafted_cotton",
+  "name": "Sew Long Johns Crafted Cotton",
+  "inputs": [
+   "cloth:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "long_johns_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_crafted_burlap",
+  "name": "Sew Crafted Burlap Shirt",
+  "inputs": [
+   "burlap_piece:3",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_crafted_cotton",
+  "name": "Sew Crafted Cotton Shirt",
+  "inputs": [
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_crafted_denim",
+  "name": "Sew Crafted Denim Shirt",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_denim",
+  "name": "Sew Denim Shirt",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_light_crafted_denim",
+  "name": "Sew Light Crafted Denim Shirt",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_light_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_no_sleeves_crafted_burlap",
+  "name": "Sew Crafted No Sleeves Burlap Shirt",
+  "inputs": [
+   "burlap_piece:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_no_sleeves_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_no_sleeves_crafted_cotton",
+  "name": "Sew Crafted Cotton No Sleeves Shirt",
+  "inputs": [
+   "cloth:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_no_sleeves_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_no_sleeves_crafted_denim",
+  "name": "Sew Crafted Denim No Sleeves Shirt",
+  "inputs": [
+   "denim_strips:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_no_sleeves_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shirt_no_sleeves_light_crafted_denim",
+  "name": "Sew Light Crafted Denim No Sleeves Shirt",
+  "inputs": [
+   "denim_strips:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "shirt_no_sleeves_light_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shoes_wrap_burlap",
+  "name": "Sew Wrap Burlap Shoes",
+  "inputs": [
+   "burlap_piece:1",
+   "thread:1"
+  ],
+  "outputs": [
+   "shoes_wrap_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shoes_wrap_denim",
+  "name": "Sew Denim Wrap Shoes",
+  "inputs": [
+   "denim_strips:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "shoes_wrap_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_crafted_burlap",
+  "name": "Sew Crafted Burlap Skirt",
+  "inputs": [
+   "burlap_piece:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_crafted_cotton",
+  "name": "Sew Crafted Cotton Skirt",
+  "inputs": [
+   "cloth:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_crafted_denim",
+  "name": "Sew Crafted Denim Skirt",
+  "inputs": [
+   "denim_strips:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_light_crafted_denim",
+  "name": "Sew Light Crafted Denim Skirt",
+  "inputs": [
+   "denim_strips:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_light_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_light_long_crafted_denim",
+  "name": "Sew Light Long Crafted Denim Skirt",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_light_long_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_long_crafted_burlap",
+  "name": "Sew Long Crafted Burlap Skirt",
+  "inputs": [
+   "burlap_piece:3",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_long_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_long_crafted_cotton",
+  "name": "Sew Long Crafted Cotton Skirt",
+  "inputs": [
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_long_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_long_crafted_denim",
+  "name": "Sew Long Crafted Denim Skirt",
+  "inputs": [
+   "denim_strips:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "skirt_long_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_toy_bear_crafted_burlap",
+  "name": "Sew Crafted Toy Bear Burlap",
+  "inputs": [
+   "burlap_piece:2",
+   "thread:1"
+  ],
+  "outputs": [
+   "toy_bear_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_toy_bear_crafted_cotton",
+  "name": "Sew Crafted Cotton Toy Bear",
+  "inputs": [
+   "cloth:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "toy_bear_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_crafted_burlap",
+  "name": "Sew Crafted Burlap Trousers",
+  "inputs": [
+   "burlap_piece:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_crafted_burlap:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_crafted_cotton",
+  "name": "Sew Crafted Cotton Trousers",
+  "inputs": [
+   "cloth:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_crafted_cotton:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_crafted_denim",
+  "name": "Sew Crafted Denim Trousers",
+  "inputs": [
+   "denim_strips:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_denim",
+  "name": "Sew Denim Trousers",
+  "inputs": [
+   "denim_strips:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_light_crafted_denim",
+  "name": "Sew Light Crafted Denim Trousers",
+  "inputs": [
+   "denim_strips:8",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_light_crafted_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_mesh_light_denim",
+  "name": "Sew Light Denim Mesh Trousers",
+  "inputs": [
+   "denim_strips:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_mesh_light_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_punk_denim",
+  "name": "Sew Denim Punk Trousers",
+  "inputs": [
+   "denim_strips:4",
+   "thread:1"
+  ],
+  "outputs": [
+   "trousers_punk_denim:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_apron_hide",
+  "name": "Sew Hide Apron",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "apron_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_apron_leather",
+  "name": "Sew Leather Apron",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "apron_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_crude_leather",
+  "name": "Sew Crude Leather Bag",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_crude_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_fanny_pack_hide",
+  "name": "Sew Fanny Pack Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_fanny_pack_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_sack_hide",
+  "name": "Sew Sack Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_sack_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_satchel_hide",
+  "name": "Sew Satchel Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_satchel_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_satchel_leather",
+  "name": "Sew Leather Satchel",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_satchel_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_sling_bag_hide",
+  "name": "Sew Sling Bag Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_sling_bag_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bag_water_bag_leather",
+  "name": "Sew Leather Water Bag",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bag_water_bag_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bandeau_faun_hide",
+  "name": "Sew Bandeau Faun Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bandeau_faun_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bandeau_hide",
+  "name": "Sew Bandeau Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bandeau_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bra_strapless_hide",
+  "name": "Sew Strapless Hide Bra",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bra_strapless_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_bra_straps_hide",
+  "name": "Sew Straps Hide Bra",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "bra_straps_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_briefs_hide",
+  "name": "Sew Hide Briefs",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "briefs_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_deer_strapless_small_hide",
+  "name": "Sew Small Deer Strapless Hide Dress",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "dress_deer_strapless_small_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_dress_strapless_small_hide",
+  "name": "Sew Small Strapless Hide Dress",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "dress_strapless_small_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gloves_fingerless_gloves_leather",
+  "name": "Sew Leather Fingerless Gloves Gloves",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "gloves_fingerless_gloves_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gloves_leather",
+  "name": "Sew Leather Gloves",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "gloves_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_gloves_wrap_leather",
+  "name": "Sew Leather Wrap Gloves",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "gloves_wrap_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_cowboy_cow_hide",
+  "name": "Sew Cowboy Cow Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hat_cowboy_cow_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_head_sack_hide",
+  "name": "Sew Head Sack Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hat_head_sack_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_hide",
+  "name": "Sew Hide Hat",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hat_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_hockey_mask_hide",
+  "name": "Sew Hockey Mask Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hat_hockey_mask_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hat_strip_tied_leather",
+  "name": "Sew Leather Strip Tied Hat",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hat_strip_tied_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_holster_hide",
+  "name": "Sew Holster Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "holster_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hoodie_down_hide",
+  "name": "Sew Hoodie Down Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hoodie_down_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_hoodie_up_hide",
+  "name": "Sew Hoodie Up Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "hoodie_up_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_angus_calf_hide",
+  "name": "Sew Angus Calf Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_angus_calf_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_angus_calf_long_hide",
+  "name": "Sew Angus Long Calf Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_angus_calf_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_angus_hide",
+  "name": "Sew Angus Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_angus_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_angus_long_hide",
+  "name": "Sew Angus Long Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_angus_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_cow_hide",
+  "name": "Sew Cow Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_cow_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_cow_long_hide",
+  "name": "Sew Long Cow Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_cow_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_deer_hide",
+  "name": "Sew Deer Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_deer_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_hide",
+  "name": "Sew Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_holstein_calf_hide",
+  "name": "Sew Holstein Calf Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_holstein_calf_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_holstein_calf_long_hide",
+  "name": "Sew Holstein Long Calf Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_holstein_calf_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_holstein_hide",
+  "name": "Sew Holstein Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_holstein_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_holstein_long_hide",
+  "name": "Sew Holstein Long Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_holstein_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_leather",
+  "name": "Sew Leather Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_long_hide",
+  "name": "Sew Long Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_punk_leather",
+  "name": "Sew Leather Punk Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_punk_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_simmental_calf_hide",
+  "name": "Sew Simmental Calf Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_simmental_calf_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_simmental_calf_long_hide",
+  "name": "Sew Simmental Long Calf Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_simmental_calf_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_simmental_hide",
+  "name": "Sew Simmental Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_simmental_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_jacket_simmental_long_hide",
+  "name": "Sew Simmental Long Hide Jacket",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "jacket_simmental_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_long_coat_hide",
+  "name": "Sew Long Coat Hide",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "long_coat_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shoes_boots_hide",
+  "name": "Sew Boots Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "shoes_boots_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shoes_footwear_crude_leather",
+  "name": "Sew Crude Leather Footwear Shoes",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "shoes_footwear_crude_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_shoes_wrap_leather",
+  "name": "Sew Leather Wrap Shoes",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "shoes_wrap_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_deer_hide",
+  "name": "Sew Deer Hide Skirt",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "skirt_deer_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_faun_short_hide",
+  "name": "Sew Short Faun Hide Skirt",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "skirt_faun_short_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_hide",
+  "name": "Sew Hide Skirt",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "skirt_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_long_hide",
+  "name": "Sew Long Hide Skirt",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "skirt_long_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_skirt_short_hide",
+  "name": "Sew Short Hide Skirt",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "skirt_short_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_deer_hide",
+  "name": "Sew Deer Hide Trousers",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "trousers_deer_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_faun_hide",
+  "name": "Sew Faun Hide Trousers",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "trousers_faun_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_hide",
+  "name": "Sew Hide Trousers",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "trousers_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_leather",
+  "name": "Sew Leather Trousers",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "trousers_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_trousers_mesh_leather",
+  "name": "Sew Leather Mesh Trousers",
+  "inputs": [
+   "leather_crude_large:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "trousers_mesh_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_underpants_hide",
+  "name": "Sew Hide Underpants",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "underpants_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_angus_hide",
+  "name": "Sew Angus Hide Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_angus_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_biker_leather",
+  "name": "Sew Leather Biker Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_biker_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_deer_hide",
+  "name": "Sew Deer Hide Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_deer_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_fawn_hide",
+  "name": "Sew Fawn Hide Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_fawn_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_hide",
+  "name": "Sew Hide Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_holstein_hide",
+  "name": "Sew Holstein Hide Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_holstein_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_leather",
+  "name": "Sew Leather Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_simmental_hide",
+  "name": "Sew Simmental Hide Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_simmental_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_vest_veteran_leather",
+  "name": "Sew Leather Veteran Vest",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "vest_veteran_leather:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "sew_wallet_hide",
+  "name": "Sew Wallet Hide",
+  "inputs": [
+   "leather_crude:1",
+   "thread_sinew:2"
+  ],
+  "outputs": [
+   "wallet_hide:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tailoring"
+ }
+]

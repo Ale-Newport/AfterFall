@@ -1,0 +1,1029 @@
+[
+ {
+  "id": "assault_rifle",
+  "name": "Assault Rifle",
+  "description": "Assault Rifle. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.AssaultRifle",
+   "Base.AssaultRifle2"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.554,
+  "maxDurability": 378,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "AR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "magazine": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bolt_rifle",
+  "name": "Bolt Rifle",
+  "description": "Bolt Rifle. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.MSR7T_Rifle"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.133,
+  "maxDurability": 452,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "BR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.5,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "scope": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "double_barrel_shotgun",
+  "name": "Double Barrel Shotgun",
+  "description": "Double Barrel Shotgun. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "shotgun",
+  "rarity": "rare",
+  "reference": [
+   "Base.DoubleBarrelShotgun"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.939,
+  "maxDurability": 423,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "DB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.4,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "double": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "double_barrel_shotgun_sawnoff",
+  "name": "Sawnoff Double Barrel Shotgun",
+  "description": "Sawnoff Double Barrel Shotgun. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "shotgun",
+  "rarity": "rare",
+  "reference": [
+   "Base.DoubleBarrelShotgunSawnoff"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.481,
+  "maxDurability": 391,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "SD",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.4,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "double": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "heavy_pistol",
+  "name": "Heavy Pistol",
+  "description": "Heavy Pistol. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "pistol",
+  "rarity": "rare",
+  "reference": [
+   "Base.Pistol2"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.941,
+  "maxDurability": 450,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "HP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.5,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pistol",
+   "colors": [
+    "#2E2F33",
+    "#3A3A3E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hunting_rifle",
+  "name": "Hunting Rifle",
+  "description": "Hunting Rifle. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.HuntingRifle"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.922,
+  "maxDurability": 471,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "HR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.6,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "scope": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lever_carbine",
+  "name": "Lever Carbine",
+  "description": "Lever Carbine. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.L92_Carbine"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 4.123,
+  "maxDurability": 402,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "LC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.3,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "l": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lever_rifle",
+  "name": "Lever Rifle",
+  "description": "Lever Rifle. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.L94_Rifle"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.244,
+  "maxDurability": 424,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "LR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.3,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "l": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "magnum_pistol",
+  "name": "Magnum Pistol",
+  "description": "Magnum Pistol. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "pistol",
+  "rarity": "rare",
+  "reference": [
+   "Base.Pistol3"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.922,
+  "maxDurability": 415,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "MP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.2,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pistol",
+   "colors": [
+    "#2E2F33",
+    "#3A3A3E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pistol",
+  "name": "Pistol",
+  "description": "Pistol. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "pistol",
+  "rarity": "rare",
+  "reference": [
+   "Base.Pistol"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.029,
+  "maxDurability": 338,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.6,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pistol",
+   "colors": [
+    "#2E2F33",
+    "#3A3A3E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "revolver",
+  "name": "Revolver",
+  "description": "Revolver. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "revolver",
+  "rarity": "rare",
+  "reference": [
+   "Base.Revolver"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.014,
+  "maxDurability": 333,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "R",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.2,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "revolver",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "revolver_long",
+  "name": "Long Revolver",
+  "description": "Long Revolver. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "revolver",
+  "rarity": "rare",
+  "reference": [
+   "Base.Revolver_Long"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.016,
+  "maxDurability": 384,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "LR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.8,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "revolver",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "revolver_short",
+  "name": "Short Revolver",
+  "description": "Short Revolver. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "revolver",
+  "rarity": "rare",
+  "reference": [
+   "Base.Revolver_Short"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.038,
+  "maxDurability": 419,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "SR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.1,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "revolver",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "semi_auto_rifle",
+  "name": "Semi Auto Rifle",
+  "description": "Semi Auto Rifle. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.JS14_Rifle"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.202,
+  "maxDurability": 415,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "SA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.4,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "magazine": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shotgun",
+  "name": "Shotgun",
+  "description": "Shotgun. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "shotgun",
+  "rarity": "rare",
+  "reference": [
+   "Base.Shotgun"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 4.099,
+  "maxDurability": 366,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.8,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "pump": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shotgun_sawnoff",
+  "name": "Sawnoff Shotgun",
+  "description": "Sawnoff Shotgun. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "shotgun",
+  "rarity": "rare",
+  "reference": [
+   "Base.ShotgunSawnoff"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.642,
+  "maxDurability": 359,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.5,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "pump": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tactical_shotgun",
+  "name": "Tactical Shotgun",
+  "description": "Tactical Shotgun. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "shotgun",
+  "rarity": "rare",
+  "reference": [
+   "Base.JS3T_Shotgun"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 3.999,
+  "maxDurability": 342,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "TS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.6,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "pump": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "varmint_rifle",
+  "name": "Varmint Rifle",
+  "description": "Varmint Rifle. A firearm; without its ammunition it is a club.",
+  "category": "Tool",
+  "family": "firearm",
+  "subcategory": "rifle",
+  "rarity": "rare",
+  "reference": [
+   "Base.VarmintRifle"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 4.109,
+  "maxDurability": 374,
+  "tags": [
+   "firearm",
+   "weapon"
+  ],
+  "icon": "VR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.5,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "long_gun",
+   "colors": [
+    "#2E2F33",
+    "#7A5634"
+   ],
+   "p": {
+    "scope": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

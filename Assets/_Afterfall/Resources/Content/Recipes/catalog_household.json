@@ -1,0 +1,901 @@
+[
+ {
+  "id": "craft_soap",
+  "name": "Soap",
+  "inputs": [
+   "quicklime:1",
+   "oil_vegetable:1"
+  ],
+  "outputs": [
+   "soap:2"
+  ],
+  "station": "campfire",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_duct_tape",
+  "name": "Duct Tape",
+  "inputs": [
+   "cloth:1",
+   "glue:1"
+  ],
+  "outputs": [
+   "duct_tape:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_scotchtape",
+  "name": "Clear Tape",
+  "inputs": [
+   "glue:1",
+   "sheet_paper:1"
+  ],
+  "outputs": [
+   "scotchtape:2"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_fishing_line",
+  "name": "Fishing Line",
+  "inputs": [
+   "thread:2"
+  ],
+  "outputs": [
+   "fishing_line:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_premium_fishing_line",
+  "name": "Fishing Premium Line",
+  "inputs": [
+   "thread_aramid:1"
+  ],
+  "outputs": [
+   "premium_fishing_line:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_sponge",
+  "name": "Sponge",
+  "inputs": [
+   "cloth:1"
+  ],
+  "outputs": [
+   "sponge:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_toilet_paper",
+  "name": "Toilet Paper",
+  "inputs": [
+   "sheet_paper:2"
+  ],
+  "outputs": [
+   "toilet_paper:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_tissue",
+  "name": "Tissue",
+  "inputs": [
+   "toilet_paper:1"
+  ],
+  "outputs": [
+   "tissue:4"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_staples",
+  "name": "Staples",
+  "inputs": [
+   "wire:1"
+  ],
+  "outputs": [
+   "staples:50"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_paperclip",
+  "name": "Paper Clip",
+  "inputs": [
+   "wire:1"
+  ],
+  "outputs": [
+   "paperclip:10"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_straight_razor",
+  "name": "Straight Razor",
+  "inputs": [
+   "small_bar:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "straight_razor:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_magnifying_glass",
+  "name": "Glass Magnifying",
+  "inputs": [
+   "lantern_glass:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "magnifying_glass:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_flask",
+  "name": "Flask",
+  "inputs": [
+   "small_sheet_metal:2"
+  ],
+  "outputs": [
+   "flask:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_goblet_wood",
+  "name": "Goblet Wood",
+  "inputs": [
+   "planks:1"
+  ],
+  "outputs": [
+   "goblet_wood:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_cutting_board_wooden",
+  "name": "Wooden Cutting Board",
+  "inputs": [
+   "planks:1"
+  ],
+  "outputs": [
+   "cutting_board_wooden:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_rolling_pin",
+  "name": "Rolling Pin",
+  "inputs": [
+   "planks:1"
+  ],
+  "outputs": [
+   "rolling_pin:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_wooden_spoon",
+  "name": "Wooden Spoon",
+  "inputs": [
+   "splinters:2"
+  ],
+  "outputs": [
+   "wooden_spoon:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_wooden_fork",
+  "name": "Wooden Fork",
+  "inputs": [
+   "splinters:2"
+  ],
+  "outputs": [
+   "wooden_fork:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_chopsticks",
+  "name": "Chopsticks",
+  "inputs": [
+   "splinters:1"
+  ],
+  "outputs": [
+   "chopsticks:2"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_skewers_wooden",
+  "name": "Wooden Skewers",
+  "inputs": [
+   "splinters:1"
+  ],
+  "outputs": [
+   "skewers_wooden:6"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_spoon_forged",
+  "name": "Spoon Forged",
+  "inputs": [
+   "small_sheet_metal:1"
+  ],
+  "outputs": [
+   "spoon_forged:2"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_fork_forged",
+  "name": "Fork Forged",
+  "inputs": [
+   "small_sheet_metal:1"
+  ],
+  "outputs": [
+   "fork_forged:2"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_spoon_bone",
+  "name": "Spoon Bone",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "spoon_bone:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_fork_bone",
+  "name": "Fork Bone",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "fork_bone:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_ladle",
+  "name": "Ladle",
+  "inputs": [
+   "small_sheet_metal:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "ladle:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_spatula",
+  "name": "Spatula",
+  "inputs": [
+   "small_sheet_metal:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "spatula:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_whisk",
+  "name": "Whisk",
+  "inputs": [
+   "wire:2"
+  ],
+  "outputs": [
+   "whisk:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_strainer",
+  "name": "Strainer",
+  "inputs": [
+   "wire:2",
+   "small_sheet_metal:1"
+  ],
+  "outputs": [
+   "strainer:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_saucepan",
+  "name": "Saucepan",
+  "inputs": [
+   "sheet_metal:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "saucepan:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_kitchen_tongs",
+  "name": "Kitchen Tongs",
+  "inputs": [
+   "small_sheet_metal:1"
+  ],
+  "outputs": [
+   "kitchen_tongs:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_carving_fork",
+  "name": "Carving Fork",
+  "inputs": [
+   "small_bar:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "carving_fork:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_ice_pick",
+  "name": "Ice Pick",
+  "inputs": [
+   "small_bar:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "ice_pick:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_corkscrew",
+  "name": "Corkscrew",
+  "inputs": [
+   "wire:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "corkscrew:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_grill_brush",
+  "name": "Grill Brush",
+  "inputs": [
+   "wire:2",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "grill_brush:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_basting_brush",
+  "name": "Basting Brush",
+  "inputs": [
+   "fur_tuft:2",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "basting_brush:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_cheese_grater",
+  "name": "Cheese Grater",
+  "inputs": [
+   "small_sheet_metal:1"
+  ],
+  "outputs": [
+   "cheese_grater:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_pizza_cutter",
+  "name": "Pizza Cutter",
+  "inputs": [
+   "small_sheet_metal:1",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "pizza_cutter:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_plate",
+  "name": "Plate",
+  "inputs": [
+   "clay_plate:1"
+  ],
+  "outputs": [
+   "plate:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_toilet_brush",
+  "name": "Toilet Brush",
+  "inputs": [
+   "fur_tuft:3",
+   "small_handle:1"
+  ],
+  "outputs": [
+   "toilet_brush:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_comb",
+  "name": "Comb",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "comb:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_toothbrush",
+  "name": "Toothbrush",
+  "inputs": [
+   "fur_tuft:1",
+   "splinters:1"
+  ],
+  "outputs": [
+   "toothbrush:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_cork",
+  "name": "Cork",
+  "inputs": [
+   "splinters:1"
+  ],
+  "outputs": [
+   "cork:2"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_tsquare",
+  "name": "T-Square",
+  "inputs": [
+   "planks:1",
+   "small_sheet_metal:1"
+  ],
+  "outputs": [
+   "tsquare:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_clipboard",
+  "name": "Clipboard",
+  "inputs": [
+   "planks:1",
+   "wire:1"
+  ],
+  "outputs": [
+   "clipboard:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_frame",
+  "name": "Frame",
+  "inputs": [
+   "planks:1",
+   "lantern_glass:1"
+  ],
+  "outputs": [
+   "frame:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_hobby_horse",
+  "name": "Hobby Horse",
+  "inputs": [
+   "long_handle:1",
+   "cloth:2",
+   "button:2"
+  ],
+  "outputs": [
+   "hobby_horse:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_toy_car",
+  "name": "Toy Car",
+  "inputs": [
+   "planks:1",
+   "button:4"
+  ],
+  "outputs": [
+   "toy_car:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_cube",
+  "name": "Cube",
+  "inputs": [
+   "planks:1"
+  ],
+  "outputs": [
+   "cube:2"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_dice_wood",
+  "name": "Dice Wood",
+  "inputs": [
+   "splinters:1"
+  ],
+  "outputs": [
+   "dice_wood:2"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_dice_bone",
+  "name": "Dice Bone",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "dice_bone:2"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_game_piece",
+  "name": "Game Piece",
+  "inputs": [
+   "splinters:1"
+  ],
+  "outputs": [
+   "game_piece:4"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_chess",
+  "name": "Chess",
+  "inputs": [
+   "planks:1",
+   "game_piece:8"
+  ],
+  "outputs": [
+   "chess:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_checker_board",
+  "name": "Checker Board",
+  "inputs": [
+   "planks:1",
+   "game_piece:8"
+  ],
+  "outputs": [
+   "checker_board:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_backgammon_board",
+  "name": "Backgammon Board",
+  "inputs": [
+   "planks:1",
+   "game_piece:8"
+  ],
+  "outputs": [
+   "backgammon_board:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_yoyo",
+  "name": "Yo-Yo",
+  "inputs": [
+   "splinters:2",
+   "string:1"
+  ],
+  "outputs": [
+   "yoyo:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_christmas_wreath",
+  "name": "Christmas Wreath",
+  "inputs": [
+   "twigs:6",
+   "twine:1"
+  ],
+  "outputs": [
+   "christmas_wreath:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_christmas_hanging",
+  "name": "Christmas Hanging",
+  "inputs": [
+   "sheet_paper:2",
+   "string:1"
+  ],
+  "outputs": [
+   "christmas_hanging:1"
+  ],
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_pierced_wood",
+  "name": "Pierced Wood",
+  "inputs": [
+   "planks:1"
+  ],
+  "outputs": [
+   "pierced_wood:2"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "craft_plastic_tray",
+  "name": "Plastic Tray",
+  "inputs": [
+   "cutting_board_plastic:1"
+  ],
+  "outputs": [
+   "plastic_tray:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "set_ring_amethyst",
+  "name": "Set Amethyst in a ring",
+  "inputs": [
+   "amethyst:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "set_ring_diamond",
+  "name": "Set Diamond in a ring",
+  "inputs": [
+   "diamond:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger_diamond:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "set_ring_emerald",
+  "name": "Set Emerald in a ring",
+  "inputs": [
+   "emerald:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "set_ring_ruby",
+  "name": "Set Ruby in a ring",
+  "inputs": [
+   "ruby:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger_ruby:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "set_ring_sapphire",
+  "name": "Set Sapphire in a ring",
+  "inputs": [
+   "sapphire:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "set_ring_crystal",
+  "name": "Set Crystal in a ring",
+  "inputs": [
+   "crystal:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "set_ring_crystal_large",
+  "name": "Set Large Crystal in a ring",
+  "inputs": [
+   "crystal_large:1",
+   "gold_sheet:1"
+  ],
+  "outputs": [
+   "ring_finger:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "melt_gold_coin",
+  "name": "Melt Gold Coin",
+  "inputs": [
+   "gold_coin:4"
+  ],
+  "outputs": [
+   "gold_scrap:1"
+  ],
+  "station": "furnace",
+  "duration": 8.0,
+  "category": "Jewellery"
+ },
+ {
+  "id": "melt_silver_coin",
+  "name": "Melt Silver Coin",
+  "inputs": [
+   "silver_coin:4"
+  ],
+  "outputs": [
+   "silver_scrap:1"
+  ],
+  "station": "furnace",
+  "duration": 8.0,
+  "category": "Jewellery"
+ }
+]

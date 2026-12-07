@@ -1,0 +1,1569 @@
+[
+ {
+  "id": "smelt_copper_ore",
+  "name": "Smelt Copper Ore",
+  "inputs": [
+   "copper_ore:2"
+  ],
+  "outputs": [
+   "copper_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_malachite",
+  "name": "Smelt Malachite",
+  "inputs": [
+   "malachite:2"
+  ],
+  "outputs": [
+   "copper_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_malachite_large",
+  "name": "Smelt Large Malachite",
+  "inputs": [
+   "malachite_large:1"
+  ],
+  "outputs": [
+   "copper_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_copper_scrap",
+  "name": "Smelt Copper Scrap",
+  "inputs": [
+   "copper_scrap:3"
+  ],
+  "outputs": [
+   "copper_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_hematite",
+  "name": "Smelt Hematite",
+  "inputs": [
+   "hematite:2"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_hematite_large",
+  "name": "Smelt Large Hematite",
+  "inputs": [
+   "hematite_large:1"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_iron_scrap",
+  "name": "Smelt Iron Scrap",
+  "inputs": [
+   "iron_scrap:3"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_iron_chunk",
+  "name": "Smelt Iron Chunk",
+  "inputs": [
+   "iron_chunk:2"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_iron_piece",
+  "name": "Smelt Iron Piece",
+  "inputs": [
+   "iron_piece:4"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_iron_bloom",
+  "name": "Smelt Iron Bloom",
+  "inputs": [
+   "iron_bloom:1"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_scrap_metal_industrial",
+  "name": "Smelt Metal Scrap",
+  "inputs": [
+   "scrap_metal_industrial:3"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_steel_scrap",
+  "name": "Smelt Steel Scrap",
+  "inputs": [
+   "steel_scrap:3"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_steel_chunk",
+  "name": "Smelt Steel Chunk",
+  "inputs": [
+   "steel_chunk:2"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_steel_piece",
+  "name": "Smelt Steel Piece",
+  "inputs": [
+   "steel_piece:4"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_steel_slug",
+  "name": "Smelt Steel Slug",
+  "inputs": [
+   "steel_slug:2"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_sword_shard",
+  "name": "Smelt Sword Shard",
+  "inputs": [
+   "sword_shard:2"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_sword_shard_scrap",
+  "name": "Smelt Sword Shard Scrap",
+  "inputs": [
+   "sword_shard_scrap:3"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_katana_shard",
+  "name": "Smelt Katana Shard",
+  "inputs": [
+   "katana_shard:2"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_crude_sword_shard",
+  "name": "Smelt Crude Sword Shard",
+  "inputs": [
+   "crude_sword_shard:3"
+  ],
+  "outputs": [
+   "iron_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_aluminum_scrap",
+  "name": "Smelt Aluminum Scrap",
+  "inputs": [
+   "aluminum_scrap:3"
+  ],
+  "outputs": [
+   "aluminum:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_aluminum_fragments",
+  "name": "Smelt Aluminum Fragments",
+  "inputs": [
+   "aluminum_fragments:6"
+  ],
+  "outputs": [
+   "aluminum:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_brass_scrap",
+  "name": "Smelt Brass Scrap",
+  "inputs": [
+   "brass_scrap:3"
+  ],
+  "outputs": [
+   "brass_ingot:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_gold_scrap",
+  "name": "Smelt Gold Scrap",
+  "inputs": [
+   "gold_scrap:3"
+  ],
+  "outputs": [
+   "gold_bar:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "smelt_silver_scrap",
+  "name": "Smelt Silver Scrap",
+  "inputs": [
+   "silver_scrap:3"
+  ],
+  "outputs": [
+   "silver_bar:1"
+  ],
+  "station": "furnace",
+  "duration": 12.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "bloomery_iron",
+  "name": "Iron Bloom",
+  "inputs": [
+   "iron_ore:3",
+   "charcoal:2"
+  ],
+  "outputs": [
+   "iron_bloom:1"
+  ],
+  "station": "furnace",
+  "duration": 16.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "make_coke",
+  "name": "Coke",
+  "inputs": [
+   "charcoal:4"
+  ],
+  "outputs": [
+   "coke:1"
+  ],
+  "station": "furnace",
+  "duration": 16.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "make_coke_crafted",
+  "name": "Coke (crafted charcoal)",
+  "inputs": [
+   "charcoal_crafted:4"
+  ],
+  "outputs": [
+   "coke:1"
+  ],
+  "station": "furnace",
+  "duration": 16.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "char_wood_pit",
+  "name": "Crafted Charcoal",
+  "inputs": [
+   "wood:3"
+  ],
+  "outputs": [
+   "charcoal_crafted:2"
+  ],
+  "station": "campfire",
+  "duration": 20.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "make_steel",
+  "name": "Steel Ingot",
+  "inputs": [
+   "iron_ingot:2",
+   "coke:1"
+  ],
+  "outputs": [
+   "steel_ingot:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 20.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "make_brass",
+  "name": "Brass Ingot",
+  "inputs": [
+   "copper_ingot:2",
+   "aluminum:1"
+  ],
+  "outputs": [
+   "brass_ingot:2"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "burn_limestone",
+  "name": "Quicklime",
+  "inputs": [
+   "limestone:2"
+  ],
+  "outputs": [
+   "quicklime:1"
+  ],
+  "station": "furnace",
+  "duration": 16.0,
+  "category": "Smelting"
+ },
+ {
+  "id": "cast_iron_ingot_mold",
+  "name": "Cast Iron Ingot Mold",
+  "inputs": [
+   "clay_ingot_mold:1",
+   "iron_scrap:3"
+  ],
+  "outputs": [
+   "iron_ingot_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "knock_iron_ingot_mold",
+  "name": "Knock out Iron Ingot",
+  "inputs": [
+   "iron_ingot_mold:1"
+  ],
+  "outputs": [
+   "iron_ingot:1",
+   "clay_ingot_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 3.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_iron_bar_mold",
+  "name": "Cast Iron Bar Mold",
+  "inputs": [
+   "clay_bar_mold:1",
+   "iron_ingot:1"
+  ],
+  "outputs": [
+   "iron_bar_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "knock_iron_bar_mold",
+  "name": "Knock out Small Bar (Iron Bar Mold)",
+  "inputs": [
+   "iron_bar_mold:1"
+  ],
+  "outputs": [
+   "small_bar:2",
+   "clay_bar_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 3.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_steel_ingot_mold",
+  "name": "Cast Steel Ingot Mold",
+  "inputs": [
+   "clay_ingot_mold:1",
+   "steel_scrap:3"
+  ],
+  "outputs": [
+   "steel_ingot_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "knock_steel_ingot_mold",
+  "name": "Knock out Steel Ingot",
+  "inputs": [
+   "steel_ingot_mold:1"
+  ],
+  "outputs": [
+   "steel_ingot:1",
+   "clay_ingot_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 3.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_steel_bar_mold",
+  "name": "Cast Steel Bar Mold",
+  "inputs": [
+   "clay_bar_mold:1",
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "steel_bar_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "knock_steel_bar_mold",
+  "name": "Knock out Small Bar (Steel Bar Mold)",
+  "inputs": [
+   "steel_bar_mold:1"
+  ],
+  "outputs": [
+   "small_bar:2",
+   "clay_bar_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 3.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_sheet_metal",
+  "name": "Metal Sheet",
+  "inputs": [
+   "clay_sheet_mold:1",
+   "iron_ingot:2"
+  ],
+  "outputs": [
+   "sheet_metal:1",
+   "clay_sheet_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_iron_block",
+  "name": "Iron Block",
+  "inputs": [
+   "iron_ingot:4"
+  ],
+  "outputs": [
+   "iron_block:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 20.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_steel_block",
+  "name": "Steel Block",
+  "inputs": [
+   "steel_ingot:4"
+  ],
+  "outputs": [
+   "steel_block:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 20.0,
+  "category": "Casting"
+ },
+ {
+  "id": "work_iron_band",
+  "name": "Iron Band",
+  "inputs": [
+   "iron_ingot:1"
+  ],
+  "outputs": [
+   "iron_band:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_iron_band_small",
+  "name": "Small Iron Band",
+  "inputs": [
+   "iron_band:1"
+  ],
+  "outputs": [
+   "iron_band_small:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_wire",
+  "name": "Wire",
+  "inputs": [
+   "iron_ingot:1"
+  ],
+  "outputs": [
+   "wire:4"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_copper_wire",
+  "name": "Copper Wire",
+  "inputs": [
+   "copper_ingot:1"
+  ],
+  "outputs": [
+   "copper_wire:6"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_copper_sheet",
+  "name": "Copper Sheet",
+  "inputs": [
+   "copper_ingot:2"
+  ],
+  "outputs": [
+   "copper_sheet:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_barbed_wire",
+  "name": "Barbed Wire",
+  "inputs": [
+   "wire:3"
+  ],
+  "outputs": [
+   "barbed_wire:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_heavy_chain_link",
+  "name": "Heavy Chain Link",
+  "inputs": [
+   "pierced_chunk_iron:1"
+  ],
+  "outputs": [
+   "heavy_chain_link:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_heavy_chain",
+  "name": "Heavy Chain",
+  "inputs": [
+   "heavy_chain_link:6"
+  ],
+  "outputs": [
+   "heavy_chain:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_small_sheet_metal",
+  "name": "Small Sheet Metal",
+  "inputs": [
+   "sheet_metal:1"
+  ],
+  "outputs": [
+   "small_sheet_metal:4"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_small_sheet",
+  "name": "Small Sheet",
+  "inputs": [
+   "aluminum:1"
+  ],
+  "outputs": [
+   "small_sheet:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_gold_sheet",
+  "name": "Gold Sheet",
+  "inputs": [
+   "gold_bar:1"
+  ],
+  "outputs": [
+   "gold_sheet:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_silver_sheet",
+  "name": "Silver Sheet",
+  "inputs": [
+   "silver_bar:1"
+  ],
+  "outputs": [
+   "silver_sheet:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_buckle",
+  "name": "Buckle",
+  "inputs": [
+   "brass_ingot:1"
+  ],
+  "outputs": [
+   "buckle:4"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_button",
+  "name": "Button",
+  "inputs": [
+   "brass_ingot:1"
+  ],
+  "outputs": [
+   "button:12"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_hinge",
+  "name": "Hinge",
+  "inputs": [
+   "small_sheet_metal:1",
+   "screws:4"
+  ],
+  "outputs": [
+   "hinge:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_latch",
+  "name": "Latch",
+  "inputs": [
+   "small_sheet_metal:1",
+   "screws:2"
+  ],
+  "outputs": [
+   "latch:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_doorknob",
+  "name": "Doorknob",
+  "inputs": [
+   "brass_ingot:1",
+   "screws:2"
+  ],
+  "outputs": [
+   "doorknob:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_nuts_bolts",
+  "name": "Nuts Bolts",
+  "inputs": [
+   "small_bar:1"
+  ],
+  "outputs": [
+   "nuts_bolts:8"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_screws",
+  "name": "Screws",
+  "inputs": [
+   "small_bar:1"
+  ],
+  "outputs": [
+   "screws:20"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_pierced_ingot_iron",
+  "name": "Pierced Ingot Iron",
+  "inputs": [
+   "iron_ingot:1"
+  ],
+  "outputs": [
+   "pierced_ingot_iron:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_pierced_ingot_steel",
+  "name": "Pierced Ingot Steel",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "pierced_ingot_steel:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_pierced_chunk_iron",
+  "name": "Pierced Chunk Iron",
+  "inputs": [
+   "iron_chunk:1"
+  ],
+  "outputs": [
+   "pierced_chunk_iron:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_pierced_chunk_steel",
+  "name": "Pierced Chunk Steel",
+  "inputs": [
+   "steel_chunk:1"
+  ],
+  "outputs": [
+   "pierced_chunk_steel:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_pierced_block_iron",
+  "name": "Pierced Block Iron",
+  "inputs": [
+   "iron_block:1"
+  ],
+  "outputs": [
+   "pierced_block_iron:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_pierced_block_steel",
+  "name": "Pierced Block Steel",
+  "inputs": [
+   "steel_block:1"
+  ],
+  "outputs": [
+   "pierced_block_steel:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_welding_rods",
+  "name": "Welding Rods",
+  "inputs": [
+   "wire:2",
+   "small_bar:1"
+  ],
+  "outputs": [
+   "welding_rods:6"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_steel_wool",
+  "name": "Steel Wool",
+  "inputs": [
+   "wire:2"
+  ],
+  "outputs": [
+   "steel_wool:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_circular_sawblade",
+  "name": "Circular Saw Blade",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "circular_sawblade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_small_sawblade",
+  "name": "Small Saw Blade",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "small_sawblade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_hacksaw_blade",
+  "name": "Hacksaw Blade",
+  "inputs": [
+   "small_bar:1"
+  ],
+  "outputs": [
+   "hacksaw_blade:2"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_glass_blowing_pipe",
+  "name": "Glass Blowing Pipe",
+  "inputs": [
+   "small_bar:2"
+  ],
+  "outputs": [
+   "glass_blowing_pipe:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_needle_forged",
+  "name": "Needle Forged",
+  "inputs": [
+   "wire:1"
+  ],
+  "outputs": [
+   "needle_forged:4"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "work_bucket_forged",
+  "name": "Bucket Forged",
+  "inputs": [
+   "sheet_metal:1",
+   "iron_band:1"
+  ],
+  "outputs": [
+   "bucket_forged:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "forge_block_anvil_untreated",
+  "name": "Block Anvil Untreated",
+  "inputs": [
+   "pierced_block_iron:1"
+  ],
+  "outputs": [
+   "block_anvil_untreated:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 30.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "forge_bench_anvil_untreated",
+  "name": "Bench Anvil Untreated",
+  "inputs": [
+   "pierced_ingot_iron:2",
+   "pierced_chunk_steel:1"
+  ],
+  "outputs": [
+   "bench_anvil_untreated:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 30.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "forge_blacksmith_anvil_untreated",
+  "name": "Blacksmith Anvil Untreated",
+  "inputs": [
+   "pierced_block_steel:1",
+   "pierced_ingot_steel:2"
+  ],
+  "outputs": [
+   "blacksmith_anvil_untreated:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 30.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "forge_ball_peen_hammer_head",
+  "name": "Forge Ball Peen Hammer Head",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "ball_peen_hammer_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_clawhammer_head",
+  "name": "Forge Claw Hammer Head",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "clawhammer_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_club_hammer_head",
+  "name": "Forge Club Hammer Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "club_hammer_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_fire_axe_head",
+  "name": "Forge Fire Axe Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "fire_axe_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_garden_hoe_head",
+  "name": "Forge Garden Hoe Head",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "garden_hoe_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_hand_axe_head",
+  "name": "Forge Hand Axe Head",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "hand_axe_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_hand_scythe_blade",
+  "name": "Forge Hand Scythe Blade",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "hand_scythe_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_hunting_knife_blade",
+  "name": "Forge Hunting Knife Blade",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "hunting_knife_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_kitchen_knife_blade",
+  "name": "Forge Kitchen Knife Blade",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "kitchen_knife_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_large_knife_blade",
+  "name": "Forge Large Knife Blade",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "large_knife_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_machete_blade",
+  "name": "Forge Machete Blade",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "machete_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_machete_blade_no_tang",
+  "name": "Forge Machete Blade No Tang",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "machete_blade_no_tang:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_meat_cleaver_blade",
+  "name": "Forge Meat Cleaver Blade",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "meat_cleaver_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_old_axe_head",
+  "name": "Forge Old Axe Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "old_axe_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_pick_axe_head",
+  "name": "Forge Pick Axe Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "pick_axe_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_rake_head",
+  "name": "Forge Rake Head",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "rake_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_scythe_blade",
+  "name": "Forge Scythe Blade",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "scythe_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_sledgehammer_head",
+  "name": "Forge Sledgehammer Head",
+  "inputs": [
+   "steel_ingot:3"
+  ],
+  "outputs": [
+   "sledgehammer_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_smithing_hammer_head",
+  "name": "Forge Smithing Hammer Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "smithing_hammer_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_spade_head_forged",
+  "name": "Forge Spade Head Forged",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "spade_head_forged:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_spear_head",
+  "name": "Forge Head Spear",
+  "inputs": [
+   "steel_ingot:1"
+  ],
+  "outputs": [
+   "spear_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_spear_head_long",
+  "name": "Forge Long Head Spear",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "spear_head_long:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_wood_axe_head",
+  "name": "Forge Wood Axe Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "wood_axe_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_mace_head",
+  "name": "Forge Mace Head",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "mace_head:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_sword_blade",
+  "name": "Forge Sword Blade",
+  "inputs": [
+   "steel_ingot:3"
+  ],
+  "outputs": [
+   "sword_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_sword_blade_no_tang",
+  "name": "Forge Sword Blade No Tang",
+  "inputs": [
+   "steel_ingot:3"
+  ],
+  "outputs": [
+   "sword_blade_no_tang:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_short_sword_blade",
+  "name": "Forge Short Sword Blade",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "short_sword_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_short_sword_blade_no_tang",
+  "name": "Forge Short Sword Blade No Tang",
+  "inputs": [
+   "steel_ingot:2"
+  ],
+  "outputs": [
+   "short_sword_blade_no_tang:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "forge_katana_blade",
+  "name": "Forge Katana Blade",
+  "inputs": [
+   "steel_ingot:3"
+  ],
+  "outputs": [
+   "katana_blade:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "hammer_crude_blade",
+  "name": "Hammer out Crude Blade",
+  "inputs": [
+   "scrap_metal:3"
+  ],
+  "outputs": [
+   "crude_blade:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "hammer_crude_sword_blade",
+  "name": "Hammer out Crude Sword Blade",
+  "inputs": [
+   "scrap_metal:9"
+  ],
+  "outputs": [
+   "crude_sword_blade:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "hammer_crude_sword_blade_short",
+  "name": "Hammer out Crude Sword Blade Short",
+  "inputs": [
+   "scrap_metal:6"
+  ],
+  "outputs": [
+   "crude_sword_blade_short:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "hammer_crude_sword_blade_no_tang",
+  "name": "Hammer out Crude Sword Blade No Tang",
+  "inputs": [
+   "scrap_metal:9"
+  ],
+  "outputs": [
+   "crude_sword_blade_no_tang:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "hammer_crude_sword_blade_no_tang_short",
+  "name": "Hammer out Crude Sword Blade No Tang Short",
+  "inputs": [
+   "scrap_metal:6"
+  ],
+  "outputs": [
+   "crude_sword_blade_no_tang_short:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Forging"
+ },
+ {
+  "id": "hammer_long_blade_crude",
+  "name": "Hammer out Long Blade Crude",
+  "inputs": [
+   "scrap_metal:6"
+  ],
+  "outputs": [
+   "long_blade_crude:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Forging"
+ }
+]

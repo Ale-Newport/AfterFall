@@ -1,18 +1,18 @@
 # Progress log
 
-_Last updated: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-12-06: **254/254 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-12-06: **254/254 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
-| Last Unity PlayMode run | 2026-12-06: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
-| Last player builds | 2026-12-06: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
-| Last model gallery | 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
+| Last headless tests | 2026-12-07: **287/287 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-07: **287/287 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last Unity PlayMode run | 2026-12-07: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
+| Last player builds | 2026-12-07: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
+| Last scripted tour of the build | 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last model gallery | 2026-12-07: items and icons sections (435 kit shapes, 3275 icons on 23 sheets), 0 errors logged, reviewed by eye. 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
 
@@ -114,6 +114,42 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Not started
 Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, firearms, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Item universe expansion (session 10, 2026-12-06 to 12-07)
+The reference census of Project Zomboid Build 42.22.2 (ids and classification only; no art, text, code or recipe data
+copied) is mapped onto AFTERFALL's own catalogue (docs/items/ITEM_SYSTEM.md, docs/items/ITEM_COVERAGE_REPORT.md).
+- **Catalogue**: 3234 items in 27 packs generated by `tools/item-catalog` (original names, values and
+  descriptions); 4556 of 4897 in-scope reference ids are covered; placeable furniture (341 ids)
+  is deferred; 195 internal ids are out of scope.
+- **Models and icons**: the item model kit draws 435 registered shapes (containers, food, tools, weapons, medical,
+  paper, electronics, clothing, bags, materials, misc, workshop: vehicle parts, smithing, butchery, household
+  odds and ends); 113 catalogue items still show the labelled stand-in (the original 41 items keep their
+  hand-drawn icons). Every shape and family sheet from ArtPreview was rendered; the workshop, animal product,
+  vehicle part and electronics sheets were looked at and their mismatches fixed (pig, fowl and hornless heads,
+  appliance kinds, dark screens). Where no shape fits (a raccoon's head, a human skull, a microphone) the item
+  keeps a stand-in rather than borrowing another object's model.
+- **Systems built for it**: catalogue loot in world containers (`CatalogLoot`), breaking items down
+  (`SalvageRules`), wearing clothing (`WearRules`: warmth, rain and wind, protection from infected hits, saved,
+  dropped on death), reading (`ReadingRules`: game time standing still, relaxes, remembered, manuals teach their
+  technology), bags with contents (`BagRules`: slots, weight, weight relief), and 708 catalogue recipes
+  (`tools/item-catalog/recipes.py`: unpacking, ceramics, smelting and casting, forging and tools, stonework,
+  butchering, leather, textiles, tailoring, household). The crafting window has a search box and a "Can make now"
+  filter; the inventory shows Eat, Drink, Read, Wear, Break down, bag contents and Put in buttons; the HUD shows a
+  read in progress.
+- **Verification**: the catalogue sweep (`CatalogSweepTests`) puts every item through an inventory and a save and
+  exercises each capability through the game's commands; `RecipeGraphTests` checks every recipe can be made from
+  things the player can obtain; `ProgressionTests` keeps its every-seed guarantee for the core recipes, buildings
+  and technologies (catalogue recipes use items only some worlds roll). A forged head assembles into the tool's
+  "Forged" variant; recipes with the same name are told apart by an ingredient. Statuses: 3548 reference ids TESTED (72.5 %), 4427 (90.4 %) at least
+  VISUALIZED. Headless tests: 287/287 passed. Unity: EditMode 287/287 and PlayMode 7/7; the full tour of the macOS build: 0 failed checks, 0 errors logged (the settlement at the same place as at the last commit); the item gallery (`tools/gallery.sh items,icons`): every kit shape in 41 shots, six held in hand, 3275 icons on 23 sheets, 0 errors, looked at.
+- **Fix found by the tour**: the survivor's new worn-clothing inventory took its id before the world's entities,
+  shifting every later id by one. Survivors' errands are keyed by id, so Mara walked elsewhere, the settlement
+  went up in another place and two infected checks failed in 2 of 3 tour runs, while the same tour at the last
+  commit passed. The id is now allocated last in a new game (`WearTests` checks that it is the highest).
+  The gallery's icon sheet also broke with 3275 items (one texture taller than 16384 px); it is now paged.
+- **Not done**: firearms and ammunition, farming beyond potatoes, animals, vehicle parts as items, lights, fire starting, fishing
+  and trapping, music, smoking, cosmetics, tool actions beyond chop, mine, hammer and cut, recipes taught by books,
+  equipping a bag on the back, placeable furniture. No human has played with any of it.
 
 ## Gameplay realism and interaction overhaul (session 9, 2026-12-06)
 - **The scrap bug.** Burnt-out wrecks looked like parked cars and gave scrap on E or a click. Wrecks are now drawn burnt and stripped and salvaged only with a held E; recognisable cars are seeded `VehicleState`s across the region, the basin and the valley's gas station (docs/VEHICLE_SYSTEM.md). Tested headlessly and in the tour.
@@ -332,6 +368,10 @@ Bugs that only showed up in the engine, all fixed:
 - Not yet measured (needs playtests): time to first construction, time to first machine output, playtime without critical bugs.
 
 ## Next development tasks
+0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): firearms and
+   ammunition, farming (more crops and seeds), vehicle parts fitted to vehicles, tool actions (pry, drill, till,
+   saw), lights and fire starting, recipes taught by books, a bag worn on the back, the 113 stand-in shapes, then
+   placeable furniture (341 ids). A person should look at the item gallery and play with wearing, reading and bags.
 0. **World expansion follow-ups**: colonists driving.
 1. **Playtest the acceptance scenario and the realism overhaul's manual checks** (docs/PLAYTEST_REALISM_OVERHAUL.md) ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.
 2. Repairing worn weapons (a mechanic at a workbench); survivors who travel between places before they are found; tour waits that follow game time rather than the clock, so a loaded machine does not fail them.

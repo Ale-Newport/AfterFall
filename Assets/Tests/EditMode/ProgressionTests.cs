@@ -15,7 +15,10 @@ namespace Afterfall.Tests
     /// Progression-blocker checks on real generated worlds: starting from what a new game actually
     /// contains (the survivor's kit, rolled loot, resource nodes, points of interest), works out by
     /// fixpoint everything the player can reach (items, tools, technologies, buildings, stations,
-    /// recipes, crops) and fails if any content can never be obtained, built or crafted.
+    /// recipes, crops) and fails if any content can never be obtained, built or crafted. The guarantee covers the
+    /// core content (recipes.json, buildings, technologies) on every seed. The catalogue's recipe packs
+    /// (Content/Recipes) use items that only some worlds roll, so <see cref="RecipeGraphTests"/> checks them over
+    /// everything the world's loot tables can hold instead.
     /// </summary>
     public class ProgressionTests
     {
@@ -100,6 +103,9 @@ namespace Afterfall.Tests
             return r;
         }
 
+        /// <summary>A recipe from recipes.json rather than a catalogue pack.</summary>
+        private static bool IsCore(RecipeDefinition rec) => string.IsNullOrEmpty(rec.Pack);
+
         private static bool Unlocked(string tech, Reach r) => string.IsNullOrEmpty(tech) || r.Techs.Contains(tech);
 
         private static bool Satisfied(UnlockCondition cond, Reach r, HashSet<string> pois)
@@ -124,7 +130,7 @@ namespace Afterfall.Tests
 
             CollectionAssert.IsEmpty(c.Techs.Keys.Where(t => !r.Techs.Contains(t)).ToList(), "technologies that can never unlock");
             CollectionAssert.IsEmpty(c.Buildings.Values.Where(b => b.Buildable && !r.Built.Contains(b.Id)).Select(b => b.Id).ToList(), "buildings that can never be built");
-            CollectionAssert.IsEmpty(c.Recipes.Keys.Where(id => !r.Recipes.Contains(id)).ToList(), "recipes that can never be crafted");
+            CollectionAssert.IsEmpty(c.Recipes.Values.Where(rec => IsCore(rec) && !r.Recipes.Contains(rec.Id)).Select(rec => rec.Id).ToList(), "recipes that can never be crafted");
         }
 
         [Test]
@@ -135,7 +141,7 @@ namespace Afterfall.Tests
             Reach r = Explore(s);
 
             var needed = new SortedSet<string>();
-            foreach (RecipeDefinition rec in c.Recipes.Values) foreach (ItemAmount a in rec.Inputs) needed.Add(a.ItemId);
+            foreach (RecipeDefinition rec in c.Recipes.Values.Where(IsCore)) foreach (ItemAmount a in rec.Inputs) needed.Add(a.ItemId);
             foreach (BuildingDefinition b in c.Buildings.Values.Where(b => b.Buildable)) foreach (ItemAmount a in b.Cost) needed.Add(a.ItemId);
             foreach (BuildingDefinition b in c.Buildings.Values.Where(b => b.Farm != null)) needed.Add(b.Farm.SeedItem);
 

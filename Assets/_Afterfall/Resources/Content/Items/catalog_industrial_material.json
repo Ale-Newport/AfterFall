@@ -1,0 +1,4296 @@
+[
+ {
+  "id": "aluminum",
+  "name": "Aluminum",
+  "description": "Aluminum. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Aluminum"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.306,
+  "maxDurability": 0,
+  "icon": "A",
+  "color": "#C4C8CC",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#C4C8CC"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "aluminum_fragments",
+  "name": "Aluminum Fragments",
+  "description": "Aluminum Fragments. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.AluminumFragments"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.153,
+  "maxDurability": 0,
+  "icon": "AF",
+  "color": "#C4C8CC",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#C4C8CC"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "aluminum_scrap",
+  "name": "Aluminum Scrap",
+  "description": "Aluminum Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.AluminumScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.194,
+  "maxDurability": 0,
+  "icon": "AS",
+  "color": "#C4C8CC",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#C4C8CC"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ball_peen_hammer_head",
+  "name": "Ball Peen Hammer Head",
+  "description": "Ball Peen Hammer Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.BallPeenHammerHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.874,
+  "maxDurability": 0,
+  "icon": "BP",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "barbed_wire",
+  "name": "Barbed Wire",
+  "description": "Barbed Wire. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BarbedWire"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.333,
+  "maxDurability": 0,
+  "icon": "BW",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wire_coil",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "barbed_wire_stack",
+  "name": "Barbed Wire Stack",
+  "description": "Barbed Wire Stack. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BarbedWireStack"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.17,
+  "maxDurability": 0,
+  "icon": "BW",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wire_coil",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brass_ingot",
+  "name": "Brass Ingot",
+  "description": "Brass Ingot. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BrassIngot"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.055,
+  "maxDurability": 0,
+  "icon": "BI",
+  "color": "#C9A23E",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#C9A23E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brass_scrap",
+  "name": "Brass Scrap",
+  "description": "Brass Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BrassScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.03,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#C9A23E",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#C9A23E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible",
+  "name": "Ceramic Crucible",
+  "description": "Ceramic Crucible. Fired clay.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "ceramic",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucible"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.721,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_small",
+  "name": "Ceramic Crucible Small",
+  "description": "Ceramic Crucible Small. Fired clay.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "ceramic",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucibleSmall"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.795,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_unfired",
+  "name": "Ceramic Crucible Unfired",
+  "description": "Ceramic Crucible Unfired. Fired clay.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "ceramic",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucibleUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.727,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_unfired_small",
+  "name": "Ceramic Crucible Unfired Small",
+  "description": "Ceramic Crucible Unfired Small. Fired clay.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "ceramic",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucibleSmallUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.81,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_ingot_cast",
+  "name": "Ceramic Ingot Cast",
+  "description": "Ceramic Ingot Cast. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicIngotCast"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.177,
+  "maxDurability": 0,
+  "icon": "CI",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_ingot_cast_unfired",
+  "name": "Ceramic Ingot Cast Unfired",
+  "description": "Ceramic Ingot Cast Unfired. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicIngotCastUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.33,
+  "maxDurability": 0,
+  "icon": "CI",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_teacup_unfired",
+  "name": "Ceramic Teacup Unfired",
+  "description": "Ceramic Teacup Unfired. Fired clay.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "ceramic",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicTeacupUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.804,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#B0623A",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "charcoal_crafted",
+  "name": "Crafted Charcoal",
+  "description": "Crafted Charcoal. An industrial material.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "chemical",
+  "rarity": "common",
+  "reference": [
+   "Base.CharcoalCrafted"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.007,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "CC",
+  "color": "#2B2B2B",
+  "burnSeconds": 40,
+  "art": {
+   "shape": "charcoal",
+   "colors": [
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "circular_sawblade",
+  "name": "Circular Saw Blade",
+  "description": "Circular Saw Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CircularSawblade",
+   "Base.CircularSawblade_Half"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.816,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "sawblade",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clawhammer_head",
+  "name": "Claw Hammer Head",
+  "description": "Claw Hammer Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.ClawhammerHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.727,
+  "maxDurability": 0,
+  "icon": "CH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "club_hammer_head",
+  "name": "Club Hammer Head",
+  "description": "Club Hammer Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.ClubHammerHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.715,
+  "maxDurability": 0,
+  "icon": "CH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "coke",
+  "name": "Coke",
+  "description": "Coke. An industrial material.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "chemical",
+  "rarity": "common",
+  "reference": [
+   "Base.Coke"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.914,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "C",
+  "color": "#2B2B2B",
+  "burnSeconds": 40,
+  "art": {
+   "shape": "charcoal",
+   "colors": [
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "copper_ingot",
+  "name": "Copper Ingot",
+  "description": "Copper Ingot. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CopperIngot"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.268,
+  "maxDurability": 0,
+  "icon": "CI",
+  "color": "#B87333",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#B87333"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "copper_ore",
+  "name": "Copper Ore",
+  "description": "Copper Ore. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CopperOre"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.168,
+  "maxDurability": 0,
+  "icon": "CO",
+  "color": "#B87333",
+  "art": {
+   "shape": "ore",
+   "colors": [
+    "#B87333"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "copper_scrap",
+  "name": "Copper Scrap",
+  "description": "Copper Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CopperScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.234,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#B87333",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#B87333"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "copper_sheet",
+  "name": "Copper Sheet",
+  "description": "Copper Sheet. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CopperSheet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.213,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#B87333",
+  "art": {
+   "shape": "sheet_metal",
+   "colors": [
+    "#B87333"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_blade",
+  "name": "Crude Blade",
+  "description": "Crude Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.722,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword_blade",
+  "name": "Crude Sword Blade",
+  "description": "Crude Sword Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeSwordBlade",
+   "Base.CrudeSwordBlade_Broken"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.703,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword_blade_no_tang",
+  "name": "Crude Sword Blade No Tang",
+  "description": "Crude Sword Blade No Tang. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeSwordBlade_Broken_NoTang",
+   "Base.CrudeSwordBlade_NoTang"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.9,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword_blade_no_tang_short",
+  "name": "Crude Sword Blade No Tang Short",
+  "description": "Crude Sword Blade No Tang Short. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeShortSwordBlade_NoTang"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.785,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword_blade_short",
+  "name": "Crude Sword Blade Short",
+  "description": "Crude Sword Blade Short. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeShortSwordBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.809,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword_shard",
+  "name": "Crude Sword Shard",
+  "description": "Crude Sword Shard. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeSword_Shard"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.893,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fire_axe_head",
+  "name": "Fire Axe Head",
+  "description": "Fire Axe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.FireAxeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.92,
+  "maxDurability": 0,
+  "icon": "FA",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_hoe_head",
+  "name": "Garden Hoe Head",
+  "description": "Garden Hoe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenHoeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.848,
+  "maxDurability": 0,
+  "icon": "GH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_blowing_pipe",
+  "name": "Glass Blowing Pipe",
+  "description": "Glass Blowing Pipe. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.GlassBlowingPipe"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.09,
+  "maxDurability": 0,
+  "icon": "GB",
+  "color": "#9FC4C8",
+  "art": {
+   "shape": "pipe",
+   "colors": [
+    "#9FC4C8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_blowing_pipe_unfired",
+  "name": "Glass Blowing Pipe Unfired",
+  "description": "Glass Blowing Pipe Unfired. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.GlassBlowingPipeUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.066,
+  "maxDurability": 0,
+  "icon": "GB",
+  "color": "#9FC4C8",
+  "art": {
+   "shape": "pipe",
+   "colors": [
+    "#9FC4C8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gold_bar",
+  "name": "Gold Bar",
+  "description": "Gold Bar. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.GoldBar"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.155,
+  "maxDurability": 0,
+  "icon": "GB",
+  "color": "#C9A227",
+  "art": {
+   "shape": "bar",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gold_scrap",
+  "name": "Gold Scrap",
+  "description": "Gold Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.GoldScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.037,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#C9A227",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hacksaw_blade",
+  "name": "Hacksaw Blade",
+  "description": "Hacksaw Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.HacksawBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.721,
+  "maxDurability": 0,
+  "icon": "HB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_axe_head",
+  "name": "Hand Axe Head",
+  "description": "Hand Axe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.HandAxeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.764,
+  "maxDurability": 0,
+  "icon": "HA",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_scythe_blade",
+  "name": "Hand Scythe Blade",
+  "description": "Hand Scythe Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.HandScytheBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.761,
+  "maxDurability": 0,
+  "icon": "HS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.6
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hatchet_head_bone",
+  "name": "Hatchet Head Bone",
+  "description": "Hatchet Head Bone. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.HatchetHead_Bone"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.784,
+  "maxDurability": 0,
+  "icon": "HH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "heavy_chain_link",
+  "name": "Heavy Chain Link",
+  "description": "Heavy Chain Link. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.HeavyChainLink"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.322,
+  "maxDurability": 0,
+  "icon": "HC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "chain",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hunting_knife_blade",
+  "name": "Hunting Knife Blade",
+  "description": "Hunting Knife Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.HuntingKnifeBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.69,
+  "maxDurability": 0,
+  "icon": "HK",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "industrial_dye",
+  "name": "Industrial Dye",
+  "description": "Industrial Dye. An industrial material.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "chemical",
+  "rarity": "common",
+  "reference": [
+   "Base.IndustrialDye"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.02,
+  "maxDurability": 0,
+  "icon": "ID",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_band",
+  "name": "Iron Band",
+  "description": "Iron Band. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronBand"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.289,
+  "maxDurability": 0,
+  "icon": "IB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_band_small",
+  "name": "Small Iron Band",
+  "description": "Small Iron Band. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronBandSmall"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.133,
+  "maxDurability": 0,
+  "icon": "SI",
+  "color": "#5E6166",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_bar_mold",
+  "name": "Iron Bar Mold",
+  "description": "Iron Bar Mold. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronBarMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.034,
+  "maxDurability": 0,
+  "icon": "IB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "bar",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_block",
+  "name": "Iron Block",
+  "description": "Iron Block. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronBlock"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.359,
+  "maxDurability": 0,
+  "icon": "IB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_bloom",
+  "name": "Iron Bloom",
+  "description": "Iron Bloom. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronBloom"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.302,
+  "maxDurability": 0,
+  "icon": "IB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_chunk",
+  "name": "Iron Chunk",
+  "description": "Iron Chunk. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronChunk"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.255,
+  "maxDurability": 0,
+  "icon": "IC",
+  "color": "#5E6166",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_ingot_mold",
+  "name": "Iron Ingot Mold",
+  "description": "Iron Ingot Mold. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronIngotMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.32,
+  "maxDurability": 0,
+  "icon": "II",
+  "color": "#5E6166",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_piece",
+  "name": "Iron Piece",
+  "description": "Iron Piece. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronPiece"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.243,
+  "maxDurability": 0,
+  "icon": "IP",
+  "color": "#5E6166",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_scrap",
+  "name": "Iron Scrap",
+  "description": "Iron Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IronScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.086,
+  "maxDurability": 0,
+  "icon": "IS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "katana_blade",
+  "name": "Katana Blade",
+  "description": "Katana Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Katana_Blade",
+   "Base.Katana_Blade_Broken"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.884,
+  "maxDurability": 0,
+  "icon": "KB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.6
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "katana_shard",
+  "name": "Katana Shard",
+  "description": "Katana Shard. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Katana_Shard"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.916,
+  "maxDurability": 0,
+  "icon": "KS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.6
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_knife_blade",
+  "name": "Kitchen Knife Blade",
+  "description": "Kitchen Knife Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.KitchenKnifeBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.89,
+  "maxDurability": 0,
+  "icon": "KK",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_knife_blade",
+  "name": "Large Knife Blade",
+  "description": "Large Knife Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeKnifeBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.872,
+  "maxDurability": 0,
+  "icon": "LK",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_blade_crude",
+  "name": "Long Blade Crude",
+  "description": "Long Blade Crude. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.LongCrudeBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.737,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mace_head",
+  "name": "Mace Head",
+  "description": "Mace Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.MaceHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.73,
+  "maxDurability": 0,
+  "icon": "MH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "machete_blade",
+  "name": "Machete Blade",
+  "description": "Machete Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.MacheteBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.747,
+  "maxDurability": 0,
+  "icon": "MB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.45,
+    "curve": 0.6
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "machete_blade_no_tang",
+  "name": "Machete Blade No Tang",
+  "description": "Machete Blade No Tang. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.MacheteBlade_NoTang"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.866,
+  "maxDurability": 0,
+  "icon": "MB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.45,
+    "curve": 0.6
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "meat_cleaver_blade",
+  "name": "Meat Cleaver Blade",
+  "description": "Meat Cleaver Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.MeatCleaverBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.876,
+  "maxDurability": 0,
+  "icon": "MC",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "old_axe_head",
+  "name": "Old Axe Head",
+  "description": "Old Axe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.OldAxeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.824,
+  "maxDurability": 0,
+  "icon": "OA",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pick_axe_head",
+  "name": "Pick Axe Head",
+  "description": "Pick Axe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.PickAxeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.798,
+  "maxDurability": 0,
+  "icon": "PA",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_block_iron",
+  "name": "Pierced Block Iron",
+  "description": "Pierced Block Iron. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PiercedIronBlock"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.325,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_block_steel",
+  "name": "Pierced Block Steel",
+  "description": "Pierced Block Steel. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PiercedSteelBlock"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.372,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_chunk_iron",
+  "name": "Pierced Chunk Iron",
+  "description": "Pierced Chunk Iron. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PiercedIronChunk"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.199,
+  "maxDurability": 0,
+  "icon": "PC",
+  "color": "#5E6166",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_chunk_steel",
+  "name": "Pierced Chunk Steel",
+  "description": "Pierced Chunk Steel. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PiercedSteelChunk"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.296,
+  "maxDurability": 0,
+  "icon": "PC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_ingot_iron",
+  "name": "Pierced Ingot Iron",
+  "description": "Pierced Ingot Iron. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PiercedIronIngot"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.159,
+  "maxDurability": 0,
+  "icon": "PI",
+  "color": "#5E6166",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_ingot_steel",
+  "name": "Pierced Ingot Steel",
+  "description": "Pierced Ingot Steel. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PiercedSteelIngot"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.325,
+  "maxDurability": 0,
+  "icon": "PI",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "quicklime",
+  "name": "Quicklime",
+  "description": "Quicklime. An industrial material.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "chemical",
+  "rarity": "common",
+  "reference": [
+   "Base.Quicklime"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.99,
+  "maxDurability": 0,
+  "icon": "Q",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rake_head",
+  "name": "Rake Head",
+  "description": "Rake Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.RakeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.727,
+  "maxDurability": 0,
+  "icon": "RH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scrap_metal_industrial",
+  "name": "Metal Scrap",
+  "description": "Metal Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrapMetal"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.303,
+  "maxDurability": 0,
+  "icon": "MS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scythe_blade",
+  "name": "Scythe Blade",
+  "description": "Scythe Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.ScytheBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.916,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.6
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheet_metal",
+  "name": "Metal Sheet",
+  "description": "Metal Sheet. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SheetMetal"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.023,
+  "maxDurability": 0,
+  "icon": "MS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "sheet_metal",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_sword_blade",
+  "name": "Short Sword Blade",
+  "description": "Short Sword Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortSwordBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.752,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_sword_blade_no_tang",
+  "name": "Short Sword Blade No Tang",
+  "description": "Short Sword Blade No Tang. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortSwordBlade_NoTang"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.919,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "silver_bar",
+  "name": "Silver Bar",
+  "description": "Silver Bar. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "rare",
+  "reference": [
+   "Base.SilverBar"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.142,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "bar",
+   "colors": [
+    "#B8BCC2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "silver_scrap",
+  "name": "Silver Scrap",
+  "description": "Silver Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "rare",
+  "reference": [
+   "Base.SilverScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.103,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#B8BCC2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sledgehammer_head",
+  "name": "Sledgehammer Head",
+  "description": "Sledgehammer Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SledgehammerHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.738,
+  "maxDurability": 0,
+  "icon": "SH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_bar",
+  "name": "Small Bar",
+  "description": "Small Bar. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallGoldBar",
+   "Base.SmallSilverBar"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.062,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "bar",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_sawblade",
+  "name": "Small Saw Blade",
+  "description": "Small Saw Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallSawblade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.827,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "sawblade",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "r": 0.08
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_sheet",
+  "name": "Small Sheet",
+  "description": "Small Sheet. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallCopperSheet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.027,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "sheet_metal",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_sheet_metal",
+  "name": "Small Sheet Metal",
+  "description": "Small Sheet Metal. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallSheetMetal"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.034,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "sheet_metal",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smithing_hammer_head",
+  "name": "Smithing Hammer Head",
+  "description": "Smithing Hammer Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SmithingHammerHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.701,
+  "maxDurability": 0,
+  "icon": "SH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smoking_pipe",
+  "name": "Smoking Pipe",
+  "description": "Smoking Pipe. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SmokingPipe"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.083,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "pipe",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smoking_pipe_unfired",
+  "name": "Smoking Pipe Unfired",
+  "description": "Smoking Pipe Unfired. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SmokingPipeUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.048,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "pipe",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spade_head_forged",
+  "name": "Spade Head Forged",
+  "description": "Spade Head Forged. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SpadeHead_Forged"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.866,
+  "maxDurability": 0,
+  "icon": "SH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_head",
+  "name": "Head Spear",
+  "description": "Head Spear. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.717,
+  "maxDurability": 0,
+  "icon": "HS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_head_long",
+  "name": "Long Head Spear",
+  "description": "Long Head Spear. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearLongHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.708,
+  "maxDurability": 0,
+  "icon": "LH",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_bar_mold",
+  "name": "Steel Bar Mold",
+  "description": "Steel Bar Mold. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelBarMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.375,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "bar",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_block",
+  "name": "Steel Block",
+  "description": "Steel Block. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelBlock"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.223,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_chunk",
+  "name": "Steel Chunk",
+  "description": "Steel Chunk. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelChunk"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.367,
+  "maxDurability": 0,
+  "icon": "SC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_ingot",
+  "name": "Steel Ingot",
+  "description": "Steel Ingot. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelIngot"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.321,
+  "maxDurability": 0,
+  "icon": "SI",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_ingot_mold",
+  "name": "Steel Ingot Mold",
+  "description": "Steel Ingot Mold. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelIngotMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.048,
+  "maxDurability": 0,
+  "icon": "SI",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_piece",
+  "name": "Steel Piece",
+  "description": "Steel Piece. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelPiece"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.143,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_scrap",
+  "name": "Steel Scrap",
+  "description": "Steel Scrap. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelScrap"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.102,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "scrap",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_slug",
+  "name": "Steel Slug",
+  "description": "Steel Slug. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelSlug"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.356,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ingot",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_axe_head",
+  "name": "Stone Axe Head",
+  "description": "Stone Axe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneAxeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.892,
+  "maxDurability": 0,
+  "icon": "SA",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_blade",
+  "name": "Stone Blade",
+  "description": "Stone Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneBlade"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.729,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_blade_long",
+  "name": "Long Stone Blade",
+  "description": "Long Stone Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneBladeLong"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.828,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.2,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_mace_head",
+  "name": "Stone Mace Head",
+  "description": "Stone Mace Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneMaceHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.75,
+  "maxDurability": 0,
+  "icon": "SM",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_maul_head",
+  "name": "Stone Maul Head",
+  "description": "Stone Maul Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneMaulHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.771,
+  "maxDurability": 0,
+  "icon": "SM",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sword_blade",
+  "name": "Sword Blade",
+  "description": "Sword Blade. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SwordBlade",
+   "Base.SwordBlade_Broken"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.696,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sword_blade_no_tang",
+  "name": "Sword Blade No Tang",
+  "description": "Sword Blade No Tang. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.SwordBlade_Broken_NoTang",
+   "Base.SwordBlade_NoTang"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.709,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sword_shard",
+  "name": "Sword Shard",
+  "description": "Sword Shard. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.Sword_Shard"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.738,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sword_shard_scrap",
+  "name": "Sword Shard Scrap",
+  "description": "Sword Shard Scrap. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.Sword_Scrap_Shard"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.777,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#5E6166",
+  "art": {
+   "shape": "blade_blank",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "l": 0.75,
+    "curve": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wallpaper_paste_powder",
+  "name": "Wallpaper Paste Powder",
+  "description": "Wallpaper Paste Powder. An industrial material.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "chemical",
+  "rarity": "common",
+  "reference": [
+   "Base.WallpaperPastePowder"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.069,
+  "maxDurability": 0,
+  "icon": "WP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wire_stack",
+  "name": "Wire Stack",
+  "description": "Wire Stack. Metal stock.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.WireStack"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.153,
+  "maxDurability": 0,
+  "icon": "WS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wire_coil",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wood_axe_head",
+  "name": "Wood Axe Head",
+  "description": "Wood Axe Head. A forged part, fitted to a handle at a workbench.",
+  "category": "Processed",
+  "family": "industrial_material",
+  "subcategory": "forged_component",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodAxeHead"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.696,
+  "maxDurability": 0,
+  "icon": "WA",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tool_head",
+   "colors": [
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

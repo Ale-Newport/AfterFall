@@ -1,0 +1,420 @@
+[
+ {
+  "id": "ammo_straps",
+  "name": "Ammo Straps",
+  "description": "Ammo Straps. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "sling",
+  "rarity": "rare",
+  "reference": [
+   "Base.AmmoStraps"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "AS",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "choke_tube",
+  "name": "Choke Tube",
+  "description": "Choke Tube. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "barrel",
+  "rarity": "rare",
+  "reference": [
+   "Base.ChokeTubeFull"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "CT",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "choke_tube_improved",
+  "name": "Choke Tube Improved",
+  "description": "Choke Tube Improved. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "barrel",
+  "rarity": "rare",
+  "reference": [
+   "Base.ChokeTubeImproved"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "CT",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gun_light",
+  "name": "Light Gun",
+  "description": "Light Gun. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "other",
+  "rarity": "rare",
+  "reference": [
+   "Base.GunLight"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "LG",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "laser",
+  "name": "Laser",
+  "description": "Laser. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "scope",
+  "rarity": "rare",
+  "reference": [
+   "Base.Laser"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "L",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "recoil_pad",
+  "name": "Recoil Pad",
+  "description": "Recoil Pad. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "stock",
+  "rarity": "rare",
+  "reference": [
+   "Base.RecoilPad"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "RP",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "red_dot",
+  "name": "Red Dot",
+  "description": "Red Dot. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "other",
+  "rarity": "rare",
+  "reference": [
+   "Base.RedDot"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "RD",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tritium_sights",
+  "name": "Tritium Sights",
+  "description": "Tritium Sights. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "scope",
+  "rarity": "rare",
+  "reference": [
+   "Base.TritiumSights"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "TS",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "gun_part",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "x2_scope",
+  "name": "2x Scope",
+  "description": "2x Scope. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "scope",
+  "rarity": "rare",
+  "reference": [
+   "Base.x2Scope"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "2S",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "scope",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "x4_scope",
+  "name": "4x Scope",
+  "description": "4x Scope. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "scope",
+  "rarity": "rare",
+  "reference": [
+   "Base.x4Scope"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "4S",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "scope",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "x8_scope",
+  "name": "8x Scope",
+  "description": "8x Scope. A firearm accessory.",
+  "category": "Mechanical",
+  "family": "weapon_part",
+  "subcategory": "scope",
+  "rarity": "rare",
+  "reference": [
+   "Base.x8Scope"
+  ],
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "weapon_part"
+  ],
+  "icon": "8S",
+  "color": "#2B2B2E",
+  "art": {
+   "shape": "scope",
+   "colors": [
+    "#2B2B2E",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

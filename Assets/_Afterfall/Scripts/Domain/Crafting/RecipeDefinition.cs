@@ -27,6 +27,9 @@ namespace Afterfall.Domain.Crafting
 
         public string Category { get; set; } = "General";
 
+        /// <summary>The recipe pack it came from (Content/Recipes), empty for the core recipes.json.</summary>
+        public string Pack { get; set; } = "";
+
         public bool IsHandRecipe => string.IsNullOrEmpty(Station);
 
         public override string ToString() => Id;

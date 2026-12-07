@@ -152,6 +152,7 @@ namespace Afterfall.Services
             {
                 var rng = DeterministicRandom.Derive(w.Seed, "loot:" + cs.Key);
                 foreach (ItemAmount a in table.Roll(rng, w.Settings.LootAbundance)) s.Storage.AddUpTo(a.ItemId, a.Quantity);
+                CatalogLoot.Fill(content, s.Storage, cs.LootTable, w.Seed, cs.Key, w.Settings.LootAbundance);
             }
             s.Touched = false;
             w.AddStructure(s);

@@ -1,0 +1,991 @@
+[
+ {
+  "id": "butcher_bull_head_angus",
+  "name": "Butcher Angus Bull Head",
+  "inputs": [
+   "bull_head_angus:1"
+  ],
+  "outputs": [
+   "bull_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_bull_head_holstein",
+  "name": "Butcher Holstein Bull Head",
+  "inputs": [
+   "bull_head_holstein:1"
+  ],
+  "outputs": [
+   "bull_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_bull_head_simmental",
+  "name": "Butcher Simmental Bull Head",
+  "inputs": [
+   "bull_head_simmental:1"
+  ],
+  "outputs": [
+   "bull_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_calf_head_angus",
+  "name": "Butcher Angus Calf Head",
+  "inputs": [
+   "calf_head_angus:1"
+  ],
+  "outputs": [
+   "calf_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_calf_head_holstein",
+  "name": "Butcher Holstein Calf Head",
+  "inputs": [
+   "calf_head_holstein:1"
+  ],
+  "outputs": [
+   "calf_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_calf_head_simmental",
+  "name": "Butcher Simmental Calf Head",
+  "inputs": [
+   "calf_head_simmental:1"
+  ],
+  "outputs": [
+   "calf_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_chicken_chick_head",
+  "name": "Butcher Chicken Chick Head",
+  "inputs": [
+   "chicken_chick_head:1"
+  ],
+  "outputs": [
+   "chicken_chick_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_chicken_hen_head",
+  "name": "Butcher Chicken Hen Head",
+  "inputs": [
+   "chicken_hen_head:1"
+  ],
+  "outputs": [
+   "chicken_hen_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_chicken_rooster_head",
+  "name": "Butcher Chicken Rooster Head",
+  "inputs": [
+   "chicken_rooster_head:1"
+  ],
+  "outputs": [
+   "chicken_rooster_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_cow_head_angus",
+  "name": "Butcher Angus Cow Head",
+  "inputs": [
+   "cow_head_angus:1"
+  ],
+  "outputs": [
+   "cow_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_cow_head_holstein",
+  "name": "Butcher Holstein Cow Head",
+  "inputs": [
+   "cow_head_holstein:1"
+  ],
+  "outputs": [
+   "cow_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_cow_head_simmental",
+  "name": "Butcher Simmental Cow Head",
+  "inputs": [
+   "cow_head_simmental:1"
+  ],
+  "outputs": [
+   "cow_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_deer_buck_head",
+  "name": "Butcher Deer Buck Head",
+  "inputs": [
+   "deer_buck_head:1"
+  ],
+  "outputs": [
+   "deer_stag_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_deer_doe_head",
+  "name": "Butcher Deer Doe Head",
+  "inputs": [
+   "deer_doe_head:1"
+  ],
+  "outputs": [
+   "deer_doe_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_deer_fawn_head",
+  "name": "Butcher Deer Fawn Head",
+  "inputs": [
+   "deer_fawn_head:1"
+  ],
+  "outputs": [
+   "deer_fawn_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_pig_boar_head",
+  "name": "Butcher Pig Boar Head",
+  "inputs": [
+   "pig_boar_head:1"
+  ],
+  "outputs": [
+   "pig_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "pig_tusk:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_pig_piglet_head",
+  "name": "Butcher Pig Piglet Head",
+  "inputs": [
+   "pig_piglet_head:1"
+  ],
+  "outputs": [
+   "piglet_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_pig_sow_head",
+  "name": "Butcher Pig Sow Head",
+  "inputs": [
+   "pig_sow_head:1"
+  ],
+  "outputs": [
+   "pig_skull:1",
+   "animal_brain:1",
+   "steak:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_rabbit_head_appalachian",
+  "name": "Butcher Appalachian Rabbit Head",
+  "inputs": [
+   "rabbit_head_appalachian:1"
+  ],
+  "outputs": [
+   "rabbit_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_rabbit_head_swamp",
+  "name": "Butcher Swamp Rabbit Head",
+  "inputs": [
+   "rabbit_head_swamp:1"
+  ],
+  "outputs": [
+   "rabbit_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_rabbit_head_tail_cotton",
+  "name": "Butcher Cotton Rabbit Head Tail",
+  "inputs": [
+   "rabbit_head_tail_cotton:1"
+  ],
+  "outputs": [
+   "rabbit_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_rabbit_kitten_head_appalachian",
+  "name": "Butcher Appalachian Rabbit Kitten Head",
+  "inputs": [
+   "rabbit_kitten_head_appalachian:1"
+  ],
+  "outputs": [
+   "rabbit_kitten_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_rabbit_kitten_head_swamp",
+  "name": "Butcher Swamp Rabbit Kitten Head",
+  "inputs": [
+   "rabbit_kitten_head_swamp:1"
+  ],
+  "outputs": [
+   "rabbit_kitten_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_rabbit_kitten_head_tail_cotton",
+  "name": "Butcher Cotton Rabbit Kitten Head Tail",
+  "inputs": [
+   "rabbit_kitten_head_tail_cotton:1"
+  ],
+  "outputs": [
+   "rabbit_kitten_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_raccoon_boar_head",
+  "name": "Butcher Raccoon Boar Head",
+  "inputs": [
+   "raccoon_boar_head:1"
+  ],
+  "outputs": [
+   "raccoon_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_raccoon_kit_head",
+  "name": "Butcher Raccoon Kit Head",
+  "inputs": [
+   "raccoon_kit_head:1"
+  ],
+  "outputs": [
+   "raccoon_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_raccoon_sow_head",
+  "name": "Butcher Raccoon Sow Head",
+  "inputs": [
+   "raccoon_sow_head:1"
+  ],
+  "outputs": [
+   "raccoon_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_sheep_ewe_head",
+  "name": "Butcher Sheep Ewe Head",
+  "inputs": [
+   "sheep_ewe_head:1"
+  ],
+  "outputs": [
+   "sheep_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_sheep_lamb_head",
+  "name": "Butcher Sheep Lamb Head",
+  "inputs": [
+   "sheep_lamb_head:1"
+  ],
+  "outputs": [
+   "lamb_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_sheep_ram_head",
+  "name": "Butcher Sheep Ram Head",
+  "inputs": [
+   "sheep_ram_head:1"
+  ],
+  "outputs": [
+   "ram_skull:1",
+   "animal_brain:1",
+   "steak:1",
+   "herbivore_teeth:2"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_turkey_gobbler_head",
+  "name": "Butcher Turkey Gobbler Head",
+  "inputs": [
+   "turkey_gobbler_head:1"
+  ],
+  "outputs": [
+   "turkey_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_turkey_hen_head",
+  "name": "Butcher Turkey Hen Head",
+  "inputs": [
+   "turkey_hen_head:1"
+  ],
+  "outputs": [
+   "turkey_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "butcher_turkey_poult_head",
+  "name": "Butcher Turkey Poult Head",
+  "inputs": [
+   "turkey_poult_head:1"
+  ],
+  "outputs": [
+   "turkey_poult_skull:1",
+   "animal_brain_small:1",
+   "smallanimalmeat:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_bull_skull",
+  "name": "Break up Bull Skull",
+  "inputs": [
+   "bull_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_calf_skull",
+  "name": "Break up Calf Skull",
+  "inputs": [
+   "calf_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_chicken_chick_skull",
+  "name": "Break up Chicken Chick Skull",
+  "inputs": [
+   "chicken_chick_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_chicken_hen_skull",
+  "name": "Break up Chicken Hen Skull",
+  "inputs": [
+   "chicken_hen_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_chicken_rooster_skull",
+  "name": "Break up Chicken Rooster Skull",
+  "inputs": [
+   "chicken_rooster_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_cow_skull",
+  "name": "Break up Cow Skull",
+  "inputs": [
+   "cow_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_deer_doe_skull",
+  "name": "Break up Deer Doe Skull",
+  "inputs": [
+   "deer_doe_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_deer_fawn_skull",
+  "name": "Break up Deer Fawn Skull",
+  "inputs": [
+   "deer_fawn_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_deer_stag_skull",
+  "name": "Break up Deer Stag Skull",
+  "inputs": [
+   "deer_stag_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_earring_bird_skull",
+  "name": "Break up Bird Skull Earring",
+  "inputs": [
+   "earring_bird_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_hominid_skull",
+  "name": "Break up Hominid Skull",
+  "inputs": [
+   "hominid_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_hominid_skull_partial",
+  "name": "Break up Hominid Skull Partial",
+  "inputs": [
+   "hominid_skull_partial:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_lamb_skull",
+  "name": "Break up Lamb Skull",
+  "inputs": [
+   "lamb_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_pig_skull",
+  "name": "Break up Pig Skull",
+  "inputs": [
+   "pig_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_piglet_skull",
+  "name": "Break up Piglet Skull",
+  "inputs": [
+   "piglet_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_rabbit_kitten_skull",
+  "name": "Break up Rabbit Kitten Skull",
+  "inputs": [
+   "rabbit_kitten_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_rabbit_skull",
+  "name": "Break up Rabbit Skull",
+  "inputs": [
+   "rabbit_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_raccoon_skull",
+  "name": "Break up Raccoon Skull",
+  "inputs": [
+   "raccoon_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_ram_skull",
+  "name": "Break up Ram Skull",
+  "inputs": [
+   "ram_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_sheep_skull",
+  "name": "Break up Sheep Skull",
+  "inputs": [
+   "sheep_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:4"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_turkey_poult_skull",
+  "name": "Break up Turkey Poult Skull",
+  "inputs": [
+   "turkey_poult_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "crush_turkey_skull",
+  "name": "Break up Turkey Skull",
+  "inputs": [
+   "turkey_skull:1"
+  ],
+  "outputs": [
+   "small_animal_bone:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "craft_sharp_fragment_bone",
+  "name": "Sharp Fragment Bone",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "sharp_fragment_bone:2"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_bone_bead_large",
+  "name": "Large Bone Bead",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "bone_bead_large:4"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_needle_bone",
+  "name": "Needle Bone",
+  "inputs": [
+   "sharp_fragment_bone:1"
+  ],
+  "outputs": [
+   "needle_bone:2"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_fishing_hook_bone",
+  "name": "Fishing Hook Bone",
+  "inputs": [
+   "sharp_fragment_bone:1"
+  ],
+  "outputs": [
+   "fishing_hook_bone:2"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_awl_bone",
+  "name": "Awl Bone",
+  "inputs": [
+   "sharp_fragment_bone:1"
+  ],
+  "outputs": [
+   "awl_bone:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_hatchet_head_bone",
+  "name": "Hatchet Head Bone",
+  "inputs": [
+   "small_animal_bone:3"
+  ],
+  "outputs": [
+   "hatchet_head_bone:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_necklace_teeth",
+  "name": "Teeth Necklace",
+  "inputs": [
+   "herbivore_teeth:6",
+   "twine:1"
+  ],
+  "outputs": [
+   "necklace_teeth:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_necklace_boar_tusk",
+  "name": "Boar Tusk Necklace",
+  "inputs": [
+   "pig_tusk:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "necklace_boar_tusk:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_necklace_choker_bone",
+  "name": "Choker Bone",
+  "inputs": [
+   "bone_bead_large:6",
+   "twine:1"
+  ],
+  "outputs": [
+   "necklace_choker_bone:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_thread_sinew",
+  "name": "Thread Sinew",
+  "inputs": [
+   "animal_sinew:1"
+  ],
+  "outputs": [
+   "thread_sinew:3"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_pillow_crafted",
+  "name": "Crafted Pillow",
+  "inputs": [
+   "chicken_feather:12",
+   "cloth:2"
+  ],
+  "outputs": [
+   "pillow_crafted:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "craft_pillow",
+  "name": "Pillow (Turkey Feather)",
+  "inputs": [
+   "turkey_feather:8",
+   "cloth:2"
+  ],
+  "outputs": [
+   "pillow:1"
+  ],
+  "duration": 4.0,
+  "category": "Bone and feather"
+ },
+ {
+  "id": "render_brain_glue",
+  "name": "Glue (Brain)",
+  "inputs": [
+   "brain:1",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "glue:2",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "duration": 10.0,
+  "category": "Butchering"
+ },
+ {
+  "id": "tan_with_animal_brain",
+  "name": "Leather Crude (Animal Brain)",
+  "inputs": [
+   "deer_hide:1",
+   "animal_brain:1"
+  ],
+  "outputs": [
+   "leather_crude:2"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tanning"
+ },
+ {
+  "id": "tan_with_animal_brain_small",
+  "name": "Leather Crude (Small Animal Brain)",
+  "inputs": [
+   "deer_hide:1",
+   "animal_brain_small:1"
+  ],
+  "outputs": [
+   "leather_crude:2"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tanning"
+ }
+]

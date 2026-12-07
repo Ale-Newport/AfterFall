@@ -1,0 +1,11305 @@
+[
+ {
+  "id": "axe_cleaver_scrap",
+  "name": "Axe Cleaver Scrap",
+  "description": "Axe Cleaver Scrap. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.Axe_ScrapCleaver"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.939,
+  "maxDurability": 434,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "AC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 11.2,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.0,
+   "wearPerUse": 1,
+   "gatherPower": 1.0
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ],
+   "p": {
+    "l": 0.4
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "axe_sawblade",
+  "name": "Axe Saw Blade",
+  "description": "Axe Saw Blade. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.Axe_Sawblade"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.354,
+  "maxDurability": 422,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "AS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 21.6,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Auto",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 13.7,
+   "wearPerUse": 1,
+   "gatherPower": 1.4
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ],
+   "p": {
+    "l": 0.85
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "axe_sawblade_hatchet",
+  "name": "Axe Saw Blade Hatchet",
+  "description": "Axe Saw Blade Hatchet. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.Axe_Sawblade_Hatchet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.867,
+  "maxDurability": 338,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "AS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 13.5,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.1,
+   "wearPerUse": 1,
+   "gatherPower": 1.0
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ],
+   "p": {
+    "l": 0.4
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "axe_stone",
+  "name": "Axe Stone",
+  "description": "Axe Stone. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.AxeStone"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.251,
+  "maxDurability": 441,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "AS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 17.6,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Auto",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 11.9,
+   "wearPerUse": 1,
+   "gatherPower": 1.4
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ],
+   "p": {
+    "l": 0.85
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "badminton_racket",
+  "name": "Badminton Racket",
+  "description": "Badminton Racket. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sports",
+  "rarity": "common",
+  "reference": [
+   "Base.BadmintonRacket"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.512,
+  "maxDurability": 407,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.9,
+   "cooldown": 0.8,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "golf_club"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "banjo_neck",
+  "name": "Banjo Neck",
+  "description": "Banjo Neck. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.BanjoNeck_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.929,
+  "maxDurability": 368,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.6,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bar_bell",
+  "name": "Bar Bell",
+  "description": "Bar Bell. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.BarBell"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.042,
+  "maxDurability": 472,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.1,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bar_bell_forged",
+  "name": "Bar Bell Forged",
+  "description": "Bar Bell Forged. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.BarBell_Forged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.025,
+  "maxDurability": 399,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.9,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 10.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat",
+  "name": "Baseball Bat",
+  "description": "Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat",
+   "Base.BaseballBat_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.044,
+  "maxDurability": 342,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.1,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 10.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_bolts_metal",
+  "name": "Metal Bolts Baseball Bat",
+  "description": "Metal Bolts Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Metal_Bolts"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.068,
+  "maxDurability": 456,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.9,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_can",
+  "name": "Baseball Bat Can",
+  "description": "Baseball Bat Can. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Can"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.014,
+  "maxDurability": 340,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.7,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_crafted",
+  "name": "Crafted Baseball Bat",
+  "description": "Crafted Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Crafted"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.115,
+  "maxDurability": 409,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.5,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 10.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_garden_fork_head",
+  "name": "Garden Fork Head Baseball Bat",
+  "description": "Garden Fork Head Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_GardenForkHead"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.078,
+  "maxDurability": 367,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.1,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_metal",
+  "name": "Metal Baseball Bat",
+  "description": "Metal Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Metal"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.073,
+  "maxDurability": 474,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.7,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 10.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_nails",
+  "name": "Nails Baseball Bat",
+  "description": "Nails Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Broken_Nails",
+   "Base.BaseballBat_Nails"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.964,
+  "maxDurability": 475,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.5,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_rail_spike",
+  "name": "Rail Spike Baseball Bat",
+  "description": "Rail Spike Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_RailSpike"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.069,
+  "maxDurability": 403,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.1,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_rake_head",
+  "name": "Rake Head Baseball Bat",
+  "description": "Rake Head Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_RakeHead"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.115,
+  "maxDurability": 451,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.7,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_sawblade",
+  "name": "Saw Blade Baseball Bat",
+  "description": "Saw Blade Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Sawblade"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.966,
+  "maxDurability": 391,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.0,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_sawblade_metal",
+  "name": "Metal Saw Blade Baseball Bat",
+  "description": "Metal Saw Blade Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Metal_Sawblade"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.946,
+  "maxDurability": 333,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.3,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_sheet_scrap",
+  "name": "Sheet Scrap Baseball Bat",
+  "description": "Sheet Scrap Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_ScrapSheet"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.961,
+  "maxDurability": 336,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.8,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baseball_bat_spiked",
+  "name": "Spiked Baseball Bat",
+  "description": "Spiked Baseball Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.BaseballBat_Spiked"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.94,
+  "maxDurability": 370,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.9,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.84
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "block_mace",
+  "name": "Block Mace",
+  "description": "Block Mace. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.BlockMace"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.897,
+  "maxDurability": 428,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.7,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "block_maul",
+  "name": "Block Maul",
+  "description": "Block Maul. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.BlockMaul"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.517,
+  "maxDurability": 366,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.0,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "blue_pen",
+  "name": "Blue Pen",
+  "description": "Blue Pen. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.BluePen"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.408,
+  "maxDurability": 332,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.6,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pen"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bone_club",
+  "name": "Bone Club",
+  "description": "Bone Club. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.BoneClub"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.093,
+  "maxDurability": 387,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bone_club_spiked",
+  "name": "Spiked Bone Club",
+  "description": "Spiked Bone Club. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.BoneClub_Spiked"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.05,
+  "maxDurability": 413,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.9,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bowling_pin",
+  "name": "Bowling Pin",
+  "description": "Bowling Pin. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.BowlingPin"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.387,
+  "maxDurability": 473,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.5,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bowling_pin"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bowling_pin_nails",
+  "name": "Nails Bowling Pin",
+  "description": "Nails Bowling Pin. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.BowlingPin_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.437,
+  "maxDurability": 429,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.1,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bowling_pin",
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "branch",
+  "name": "Branch",
+  "description": "Branch. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.Branch_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.009,
+  "maxDurability": 466,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "B",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.5,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "branch_nails",
+  "name": "Branch Nails",
+  "description": "Branch Nails. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.Branch_Broken_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.095,
+  "maxDurability": 333,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brass_nameplate",
+  "name": "Brass Nameplate",
+  "description": "Brass Nameplate. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.BrassNameplate"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.388,
+  "maxDurability": 395,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.4,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "nameplate"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broom",
+  "name": "Broom",
+  "description": "Broom. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Broom"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.047,
+  "maxDurability": 362,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "B",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.5,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "broom"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broom_barbed_wire",
+  "name": "Broom Barbed Wire",
+  "description": "Broom Barbed Wire. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Broom_BarbedWire"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.093,
+  "maxDurability": 345,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.9,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 8.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "broom"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broom_twig",
+  "name": "Broom Twig",
+  "description": "Broom Twig. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Broom_Twig"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.331,
+  "maxDurability": 437,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.5,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "broom"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_mace_metal",
+  "name": "Metal Bucket Mace",
+  "description": "Metal Bucket Mace. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketMace_Metal"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.355,
+  "maxDurability": 328,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.3,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_mace_wood",
+  "name": "Bucket Mace Wood",
+  "description": "Bucket Mace Wood. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketMace_Wood"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.114,
+  "maxDurability": 359,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.1,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "canoe_paddle",
+  "name": "Canoe Paddle",
+  "description": "Canoe Paddle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.CanoePadel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.944,
+  "maxDurability": 374,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.3,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "canoe_paddle_x",
+  "name": "Canoe Paddle X",
+  "description": "Canoe Paddle X. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.CanoePadelX2",
+   "Base.CanoePadelX2_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.016,
+  "maxDurability": 407,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.1,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chair_leg",
+  "name": "Chair Leg",
+  "description": "Chair Leg. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.ChairLeg"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.98,
+  "maxDurability": 359,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CL",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.3,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chair_leg_nails",
+  "name": "Nails Chair Leg",
+  "description": "Nails Chair Leg. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.ChairLeg_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.082,
+  "maxDurability": 326,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.9,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "closed_umbrella",
+  "name": "Closed Umbrella",
+  "description": "Closed Umbrella. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "household",
+  "rarity": "common",
+  "reference": [
+   "Base.ClosedUmbrellaBlack",
+   "Base.ClosedUmbrellaBlue",
+   "Base.ClosedUmbrellaRed",
+   "Base.ClosedUmbrellaTINTED",
+   "Base.ClosedUmbrellaWhite"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.352,
+  "maxDurability": 379,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CU",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.9,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "umbrella"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_knife",
+  "name": "Crude Knife",
+  "description": "Crude Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.319,
+  "maxDurability": 99,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.3,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword",
+  "name": "Crude Sword",
+  "description": "Crude Sword. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sword",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeSword",
+   "Base.CrudeSword_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.395,
+  "maxDurability": 116,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.8,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 11.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 0.7
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_sword_short",
+  "name": "Crude Sword Short",
+  "description": "Crude Sword Short. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sword",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeShortSword"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.192,
+  "maxDurability": 108,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.4,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 11.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 0.7
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_bone",
+  "name": "Bone Cudgel",
+  "description": "Bone Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.922,
+  "maxDurability": 364,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_brake",
+  "name": "Brake Cudgel",
+  "description": "Brake Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_Brake"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.853,
+  "maxDurability": 420,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.1,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_garden_fork_head",
+  "name": "Garden Fork Head Cudgel",
+  "description": "Garden Fork Head Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_GardenForkHead"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.937,
+  "maxDurability": 463,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_nails",
+  "name": "Nails Cudgel",
+  "description": "Nails Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.115,
+  "maxDurability": 418,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.8,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_railspike",
+  "name": "Rail Spike Cudgel",
+  "description": "Rail Spike Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_Railspike"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.974,
+  "maxDurability": 453,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.6,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_sawblade",
+  "name": "Saw Blade Cudgel",
+  "description": "Saw Blade Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_Sawblade"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.078,
+  "maxDurability": 476,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.3,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_sheet_scrap",
+  "name": "Sheet Scrap Cudgel",
+  "description": "Sheet Scrap Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_ScrapSheet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.011,
+  "maxDurability": 409,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.0,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_spade_head",
+  "name": "Spade Head Cudgel",
+  "description": "Spade Head Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_SpadeHead"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.905,
+  "maxDurability": 321,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.0,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cudgel_spike",
+  "name": "Spike Cudgel",
+  "description": "Spike Cudgel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Cudgel_Spike"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.112,
+  "maxDurability": 321,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.3,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dumb_bell",
+  "name": "Dumb Bell",
+  "description": "Dumb Bell. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.DumbBell"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.01,
+  "maxDurability": 329,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "DB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.8,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dumb_bell_forged",
+  "name": "Dumb Bell Forged",
+  "description": "Dumb Bell Forged. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.DumbBell_Forged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.944,
+  "maxDurability": 390,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "DB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.2,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "engine_maul",
+  "name": "Engine Maul",
+  "description": "Engine Maul. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.EngineMaul"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.919,
+  "maxDurability": 424,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "EM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.1,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "field_hockey_stick",
+  "name": "Field Hockey Stick",
+  "description": "Field Hockey Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.FieldHockeyStick",
+   "Base.FieldHockeyStick_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.648,
+  "maxDurability": 415,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.6,
+   "cooldown": 0.85,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hockey_stick"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "field_hockey_stick_nails",
+  "name": "Nails Field Hockey Stick",
+  "description": "Nails Field Hockey Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.FieldHockeyStick_Broken_Nails",
+   "Base.FieldHockeyStick_Nails"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.685,
+  "maxDurability": 330,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.0,
+   "cooldown": 0.85,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hockey_stick"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "field_hockey_stick_sawblade",
+  "name": "Saw Blade Field Hockey Stick",
+  "description": "Saw Blade Field Hockey Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.FieldHockeyStick_Sawblade"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.619,
+  "maxDurability": 419,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.8,
+   "cooldown": 0.85,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hockey_stick"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fighting_knife",
+  "name": "Fighting Knife",
+  "description": "Fighting Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.FightingKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.294,
+  "maxDurability": 420,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.7,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "firewood_nails",
+  "name": "Firewood Nails",
+  "description": "Firewood Nails. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Firewood_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.017,
+  "maxDurability": 366,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.1,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flint_knife",
+  "name": "Flint Knife",
+  "description": "Flint Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.FlintKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.258,
+  "maxDurability": 431,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.8,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flint_nodule",
+  "name": "Flint Nodule",
+  "description": "Flint Nodule. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.FlintNodule"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.358,
+  "maxDurability": 393,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.5,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "stone_tool"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_fork_head",
+  "name": "Garden Fork Head",
+  "description": "Garden Fork Head. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "household",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenForkHead"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.026,
+  "maxDurability": 475,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_fork_head_forged",
+  "name": "Garden Fork Head Forged",
+  "description": "Garden Fork Head Forged. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "household",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenForkHead_Forged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.017,
+  "maxDurability": 329,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.4,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_tool_handle",
+  "name": "Garden Tool Handle",
+  "description": "Garden Tool Handle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenToolHandle_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.443,
+  "maxDurability": 429,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.6,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 7.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gavel",
+  "name": "Gavel",
+  "description": "Gavel. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Gavel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.456,
+  "maxDurability": 446,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "G",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.8,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mallet"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_shiv",
+  "name": "Glass Shiv",
+  "description": "Glass Shiv. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.GlassShiv"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.316,
+  "maxDurability": 131,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.4,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "golfclub",
+  "name": "Golf Club",
+  "description": "Golf Club. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Golfclub"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.403,
+  "maxDurability": 321,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.6,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "golf_club"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "green_pen",
+  "name": "Green Pen",
+  "description": "Green Pen. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.GreenPen"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.42,
+  "maxDurability": 356,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.5,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pen"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "guitar_acoustic_neck",
+  "name": "Guitar Acoustic Neck",
+  "description": "Guitar Acoustic Neck. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.GuitarAcousticNeck_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.939,
+  "maxDurability": 421,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.1,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "guitar_electric_bass_neck",
+  "name": "Guitar Electric Bass Neck",
+  "description": "Guitar Electric Bass Neck. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.GuitarElectricBassNeck_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.061,
+  "maxDurability": 474,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GE",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.3,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "guitar_electric_neck",
+  "name": "Guitar Electric Neck",
+  "description": "Guitar Electric Neck. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.GuitarElectricNeck_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.898,
+  "maxDurability": 415,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GE",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.8,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_shovel",
+  "name": "Hand Shovel",
+  "description": "Hand Shovel. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.HandShovel"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.035,
+  "maxDurability": 407,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.5,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "handguard_dagger",
+  "name": "Hand-Guard Dagger",
+  "description": "Hand-Guard Dagger. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.HandguardDagger"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.305,
+  "maxDurability": 402,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HD",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.3,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "handle",
+  "name": "Handle",
+  "description": "Handle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Handle"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.376,
+  "maxDurability": 321,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "H",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.9,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "handle_can",
+  "name": "Handle Can",
+  "description": "Handle Can. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Handle_Can"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.389,
+  "maxDurability": 332,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.4,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "handle_nails",
+  "name": "Nails Handle",
+  "description": "Nails Handle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Handle_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.425,
+  "maxDurability": 409,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.2,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hatchet_bone",
+  "name": "Hatchet Bone",
+  "description": "Hatchet Bone. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.Hatchet_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.057,
+  "maxDurability": 471,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 10.9,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.9,
+   "wearPerUse": 1,
+   "gatherPower": 1.0
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ],
+   "p": {
+    "l": 0.4
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hunting_knife",
+  "name": "Hunting Knife",
+  "description": "Hunting Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.HuntingKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.274,
+  "maxDurability": 389,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.7,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hunting_knife_forged",
+  "name": "Hunting Knife Forged",
+  "description": "Hunting Knife Forged. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.HuntingKnifeForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.294,
+  "maxDurability": 406,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.7,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ice_hockey_stick",
+  "name": "Ice Hockey Stick",
+  "description": "Ice Hockey Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.IceHockeyStick"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.683,
+  "maxDurability": 394,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "IH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.2,
+   "cooldown": 0.85,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hockey_stick"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ice_hockey_stick_barbed_wire",
+  "name": "Ice Hockey Stick Barbed Wire",
+  "description": "Ice Hockey Stick Barbed Wire. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.IceHockeyStick_BarbedWire"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.54,
+  "maxDurability": 477,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "IH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.3,
+   "cooldown": 0.85,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hockey_stick"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "iron_bar",
+  "name": "Iron Bar",
+  "description": "Iron Bar. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.IronBar",
+   "Base.IronBarHalf",
+   "Base.IronBarQuarter"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.624,
+  "maxDurability": 453,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "IB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.1,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jawbone_bovide",
+  "name": "Jawbone Bovine",
+  "description": "Jawbone Bovine. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.JawboneBovide"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.055,
+  "maxDurability": 465,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "JB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.6,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jawbone_bovide_axe",
+  "name": "Jawbone Bovine Axe",
+  "description": "Jawbone Bovine Axe. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.JawboneBovide_Axe"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.061,
+  "maxDurability": 470,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "JB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 11.8,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.3,
+   "wearPerUse": 1,
+   "gatherPower": 1.0
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ],
+   "p": {
+    "l": 0.4
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jawbone_bovide_club",
+  "name": "Jawbone Bovine Club",
+  "description": "Jawbone Bovine Club. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.JawboneBovide_Club"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.992,
+  "maxDurability": 402,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "JB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.1,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jawbone_bovide_morningstar",
+  "name": "Jawbone Bovine Morning Star",
+  "description": "Jawbone Bovine Morning Star. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.JawboneBovide_Morningstar"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.126,
+  "maxDurability": 368,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "JB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.4,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "katana",
+  "name": "Katana",
+  "description": "Katana. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sword",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Katana",
+   "Base.Katana_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.369,
+  "maxDurability": 436,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "K",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.2,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kettle_mace_metal",
+  "name": "Metal Kettle Mace",
+  "description": "Metal Kettle Mace. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.KettleMace_Metal"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.347,
+  "maxDurability": 340,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.0,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kettle_mace_wood",
+  "name": "Kettle Mace Wood",
+  "description": "Kettle Mace Wood. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.KettleMace_Wood"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.253,
+  "maxDurability": 476,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.7,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knife_butterfly",
+  "name": "Knife Butterfly",
+  "description": "Knife Butterfly. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KnifeButterfly"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.257,
+  "maxDurability": 355,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.2,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knife_shiv",
+  "name": "Knife Shiv",
+  "description": "Knife Shiv. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KnifeShiv"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.325,
+  "maxDurability": 114,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.3,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "la_crosse_stick",
+  "name": "La Crosse Stick",
+  "description": "La Crosse Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LaCrosseStick"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.512,
+  "maxDurability": 473,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.7,
+   "cooldown": 0.85,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hockey_stick"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_branch",
+  "name": "Large Branch",
+  "description": "Large Branch. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeBranch"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.891,
+  "maxDurability": 451,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.0,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_club_bone",
+  "name": "Large Club Bone",
+  "description": "Large Club Bone. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeBoneClub"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.678,
+  "maxDurability": 344,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.9,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_club_bone_spiked",
+  "name": "Large Club Bone Spiked",
+  "description": "Large Club Bone Spiked. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeBoneClub_Spiked"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.799,
+  "maxDurability": 365,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.7,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "letter_opener",
+  "name": "Letter Opener",
+  "description": "Letter Opener. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.LetterOpener"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.369,
+  "maxDurability": 477,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LO",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.3,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pen"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_club_spiked",
+  "name": "Long Club Spiked",
+  "description": "Long Club Spiked. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LongSpikedClub"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.816,
+  "maxDurability": 333,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.4,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle",
+  "name": "Long Handle",
+  "description": "Long Handle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle",
+   "Base.LongHandle_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.411,
+  "maxDurability": 424,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.6,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle_brake",
+  "name": "Brake Long Handle",
+  "description": "Brake Long Handle. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle_Brake"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.254,
+  "maxDurability": 329,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BL",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.5,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle_can",
+  "name": "Long Handle Can",
+  "description": "Long Handle Can. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle_Can"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.363,
+  "maxDurability": 465,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.2,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle_nails",
+  "name": "Nails Long Handle",
+  "description": "Nails Long Handle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle_Broken_Nails",
+   "Base.LongHandle_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.376,
+  "maxDurability": 372,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NL",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.6,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle_railspike",
+  "name": "Rail Spike Long Handle",
+  "description": "Rail Spike Long Handle. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle_Railspike"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.342,
+  "maxDurability": 385,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.0,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.08,
+   "staminaCost": 12.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle_rake_head",
+  "name": "Rake Head Long Handle",
+  "description": "Rake Head Long Handle. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle_RakeHead"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.126,
+  "maxDurability": 350,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.1,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "rake"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_handle_sawblade",
+  "name": "Saw Blade Long Handle",
+  "description": "Saw Blade Long Handle. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.LongHandle_Sawblade"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.332,
+  "maxDurability": 375,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 10.9,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.12,
+   "staminaCost": 8.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_knife_crude",
+  "name": "Long Knife Crude",
+  "description": "Long Knife Crude. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.LongCrudeKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.286,
+  "maxDurability": 126,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.3,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_mace",
+  "name": "Long Mace",
+  "description": "Long Mace. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LongMace"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.36,
+  "maxDurability": 443,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.5,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_mace_stone",
+  "name": "Long Mace Stone",
+  "description": "Long Mace Stone. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.LongMace_Stone"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.883,
+  "maxDurability": 408,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.0,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_stick",
+  "name": "Long Stick",
+  "description": "Long Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.LongStick",
+   "Base.LongStick_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.85,
+  "maxDurability": 417,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.7,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mace",
+  "name": "Mace",
+  "description": "Mace. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Mace"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.893,
+  "maxDurability": 479,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "M",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.7,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mace_stone",
+  "name": "Mace Stone",
+  "description": "Mace Stone. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Mace_Stone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.233,
+  "maxDurability": 332,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.9,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "machete_crude",
+  "name": "Crude Machete",
+  "description": "Crude Machete. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "machete",
+  "rarity": "common",
+  "reference": [
+   "Base.Machete_Crude"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.702,
+  "maxDurability": 120,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.3,
+   "cooldown": 0.75,
+   "range": 1.9,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.08,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "machete"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "meat_cleaver_scrap",
+  "name": "Meat Cleaver Scrap",
+  "description": "Meat Cleaver Scrap. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.MeatCleaver_Scrap"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.273,
+  "maxDurability": 355,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.1,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "metal_bar",
+  "name": "Metal Bar",
+  "description": "Metal Bar. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.MetalBar"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.861,
+  "maxDurability": 413,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.1,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 10.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "metal_pipe_railspike",
+  "name": "Metal Pipe Rail Spike",
+  "description": "Metal Pipe Rail Spike. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.MetalPipe_Railspike"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.811,
+  "maxDurability": 368,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.1,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 11.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mop",
+  "name": "Mop",
+  "description": "Mop. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Mop"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.04,
+  "maxDurability": 415,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "M",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.1,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mop"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "morningstar_scrap",
+  "name": "Morning Star Scrap",
+  "description": "Morning Star Scrap. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Morningstar_Scrap"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.17,
+  "maxDurability": 438,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.0,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "morningstar_scrap_short",
+  "name": "Short Morning Star Scrap",
+  "description": "Short Morning Star Scrap. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Morningstar_Scrap_Short"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.064,
+  "maxDurability": 355,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.0,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": false,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 10.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "nightstick",
+  "name": "Nightstick",
+  "description": "Nightstick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Nightstick"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.544,
+  "maxDurability": 363,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "N",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.7,
+   "cooldown": 0.7,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 9.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "baton"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pen",
+  "name": "Pen",
+  "description": "Pen. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Pen",
+   "Base.PenSpiffo"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.389,
+  "maxDurability": 428,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.5,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pen"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pen_multi_color",
+  "name": "Pen Multi Color",
+  "description": "Pen Multi Color. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.PenMultiColor"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.372,
+  "maxDurability": 406,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "PM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.1,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pen"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pencil",
+  "name": "Pencil",
+  "description": "Pencil. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Pencil",
+   "Base.PencilSpiffo"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.419,
+  "maxDurability": 413,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.3,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pencil"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plank_brake",
+  "name": "Brake Plank",
+  "description": "Brake Plank. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Plank_Brake"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.13,
+  "maxDurability": 429,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.6,
+   "cooldown": 1.0,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "plank_weapon",
+   "colors": [
+    "#C9A26B",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plank_nails",
+  "name": "Nails Plank",
+  "description": "Nails Plank. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.Plank_Broken_Nails",
+   "Base.Plank_Nails"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.1,
+  "maxDurability": 399,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.4,
+   "cooldown": 1.0,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "plank_weapon",
+   "colors": [
+    "#C9A26B",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plank_saw",
+  "name": "Saw Plank",
+  "description": "Saw Plank. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Plank_Saw"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.34,
+  "maxDurability": 402,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.4,
+   "cooldown": 1.0,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "plank_weapon",
+   "colors": [
+    "#C9A26B",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plank_sawblade",
+  "name": "Saw Blade Plank",
+  "description": "Saw Blade Plank. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.Plank_Sawblade"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.337,
+  "maxDurability": 392,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.2,
+   "cooldown": 1.0,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "plank_weapon",
+   "colors": [
+    "#C9A26B",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plunger",
+  "name": "Plunger",
+  "description": "Plunger. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "household",
+  "rarity": "common",
+  "reference": [
+   "Base.Plunger"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.436,
+  "maxDurability": 453,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.1,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "plunger"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plunger_barbed_wire",
+  "name": "Plunger Barbed Wire",
+  "description": "Plunger Barbed Wire. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "household",
+  "rarity": "common",
+  "reference": [
+   "Base.Plunger_BarbedWire"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.458,
+  "maxDurability": 415,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "PB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.0,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "plunger",
+   "p": {
+    "wire": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "poolcue",
+  "name": "Pool Cue",
+  "description": "Pool Cue. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sports",
+  "rarity": "common",
+  "reference": [
+   "Base.Poolcue"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.649,
+  "maxDurability": 388,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "PC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.6,
+   "cooldown": 0.8,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "cue"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "railroad_spike",
+  "name": "Railroad Spike",
+  "description": "Railroad Spike. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.RailroadSpike"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.463,
+  "maxDurability": 403,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.4,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.08,
+   "staminaCost": 12.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "railroad_spike_knife",
+  "name": "Railroad Spike Knife",
+  "description": "Railroad Spike Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.RailroadSpikeKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.327,
+  "maxDurability": 465,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 13.0,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.12,
+   "staminaCost": 9.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "red_pen",
+  "name": "Red Pen",
+  "description": "Red Pen. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.RedPen"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.409,
+  "maxDurability": 407,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.2,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pen"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sapling",
+  "name": "Sapling",
+  "description": "Sapling. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.Sapling"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.351,
+  "maxDurability": 343,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.1,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scissors",
+  "name": "Scissors",
+  "description": "Scissors. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.Scissors"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.324,
+  "maxDurability": 328,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.9,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scissors_forged",
+  "name": "Scissors Forged",
+  "description": "Scissors Forged. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.ScissorsForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.263,
+  "maxDurability": 439,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.8,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scrap_maul",
+  "name": "Scrap Maul",
+  "description": "Scrap Maul. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrapMaul"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.128,
+  "maxDurability": 333,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.2,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scrap_weapon_brake",
+  "name": "Brake Scrap Weapon",
+  "description": "Brake Scrap Weapon. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrapWeapon_Brake"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.111,
+  "maxDurability": 321,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.8,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 8.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scrap_weapon_garden_fork",
+  "name": "Garden Fork Scrap Weapon",
+  "description": "Garden Fork Scrap Weapon. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "household",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrapWeaponGardenFork"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.062,
+  "maxDurability": 453,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scrap_weapon_rake_head",
+  "name": "Rake Head Scrap Weapon",
+  "description": "Rake Head Scrap Weapon. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "polearm_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrapWeaponRakeHead"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.364,
+  "maxDurability": 478,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.2,
+   "cooldown": 1.0,
+   "range": 2.4,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "rake"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scrap_weapon_spade",
+  "name": "Spade Scrap Weapon",
+  "description": "Spade Scrap Weapon. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrapWeaponSpade"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.881,
+  "maxDurability": 412,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.9,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sharp_bone_long",
+  "name": "Long Sharp Bone",
+  "description": "Long Sharp Bone. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.SharpBone_Long"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.722,
+  "maxDurability": 342,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.3,
+   "cooldown": 0.85,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_bat",
+  "name": "Short Bat",
+  "description": "Short Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortBat"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.14,
+  "maxDurability": 420,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.3,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_bat_can",
+  "name": "Short Bat Can",
+  "description": "Short Bat Can. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortBat_Can"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.097,
+  "maxDurability": 400,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.3,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_bat_nails",
+  "name": "Nails Short Bat",
+  "description": "Nails Short Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortBat_Nails"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.145,
+  "maxDurability": 478,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.3,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_bat_rail_spike",
+  "name": "Rail Spike Short Bat",
+  "description": "Rail Spike Short Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortBat_RailSpike"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.132,
+  "maxDurability": 433,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.3,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_bat_rake_head",
+  "name": "Rake Head Short Bat",
+  "description": "Rake Head Short Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortBat_RakeHead"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.956,
+  "maxDurability": 362,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.5,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 12.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_bat_sawblade",
+  "name": "Saw Blade Short Bat",
+  "description": "Saw Blade Short Bat. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortBat_Sawblade"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.095,
+  "maxDurability": 361,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.8,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_sword",
+  "name": "Short Sword",
+  "description": "Short Sword. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sword",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortSword"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.317,
+  "maxDurability": 392,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.1,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 11.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 0.7
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_sword_scrap",
+  "name": "Short Sword Scrap",
+  "description": "Short Sword Scrap. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.ShortSword_Scrap"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.249,
+  "maxDurability": 426,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 18.8,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 12.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 0.7
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smashed_bottle",
+  "name": "Smashed Bottle",
+  "description": "Smashed Bottle. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.SmashedBottle"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.445,
+  "maxDurability": 124,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.0,
+   "cooldown": 0.7,
+   "range": 1.6,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.3,
+   "critChance": 0.05,
+   "staminaCost": 6.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bottle"
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spade_head",
+  "name": "Spade Head",
+  "description": "Spade Head. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.SpadeHead"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.945,
+  "maxDurability": 454,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.1,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_bone",
+  "name": "Bone Spear",
+  "description": "Bone Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.Spear_Bone"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.542,
+  "maxDurability": 321,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.0,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 9.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_bone_long",
+  "name": "Long Bone Spear",
+  "description": "Long Bone Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.Spear_BoneLong"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.409,
+  "maxDurability": 437,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.5,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_crafted",
+  "name": "Crafted Spear",
+  "description": "Crafted Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearCrafted"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.469,
+  "maxDurability": 333,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.9,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_crude",
+  "name": "Crude Spear",
+  "description": "Crude Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearCrude"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.494,
+  "maxDurability": 139,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.3,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_crude_long",
+  "name": "Crude Long Spear",
+  "description": "Crude Long Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearCrudeLong"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.447,
+  "maxDurability": 99,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CL",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.9,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_fighting_knife",
+  "name": "Fighting Knife Spear",
+  "description": "Fighting Knife Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearFightingKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.338,
+  "maxDurability": 467,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "FK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.8,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_fire_hardened_crafted",
+  "name": "Crafted Fire Hardened Spear",
+  "description": "Crafted Fire Hardened Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearCraftedFireHardened"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.211,
+  "maxDurability": 336,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.6,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_glass",
+  "name": "Glass Spear",
+  "description": "Glass Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearGlass"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.457,
+  "maxDurability": 115,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "GS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.3,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_hand_fork",
+  "name": "Hand Fork Spear",
+  "description": "Hand Fork Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearHandFork"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.251,
+  "maxDurability": 386,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "HF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.0,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.08,
+   "staminaCost": 11.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_knife",
+  "name": "Knife Spear",
+  "description": "Knife Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearHuntingKnife",
+   "Base.SpearKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.313,
+  "maxDurability": 449,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.6,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_knife_large",
+  "name": "Large Knife Spear",
+  "description": "Large Knife Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearLargeKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.284,
+  "maxDurability": 441,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.5,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_knife_scrap",
+  "name": "Knife Scrap Spear",
+  "description": "Knife Scrap Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearScrapKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.275,
+  "maxDurability": 458,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.7,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_knife_small",
+  "name": "Small Knife Spear",
+  "description": "Small Knife Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearKnifeSmall"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.312,
+  "maxDurability": 340,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.1,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_long",
+  "name": "Long Spear",
+  "description": "Long Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearLong"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.518,
+  "maxDurability": 323,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.2,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_plunger",
+  "name": "Plunger Spear",
+  "description": "Plunger Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.Spear_Plunger"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.206,
+  "maxDurability": 400,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "PS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.1,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 9.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_scissors",
+  "name": "Scissors Spear",
+  "description": "Scissors Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearScissors"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.331,
+  "maxDurability": 446,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.2,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_screwdriver",
+  "name": "Screwdriver Spear",
+  "description": "Screwdriver Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearScrewdriver"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.259,
+  "maxDurability": 403,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.5,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_short",
+  "name": "Short Spear",
+  "description": "Short Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearShort"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.328,
+  "maxDurability": 421,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.3,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_steak_knife",
+  "name": "Steak Knife Spear",
+  "description": "Steak Knife Spear. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearSteakKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.309,
+  "maxDurability": 322,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.6,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_stone",
+  "name": "Stone Spear",
+  "description": "Stone Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearStone"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.582,
+  "maxDurability": 330,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.8,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spear_stone_long",
+  "name": "Long Stone Spear",
+  "description": "Long Stone Spear. A melee weapon (thrust).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "spear",
+  "rarity": "common",
+  "reference": [
+   "Base.SpearStoneLong"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.527,
+  "maxDurability": 475,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.0,
+   "cooldown": 1.0,
+   "range": 2.6,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.3,
+   "critChance": 0.08,
+   "staminaCost": 10.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "spear",
+   "colors": [
+    "#8A8F96",
+    "#9C7048",
+    "#D9C29A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spiked_bat_short",
+  "name": "Spiked Bat Short",
+  "description": "Spiked Bat Short. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "bat",
+  "rarity": "common",
+  "reference": [
+   "Base.SpikedShortBat"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 0.875,
+  "maxDurability": 390,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.6,
+   "cooldown": 0.95,
+   "range": 2.1,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "bat",
+   "colors": [
+    "#C9A26B",
+    "#2B2B2B",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1,
+    "l": 0.55
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_bar",
+  "name": "Steel Bar",
+  "description": "Steel Bar. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelBar",
+   "Base.SteelBarHalf",
+   "Base.SteelBarQuarter"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.691,
+  "maxDurability": 420,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.5,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_rod",
+  "name": "Steel Rod",
+  "description": "Steel Rod. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "pipe",
+  "rarity": "common",
+  "reference": [
+   "Base.SteelRodHalf",
+   "Base.SteelRodQuarter"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.996,
+  "maxDurability": 356,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.6,
+   "cooldown": 0.95,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 10.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pipe_weapon",
+   "colors": [
+    "#6A6E73"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_axe_large",
+  "name": "Large Stone Axe",
+  "description": "Large Stone Axe. A melee weapon (auto).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneAxeLarge"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.457,
+  "maxDurability": 409,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 16.4,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Auto",
+   "twoHanded": true,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 11.4,
+   "wearPerUse": 1,
+   "gatherPower": 1.4
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ],
+   "p": {
+    "l": 0.85
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_knife_long",
+  "name": "Long Stone Knife",
+  "description": "Long Stone Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneKnifeLong"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.323,
+  "maxDurability": 416,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "LS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.3,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.32
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_maul",
+  "name": "Stone Maul",
+  "description": "Stone Maul. A melee weapon (heavy).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "improvised",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneMaul"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.281,
+  "maxDurability": 410,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.2,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 11.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mace"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "switch_knife",
+  "name": "Switch Knife",
+  "description": "Switch Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SwitchKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.303,
+  "maxDurability": 414,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.6,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sword",
+  "name": "Sword",
+  "description": "Sword. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sword",
+  "rarity": "common",
+  "reference": [
+   "Base.Sword",
+   "Base.Sword_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.441,
+  "maxDurability": 334,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.7,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 12.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sword_scrap",
+  "name": "Sword Scrap",
+  "description": "Sword Scrap. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sword",
+  "rarity": "common",
+  "reference": [
+   "Base.Sword_Scrap",
+   "Base.Sword_Scrap_Broken"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.169,
+  "maxDurability": 404,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 17.7,
+   "cooldown": 0.9,
+   "range": 2.1,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 11.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sword",
+   "colors": [
+    "#C9CDD2",
+    "#3B2A1E",
+    "#C9A227"
+   ],
+   "p": {
+    "l": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "table_leg",
+  "name": "Table Leg",
+  "description": "Table Leg. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.TableLeg",
+   "Base.TableLeg_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.974,
+  "maxDurability": 366,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "TL",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.7,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "table_leg_chain",
+  "name": "Chain Table Leg",
+  "description": "Chain Table Leg. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TableLeg_Chain"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.98,
+  "maxDurability": 357,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "CT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.9,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "table_leg_nails",
+  "name": "Nails Table Leg",
+  "description": "Nails Table Leg. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.TableLeg_Broken_Nails",
+   "Base.TableLeg_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.916,
+  "maxDurability": 359,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.3,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "table_leg_sawblade",
+  "name": "Saw Blade Table Leg",
+  "description": "Saw Blade Table Leg. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TableLeg_Sawblade"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.934,
+  "maxDurability": 389,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.2,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tennis_racket",
+  "name": "Tennis Racket",
+  "description": "Tennis Racket. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "sports",
+  "rarity": "common",
+  "reference": [
+   "Base.TennisRacket"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.518,
+  "maxDurability": 368,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "TR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.3,
+   "cooldown": 0.8,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "golf_club"
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "toothbrush_shiv",
+  "name": "Toothbrush Shiv",
+  "description": "Toothbrush Shiv. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.Toothbrush_Shiv"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.264,
+  "maxDurability": 99,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "TS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.2,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tree_branch",
+  "name": "Tree Branch",
+  "description": "Tree Branch. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TreeBranch2"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.975,
+  "maxDurability": 457,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "TB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.0,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 9.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tree_branch_bone",
+  "name": "Bone Branch",
+  "description": "Bone Branch. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TreeBranch_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.986,
+  "maxDurability": 394,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.5,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tree_branch_can",
+  "name": "Branch Can",
+  "description": "Branch Can. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TreeBranch_Can"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.098,
+  "maxDurability": 381,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.5,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tree_branch_nails",
+  "name": "Nails Branch",
+  "description": "Nails Branch. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TreeBranch_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.978,
+  "maxDurability": 445,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.6,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tree_branch_railspike",
+  "name": "Rail Spike Branch",
+  "description": "Rail Spike Branch. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.TreeBranch_Railspike"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.865,
+  "maxDurability": 453,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.2,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_stick",
+  "name": "Wooden Stick",
+  "description": "Wooden Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenStick2",
+   "Base.WoodenStick_Broken"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.859,
+  "maxDurability": 457,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "WS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.0,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_stick_can",
+  "name": "Stick Can",
+  "description": "Stick Can. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "club",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenStick_Can"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.105,
+  "maxDurability": 422,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.5,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 10.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_stick_nails",
+  "name": "Nails Stick",
+  "description": "Nails Stick. A melee weapon (bash).",
+  "category": "Tool",
+  "family": "melee_weapon",
+  "subcategory": "broken",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenStick_Broken_Nails",
+   "Base.WoodenStick_Nails"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.003,
+  "maxDurability": 470,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "NS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.8,
+   "cooldown": 0.85,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "club",
+   "colors": [
+    "#8E6A44",
+    "",
+    "#8A8F96"
+   ],
+   "p": {
+    "nails": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

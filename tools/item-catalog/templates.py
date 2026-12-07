@@ -1,0 +1,1516 @@
+"""Family templates for the AFTERFALL item catalogue.
+
+Every value here is AFTERFALL's own: weights, nutrition, protection, damage and loot placement are set
+from real-world plausibility and AFTERFALL's balance (a survivor carries ~25 kg, eats ~2,000 kcal and
+drinks ~2 l a day; the original items set the scale). Nothing is copied from the reference game.
+
+A template returns an item (JSON-ready dict) plus `needs`: the AFTERFALL systems its real function waits
+for. The coverage report only counts an item IMPLEMENTED when it needs nothing that is missing.
+"""
+
+import hashlib
+
+from vocab import color_of
+
+# Systems that exist in AFTERFALL today (the report checks `needs` against this).
+IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys"}
+
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut"}
+
+
+def h01(key, salt=""):
+    return int(hashlib.md5((key + "|" + salt).encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+
+
+def vary(key, base, pct=0.15, salt="v"):
+    return round(base * (1.0 + (h01(key, salt) - 0.5) * 2.0 * pct), 3)
+
+
+def pick(key, options, salt="p"):
+    return options[int(h01(key, salt) * len(options)) % len(options)]
+
+
+class Ctx:
+    def __init__(self, key, name, family, sub, tokens, refs, loot_lists, contexts):
+        self.key, self.name, self.family, self.sub = key, name, family, sub
+        self.tokens = tokens
+        self.t = set(tokens)
+        self.refs = refs
+        self.loot_lists = loot_lists
+        self.contexts = contexts
+
+    def has(self, *words):
+        return any(w in self.t for w in words)
+
+    def has_part(self, *parts):
+        k = "_" + self.key + "_"
+        return any(p in k for p in parts)
+
+
+RARE_TOKENS = {"diamond", "gold", "ruby", "sapphire", "emerald", "expensive", "antique", "fancy", "aged", "caviar",
+               "katana", "pearl", "amethyst", "silver", "rare", "meteorite", "trophy", "money", "bundle", "champagne"}
+UNCOMMON_TOKENS = {"military", "swat", "army", "police", "sheriff", "hazmat", "scba", "tactical", "pro", "high",
+                   "quality", "imported", "premium", "riot", "bullet", "chainmail"}
+
+
+def rarity_of(c, default="common"):
+    if c.t & RARE_TOKENS:
+        return "very_rare" if c.has("diamond", "meteorite", "katana", "gold") else "rare"
+    if c.t & UNCOMMON_TOKENS:
+        return "uncommon"
+    return default
+
+
+def item(c, category, weight, stack=1, rarity=None, handling="", durability=0, tags=(), desc="", color="#8A8A8A", material=""):
+    return {
+        "id": c.key, "name": c.name, "description": desc, "category": category, "family": c.family,
+        "subcategory": c.sub, "material": material, "rarity": rarity or rarity_of(c), "reference": sorted(c.refs),
+        "handling": handling, "maxStack": stack, "weight": round(max(0.005, weight), 3), "maxDurability": durability,
+        "tags": sorted(set(tags)), "icon": "".join(w[0] for w in c.name.split()[:2]).upper()[:2], "color": color,
+    }
+
+
+def art(shape, colors=(), **p):
+    """Art spec: `shape` may be a list of candidates; the generator keeps the first registered one."""
+    return {"shape": shape, "colors": list(colors), "p": {k: round(v, 3) for k, v in p.items()}}
+
+
+def loot(*entries, lo=1, hi=1):
+    return [{"in": t, "weight": round(w, 3), "min": lo, "max": hi} for t, w in entries]
+
+
+# ----------------------------------------------------------------------------------------------- food
+
+FRUIT = {
+    "apple": ("fruit", ["#B5342C", "#5A3A24", "#4E8A3A", "#E8C04A"], {"r": 0.04}),
+    "orange": ("fruit", ["#E8862B", "#5A3A24", "#3E7B3A"], {"r": 0.042, "squash": 0.95}),
+    "lemon": ("fruit", ["#E8D44A", "#5A3A24", "#3E7B3A"], {"r": 0.034, "lemon": 1}),
+    "lime": ("fruit", ["#8DC23A", "#5A3A24", "#3E7B3A"], {"r": 0.03, "lemon": 1}),
+    "grapefruit": ("fruit", ["#E89A5A", "#5A3A24", "#3E7B3A"], {"r": 0.05}),
+    "peach": ("fruit", ["#EBA978", "#5A3A24", "#3E7B3A", "#D9533A"], {"r": 0.037}),
+    "pear": ("fruit", ["#B9C24A", "#5A3A24", "#3E7B3A"], {"r": 0.036, "squash": 1.3}),
+    "mango": ("fruit", ["#E8A63A", "#5A3A24", "#3E7B3A", "#C8582A"], {"r": 0.045, "squash": 1.2}),
+    "avocado": ("fruit", ["#3E5A2A", "#5A3A24", "#3E7B3A"], {"r": 0.04, "squash": 1.3}),
+    "cherry": ("bunch", ["#9E1B2E", "#3E7B3A"], {"count": 3, "r": 0.012}),
+    "grapes": ("bunch", ["#5E2E6E", "#3E7B3A"], {"count": 14, "r": 0.011}),
+    "berry": ("bunch", ["#3A3E8A", "#3E7B3A"], {"count": 9, "r": 0.008}),
+    "strawberry": ("fruit", ["#C83A4A", "#5A3A24", "#3E7B3A"], {"r": 0.018, "squash": 1.2}),
+    "banana": ("banana", ["#E8C93A", "#5A3A24"], {}),
+    "pineapple": ("pineapple", ["#C9993A", "#3E7B3A"], {}),
+    "watermelon": ("melon", ["#3E7B3A", "#2A5A2A", "#C8382A"], {"stripes": 1}),
+    "olives": ("bunch", ["#4E5A2A", "#3E5A2A"], {"count": 8, "r": 0.008}),
+    "acorn": ("nuts", ["#8E6A3A"], {"count": 6, "r": 0.012}),
+}
+VEG = {
+    "carrots": ("long_veg", ["#E07A22", "#3E7B3A"], {"l": 0.18, "r": 0.016, "taper": 1}),
+    "cucumber": ("long_veg", ["#3E6B2A", "#3E7B3A"], {"l": 0.22, "r": 0.022, "taper": 0}),
+    "zucchini": ("long_veg", ["#3E6B2A", "#3E7B3A"], {"l": 0.22, "r": 0.025, "taper": 0}),
+    "leek": ("long_veg", ["#E8E6D0", "#4E8A3A"], {"l": 0.35, "r": 0.02, "taper": 0, "greens": 1}),
+    "daikon": ("long_veg", ["#EDE9DC", "#4E8A3A"], {"l": 0.3, "r": 0.03, "taper": 1, "greens": 1}),
+    "eggplant": ("long_veg", ["#4E2A5A", "#3E7B3A"], {"l": 0.2, "r": 0.035, "taper": 0}),
+    "green_onions": ("long_veg", ["#E8E6D0", "#4E8A3A"], {"l": 0.3, "r": 0.008, "greens": 1}),
+    "cabbage": ("leafy", ["#8DB86A"], {}), "lettuce": ("leafy", ["#7DBA4A"], {}), "kale": ("leafy", ["#2E5A2A"], {}),
+    "spinach": ("leafy", ["#2E6B2A"], {}), "broccoli": ("leafy", ["#3E6B2A"], {}), "cauliflower": ("leafy", ["#EDE6C8"], {}),
+    "brussels": ("nuts", ["#6B9A3A"], {"count": 8, "r": 0.015}), "sprouts": ("nuts", ["#6B9A3A"], {"count": 8, "r": 0.015}),
+    "potato": ("potato", ["#B08A5A"], {}), "sweet": ("potato", ["#B0623A"], {}), "turnip": ("onion", ["#E8DCE8"], {}),
+    "radish": ("fruit", ["#C83A4A", "#EDE6E0", "#3E7B3A"], {"r": 0.018}),
+    "onion": ("onion", ["#B07A3A"], {}), "garlic": ("onion", ["#EDE6D8"], {"garlic": 1}),
+    "corn": ("corn", ["#E8C34A", "#8DB86A"], {}), "pumpkin": ("pumpkin", ["#E07A22", "#5A3A24"], {}),
+    "squash": ("pumpkin", ["#E8B34A", "#5A3A24"], {}),
+    "tomato": ("fruit", ["#C8382A", "#5A3A24", "#3E7B3A"], {"r": 0.035, "squash": 0.85, "leaf": 1}),
+    "pepper": ("pepper", ["#C8382A", "#3E7B3A"], {}), "jalapeno": ("pepper", ["#3E7B3A", "#3E5A2A"], {}),
+    "habanero": ("pepper", ["#E8762B", "#3E7B3A"], {}), "edamame": ("long_veg", ["#6B9A3A"], {"l": 0.07, "r": 0.008}),
+    "tofu": ("cheese", ["#EEEAD8"], {"block": 1}), "seaweed": ("herb", ["#2E4A2A"], {}),
+    "mushroom": ("mushroom", ["#C8B08E", "#EDE6D8"], {}), "flax": ("herb", ["#9E9A5A"], {}),
+}
+
+
+def food(c):
+    t = c.t
+    name = c.name
+    cat = "FoodMedicine"
+    kcal, fresh, cookable, unsafe, stack, weight = 200, 0, False, False, 6, 0.3
+    thirst, warmth, cookmin = 0, 0, 20
+    loot_entries = [("kitchen", 1.0), ("store", 0.5)]
+    group = c.sub
+    sub = c.sub
+    shape = ["packet", "box"]
+    colors = []
+    p = {}
+    returns = ""
+
+    def any_of(d):
+        for k in d:
+            if k in t or ("_" + k + "_") in ("_" + c.key + "_"):
+                return d[k]
+        return None
+
+    if sub == "canned" or c.has("canned", "tinned", "can") and sub not in ("dairy",):
+        kcal, fresh, stack, weight = 380, 0, 6, 0.42
+        shape = ["can"]
+        colors = ["#8A8F96", color_of(c.tokens, pick(c.key, ["#B03A2E", "#2E5E9E", "#3E7B3A", "#E2B93B", "#D9822B"]))]
+        p = {"h": 0.11, "r": 0.038}
+        returns = "tin_can"
+        loot_entries = [("kitchen", 1.2), ("store", 0.8), ("counter", 0.3), ("general", 0.2)]
+        if c.has("dented", "mystery"):
+            colors[1] = "#7D7F82"
+    elif sub == "fruit":
+        f = any_of(FRUIT) or ("fruit", [color_of(c.tokens, "#B5342C"), "#5A3A24", "#3E7B3A"], {"r": 0.035})
+        shape, colors, p = [f[0]], f[1], dict(f[2])
+        kcal, fresh, stack, weight, thirst = 70, 120, 10, 0.15, -4
+        if c.has("watermelon", "pineapple"):
+            kcal, weight, stack = 600, 2.5, 2
+        if c.has("berry", "ivy", "holly", "winter", "beauty") and c.has("poison", "ivy", "holly", "winter", "beauty"):
+            unsafe, cookable = True, True  # wild berries of doubtful kind: cooking does not make them good, but it is the rule's escape
+        if c.has("candied"):
+            kcal, fresh = 250, 240
+        loot_entries = [("fridge", 1.0), ("kitchen", 0.4), ("store", 0.5)]
+    elif sub == "vegetable" or sub == "mushroom":
+        v = any_of(VEG) or ("leafy", [color_of(c.tokens, "#6B9A3A")], {})
+        shape, colors, p = [v[0]], v[1], dict(v[2])
+        kcal, fresh, stack, weight, cookable = 60, 168, 10, 0.2, True
+        if c.has("pumpkin", "squash"):
+            kcal, weight, stack = 500, 3.0, 2
+        if c.has("potato", "sweet", "corn"):
+            kcal = 160
+        if c.has("tomato_paste", "powdered", "mixed"):
+            shape, fresh = ["can", "packet"], 0
+        if c.has("corndog"):
+            shape, colors, kcal, fresh = ["hotdog"], ["#C9963E", "#B5502A"], 250, 48
+        loot_entries = [("fridge", 0.8), ("kitchen", 0.5), ("store", 0.5), ("barn", 0.3)]
+    elif sub == "meat":
+        kcal, fresh, cookable, unsafe, stack, weight = 300, 36, True, True, 5, 0.35
+        shape, colors = ["meat"], ["#A8483A", "#EDE0D0"]
+        if c.has("chicken", "turkey") and c.has("legs", "wings", "foot", "drumstick"):
+            shape, colors = ["drumstick"], ["#E8C08E", "#EDE0D0"]
+        elif c.has("sausage", "hotdog", "pepperoni", "salami", "baloney"):
+            shape, colors = ["sausage"], ["#A8483A"]
+            p = {"count": 1 if not c.has("pack") else 4}
+        elif c.has("bacon"):
+            shape, colors = ["bacon"], ["#C8685A", "#F0D8C8"]
+        elif c.has("dead"):
+            shape, colors = ["meat"], ["#6B5A4A", "#A8483A"]
+            p = {"w": 0.12, "t": 0.04}
+            weight, kcal = 0.4, 200
+        elif c.has("whole"):
+            shape, weight, kcal, stack = ["drumstick", "meat"], 1.6, 1500, 2
+        elif c.has("jerky", "dehydrated", "nuggets", "rinds", "bits", "patty", "minced", "dumpling"):
+            shape = ["bacon", "meat"] if c.has("jerky", "dehydrated") else (["dumpling"] if c.has("dumpling") else ["meat"])
+            colors = ["#7A3A2A", "#B08A5A"]
+        if c.has("jerky", "dehydrated", "rinds", "bits"):
+            unsafe, fresh = False, 0
+        if c.has("fried", "nuggets") and not c.has("frozen"):
+            unsafe = False
+        if c.has("buns"):
+            shape, colors, unsafe, cookable, kcal, fresh = ["bun"], ["#D9A55A"], False, False, 150, 96
+        loot_entries = [("fridge", 1.0), ("store", 0.3)]
+    elif sub in ("fish", "seafood"):
+        kcal, fresh, cookable, unsafe, stack, weight = 250, 24, True, True, 4, 0.6
+        shape, colors = ["fish"], [color_of(c.tokens, pick(c.key, ["#8A9AA0", "#7A8A6A", "#A0A08A", "#6A7A8A"])), "#EDE6D8"]
+        p = {"l": round(vary(c.key, 0.3, 0.3), 3)}
+        if c.has("fillet", "sushi", "fried", "fingers", "roe", "calamari"):
+            shape, weight = ["fillet", "fish"], 0.25
+        if c.has("crayfish", "lobster", "shrimp", "mussels", "oysters", "squid"):
+            shape, weight = ["crab", "fish"], 0.3
+        if c.has("canned", "sardines"):
+            shape, fresh, unsafe, cookable, returns = ["tin", "can"], 0, False, False, "tin_can"
+        if c.has("fried", "sushi") and not c.has("frozen"):
+            unsafe = c.has("sushi")
+        loot_entries = [("fridge", 0.6), ("store", 0.2)]
+    elif sub == "egg":
+        kcal, fresh, cookable, unsafe, stack, weight = 80, 336, True, True, 12, 0.06
+        shape, colors = ["egg"], ["#E8DCC8" if not c.has("turkey", "wild") else "#D8C8A8"]
+        if c.has("wild", "turkey"):
+            p = {"speckled": 1}
+        if c.has("boiled", "poached", "scrambled", "omelette", "sushi"):
+            unsafe, fresh, shape, colors = False, 48, (["egg"] if c.has("boiled") else ["slice", "egg"]), ["#F2E8C0", "#E8C04A"]
+        if c.has("carton"):
+            shape, colors, weight, stack, kcal = ["carton", "box"], ["#D9C8A8", "#EDE6D8"], 0.7, 2, 900
+        loot_entries = [("fridge", 1.0), ("barn", 0.4)]
+    elif sub == "bakery":
+        kcal, fresh, stack, weight = 260, 96, 6, 0.15
+        shape, colors = ["bun"], ["#D9A55A"]
+        if c.has("bread", "baguette", "cornbread", "toast"):
+            shape, colors, kcal, weight = ["bread", "slice"] if not c.has("toast") else ["slice"], ["#C98A4A", "#EDD9B0"], 600, 0.5
+            if c.has("baguette"):
+                p = {"l": 0.55, "w": 0.06, "h": 0.06, "scored": 1}
+        elif c.has("cake", "cupcake", "jelly"):
+            shape, colors, kcal = ["cake"], [pick(c.key, ["#5A3A24", "#F2E8D8", "#C83A4A", "#E8C04A"]), "#F2E8E0"], 350
+            if c.has("cupcake"):
+                shape = ["bun", "cake"]
+        elif c.has("pie"):
+            shape, colors, kcal = ["pie"], ["#D9A55A", pick(c.key, ["#9E1B2E", "#3A3E8A", "#E8D44A", "#E07A22"])], 400
+        elif c.has("cookies", "biscuit", "crackers", "shortbread", "graham", "cookie"):
+            shape, colors, kcal, fresh = ["cookie"], ["#C98A4A", "#5A3A24"], 180, 720
+        elif c.has("doughnut", "bagel", "danish"):
+            shape, colors = ["donut"], ["#D9A55A", "#E8A0B0"]
+        elif c.has("pancakes", "waffles", "croissant", "cinnamon", "muffin", "springroll", "roll"):
+            shape, colors = ["bun", "slice"], ["#D9A55A"]
+        if c.has("dough", "batter", "prep", "recipe", "craft", "tray", "muffintray"):
+            kcal, fresh, cookable = 200, 48, True
+            colors = ["#EDE0C0"]
+        loot_entries = [("kitchen", 0.8), ("store", 0.6), ("counter", 0.4)]
+    elif sub == "sweet" or sub == "snack":
+        kcal, fresh, stack, weight = 220, 0, 10, 0.08
+        shape, colors = ["candy_bar", "packet"], [pick(c.key, ["#B03A2E", "#2E5E9E", "#5A3A24", "#E2B93B", "#6E4A8E"]), "#5A3A24"]
+        if c.has("lollipop", "candycane", "rock"):
+            shape, colors = ["lollipop"], [pick(c.key, ["#E8586B", "#E8C04A", "#6BB8E8"])]
+        elif c.has("popsicle", "ice"):
+            shape, colors, fresh = ["ice_pop"], [pick(c.key, ["#E8586B", "#E8A03A", "#6BB8E8"])], 6
+        elif c.has("cookie", "cookies", "gingerbreadman", "smore"):
+            shape, colors = ["cookie"], ["#C98A4A", "#5A3A24"]
+        elif c.has("doughnut"):
+            shape, colors, fresh = ["donut"], ["#D9A55A", "#5A3A24" if c.has("chocolate") else "#E8A0B0"], 96
+        elif c.has("crisps", "popcorn", "pretzel", "tortilla", "chips", "peanuts", "granola", "candy", "gum", "jelly", "jujubes", "allsorts", "marshmallows", "candies", "gummy", "drops", "mint", "caramels"):
+            shape = ["packet", "box"]
+            colors = [pick(c.key, ["#B03A2E", "#2E5E9E", "#E2B93B", "#3E7B3A", "#D9822B"]), "#EDE6D8"]
+            if c.has("peanuts"):
+                shape, colors = ["nuts", "packet"], ["#C9A26B"]
+        elif c.has("sugar", "honey", "syrup", "icing", "maple"):
+            shape = ["jar", "packet"] if c.has("honey", "syrup", "maple") else ["packet", "sack"]
+            colors = ["#EDE6D8", "#D49A2A"]
+            if c.has("pot"):
+                shape, colors = ["pot"], ["#5E6166", "#5E6166", "#5E6166", "#D49A2A"]
+                stack, weight = 1, 1.5
+        elif c.has("sugar_beet", "beet"):
+            shape, colors = ["potato"], ["#8E3A4A"]
+        if c.has("melted"):
+            fresh = 2
+        if c.has("dough"):
+            fresh, cookable, kcal = 48, True, 150
+        loot_entries = [("kitchen", 0.8), ("store", 1.0), ("counter", 0.6), ("office", 0.2)]
+    elif sub == "meal":
+        kcal, fresh, stack, weight = 550, 24, 2, 0.4
+        shape, colors = ["bowl"], ["#E8E6E0", "#C8A06A"]
+        if c.has("burger"):
+            shape, colors = ["burger"], ["#D9A55A", "#7A3A2A", "#6BA83A"]
+        elif c.has("pizza"):
+            shape, colors = ["pizza"], ["#D9A55A", "#C8382A", "#E8C04A"]
+            if c.has("whole"):
+                p, kcal, weight = {"slice": 0}, 2000, 1.0
+            else:
+                p = {"slice": 1}
+        elif c.has("sandwich"):
+            shape, colors = ["sandwich"], ["#EDD9B0", "#6BA83A", "#C8685A"]
+        elif c.has("taco", "burrito", "wrap"):
+            shape, colors = ["wrap", "sandwich"], ["#E8C88E", "#6BA83A"]
+        elif c.has("fries", "dots", "rings"):
+            shape, colors = ["packet", "box"], ["#C8382A", "#E8C04A"]
+        elif c.has("ramen", "noodle"):
+            shape, colors = ["noodles", "bowl"], ["#E8E6E0", "#E8D08E"]
+        elif c.has("pot", "pan", "bucket"):
+            shape, colors, stack, weight = (["pot"] if c.has("pot", "bucket") else ["pan"]), ["#5E6166", "#5E6166", "#5E6166", "#B07A3A"], 1, 1.6
+            p = {"fill": 0.7}
+        elif c.has("perogies", "dumpling", "onigiri", "maki"):
+            shape, colors = ["dumpling"], ["#EDE6D8"]
+        elif c.has("tv", "dinner"):
+            shape, colors = ["tray", "box"], ["#8A8F96", "#C8A06A"]
+        if c.has("frozen"):
+            fresh, cookable = 72, True
+        if c.has("recipe", "craft", "shell", "buns"):
+            fresh = 48
+        loot_entries = [("fridge", 0.6), ("kitchen", 0.4)]
+    elif sub == "grain" or sub == "preserved" or sub == "beverage_ingredient":
+        kcal, fresh, stack, weight = 300, 0, 4, 0.5
+        shape, colors = ["sack", "packet"], ["#EDE6D8", "#C9A26B"]
+        if c.has("sheaf", "tuft", "lemon_grass", "hemp", "bundle", "hops", "lavender", "marigold", "basil", "chives", "cilantro", "oregano", "parsley", "rosemary", "sage", "thyme", "chamomile", "petals"):
+            shape, colors, kcal, stack, weight = ["herb"], ["#B9A65A" if c.has("sheaf", "tuft", "hay") else "#4E7A3A"], 20, 10, 0.05
+            if c.has("lavender", "rose", "marigold"):
+                colors = ["#4E7A3A", "#9E8EC9" if c.has("lavender") else "#E8A63A"]
+        elif c.has("beans", "peas", "soybeans", "chickpeas", "lentils", "split", "capers", "kidney"):
+            shape, colors = ["nuts", "packet"], [pick(c.key, ["#6B4A2E", "#C9A26B", "#6B9A3A"])]
+        elif c.has("pickles", "pickled", "ginger", "apricots"):
+            shape, colors = ["jar"], ["#9FC4C8", "#C8B06A", "#B8BCC2", "#7A9A3A"]
+        elif c.has("jerky"):
+            shape, colors, kcal, stack = ["bacon"], ["#6B3A2A"], 250, 10
+        elif c.has("coffee", "cocoa", "teabag", "tea"):
+            shape, colors, stack, weight = ["packet", "box"], ["#5A3A24", "#C9A26B"], 10, 0.1
+        elif c.has("cone"):
+            shape, colors = ["cone"], ["#D9A55A", "#F2E8D8"]
+            if c.has("icecream"):
+                fresh = 2
+        elif c.has("cereal", "macaroni", "oats", "crispy"):
+            shape, colors = ["box", "packet"], [pick(c.key, ["#E2B93B", "#B03A2E", "#2E5E9E"]), "#EDE6D8"]
+        if c.has("rice_vinegar"):
+            shape = ["bottle"]
+        cookable = c.has("rice", "macaroni", "oats", "beans", "lentils", "peas", "chickpeas", "split", "kidney", "soybeans")
+        loot_entries = [("kitchen", 1.0), ("store", 0.6)]
+        if c.has("sheaf", "tuft"):
+            loot_entries = [("barn", 1.0)]
+    elif sub == "herb":
+        kcal, fresh, stack, weight = 10, 96, 10, 0.03
+        shape, colors = ["herb"], ["#4E7A3A", color_of(c.tokens, "#E8E6E0")]
+        if c.has("garlic"):
+            shape, colors = ["onion"], ["#EDE6D8"]
+            p = {"garlic": 1}
+        if c.has("powdered"):
+            shape, colors, fresh = ["jar", "packet"], ["#EDE6D8"], 0
+        loot_entries = [("kitchen", 0.5), ("barn", 0.4)]
+    elif sub == "insect":
+        kcal, fresh, stack, weight, unsafe, cookable = 25, 48, 20, 0.01, True, True
+        shape, colors = ["grub"], [pick(c.key, ["#E8D8B0", "#5A3A24", "#3E5A2A", "#8A6A4A"])]
+        if c.has("gummy"):
+            shape, colors, unsafe, cookable, fresh = ["packet"], ["#E8586B", "#E8C04A"], False, False, 0
+        loot_entries = [("barn", 0.3)]
+    elif sub == "condiment":
+        kcal, fresh, stack, weight = 120, 0, 4, 0.3
+        shape, colors = ["bottle", "jar"], [color_of(c.tokens, pick(c.key, ["#C8382A", "#E2B93B", "#5A3A24", "#EDE6D8"])), "#EDE6D8"]
+        p = {"h": 0.18, "r": 0.03}
+        if c.has("salt", "pepper", "seasoning", "yeast", "soda", "bouillon", "mix", "cinnamon", "powder", "basil", "oregano"):
+            shape, stack, weight, kcal = ["packet", "jar"], 10, 0.08, 10
+            colors = ["#EDE6D8", "#5A3A24" if c.has("pepper", "cinnamon") else "#3E7B3A"]
+        elif c.has("jam", "marmalade", "mayonnaise", "dip", "salsa", "guacamole", "lard", "gravy", "remoulade", "wasabi", "marinara"):
+            shape = ["jar"]
+        elif c.has("oil", "vinegar", "sauce", "hotsauce", "soysauce", "ketchup", "mustard"):
+            shape = ["bottle"]
+            p = {"h": 0.2, "r": 0.03, "glass": 1 if c.has("oil", "vinegar", "balsamic") else 0}
+        loot_entries = [("kitchen", 1.0), ("store", 0.4), ("counter", 0.3)]
+    elif sub == "dairy":
+        kcal, fresh, stack, weight = 250, 120, 4, 0.3
+        shape, colors = ["cheese"], ["#E8C04A"]
+        if c.has("butter", "margarine"):
+            shape, colors = ["cheese"], ["#F2E08A"]
+            p = {"block": 1}
+        elif c.has("icecream", "ice", "cream"):
+            shape, colors, fresh = (["ice_pop"] if c.has("sandwich", "pop") else ["box", "carton"]), ["#F2E8D8", "#5A3A24"], 4
+        elif c.has("yoghurt", "sour", "dip", "peanut"):
+            shape, colors = ["jar", "cup"], ["#F2EEE6", "#3E7BB8"]
+        elif c.has("macandcheese", "powdered", "box"):
+            shape, colors, fresh = ["box", "packet"], ["#2E5E9E", "#E8C04A"], 0
+        loot_entries = [("fridge", 1.0), ("store", 0.3)]
+    else:
+        shape, colors = ["packet", "box"], [color_of(c.tokens, "#C9A26B")]
+        loot_entries = [("kitchen", 0.6), ("store", 0.4)]
+
+    if c.has("frozen"):
+        cookable = True
+    if fresh == 0 and c.has("rotten"):
+        fresh = 1
+    hunger = round(kcal / 8.0, 1)
+    item_ = item(c, cat, vary(c.key, weight), stack=stack, color=colors[0] if colors else "#C9A26B",
+                 desc=food_desc(c, fresh, cookable, unsafe), tags=["food"], handling="light")
+    item_["food"] = {
+        "calories": round(vary(c.key, kcal, 0.12)), "hunger": round(hunger), "thirst": thirst, "freshHours": fresh,
+        "cookable": cookable or unsafe, "unsafeRaw": unsafe, "cookMinutes": cookmin, "returns": returns, "group": group,
+    }
+    if warmth:
+        item_["food"]["warmth"] = warmth
+    item_["art"] = art(shape, colors, **p)
+    item_["loot"] = loot(*loot_entries)
+    return item_, ["food"]
+
+
+def food_desc(c, fresh, cookable, unsafe):
+    keep = "Keeps for a long time." if fresh == 0 else ("Spoils within a day." if fresh <= 24 else ("Keeps a few days." if fresh <= 168 else "Keeps for a couple of weeks."))
+    cook = " Cook it before eating." if unsafe else (" Better cooked." if cookable else "")
+    return f"{c.name}. {keep}{cook}"
+
+
+# ----------------------------------------------------------------------------------------------- drink
+
+DRINK_FLUID = [
+    (("whiskey", "scotch", "vodka", "gin", "rum", "tequila", "brandy", "liqueur", "liquer", "curacao", "bitters", "port", "sherry", "vermouth", "coffee_liqueur"), "spirits", 750),
+    (("wine", "champagne", "cider"), "wine", 750), (("beer",), "beer", 500), (("milk",), "milk", 1000),
+    (("juice", "fruitpunch", "lemonade", "grenadine"), "fruit_juice", 1000), (("pop", "soda", "syrup"), "soda", 500),
+    (("hot", "drink", "tea"), "coffee", 300), (("water",), "water", 1000),
+]
+
+
+def drink(c):
+    fluid, cap = "water", 500
+    for words, f, ml in DRINK_FLUID:
+        if c.has(*words) or any(("_" + w) in ("_" + c.key) for w in words):
+            fluid, cap = f, ml
+            break
+    if c.has("tea"):
+        fluid = "tea"
+    shape, colors, p = ["bottle"], ["#2E5E2A", "#E8E6E0", "#B8BCC2", "#D9A55A"], {"glass": 1}
+    weight = 0.4
+    if c.has("can") or c.sub == "soft_drink" and not c.has("bottle"):
+        shape, colors, cap, p = ["drink_can", "can"], [color_of(c.tokens, pick(c.key, ["#B03A2E", "#2E5E9E", "#3E7B3A", "#E2B93B"])), "#EDE6D8"], 330, {}
+        weight = 0.05
+    elif c.has("box", "boxed", "carton", "personalsized") or fluid in ("milk", "fruit_juice"):
+        shape, colors, p = ["carton", "box"], ["#EDE6D8", color_of(c.tokens, "#3E7BB8")], {}
+        weight = 0.06
+        if c.has("box") and c.has("juice"):
+            cap = 200
+    elif c.sub == "hot_drink":
+        shape, colors, cap, p = ["mug", "cup"], ["#E8E6E0", "#B03A2E", "#B8BCC2", "#5A3A24"], 300, {"fill": 0.8}
+        weight = 0.3
+    elif c.sub == "water" and c.has("pot", "saucepan"):
+        shape, colors, cap = ["pot"], ["#5E6166", "#5E6166", "#5E6166", "#9FC4E0"], 2000
+        weight = 1.2
+    elif fluid in ("spirits", "wine", "beer"):
+        colors = ["#3E5A2A" if fluid == "wine" else "#8E5A2A", "#E8E6E0", "#B8BCC2", "#7A2E3A" if fluid == "wine" else "#C98A3A"]
+    else:
+        colors = ["#9FC4E0", "#E8E6E0", "#2E5E9E", "#9FC4E0"]
+        p = {"glass": 0}
+    it = item(c, "FoodMedicine", weight, color=colors[0], desc=f"{c.name}. Drink it, or pour it out to use the container.",
+              tags=["drink"], handling="light")
+    accepts = ["water", "drink"]
+    it["fluid"] = {"capacityMl": cap, "accepts": accepts, "sipMl": 250, "heatproof": c.has("pot", "saucepan"),
+                   "startsWith": fluid, "startsMl": cap}
+    p.setdefault("fill", 0.8)
+    it["art"] = art(shape, colors, **p)
+    lt = [("fridge", 1.0), ("store", 0.8), ("kitchen", 0.4), ("counter", 0.4)]
+    if fluid in ("spirits", "wine"):
+        lt = [("kitchen", 0.5), ("store", 0.6), ("study", 0.2)]
+    it["loot"] = loot(*lt)
+    return it, ["fluid"]
+
+
+# ----------------------------------------------------------------------------------------------- cookware
+
+VESSELS = [
+    (("bucket",), "bucket", 10000, 1.2, True), (("pot", "saucepan"), "pot", 3000, 1.4, True),
+    (("kettle",), "kettle", 1700, 1.0, True), (("canteen",), "canteen", 1000, 0.4, False),
+    (("mug", "mugl", "teacup", "cup"), "mug", 330, 0.3, True), (("bowl",), "bowl", 500, 0.35, True),
+    (("jar", "jug"), "jar", 750, 0.4, False), (("glass", "tumbler", "champagne", "wine"), "glass", 300, 0.25, False),
+    (("bottle", "sportsbottle", "feeding"), "bottle", 750, 0.2, False), (("pan",), "pan", 800, 1.0, True),
+]
+
+
+def cookware(c):
+    if c.sub in ("knife",) or c.has("cleaver"):
+        return weapon_like(c, "knife", ToolDefaults("Knife", 9, 0.5, "Stab"), family_loot=[("kitchen", 1.0), ("counter", 0.3)])
+    if c.sub == "fluid_container" or c.has("bowl", "mug", "cup", "glass", "jar", "kettle", "bucket", "canteen", "bottle", "pot"):
+        for words, shape, cap, weight, heat in VESSELS:
+            if c.has(*words) or any(w in c.key for w in words):
+                break
+        else:
+            shape, cap, weight, heat = "jar", 500, 0.3, False
+        accepts = ["water", "drink"]
+        start = ""
+        if c.has("bleach", "cleaning"):
+            accepts, start, shape = ["chemical", "water"], "bleach", "jug"
+        elif c.has("paint", "paintbucket", "plaster", "cement", "concrete", "wallpaper", "paste"):
+            accepts, shape, start = ["paint", "water"], "bucket", ""
+        elif c.has("beer", "vinegar", "mayonnaise", "remoulade"):
+            start = {"beer": "beer", "vinegar": "vinegar"}.get(next((w for w in ("beer", "vinegar") if c.has(w)), ""), "")
+        mat = "clay" if c.has("clay", "ceramic") else ("metal" if c.has("metal", "copper", "silver", "gold", "kettle", "pot", "canteen", "bucket") else "")
+        colors = [color_of(c.tokens, {"clay": "#B0623A", "metal": "#8A8F96"}.get(mat, pick(c.key, ["#E8E6E0", "#2E5E9E", "#B03A2E", "#3E7B3A"]))), "#E8E6E0", "#5E6166", "#9FC4E0"]
+        it = item(c, "Tool", vary(c.key, weight), color=colors[0], desc=f"{c.name}. Holds water and other drinks; fill it at a water source.",
+                  tags=["vessel"], handling="light", material=mat)
+        it["fluid"] = {"capacityMl": cap, "accepts": accepts, "sipMl": 250, "heatproof": heat, "startsWith": start, "startsMl": cap if start else 0}
+        it["art"] = art([shape, "jar"], colors, fill=0.0 if not start else 0.8)
+        it["loot"] = loot(("kitchen", 1.0), ("store", 0.3), ("general", 0.2))
+        return it, ["fluid"]
+    if c.sub == "pan" or c.has("tray", "pan", "griddle"):
+        it = item(c, "Tool", vary(c.key, 1.0), color="#3A3A3E", desc=f"{c.name}. Cookware; heavy enough to swing in a pinch.",
+                  tags=["cookware"], handling="fist", durability=200)
+        it["tool"] = tool_stats("Weapon", 9, 0.9, "Bash", knock=0.6)
+        it["art"] = art(["pan"] if not c.has("tray", "muffin", "baking") else ["tray", "pan"], ["#3A3A3E", "#2B2B2B"])
+        it["loot"] = loot(("kitchen", 1.0))
+        return it, ["melee"]
+    if c.sub == "storage_container" or c.has("cooler", "lunchbox", "cookie_jar", "box_of_jars"):
+        return bag_like(c, slots=8 if c.has("cooler") else 4, maxw=10 if c.has("cooler") else 3, shape=["cooler"] if c.has("cooler") else ["jar"] if c.has("cookie_jar") else ["crate"] if c.has("box_of_jars") else ["lunchbox"] if c.has("lunchbox") else ["box"])
+    # utensils, cutlery, small kitchen tools
+    shape = ["utensil"]
+    for words, s in ((("fork", "carving"), "fork"), (("spoon", "spork", "ladle"), "spoon"), (("whisk",), "whisk"), (("rolling",), "rolling_pin"),
+                     (("spatula", "brush", "basting", "grill"), "spatula"), (("tongs",), "tongs"), (("grater",), "grater"),
+                     (("opener", "p38", "corkscrew"), "can_opener"), (("ice_pick",), "awl"), (("skewers",), "skewers"), (("chopsticks",), "chopsticks"),
+                     (("ladle",), "ladle"), (("cutting", "board"), "tray"), (("plate",), "plate"), (("strainer",), "bowl"),
+                     (("timer",), "timer"), (("mitt",), "oven_mitt"), (("cutter",), "can_opener"), (("knife",), "knife"),
+                     (("beer", "six_pack"), "drink_can"), (("saucepan",), "pot"), (("umbrella",), "umbrella"), (("pierced",), "plank")):
+        if c.has(*words) or any(w in c.key for w in words):
+            shape = [s]
+            break
+    if c.has("ladle"):
+        shape = ["ladle"]
+    wood = c.has("wooden", "chopsticks", "rolling", "cutting", "pierced")
+    plastic = c.has("plastic")
+    color = "#9C7048" if wood else ("#E8E6E0" if plastic else "#C9CDD2")
+    actions = ["open_can"] if c.has("opener", "p38") else []
+    it = item(c, "Tool", vary(c.key, 0.12), stack=1 if actions else 4, color=color, desc=f"{c.name}. A kitchen tool.",
+              tags=["utensil"], handling="light", material="wood" if wood else ("plastic" if plastic else "metal"))
+    it["art"] = art(shape, [color, "#2B2B2B"]) if shape != ["umbrella"] else art(shape, ["#E2577A", "#E3CFA4"], l=0.2)
+    it["loot"] = loot(("kitchen", 1.0), ("counter", 0.3))
+    return it, (["tool:open_can"] if actions else ["material"])
+
+
+# ----------------------------------------------------------------------------------------------- tools & weapons
+
+class ToolDefaults:
+    def __init__(self, type_, dmg, cooldown, swing, rng=1.8, two=False, gather=1.0, knock=0.4, crit=0.05, actions=()):
+        self.type, self.dmg, self.cooldown, self.swing, self.rng = type_, dmg, cooldown, swing, rng
+        self.two, self.gather, self.knock, self.crit, self.actions = two, gather, knock, crit, list(actions)
+
+
+def tool_stats(type_, dmg, cooldown, swing, rng=1.8, two=False, gather=1.0, knock=0.4, crit=0.05, actions=()):
+    s = {"type": type_, "damage": round(dmg, 1), "cooldown": round(cooldown, 2), "range": round(rng, 2), "swing": swing,
+         "twoHanded": two, "knockback": round(knock, 2), "critChance": round(crit, 3), "staminaCost": round(4 + dmg * 0.45, 1),
+         "wearPerUse": 1}
+    if type_ in ("Axe", "Pickaxe"):
+        s["gatherPower"] = round(gather, 2)
+    if actions:
+        s["actions"] = list(actions)
+    return s
+
+
+def weapon_like(c, shape, d, family_loot, weight=None, desc=None, extra_needs=(), length=None):
+    nails = c.has("nails", "spike", "spiked", "railspike", "barbed", "bolts", "sawblade", "can", "sheet", "brake", "rake", "fork", "spade")
+    dmg = d.dmg + (3 if nails else 0)
+    dmg = vary(c.key, dmg, 0.1, "dmg")
+    w = weight if weight is not None else (2.4 if d.two else 1.0)
+    dur = int(vary(c.key, 120 if c.has("broken", "crude", "improvised", "glass", "shiv", "smashed") else 400, 0.2, "dur"))
+    it = item(c, "Tool", vary(c.key, w, 0.15, "w"), color="#8A8F96", durability=dur,
+              desc=desc or f"{c.name}. A melee weapon ({d.swing.lower()}).", tags=["weapon"],
+              handling="two_hand" if d.two else "one_hand")
+    it["tool"] = tool_stats(d.type, dmg, d.cooldown, d.swing, d.rng, d.two, d.gather, d.knock + (0.1 if nails else 0), d.crit, d.actions)
+    p = {"nails": 1} if nails and shape in ("bat", "club", "plank_weapon", "bowling_pin") else {}
+    if shape == "plunger" and c.has("barbed", "wire"):
+        p["wire"] = 1
+    if length:
+        p["l"] = length
+    colors = {"bat": ["#C9A26B", "#2B2B2B", "#8A8F96"], "club": ["#8E6A44", "", "#8A8F96"], "plank_weapon": ["#C9A26B", "", "#8A8F96"],
+              "knife": ["#C9CDD2", "#2B2B2B"], "sword": ["#C9CDD2", "#3B2A1E", "#C9A227"], "spear": ["#8A8F96", "#9C7048", "#D9C29A"],
+              "pipe_weapon": ["#6A6E73"], "axe": ["#4A4D52", "#B08A5A", "#C9CDD2"]}.get(shape, [])
+    if c.has("bone", "jawbone"):
+        colors = ["#E3D9C1", "#C9B99A"]
+    it["art"] = art([shape], colors, **p)
+    it["loot"] = loot(*family_loot)
+    needs = ["melee"] + [f"tool:{a}" for a in d.actions if a not in TOOL_ACTIONS_IMPLEMENTED] + list(extra_needs)
+    # Only tools some resource node takes (trees, rock and ore, scrap) harvest; a knife is a weapon here.
+    if d.type in ("Axe", "Pickaxe", "Hammer"):
+        needs.append("harvest")
+    return it, needs
+
+
+def melee(c):
+    s = c.sub
+    L = [("workshop", 0.6), ("general", 0.4)]
+    if s == "axe" or c.has("axe", "hatchet"):
+        two = not c.has("hatchet", "hand", "cleaver", "jawbone")
+        return weapon_like(c, "axe", ToolDefaults("Axe", 17 if two else 12, 1.1 if two else 0.85, "Auto", 2.0 if two else 1.8, two, 1.4 if two else 1.0, 0.6),
+                           [("workshop", 0.6), ("toolbox", 0.3), ("barn", 0.5)], length=0.85 if two else 0.4)
+    if s == "knife" or c.has("knife", "shiv", "dagger", "scissors", "cleaver"):
+        return weapon_like(c, "knife", ToolDefaults("Knife", 9, 0.45, "Stab", 1.5, crit=0.12),
+                           [("kitchen", 0.6), ("general", 0.3), ("workshop", 0.3)], weight=0.3, length=0.32 if c.has("long", "hunting", "fighting") else 0.24)
+    if s == "spear" or c.has("spear"):
+        return weapon_like(c, "spear", ToolDefaults("Weapon", 14, 1.0, "Thrust", 2.6, True, knock=0.3, crit=0.08), [("barn", 0.4), ("general", 0.2)], weight=1.4)
+    if s == "sword" or c.has("sword", "katana"):
+        return weapon_like(c, "sword", ToolDefaults("Weapon", 18, 0.9, "Slash", 2.1, True, knock=0.4, crit=0.1), [("study", 0.2), ("general", 0.1)], weight=1.3,
+                           length=1.0 if not c.has("short", "crude") else 0.7)
+    if s == "machete" or c.has("machete"):
+        return weapon_like(c, "machete", ToolDefaults("Weapon", 15, 0.75, "Slash", 1.9, crit=0.08), L, weight=0.7)
+    if s == "pipe" or c.has("pipe", "bar", "rod", "bell"):
+        return weapon_like(c, "pipe_weapon", ToolDefaults("Weapon", 13, 0.95, "Bash", 2.0, knock=0.6), [("workshop", 0.8), ("general", 0.2)], weight=1.8)
+    if s == "bat" or c.has("bat"):
+        return weapon_like(c, "bat", ToolDefaults("Weapon", 14, 0.95, "Bash", 2.1, True, knock=0.8), [("wardrobe", 0.3), ("general", 0.4), ("store", 0.2)], weight=1.0,
+                           length=0.84 if not c.has("short") else 0.55)
+    if s == "sports" or c.has("racket", "cue", "poolcue"):
+        shape = "cue" if c.has("cue", "poolcue") else "golf_club"
+        return weapon_like(c, shape, ToolDefaults("Weapon", 8, 0.8, "Bash", 2.0, knock=0.4), [("general", 0.4), ("wardrobe", 0.3)], weight=0.6)
+    if s == "polearm_tool" or c.has("broom", "mop", "rake", "shovel"):
+        shape = "broom" if c.has("broom") else ("mop" if c.has("mop") else ("rake" if c.has("rake") else "shovel"))
+        return weapon_like(c, shape, ToolDefaults("Weapon", 8, 1.0, "Thrust", 2.4, True, knock=0.6), [("general", 0.5), ("workshop", 0.4)], weight=1.2)
+    if c.has("golfclub", "golf"):
+        return weapon_like(c, "golf_club", ToolDefaults("Weapon", 12, 0.85, "Bash", 2.0, knock=0.6), [("general", 0.3), ("wardrobe", 0.2)], weight=0.4)
+    if c.has("hockey", "la_crosse", "crosse"):
+        return weapon_like(c, "hockey_stick", ToolDefaults("Weapon", 10, 0.85, "Bash", 2.2, True, knock=0.6), [("general", 0.3), ("wardrobe", 0.2)], weight=0.6)
+    if c.has("nightstick", "baton"):
+        return weapon_like(c, "baton", ToolDefaults("Weapon", 11, 0.7, "Bash", 1.8, knock=0.5), [("office", 0.2), ("general", 0.2)], weight=0.6)
+    if c.has("mace", "morningstar", "maul"):
+        return weapon_like(c, "mace", ToolDefaults("Weapon", 16, 1.1, "Heavy", 2.0, c.has("long", "maul"), knock=0.9), [("workshop", 0.3)], weight=2.2)
+    if c.has("plank"):
+        return weapon_like(c, "plank_weapon", ToolDefaults("Weapon", 9, 1.0, "Bash", 2.0, True, knock=0.6), [("workshop", 0.5), ("general", 0.3)], weight=1.2)
+    if c.has("pen", "pencil", "letter", "opener", "gavel", "nameplate", "bowling", "dumb", "toothbrush", "handle", "sapling", "stone", "flint", "bottle", "umbrella", "plunger"):
+        shape = {"pencil": "pencil", "pen": "pen", "letter": "knife", "opener": "knife", "gavel": "mallet", "nameplate": "nameplate", "bowling": "bowling_pin",
+                 "dumb": "dumbbell", "toothbrush": "toothbrush", "handle": "club", "sapling": "club", "stone": "stone_tool", "flint": "stone_tool",
+                 "bottle": "bottle", "umbrella": "umbrella", "plunger": "plunger"}
+        sh = next((v for k, v in shape.items() if c.has(k) or k in c.key), "club")
+        return weapon_like(c, sh, ToolDefaults("Weapon", 6, 0.7, "Stab" if sh in ("awl", "knife") else "Bash", 1.6, knock=0.3), [("office", 0.3), ("general", 0.4)], weight=0.4)
+    # clubs, branches, sticks, table legs, broken things
+    two = c.has("long", "large", "field", "ice", "plank")
+    broken = c.sub == "broken" or c.has("neck", "broken")
+    return weapon_like(c, "club", ToolDefaults("Weapon", 7 if broken else 11, 0.85, "Bash", 2.0 if two else 1.8, two, knock=0.6),
+                       [("general", 0.4), ("workshop", 0.4), ("barn", 0.3)], weight=1.0 if not two else 1.8)
+
+
+TOOLS = [
+    (("sledgehammer",), "sledgehammer", ToolDefaults("Hammer", 18, 1.3, "Heavy", 2.0, True, knock=1.0), 5.0),
+    (("mallet",), "mallet", ToolDefaults("Hammer", 8, 0.8, "Bash"), 0.6),
+    (("hammer",), "hammer", ToolDefaults("Hammer", 10, 0.75, "Bash"), 0.7),
+    (("ice_axe", "pick"), "pickaxe", ToolDefaults("Pickaxe", 14, 1.1, "Auto", 2.0, True, 1.2), 2.6),
+    (("axe",), "axe", ToolDefaults("Axe", 14, 0.95, "Auto", 1.9, False, 1.1), 1.4),
+    (("saw",), "saw", ToolDefaults("Weapon", 6, 0.8, "Slash", actions=("saw",)), 0.6),
+    (("shovel", "spade", "entrenching", "snow"), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("dig",)), 2.0),
+    (("trowel",), "trowel", ToolDefaults("Weapon", 4, 0.6, "Stab", actions=("plaster",)), 0.3),
+    (("crowbar",), "crowbar", ToolDefaults("Weapon", 13, 0.9, "Bash", 2.0, knock=0.7, actions=("pry",)), 2.0),
+    (("bolt_cutters",), "bolt_cutters", ToolDefaults("Weapon", 8, 0.9, "Bash", actions=("cut_lock",)), 2.0),
+    (("pliers", "tongs", "snips", "vise", "grips"), "pliers", ToolDefaults("Weapon", 4, 0.6, "Bash", actions=("grip",)), 0.3),
+    (("pipe_wrench",), "pipe_wrench", ToolDefaults("Weapon", 11, 0.9, "Bash", actions=("wrench",)), 1.4),
+    (("wrench", "ratchet"), "wrench", ToolDefaults("Weapon", 7, 0.7, "Bash", actions=("wrench",)), 0.4),
+    (("tire_iron",), "lug_wrench", ToolDefaults("Weapon", 10, 0.8, "Bash", actions=("wrench",)), 1.2),
+    (("car_jack", "jack"), "car_jack", ToolDefaults("Weapon", 4, 1.2, "Bash", actions=("lift",)), 4.0),
+    (("screwdriver",), "screwdriver", ToolDefaults("Weapon", 5, 0.5, "Stab", actions=("screw",)), 0.15),
+    (("drill",), "drill", ToolDefaults("Weapon", 4, 0.8, "Bash", actions=("drill",)), 1.5),
+    (("needle", "knitting", "thimble"), "needle", ToolDefaults("Weapon", 1, 0.5, "Stab", actions=("sew",)), 0.02),
+    (("awl", "punch"), "awl", ToolDefaults("Weapon", 4, 0.5, "Stab", actions=("punch",)), 0.1),
+    (("whetstone",), "sharpener", ToolDefaults("Weapon", 3, 0.6, "Bash", actions=("sharpen",)), 0.4),
+    (("file",), "file", ToolDefaults("Weapon", 3, 0.6, "Stab", actions=("file",)), 0.3),
+    (("chisel",), "chisel", ToolDefaults("Weapon", 5, 0.6, "Stab", actions=("carve",)), 0.3),
+    (("anvil",), "anvil", ToolDefaults("Weapon", 3, 1.5, "Bash", actions=("smith",)), 40.0),
+    (("bellows",), "bellows", ToolDefaults("Weapon", 2, 1.0, "Bash", actions=("smith",)), 3.0),
+    (("hoe",), "hoe", ToolDefaults("Weapon", 9, 1.0, "Chop", 2.2, True, actions=("till",)), 1.5),
+    (("rake",), "rake", ToolDefaults("Weapon", 7, 1.0, "Bash", 2.2, True, actions=("rake",)), 1.2),
+    (("garden_fork", "hand_fork"), "pitchfork", ToolDefaults("Weapon", 10, 1.0, "Thrust", 2.2, True, actions=("till",)), 1.6),
+    (("scythe",), "scythe", ToolDefaults("Weapon", 13, 1.2, "Slash", 2.4, True, actions=("reap",)), 2.0),
+    (("shears", "sheep"), "shears", ToolDefaults("Weapon", 5, 0.7, "Stab", actions=("shear",)), 0.8),
+    (("measuring", "tape"), "tape_measure", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("measure",)), 0.2),
+    (("compass",), "compass", ToolDefaults("Weapon", 1, 0.5, "Stab", actions=("measure",)), 0.1),
+    (("calipers", "caliper"), "calipers", ToolDefaults("Weapon", 1, 0.5, "Stab", actions=("measure",)), 0.1),
+    (("multitool",), "multitool", ToolDefaults("Knife", 5, 0.5, "Stab", actions=("screw", "grip")), 0.2),
+    (("knife", "handiknife"), "knife", ToolDefaults("Knife", 8, 0.45, "Stab", 1.5, crit=0.1), 0.2),
+    (("funnel",), "funnel", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("pour",)), 0.1),
+    (("hose",), "hose", ToolDefaults("Weapon", 1, 0.8, "Bash", actions=("siphon",)), 1.0),
+    (("paintbrush", "brush"), "paintbrush", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("paint",)), 0.1),
+    (("chain", "hook"), "hose", ToolDefaults("Weapon", 8, 0.9, "Bash", actions=("tow",)), 3.0),
+    (("poker",), "crowbar", ToolDefaults("Weapon", 10, 0.8, "Bash"), 1.0),
+    (("loupe",), "magnifier", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("inspect",)), 0.05),
+]
+
+
+def tool(c):
+    if c.has("mold", "mould"):
+        it, needs = construction(c)
+        return it, needs
+    if c.has("machete"):
+        return melee(c)
+    if c.has("tobacco"):
+        return household(c)
+    for words, shape, d, weight in TOOLS:
+        if any(w in c.key for w in words):
+            break
+    else:
+        # No model of its own yet: it names its own shape and shows the stand-in.
+        shape, d, weight = ("multitool" if c.key == "multitool" else c.key), ToolDefaults("Weapon", 3, 0.6, "Bash", actions=(c.sub,)), 0.5
+    if c.has("stone", "crude", "flint", "primitive"):
+        shape = "stone_tool" if shape in ("axe", "hammer", "knife", "pickaxe", "chisel", "drill") else shape
+    it, needs = weapon_like(c, shape, d, [("toolbox", 1.0), ("workshop", 0.8), ("barn", 0.2)], weight=weight,
+                            desc=f"{c.name}. A tool" + (f" for {', '.join(d.actions)}." if d.actions else "."))
+    it["tags"] = sorted(set(it["tags"]) | {"tool"})
+    it["handling"] = "two_hand" if d.two else "one_hand"
+    if shape == "stone_tool":
+        it["art"]["p"]["kind"] = 0 if d.type == "Axe" else (2 if d.type == "Knife" else 1)
+    return it, needs
+
+
+def firearm(c):
+    kind = c.sub
+    shape = {"pistol": "pistol", "revolver": "revolver"}.get(kind, "long_gun")
+    p = {}
+    if kind == "shotgun":
+        p = {"double": 1} if c.has("double") else {"pump": 1}
+    elif kind == "rifle":
+        p = {"scope": 1} if c.has("hunting", "bolt", "varmint") else ({"magazine": 1} if c.has("assault", "semi") else {})
+        if c.has("carbine", "lever"):
+            p["l"] = 0.95
+    it, needs = weapon_like(c, shape, ToolDefaults("Weapon", 7, 0.9, "Bash", 1.8, shape == "long_gun", knock=0.5),
+                            [("study", 0.15), ("general", 0.05)], weight=1.0 if shape != "long_gun" else 3.6,
+                            desc=f"{c.name}. A firearm; without its ammunition it is a club.", extra_needs=["firearm"])
+    it["art"] = art([shape], ["#2E2F33", "#7A5634" if shape != "pistol" else "#3A3A3E"], **p)
+    it["family"], it["rarity"], it["tags"] = "firearm", "rare", ["firearm", "weapon"]
+    return it, needs
+
+
+def ammunition(c):
+    if c.sub == "magazine":
+        shape, weight, stack = ["magazine"], 0.2, 1
+    elif c.has("box", "carton"):
+        shape, weight, stack = ["ammo_box"], 0.6 if c.has("carton") else 0.3, 4
+    elif c.has("shotgun", "shells"):
+        shape, weight, stack = ["shell"], 0.03, 30
+    else:
+        shape, weight, stack = ["cartridge"], 0.015, 50
+    it = item(c, "Mechanical", weight, stack=stack, rarity="rare", color="#C9A227", tags=["ammunition"],
+              desc=f"{c.name}. Ammunition for a firearm.", handling="light")
+    it["art"] = art(shape, ["#3E5A3A" if shape == ["ammo_box"] else "#C9A227", "#E8E6E0", "#C9A227"])
+    it["loot"] = loot(("study", 0.15), ("general", 0.05))
+    return it, ["firearm"]
+
+
+def weapon_part(c):
+    kind = 0 if c.has("sight", "dot", "light", "laser") else (1 if c.has("recoil", "pad", "stock") else 2)
+    shape = ["scope"] if c.sub == "scope" and c.has("x2", "x4", "x8", "scope") else ["gun_part"]
+    it = item(c, "Mechanical", 0.3, rarity="rare", color="#2B2B2E", tags=["weapon_part"], desc=f"{c.name}. A firearm accessory.")
+    it["art"] = art(shape, ["#2B2B2E", "#C0392B"], kind=kind)
+    it["loot"] = loot(("study", 0.1))
+    return it, ["firearm"]
+
+
+def explosive(c):
+    shape = ["fire_bottle"] if c.has("molotov") else ["flare"] if c.has("flare") else (["grenade"] if c.has("smoke", "aerosolbomb", "firecracker") else ["device"])
+    it = item(c, "Mechanical", 0.6, rarity="very_rare", color="#4E5A3A", tags=["explosive"],
+              desc=f"{c.name}. A hazardous device; AFTERFALL keeps its workings abstract.")
+    it["art"] = art(shape, ["#4E5A3A", "#8A8F96", "#C0392B"], kind=1 if c.has("smoke", "aerosolbomb") else 0)
+    it["loot"] = loot(("workshop", 0.05))
+    return it, ["explosive"]
+
+
+# ----------------------------------------------------------------------------------------------- wearables
+
+SLOTS = {
+    "head": "Head", "face": "Face", "eyewear": "Eyes", "neck": "Neck", "torso_inner": "TorsoInner", "torso_mid": "TorsoMid",
+    "torso_outer": "TorsoOuter", "hands": "Hands", "legs": "Legs", "feet": "Feet", "back": "Back", "full_body": "Body",
+    "underwear": "Underwear", "costume": "Belt", "other": "TorsoOuter", "body": "Body", "watch": "Wrist",
+}
+
+
+def wear_slot(c):
+    if c.has("earring"):
+        return "Ears"
+    if c.has("ring") and not c.has("earring", "key"):
+        return "Finger"
+    if c.has("bracelet", "watch", "wrist"):
+        return "Wrist"
+    if c.has("necklace", "locket", "medal", "choker", "tie", "scarf", "gorget", "dog", "tag"):
+        return "Neck"
+    if c.has("belly", "nose"):
+        return "Face"
+    if c.has("vest", "cuirass") and c.family == "armor":
+        return "Vest"
+    if c.has("vambrace", "elbow", "shoulderpad", "shoulderpads", "chainmail_sleeve"):
+        return "ArmGuard"
+    if c.has("greave", "thigh", "kneepad", "shin", "shinpad", "gaiter"):
+        return "LegGuard"
+    if c.has("holster") and c.has("ankle"):
+        return "LegGuard"
+    if c.has("glasses", "goggles", "monocle", "eyepatch"):
+        return "Eyes"
+    if c.has("mask", "respirator", "balaclava", "shemagh") and not c.has("hockey_helmet"):
+        return "Face"
+    if c.has("socks") and c.sub == "legs":
+        return "Legs"
+    return SLOTS.get(c.sub, "TorsoOuter")
+
+
+def garment_shape(c, slot):
+    k = c.key
+    cand = []
+    if slot == "Head":
+        cand = (["helmet"] if c.has("helmet", "hard", "crash", "riot", "swat", "fireman") else
+                ["cap"] if c.has("cap", "visor", "peaked") else ["beanie"] if c.has("beany", "wooly", "winter", "beanie", "balaclava") else ["hat"])
+        cand += ["hat", "cap"]
+    elif slot == "Face":
+        cand = ["gas_mask"] if c.has("gas", "respirator", "scba") else ["bandana"] if c.has("bandana", "shemagh") else ["face_mask"]
+    elif slot == "Eyes":
+        cand = ["goggles", "glasses"] if c.has("goggles") else ["glasses"]
+    elif slot in ("Neck",):
+        cand = ["tie"] if c.has("tie") else (["scarf"] if c.has("scarf", "shemagh", "gorget") else ["necklace"])
+    elif slot in ("Ears", "Finger", "Wrist"):
+        cand = {"Ears": ["earrings"], "Finger": ["ring"], "Wrist": ["watch"]}[slot]
+        if c.has("bracelet"):
+            cand = ["bracelet"] + cand
+    elif slot in ("TorsoInner", "TorsoMid"):
+        cand = (["tshirt", "shirt"] if c.has("tshirt", "jersey", "crop", "bandeau", "polo") else
+                ["hoodie"] if c.has("hoodie") else ["sweater"] if c.has("jumper", "sweater", "cardigan", "turtleneck") else ["shirt"])
+        if c.has("vest") and not c.has("waistcoat"):
+            cand = ["tank_top"]
+    elif slot == "TorsoOuter":
+        cand = (["apron"] if c.has("apron") else ["poncho"] if c.has("poncho") else ["vest"] if c.has("vest", "waistcoat") else
+                ["coat"] if c.has("coat", "trenchcoat", "parka", "greatcoat", "duster") else ["jacket"])
+    elif slot == "Vest":
+        cand = ["armor_vest"]
+    elif slot == "Body":
+        cand = (["robe"] if c.has("robe", "bathrobe", "kimono") else ["dress"] if c.has("dress", "gown", "negligee", "wedding") else
+                ["overalls"] if c.has("overalls", "dungarees", "bib") else ["jumpsuit"])
+    elif slot == "Hands":
+        cand = ["gloves"]
+    elif slot == "Legs":
+        cand = ["shorts"] if c.has("shorts") else (["skirt"] if c.has("skirt") else ["pants"])
+    elif slot == "Feet":
+        cand = (["boots"] if c.has("boots", "wellies") else ["socks"] if c.has("socks") else
+                ["sandals"] if c.has("sandals", "flip", "flop", "slippers") else ["shoes"])
+    elif slot == "Underwear":
+        cand = ["underwear"]
+    elif slot in ("ArmGuard", "LegGuard"):
+        cand = ["pads"]
+    elif slot == "Back":
+        cand = ["backpack", "tank", "sprayer"]
+    else:
+        cand = ["belt"] if not c.has("tail") else ["tail"]
+    return cand
+
+
+WEAR_BASE = {  # insulation (°C-ish), wind, water, scratch %, bite %, weight kg
+    "Head": (2, 0.2, 0.2, 10, 2, 0.15), "Face": (1, 0.3, 0.1, 5, 0, 0.1), "Eyes": (0, 0.1, 0, 0, 0, 0.05),
+    "Neck": (1, 0.2, 0, 2, 0, 0.05), "Ears": (0, 0, 0, 0, 0, 0.01), "Finger": (0, 0, 0, 0, 0, 0.01), "Wrist": (0, 0, 0, 0, 0, 0.05),
+    "TorsoInner": (2, 0.1, 0.05, 8, 2, 0.2), "TorsoMid": (5, 0.3, 0.1, 12, 4, 0.5), "TorsoOuter": (6, 0.5, 0.3, 20, 8, 1.0),
+    "Vest": (2, 0.3, 0.1, 40, 25, 2.0), "Body": (5, 0.4, 0.2, 15, 5, 1.0), "Hands": (2, 0.4, 0.2, 25, 10, 0.1),
+    "Legs": (3, 0.3, 0.1, 15, 6, 0.6), "Feet": (2, 0.3, 0.3, 20, 10, 0.8), "Underwear": (1, 0, 0, 2, 0, 0.1),
+    "ArmGuard": (0, 0.1, 0, 35, 25, 0.6), "LegGuard": (0, 0.1, 0, 35, 25, 0.8), "Back": (0, 0, 0, 0, 0, 1.5), "Belt": (0, 0, 0, 0, 0, 0.1),
+}
+
+
+def wearable(c):
+    slot = wear_slot(c)
+    ins, wind, water, scr, bite, weight = WEAR_BASE.get(slot, (2, 0.2, 0.1, 5, 0, 0.3))
+    if c.has("winter", "padded", "down", "wooly", "sheep", "skin", "fur", "heavy", "long_johns", "parka", "coat", "puffer"):
+        ins, wind = ins + 6, min(1.0, wind + 0.3)
+    if c.has("leather", "biker", "jacket_padded", "fireman", "hazmat", "padded", "denim", "jean"):
+        scr, bite = scr + 15, bite + 10
+    if c.has("bullet", "swat", "riot", "military", "army", "armour", "armor", "chainmail", "tactical", "plates", "magazine", "tire", "spike"):
+        scr, bite, weight = min(95, scr + 25), min(90, bite + 25), weight * 1.6
+    if c.has("rain", "fisherman", "poncho", "wellies", "hazmat", "waterproof", "rubber"):
+        water = min(1.0, water + 0.6)
+    if c.has("flip", "sandals", "slippers", "crop", "bikini", "bandeau", "strapless", "negligee", "light", "summer", "swim", "mesh", "trans", "fishnets"):
+        ins, scr, bite = max(0, ins - 2), max(0, scr - 8), max(0, bite - 4)
+    if c.has("hazmat", "scba"):
+        ins, scr, bite, water = ins + 2, min(95, scr + 20), min(90, bite + 30), 1.0
+    mobility = 1.0 if scr < 50 else 0.92
+    if c.has("chainmail", "cuirass", "plates", "scba", "hazmat"):
+        mobility = 0.85
+    color = color_of(c.tokens, pick(c.key, ["#3F5F8A", "#7A5634", "#3E7B3A", "#B03A2E", "#26262A", "#E8E6E0", "#7D7F82", "#B8996B", "#6E4A8E"]))
+    if c.family == "accessory" and c.sub == "jewelry":
+        color = color_of(c.tokens, "#C9A227")
+    covers = {"Head": ["head"], "Face": ["face"], "Eyes": ["eyes"], "Neck": ["neck"], "TorsoInner": ["torso", "upper_arms"],
+              "TorsoMid": ["torso", "arms"], "TorsoOuter": ["torso", "arms"], "Vest": ["torso"], "Body": ["torso", "arms", "legs"],
+              "Hands": ["hands"], "Legs": ["legs"], "Feet": ["feet"], "Underwear": ["groin"], "ArmGuard": ["arms"], "LegGuard": ["legs"]}.get(slot, [])
+    it = item(c, "Salvaged", vary(c.key, weight), color=color, tags=["wearable", c.family],
+              desc=f"{c.name}. Worn on the {slot_word(slot)}.", handling="worn",
+              material="leather" if c.has("leather") else ("metal" if c.has("chainmail", "gold", "silver") else "fabric"))
+    it["wear"] = {"slot": slot, "insulation": round(vary(c.key, ins, 0.15, "ins"), 1), "wind": round(min(1, wind), 2),
+                  "water": round(min(1, water), 2), "scratch": round(min(100, scr), 1), "bite": round(min(100, bite), 1),
+                  "mobility": mobility, "covers": covers, "pattern": next((t for t in ("stripe", "spots", "animal", "tiger", "camo", "tie_dye", "frilly", "diamond", "hearts", "pattern") if c.has(t) or t in c.key), "")}
+    pattern = it["wear"]["pattern"]
+    accent = pick(c.key, ["#E8E6E0", "#26262A", "#B03A2E", "#C9A227"], "a")
+    it["art"] = art(garment_shape(c, slot), [color, accent, "#C9A227"], **garment_params(c, slot))
+    lt = [("wardrobe", 1.0), ("store", 0.3)]
+    if slot in ("Ears", "Finger", "Wrist") or c.sub == "jewelry":
+        lt = [("wardrobe", 0.6), ("bathroom", 0.3), ("study", 0.2)]
+    if c.family == "armor":
+        lt = [("wardrobe", 0.3), ("general", 0.2), ("workshop", 0.2)]
+    if c.has("surgical", "scrubs", "hospital", "medical"):
+        lt.append(("medical", 0.3))
+    it["loot"] = loot(*lt)
+    return it, ["wear"]
+
+
+def garment_params(c, slot):
+    """Model parameters of the clothing shapes (see ItemShapes.Clothing.cs): pattern, sleeves, leather and styles."""
+    p = {}
+    pattern = (1 if c.has("stripe", "striped", "stripey") else 2 if c.has("plaid", "tartan", "check", "checked", "flannel") else
+               3 if c.has("camo", "camouflage", "woodland", "desert") else 4 if c.has("spots", "dots", "polka", "dotted") else 0)
+    if pattern:
+        p["pattern"] = pattern
+    if c.has("leather", "biker"):
+        p["leather"] = 1
+    if c.has("short_sleeve", "shortsleeve") or (c.has("short") and slot in ("TorsoInner", "TorsoMid")):
+        p["sleeve"] = 0.5
+    if c.has("sleeveless", "tanktop", "tank_top", "singlet"):
+        p["sleeve"] = 0
+    if c.has("hood", "hooded", "parka"):
+        p["hood"] = 1
+    if c.has("hi_vis", "hivis", "high_vis", "reflective"):
+        p["style"] = 1
+    elif c.has("waistcoat", "suit"):
+        p["style"] = 2
+    if slot == "Head" and c.has("hard", "construction", "builder", "mining"):
+        p["style"] = 1
+    elif slot == "Head" and c.has("crash", "motorcycle", "biker", "racing"):
+        p["style"] = 2
+    if c.has("cargo", "military", "army"):
+        p["cargo"] = 1
+    if c.has("trench", "greatcoat", "duster", "long"):
+        p["length"] = 1.0
+    if c.has("sunglasses", "aviator", "shades"):
+        p["sun"] = 1
+    if c.has("pompom", "bobble"):
+        p["pompom"] = 1
+    if c.has("wellies", "rubber", "gumboots"):
+        p["rubber"] = 1
+    if slot == "Hands" and not c.has("leather", "work", "garden", "rubber", "biker", "tactical"):
+        p["leather"] = 0
+    if c.has("poncho") and c.has("plastic", "rain"):
+        p["plastic"] = 1
+    if c.has("beads", "beaded"):
+        p["beads"] = 1
+    if c.has("cable"):
+        p["cable"] = 1
+    if c.has("zip", "zipper"):
+        p["zip"] = 1
+    return p
+
+
+def slot_word(slot):
+    return {"TorsoInner": "body, next to the skin", "TorsoMid": "body, over a shirt", "TorsoOuter": "body, over everything",
+            "Vest": "chest, over clothes", "ArmGuard": "arms, over clothes", "LegGuard": "legs, over clothes", "Body": "whole body",
+            "Eyes": "eyes", "Ears": "ears", "Finger": "finger", "Wrist": "wrist"}.get(slot, slot.lower())
+
+
+# ----------------------------------------------------------------------------------------------- bags
+
+def bag_like(c, slots, maxw, shape, slot="None", reduction=0.0, weight=0.6):
+    color = color_of(c.tokens, pick(c.key, ["#3E5A3A", "#26262A", "#7A5634", "#2E5E9E", "#B03A2E", "#B8996B"]))
+    it = item(c, "Salvaged", vary(c.key, weight), color=color, tags=["container"],
+              desc=f"{c.name}. Holds {slots} stacks, up to {maxw:g} kg.", handling="carried" if slot in ("None",) else "worn")
+    it["container"] = {"slots": slots, "maxWeight": maxw, "weightReduction": reduction, "slot": slot}
+    it["art"] = art(list(shape), [color, "#2B2B2B", "#B8BCC2"], **bag_params(c, slots))
+    it["loot"] = loot(("wardrobe", 0.5), ("general", 0.5), ("store", 0.2))
+    return it, ["container"]
+
+
+def bag_params(c, slots):
+    """Model parameters of the bag shapes (see ItemShapes.Bags.cs): size from capacity, frames, materials."""
+    p = {"size": round(max(0.6, min(1.5, 0.55 + slots / 20.0)), 2)}
+    if c.has("hiking", "framepack", "alice", "frame"):
+        p["frame"] = 1
+    if c.has("plastic"):
+        p["plastic"] = 1
+    if c.has("canvas", "messenger", "school"):
+        p["canvas"] = 1
+    if c.has("rifle", "shotgun", "gun", "guitar"):
+        p["l"] = 1.1
+    if c.has("leather"):
+        p["leather"] = 1
+    if c.has("nylon", "tactical", "military"):
+        p["nylon"] = 1
+    if c.has("camo", "camouflage", "military", "army"):
+        p["pattern"] = 3
+    return p
+
+
+def bag(c):
+    s = c.sub
+    if s == "backpack" or c.has("backpack", "schoolbag", "hiking", "framepack", "field_pack", "pack") and not c.has("pack_frame"):
+        big = c.has("hiking", "framepack", "large", "military", "field", "alice")
+        return bag_like(c, 18 if big else 12, 22 if big else 14, ["backpack"], "Back", 0.3 if big else 0.2, 1.2 if big else 0.6)
+    if s in ("duffel", "duffel_work") or c.has("duffel", "military", "tool_bag", "weapon_bag"):
+        return bag_like(c, 14, 18, ["duffel"], "None", 0.15, 1.0)
+    if s == "handbag" or c.has("purse", "handbag", "wallet", "tote", "grocery", "plasticbag", "paper_bag"):
+        small = c.has("wallet", "purse")
+        return bag_like(c, 2 if c.has("wallet") else (4 if small else 6), 1 if c.has("wallet") else (3 if small else 8),
+                        ["wallet"] if c.has("wallet") else ["handbag"] if small or c.has("handbag") else ["paper_bag"] if c.has("paper_bag", "paper") else
+                        ["shopping_bag"] if c.has("grocery", "plasticbag", "plastic") else ["tote"], "None", 0.0, 0.1 if small else 0.2)
+    if s == "pouch" or c.has("satchel", "fanny", "key_ring", "pouch", "webbing"):
+        if c.has("key_ring"):
+            return bag_like(c, 4, 0.5, ["keychain"], "Belt", 0.0, 0.05)
+        return bag_like(c, 6, 6, ["fanny_pack"] if c.has("fanny") else ["pouch"] if c.has("pouch", "webbing") else ["satchel"],
+                        "Belt" if c.has("fanny", "belt", "webbing") else "None", 0.1, 0.4)
+    if s == "belt_gear" or c.has("holster", "belt", "canteen"):
+        return bag_like(c, 2, 2, ["holster"] if c.has("holster") else ["quiver"] if c.has("quiver") else ["pouch"], "Belt", 0.0, 0.3)
+    if s == "kit" or c.has("first_aid", "medical", "doctor", "sewing"):
+        return bag_like(c, 6, 4, ["first_aid_kit"] if c.has("first_aid", "medical", "doctor") else ["hard_case"], "None", 0.0, 0.5)
+    if s == "toolbox" or c.has("toolbox", "tacklebox"):
+        return bag_like(c, 8, 12, ["toolbox"], "None", 0.0, 1.5)
+    if s == "ammo_box":
+        return bag_like(c, 4, 6, ["ammo_box"], "None", 0.0, 0.8)
+    if s == "sack" or c.has("sack", "basket", "trash", "laundry", "garbagebag", "sandbag", "lunchbag"):
+        return bag_like(c, 8, 12, ["garbage_bag"] if c.has("trash", "garbagebag", "garbage") else ["lunchbox"] if c.has("lunchbag", "lunchbox") else
+                        ["basket"] if c.has("basket") else ["sack"], "None", 0.0, 0.3)
+    if s == "sports_bag" or c.has("golf", "tennis", "bowling", "baseball", "dancer"):
+        return bag_like(c, 8, 10, ["duffel"], "None", 0.05, 0.8)
+    if s == "briefcase" or c.has("briefcase", "suitcase"):
+        return bag_like(c, 10, 12, ["suitcase", "briefcase"] if c.has("suitcase") else ["briefcase"], "None", 0.0, 1.5)
+    small = c.has("wallet", "box", "jewellery", "pencil", "cigar", "dice", "gem", "makeup", "cashbox", "hollow", "humidor", "photo")
+    return bag_like(c, 3 if small else 8, 2 if small else 10, ["jewelry_box"] if c.has("jewellery", "jewelry") else ["box"] if c.has("box", "cashbox") else ["hard_case"], "None", 0.0, 0.4 if small else 1.5)
+
+
+# ----------------------------------------------------------------------------------------------- literature
+
+SKILL_TECH = {"farming": "agriculture", "blacksmith": "metalworking", "welding": "metalworking", "electrician": "electricity",
+              "metalwork": "metalworking", "smithing": "metalworking", "electronics": "electricity", "engineer": "electricity",
+              "radio": "electricity", "plumbing": "water_works"}
+
+
+def literature(c):
+    s = c.sub
+    shape = ["book"]
+    minutes, relax = 120.0, 10.0
+    teaches = ""
+    weight = 0.5
+    stack = 1
+    subject = s
+    if s in ("skill_book", "skill_book_set"):
+        minutes, relax = 240.0, 0.0
+        subject = c.key.replace("book_", "").replace("_set", "")
+        teaches = next((v for k, v in SKILL_TECH.items() if k in c.key), "")
+        weight = 0.8 if s == "skill_book" else 3.0
+    elif s == "recipe_magazine":
+        shape, minutes, relax, weight = ["periodical", "paperback"], 45.0, 5.0, 0.2
+        subject = c.key.replace("_mag", "").replace("_schematic", "").replace("_magazine", "")
+        teaches = next((v for k, v in SKILL_TECH.items() if k in c.key), "")
+        if c.has("schematic"):
+            shape = ["sheet"]
+    elif s == "magazine" or c.has("magazine"):
+        shape, minutes, relax, weight, stack = ["periodical", "paperback"], 30.0, 15.0, 0.2, 4
+    elif s == "newspaper":
+        shape, minutes, relax, weight, stack = ["newspaper"], 20.0, 8.0, 0.2, 4
+    elif s == "comic":
+        shape, minutes, relax, weight, stack = ["comic", "periodical"], 20.0, 20.0, 0.1, 4
+    elif s == "map":
+        shape, minutes, relax, weight, stack = ["map"], 5.0, 0.0, 0.05, 4
+    elif s == "document":
+        if c.has("paperback"):
+            shape, minutes, relax, weight = ["paperback", "book"], 180.0, 20.0, 0.3
+        elif c.has("photo", "photo_book"):
+            shape, minutes, relax, weight, stack = ["photo"], 5.0, 5.0, 0.01, 10
+        elif c.has("card", "postcard", "id", "ticket", "receipt", "business", "passport", "press"):
+            shape, minutes, relax, weight, stack = ["card"], 2.0, 2.0, 0.01, 10
+        elif c.has("notebook", "notepad", "journal", "diary"):
+            shape, minutes, relax, weight = ["notebook", "book"], 30.0, 5.0, 0.2
+        elif c.has("mail", "letter", "envelope"):
+            shape, minutes, relax, weight, stack = ["envelope"], 3.0, 2.0, 0.02, 10
+        elif c.has("money", "stock", "certificate"):
+            shape, minutes, relax, weight, stack = (["money"] if c.has("money") else ["sheet"]), 2.0, 0.0, 0.01, 10
+        else:
+            shape, minutes, relax, weight, stack = ["sheet"], 5.0, 2.0, 0.01, 10
+    if c.has("bag", "seed") and c.has("bag"):
+        return farming(c)
+    color = color_of(c.tokens, pick(c.key, ["#7A2E2E", "#2E4A6E", "#3E5A2A", "#5A3A24", "#26262A", "#6E4A8E", "#B8862E"]))
+    if c.has("fancy", "bible"):
+        color = "#3A1E1A"
+    it = item(c, "Processed", vary(c.key, weight), stack=stack, color=color, tags=["literature"],
+              desc=f"{c.name}. " + ("Teaches its subject when read." if teaches or s.startswith("skill") else "Something to read."), handling="light")
+    it["readable"] = {"subject": subject, "minutes": minutes, "volume": 0, "teaches": teaches, "recipes": [], "relax": relax}
+    it["art"] = art(shape, [color, "#E8E6E0", "#C9A227"], fancy=1 if c.has("fancy") else 0)
+    it["loot"] = loot(("study", 1.0), ("office", 0.6), ("general", 0.3), ("counter", 0.2))
+    return it, ["readable"]
+
+
+# ----------------------------------------------------------------------------------------------- medical
+
+INSTRUMENT_COLORS = {  # colour slots of the medical shapes (ItemShapes.Medical.cs)
+    "scalpel": ["#B8BCC2", "#3A3D42", "#E3E6EA"], "tweezers": ["#C9CDD2", "#8A8F96"], "splint": ["#E8862B", "#D9D4CC", "#2B2B2B"],
+    "stethoscope": ["#26262A", "#C9CDD2", "#2B2B2B"], "suture_kit": ["#E8E6E0", "#6BB8E8", "#2B2B2B"],
+    "tongue_depressor": ["#E3CFA4"],
+}
+
+def medical(c):
+    s = c.sub
+    health, weight, stack = 8.0, 0.05, 6
+    shape, colors = ["pill_bottle"], ["#E8862B", "#E8E6E0"]
+    needs = ["consumable"]
+    tags = ["medical"]
+    if s == "dressing" or c.has("bandage", "bandaid", "ripped"):
+        health, shape, colors = 14.0, (["box"] if c.has("box") else ["plaster_strip"] if c.has("bandaid") else ["gauze"] if c.has("ripped") else ["bandage_roll"]), ["#EDE6D8", "#C0392B"]
+        if c.has("box"):
+            stack, weight = 2, 0.3
+    elif s == "medicine" or c.has("pills", "antibiotics"):
+        health = 6.0 if not c.has("antibiotics") else 18.0
+        shape, colors = (["blister_pack"] if c.has("blister") else ["pill_bottle"]), ["#E8862B" if not c.has("antibiotics") else "#E8E6E0", "#E8E6E0"]
+    elif s == "herbal" or c.has("comfrey", "plantain", "cataplasm", "mallow", "garlic", "ginseng", "sage"):
+        health, shape, colors, stack = 5.0, ["herb", "bowl"], ["#4E7A3A"], 10
+        if c.has("cataplasm"):
+            shape, colors, health = ["bowl", "jar"], ["#B0623A", "#E8E6E0", "#B0623A", "#6B8A3A"], 10.0
+    elif s == "disinfectant" or c.has("disinfectant", "alcohol", "wipes", "cotton"):
+        health, shape, colors = 6.0, (["packet"] if c.has("wipes", "cotton") else ["bottle"]), ["#E8E6E0", "#2E5E9E"]
+    elif s == "instrument" or c.has("scalpel", "forceps", "tweezers", "splint", "stethoscope", "suture", "depressor"):
+        it = item(c, "FoodMedicine", 0.1, color="#C9CDD2", tags=["medical", "instrument"], desc=f"{c.name}. A medical instrument.")
+        shape = next((sh for words, sh in ((("scalpel",), "scalpel"), (("forceps", "tweezers"), "tweezers"), (("splint",), "splint"), (("stethoscope",), "stethoscope"),
+                                             (("suture",), "suture_kit"), (("depressor",), "tongue_depressor")) if c.has(*words)), "instrument")
+        it["art"] = art([shape], INSTRUMENT_COLORS.get(shape, ["#C9CDD2", "#2B2B2B"]), **({"n": 5} if shape == "tongue_depressor" and c.has("box") else {}))
+        it["loot"] = loot(("medical", 1.0), ("bathroom", 0.2))
+        return it, ["tool:treat_wound"]
+    elif c.has("coldpack"):
+        health, shape, colors = 4.0, ["cold_pack"], ["#6BB8E8", "#E8E6E0"]
+    elif c.has("tissue", "mortar", "pestle", "scissors"):
+        it = item(c, "FoodMedicine", 0.1, stack=4 if c.has("tissue") else 1, color="#E8E6E0", tags=["medical"], desc=f"{c.name}. Medical supplies.")
+        it["art"] = art(["box"] if c.has("tissue") else ["bowl"] if c.has("mortar", "pestle") else ["scissors"], ["#E8E6E0", "#6BB8E8"])
+        it["loot"] = loot(("medical", 0.8), ("bathroom", 0.5))
+        return it, ["material"]
+    it = item(c, "FoodMedicine", weight, stack=stack, color=colors[0], tags=tags, desc=f"{c.name}. Restores a little health.")
+    it["consumable"] = {"health": round(vary(c.key, health, 0.1)), "hunger": 0, "thirst": 0}
+    it["art"] = art(shape, colors)
+    it["loot"] = loot(("medical", 1.0), ("bathroom", 0.6))
+    if c.has("wild", "herbal", "comfrey", "plantain", "mallow", "ginseng", "sage"):
+        it["loot"] = loot(("barn", 0.3), ("medical", 0.3))
+    return it, needs
+
+
+# ----------------------------------------------------------------------------------------------- materials & everything else
+
+def plain(c, category, shape, colors, weight, stack, desc, loot_entries, needs=("material",), tags=(), burn=0.0, rarity=None, handling="light", art_p=None):
+    it = item(c, category, vary(c.key, weight), stack=stack, color=colors[0] if colors else "#8A8A8A", desc=desc, tags=tags, rarity=rarity, handling=handling)
+    if burn:
+        it["burnSeconds"] = burn
+        it["tags"] = sorted(set(it["tags"]) | {"fuel"})
+    it["art"] = art(shape, colors, **(art_p or {}))
+    it["loot"] = loot(*loot_entries)
+    return it, list(needs)
+
+
+def construction(c):
+    k = c.key
+    if c.sub == "wood" or c.has("plank", "log", "twigs", "firewood", "handle", "mold"):
+        burn = 20 if c.has("twigs", "firewood") else (0 if c.has("clay", "unfired", "ceramic") else 15)
+        return plain(c, "Construction", ["log"] if c.has("log") else ["sticks"] if c.has("twigs", "firewood") else ["pole"] if c.has("handle") else ["mould"] if c.has("mold") else ["plank"], ["#B0623A" if c.has("clay") else "#9C7048"], 1.5 if c.has("log") else 0.6, 20, f"{c.name}. Building material.",
+                     [("workshop", 0.6), ("barn", 0.6)], burn=burn, art_p={"kind": 0 if c.has("ingot") else 1 if c.has("bar") else 3 if c.has("sheet") else 2} if c.has("mold") else None)
+    if c.sub == "fastener" or c.has("nails", "screws", "bolts", "hinge", "doorknob"):
+        return plain(c, "Construction", ["box"] if c.has("box", "carton") else ["screws"] if c.has("screws") else ["nails"] if c.has("nails") else ["bolt"] if c.has("bolts") else ["hinge"] if c.has("hinge") else ["doorknob"],
+                     ["#8A8F96", "#C9A227"], 0.05 if not c.has("box", "carton") else 0.4, 50 if not c.has("box", "carton", "hinge", "doorknob") else 10,
+                     f"{c.name}. Hardware.", [("toolbox", 1.0), ("workshop", 0.8)])
+    if c.sub == "textile" or c.has("tape", "rope", "string", "twine", "thread", "yarn", "wool", "sheet", "tarp", "leather", "fabric", "burlap", "denim"):
+        hide = c.has("angus", "holstein", "simmental", "deer", "fawn", "lamb", "pig", "piglet", "rabbit", "raccoon", "sheep", "cow", "calf")
+        shape = (["tape_roll"] if c.has("tape") else ["yarn"] if c.has("yarn", "wool_ball") else ["rope_coil"] if c.has("rope", "string", "twine", "thread", "sinew") else
+                 ["hide"] if hide or c.has("leather") else ["tarp"] if c.has("tarp") else ["fiber"] if c.has("wool") else ["cloth"])
+        colors = [color_of(c.tokens, "#B8996B" if hide else pick(c.key, ["#E8E6E0", "#3F5F8A", "#7A5634", "#B8996B", "#2E5E9E"]))]
+        return plain(c, "Construction", shape, colors, 0.3 if not hide else 2.0, 20 if not hide else 4, f"{c.name}. Material for sewing and building.",
+                     [("workshop", 0.6), ("wardrobe", 0.3), ("barn", 0.4 if hide else 0.1)])
+    if c.has("clay") and c.has("jar", "pot", "tile", "shingle", "pipe", "bowl", "mug", "plate", "teacup"):
+        # Shaped clay goods show what they are; unfired ones are the pale raw clay, glazed ones blue.
+        shape = (["tile"] if c.has("tile") else ["shingles"] if c.has("shingle") else ["pipe"] if c.has("pipe") else ["jar"] if c.has("jar") else
+                 ["bowl"] if c.has("bowl") else ["mug"] if c.has("mug") else ["plate"] if c.has("plate") else ["cup"] if c.has("teacup") else ["plant_pot"])
+        tint = "#C99A72" if c.has("unfired") else "#3E6E8E" if c.has("glazed") else "#B0623A"
+        return plain(c, "Construction", shape, [tint, "#8E4A2A", "#5A3A24"], 0.8, 10, f"{c.name}. Clay ware.", [("workshop", 0.3), ("barn", 0.2)],
+                     art_p={"plant": 0} if shape == ["plant_pot"] else None)
+    if c.has("brain"):
+        return plain(c, "Natural", ["animal_brain"], ["#D9A6A0"], 0.4, 1, f"{c.name}. Used to tan hides and boil glue.", [("barn", 0.2)])
+    if c.sub == "stone_earth" or c.has("clay", "concrete", "plaster", "limestone", "stone", "brick"):
+        return plain(c, "Construction", ["sack"] if c.has("powder", "concrete", "plaster") else ["brick"] if c.has("brick") else ["clay"] if c.has("clay") else ["rock"],
+                     ["#B0623A" if c.has("clay", "brick") else "#B8B4AA"], 2.0, 10, f"{c.name}. Building material.", [("workshop", 0.4), ("mining", 0.4), ("barn", 0.2)])
+    if c.sub == "paint" or c.has("paint"):
+        return plain(c, "Construction", ["can"] if not c.has("spray") else ["spray_can"], [color_of(c.tokens, "#E8E6E0"), "#B8BCC2"],
+                     1.0, 4, f"{c.name}. Paint.", [("workshop", 0.6), ("store", 0.2)], needs=("paint",))
+    if c.sub == "plant_fiber" or c.has("flax", "hemp", "dogbane"):
+        return plain(c, "Natural", ["fiber"], ["#B9A65A"], 0.1, 20, f"{c.name}. Plant fibre.", [("barn", 0.6)])
+    if c.has("glass", "lantern"):
+        return plain(c, "Construction", ["glass_pane"], ["#9FC4C8"], 2.0, 4, f"{c.name}. Glass.", [("workshop", 0.4)])
+    if c.has("propane"):
+        return plain(c, "Construction", ["gas_bottle"], ["#B8BCC2", "#2E5E9E"], 8.0, 1, f"{c.name}. Gas for torches and stoves.", [("workshop", 0.3)], needs=("gas",))
+    if c.has("glue", "epoxy", "woodglue"):
+        return plain(c, "Construction", ["tube", "bottle"], ["#E8E6E0", "#C9A227"], 0.15, 6, f"{c.name}. Adhesive.", [("workshop", 0.6), ("toolbox", 0.5), ("office", 0.2)])
+    if c.has("crucible"):
+        return plain(c, "Processed", ["crucible"], ["#B0623A", "#5E6166"], 2.0, 1, f"{c.name}. Holds metal as it melts.", [("workshop", 0.4)],
+                     art_p={"s": 0.7 if c.has("small") else 1.0})
+    return plain(c, "Construction", [c.key], [color_of(c.tokens, "#8A8F96")], 0.5, 10, f"{c.name}. A component.", [("workshop", 0.6), ("toolbox", 0.3)])
+
+
+def industrial(c):
+    if c.sub == "forged_component":
+        p = {"kind": 1 if c.has("axe", "hatchet") else 2 if c.has("pick", "pickaxe") else 3 if c.has("hoe", "shovel", "spade", "trowel") else 0}
+        shape = ["blade_blank"] if c.has("blade", "shard", "sword", "katana", "machete", "knife", "cleaver") else ["tool_head"]
+        if c.has("sawblade"):
+            shape = ["sawblade"]
+            p = {"r": 0.08} if c.has("small") else {}
+        if shape == ["blade_blank"]:
+            p = {"l": 0.75 if c.has("sword", "katana") else 0.45 if c.has("machete") else 0.2, "curve": 0.6 if c.has("katana", "machete", "scythe", "sickle") else 0.0}
+        return plain(c, "Processed", shape, ["#5E6166"], 0.8, 4, f"{c.name}. A forged part, fitted to a handle at a workbench.",
+                     [("workshop", 0.4), ("mining", 0.2)], art_p=p)
+    if c.sub == "chemical":
+        return plain(c, "Processed", ["charcoal"] if c.has("charcoal", "coke") else ["sack"], ["#2B2B2B" if c.has("charcoal", "coke") else "#E8E6E0"], 1.0, 10,
+                     f"{c.name}. An industrial material.", [("workshop", 0.4), ("mining", 0.3)], burn=40 if c.has("coke", "charcoal") else 0)
+    if c.sub == "ceramic":
+        return plain(c, "Processed", ["bowl", "jar", "cup"], ["#B0623A"], 0.8, 4, f"{c.name}. Fired clay.", [("workshop", 0.3)])
+    if c.has("bellows"):
+        return plain(c, "Processed", ["bellows"], ["#7A5634", "#5A3A22", "#8A8F96"], 6.0, 1, f"{c.name}. A forge's bellows; it blows air into the fire.", [("workshop", 0.4)])
+    metal = color_of(c.tokens, "#8A8F96")
+    shape = (["ingot"] if c.has("ingot", "slug", "bloom", "block") else ["bar"] if c.has("bar") else ["sheet_metal"] if c.has("sheet") else
+             ["chain"] if c.has("chain") else ["wire_coil"] if c.has("wire") else ["ore"] if c.has("ore", "malachite", "hematite") else
+             ["pipe"] if c.has("pipe") else ["rod"] if c.has("rod") else ["scrap"])
+    return plain(c, "Processed", shape, [metal], 1.2, 20, f"{c.name}. Metal stock.", [("workshop", 0.6), ("mining", 0.5)])
+
+
+def electronics(c):
+    s = c.sub
+    if s == "component" or c.has("bulb", "sensor", "receiver", "transmitter", "module", "amplifier", "timer", "trigger"):
+        return plain(c, "Electrical", ["lightbulb"] if c.has("bulb") else ["timer"] if c.has("timer") else ["circuit_board"] if c.has("module", "amplifier", "receiver", "transmitter", "board") else ["component"], ["#3E7B3A", "#C9A227"], 0.1, 20, f"{c.name}. An electronic part.",
+                     [("electrical_minor", 1.0), ("electrical", 0.6), ("office", 0.2)])
+    if s == "consumable" or c.has("battery", "tape"):
+        return plain(c, "Electrical", (["battery_block"] if c.has("car", "9v", "lantern") else ["battery_cell"]) if c.has("battery") else ["tape_roll"], ["#26262A", "#C9A227"],
+                     0.1 if not c.has("car") else 14.0, 20 if not c.has("car") else 1, f"{c.name}.", [("electrical_minor", 0.8), ("workshop", 0.4)],
+                     needs=("power",) if c.has("battery") else ("material",), art_p={"size": 1} if c.has("car") else None)
+    shape = next((s for words, s in ELECTRONIC_SHAPES if c.has(*words) or any("_" in w and w in c.key for w in words)), "appliance")
+    need = "radio" if c.has("radio", "ham", "walkie", "man_pack") else ("power" if c.has("generator") else "electronics")
+    # The appliance shape is a toaster, a blender, a microwave or a hair dryer.
+    art_p = {"kind": 1 if c.has("blender", "mixer", "juicer") else 2 if c.has("microwave", "oven") else 3 if c.has("dryer") else 0} if shape == "appliance" else None
+    # Screens are dark glass; on other devices the second colour is a trim.
+    second = "#1E2A33" if shape in ("tv", "phone", "laptop", "handheld_console") else "#C9A227"
+    return plain(c, "Electrical", [shape], [pick(c.key, ["#26262A", "#5E6166", "#E8E6E0"]), second],
+                 15.0 if c.has("generator", "tv") and not c.has("screen") else 0.6, 1, f"{c.name}. An electrical device; strip it for parts.",
+                 [("electrical", 0.6), ("office", 0.4), ("general", 0.3)], needs=(need,), art_p=art_p)
+
+
+def light_fire(c):
+    if c.sub == "fire_starter" or c.has("lighter", "matches", "matchbox", "fluid"):
+        shape = (["matches"] if c.has("matches", "matchbox") else ["lighter"]) if not c.has("fluid") else ["bottle"]
+        return plain(c, "Tool", shape, [pick(c.key, ["#B03A2E", "#2E5E9E", "#26262A", "#C9A227"])], 0.05, 4 if not c.has("fluid") else 1,
+                     f"{c.name}. Lights fires.", [("kitchen", 0.6), ("general", 0.4), ("counter", 0.4)], needs=("fire_start",))
+    shape = (["headlamp"] if c.has("head", "headlamp", "miner") else ["flashlight"] if c.has("flashlight", "flash", "pen") else ["lantern"] if c.has("lantern") else
+             ["candle"] if c.has("candle") else ["torch"] if c.has("torch") and not c.has("blow") else ["blowtorch"] if c.has("blow") else ["gas_bottle"])
+    return plain(c, "Tool", shape, [pick(c.key, ["#26262A", "#C0392B", "#2E5E9E", "#E8E6E0"])], 0.4, 1,
+                 f"{c.name}. A light.", [("general", 0.6), ("toolbox", 0.4), ("kitchen", 0.2)], needs=("light",), handling="one_hand")
+
+
+def farming(c):
+    if c.sub in ("seed", "seed_packet_empty") or c.has("seed", "seeds"):
+        packet = c.has("bag")
+        crop = c.key.replace("_bag_seed", "").replace("_seed", "").replace("_seeds", "")
+        return plain(c, "Natural", ["seed_packet"] if packet else ["nuts", "seed_packet"], ["#C9A26B", color_of(c.tokens, "#3E7B3A")],
+                     0.01 if not packet else 0.05, 50 if not packet else 10, f"{c.name}. Seeds of {crop.replace('_', ' ')}; plant them in tilled soil.",
+                     [("barn", 1.0), ("store", 0.3)], needs=("farming",))
+    if c.sub == "fertilizer" or c.has("dung", "compost", "fertilizer"):
+        return plain(c, "Natural", ["sack"], ["#5A3A24"], 1.0, 10, f"{c.name}. Fertiliser.", [("barn", 1.0)], needs=("farming",))
+    if c.sub == "animal_feed" or c.has("food", "treats", "feed"):
+        return plain(c, "Natural", ["sack"], ["#B8996B", "#B03A2E"], 2.0, 4, f"{c.name}. Animal feed.", [("barn", 0.8), ("store", 0.3)], needs=("animals",))
+    if c.has("spray", "repellent"):
+        return plain(c, "Natural", ["spray_bottle"], ["#3E7B3A", "#E8E6E0"], 0.6, 1, f"{c.name}. Treats crops.", [("barn", 0.6)], needs=("farming",))
+    if c.has("scythe"):
+        return tool(c)
+    return plain(c, "Natural", [c.key], ["#8A6A4A"], 0.5, 4, f"{c.name}. Farm supplies.", [("barn", 0.6)], needs=("animals",))
+
+
+def animal_kind(c):
+    """The animal of a head or skull (the `kind` parameter of those shapes)."""
+    if c.has("raccoon"):
+        return 6
+    for kind, words in ((0, ("cow", "bull", "calf", "angus", "holstein", "simmental")), (1, ("deer", "fawn", "buck", "doe", "stag")),
+                        (2, ("pig", "piglet", "boar", "sow", "landrace")), (3, ("sheep", "lamb", "ram", "ewe")), (4, ("rabbit", "bunny", "hare")),
+                        (5, ("chicken", "hen", "rooster", "chick", "turkey", "duck", "goose")), (6, ("mouse", "rat", "raccoon", "squirrel", "rodent"))):
+        if c.has(*words):
+            return kind
+    return 0
+
+
+def animal_product(c):
+    if c.sub == "head":
+        kind = animal_kind(c)
+        # Females, young and small animals carry no horns or antlers.
+        horns = 0 if c.has("doe", "fawn", "calf", "heifer", "lamb", "ewe", "kit", "piglet", "sow", "hen", "chick", "poult", "rabbit", "bunny") else 1
+        default = {2: "#D9A08C", 5: "#5A4632" if c.has("turkey") else "#E8E2D6"}.get(kind, "#8A6A4A")
+        nose = "#D9A441" if kind == 5 else "#3A2A24"
+        if kind == 6:
+            # The kit has no raccoon head: it names its own shape and shows the stand-in.
+            return plain(c, "Natural", ["raccoon_head"], ["#7A7068"], 1.0, 1, f"{c.name}. Butchering leftovers.", [("barn", 0.2)])
+        return plain(c, "Natural", ["animal_head"], [color_of(c.tokens, default), nose, "#D9CBB0"], 3.0, 1, f"{c.name}. Butchering leftovers.", [("barn", 0.2)],
+                     art_p={"kind": kind, "horns": horns})
+    if c.sub == "bone" or c.has("skull", "bone", "teeth", "tusk", "fragment"):
+        return plain(c, "Natural", ["skull"] if c.has("skull") else ["teeth"] if c.has("teeth", "tusk") else ["bones"], ["#E3D9C1"], 0.5 if c.has("skull") else 0.1,
+                     4 if c.has("skull") else 20, f"{c.name}. Bone.", [("barn", 0.4)], art_p={"kind": animal_kind(c)} if c.has("skull") else None)
+    if c.sub == "hide" or c.has("cow", "deer", "pig", "sheep", "rabbit", "lamb", "fawn", "calf", "piglet"):
+        return plain(c, "Natural", ["hide"], [color_of(c.tokens, "#8A6A4A")], 2.0, 4, f"{c.name}. A raw hide; tan it into leather.", [("barn", 0.4)])
+    if c.has("feather"):
+        return plain(c, "Natural", ["feathers"], ["#E8E6E0"], 0.01, 50, f"{c.name}.", [("barn", 0.6)])
+    if c.sub == "mineral":
+        return industrial(c)
+    return plain(c, "Natural", [c.key], ["#B8996B"], 0.05, 20, f"{c.name}.", [("barn", 0.4)])
+
+
+def fishing(c):
+    if c.sub == "bait" or c.has("chum", "guts", "roe", "lure", "hook", "bobber"):
+        return plain(c, "Natural", ["grub"] if c.has("worm", "grub", "bait", "chum", "guts", "roe") and not c.has("hook", "lure", "bobber") else ["hook"] if c.has("hook") else ["fishing_lure"],
+                     ["#C9A227", "#C0392B"], 0.02, 20, f"{c.name}. Fishing tackle.", [("barn", 0.6), ("general", 0.3)], needs=("fishing",))
+    if c.has("rod"):
+        it, _ = weapon_like(c, "fishing_rod", ToolDefaults("Weapon", 3, 0.8, "Bash", 2.0, actions=("fish",)), [("barn", 0.6), ("general", 0.3)], weight=0.8)
+        return it, ["fishing"]
+    if c.sub == "trap" or c.has("trap", "snare"):
+        return plain(c, "Tool", ["trap"], ["#8A8F96", "#9C7048"], 1.5, 1, f"{c.name}. Catches small game.", [("barn", 0.6), ("general", 0.2)], needs=("trapping",))
+    if c.has("net"):
+        return plain(c, "Tool", ["net"], ["#B8996B"], 1.0, 1, f"{c.name}.", [("barn", 0.5)], needs=("fishing",))
+    return plain(c, "Salvaged", [c.key], ["#8A8A8A"], 0.3, 4, f"{c.name}.", [("barn", 0.3)])
+
+
+def camping(c):
+    if c.sub == "sleeping" or c.has("sleeping"):
+        return plain(c, "Tool", ["sleeping_bag"], [color_of(c.tokens, "#2E5E9E"), "#26262A"], 2.0, 1, f"{c.name}. Sleep warm away from a bed.",
+                     [("general", 0.4), ("store", 0.3)], needs=("sleep",), handling="carried")
+    if c.sub == "tent" or c.has("tent"):
+        return plain(c, "Tool", ["tent_bag"], ["#3E7B3A", "#26262A"], 4.0, 1, f"{c.name}. A shelter to pitch.", [("general", 0.3), ("store", 0.2)], needs=("camp",), handling="carried")
+    if c.has("firestarter", "magnesium", "twigs", "shavings"):
+        return plain(c, "Natural", ["sticks"] if c.has("twigs", "shavings") else ["packet"], ["#9C7048"], 0.1, 20, f"{c.name}. Tinder.", [("general", 0.4), ("barn", 0.3)], burn=10)
+    if c.has("compass"):
+        return plain(c, "Tool", ["compass"], ["#C9A227", "#E8E6E0"], 0.1, 1, f"{c.name}. Points north.", [("general", 0.3)], needs=("navigation",))
+    return cookware(c)
+
+
+def vehicle_part(c):
+    k = c.key
+    shape = (["tire"] if c.has("tire") and not c.has("pump") else ["tire_pump"] if c.has("pump") else ["battery_block"] if c.has("battery") else
+             ["battery_charger"] if c.has("charger") else ["car_door"] if c.has("door", "hood", "trunk_door") else ["windshield"] if c.has("window", "windshield") else
+             ["gas_tank"] if c.has("gas", "tank", "jerry", "petrol") else ["muffler"] if c.has("muffler") else
+             ["brake_disc"] if c.has("brake") else ["spring"] if c.has("suspension") else
+             ["car_seat"] if c.has("seat") else ["car_jack"] if c.has("jack") else ["lug_wrench"] if c.has("lug") else
+             ["hood_ornament"] if c.has("ornament") else ["light_bar"] if c.has("lightbar") else ["trunk_lid"] if c.has("trunk") else [c.key])
+    if c.has("jack", "lug"):
+        return tool(c)
+    weight = 10.0 if c.has("door", "seat", "hood", "trunk", "tank") else (8.0 if c.has("tire", "window", "windshield") else 4.0)
+    return plain(c, "Mechanical", shape, [pick(c.key, ["#5E6166", "#26262A", "#8A8F96"])], weight, 1,
+                 f"{c.name}. A vehicle part.", [("workshop", 0.4)], needs=("vehicle_parts",), handling="carried",
+                 art_p={"size": 1} if shape == ["battery_block"] else None)
+
+
+def security(c):
+    if c.has("padlock"):
+        return plain(c, "Mechanical", ["padlock"], ["#B8BCC2", "#C9A227"], 0.3, 1, f"{c.name}. Locks a door or a crate.", [("toolbox", 0.4), ("general", 0.3)], needs=("locks",))
+    return plain(c, "Mechanical", ["keycard"] if c.has("card") else ["key"], ["#C9A227"], 0.02, 1, f"{c.name}. Opens something somewhere.", [("office", 0.2), ("general", 0.2)], needs=("locks",))
+
+
+ELECTRONIC_SHAPES = [
+    (("walkie",), "walkie_talkie"), (("radio", "ham", "man_pack"), "radio"), (("tv", "television"), "tv"), (("laptop", "computer"), "laptop"),
+    (("remote",), "remote"), (("phone", "cell", "pager"), "phone"), (("headphones", "earbuds"), "headphones"), (("calculator",), "calculator"),
+    (("camera",), "camera"), (("speaker",), "speaker"), (("clock", "alarm"), "alarm_clock"), (("game", "console", "gameboy"), "handheld_console"),
+    (("cassette", "tape"), "cassette"), (("cd", "disc"), "disc"), (("vhs", "video"), "video_tape"), (("solar",), "solar_panel"),
+    (("dryer", "hairdryer"), "hair_dryer"), (("razor", "shaver"), "electric_razor"), (("smoke", "detector"), "smoke_detector"),
+    (("hair_iron", "curling", "straightener"), "hair_iron"), (("microphone",), "microphone"), (("power_bar", "power_strip"), "extension_cord"),
+    (("electronics_scrap",), "circuit_board"),
+    (("antenna",), "antenna"), (("motor",), "motor_small"), (("fuse",), "fuse"), (("cable", "cord"), "cable_coil"),
+    (("generator",), "generator"),
+]
+
+
+HOUSEHOLD_SHAPES = [
+    (("guitar_pick",), ["guitar_pick"]), (("banjo",), ["banjo"]), (("violin",), ["violin"]), (("guitar", "keytar"), ["guitar"]), (("harmonica",), ["harmonica"]), (("whistle",), ["whistle"]), (("flute", "recorder"), ["recorder"]), (("saxophone", "trumpet"), ["brass_instrument"]),
+    (("drumstick", "tuning"), ["drumstick"]), (("ball", "basketball", "football", "baseball", "birdie"), ["ball"]),
+    (("dart",), ["dart"]), (("golf_tee",), ["golf_tee"]), (("cigar", "cigarillo"), ["cigar"]), (("cigarette", "tobacco"), ["cigarette_pack"]),
+    (("smoking_pipe", "pipe"), ["smoking_pipe"]), (("rubber_duck", "duck"), ["rubber_duck"]), (("doll",), ["doll"]), (("toy_car", "car"), ["toy_car"]),
+    (("bricktoys", "block"), ["toy_block"]), (("figure", "figurine", "statue"), ["figurine"]),
+    (("plane", "airplane"), ["toy_plane"]), (("chew",), ["bones"]),
+    (("toy", "plush", "bear", "frog", "rubber", "badger", "fox", "squirrel", "beaver", "mole", "hedgehog", "dog", "bunny", "spider"), ["teddy"]),
+    (("coin",), ["coin"]), (("medal", "badge"), ["medal"]), (("goblet",), ["cup"]), (("clay_plate",), ["plate"]), (("trophy",), ["trophy"]), (("diamond", "ruby", "sapphire", "emerald", "amethyst", "crystal", "gem"), ["gem"]),
+    (("lipstick",), ["lipstick"]), (("hairspray",), ["spray_can"]), (("makeup", "eyeshadow", "foundation", "hairdye", "hairgel", "nail", "polish"), ["cosmetic_jar"]),
+    (("towel",), ["towel"]), (("doily", "napkins"), ["cloth"]), (("pillow",), ["pillow"]), (("pocketwatch",), ["pocketwatch"]), (("alarm",), ["alarm_clock"]), (("clock",), ["clock"]), (("binocular",), ["binoculars"]),
+    (("vase",), ["vase"]), (("plant_pot", "flowerpot", "flower_pot"), ["plant_pot"]), (("handcuffs",), ["handcuffs"]), (("hanger",), ["hanger"]),
+    (("mousetrap",), ["mousetrap"]), (("flare",), ["flare"]),
+    (("camera",), ["camera"]), (("umbrella",), ["umbrella"]), (("mirror",), ["mirror"]),
+    (("calculator",), ["calculator"]), (("scissors",), ["scissors"]), (("dice", "cube"), ["dice"]), (("card", "tarot", "poker"), ["playing_cards"]),
+    (("chess", "checker"), ["chess_piece"]), (("backgammon",), ["board_game"]), (("vhs",), ["video_tape"]), (("disc",), ["disc"]), (("sponge",), ["sponge"]), (("soap",), ["soap"]),
+    (("extinguisher",), ["extinguisher"]), (("oxygen",), ["gas_bottle"]), (("razor",), ["razor"]), (("toothbrush",), ["toothbrush"]), (("comb",), ["comb"]),
+    (("hairbrush", "brush"), ["hairbrush"]), (("specimen", "fetal"), ["jar"]), (("hominid_skull_fragment",), ["bones"]), (("hominid",), ["human_skull"]), (("skull",), ["skull"]),
+    (("snow_globe", "globe"), ["snow_globe"]), (("marker",), ["marker"]), (("pen",), ["pen"]), (("pencil", "crayons"), ["pencil"]), (("eraser",), ["eraser"]),
+    (("filter", "filters", "tablets", "staples", "papers"), ["box"]), (("poison", "repellent", "fluid", "correction"), ["bottle"]), (("line",), ["spool"]),
+    (("bullhorn",), ["bullhorn"]), (("christmas", "ornament", "wreath"), ["ornament"]), (("bell",), ["bell"]),
+    (("money",), ["money"]), (("credit",), ["card"]), (("frame",), ["picture_frame"]), (("photo",), ["photo"]), (("stapler", "hole"), ["stapler"]),
+    (("toilet",), ["paper_roll"]), (("perfume", "cologne"), ["perfume"]), (("toothpaste",), ["tube"]),
+    (("cork",), ["cork"]), (("pinecone",), ["pinecone"]), (("straw",), ["straw"]), (("rubber_band",), ["rubber_band"]), (("paperclip",), ["paperclip"]),
+]
+
+
+def household(c):
+    shape = None
+    for words, s in HOUSEHOLD_SHAPES:
+        if c.has(*words) or any(w in c.key for w in words if "_" in w):
+            shape = s
+            break
+    shape = shape or [c.key]
+    needs = ("material",)
+    if c.sub == "musical_instrument":
+        needs = ("music",)
+    elif c.sub == "tobacco" or c.has("cigarette", "cigar", "tobacco"):
+        needs = ("smoking",)
+    elif c.sub == "cosmetic" or c.has("make_up", "makeup", "hair_dye", "lipstick"):
+        needs = ("cosmetics",)
+    elif c.has("camera", "calculator", "clock", "pocketwatch", "umbrella", "extinguisher", "bullhorn", "filter", "filters", "tablets", "poison", "repellent", "shears"):
+        needs = ("utility",)
+    rarity = rarity_of(c, "uncommon" if c.sub == "collectible" else "common")
+    stack = 10 if c.sub in ("sports",) or c.has("coin", "cigarette", "dice", "card", "pen", "pencil", "marker", "eraser", "crayons", "money", "cork", "straw", "rubber_band", "lint", "splinters", "tuft", "pinecone") else 1
+    tables = {"collectible": [("study", 0.6), ("general", 0.3), ("wardrobe", 0.2)], "cosmetic": [("bathroom", 1.0), ("wardrobe", 0.3)],
+              "hygiene": [("bathroom", 1.0)], "musical_instrument": [("study", 0.4), ("general", 0.3)], "sports": [("general", 0.6), ("wardrobe", 0.3)],
+              "tobacco": [("counter", 0.6), ("general", 0.4), ("study", 0.2)], "toy": [("wardrobe", 0.6), ("general", 0.4)],
+              "stationery": [("office", 1.0), ("study", 0.5)], "valuable": [("study", 0.3), ("office", 0.3)], "scrap": [("general", 0.6), ("counter", 0.3)]}
+    lt = tables.get(c.sub, [("general", 0.6), ("counter", 0.3)])
+    weight = 3.0 if c.has("guitar", "banjo", "keytar", "extinguisher", "oxygen") else (0.02 if stack > 1 else 0.3)
+    color = color_of(c.tokens, pick(c.key, ["#B03A2E", "#2E5E9E", "#3E7B3A", "#E2B93B", "#7A5634", "#E8E6E0", "#6E4A8E"]))
+    art_p = None
+    if shape == ["cosmetic_jar"]:
+        art_p = {"kind": 1 if c.has("eyeshadow", "foundation", "compact", "blush") else 2 if c.has("hairgel", "gel", "tube") else 3 if c.has("nail", "polish") else 0}
+    elif shape == ["gem"]:
+        art_p = {"cut": 1 if c.has("emerald") else 0}
+    elif shape == ["pillow"]:
+        art_p = {"motif": 1 if c.has("heart") else 2 if c.has("star") else 3 if c.has("happyface", "smiley", "happy") else 0}
+    if shape in (["bones"], ["skull"], ["human_skull"]):
+        color = "#E3D9C1"
+    return plain(c, "Salvaged", shape, [color, "#E8E6E0", "#C9A227"], weight, stack, f"{c.name}.", lt, needs=needs, rarity=rarity, art_p=art_p)
+
+
+def furniture(c):
+    return None
+
+
+FAMILY_BUILDERS = {
+    "food": food, "drink": drink, "cookware": cookware, "tool": tool, "melee_weapon": melee, "clothing": wearable, "armor": wearable,
+    "accessory": wearable, "bag": bag, "medical": medical, "firearm": firearm, "weapon_part": weapon_part, "ammunition": ammunition,
+    "explosive": explosive, "farming": farming, "animal_product": animal_product, "fishing_hunting": fishing, "camping": camping,
+    "light_fire": light_fire, "vehicle_part": vehicle_part, "construction_material": construction, "industrial_material": industrial,
+    "electronics": electronics, "literature": literature, "security": security, "household": household, "salvage": household,
+    "furniture": furniture,
+}
+
+
+# ----------------------------------------------------------------------------------------------- salvage
+
+METAL_WORDS = ("metal", "steel", "iron", "tin", "brass", "copper", "aluminum", "aluminium", "chrome", "silver", "gold", "scrap")
+WOOD_WORDS = ("wood", "wooden", "oak", "pine", "log", "plank", "bamboo")
+FABRIC_WORDS = ("cloth", "cotton", "wool", "woolen", "denim", "linen", "silk", "satin", "fabric", "plush", "towel", "pillow",
+                "sheet", "rag", "fleece", "flannel", "canvas", "burlap", "tarp", "felt", "velvet")
+DEVICE_SHAPES = {"radio", "walkie_talkie", "phone", "desk_phone", "tv", "laptop", "remote", "calculator", "camera", "handheld_console",
+                 "speaker", "alarm_clock", "timer", "smoke_detector", "hair_dryer", "electric_razor", "headphones", "power_bank",
+                 "appliance", "circuit_board", "antenna", "generator"}
+JEWELLERY = ("ring", "necklace", "earring", "earrings", "bracelet", "watch", "stud", "piercing", "chain", "pendant", "locket", "dangle",
+             "belly_button", "nose", "lip", "eyebrow", "tongue", "anklet", "brooch", "tiara")
+
+
+def salvage(c, it, needs):
+    """
+    What an item breaks down into (`salvage`): rags from fabric, wire and boards from devices, scrap from metal
+    things, planks from wooden ones, always into base materials that recipes and buildings use. Returns the needs,
+    with "material" replaced by "salvage" when breaking down is what the item is for.
+    """
+    fam = c.family
+    shape = (it.get("art") or {}).get("shape", "")
+    w = it.get("weight", 0.3)
+    mat = it.get("material", "")
+    out = []
+    if fam in ("food", "drink", "medical", "ammunition", "explosive", "firearm", "weapon_part", "literature", "construction_material",
+               "industrial_material", "resource", "animal_product", "farming", "fishing_hunting", "security", "furniture", "tool", "melee_weapon"):
+        return needs
+    if shape in DEVICE_SHAPES or fam == "electronics" and "battery" not in c.key and "tape" not in c.key:
+        if shape == "generator":
+            out = [("electric_motor", 1), ("mechanical_parts", 2), ("scrap_metal", 3), ("copper_wire", 2)]
+        elif shape in ("circuit_board", "component", "lightbulb", "fuse"):
+            out = [("copper_wire", 1)]
+        else:
+            out = [("copper_wire", 1)] + ([("circuit_board", 1)] if not c.has("film") and shape in ("radio", "walkie_talkie", "phone", "tv", "laptop", "camera", "handheld_console", "calculator", "remote", "alarm_clock", "timer") else [])
+            if w >= 1.0:
+                out.append(("scrap_metal", min(4, max(1, round(w / 3)))))
+    elif fam == "camping" and shape not in ("tent", "tent_bag", "sleeping_bag"):
+        return needs
+    elif fam == "accessory" and not (mat == "fabric" or c.has(*FABRIC_WORDS)):
+        return needs
+    elif fam in ("clothing", "armor", "accessory", "bag", "camping") or mat in ("fabric", "leather"):
+        if c.has(*JEWELLERY) or shape in ("ring", "necklace", "earrings", "bracelet", "watch", "glasses", "goggles"):
+            return needs
+        metal = c.has("metal", "scrap", "steel", "iron", "chainmail", "plate", "plates") or shape in ("armor_vest",) and c.has("military", "police", "swat", "bulletproof")
+        if fam == "armor" and metal:
+            out = [("scrap_metal", min(4, max(1, round(w / 1.5))))]
+        elif fam == "armor" and c.has("bone", "wood", "wooden", "tire", "rubber", "plastic"):
+            out = []
+        elif mat == "leather" or c.has("leather", "hide", "fur"):
+            out = [("leather_strips", min(4, max(1, round(w / 0.4))))]
+        elif mat == "fabric" or fam in ("clothing", "camping", "bag") or c.has(*FABRIC_WORDS):
+            if c.has("strap", "bandolier", "holster", "sling"):
+                out = [("cloth", 1)]
+            elif c.has("halloween", "basket", "grocery", "plasticbag", "paper", "plastic", "garbage", "trash") or (shape == "face_mask" and c.has("hockey", "mask")):
+                out = []
+            elif shape in ("case", "toolbox", "briefcase", "suitcase", "ammo_box", "first_aid_kit"):
+                out = [("scrap_metal", 1)] if c.has(*METAL_WORDS) or shape in ("toolbox", "ammo_box") else []
+            elif shape in ("shoes", "boots", "sandals", "helmet", "glasses", "goggles", "belt"):
+                out = []
+            else:
+                out = [("cloth", min(4, max(1, round(w / 0.3))))]
+    elif fam in ("household", "salvage", "cookware", "light_fire", "vehicle_part"):
+        if fam == "vehicle_part":
+            if shape == "car_seat":
+                out = [("cloth", 2), ("scrap_metal", 1)]
+            elif shape in ("tire", "windshield", "battery_block"):
+                out = []
+            else:
+                out = [("scrap_metal", min(4, max(1, round(w / 3))))] + ([("mechanical_parts", 1)] if shape in ("brake_disc", "tire_pump", "car_jack") else [])
+        elif c.has(*FABRIC_WORDS) or shape in ("towel", "pillow", "teddy", "cloth", "oven_mitt"):
+            out = [("cloth", 1)]
+        elif shape in ("lantern", "flashlight", "headlamp") and c.has("hurricane", "oil", "propane", "kerosene"):
+            out = [("scrap_metal", 1)]
+        elif shape in ("lantern", "flashlight", "headlamp", "camera", "alarm_clock", "calculator", "bullhorn"):
+            out = [("copper_wire", 1), ("scrap_metal", 1)]
+        elif c.has("carved", "wood", "wooden", "clay", "concrete", "cement", "plastic", "ceramic", "glass"):
+            out = [("planks", 1)] if c.has("wood", "wooden") and w >= 0.5 else []
+        elif (c.has(*METAL_WORDS) or mat == "metal" or shape in ("pot", "pan", "kettle", "bucket", "tin", "trophy", "bell", "padlock", "fuel_can")) and w >= 0.2:
+            out = [("scrap_metal", min(3, max(1, round(w / 1.5))))]
+        elif (c.has(*WOOD_WORDS) or mat == "wood") and w >= 0.5:
+            out = [("planks", 1)]
+    if not out:
+        return needs
+    it["salvage"] = [f"{i}:{q}" for i, q in out]
+    if set(needs) <= {"material"}:
+        return ["salvage"]
+    return needs

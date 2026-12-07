@@ -1,0 +1,823 @@
+[
+ {
+  "id": "tan_cow_hide",
+  "name": "Leather Crude Large",
+  "inputs": [
+   "cow_hide:1",
+   "quicklime:1"
+  ],
+  "outputs": [
+   "leather_crude_large:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tanning"
+ },
+ {
+  "id": "tan_dapple_deer_hide",
+  "name": "Leather Crude (Dapple Deer Hide)",
+  "inputs": [
+   "dapple_deer_hide:1",
+   "quicklime:1"
+  ],
+  "outputs": [
+   "leather_crude:1"
+  ],
+  "station": "workbench",
+  "duration": 12.0,
+  "category": "Tanning"
+ },
+ {
+  "id": "strip_leather_crude_large",
+  "name": "Cut Leather Crude Large into strips",
+  "inputs": [
+   "leather_crude_large:1"
+  ],
+  "outputs": [
+   "leather_strips:12"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_leather_crude",
+  "name": "Cut Leather Crude into strips",
+  "inputs": [
+   "leather_crude:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_leather_crude_small",
+  "name": "Cut Leather Crude Small into strips",
+  "inputs": [
+   "leather_crude_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_apron_leather",
+  "name": "Cut Leather Apron into strips",
+  "inputs": [
+   "apron_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_bag_crude_leather",
+  "name": "Cut Crude Leather Bag into strips",
+  "inputs": [
+   "bag_crude_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_bag_satchel_leather",
+  "name": "Cut Leather Satchel into strips",
+  "inputs": [
+   "bag_satchel_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_bag_water_bag_leather",
+  "name": "Cut Leather Water Bag into strips",
+  "inputs": [
+   "bag_water_bag_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_calf_angus_leather",
+  "name": "Cut Angus Leather Calf into strips",
+  "inputs": [
+   "calf_angus_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_calf_angus_leather_fur",
+  "name": "Cut Angus Leather Fur Calf into strips",
+  "inputs": [
+   "calf_angus_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_calf_holstein_leather",
+  "name": "Cut Holstein Leather Calf into strips",
+  "inputs": [
+   "calf_holstein_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_calf_holstein_leather_fur",
+  "name": "Cut Holstein Leather Fur Calf into strips",
+  "inputs": [
+   "calf_holstein_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_calf_simmental_leather",
+  "name": "Cut Simmental Leather Calf into strips",
+  "inputs": [
+   "calf_simmental_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_calf_simmental_leather_fur",
+  "name": "Cut Simmental Leather Fur Calf into strips",
+  "inputs": [
+   "calf_simmental_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_codpiece_leather",
+  "name": "Cut Leather Codpiece into strips",
+  "inputs": [
+   "codpiece_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_angus_leather",
+  "name": "Cut Angus Leather Cow into strips",
+  "inputs": [
+   "cow_angus_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_angus_leather_fur",
+  "name": "Cut Angus Leather Fur Cow into strips",
+  "inputs": [
+   "cow_angus_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_cow_angus_leather_fur",
+  "name": "Cut Angus Leather Fur Cow in half",
+  "inputs": [
+   "cow_angus_leather_fur:1"
+  ],
+  "outputs": [
+   "cow_angus_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_angus_leather_fur_small",
+  "name": "Cut Angus Leather Fur Small Cow into strips",
+  "inputs": [
+   "cow_angus_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_holstein_leather",
+  "name": "Cut Holstein Leather Cow into strips",
+  "inputs": [
+   "cow_holstein_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_holstein_leather_fur",
+  "name": "Cut Holstein Leather Fur Cow into strips",
+  "inputs": [
+   "cow_holstein_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_cow_holstein_leather_fur",
+  "name": "Cut Holstein Leather Fur Cow in half",
+  "inputs": [
+   "cow_holstein_leather_fur:1"
+  ],
+  "outputs": [
+   "cow_holstein_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_holstein_leather_fur_small",
+  "name": "Cut Holstein Leather Fur Small Cow into strips",
+  "inputs": [
+   "cow_holstein_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_simmental_leather",
+  "name": "Cut Simmental Leather Cow into strips",
+  "inputs": [
+   "cow_simmental_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_simmental_leather_fur",
+  "name": "Cut Simmental Leather Fur Cow into strips",
+  "inputs": [
+   "cow_simmental_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_cow_simmental_leather_fur",
+  "name": "Cut Simmental Leather Fur Cow in half",
+  "inputs": [
+   "cow_simmental_leather_fur:1"
+  ],
+  "outputs": [
+   "cow_simmental_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_cow_simmental_leather_fur_small",
+  "name": "Cut Simmental Leather Fur Small Cow into strips",
+  "inputs": [
+   "cow_simmental_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_deer_leather",
+  "name": "Cut Leather Deer into strips",
+  "inputs": [
+   "deer_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_deer_leather_fur",
+  "name": "Cut Leather Fur Deer into strips",
+  "inputs": [
+   "deer_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_deer_leather_fur",
+  "name": "Cut Leather Fur Deer in half",
+  "inputs": [
+   "deer_leather_fur:1"
+  ],
+  "outputs": [
+   "deer_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_deer_leather_fur_small",
+  "name": "Cut Leather Fur Small Deer into strips",
+  "inputs": [
+   "deer_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_elbow_pad_leather",
+  "name": "Cut Leather Elbow Pad into strips",
+  "inputs": [
+   "elbow_pad_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_fawn_leather",
+  "name": "Cut Leather Fawn into strips",
+  "inputs": [
+   "fawn_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_fawn_leather_fur",
+  "name": "Cut Leather Fur Fawn into strips",
+  "inputs": [
+   "fawn_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_gorget_leather",
+  "name": "Cut Leather Gorget into strips",
+  "inputs": [
+   "gorget_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_gorget_wrap_leather",
+  "name": "Cut Leather Gorget Wrap into strips",
+  "inputs": [
+   "gorget_wrap_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_hat_strip_tied_leather",
+  "name": "Cut Leather Strip Tied Hat into strips",
+  "inputs": [
+   "hat_strip_tied_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_kneepad_leather",
+  "name": "Cut Leather Knee Pad into strips",
+  "inputs": [
+   "kneepad_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_lamb_leather",
+  "name": "Cut Leather Lamb into strips",
+  "inputs": [
+   "lamb_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_lamb_leather_fur",
+  "name": "Cut Leather Fur Lamb into strips",
+  "inputs": [
+   "lamb_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_pig_landrace_leather",
+  "name": "Cut Landrace Leather Pig into strips",
+  "inputs": [
+   "pig_landrace_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_pig_landrace_leather_fur",
+  "name": "Cut Landrace Leather Fur Pig into strips",
+  "inputs": [
+   "pig_landrace_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_pig_landrace_leather_fur",
+  "name": "Cut Landrace Leather Fur Pig in half",
+  "inputs": [
+   "pig_landrace_leather_fur:1"
+  ],
+  "outputs": [
+   "pig_landrace_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_pig_landrace_leather_fur_small",
+  "name": "Cut Landrace Leather Fur Small Pig into strips",
+  "inputs": [
+   "pig_landrace_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_pig_leather",
+  "name": "Cut Leather Pig into strips",
+  "inputs": [
+   "pig_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_pig_leather_fur",
+  "name": "Cut Leather Fur Pig into strips",
+  "inputs": [
+   "pig_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_pig_leather_fur",
+  "name": "Cut Leather Fur Pig in half",
+  "inputs": [
+   "pig_leather_fur:1"
+  ],
+  "outputs": [
+   "pig_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_pig_leather_fur_small",
+  "name": "Cut Leather Fur Small Pig into strips",
+  "inputs": [
+   "pig_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_piglet_landrace_leather",
+  "name": "Cut Landrace Leather Piglet into strips",
+  "inputs": [
+   "piglet_landrace_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_piglet_landrace_leather_fur",
+  "name": "Cut Landrace Leather Fur Piglet into strips",
+  "inputs": [
+   "piglet_landrace_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_piglet_leather",
+  "name": "Cut Leather Piglet into strips",
+  "inputs": [
+   "piglet_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_piglet_leather_fur",
+  "name": "Cut Leather Fur Piglet into strips",
+  "inputs": [
+   "piglet_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_rabbit_leather",
+  "name": "Cut Leather Rabbit into strips",
+  "inputs": [
+   "rabbit_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_rabbit_leather_fur",
+  "name": "Cut Leather Fur Rabbit into strips",
+  "inputs": [
+   "rabbit_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_raccoon_leather",
+  "name": "Cut Leather Raccoon into strips",
+  "inputs": [
+   "raccoon_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_raccoon_leather_fur",
+  "name": "Cut Leather Fur Raccoon into strips",
+  "inputs": [
+   "raccoon_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_sheep_leather",
+  "name": "Cut Leather Sheep into strips",
+  "inputs": [
+   "sheep_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_sheep_leather_fur",
+  "name": "Cut Leather Fur Sheep into strips",
+  "inputs": [
+   "sheep_leather_fur:1"
+  ],
+  "outputs": [
+   "leather_strips:8",
+   "fur_tuft:4"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "halve_sheep_leather_fur",
+  "name": "Cut Leather Fur Sheep in half",
+  "inputs": [
+   "sheep_leather_fur:1"
+  ],
+  "outputs": [
+   "sheep_leather_fur_small:2"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_sheep_leather_fur_small",
+  "name": "Cut Leather Fur Small Sheep into strips",
+  "inputs": [
+   "sheep_leather_fur_small:1"
+  ],
+  "outputs": [
+   "leather_strips:4",
+   "fur_tuft:2"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_tool_roll_leather",
+  "name": "Cut Leather Tool Roll into strips",
+  "inputs": [
+   "tool_roll_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_vambrace_leather",
+  "name": "Cut Leather Vambrace into strips",
+  "inputs": [
+   "vambrace_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "strip_vambrace_spike_leather",
+  "name": "Cut Leather Spike Vambrace into strips",
+  "inputs": [
+   "vambrace_spike_leather:1"
+  ],
+  "outputs": [
+   "leather_strips:8"
+  ],
+  "duration": 3.0,
+  "category": "Leather"
+ },
+ {
+  "id": "stuff_fur_tuft",
+  "name": "Pillow (Fur Tuft)",
+  "inputs": [
+   "fur_tuft:10",
+   "cloth:2"
+  ],
+  "outputs": [
+   "pillow:1"
+  ],
+  "duration": 4.0,
+  "category": "Leather"
+ },
+ {
+  "id": "bundle_leather_strips",
+  "name": "Bundle of Leather Strips",
+  "inputs": [
+   "leather_strips:10",
+   "twine:1"
+  ],
+  "outputs": [
+   "leather_strips_bundle:1"
+  ],
+  "duration": 2.0,
+  "category": "Leather"
+ }
+]

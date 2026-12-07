@@ -1,0 +1,758 @@
+[
+ {
+  "id": "aerosolbomb",
+  "name": "Aerosolbomb",
+  "description": "Aerosolbomb. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Aerosolbomb",
+   "Base.AerosolbombTriggered"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "A",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "aerosolbomb_remote",
+  "name": "Aerosolbomb Remote",
+  "description": "Aerosolbomb Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.AerosolbombRemote"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "AR",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "aerosolbomb_sensor",
+  "name": "Aerosolbomb Sensor",
+  "description": "Aerosolbomb Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.AerosolbombSensorV1",
+   "Base.AerosolbombSensorV2",
+   "Base.AerosolbombSensorV3"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "AS",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "firecracker",
+  "name": "Firecracker",
+  "description": "Firecracker. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Firecracker"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "F",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "firecracker_crafted",
+  "name": "Crafted Firecracker",
+  "description": "Crafted Firecracker. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Firecracker_Crafted"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "CF",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flame_trap",
+  "name": "Flame Trap",
+  "description": "Flame Trap. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.FlameTrap",
+   "Base.FlameTrapTriggered"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "FT",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flame_trap_remote",
+  "name": "Flame Trap Remote",
+  "description": "Flame Trap Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.FlameTrapRemote"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "FT",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flame_trap_sensor",
+  "name": "Flame Trap Sensor",
+  "description": "Flame Trap Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.FlameTrapSensorV1",
+   "Base.FlameTrapSensorV2",
+   "Base.FlameTrapSensorV3"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "FT",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "molotov",
+  "name": "Molotov",
+  "description": "Molotov. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Molotov"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "M",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "fire_bottle",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "noise_trap",
+  "name": "Noise Trap",
+  "description": "Noise Trap. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.NoiseTrap",
+   "Base.NoiseTrapTriggered"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "NT",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "noise_trap_remote",
+  "name": "Noise Trap Remote",
+  "description": "Noise Trap Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.NoiseTrapRemote"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "NT",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "noise_trap_sensor",
+  "name": "Noise Trap Sensor",
+  "description": "Noise Trap Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.NoiseTrapSensorV1",
+   "Base.NoiseTrapSensorV2",
+   "Base.NoiseTrapSensorV3"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "NT",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pipe_bomb",
+  "name": "Pipe Bomb",
+  "description": "Pipe Bomb. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.PipeBomb",
+   "Base.PipeBombTriggered"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "PB",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pipe_bomb_remote",
+  "name": "Pipe Bomb Remote",
+  "description": "Pipe Bomb Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.PipeBombRemote"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "PB",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pipe_bomb_sensor",
+  "name": "Pipe Bomb Sensor",
+  "description": "Pipe Bomb Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.PipeBombSensorV1",
+   "Base.PipeBombSensorV2",
+   "Base.PipeBombSensorV3"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "PB",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smoke_bomb",
+  "name": "Smoke Bomb",
+  "description": "Smoke Bomb. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.SmokeBomb",
+   "Base.SmokeBombTriggered"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "SB",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smoke_bomb_remote",
+  "name": "Smoke Bomb Remote",
+  "description": "Smoke Bomb Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.SmokeBombRemote"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "SB",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smoke_bomb_sensor",
+  "name": "Smoke Bomb Sensor",
+  "description": "Smoke Bomb Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.SmokeBombSensorV1",
+   "Base.SmokeBombSensorV2",
+   "Base.SmokeBombSensorV3"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "SB",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "grenade",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "trapper_carbine",
+  "name": "Trapper Carbine",
+  "description": "Trapper Carbine. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "category": "Mechanical",
+  "family": "explosive",
+  "subcategory": "device",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.TrapperCarbine"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "explosive"
+  ],
+  "icon": "TC",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "device",
+   "colors": [
+    "#4E5A3A",
+    "#8A8F96",
+    "#C0392B"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

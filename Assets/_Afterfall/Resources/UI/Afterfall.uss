@@ -64,6 +64,14 @@
     --unity-selection-color: rgba(200, 160, 70, 0.45);
 }
 .unity-base-field__label { color: rgb(220, 214, 196); }
+/* Drop-down fields (the creative browser's filters): the default theme draws a light grey box. */
+.unity-base-popup-field__input, .unity-popup-field__input {
+    background-color: rgb(30, 32, 28);
+    border-color: rgb(120, 112, 86);
+    color: rgb(236, 230, 214);
+}
+.unity-base-popup-field__text { color: rgb(236, 230, 214); }
+.unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(220, 214, 196); }
 .btn--disabled { opacity: 0.45; }
 .btn--selected { border-color: rgb(250, 210, 110); background-color: rgb(92, 80, 48); }
 .menu-btn { width: 340px; height: 52px; font-size: 22px; }

@@ -128,6 +128,8 @@ namespace Afterfall.Persistence
                 Yaw = p.Yaw,
                 Vitals = p.Vitals,
                 Inventory = ToDto(p.Inventory),
+                Worn = p.Worn == null ? null : ToDto(p.Worn),
+                Reading = p.Reading == null ? null : new ReadingState { ItemId = p.Reading.ItemId, Minutes = p.Reading.Minutes },
                 Crafting = new List<Domain.Crafting.CraftJob>(p.Crafting.Jobs),
                 SelectedHotbar = p.SelectedHotbar,
                 SpawnStructureId = p.SpawnStructureId.Value,
@@ -245,6 +247,11 @@ namespace Afterfall.Persistence
                 w.Player = p;
                 w.Ids.EnsureAbove(p.Id);
                 w.RegisterInventory(p.Inventory, p.Id);
+                p.Worn = pd.Worn == null ? null : FromDto(pd.Worn, content, null, warnings);
+                if (p.Worn != null) w.RegisterInventory(p.Worn, p.Id);
+                // A read of an item the content no longer has is dropped rather than kept dangling.
+                p.Reading = pd.Reading != null && content.Items.Contains(pd.Reading.ItemId)
+                    ? new ReadingState { ItemId = pd.Reading.ItemId, Minutes = Math.Max(0f, pd.Reading.Minutes) } : null;
             }
 
             foreach (StructureDto sd in dto.Structures)

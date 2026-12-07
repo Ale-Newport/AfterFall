@@ -1,0 +1,1774 @@
+[
+ {
+  "id": "backgammon_board",
+  "name": "Backgammon Board",
+  "description": "Backgammon Board.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.BackgammonBoard"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.288,
+  "maxDurability": 0,
+  "icon": "BB",
+  "color": "#7A5634",
+  "art": {
+   "shape": "board_game",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bell",
+  "name": "Bell",
+  "description": "Bell.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Bell"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.328,
+  "maxDurability": 0,
+  "icon": "B",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "bell",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "book_fancy_prop",
+  "name": "Fancy Prop Book",
+  "description": "Fancy Prop Book.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "rare",
+  "reference": [
+   "Base.BookFancy_Prop"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.295,
+  "maxDurability": 0,
+  "icon": "FP",
+  "color": "#B03A2E",
+  "art": {
+   "shape": "book_fancy_prop",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "book_prop",
+  "name": "Prop Book",
+  "description": "Prop Book.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Book_Prop"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.304,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "book_prop",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "camera",
+  "name": "Camera",
+  "description": "Camera.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Camera"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.267,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#E2B93B",
+  "art": {
+   "shape": "camera",
+   "colors": [
+    "#E2B93B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "camera_disposable",
+  "name": "Camera Disposable",
+  "description": "Camera Disposable.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.CameraDisposable"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.326,
+  "maxDurability": 0,
+  "icon": "CD",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "camera",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "camera_film",
+  "name": "Camera Film",
+  "description": "Camera Film.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.CameraFilm"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.272,
+  "maxDurability": 0,
+  "icon": "CF",
+  "color": "#E2B93B",
+  "art": {
+   "shape": "camera",
+   "colors": [
+    "#E2B93B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "can_pipe",
+  "name": "Can Pipe",
+  "description": "Can Pipe.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "tobacco",
+  "rarity": "common",
+  "reference": [
+   "Base.CanPipe"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.338,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "smoking_pipe",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "counter",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "card_deck",
+  "name": "Deck Card",
+  "description": "Deck Card.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.CardDeck"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.018,
+  "maxDurability": 0,
+  "icon": "DC",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "playing_cards",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "checker_board",
+  "name": "Checker Board",
+  "description": "Checker Board.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.CheckerBoard"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.304,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#7A5634",
+  "art": {
+   "shape": "chess_piece",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chess",
+  "name": "Chess",
+  "description": "Chess.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.ChessBlack",
+   "Base.ChessWhite"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.302,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "chess_piece",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cigarette_carton",
+  "name": "Carton of Cigarettes",
+  "description": "Carton of Cigarettes.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "tobacco",
+  "rarity": "common",
+  "reference": [
+   "Base.CigaretteCarton"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "CO",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "cigarette_pack",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "counter",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_plate",
+  "name": "Clay Plate",
+  "description": "Clay Plate.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayPlate"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.258,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#B0623A",
+  "art": {
+   "shape": "plate",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clitter",
+  "name": "Clitter",
+  "description": "Clitter.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Clitter"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.301,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#7A5634",
+  "art": {
+   "shape": "clitter",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cologne",
+  "name": "Cologne",
+  "description": "Cologne.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "hygiene",
+  "rarity": "common",
+  "reference": [
+   "Base.Cologne"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.331,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "perfume",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "comb",
+  "name": "Comb",
+  "description": "Comb.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "hygiene",
+  "rarity": "common",
+  "reference": [
+   "Base.Comb"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.313,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "comb",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cork",
+  "name": "Cork",
+  "description": "Cork.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Cork"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.018,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "cork",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crayons",
+  "name": "Crayons",
+  "description": "Crayons.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "stationery",
+  "rarity": "common",
+  "reference": [
+   "Base.Crayons"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.022,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "pencil",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "credit_card",
+  "name": "Credit Card",
+  "description": "Credit Card.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.CreditCard"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B03A2E",
+  "art": {
+   "shape": "playing_cards",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "credit_card_stolen",
+  "name": "Credit Card Stolen",
+  "description": "Credit Card Stolen.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.CreditCard_Stolen"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.018,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "playing_cards",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dice_bone",
+  "name": "Dice Bone",
+  "description": "Dice Bone.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.Dice_Bone"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.021,
+  "maxDurability": 0,
+  "icon": "DB",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "dice",
+   "colors": [
+    "#E3D9C1",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dice_wood",
+  "name": "Dice Wood",
+  "description": "Dice Wood.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.Dice_Wood"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "DW",
+  "color": "#9C7048",
+  "art": {
+   "shape": "dice",
+   "colors": [
+    "#9C7048",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dog_tag_pet_blank",
+  "name": "Dog Tag Pet Blank",
+  "description": "Dog Tag Pet Blank.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.DogTag_Pet_Blank"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.333,
+  "maxDurability": 0,
+  "icon": "DT",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "teddy",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "dryer_lint",
+  "name": "Dryer Lint",
+  "description": "Dryer Lint.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "scrap",
+  "rarity": "common",
+  "reference": [
+   "Base.DryerLint"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.02,
+  "maxDurability": 0,
+  "icon": "DL",
+  "color": "#7A5634",
+  "art": {
+   "shape": "dryer_lint",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "frame",
+  "name": "Frame",
+  "description": "Frame.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "decor",
+  "rarity": "common",
+  "reference": [
+   "Base.Frame"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.292,
+  "maxDurability": 0,
+  "icon": "F",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "picture_frame",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fur_tuft",
+  "name": "Fur Tuft",
+  "description": "Fur Tuft.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.FurTuft_Black",
+   "Base.FurTuft_Browndark",
+   "Base.FurTuft_Brownlight",
+   "Base.FurTuft_Grey",
+   "Base.FurTuft_White"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.02,
+  "maxDurability": 0,
+  "icon": "FT",
+  "color": "#B03A2E",
+  "art": {
+   "shape": "fur_tuft",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "game_piece",
+  "name": "Game Piece",
+  "description": "Game Piece.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "toy",
+  "rarity": "common",
+  "reference": [
+   "Base.GamePieceBlack",
+   "Base.GamePieceRed",
+   "Base.GamePieceWhite"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.289,
+  "maxDurability": 0,
+  "icon": "GP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "game_piece",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hole_puncher",
+  "name": "Hole Puncher",
+  "description": "Hole Puncher.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.HolePuncher"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.258,
+  "maxDurability": 0,
+  "icon": "HP",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "stapler",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "money",
+  "name": "Money",
+  "description": "Money.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "valuable",
+  "rarity": "rare",
+  "reference": [
+   "Base.Money"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.022,
+  "maxDurability": 0,
+  "icon": "M",
+  "color": "#7A5634",
+  "art": {
+   "shape": "money",
+   "colors": [
+    "#7A5634",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "money_bundle",
+  "name": "Bundle of Moneys",
+  "description": "Bundle of Moneys.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "valuable",
+  "rarity": "rare",
+  "reference": [
+   "Base.MoneyBundle"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.021,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "money",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "perfume",
+  "name": "Perfume",
+  "description": "Perfume.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "hygiene",
+  "rarity": "common",
+  "reference": [
+   "Base.Perfume"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.284,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "perfume",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pinecone",
+  "name": "Pinecone",
+  "description": "Pinecone.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Pinecone"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.019,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "pinecone",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pipe",
+  "name": "Pipe",
+  "description": "Pipe.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "tobacco",
+  "rarity": "common",
+  "reference": [
+   "Base.Pipe"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.284,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "smoking_pipe",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "counter",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plastic_tray",
+  "name": "Plastic Tray",
+  "description": "Plastic Tray.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasticTray"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.32,
+  "maxDurability": 0,
+  "icon": "PT",
+  "color": "#D9D4C8",
+  "art": {
+   "shape": "plastic_tray",
+   "colors": [
+    "#D9D4C8",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "poker_chips",
+  "name": "Poker Chips",
+  "description": "Poker Chips.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.PokerChips"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.299,
+  "maxDurability": 0,
+  "icon": "PC",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "playing_cards",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "razor",
+  "name": "Razor",
+  "description": "Razor.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "hygiene",
+  "rarity": "common",
+  "reference": [
+   "Base.Razor"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.303,
+  "maxDurability": 0,
+  "icon": "R",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "razor",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rubber_band",
+  "name": "Rubber Band",
+  "description": "Rubber Band.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.RubberBand"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.311,
+  "maxDurability": 0,
+  "icon": "RB",
+  "color": "#2B2B2B",
+  "art": {
+   "shape": "teddy",
+   "colors": [
+    "#2B2B2B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "splinters",
+  "name": "Splinters",
+  "description": "Splinters.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "scrap",
+  "rarity": "common",
+  "reference": [
+   "Base.Splinters"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.018,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "splinters",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stapler",
+  "name": "Stapler",
+  "description": "Stapler.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "stationery",
+  "rarity": "common",
+  "reference": [
+   "Base.Stapler"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.32,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#E2B93B",
+  "art": {
+   "shape": "stapler",
+   "colors": [
+    "#E2B93B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "office",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "straw",
+  "name": "Straw",
+  "description": "Straw.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Straw2"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.021,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "straw",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tin_can",
+  "name": "Tin Can",
+  "description": "Tin Can.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "scrap",
+  "rarity": "common",
+  "reference": [
+   "Base.TinCanEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.284,
+  "maxDurability": 0,
+  "icon": "TC",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "tin_can",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "toothbrush",
+  "name": "Toothbrush",
+  "description": "Toothbrush.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "hygiene",
+  "rarity": "common",
+  "reference": [
+   "Base.Toothbrush"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.303,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "toothbrush",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "toothpaste",
+  "name": "Toothpaste",
+  "description": "Toothpaste.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "hygiene",
+  "rarity": "common",
+  "reference": [
+   "Base.Toothpaste"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.273,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#6E4A8E",
+  "art": {
+   "shape": "tube",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tsquare",
+  "name": "T-Square",
+  "description": "T-Square.",
+  "category": "Salvaged",
+  "family": "salvage",
+  "subcategory": "misc",
+  "rarity": "common",
+  "reference": [
+   "Base.Tsquare"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.269,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "tsquare",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

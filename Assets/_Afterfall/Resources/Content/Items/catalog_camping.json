@@ -1,0 +1,652 @@
+[
+ {
+  "id": "camping_tent_kit",
+  "name": "Camping Tent Kit",
+  "description": "Camping Tent Kit. A shelter to pitch.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "tent",
+  "rarity": "common",
+  "reference": [
+   "Base.CampingTentKit2",
+   "Base.CampingTentKit2_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.421,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "tent_bag",
+   "colors": [
+    "#3E7B3A",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "compass_directional",
+  "name": "Compass Directional",
+  "description": "Compass Directional. Points north.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "navigation",
+  "rarity": "common",
+  "reference": [
+   "Base.CompassDirectional"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.105,
+  "maxDurability": 0,
+  "icon": "CD",
+  "color": "#C9A227",
+  "art": {
+   "shape": "compass",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dry_firestarter_block",
+  "name": "Dry Fire Starter Block",
+  "description": "Dry Fire Starter Block. Tinder.",
+  "category": "Natural",
+  "family": "camping",
+  "subcategory": "fire",
+  "rarity": "common",
+  "reference": [
+   "Base.DryFirestarterBlock"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.101,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "DF",
+  "color": "#9C7048",
+  "burnSeconds": 10,
+  "art": {
+   "shape": "packet",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hide_tent",
+  "name": "Hide Tent",
+  "description": "Hide Tent. A shelter to pitch.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "tent",
+  "rarity": "common",
+  "reference": [
+   "Base.HideTent",
+   "Base.HideTent_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.656,
+  "maxDurability": 0,
+  "icon": "HT",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "tent_bag",
+   "colors": [
+    "#3E7B3A",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:4"
+  ]
+ },
+ {
+  "id": "improvised_tent_kit",
+  "name": "Improvised Tent Kit",
+  "description": "Improvised Tent Kit. A shelter to pitch.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "tent",
+  "rarity": "common",
+  "reference": [
+   "Base.ImprovisedTentKit",
+   "Base.ImprovisedTentKit_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 4.104,
+  "maxDurability": 0,
+  "icon": "IT",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "tent_bag",
+   "colors": [
+    "#3E7B3A",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "magnesium_shavings",
+  "name": "Magnesium Shavings",
+  "description": "Magnesium Shavings. Tinder.",
+  "category": "Natural",
+  "family": "camping",
+  "subcategory": "other",
+  "rarity": "common",
+  "reference": [
+   "Base.MagnesiumShavings"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.098,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "MS",
+  "color": "#9C7048",
+  "burnSeconds": 10,
+  "art": {
+   "shape": "sticks",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pierced_wood",
+  "name": "Pierced Wood",
+  "description": "Pierced Wood. A kitchen tool.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.PercedWood"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.109,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PW",
+  "color": "#9C7048",
+  "art": {
+   "shape": "plank",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sleeping_bag",
+  "name": "Sleeping Bag",
+  "description": "Sleeping Bag. Sleep warm away from a bed.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "sleeping",
+  "rarity": "common",
+  "reference": [
+   "Base.SleepingBag_BluePlaid",
+   "Base.SleepingBag_BluePlaid_Packed",
+   "Base.SleepingBag_Camo",
+   "Base.SleepingBag_Camo_Packed",
+   "Base.SleepingBag_Green",
+   "Base.SleepingBag_GreenPlaid",
+   "Base.SleepingBag_GreenPlaid_Packed",
+   "Base.SleepingBag_Green_Packed",
+   "Base.SleepingBag_RedPlaid",
+   "Base.SleepingBag_RedPlaid_Packed",
+   "Base.SleepingBag_Spiffo",
+   "Base.SleepingBag_Spiffo_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 2.152,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "sleeping_bag",
+   "colors": [
+    "#2E5E9E",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "sleeping_bag_cheap",
+  "name": "Cheap Sleeping Bag",
+  "description": "Cheap Sleeping Bag. Sleep warm away from a bed.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "sleeping",
+  "rarity": "common",
+  "reference": [
+   "Base.SleepingBag_Cheap_Blue",
+   "Base.SleepingBag_Cheap_Blue_Packed",
+   "Base.SleepingBag_Cheap_Green",
+   "Base.SleepingBag_Cheap_Green_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 1.978,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "sleeping_bag",
+   "colors": [
+    "#2E5E9E",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "sleeping_bag_cheap_green",
+  "name": "Cheap Green Sleeping Bag",
+  "description": "Cheap Green Sleeping Bag. Sleep warm away from a bed.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "sleeping",
+  "rarity": "common",
+  "reference": [
+   "Base.SleepingBag_Cheap_Green2",
+   "Base.SleepingBag_Cheap_Green2_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 2.147,
+  "maxDurability": 0,
+  "icon": "CG",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "sleeping_bag",
+   "colors": [
+    "#3E7B3A",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "sleeping_bag_hide",
+  "name": "Sleeping Bag Hide",
+  "description": "Sleeping Bag Hide. Sleep warm away from a bed.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "sleeping",
+  "rarity": "common",
+  "reference": [
+   "Base.SleepingBag_Hide",
+   "Base.SleepingBag_Hide_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 2.141,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "sleeping_bag",
+   "colors": [
+    "#2E5E9E",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "leather_strips:4"
+  ]
+ },
+ {
+  "id": "sleeping_bag_high_quality",
+  "name": "Sleeping Bag High Quality",
+  "description": "Sleeping Bag High Quality. Sleep warm away from a bed.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "sleeping",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.SleepingBag_HighQuality_Brown",
+   "Base.SleepingBag_HighQuality_Brown_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 1.766,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "sleeping_bag",
+   "colors": [
+    "#2E5E9E",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "spork",
+  "name": "Spork",
+  "description": "Spork. A kitchen tool.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Spork"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.103,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spoon",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tent",
+  "name": "Tent",
+  "description": "Tent. A shelter to pitch.",
+  "category": "Tool",
+  "family": "camping",
+  "subcategory": "tent",
+  "rarity": "common",
+  "reference": [
+   "Base.TentBlue",
+   "Base.TentBlue_Packed",
+   "Base.TentBrown",
+   "Base.TentBrown_Packed",
+   "Base.TentGreen",
+   "Base.TentGreen_Packed",
+   "Base.TentYellow",
+   "Base.TentYellow_Packed"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 4.287,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "tent_bag",
+   "colors": [
+    "#3E7B3A",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:4"
+  ]
+ },
+ {
+  "id": "twigs_bundle",
+  "name": "Bundle of Twigs",
+  "description": "Bundle of Twigs. Tinder.",
+  "category": "Natural",
+  "family": "camping",
+  "subcategory": "other",
+  "rarity": "rare",
+  "reference": [
+   "Base.TwigsBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.109,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "BO",
+  "color": "#9C7048",
+  "burnSeconds": 10,
+  "art": {
+   "shape": "sticks",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

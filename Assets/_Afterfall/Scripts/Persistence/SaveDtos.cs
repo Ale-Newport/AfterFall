@@ -168,6 +168,9 @@ namespace Afterfall.Persistence
         public float Yaw { get; set; }
         public SurvivalState Vitals { get; set; }
         public InventoryDto Inventory { get; set; }
+
+        /// <summary>What the survivor wears (absent in saves from before clothing could be worn).</summary>
+        public InventoryDto Worn { get; set; }
         public List<CraftJob> Crafting { get; set; } = new List<CraftJob>();
         public int SelectedHotbar { get; set; }
         public long SpawnStructureId { get; set; }
@@ -177,6 +180,9 @@ namespace Afterfall.Persistence
 
         /// <summary>The vehicle the survivor was driving (0 on foot).</summary>
         public long VehicleId { get; set; }
+
+        /// <summary>A read in progress (absent when not reading, and in saves from before reading).</summary>
+        public ReadingState Reading { get; set; }
     }
 
     public sealed class VehicleDto

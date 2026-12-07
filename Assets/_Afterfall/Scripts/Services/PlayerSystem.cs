@@ -49,9 +49,11 @@ namespace Afterfall.Services
 
             float loss = SurvivalRules.Tick(p.Vitals, _session.Content.Survival, p.Activity, dt, w.Clock.SecondsPerGameHour, w.Settings.SurvivalDrain);
             ClimateReading climate = _session.ClimateAt(p.Position);
-            p.FeltTemperatureC = climate.TemperatureC;
+            WeatherReadout weather = WeatherReadout.Of(w);
+            // What is worn keeps the survivor warmer, and outdoors keeps part of the rain and storm chill out.
+            p.FeltTemperatureC = WearRules.FeltTemperature(climate.TemperatureC, p.Worn, _session.Content.Items, weather.Rain, weather.Storm, climate.Sheltered);
             p.Sheltered = climate.Sheltered;
-            loss += SurvivalRules.TickWarmth(p.Vitals, _session.Content.Survival, climate.TemperatureC, dt, w.Clock.SecondsPerGameHour);
+            loss += SurvivalRules.TickWarmth(p.Vitals, _session.Content.Survival, p.FeltTemperatureC, dt, w.Clock.SecondsPerGameHour);
             if (w.Settings.IsCreative() && w.Settings.CreativeInvulnerable)
             {
                 KeepTopped(p.Vitals);
@@ -73,6 +75,10 @@ namespace Afterfall.Services
                 _session.Events.Publish(new Notification($"Crafted {done.Name}.", Severity.Success));
                 foreach (ItemAmount o in done.Outputs) _session.Tech.Record(UnlockTrigger.CraftItem, o.ItemId, o.Quantity);
             }
+
+            ItemDefinition read = ReadingRules.Tick(p, _session.Content.Items, dt, w.Clock.SecondsPerGameHour, out string stopped);
+            if (stopped != null) _session.Events.Publish(new Notification(stopped, Severity.Info));
+            if (read != null) _session.Events.Publish(new Notification(ReadingRules.Finish(read, _session.Tech).Message, Severity.Success));
 
             RecordAcquisitions(p.Inventory);
 

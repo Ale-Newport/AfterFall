@@ -1,0 +1,447 @@
+[
+ {
+  "id": "mix_plaster_powder",
+  "name": "Plaster Powder",
+  "inputs": [
+   "quicklime:1",
+   "stone:1"
+  ],
+  "outputs": [
+   "plaster_powder:2"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Construction"
+ },
+ {
+  "id": "mix_concrete_powder",
+  "name": "Concrete Powder",
+  "inputs": [
+   "quicklime:1",
+   "gravelbag:1"
+  ],
+  "outputs": [
+   "concrete_powder:3"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Construction"
+ },
+ {
+  "id": "mix_wallpaper_paste",
+  "name": "Wallpaper Paste Powder",
+  "inputs": [
+   "plaster_powder:1",
+   "glue:1"
+  ],
+  "outputs": [
+   "wallpaper_paste_powder:2"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Construction"
+ },
+ {
+  "id": "fill_bucket_concrete",
+  "name": "Bucket Concrete",
+  "inputs": [
+   "bucket:1",
+   "concrete_powder:2",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "bucket_concrete:1",
+   "empty_bottle:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Construction"
+ },
+ {
+  "id": "fill_bucket_plaster",
+  "name": "Bucket Plaster",
+  "inputs": [
+   "bucket:1",
+   "plaster_powder:2",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "bucket_plaster:1",
+   "empty_bottle:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Construction"
+ },
+ {
+  "id": "fill_bucket_wallpaper_paste",
+  "name": "Bucket Wallpaper Paste",
+  "inputs": [
+   "bucket:1",
+   "wallpaper_paste_powder:2",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "bucket_wallpaper_paste:1",
+   "empty_bottle:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Construction"
+ },
+ {
+  "id": "fill_sandbag",
+  "name": "Sandbag",
+  "inputs": [
+   "empty_sandbag:1",
+   "dirtbag:1"
+  ],
+  "outputs": [
+   "sandbag:1"
+  ],
+  "duration": 3.0,
+  "category": "Construction"
+ },
+ {
+  "id": "fill_gravelbag",
+  "name": "Gravelbag",
+  "inputs": [
+   "empty_sandbag:1",
+   "stone:4"
+  ],
+  "outputs": [
+   "gravelbag:1"
+  ],
+  "duration": 3.0,
+  "category": "Construction"
+ },
+ {
+  "id": "fill_dirtbag",
+  "name": "Dirtbag",
+  "inputs": [
+   "garbagebag:1",
+   "splinters:2"
+  ],
+  "outputs": [
+   "dirtbag:1"
+  ],
+  "duration": 3.0,
+  "category": "Construction"
+ },
+ {
+  "id": "boil_glue",
+  "name": "Glue (Animal Sinew)",
+  "inputs": [
+   "animal_sinew:2",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "glue:1",
+   "empty_bottle:1"
+  ],
+  "station": "campfire",
+  "duration": 10.0,
+  "category": "Construction"
+ },
+ {
+  "id": "mix_woodglue",
+  "name": "Wood Glue",
+  "inputs": [
+   "glue:1",
+   "splinters:1"
+  ],
+  "outputs": [
+   "woodglue:2"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Construction"
+ },
+ {
+  "id": "mix_epoxy",
+  "name": "Epoxy",
+  "inputs": [
+   "glue:1",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "epoxy:1"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Construction"
+ },
+ {
+  "id": "split_splinters",
+  "name": "Splinters",
+  "inputs": [
+   "wood:1"
+  ],
+  "outputs": [
+   "splinters:6"
+  ],
+  "duration": 2.0,
+  "category": "Construction"
+ },
+ {
+  "id": "stack_logs",
+  "name": "Log Stacks",
+  "inputs": [
+   "wood:6",
+   "rope:1"
+  ],
+  "outputs": [
+   "log_stacks:1"
+  ],
+  "duration": 4.0,
+  "category": "Construction"
+ },
+ {
+  "id": "glass_in_crucible",
+  "name": "Ceramic Crucible with Glass",
+  "inputs": [
+   "ceramic_crucible:1",
+   "empty_bottle:3"
+  ],
+  "outputs": [
+   "ceramic_crucible_with_glass:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Glass"
+ },
+ {
+  "id": "blow_glass_panel",
+  "name": "Glass Panel",
+  "inputs": [
+   "ceramic_crucible_with_glass:1",
+   "glass_blowing_pipe:1"
+  ],
+  "outputs": [
+   "glass_panel:1",
+   "ceramic_crucible:1",
+   "glass_blowing_pipe:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Glass"
+ },
+ {
+  "id": "blow_lantern_glass",
+  "name": "Glass Lantern",
+  "inputs": [
+   "ceramic_crucible_with_glass:1",
+   "glass_blowing_pipe:1"
+  ],
+  "outputs": [
+   "lantern_glass:2",
+   "ceramic_crucible:1",
+   "glass_blowing_pipe:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Glass"
+ },
+ {
+  "id": "crucible_iron",
+  "name": "Ceramic Crucible Iron",
+  "inputs": [
+   "ceramic_crucible:1",
+   "iron_scrap:4"
+  ],
+  "outputs": [
+   "ceramic_crucible_iron:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 20.0,
+  "category": "Casting"
+ },
+ {
+  "id": "crucible_steel",
+  "name": "Ceramic Crucible Steel",
+  "inputs": [
+   "ceramic_crucible:1",
+   "steel_scrap:4"
+  ],
+  "outputs": [
+   "ceramic_crucible_steel:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 20.0,
+  "category": "Casting"
+ },
+ {
+  "id": "crucible_small_iron",
+  "name": "Ceramic Crucible Small Iron",
+  "inputs": [
+   "ceramic_crucible_small:1",
+   "iron_scrap:2"
+  ],
+  "outputs": [
+   "ceramic_crucible_small_iron:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "crucible_small_steel",
+  "name": "Ceramic Crucible Small Steel",
+  "inputs": [
+   "ceramic_crucible_small:1",
+   "steel_scrap:2"
+  ],
+  "outputs": [
+   "ceramic_crucible_small_steel:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 16.0,
+  "category": "Casting"
+ },
+ {
+  "id": "pour_ceramic_crucible_iron",
+  "name": "Pour Ceramic Crucible Iron",
+  "inputs": [
+   "ceramic_crucible_iron:1",
+   "clay_ingot_mold:1"
+  ],
+  "outputs": [
+   "iron_ingot:2",
+   "ceramic_crucible:1",
+   "clay_ingot_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 4.0,
+  "category": "Casting"
+ },
+ {
+  "id": "pour_ceramic_crucible_steel",
+  "name": "Pour Ceramic Crucible Steel",
+  "inputs": [
+   "ceramic_crucible_steel:1",
+   "clay_ingot_mold:1"
+  ],
+  "outputs": [
+   "steel_ingot:2",
+   "ceramic_crucible:1",
+   "clay_ingot_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 4.0,
+  "category": "Casting"
+ },
+ {
+  "id": "pour_ceramic_crucible_small_iron",
+  "name": "Pour Ceramic Crucible Small Iron",
+  "inputs": [
+   "ceramic_crucible_small_iron:1",
+   "clay_ingot_mold:1"
+  ],
+  "outputs": [
+   "iron_ingot:1",
+   "ceramic_crucible_small:1",
+   "clay_ingot_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 4.0,
+  "category": "Casting"
+ },
+ {
+  "id": "pour_ceramic_crucible_small_steel",
+  "name": "Pour Ceramic Crucible Small Steel",
+  "inputs": [
+   "ceramic_crucible_small_steel:1",
+   "clay_ingot_mold:1"
+  ],
+  "outputs": [
+   "steel_ingot:1",
+   "ceramic_crucible_small:1",
+   "clay_ingot_mold:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 4.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_ceramic_ingot",
+  "name": "Ceramic Ingot Cast Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "ceramic_ingot_cast_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "pack_frame",
+  "name": "Pack Frame",
+  "inputs": [
+   "small_bar:2",
+   "leather_strips:2"
+  ],
+  "outputs": [
+   "pack_frame:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Tools"
+ },
+ {
+  "id": "pack_frame_large",
+  "name": "Large Pack Frame",
+  "inputs": [
+   "pack_frame:1",
+   "small_bar:2",
+   "leather_strips:2"
+  ],
+  "outputs": [
+   "pack_frame_large:1"
+  ],
+  "station": "workbench",
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Tools"
+ },
+ {
+  "id": "frame_bag_hiking_bag",
+  "name": "Hiking Bag",
+  "inputs": [
+   "pack_frame:1",
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "bag_hiking_bag:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ },
+ {
+  "id": "frame_bag_hiking_bag_big",
+  "name": "Big Hiking Bag",
+  "inputs": [
+   "pack_frame_large:1",
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "bag_hiking_bag_big:1"
+  ],
+  "station": "workbench",
+  "duration": 10.0,
+  "category": "Tailoring"
+ }
+]

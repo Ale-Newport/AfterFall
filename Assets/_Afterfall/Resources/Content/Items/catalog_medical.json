@@ -1,0 +1,1972 @@
+[
+ {
+  "id": "adhesive_bandage_box",
+  "name": "Box of Adhesive Bandages",
+  "description": "Box of Adhesive Bandages. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "dressing",
+  "rarity": "common",
+  "reference": [
+   "Base.AdhesiveBandageBox"
+  ],
+  "maxStack": 2,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#EDE6D8",
+  "consumable": {
+   "health": 14,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#EDE6D8",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "alcohol_bandage",
+  "name": "Alcohol Bandage",
+  "description": "Alcohol Bandage. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "dressing",
+  "rarity": "common",
+  "reference": [
+   "Base.AlcoholBandage"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "AB",
+  "color": "#EDE6D8",
+  "consumable": {
+   "health": 15,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "bandage_roll",
+   "colors": [
+    "#EDE6D8",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "alcohol_ripped_sheets",
+  "name": "Alcohol Ripped Sheets",
+  "description": "Alcohol Ripped Sheets. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "dressing",
+  "rarity": "common",
+  "reference": [
+   "Base.AlcoholRippedSheets"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "AR",
+  "color": "#EDE6D8",
+  "consumable": {
+   "health": 14,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "gauze",
+   "colors": [
+    "#EDE6D8",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "alcohol_wipes",
+  "name": "Alcohol Wipes",
+  "description": "Alcohol Wipes. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.AlcoholWipes"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "AW",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "packet",
+   "colors": [
+    "#E8E6E0",
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "alcoholed_balls_cotton",
+  "name": "Cotton Alcohol-Soaked Balls",
+  "description": "Cotton Alcohol-Soaked Balls. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.AlcoholedCottonBalls"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "CA",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 7,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "packet",
+   "colors": [
+    "#E8E6E0",
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "antibiotics",
+  "name": "Antibiotics",
+  "description": "Antibiotics. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.Antibiotics"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "A",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 17,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "antibiotics_box",
+  "name": "Box of Antibiotics",
+  "description": "Box of Antibiotics. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.AntibioticsBox"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 17,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "antidepressants",
+  "name": "Antidepressants",
+  "description": "Antidepressants. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.PillsAntiDep"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "A",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 8,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bandage_box",
+  "name": "Box of Bandages",
+  "description": "Box of Bandages. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "dressing",
+  "rarity": "common",
+  "reference": [
+   "Base.BandageBox"
+  ],
+  "maxStack": 2,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#EDE6D8",
+  "consumable": {
+   "health": 13,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#EDE6D8",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bandaid",
+  "name": "Adhesive Bandage",
+  "description": "Adhesive Bandage. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "dressing",
+  "rarity": "common",
+  "reference": [
+   "Base.Bandaid"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "AB",
+  "color": "#EDE6D8",
+  "consumable": {
+   "health": 14,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "plaster_strip",
+   "colors": [
+    "#EDE6D8",
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "beta_blockers",
+  "name": "Beta Blockers",
+  "description": "Beta Blockers. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.PillsBeta"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BB",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 8,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "black_sage",
+  "name": "Black Sage",
+  "description": "Black Sage. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.BlackSage",
+   "Base.BlackSageDried"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BS",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 7,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_mortar_and_pestle",
+  "name": "Ceramic Mortar and Pestle",
+  "description": "Ceramic Mortar and Pestle. Medical supplies.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicMortarandPestle"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "CM",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "coldpack",
+  "name": "Cold Pack",
+  "description": "Cold Pack. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.Coldpack"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "CP",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "coldpack_box",
+  "name": "Box of Cold Packs",
+  "description": "Box of Cold Packs. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.ColdpackBox"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "comfrey",
+  "name": "Comfrey",
+  "description": "Comfrey. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "herbal",
+  "rarity": "common",
+  "reference": [
+   "Base.Comfrey",
+   "Base.ComfreyDried"
+  ],
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "C",
+  "color": "#4E7A3A",
+  "consumable": {
+   "health": 5,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "herb",
+   "colors": [
+    "#4E7A3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "comfrey_cataplasm",
+  "name": "Comfrey Cataplasm",
+  "description": "Comfrey Cataplasm. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "herbal",
+  "rarity": "common",
+  "reference": [
+   "Base.ComfreyCataplasm"
+  ],
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "CC",
+  "color": "#B0623A",
+  "consumable": {
+   "health": 10,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#B0623A",
+    "#6B8A3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "common_mallow",
+  "name": "Common Mallow",
+  "description": "Common Mallow. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "herbal",
+  "rarity": "common",
+  "reference": [
+   "Base.CommonMallow",
+   "Base.CommonMallowDried"
+  ],
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "CM",
+  "color": "#4E7A3A",
+  "consumable": {
+   "health": 5,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "herb",
+   "colors": [
+    "#4E7A3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cotton_balls",
+  "name": "Cotton Balls",
+  "description": "Cotton Balls. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.CottonBalls"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "CB",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "packet",
+   "colors": [
+    "#E8E6E0",
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cotton_balls_box",
+  "name": "Box of Cotton Balls",
+  "description": "Box of Cotton Balls. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.CottonBallsBox"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "packet",
+   "colors": [
+    "#E8E6E0",
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "disinfectant",
+  "name": "Disinfectant",
+  "description": "Disinfectant. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "disinfectant",
+  "rarity": "common",
+  "reference": [
+   "Base.Disinfectant"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "D",
+  "color": "#E8E6E0",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#E8E6E0",
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "forceps_forged",
+  "name": "Forceps Forged",
+  "description": "Forceps Forged. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.Forceps_Forged"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "FF",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "tweezers",
+   "colors": [
+    "#C9CDD2",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ginseng",
+  "name": "Ginseng",
+  "description": "Ginseng. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.Ginseng"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "G",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mortar_pestle",
+  "name": "Mortar Pestle",
+  "description": "Mortar Pestle. Medical supplies.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.MortarPestle"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "MP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "painkillers",
+  "name": "Painkillers",
+  "description": "Painkillers. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.Pills"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "P",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 8,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plantain",
+  "name": "Plantain",
+  "description": "Plantain. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "herbal",
+  "rarity": "common",
+  "reference": [
+   "Base.Plantain",
+   "Base.PlantainDried"
+  ],
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "P",
+  "color": "#4E7A3A",
+  "consumable": {
+   "health": 5,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "herb",
+   "colors": [
+    "#4E7A3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plantain_cataplasm",
+  "name": "Plantain Cataplasm",
+  "description": "Plantain Cataplasm. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "herbal",
+  "rarity": "common",
+  "reference": [
+   "Base.PlantainCataplasm"
+  ],
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "PC",
+  "color": "#B0623A",
+  "consumable": {
+   "health": 9,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#B0623A",
+    "#6B8A3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scalpel",
+  "name": "Scalpel",
+  "description": "Scalpel. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.Scalpel"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "scalpel",
+   "colors": [
+    "#B8BCC2",
+    "#3A3D42",
+    "#E3E6EA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scissors_blunt_medical",
+  "name": "Medical Scissors Blunt",
+  "description": "Medical Scissors Blunt. Medical supplies.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.ScissorsBluntMedical"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "MS",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "scissors",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sleeping_painkillers",
+  "name": "Sleeping Painkillers",
+  "description": "Sleeping Painkillers. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.PillsSleepingTablets"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "SP",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 8,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "splint",
+  "name": "Splint",
+  "description": "Splint. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.Splint"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "splint",
+   "colors": [
+    "#E8862B",
+    "#D9D4CC",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stethoscope",
+  "name": "Stethoscope",
+  "description": "Stethoscope. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.Stethoscope"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "stethoscope",
+   "colors": [
+    "#26262A",
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "suture_needle",
+  "name": "Suture Needle",
+  "description": "Suture Needle. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.SutureNeedle"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "SN",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "suture_kit",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "suture_needle_box",
+  "name": "Box of Suture Needles",
+  "description": "Box of Suture Needles. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.SutureNeedleBox"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "suture_kit",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "suture_needle_holder",
+  "name": "Suture Needle Holder",
+  "description": "Suture Needle Holder. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.SutureNeedleHolder"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "SN",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "suture_kit",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tissue",
+  "name": "Tissue",
+  "description": "Tissue. Medical supplies.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.Tissue"
+  ],
+  "maxStack": 4,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "T",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tissue_box",
+  "name": "Box of Tissues",
+  "description": "Box of Tissues. Medical supplies.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.TissueBox"
+  ],
+  "maxStack": 4,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#E8E6E0",
+    "#6BB8E8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tongue_depressor",
+  "name": "Tongue Depressor",
+  "description": "Tongue Depressor. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.TongueDepressor"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "TD",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "tongue_depressor",
+   "colors": [
+    "#E3CFA4"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tongue_depressor_box",
+  "name": "Box of Tongue Depressors",
+  "description": "Box of Tongue Depressors. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.TongueDepressorBox"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "BO",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "tongue_depressor",
+   "colors": [
+    "#E3CFA4"
+   ],
+   "p": {
+    "n": 5
+   }
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tweezers",
+  "name": "Tweezers",
+  "description": "Tweezers. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.Tweezers"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "T",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "tweezers",
+   "colors": [
+    "#C9CDD2",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tweezers_forged",
+  "name": "Tweezers Forged",
+  "description": "Tweezers Forged. A medical instrument.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "instrument",
+  "rarity": "common",
+  "reference": [
+   "Base.Tweezers_Forged"
+  ],
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "tags": [
+   "instrument",
+   "medical"
+  ],
+  "icon": "TF",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "tweezers",
+   "colors": [
+    "#C9CDD2",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vitamins",
+  "name": "Vitamins",
+  "description": "Vitamins. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "supply",
+  "rarity": "common",
+  "reference": [
+   "Base.PillsVitamins"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "V",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 8,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wild_garlic",
+  "name": "Wild Garlic",
+  "description": "Wild Garlic. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "medicine",
+  "rarity": "common",
+  "reference": [
+   "Base.WildGarlic2",
+   "Base.WildGarlicDried"
+  ],
+  "maxStack": 6,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "WG",
+  "color": "#E8862B",
+  "consumable": {
+   "health": 6,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "pill_bottle",
+   "colors": [
+    "#E8862B",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wild_garlic_cataplasm",
+  "name": "Wild Garlic Cataplasm",
+  "description": "Wild Garlic Cataplasm. Restores a little health.",
+  "category": "FoodMedicine",
+  "family": "medical",
+  "subcategory": "herbal",
+  "rarity": "common",
+  "reference": [
+   "Base.WildGarlicCataplasm"
+  ],
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "medical"
+  ],
+  "icon": "WG",
+  "color": "#B0623A",
+  "consumable": {
+   "health": 10,
+   "hunger": 0,
+   "thirst": 0
+  },
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#B0623A",
+    "#6B8A3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

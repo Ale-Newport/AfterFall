@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the macOS player and photographs every model for visual review (Presentation/Game/ModelGallery.cs).
 # Usage: tools/gallery.sh [sections] [outdir]
-#   sections  comma list of structures,nodes,props,characters,icons,world (default: all)
+#   sections  comma list of structures,nodes,props,characters,items,icons,world (default: all)
 #   outdir    default Logs/gallery; screenshots land in <outdir>/<section>/, report in <outdir>/gallery-report.txt
 # Works in git worktrees: the first run clones the main checkout's Library (copy-on-write) to skip a
 # full import. At most AFTERFALL_UNITY_SLOTS (default 3) builds/galleries run at once across checkouts.
@@ -10,7 +10,7 @@
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 UNITY="${UNITY:-/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity}"
-SECTIONS="${1:-structures,nodes,props,characters,icons,world}"
+SECTIONS="${1:-structures,nodes,props,characters,items,icons,world}"
 OUT="${2:-Logs/gallery}"
 mkdir -p Logs
 

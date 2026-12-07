@@ -117,3 +117,7 @@ tools/unity-compile-check/.build/
 **/LAUNCH*.md
 /launch/
 /docs/launch/
+
+# Python bytecode (tools/item-catalog and other scripts)
+__pycache__/
+*.pyc

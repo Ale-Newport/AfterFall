@@ -1,0 +1,1366 @@
+[
+ {
+  "id": "big_gas_tank",
+  "name": "Big Gas Tank",
+  "description": "Big Gas Tank. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "gas_tank",
+  "rarity": "common",
+  "reference": [
+   "Base.BigGasTank1",
+   "Base.BigGasTank2",
+   "Base.BigGasTank3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 8.779,
+  "maxDurability": 0,
+  "icon": "BG",
+  "color": "#5E6166",
+  "art": {
+   "shape": "gas_tank",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "big_trunk",
+  "name": "Big Trunk",
+  "description": "Big Trunk. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "trunk",
+  "rarity": "common",
+  "reference": [
+   "Base.BigTrunk1",
+   "Base.BigTrunk2",
+   "Base.BigTrunk3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 10.232,
+  "maxDurability": 0,
+  "icon": "BT",
+  "color": "#26262A",
+  "art": {
+   "shape": "trunk_lid",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "car_battery_charger",
+  "name": "Car Battery Charger",
+  "description": "Car Battery Charger. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "battery",
+  "rarity": "common",
+  "reference": [
+   "Base.CarBatteryCharger"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.474,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#26262A",
+  "art": {
+   "shape": "battery_block",
+   "colors": [
+    "#26262A"
+   ],
+   "p": {
+    "size": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "engine_door",
+  "name": "Engine Door",
+  "description": "Engine Door. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "door",
+  "rarity": "common",
+  "reference": [
+   "Base.EngineDoor1",
+   "Base.EngineDoor2",
+   "Base.EngineDoor3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 9.827,
+  "maxDurability": 0,
+  "icon": "ED",
+  "color": "#26262A",
+  "art": {
+   "shape": "car_door",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "front_car_door",
+  "name": "Front Car Door",
+  "description": "Front Car Door. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "door",
+  "rarity": "common",
+  "reference": [
+   "Base.FrontCarDoor1",
+   "Base.FrontCarDoor2",
+   "Base.FrontCarDoor3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 11.029,
+  "maxDurability": 0,
+  "icon": "FC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "car_door",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "front_window",
+  "name": "Front Window",
+  "description": "Front Window. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "window",
+  "rarity": "common",
+  "reference": [
+   "Base.FrontWindow1",
+   "Base.FrontWindow2",
+   "Base.FrontWindow3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 6.979,
+  "maxDurability": 0,
+  "icon": "FW",
+  "color": "#5E6166",
+  "art": {
+   "shape": "windshield",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glove_box",
+  "name": "Box of Gloves",
+  "description": "Box of Gloves. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "other",
+  "rarity": "common",
+  "reference": [
+   "Base.GloveBox1",
+   "Base.GloveBox2",
+   "Base.GloveBox3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.589,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#26262A",
+  "art": {
+   "shape": "glove_box",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "hood_ornament",
+  "name": "Hood Ornament",
+  "description": "Hood Ornament. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "hood",
+  "rarity": "common",
+  "reference": [
+   "Base.HoodOrnament_Badger",
+   "Base.HoodOrnament_Beaver",
+   "Base.HoodOrnament_Spiffo"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 8.862,
+  "maxDurability": 0,
+  "icon": "HO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "car_door",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "jack",
+  "name": "Jack",
+  "description": "Jack. A tool for lift.",
+  "category": "Tool",
+  "family": "vehicle_part",
+  "subcategory": "tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Jack"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 4.307,
+  "maxDurability": 348,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "J",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.8,
+   "cooldown": 1.2,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "lift"
+   ]
+  },
+  "art": {
+   "shape": "car_jack"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1",
+   "mechanical_parts:1"
+  ]
+ },
+ {
+  "id": "lightbar",
+  "name": "Light Bar",
+  "description": "Light Bar. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.LightbarBlue",
+   "Base.LightbarRed",
+   "Base.LightbarRedBlue",
+   "Base.LightbarYellow"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.453,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#26262A",
+  "art": {
+   "shape": "light_bar",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "lug_wrench",
+  "name": "Lug Wrench",
+  "description": "Lug Wrench. A tool for wrench.",
+  "category": "Tool",
+  "family": "vehicle_part",
+  "subcategory": "tool",
+  "rarity": "common",
+  "reference": [
+   "Base.LugWrench"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.445,
+  "maxDurability": 474,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "LW",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.5,
+   "cooldown": 0.7,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.9,
+   "wearPerUse": 1,
+   "actions": [
+    "wrench"
+   ]
+  },
+  "art": {
+   "shape": "wrench"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "modern_brake",
+  "name": "Modern Brake",
+  "description": "Modern Brake. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "brakes",
+  "rarity": "common",
+  "reference": [
+   "Base.ModernBrake1",
+   "Base.ModernBrake2",
+   "Base.ModernBrake3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.643,
+  "maxDurability": 0,
+  "icon": "MB",
+  "color": "#26262A",
+  "art": {
+   "shape": "brake_disc",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1",
+   "mechanical_parts:1"
+  ]
+ },
+ {
+  "id": "modern_car_muffler",
+  "name": "Modern Car Muffler",
+  "description": "Modern Car Muffler. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "muffler",
+  "rarity": "common",
+  "reference": [
+   "Base.ModernCarMuffler1",
+   "Base.ModernCarMuffler2",
+   "Base.ModernCarMuffler3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 4.114,
+  "maxDurability": 0,
+  "icon": "MC",
+  "color": "#5E6166",
+  "art": {
+   "shape": "muffler",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "modern_suspension",
+  "name": "Modern Suspension",
+  "description": "Modern Suspension. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "suspension",
+  "rarity": "common",
+  "reference": [
+   "Base.ModernSuspension1",
+   "Base.ModernSuspension2",
+   "Base.ModernSuspension3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.544,
+  "maxDurability": 0,
+  "icon": "MS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "spring",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "modern_tire",
+  "name": "Modern Tire",
+  "description": "Modern Tire. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "tire",
+  "rarity": "common",
+  "reference": [
+   "Base.ModernTire1",
+   "Base.ModernTire2",
+   "Base.ModernTire3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 7.583,
+  "maxDurability": 0,
+  "icon": "MT",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tire",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "normal_brake",
+  "name": "Normal Brake",
+  "description": "Normal Brake. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "brakes",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalBrake1",
+   "Base.NormalBrake2",
+   "Base.NormalBrake3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 4.138,
+  "maxDurability": 0,
+  "icon": "NB",
+  "color": "#26262A",
+  "art": {
+   "shape": "brake_disc",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1",
+   "mechanical_parts:1"
+  ]
+ },
+ {
+  "id": "normal_car_muffler",
+  "name": "Normal Car Muffler",
+  "description": "Normal Car Muffler. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "muffler",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalCarMuffler1",
+   "Base.NormalCarMuffler2",
+   "Base.NormalCarMuffler3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 4.222,
+  "maxDurability": 0,
+  "icon": "NC",
+  "color": "#5E6166",
+  "art": {
+   "shape": "muffler",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "normal_car_seat",
+  "name": "Normal Car Seat",
+  "description": "Normal Car Seat. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "seat",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalCarSeat1",
+   "Base.NormalCarSeat2",
+   "Base.NormalCarSeat3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 9.491,
+  "maxDurability": 0,
+  "icon": "NC",
+  "color": "#26262A",
+  "art": {
+   "shape": "car_seat",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:2",
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "normal_gas_tank",
+  "name": "Normal Gas Tank",
+  "description": "Normal Gas Tank. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "gas_tank",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalGasTank1",
+   "Base.NormalGasTank2",
+   "Base.NormalGasTank3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 11.428,
+  "maxDurability": 0,
+  "icon": "NG",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "gas_tank",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "normal_suspension",
+  "name": "Normal Suspension",
+  "description": "Normal Suspension. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "suspension",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalSuspension1",
+   "Base.NormalSuspension2",
+   "Base.NormalSuspension3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.765,
+  "maxDurability": 0,
+  "icon": "NS",
+  "color": "#26262A",
+  "art": {
+   "shape": "spring",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "normal_tire",
+  "name": "Normal Tire",
+  "description": "Normal Tire. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "tire",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalTire1",
+   "Base.NormalTire2",
+   "Base.NormalTire3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 8.13,
+  "maxDurability": 0,
+  "icon": "NT",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "tire",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "normal_trunk",
+  "name": "Normal Trunk",
+  "description": "Normal Trunk. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "trunk",
+  "rarity": "common",
+  "reference": [
+   "Base.NormalTrunk1",
+   "Base.NormalTrunk2",
+   "Base.NormalTrunk3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 8.533,
+  "maxDurability": 0,
+  "icon": "NT",
+  "color": "#26262A",
+  "art": {
+   "shape": "trunk_lid",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "old_brake",
+  "name": "Old Brake",
+  "description": "Old Brake. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "brakes",
+  "rarity": "common",
+  "reference": [
+   "Base.OldBrake1",
+   "Base.OldBrake2",
+   "Base.OldBrake3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 3.828,
+  "maxDurability": 0,
+  "icon": "OB",
+  "color": "#26262A",
+  "art": {
+   "shape": "brake_disc",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1",
+   "mechanical_parts:1"
+  ]
+ },
+ {
+  "id": "old_car_muffler",
+  "name": "Old Car Muffler",
+  "description": "Old Car Muffler. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "muffler",
+  "rarity": "common",
+  "reference": [
+   "Base.OldCarMuffler1",
+   "Base.OldCarMuffler2",
+   "Base.OldCarMuffler3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 4.346,
+  "maxDurability": 0,
+  "icon": "OC",
+  "color": "#26262A",
+  "art": {
+   "shape": "muffler",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "old_tire",
+  "name": "Old Tire",
+  "description": "Old Tire. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "tire",
+  "rarity": "common",
+  "reference": [
+   "Base.OldTire1",
+   "Base.OldTire2",
+   "Base.OldTire3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 7.177,
+  "maxDurability": 0,
+  "icon": "OT",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "tire",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rear_car_door",
+  "name": "Rear Car Door",
+  "description": "Rear Car Door. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "door",
+  "rarity": "common",
+  "reference": [
+   "Base.RearCarDoor1",
+   "Base.RearCarDoor2",
+   "Base.RearCarDoor3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 11.207,
+  "maxDurability": 0,
+  "icon": "RC",
+  "color": "#5E6166",
+  "art": {
+   "shape": "car_door",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "rear_car_door_double",
+  "name": "Rear Car Door Double",
+  "description": "Rear Car Door Double. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "door",
+  "rarity": "common",
+  "reference": [
+   "Base.RearCarDoorDouble1",
+   "Base.RearCarDoorDouble2",
+   "Base.RearCarDoorDouble3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 11.361,
+  "maxDurability": 0,
+  "icon": "RC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "car_door",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "rear_window",
+  "name": "Rear Window",
+  "description": "Rear Window. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "window",
+  "rarity": "common",
+  "reference": [
+   "Base.RearWindow1",
+   "Base.RearWindow2",
+   "Base.RearWindow3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 9.135,
+  "maxDurability": 0,
+  "icon": "RW",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "windshield",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rear_windshield",
+  "name": "Rear Windshield",
+  "description": "Rear Windshield. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "window",
+  "rarity": "common",
+  "reference": [
+   "Base.RearWindshield1",
+   "Base.RearWindshield2",
+   "Base.RearWindshield3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 7.847,
+  "maxDurability": 0,
+  "icon": "RW",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "windshield",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_gas_tank",
+  "name": "Small Gas Tank",
+  "description": "Small Gas Tank. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "gas_tank",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallGasTank1",
+   "Base.SmallGasTank2",
+   "Base.SmallGasTank3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 10.894,
+  "maxDurability": 0,
+  "icon": "SG",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "gas_tank",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "small_trunk",
+  "name": "Small Trunk",
+  "description": "Small Trunk. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "trunk",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallTrunk1",
+   "Base.SmallTrunk2",
+   "Base.SmallTrunk3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 9.904,
+  "maxDurability": 0,
+  "icon": "ST",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trunk_lid",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "tire_pump",
+  "name": "Tire Pump",
+  "description": "Tire Pump. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "tire",
+  "rarity": "common",
+  "reference": [
+   "Base.TirePump"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 7.742,
+  "maxDurability": 0,
+  "icon": "TP",
+  "color": "#26262A",
+  "art": {
+   "shape": "tire_pump",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3",
+   "mechanical_parts:1"
+  ]
+ },
+ {
+  "id": "trailer_trunk",
+  "name": "Trailer Trunk",
+  "description": "Trailer Trunk. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "trunk",
+  "rarity": "common",
+  "reference": [
+   "Base.TrailerTrunk1",
+   "Base.TrailerTrunk2",
+   "Base.TrailerTrunk3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 10.079,
+  "maxDurability": 0,
+  "icon": "TT",
+  "color": "#26262A",
+  "art": {
+   "shape": "trunk_lid",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "trunk_door",
+  "name": "Trunk Door",
+  "description": "Trunk Door. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "door",
+  "rarity": "common",
+  "reference": [
+   "Base.TrunkDoor1",
+   "Base.TrunkDoor2",
+   "Base.TrunkDoor3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 9.642,
+  "maxDurability": 0,
+  "icon": "TD",
+  "color": "#5E6166",
+  "art": {
+   "shape": "car_door",
+   "colors": [
+    "#5E6166"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:3"
+  ]
+ },
+ {
+  "id": "van_seats_trunk",
+  "name": "Van Seats Trunk",
+  "description": "Van Seats Trunk. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "seat",
+  "rarity": "common",
+  "reference": [
+   "Base.VanSeatsTrunk2"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 11.341,
+  "maxDurability": 0,
+  "icon": "VS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "trunk_lid",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "windshield",
+  "name": "Windshield",
+  "description": "Windshield. A vehicle part.",
+  "category": "Mechanical",
+  "family": "vehicle_part",
+  "subcategory": "window",
+  "rarity": "common",
+  "reference": [
+   "Base.Windshield1",
+   "Base.Windshield2",
+   "Base.Windshield3"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 7.499,
+  "maxDurability": 0,
+  "icon": "W",
+  "color": "#26262A",
+  "art": {
+   "shape": "windshield",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

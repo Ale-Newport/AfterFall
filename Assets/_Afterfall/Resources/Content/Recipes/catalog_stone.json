@@ -1,0 +1,140 @@
+[
+ {
+  "id": "stone_flat_stone",
+  "name": "Flat Stone",
+  "inputs": [
+   "large_stone:1"
+  ],
+  "outputs": [
+   "flat_stone:2"
+  ],
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_block",
+  "name": "Stone Block",
+  "inputs": [
+   "large_stone:2"
+  ],
+  "outputs": [
+   "stone_block:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_sharpened_stone",
+  "name": "Sharpened Stone",
+  "inputs": [
+   "flat_stone:1"
+  ],
+  "outputs": [
+   "sharpened_stone:1"
+  ],
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_blade",
+  "name": "Stone Blade",
+  "inputs": [
+   "sharpened_stone:1"
+  ],
+  "outputs": [
+   "stone_blade:1"
+  ],
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_blade_long",
+  "name": "Long Stone Blade",
+  "inputs": [
+   "flat_stone:2"
+  ],
+  "outputs": [
+   "stone_blade_long:1"
+  ],
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_axe_head",
+  "name": "Stone Axe Head",
+  "inputs": [
+   "sharpened_stone:1",
+   "stone:1"
+  ],
+  "outputs": [
+   "stone_axe_head:1"
+  ],
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_maul_head",
+  "name": "Stone Maul Head",
+  "inputs": [
+   "stone_block:1"
+  ],
+  "outputs": [
+   "stone_maul_head:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_mace_head",
+  "name": "Stone Mace Head",
+  "inputs": [
+   "large_stone:1"
+  ],
+  "outputs": [
+   "stone_mace_head:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_wheel",
+  "name": "Stone Wheel",
+  "inputs": [
+   "stone_block:2"
+  ],
+  "outputs": [
+   "stone_wheel:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_stone_wheel_small",
+  "name": "Small Stone Wheel",
+  "inputs": [
+   "stone_block:1"
+  ],
+  "outputs": [
+   "stone_wheel_small:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Stonework"
+ },
+ {
+  "id": "stone_crude_whetstone",
+  "name": "Crude Whetstone",
+  "inputs": [
+   "flat_stone:1"
+  ],
+  "outputs": [
+   "crude_whetstone:1"
+  ],
+  "duration": 4.0,
+  "category": "Stonework"
+ }
+]

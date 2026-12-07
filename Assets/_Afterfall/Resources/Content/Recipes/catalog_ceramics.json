@@ -1,0 +1,758 @@
+[
+ {
+  "id": "carve_wooden_brick_mold",
+  "name": "Carve Wooden Brick Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_brick_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_brick_unfired",
+  "name": "Press Clay Brick Unfired",
+  "inputs": [
+   "wooden_brick_mold:1",
+   "clay:4"
+  ],
+  "outputs": [
+   "clay_brick_unfired:2",
+   "wooden_brick_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_tile_mold",
+  "name": "Carve Wooden Tile Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_tile_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_tile_unfired",
+  "name": "Press Clay Tile Unfired",
+  "inputs": [
+   "wooden_tile_mold:1",
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_tile_unfired:2",
+   "wooden_tile_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_shingle_mold",
+  "name": "Carve Wooden Shingle Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_shingle_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_shingle_unfired",
+  "name": "Press Clay Shingle Unfired",
+  "inputs": [
+   "wooden_shingle_mold:1",
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_shingle_unfired:2",
+   "wooden_shingle_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_bar_cast_mold",
+  "name": "Carve Wooden Bar Cast Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_bar_cast_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_bar_mold_unfired",
+  "name": "Press Clay Bar Mold Unfired",
+  "inputs": [
+   "wooden_bar_cast_mold:1",
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_bar_mold_unfired:1",
+   "wooden_bar_cast_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_ingot_cast_mold",
+  "name": "Carve Wooden Ingot Cast Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_ingot_cast_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_ingot_mold_unfired",
+  "name": "Press Clay Ingot Mold Unfired",
+  "inputs": [
+   "wooden_ingot_cast_mold:1",
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_ingot_mold_unfired:1",
+   "wooden_ingot_cast_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_bench_anvil_mold",
+  "name": "Carve Wooden Bench Anvil Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_bench_anvil_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_bench_anvil_mold_unfired",
+  "name": "Press Clay Bench Anvil Mold Unfired",
+  "inputs": [
+   "wooden_bench_anvil_mold:1",
+   "clay:6"
+  ],
+  "outputs": [
+   "clay_bench_anvil_mold_unfired:1",
+   "wooden_bench_anvil_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_blacksmith_anvil_mold",
+  "name": "Carve Wooden Blacksmith Anvil Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_blacksmith_anvil_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_blacksmith_anvil_mold_unfired",
+  "name": "Press Clay Blacksmith Anvil Mold Unfired",
+  "inputs": [
+   "wooden_blacksmith_anvil_mold:1",
+   "clay:8"
+  ],
+  "outputs": [
+   "clay_blacksmith_anvil_mold_unfired:1",
+   "wooden_blacksmith_anvil_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_block_anvil_mold",
+  "name": "Carve Wooden Block Anvil Mold",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_block_anvil_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_block_anvil_mold_unfired",
+  "name": "Press Clay Block Anvil Mold Unfired",
+  "inputs": [
+   "wooden_block_anvil_mold:1",
+   "clay:6"
+  ],
+  "outputs": [
+   "clay_block_anvil_mold_unfired:1",
+   "wooden_block_anvil_mold:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_wooden_bench_vise_parts_mold_crude",
+  "name": "Carve Wooden Bench Vise Parts Mold Crude",
+  "inputs": [
+   "planks:2",
+   "woodglue:1"
+  ],
+  "outputs": [
+   "wooden_bench_vise_parts_mold_crude:1"
+  ],
+  "station": "workbench",
+  "duration": 6.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "press_clay_bench_vise_parts_mold_unfired_crude",
+  "name": "Press Clay Bench Vise Parts Mold Unfired Crude",
+  "inputs": [
+   "wooden_bench_vise_parts_mold_crude:1",
+   "clay:4"
+  ],
+  "outputs": [
+   "clay_bench_vise_parts_mold_unfired_crude:1",
+   "wooden_bench_vise_parts_mold_crude:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_ceramic_crucible_unfired",
+  "name": "Shape Ceramic Crucible Unfired",
+  "inputs": [
+   "clay:3"
+  ],
+  "outputs": [
+   "ceramic_crucible_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_ceramic_crucible_unfired",
+  "name": "Fire Ceramic Crucible",
+  "inputs": [
+   "ceramic_crucible_unfired:1"
+  ],
+  "outputs": [
+   "ceramic_crucible:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_ceramic_crucible_unfired_small",
+  "name": "Shape Ceramic Crucible Unfired Small",
+  "inputs": [
+   "clay:3"
+  ],
+  "outputs": [
+   "ceramic_crucible_unfired_small:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_ceramic_crucible_unfired_small",
+  "name": "Fire Ceramic Crucible Small",
+  "inputs": [
+   "ceramic_crucible_unfired_small:1"
+  ],
+  "outputs": [
+   "ceramic_crucible_small:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_ceramic_ingot_cast_unfired",
+  "name": "Shape Ceramic Ingot Cast Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "ceramic_ingot_cast_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_ceramic_ingot_cast_unfired",
+  "name": "Fire Ceramic Ingot Cast",
+  "inputs": [
+   "ceramic_ingot_cast_unfired:1"
+  ],
+  "outputs": [
+   "ceramic_ingot_cast:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_ceramic_mortar_and_pestle_unfired",
+  "name": "Shape Ceramic Mortar and Pestle Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "ceramic_mortar_and_pestle_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_ceramic_mortar_and_pestle_unfired",
+  "name": "Fire Ceramic Mortar and Pestle",
+  "inputs": [
+   "ceramic_mortar_and_pestle_unfired:1"
+  ],
+  "outputs": [
+   "ceramic_mortar_and_pestle:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_ceramic_teacup_unfired",
+  "name": "Shape Ceramic Teacup Unfired",
+  "inputs": [
+   "clay:1"
+  ],
+  "outputs": [
+   "ceramic_teacup_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_ceramic_teacup_unfired",
+  "name": "Fire Ceramic Teacup",
+  "inputs": [
+   "ceramic_teacup_unfired:1"
+  ],
+  "outputs": [
+   "ceramic_teacup:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_bar_mold_unfired",
+  "name": "Fire Clay Bar Mold",
+  "inputs": [
+   "clay_bar_mold_unfired:1"
+  ],
+  "outputs": [
+   "clay_bar_mold:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_bench_anvil_mold_unfired",
+  "name": "Fire Clay Bench Anvil Mold",
+  "inputs": [
+   "clay_bench_anvil_mold_unfired:1"
+  ],
+  "outputs": [
+   "clay_bench_anvil_mold:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_bench_vise_parts_mold_unfired_crude",
+  "name": "Fire Clay Bench Vise Parts Mold Crude",
+  "inputs": [
+   "clay_bench_vise_parts_mold_unfired_crude:1"
+  ],
+  "outputs": [
+   "clay_bench_vise_parts_mold_crude:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_blacksmith_anvil_mold_unfired",
+  "name": "Fire Clay Blacksmith Anvil Mold",
+  "inputs": [
+   "clay_blacksmith_anvil_mold_unfired:1"
+  ],
+  "outputs": [
+   "clay_blacksmith_anvil_mold:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_block_anvil_mold_unfired",
+  "name": "Fire Clay Block Anvil Mold",
+  "inputs": [
+   "clay_block_anvil_mold_unfired:1"
+  ],
+  "outputs": [
+   "clay_block_anvil_mold:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_bowl_unfired",
+  "name": "Shape Clay Bowl Unfired",
+  "inputs": [
+   "clay:1"
+  ],
+  "outputs": [
+   "clay_bowl_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_bowl_unfired",
+  "name": "Fire Clay Bowl",
+  "inputs": [
+   "clay_bowl_unfired:1"
+  ],
+  "outputs": [
+   "clay_bowl:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_brick_unfired",
+  "name": "Fire Clay Brick",
+  "inputs": [
+   "clay_brick_unfired:1"
+  ],
+  "outputs": [
+   "clay_brick:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_ingot_mold_unfired",
+  "name": "Fire Clay Ingot Mold",
+  "inputs": [
+   "clay_ingot_mold_unfired:1"
+  ],
+  "outputs": [
+   "clay_ingot_mold:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_jar_unfired",
+  "name": "Shape Clay Jar Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_jar_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_jar_unfired",
+  "name": "Fire Clay Jar",
+  "inputs": [
+   "clay_jar_unfired:1"
+  ],
+  "outputs": [
+   "clay_jar:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_mug_unfired",
+  "name": "Shape Clay Mug Unfired",
+  "inputs": [
+   "clay:1"
+  ],
+  "outputs": [
+   "clay_mug_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_mug_unfired",
+  "name": "Fire Clay Mug",
+  "inputs": [
+   "clay_mug_unfired:1"
+  ],
+  "outputs": [
+   "clay_mug:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_pipe_segment_unfired",
+  "name": "Shape Clay Pipe Segment Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_pipe_segment_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_pipe_segment_unfired",
+  "name": "Fire Clay Pipe Segment",
+  "inputs": [
+   "clay_pipe_segment_unfired:1"
+  ],
+  "outputs": [
+   "clay_pipe_segment:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_plate_unfired",
+  "name": "Shape Clay Plate Unfired",
+  "inputs": [
+   "clay:1"
+  ],
+  "outputs": [
+   "clay_plate_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_plate_unfired",
+  "name": "Fire Clay Plate",
+  "inputs": [
+   "clay_plate_unfired:1"
+  ],
+  "outputs": [
+   "clay_plate:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_pot_unfired",
+  "name": "Shape Clay Pot Unfired",
+  "inputs": [
+   "clay:3"
+  ],
+  "outputs": [
+   "clay_pot_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_pot_unfired",
+  "name": "Fire Clay Pot",
+  "inputs": [
+   "clay_pot_unfired:1"
+  ],
+  "outputs": [
+   "clay_pot:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_clay_sheet_mold_unfired",
+  "name": "Shape Clay Sheet Mold Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "clay_sheet_mold_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_sheet_mold_unfired",
+  "name": "Fire Clay Sheet Mold",
+  "inputs": [
+   "clay_sheet_mold_unfired:1"
+  ],
+  "outputs": [
+   "clay_sheet_mold:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_shingle_unfired",
+  "name": "Fire Clay Shingle",
+  "inputs": [
+   "clay_shingle_unfired:1"
+  ],
+  "outputs": [
+   "clay_shingle:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_clay_tile_unfired",
+  "name": "Fire Clay Tile",
+  "inputs": [
+   "clay_tile_unfired:1"
+  ],
+  "outputs": [
+   "clay_tile:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_glass_blowing_pipe_unfired",
+  "name": "Shape Glass Blowing Pipe Unfired",
+  "inputs": [
+   "clay:2"
+  ],
+  "outputs": [
+   "glass_blowing_pipe_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_glass_blowing_pipe_unfired",
+  "name": "Fire Glass Blowing Pipe",
+  "inputs": [
+   "glass_blowing_pipe_unfired:1"
+  ],
+  "outputs": [
+   "glass_blowing_pipe:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "shape_smoking_pipe_unfired",
+  "name": "Shape Smoking Pipe Unfired",
+  "inputs": [
+   "clay:1"
+  ],
+  "outputs": [
+   "smoking_pipe_unfired:1"
+  ],
+  "station": "workbench",
+  "duration": 4.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "fire_smoking_pipe_unfired",
+  "name": "Fire Smoking Pipe",
+  "inputs": [
+   "smoking_pipe_unfired:1"
+  ],
+  "outputs": [
+   "smoking_pipe:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "glaze_clay_jar",
+  "name": "Glaze Clay Jar",
+  "inputs": [
+   "clay_jar:1",
+   "quicklime:1"
+  ],
+  "outputs": [
+   "clay_jar_glazed:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Ceramics"
+ }
+]

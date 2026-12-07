@@ -93,16 +93,33 @@ namespace Afterfall.Presentation.UI
     {
         public readonly Button Button;
         private readonly Label _tag;
+        private readonly VisualElement _icon;
+        private readonly ItemDefinition _output;
+        private bool _iconSet;
 
         public RecipeRow(RecipeDefinition r, ItemCatalog items, System.Action onClick)
         {
             Button = UiKit.Btn("", onClick, "btn--small", "recipe-row");
-            Button.Add(UiKit.ItemIcon(WindowBase.OutputOf(r, items), "icon-36"));
+            // Hundreds of recipes: the icon is shown once it is warmed up (EnsureIcon), not drawn here for each row.
+            _output = WindowBase.OutputOf(r, items);
+            _icon = Button.Put(UiKit.ItemIcon(null, "icon-36"));
+            EnsureIcon(false);
             int qty = r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
             Label name = Button.Put(UiKit.Text(qty > 1 ? $"{r.Name}  ×{qty}" : r.Name, "recipe-name"));
             name.pickingMode = PickingMode.Ignore;
             _tag = Button.Put(UiKit.Text("", "recipe-tag"));
             _tag.pickingMode = PickingMode.Ignore;
+        }
+
+        /// <summary>Shows the output's icon when it is ready, or draws it now if <paramref name="draw"/>; true if it was drawn.</summary>
+        public bool EnsureIcon(bool draw)
+        {
+            if (_iconSet || _output == null) return false;
+            bool ready = ItemIcons.IsReady(_output);
+            if (!ready && !draw) return false;
+            UiKit.SetIcon(_icon, _output);
+            _iconSet = true;
+            return !ready;
         }
 
         public void Set(string tag, string tone, bool selected, bool available)
@@ -127,7 +144,13 @@ namespace Afterfall.Presentation.UI
         private int _selected = -1;
         private string _recipe, _recipeShown, _detailShown;
         private readonly Dictionary<string, RecipeRow> _recipeRows = new Dictionary<string, RecipeRow>();
+        private readonly TextField _recipeSearch;
+        private readonly Toggle _onlyCraftable;
+        private HashSet<string> _recipeMatch;
         private int _queueCount = -1;
+        private readonly Label _wornInfo;
+        private readonly VisualElement _wornList;
+        private string _wornShown;
 
         public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Backpack & Crafting")
         {
@@ -140,6 +163,9 @@ namespace Afterfall.Presentation.UI
             left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
             _weight = left.Put(UiKit.Text("", "muted"));
+            // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
+            _wornInfo = left.Put(UiKit.Text("", "muted"));
+            _wornList = left.Put(UiKit.Div("row", "wrap-row"));
             var detail = left.Put(UiKit.Div("row", "item-detail"));
             detail.style.alignItems = Align.FlexStart;
             _detailIcon = detail.Put(UiKit.ItemIcon(null, "icon-64"));
@@ -152,6 +178,14 @@ namespace Afterfall.Presentation.UI
             right.style.marginLeft = 16;
             right.Add(UiKit.Text("Crafting", "subtitle"));
             right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Hand recipes work anywhere; station recipes need the station nearby.", "muted"));
+            // Search by recipe, product, ingredient or category, and optionally show only what can be made now.
+            var filterRow = right.Put(UiKit.Div("row"));
+            filterRow.Add(UiKit.Text("Search", "muted"));
+            _recipeSearch = filterRow.Put(new TextField { value = "" });
+            _recipeSearch.style.flexGrow = 1;
+            _recipeSearch.RegisterValueChangedCallback(_ => FilterRecipes());
+            _onlyCraftable = filterRow.Put(new Toggle("Can make now") { value = false });
+            _onlyCraftable.RegisterValueChangedCallback(_ => Refresh());
             var scroll = right.Put(new ScrollView());
             scroll.style.height = 260;
             _recipeList = scroll;
@@ -216,8 +250,45 @@ namespace Afterfall.Presentation.UI
                 _slots[i].SetActive(i == Gc.Session.Player.SelectedHotbar);
             }
             _weight.text = $"Weight {inv.TotalWeight:0.0} / {PlayerState.CarryMaxKg:0} kg (comfortable up to {PlayerState.CarryComfortKg:0} kg)";
+            RefreshWorn(items);
             RefreshDetail(inv, items);
             RefreshRecipes(inv);
+        }
+
+        private void RefreshWorn(ItemCatalog items)
+        {
+            Inventory worn = Gc.Session.Player.Worn;
+            var ids = new List<string>();
+            if (worn != null)
+                for (int i = 0; i < worn.SlotCount; i++)
+                    ids.Add(worn.GetSlot(i).ItemId ?? "");
+            string sig = string.Join("|", ids);
+            if (sig != _wornShown)
+            {
+                _wornShown = sig;
+                _wornList.Clear();
+                for (int i = 0; i < ids.Count; i++)
+                {
+                    if (string.IsNullOrEmpty(ids[i])) continue;
+                    int slot = i;
+                    _wornList.Add(UiKit.Btn(items.NameOf(ids[i]) + " ✕", () => Report(Gc.Session.TakeOff(slot)), "btn--small"));
+                }
+            }
+            bool any = _wornList.childCount > 0;
+            _wornInfo.text = any
+                ? $"Worn: warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % (click to take off)"
+                : "Wearing nothing extra. Right-click clothing to put it on.";
+        }
+
+        /// <summary>Changes when the bag buttons must be rebuilt: what a selected bag holds, or which bags are carried.</summary>
+        private static string BagKey(Inventory inv, ItemStack st, ItemCatalog items)
+        {
+            if (st.IsEmpty) return "";
+            if (BagRules.IsBag(items, st))
+                return "|" + string.Join(",", BagRules.Contents(st).Select(c => c.ItemId + "x" + c.Quantity));
+            var sb = new System.Text.StringBuilder("|");
+            for (int i = 0; i < inv.SlotCount; i++) if (BagRules.IsBag(items, inv.GetSlot(i))) sb.Append(i).Append(',');
+            return sb.ToString();
         }
 
         private void RefreshDetail(Inventory inv, ItemCatalog items)
@@ -258,25 +329,102 @@ namespace Afterfall.Presentation.UI
             if (d.Tool != null) lines.Add($"Tool: {d.Tool.Type} · damage {d.Tool.Damage:0} · gather ×{d.Tool.GatherPower:0.#}");
             if (d.BurnSeconds > 0) lines.Add($"Burns for {d.BurnSeconds:0}s in a furnace");
             if (d.EnergyKJ > 0) lines.Add($"Generator fuel: {d.EnergyKJ:0} kJ");
+            if (d.Wear != null)
+                lines.Add($"Worn: {d.Wear.Slot} · warmth +{d.Wear.Insulation:0.#} °C · scratch {d.Wear.Scratch:0} % · bite {d.Wear.Bite:0} %" + (d.Wear.Covers != null && d.Wear.Covers.Length > 0 ? " · covers " + string.Join(", ", d.Wear.Covers) : ""));
+            if (d.Readable != null)
+            {
+                string teaches = string.IsNullOrEmpty(d.Readable.Teaches) ? "" : " · teaches " + (Gc.Session.Content.Techs.TryGetValue(d.Readable.Teaches, out var t) ? t.Name : d.Readable.Teaches);
+                bool read = Gc.Session.World.Tech.GetProgress(Afterfall.Domain.Technology.UnlockTrigger.ReadItem, d.Id) > 0;
+                lines.Add($"Reading: {ReadingRules.FormatMinutes(d.Readable.Minutes)}{teaches}{(d.Readable.Relax > 0 ? " · relaxing" : "")}{(read ? " · read before" : "")}");
+            }
+            if (d.Container != null)
+            {
+                IReadOnlyList<ItemStack> inside = BagRules.Contents(st);
+                float relief = d.Container.WeightReduction > 0f ? d.Container.WeightReduction * 100f : 0f;
+                lines.Add($"Holds {inside.Count}/{d.Container.Slots} stacks · {BagRules.ContentsWeight(items, st):0.#}/{d.Container.MaxWeight:0.#} kg" + (relief > 0f ? $" · contents feel {relief:0} % lighter" : ""));
+                if (inside.Count > 0) lines.Add("Inside: " + string.Join(", ", inside.Select(c => $"{c.Quantity} {items.NameOf(c.ItemId)}")));
+            }
+            if (d.IsSalvageable) lines.Add("Breaks down into: " + string.Join(", ", d.Salvage.Select(x => $"{x.Quantity} {Gc.Session.Content.Items.NameOf(x.ItemId)}")));
             _detailText.text = string.Join("\n", lines);
-            if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected)
+            string bagKey = BagKey(inv, st, items);
+            if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();
-                _detailActions.userData = st.ItemId + _selected;
+                _detailActions.userData = st.ItemId + _selected + bagKey;
                 int slot = _selected;
-                if (d.Consumable != null || d.Tool != null) _detailActions.Add(UiKit.Btn(d.Consumable != null ? "Use" : "Equip", () => Report(Gc.UseItem(slot)), "btn--small"));
+                if ((d.Consumable != null || d.Tool != null) && d.Wear == null) _detailActions.Add(UiKit.Btn(d.Consumable != null ? "Use" : "Equip", () => Report(Gc.UseItem(slot)), "btn--small"));
+                if (d.Food != null) _detailActions.Add(UiKit.Btn("Eat", () => Report(Gc.UseItem(slot)), "btn--small"));
+                if (d.Fluid != null && d.Food == null) _detailActions.Add(UiKit.Btn("Drink", () => Report(Gc.UseItem(slot)), "btn--small"));
+                if (d.Readable != null) _detailActions.Add(UiKit.Btn("Read", () => Report(Gc.Session.Read(slot)), "btn--small"));
+                if (d.Wear != null) _detailActions.Add(UiKit.Btn("Wear", () => Report(Gc.Session.Wear(slot)), "btn--small"));
+                if (d.IsSalvageable) _detailActions.Add(UiKit.Btn("Break down", () => Report(Gc.Session.BreakDown(slot)), "btn--small"));
+                if (d.Container != null)
+                {
+                    IReadOnlyList<ItemStack> inside = BagRules.Contents(st);
+                    for (int i = 0; i < inside.Count; i++)
+                    {
+                        int index = i;
+                        _detailActions.Add(UiKit.Btn($"Take out {items.NameOf(inside[i].ItemId)}", () => Report(Gc.Session.TakeOutOfBag(slot, index)), "btn--small"));
+                    }
+                    if (inside.Count > 1) _detailActions.Add(UiKit.Btn("Empty", () => Report(Gc.Session.EmptyBag(slot)), "btn--small"));
+                }
+                else
+                {
+                    // One button per bag in the backpack (the first three), to put this stack in it.
+                    int shown = 0;
+                    for (int b = 0; b < inv.SlotCount && shown < 3; b++)
+                    {
+                        if (b == slot || !BagRules.IsBag(items, inv.GetSlot(b))) continue;
+                        int bagSlot = b;
+                        _detailActions.Add(UiKit.Btn($"Put in {items.NameOf(inv.GetSlot(b).ItemId)}", () => Report(Gc.Session.PutInBag(bagSlot, slot)), "btn--small"));
+                        shown++;
+                    }
+                }
                 _detailActions.Add(UiKit.Btn("Drop 1", () => Report(Gc.Session.DropFromSlot(slot, 1)), "btn--small"));
                 _detailActions.Add(UiKit.Btn("Drop stack", () => { Report(Gc.Session.DropFromSlot(slot, 9999)); _selected = -1; }, "btn--small"));
             }
         }
 
+        /// <summary>Recipes whose name, category, product or ingredients contain every word of the search (null: all).</summary>
+        private void FilterRecipes()
+        {
+            string q = (_recipeSearch.value ?? "").Trim().ToLowerInvariant();
+            if (q.Length == 0)
+            {
+                _recipeMatch = null;
+                Refresh();
+                return;
+            }
+            string[] words = q.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            ItemCatalog items = Gc.Session.Content.Items;
+            _recipeMatch = new HashSet<string>();
+            foreach (string id in _recipeRows.Keys)
+            {
+                RecipeDefinition r = Gc.Session.Content.Recipe(id);
+                string text = (r.Name + " " + r.Category + " " + string.Join(" ", r.Outputs.Select(a => items.NameOf(a.ItemId))) + " "
+                    + string.Join(" ", r.Inputs.Select(a => items.NameOf(a.ItemId)))).ToLowerInvariant();
+                if (words.All(w => text.Contains(w))) _recipeMatch.Add(id);
+            }
+            Refresh();
+        }
+
         private void RefreshRecipes(Inventory inv)
         {
             ItemCatalog items = Gc.Session.Content.Items;
+            int draws = 6; // icons not warmed up yet: a few drawn per refresh rather than all at once
             foreach (KeyValuePair<string, RecipeRow> kv in _recipeRows)
             {
+                if (_recipeMatch != null && !_recipeMatch.Contains(kv.Key))
+                {
+                    UiKit.Show(kv.Value.Button, false);
+                    continue;
+                }
                 RecipeDefinition r = Gc.Session.Content.Recipe(kv.Key);
                 CraftCheck c = Gc.Session.CheckRecipe(kv.Key);
+                bool show = !_onlyCraftable.value || c.CanCraft || kv.Key == _recipe;
+                UiKit.Show(kv.Value.Button, show);
+                if (!show) continue;
+                if (kv.Value.EnsureIcon(draws > 0)) draws--;
                 string where = r.IsHandRecipe ? "By hand" : CraftingRules.StationName(r.Station);
                 bool selected = kv.Key == _recipe;
                 if (c.Locked) kv.Value.Set("Locked", "bad", selected, false);

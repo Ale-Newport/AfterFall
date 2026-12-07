@@ -4,11 +4,17 @@
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- icons <outdir> [filter]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- all <outdir>
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- items <outdir> [filter]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- catalog <outdir>
 //
 // textures: for every Surface declared in the Art sources, <key>_lit.png (2x2 tiles, lit, mid-grey tint: check
 //           seams and relief), <key>_albedo.png and <key>_normal.png.
 // icons:    every item in Resources/Content/items.json at 128 px (<id>.png), plus icons_sheet.png
 //           showing all icons on slot-coloured tiles at 128 px and at the 56 px they get in the HUD.
+// items:    the item model kit: shapes_<group>.png with every shape archetype at its default parameters, and
+//           catalog_<family>.png with the icon of every catalogue item rendered from its model (order printed).
+// catalog:  item_visuals.json (per item: shape, stand-in or not, the shape it awaits, triangle count, problems) for
+//           the coverage report; exits 1 if a registered shape builds a malformed model or an empty icon.
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -17,6 +23,10 @@ using System.Linq;
 using System.Reflection;
 using System.Text.Json;
 using Afterfall.Presentation.Art;
+using Afterfall.Presentation.Art.Items;
+using Afterfall.Domain.Content;
+using Afterfall.Domain.Items;
+using Afterfall.Persistence;
 
 internal static class Program
 {
@@ -33,6 +43,8 @@ internal static class Program
         if (mode == "textures" || mode == "all") Textures(outDir, filter);
         if (mode == "icons" || mode == "all") Icons(outDir, filter);
         if (mode == "map" || mode == "all") Map(outDir, filter, args.Length > 3 ? args[3] : null);
+        if (mode == "items" || mode == "all") ItemModels(outDir, filter);
+        if (mode == "catalog") return Catalog(outDir);
         Console.WriteLine("Wrote previews to " + outDir);
         return 0;
     }
@@ -165,6 +177,82 @@ internal static class Program
                 dst[d + 1] = g + dst[d + 1] * (1 - a);
                 dst[d + 2] = b + dst[d + 2] * (1 - a);
             }
+    }
+
+    private static ContentDatabase LoadContent()
+    {
+        string dir = Path.Combine(FindRepoRoot(), "Assets/_Afterfall/Resources/Content");
+        return ContentJson.Load(ContentJson.FromLookup(name =>
+        {
+            string path = Path.Combine(dir, name + ".json");
+            return File.Exists(path) ? File.ReadAllText(path) : null;
+        }));
+    }
+
+    private static void ItemModels(string outDir, string filter)
+    {
+        foreach (IGrouping<string, ShapeInfo> group in ItemShapes.All.GroupBy(s => s.Group).OrderBy(g => g.Key))
+        {
+            var list = new List<(string id, IconCanvas icon)>();
+            foreach (ShapeInfo shape in group.OrderBy(s => s.Name))
+            {
+                if (filter != null && !shape.Name.Contains(filter)) continue;
+                ItemModel model = ItemShapes.Build(new ItemArt { Shape = shape.Name });
+                list.Add((shape.Name, ItemIconRenderer.Render(model)));
+                Console.WriteLine($"shape {group.Key,-12} {shape.Name,-18} {model.Mesh.TriangleCount,6} tris{(model.Fallback ? "  BUILD FAILED" : "")}");
+            }
+            if (list.Count > 0) Sheet(Path.Combine(outDir, "shapes_" + group.Key + ".png"), list);
+        }
+        ContentDatabase db = LoadContent();
+        foreach (IGrouping<string, ItemDefinition> family in db.Items.All.Where(i => i.Art != null).GroupBy(i => string.IsNullOrEmpty(i.Family) ? "other" : i.Family).OrderBy(g => g.Key))
+        {
+            var list = new List<(string id, IconCanvas icon)>();
+            foreach (ItemDefinition item in family.OrderBy(i => i.Id))
+            {
+                if (filter != null && !item.Id.Contains(filter)) continue;
+                ItemModel model = ItemShapes.Build(item);
+                IconCanvas icon = ItemIconRenderer.Render(model);
+                list.Add((item.Id, icon));
+                Console.WriteLine($"item  {family.Key,-14} {list.Count - 1,4} {item.Id,-28} {model.Shape,-16}{(model.Fallback ? " STAND-IN" : "")}");
+            }
+            for (int page = 0; page * 64 < list.Count; page++)
+                Sheet(Path.Combine(outDir, $"catalog_{family.Key}{(page > 0 ? "_" + page : "")}.png"), list.Skip(page * 64).Take(64).ToList());
+        }
+    }
+
+    /// <summary>Checks every catalogue item's model and writes item_visuals.json; returns 1 when any is broken.</summary>
+    private static int Catalog(string outDir)
+    {
+        ContentDatabase db = LoadContent();
+        var rows = new SortedDictionary<string, object>(StringComparer.Ordinal);
+        int bad = 0;
+        foreach (ItemDefinition item in db.Items.All)
+        {
+            string problem = null;
+            bool hasArt = item.Art != null && !string.IsNullOrEmpty(item.Art.Shape);
+            // A shape with no model yet is a stand-in, not an error: the catalogue names the object's own shape
+            // rather than borrowing an unrelated one, and the report keeps such items below VISUALIZED.
+            string awaiting = hasArt && !ItemShapes.Has(item.Art.Shape) ? item.Art.Shape : null;
+            if (awaiting != null) hasArt = false;
+            ItemModel model = ItemShapes.Build(item);
+            if (problem == null && hasArt && model.Fallback) problem = "model failed to build";
+            if (problem == null && !model.Mesh.IsWellFormed(out string why)) problem = why;
+            IconCanvas icon = ItemIconRenderer.Render(model, 64);
+            float coverage = 0f;
+            for (int i = 3; i < icon.Px.Length; i += 4) coverage += icon.Px[i];
+            coverage /= icon.Size * icon.Size;
+            if (problem == null && coverage < 0.02f) problem = "icon is empty";
+            if (problem != null && hasArt)
+            {
+                bad++;
+                Console.Error.WriteLine($"{item.Id}: {problem}");
+            }
+            rows[item.Id] = new { shape = model.Shape, standIn = model.Fallback || awaiting != null, awaiting, handDrawn = ItemIconArt.HasDrawing(item.Id), triangles = model.Mesh.TriangleCount, iconCoverage = Math.Round(coverage, 3), problem };
+        }
+        File.WriteAllText(Path.Combine(outDir, "item_visuals.json"), JsonSerializer.Serialize(new { shapes = ItemShapes.All.Select(s => s.Name).OrderBy(n => n).ToArray(), items = rows }, new JsonSerializerOptions { WriteIndented = true }));
+        int own = rows.Values.Count(r => !(bool)r.GetType().GetProperty("standIn").GetValue(r));
+        Console.WriteLine($"{rows.Count} items, {own} with their own model, {rows.Count - own} stand-ins, {bad} broken");
+        return bad > 0 ? 1 : 0;
     }
 
     private static string FindRepoRoot()

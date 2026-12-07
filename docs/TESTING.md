@@ -29,7 +29,10 @@ Requirements: .NET SDK 10 (`brew install dotnet`). On macOS Homebrew installs yo
 | FarmingTests / FarmJobTests | seeds unlock agriculture, growth only while watered, bottle returned, harvest, pump irrigation, crop save/load; a colonist plants, waters, harvests and replants from storage |
 | AcceptanceLoopTests | **organic early game** (bare hands → tools → workbench → planks → foundation → drink → save/load → continue) and the **industrial chain** (workbench → metalworking → furnace smelting → electrification → generator + workshop → gears → water works → fuel outage → refuel → resume) |
 | PerformanceTests | busy-settlement simulation budget (prints per-system timings) |
-| ProgressionTests | on eight generated worlds, a fixpoint over what a new game actually contains (kit, rolled loot, resource nodes, POIs) proves every technology, building, recipe and required item is **reachable**; every content reference resolves |
+| ProgressionTests | on eight generated worlds, a fixpoint over what a new game actually contains (kit, rolled loot, resource nodes, POIs) proves every technology, building, core recipe (recipes.json) and the items they require **reachable**; every content reference resolves |
+| CatalogSweepTests | every catalogue item through an inventory and a save, and each capability through the game's commands (eat, drink, use, swing, harvest, wear, break down, read, carry in a bag, fuel); writes `docs/items/evidence/item_sweep.json` with `AFTERFALL_ITEM_EVIDENCE` |
+| RecipeGraphTests | every catalogue recipe can be made from what loot, catalogue loot, resource yields, crops, leftovers, breaking down and other reachable recipes provide; the main chains (clay, steel and tools, bone, leather, yarn) run end to end; a catalogue recipe crafts through the game |
+| WearTests / ReadingTests / BagTests | clothing warmth, rain and wind, protection, saved and dropped on death; reading time, relaxing, stopping when moving or hurt, manuals teaching their technology, saved mid-read; bags holding items by slots and weight, carrying them lighter, refusing themselves and non-empty bags |
 | SoakTests | a settlement with two colonists, a furnace, crops and threats runs **two in-game days** with a save and reload every quarter-day (validation, reservations, weight, positions); a reloaded game evolves **byte-identically** to the unsaved one for ten minutes |
 | RegressionTests | one test per fixed review finding: saved random streams and infected timers, beds of dead colonists, emptied drops, watering with a full pack, clearing a recipe mid-cycle, rerouted raids, saves after content changes (#5), fuel vs ingredient hauls (#6) |
 
@@ -115,10 +118,11 @@ Art changes are judged by looking at them. Two tools make that quick:
   - `nodes/`: every resource node, intact and depleted, and side-by-side variants;
   - `props/`: every point-of-interest building and prop;
   - `characters/`: the survivor, colonists and infected (front, back, walking) and every tool in hand;
-  - `icons/sheet.png`: the in-engine item icons;
+  - `items/`: every shape of the item model kit at its real size, a page per group, and some in a survivor's hand;
+  - `icons/sheet_NN.png`: the in-engine item icons, 144 per sheet;
   - `world/`: a new game (camp, backpack, hotbar, midday, dusk, night, dawn, eye level) and every point of interest from a raised view.
 
-  `tools/gallery.sh [sections] [outdir]` builds the macOS player and runs it (default: all sections into `Logs/gallery`). It prints `gallery-report.txt` and fails if any error was logged. It also works in a git worktree: the first run clones the main checkout's `Library`. At most `AFTERFALL_UNITY_SLOTS` (default 3) runs build at once.
+  `tools/gallery.sh [sections] [outdir]` (sections: structures, nodes, props, characters, items, icons, world) builds the macOS player and runs it (default: all sections into `Logs/gallery`). It prints `gallery-report.txt` and fails if any error was logged. It also works in a git worktree: the first run clones the main checkout's `Library`. At most `AFTERFALL_UNITY_SLOTS` (default 3) runs build at once.
 
   ```bash
   tools/gallery.sh structures,characters

@@ -258,7 +258,18 @@ namespace Afterfall.Presentation
             _held.SetParent(Hand, false);
             // Models are built with the handle along +X and the edge towards −Y; the fist holds along its +Z.
             _held.localRotation = Quaternion.Euler(8f, 0f, 0f) * Quaternion.Euler(0f, -90f, 0f);
-            foreach (var piece in MeshFactory.HeldItem(item))
+            ItemModelMeshes.Built kit = ItemModelMeshes.For(item);
+            if (kit != null)
+            {
+                // Catalogue items with an art description: the item model kit, built to the same convention.
+                GameObject go = Shapes.Mesh(_held, "Model", kit.Mesh, kit.Materials[0], ItemModelMeshes.GripOffset(kit));
+                go.GetComponent<Renderer>().sharedMaterials = kit.Materials;
+                go.layer = gameObject.layer;
+                var r = go.GetComponent<Renderer>();
+                r.enabled = _visible;
+                _heldRenderers.Add(r);
+            }
+            else foreach (var piece in MeshFactory.HeldItem(item))
             {
                 GameObject go = Shapes.Mesh(_held, piece.Key.ToString(), piece.Value, Material(piece.Key), Vector3.zero);
                 go.layer = gameObject.layer;

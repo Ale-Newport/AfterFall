@@ -1,0 +1,6509 @@
+[
+ {
+  "id": "baking_pan",
+  "name": "Baking Pan",
+  "description": "Baking Pan. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.BakingPan"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 1.027,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "BP",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "tray",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "baking_tray",
+  "name": "Baking Tray",
+  "description": "Baking Tray. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.BakingTray"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 0.851,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "BT",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "tray",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "basting_brush",
+  "name": "Basting Brush",
+  "description": "Basting Brush. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BastingBrush"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.121,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "BB",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spatula",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "beer",
+  "name": "Beer",
+  "description": "Beer. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.BeerEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.316,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "B",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "beer",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "beer_can_pack",
+  "name": "Beer Can Pack",
+  "description": "Beer Can Pack. Holds 4 stacks, up to 3 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.BeerCanPack"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.559,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "BC",
+  "color": "#7A5634",
+  "container": {
+   "slots": 4,
+   "maxWeight": 3,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#7A5634",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.75
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "beer_pack",
+  "name": "Beer Pack",
+  "description": "Beer Pack. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BeerPack"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.122,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "BP",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bleach",
+  "name": "Bleach",
+  "description": "Bleach. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Bleach"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.266,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "B",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "chemical",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "bleach",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "jug",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bottle_crafted",
+  "name": "Crafted Bottle",
+  "description": "Crafted Bottle. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.BottleCrafted"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.226,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CB",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bottle_opener",
+  "name": "Bottle Opener",
+  "description": "Bottle Opener. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "bottle",
+  "rarity": "common",
+  "reference": [
+   "Base.BottleOpener"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.175,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BO",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bottle_opener_keychain",
+  "name": "Bottle Opener Keychain",
+  "description": "Bottle Opener Keychain. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "bottle",
+  "rarity": "common",
+  "reference": [
+   "Base.BottleOpener_Keychain"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.22,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BO",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bowl",
+  "name": "Bowl",
+  "description": "Bowl. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Bowl"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.368,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "B",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "box_of_jars",
+  "name": "Box of Jars",
+  "description": "Box of Jars. Holds 4 stacks, up to 3 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.BoxOfJars"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.586,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "BO",
+  "color": "#26262A",
+  "container": {
+   "slots": 4,
+   "maxWeight": 3,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#26262A",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.75
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bread_knife",
+  "name": "Bread Knife",
+  "description": "Bread Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.BreadKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.998,
+  "maxDurability": 373,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.6,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.3,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket",
+  "name": "Bucket",
+  "description": "Bucket. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Bucket",
+   "Base.BucketEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.265,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "B",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "bucket_carved",
+  "name": "Bucket Carved",
+  "description": "Bucket Carved. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketCarved"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.14,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_carved_cement_clay",
+  "name": "Clay Bucket Carved Cement",
+  "description": "Clay Bucket Carved Cement. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "clay",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketCarvedClayCement"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.119,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CB",
+  "color": "#B0623A",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_carved_concrete",
+  "name": "Bucket Carved Concrete",
+  "description": "Bucket Carved Concrete. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketCarvedConcreteFull"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.258,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_carved_plaster",
+  "name": "Bucket Carved Plaster",
+  "description": "Bucket Carved Plaster. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketCarvedPlasterFull"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.04,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_carved_wallpaper_paste",
+  "name": "Bucket Carved Wallpaper Paste",
+  "description": "Bucket Carved Wallpaper Paste. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketCarvedWallpaperPaste"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.276,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_cement_clay",
+  "name": "Clay Bucket Cement",
+  "description": "Clay Bucket Cement. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "clay",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketClayCement"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.038,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CB",
+  "color": "#B0623A",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_concrete",
+  "name": "Bucket Concrete",
+  "description": "Bucket Concrete. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketConcreteFull"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.178,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bucket_forged",
+  "name": "Bucket Forged",
+  "description": "Bucket Forged. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketForged"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.08,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BF",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "bucket_large_wood",
+  "name": "Large Bucket Wood",
+  "description": "Large Bucket Wood. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketLargeWood"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.352,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "LB",
+  "color": "#9C7048",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#9C7048",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "planks:1"
+  ]
+ },
+ {
+  "id": "bucket_plaster",
+  "name": "Bucket Plaster",
+  "description": "Bucket Plaster. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketPlasterFull"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.043,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BP",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "bucket_wallpaper_paste",
+  "name": "Bucket Wallpaper Paste",
+  "description": "Bucket Wallpaper Paste. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketWallpaperPaste"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.123,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BW",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "bucket_wood",
+  "name": "Bucket Wood",
+  "description": "Bucket Wood. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.BucketWood"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.267,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "BW",
+  "color": "#9C7048",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#9C7048",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "planks:1"
+  ]
+ },
+ {
+  "id": "butter_knife",
+  "name": "Butter Knife",
+  "description": "Butter Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.ButterKnife",
+   "Base.ButterKnife_Gold",
+   "Base.ButterKnife_Silver"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.928,
+  "maxDurability": 357,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "BK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.6,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "canteen",
+  "name": "Canteen",
+  "description": "Canteen. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Canteen"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.381,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "C",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "canteen",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "canteen_clay",
+  "name": "Clay Canteen",
+  "description": "Clay Canteen. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "clay",
+  "rarity": "common",
+  "reference": [
+   "Base.CanteenClay"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.396,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CC",
+  "color": "#B0623A",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "canteen",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "canteen_military",
+  "name": "Military Canteen",
+  "description": "Military Canteen. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.CanteenMilitary",
+   "Base.CanteenMilitaryFull"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.344,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "MC",
+  "color": "#56613A",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "canteen",
+   "colors": [
+    "#56613A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "carving_fork",
+  "name": "Carving Fork",
+  "description": "Carving Fork. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CarvingFork2"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.135,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "CF",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "fork",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_teacup",
+  "name": "Ceramic Teacup",
+  "description": "Ceramic Teacup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "clay",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicTeacup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.273,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CT",
+  "color": "#B0623A",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cheese_grater",
+  "name": "Cheese Grater",
+  "description": "Cheese Grater. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CheeseGrater"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.121,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "CG",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "grater",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chopsticks",
+  "name": "Chopsticks",
+  "description": "Chopsticks. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "cutlery",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.Chopsticks"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.122,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "C",
+  "color": "#9C7048",
+  "art": {
+   "shape": "chopsticks",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bowl",
+  "name": "Clay Bowl",
+  "description": "Clay Bowl. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "clay",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBowl"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.389,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CB",
+  "color": "#B0623A",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_mug",
+  "name": "Clay Mug",
+  "description": "Clay Mug. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "clay",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayMug"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.273,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CM",
+  "color": "#B0623A",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#B0623A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cleaning_liquid",
+  "name": "Cleaning Liquid",
+  "description": "Cleaning Liquid. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.CleaningLiquid2"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.284,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CL",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "chemical",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "bleach",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "jug",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cocktail_umbrella",
+  "name": "Cocktail Umbrella",
+  "description": "Cocktail Umbrella. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CocktailUmbrella"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.133,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "CU",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "umbrella",
+   "colors": [
+    "#E2577A",
+    "#E3CFA4"
+   ],
+   "p": {
+    "l": 0.2
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cookie_jar",
+  "name": "Cookie Jar",
+  "description": "Cookie Jar. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.CookieJar"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.374,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CJ",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cooler",
+  "name": "Cooler",
+  "description": "Cooler. Holds 8 stacks, up to 10 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Cooler"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.627,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "C",
+  "color": "#7A5634",
+  "container": {
+   "slots": 8,
+   "maxWeight": 10,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "cooler",
+   "colors": [
+    "#7A5634",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cooler_beer",
+  "name": "Cooler Beer",
+  "description": "Cooler Beer. Holds 8 stacks, up to 10 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Cooler_Beer"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.525,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "CB",
+  "color": "#B8996B",
+  "container": {
+   "slots": 8,
+   "maxWeight": 10,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "cooler",
+   "colors": [
+    "#B8996B",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cooler_meat",
+  "name": "Cooler Meat",
+  "description": "Cooler Meat. Holds 8 stacks, up to 10 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Cooler_Meat"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.577,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "CM",
+  "color": "#B8996B",
+  "container": {
+   "slots": 8,
+   "maxWeight": 10,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "cooler",
+   "colors": [
+    "#B8996B",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cooler_seafood",
+  "name": "Cooler Seafood",
+  "description": "Cooler Seafood. Holds 8 stacks, up to 10 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Cooler_Seafood"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.523,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "CS",
+  "color": "#7A5634",
+  "container": {
+   "slots": 8,
+   "maxWeight": 10,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "cooler",
+   "colors": [
+    "#7A5634",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cooler_soda",
+  "name": "Cooler Soda",
+  "description": "Cooler Soda. Holds 8 stacks, up to 10 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Cooler_Soda"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.585,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "CS",
+  "color": "#B03A2E",
+  "container": {
+   "slots": 8,
+   "maxWeight": 10,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "cooler",
+   "colors": [
+    "#B03A2E",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.95
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "copper_cup",
+  "name": "Copper Cup",
+  "description": "Copper Cup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.CopperCup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.304,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CC",
+  "color": "#B87333",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#B87333",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "corkscrew",
+  "name": "Corkscrew",
+  "description": "Corkscrew. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Corkscrew"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.124,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "C",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "can_opener",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cutting_board_plastic",
+  "name": "Plastic Cutting Board",
+  "description": "Plastic Cutting Board. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.CuttingBoardPlastic"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.11,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PC",
+  "color": "#9C7048",
+  "art": {
+   "shape": "tray",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cutting_board_wooden",
+  "name": "Wooden Cutting Board",
+  "description": "Wooden Cutting Board. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.CuttingBoardWooden"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.111,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "WC",
+  "color": "#9C7048",
+  "art": {
+   "shape": "tray",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "drinking_glass",
+  "name": "Glass Drinking",
+  "description": "Glass Drinking. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.DrinkingGlass"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.218,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "GD",
+  "color": "#9FC4C8",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "glass",
+   "colors": [
+    "#9FC4C8",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dull_knife_bone",
+  "name": "Dull Knife Bone",
+  "description": "Dull Knife Bone. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.DullBoneKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.106,
+  "maxDurability": 372,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "DK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.5,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "empty_jar",
+  "name": "Empty Jar",
+  "description": "Empty Jar. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.EmptyJar"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.456,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "EJ",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "feeding_bottle",
+  "name": "Feeding Bottle",
+  "description": "Feeding Bottle. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.FeedingBottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.218,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "FB",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fork",
+  "name": "Fork",
+  "description": "Fork. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Fork",
+   "Base.Fork_Gold",
+   "Base.Fork_Silver"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.122,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "F",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "fork",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fork_bone",
+  "name": "Fork Bone",
+  "description": "Fork Bone. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Fork_Bone"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.136,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "FB",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "fork",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fork_forged",
+  "name": "Fork Forged",
+  "description": "Fork Forged. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.ForkForged"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.135,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "FF",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "fork",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fountain_cup",
+  "name": "Fountain Cup",
+  "description": "Fountain Cup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.FountainCup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.302,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "FC",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fountain_cup_water",
+  "name": "Fountain Cup Water",
+  "description": "Fountain Cup Water. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.FountainCupWater"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.274,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "FC",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_champagne",
+  "name": "Glass Champagne",
+  "description": "Glass Champagne. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "rare",
+  "reference": [
+   "Base.GlassChampagne"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.248,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "GC",
+  "color": "#9FC4C8",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "glass",
+   "colors": [
+    "#9FC4C8",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_tumbler",
+  "name": "Glass Tumbler",
+  "description": "Glass Tumbler. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.GlassTumbler"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.263,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "GT",
+  "color": "#9FC4C8",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "glass",
+   "colors": [
+    "#9FC4C8",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_wine",
+  "name": "Glass Wine",
+  "description": "Glass Wine. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.GlassWine"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.268,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "GW",
+  "color": "#9FC4C8",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "glass",
+   "colors": [
+    "#9FC4C8",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gold_cup",
+  "name": "Gold Cup",
+  "description": "Gold Cup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.GoldCup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.256,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "GC",
+  "color": "#C9A227",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "griddle_pan",
+  "name": "Griddle Pan",
+  "description": "Griddle Pan. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.GridlePan"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 0.976,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "GP",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pan",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "grill_brush",
+  "name": "Grill Brush",
+  "description": "Grill Brush. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.GrillBrush"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.11,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "GB",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spatula",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_water_bottle",
+  "name": "Hot Water Bottle",
+  "description": "Hot Water Bottle. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.HotWaterBottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.209,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "HW",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ice_pick",
+  "name": "Ice Pick",
+  "description": "Ice Pick. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.IcePick"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.104,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "IP",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "awl",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jar_crafted",
+  "name": "Crafted Jar",
+  "description": "Crafted Jar. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.JarCrafted"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.394,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "CJ",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jar_lid",
+  "name": "Jar Lid",
+  "description": "Jar Lid. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.JarLid"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.374,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "JL",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kettle",
+  "name": "Kettle",
+  "description": "Kettle. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Kettle",
+   "Base.Kettle_Copper"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.015,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "K",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 1700,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "kettle",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "kitchen_knife",
+  "name": "Kitchen Knife",
+  "description": "Kitchen Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KitchenKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.882,
+  "maxDurability": 396,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.6,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.9,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_knife_forged",
+  "name": "Kitchen Knife Forged",
+  "description": "Kitchen Knife Forged. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KitchenKnifeForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.967,
+  "maxDurability": 347,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_tongs",
+  "name": "Kitchen Tongs",
+  "description": "Kitchen Tongs. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.KitchenTongs"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.107,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "KT",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "tongs",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knife_fillet",
+  "name": "Knife Fillet",
+  "description": "Knife Fillet. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KnifeFillet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.03,
+  "maxDurability": 450,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.2,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knife_paring",
+  "name": "Knife Paring",
+  "description": "Knife Paring. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KnifeParing"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.053,
+  "maxDurability": 361,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.8,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knife_sushi",
+  "name": "Knife Sushi",
+  "description": "Knife Sushi. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KnifeSushi"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.943,
+  "maxDurability": 380,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "KS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.1,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ladle",
+  "name": "Ladle",
+  "description": "Ladle. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Ladle"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.121,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "L",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "ladle",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lunchbox",
+  "name": "Lunch Box",
+  "description": "Lunch Box. Holds 4 stacks, up to 3 kg.",
+  "category": "Salvaged",
+  "family": "cookware",
+  "subcategory": "storage_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Lunchbox",
+   "Base.Lunchbox2"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 0.63,
+  "maxDurability": 0,
+  "tags": [
+   "container"
+  ],
+  "icon": "LB",
+  "color": "#3E5A3A",
+  "container": {
+   "slots": 4,
+   "maxWeight": 3,
+   "weightReduction": 0.0,
+   "slot": "None"
+  },
+  "art": {
+   "shape": "lunchbox",
+   "colors": [
+    "#3E5A3A",
+    "#2B2B2B",
+    "#B8BCC2"
+   ],
+   "p": {
+    "size": 0.75
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "meat_cleaver",
+  "name": "Meat Cleaver",
+  "description": "Meat Cleaver. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.MeatCleaver"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.959,
+  "maxDurability": 455,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "meat_cleaver_forged",
+  "name": "Meat Cleaver Forged",
+  "description": "Meat Cleaver Forged. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.MeatCleaverForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.897,
+  "maxDurability": 406,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 9.1,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "metal_cup",
+  "name": "Metal Cup",
+  "description": "Metal Cup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.MetalCup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.34,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "MC",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "muffin_tray",
+  "name": "Tray Muffin",
+  "description": "Tray Muffin. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.MuffinTray"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 1.057,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "TM",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "tray",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mug",
+  "name": "Mug",
+  "description": "Mug. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.MugSpiffo",
+   "Base.MugWhite"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.325,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "M",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mugl",
+  "name": "Mug",
+  "description": "Mug. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Mugl"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.279,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "M",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "oven_mitt",
+  "name": "Oven Mitt",
+  "description": "Oven Mitt. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.OvenMitt"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.135,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "OM",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "oven_mitt",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "p38",
+  "name": "P-38 Opener",
+  "description": "P-38 Opener. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.P38"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.137,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PO",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "can_opener",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paintbucket",
+  "name": "Paint Bucket",
+  "description": "Paint Bucket. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.PaintbucketEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.27,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "PB",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 10000,
+   "accepts": [
+    "paint",
+    "water"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bucket",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "pan",
+  "name": "Pan",
+  "description": "Pan. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.Pan"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 1.104,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "P",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pan",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "pan_forged",
+  "name": "Pan Forged",
+  "description": "Pan Forged. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.PanForged"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 1.111,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "PF",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pan",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "pizza_cutter",
+  "name": "Pizza Cutter",
+  "description": "Pizza Cutter. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PizzaCutter"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.122,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PC",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "can_opener",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plastic_cup",
+  "name": "Plastic Cup",
+  "description": "Plastic Cup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasticCup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.32,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "PC",
+  "color": "#D9D4C8",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#D9D4C8",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plastic_fork",
+  "name": "Plastic Fork",
+  "description": "Plastic Fork. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "cutlery",
+  "material": "plastic",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasticFork"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.124,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PF",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "fork",
+   "colors": [
+    "#E8E6E0",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plastic_knife",
+  "name": "Plastic Knife",
+  "description": "Plastic Knife. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "cutlery",
+  "material": "plastic",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasticKnife"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.13,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PK",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#E8E6E0",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plastic_spoon",
+  "name": "Plastic Spoon",
+  "description": "Plastic Spoon. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "cutlery",
+  "material": "plastic",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasticSpoon"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.114,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "PS",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "spoon",
+   "colors": [
+    "#E8E6E0",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plate",
+  "name": "Plate",
+  "description": "Plate. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "plate",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Plate"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.118,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "P",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "plate",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pot",
+  "name": "Pot",
+  "description": "Pot. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Pot"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.461,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 3000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "pot_forged",
+  "name": "Pot Forged",
+  "description": "Pot Forged. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.PotForged"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.595,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "PF",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 3000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#8A8F96",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "roasting_pan",
+  "name": "Roasting Pan",
+  "description": "Roasting Pan. Cookware; heavy enough to swing in a pinch.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "pan",
+  "rarity": "common",
+  "reference": [
+   "Base.RoastingPan"
+  ],
+  "handling": "fist",
+  "maxStack": 1,
+  "weight": 1.068,
+  "maxDurability": 200,
+  "tags": [
+   "cookware"
+  ],
+  "icon": "RP",
+  "color": "#3A3A3E",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.6,
+   "critChance": 0.05,
+   "staminaCost": 8.1,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "pan",
+   "colors": [
+    "#3A3A3E",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "rolling_pin",
+  "name": "Rolling Pin",
+  "description": "Rolling Pin. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.RollingPin"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.119,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "RP",
+  "color": "#9C7048",
+  "art": {
+   "shape": "rolling_pin",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "saucepan",
+  "name": "Saucepan",
+  "description": "Saucepan. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Saucepan",
+   "Base.SaucepanCopper"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.138,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "silver_cup",
+  "name": "Silver Cup",
+  "description": "Silver Cup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "material": "metal",
+  "rarity": "rare",
+  "reference": [
+   "Base.SilverCup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.269,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "SC",
+  "color": "#B8BCC2",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#B8BCC2",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "skewers_wooden",
+  "name": "Wooden Skewers",
+  "description": "Wooden Skewers. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.SkewersWooden"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.122,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "WS",
+  "color": "#9C7048",
+  "art": {
+   "shape": "skewers",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spatula",
+  "name": "Spatula",
+  "description": "Spatula. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Spatula"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.103,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spatula",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spoon",
+  "name": "Spoon",
+  "description": "Spoon. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Spoon",
+   "Base.Spoon_Gold",
+   "Base.Spoon_Silver"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.134,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spoon",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spoon_bone",
+  "name": "Spoon Bone",
+  "description": "Spoon Bone. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Spoon_Bone"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.114,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "SB",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spoon",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spoon_forged",
+  "name": "Spoon Forged",
+  "description": "Spoon Forged. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.SpoonForged"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.134,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "SF",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "spoon",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sportsbottle",
+  "name": "Sports Bottle",
+  "description": "Sports Bottle. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Sportsbottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.21,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "SB",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#2E5E9E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steak_knife",
+  "name": "Steak Knife",
+  "description": "Steak Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SteakKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.921,
+  "maxDurability": 471,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "SK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.8,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "strainer",
+  "name": "Strainer",
+  "description": "Strainer. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Strainer"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.129,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "S",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "teacup",
+  "name": "Teacup",
+  "description": "Teacup. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Teacup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.278,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "T",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "timer",
+  "name": "Timer",
+  "description": "Timer. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Timer"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.103,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "T",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "timer",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "tin_opener",
+  "name": "Tin Opener",
+  "description": "Tin Opener. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.TinOpener",
+   "Base.TinOpener_Old"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.109,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "TO",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "can_opener",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vinegar_jug",
+  "name": "Vinegar Jug",
+  "description": "Vinegar Jug. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.Vinegar_Jug"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.375,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "VJ",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "vinegar",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_dispenser_bottle",
+  "name": "Water Dispenser Bottle",
+  "description": "Water Dispenser Bottle. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterDispenserBottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.193,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "WD",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "watered_can",
+  "name": "Watering Can",
+  "description": "Watering Can. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "fluid_container",
+  "rarity": "common",
+  "reference": [
+   "Base.WateredCan"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.283,
+  "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
+  "icon": "WC",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "whisk",
+  "name": "Whisk",
+  "description": "Whisk. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "utensil",
+  "material": "metal",
+  "rarity": "common",
+  "reference": [
+   "Base.Whisk"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.126,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "W",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "whisk",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_fork",
+  "name": "Wooden Fork",
+  "description": "Wooden Fork. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "cutlery",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenFork"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.109,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "WF",
+  "color": "#9C7048",
+  "art": {
+   "shape": "fork",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_spoon",
+  "name": "Wooden Spoon",
+  "description": "Wooden Spoon. A kitchen tool.",
+  "category": "Tool",
+  "family": "cookware",
+  "subcategory": "cutlery",
+  "material": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenSpoon"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.127,
+  "maxDurability": 0,
+  "tags": [
+   "utensil"
+  ],
+  "icon": "WS",
+  "color": "#9C7048",
+  "art": {
+   "shape": "spoon",
+   "colors": [
+    "#9C7048",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

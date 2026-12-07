@@ -1,0 +1,974 @@
+[
+ {
+  "id": "unpack_nails_box",
+  "name": "Open Box of Nails",
+  "inputs": [
+   "nails_box:1"
+  ],
+  "outputs": [
+   "nails:50"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_nails_carton",
+  "name": "Open Carton of Nails",
+  "inputs": [
+   "nails_carton:1"
+  ],
+  "outputs": [
+   "nails_box:4"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_screws_box",
+  "name": "Open Box of Screws",
+  "inputs": [
+   "screws_box:1"
+  ],
+  "outputs": [
+   "screws:40"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_screws_carton",
+  "name": "Open Carton of Screws",
+  "inputs": [
+   "screws_carton:1"
+  ],
+  "outputs": [
+   "screws_box:4"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_paperclip_box",
+  "name": "Open Box of Paper Clips",
+  "inputs": [
+   "paperclip_box:1"
+  ],
+  "outputs": [
+   "paperclip:50"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_adhesive_tape_box",
+  "name": "Open Box of Adhesive Tapes",
+  "inputs": [
+   "adhesive_tape_box:1"
+  ],
+  "outputs": [
+   "scotchtape:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_duct_tape_box",
+  "name": "Open Box of Duct Tapes",
+  "inputs": [
+   "duct_tape_box:1"
+  ],
+  "outputs": [
+   "duct_tape:4"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_rope_stack",
+  "name": "Open Rope Stack",
+  "inputs": [
+   "rope_stack:1"
+  ],
+  "outputs": [
+   "rope:5"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_wire_stack",
+  "name": "Open Wire Stack",
+  "inputs": [
+   "wire_stack:1"
+  ],
+  "outputs": [
+   "wire:5"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_barbed_wire_stack",
+  "name": "Open Barbed Wire Stack",
+  "inputs": [
+   "barbed_wire_stack:1"
+  ],
+  "outputs": [
+   "barbed_wire:5"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_leather_strips_bundle",
+  "name": "Open Bundle of Leather Strips",
+  "inputs": [
+   "leather_strips_bundle:1"
+  ],
+  "outputs": [
+   "leather_strips:10"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_denim_strips_bundle",
+  "name": "Open Bundle of Denim Strips",
+  "inputs": [
+   "denim_strips_bundle:1"
+  ],
+  "outputs": [
+   "denim_strips:10"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_sheet_rope_bundle",
+  "name": "Open Bundle of Sheet Ropes",
+  "inputs": [
+   "sheet_rope_bundle:1"
+  ],
+  "outputs": [
+   "sheet_rope:5"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_twigs_bundle",
+  "name": "Open Bundle of Twigs",
+  "inputs": [
+   "twigs_bundle:1"
+  ],
+  "outputs": [
+   "twigs:8"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_firewood_bundle",
+  "name": "Open Bundle of Firewoods",
+  "inputs": [
+   "firewood_bundle:1"
+  ],
+  "outputs": [
+   "wood:4"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_log_stacks",
+  "name": "Open Log Stacks",
+  "inputs": [
+   "log_stacks:1"
+  ],
+  "outputs": [
+   "wood:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_claybag",
+  "name": "Open Claybag",
+  "inputs": [
+   "claybag:1"
+  ],
+  "outputs": [
+   "clay:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_tissue_box",
+  "name": "Open Box of Tissues",
+  "inputs": [
+   "tissue_box:1"
+  ],
+  "outputs": [
+   "tissue:20"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_cap_gun_cap_box",
+  "name": "Open Box of Cap Gun Caps",
+  "inputs": [
+   "cap_gun_cap_box:1"
+  ],
+  "outputs": [
+   "cap_gun_cap:10"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_fishing_hook_box",
+  "name": "Open Box of Fishing Hooks",
+  "inputs": [
+   "fishing_hook_box:1"
+  ],
+  "outputs": [
+   "fishing_hook:20"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_suture_needle_box",
+  "name": "Open Box of Suture Needles",
+  "inputs": [
+   "suture_needle_box:1"
+  ],
+  "outputs": [
+   "suture_needle:10"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_bandage_box",
+  "name": "Open Box of Bandages",
+  "inputs": [
+   "bandage_box:1"
+  ],
+  "outputs": [
+   "bandage:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_cotton_balls_box",
+  "name": "Open Box of Cotton Balls",
+  "inputs": [
+   "cotton_balls_box:1"
+  ],
+  "outputs": [
+   "cotton_balls:20"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_garbagebag_box",
+  "name": "Open Box of Garbage Bags",
+  "inputs": [
+   "garbagebag_box:1"
+  ],
+  "outputs": [
+   "garbagebag:10"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_candle_box",
+  "name": "Open Box of Candles",
+  "inputs": [
+   "candle_box:1"
+  ],
+  "outputs": [
+   "candle:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_light_bulb_box",
+  "name": "Open Box of Light Bulbs",
+  "inputs": [
+   "light_bulb_box:1"
+  ],
+  "outputs": [
+   "light_bulb:4"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_battery_box",
+  "name": "Open Box of Batteries",
+  "inputs": [
+   "battery_box:1"
+  ],
+  "outputs": [
+   "battery:4"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_money_bundle",
+  "name": "Open Bundle of Moneys",
+  "inputs": [
+   "money_bundle:1"
+  ],
+  "outputs": [
+   "money:20"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_egg_carton",
+  "name": "Open Carton of Eggs",
+  "inputs": [
+   "egg_carton:1"
+  ],
+  "outputs": [
+   "egg:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_cigarette_carton",
+  "name": "Open Carton of Cigarettes",
+  "inputs": [
+   "cigarette_carton:1"
+  ],
+  "outputs": [
+   "cigarette_pack:10"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_ripped_sheets_bundle",
+  "name": "Open Bundle of Ripped Sheets",
+  "inputs": [
+   "ripped_sheets_bundle:1"
+  ],
+  "outputs": [
+   "cloth:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_ripped_sheets_sterilized_bundle",
+  "name": "Open Bundle of Ripped Sheets Sterilizeds",
+  "inputs": [
+   "ripped_sheets_sterilized_bundle:1"
+  ],
+  "outputs": [
+   "cloth:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_magnesium_firestarter",
+  "name": "Open Magnesium Fire Starter",
+  "inputs": [
+   "magnesium_firestarter:1"
+  ],
+  "outputs": [
+   "magnesium_shavings:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_3030_box",
+  "name": "Open Box of .30-30s",
+  "inputs": [
+   "3030_box:1"
+  ],
+  "outputs": [
+   "3030_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_3030_carton",
+  "name": "Open Carton of .30-30s",
+  "inputs": [
+   "3030_carton:1"
+  ],
+  "outputs": [
+   "3030_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_308_box",
+  "name": "Open Box of .308s",
+  "inputs": [
+   "308_box:1"
+  ],
+  "outputs": [
+   "308_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_308_carton",
+  "name": "Open Carton of .308s",
+  "inputs": [
+   "308_carton:1"
+  ],
+  "outputs": [
+   "308_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_357_rounds_box",
+  "name": "Open Box of .357 Rounds",
+  "inputs": [
+   "357_rounds_box:1"
+  ],
+  "outputs": [
+   "357_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_357_rounds_carton",
+  "name": "Open Carton of .357 Rounds",
+  "inputs": [
+   "357_rounds_carton:1"
+  ],
+  "outputs": [
+   "357_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_38_rounds_box",
+  "name": "Open Box of .38 Rounds",
+  "inputs": [
+   "38_rounds_box:1"
+  ],
+  "outputs": [
+   "38_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_38_rounds_carton",
+  "name": "Open Carton of .38 Rounds",
+  "inputs": [
+   "38_rounds_carton:1"
+  ],
+  "outputs": [
+   "38_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_44_rounds_box",
+  "name": "Open Box of .44 Rounds",
+  "inputs": [
+   "44_rounds_box:1"
+  ],
+  "outputs": [
+   "44_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_44_rounds_carton",
+  "name": "Open Carton of .44 Rounds",
+  "inputs": [
+   "44_rounds_carton:1"
+  ],
+  "outputs": [
+   "44_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_45_rounds_box",
+  "name": "Open Box of .45 Rounds",
+  "inputs": [
+   "45_rounds_box:1"
+  ],
+  "outputs": [
+   "45_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_45_rounds_carton",
+  "name": "Open Carton of .45 Rounds",
+  "inputs": [
+   "45_rounds_carton:1"
+  ],
+  "outputs": [
+   "45_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_556_box",
+  "name": "Open Box of 5.56s",
+  "inputs": [
+   "556_box:1"
+  ],
+  "outputs": [
+   "556_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_556_carton",
+  "name": "Open Carton of 5.56s",
+  "inputs": [
+   "556_carton:1"
+  ],
+  "outputs": [
+   "556_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_9mm_rounds_box",
+  "name": "Open Box of 9 mm Rounds",
+  "inputs": [
+   "9mm_rounds_box:1"
+  ],
+  "outputs": [
+   "9mm_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_9mm_rounds_carton",
+  "name": "Open Carton of 9 mm Rounds",
+  "inputs": [
+   "9mm_rounds_carton:1"
+  ],
+  "outputs": [
+   "9mm_rounds:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_antibiotics_box",
+  "name": "Open Box of Antibiotics",
+  "inputs": [
+   "antibiotics_box:1"
+  ],
+  "outputs": [
+   "antibiotics:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_bolognese_box",
+  "name": "Open Box of Canned Bologneses",
+  "inputs": [
+   "canned_bolognese_box:1"
+  ],
+  "outputs": [
+   "canned_bolognese:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_carrots_box",
+  "name": "Open Box of Canned Carrots",
+  "inputs": [
+   "canned_carrots_box:1"
+  ],
+  "outputs": [
+   "canned_carrots:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_chili_box",
+  "name": "Open Box of Canned Chilis",
+  "inputs": [
+   "canned_chili_box:1"
+  ],
+  "outputs": [
+   "canned_chili:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_corn_box",
+  "name": "Open Box of Canned Corns",
+  "inputs": [
+   "canned_corn_box:1"
+  ],
+  "outputs": [
+   "canned_corn:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_corned_beef_box",
+  "name": "Open Box of Canned Corned Beefs",
+  "inputs": [
+   "canned_corned_beef_box:1"
+  ],
+  "outputs": [
+   "canned_corned_beef:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_fruit_beverage_box",
+  "name": "Open Box of Canned Fruit Beverages",
+  "inputs": [
+   "canned_fruit_beverage_box:1"
+  ],
+  "outputs": [
+   "canned_fruit_beverage:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_fruit_cocktail_box",
+  "name": "Open Box of Canned Fruit Cocktails",
+  "inputs": [
+   "canned_fruit_cocktail_box:1"
+  ],
+  "outputs": [
+   "canned_fruit_cocktail:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_milk_box",
+  "name": "Open Box of Canned Milks",
+  "inputs": [
+   "canned_milk_box:1"
+  ],
+  "outputs": [
+   "canned_milk:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_mushroom_soup_box",
+  "name": "Open Box of Canned Mushroom Soups",
+  "inputs": [
+   "canned_mushroom_soup_box:1"
+  ],
+  "outputs": [
+   "canned_mushroom_soup:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_peaches_box",
+  "name": "Open Box of Canned Peaches",
+  "inputs": [
+   "canned_peaches_box:1"
+  ],
+  "outputs": [
+   "canned_peaches:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_peas_box",
+  "name": "Open Box of Canned Peas",
+  "inputs": [
+   "canned_peas_box:1"
+  ],
+  "outputs": [
+   "canned_peas:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_pineapple_box",
+  "name": "Open Box of Canned Pineapples",
+  "inputs": [
+   "canned_pineapple_box:1"
+  ],
+  "outputs": [
+   "canned_pineapple:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_potato_box",
+  "name": "Open Box of Canned Potatos",
+  "inputs": [
+   "canned_potato_box:1"
+  ],
+  "outputs": [
+   "canned_potato:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_sardines_box",
+  "name": "Open Box of Canned Sardines",
+  "inputs": [
+   "canned_sardines_box:1"
+  ],
+  "outputs": [
+   "canned_sardines:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_canned_tomato_box",
+  "name": "Open Box of Canned Tomatos",
+  "inputs": [
+   "canned_tomato_box:1"
+  ],
+  "outputs": [
+   "canned_tomato:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_cigar_box",
+  "name": "Open Cigar Box",
+  "inputs": [
+   "cigar_box:1"
+  ],
+  "outputs": [
+   "cigar:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_coldpack_box",
+  "name": "Open Box of Cold Packs",
+  "inputs": [
+   "coldpack_box:1"
+  ],
+  "outputs": [
+   "coldpack:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_dented_can_box",
+  "name": "Open Dented Can Box",
+  "inputs": [
+   "dented_can_box:1"
+  ],
+  "outputs": [
+   "dented_can:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_dogfood_box",
+  "name": "Open Box of Dog Foods",
+  "inputs": [
+   "dogfood_box:1"
+  ],
+  "outputs": [
+   "dogfood:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_glove_box",
+  "name": "Open Box of Gloves",
+  "inputs": [
+   "glove_box:1"
+  ],
+  "outputs": [
+   "gloves:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_juice_box",
+  "name": "Open Juice Box",
+  "inputs": [
+   "juice_box:1"
+  ],
+  "outputs": [
+   "juice:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_macandcheese_box",
+  "name": "Open Box of Mac and Cheeses",
+  "inputs": [
+   "macandcheese_box:1"
+  ],
+  "outputs": [
+   "macandcheese:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_mystery_can_box",
+  "name": "Open Mystery Can Box",
+  "inputs": [
+   "mystery_can_box:1"
+  ],
+  "outputs": [
+   "mystery_can:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_shotgun_shells_box",
+  "name": "Open Box of Shotgun Shells",
+  "inputs": [
+   "shotgun_shells_box:1"
+  ],
+  "outputs": [
+   "shotgun_shells:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_shotgun_shells_carton",
+  "name": "Open Carton of Shotgun Shells",
+  "inputs": [
+   "shotgun_shells_carton:1"
+  ],
+  "outputs": [
+   "shotgun_shells:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_tinned_beans_box",
+  "name": "Open Box of Canned Beans",
+  "inputs": [
+   "tinned_beans_box:1"
+  ],
+  "outputs": [
+   "tinned_beans:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_tinned_soup_box",
+  "name": "Open Box of Canned Soups",
+  "inputs": [
+   "tinned_soup_box:1"
+  ],
+  "outputs": [
+   "tinned_soup:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_tongue_depressor_box",
+  "name": "Open Box of Tongue Depressors",
+  "inputs": [
+   "tongue_depressor_box:1"
+  ],
+  "outputs": [
+   "tongue_depressor:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_tuna_tin_box",
+  "name": "Open Tuna Tin Box",
+  "inputs": [
+   "tuna_tin_box:1"
+  ],
+  "outputs": [
+   "tuna_tin:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_water_ration_can_box",
+  "name": "Open Water Ration Can Box",
+  "inputs": [
+   "water_ration_can_box:1"
+  ],
+  "outputs": [
+   "water_ration_can:6"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ },
+ {
+  "id": "unpack_wine_box",
+  "name": "Open Wine Box",
+  "inputs": [
+   "wine_box:1"
+  ],
+  "outputs": [
+   "wine:12"
+  ],
+  "duration": 1.0,
+  "category": "Unpacking"
+ }
+]

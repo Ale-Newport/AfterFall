@@ -197,6 +197,9 @@ namespace Afterfall.Domain.Items
         public ContainerStats Container { get; set; }
         public ReadableStats Readable { get; set; }
 
+        /// <summary>What breaking one down gives (rags from clothing, wire and scrap from a radio); null when it cannot be (<see cref="SalvageRules"/>).</summary>
+        public List<ItemAmount> Salvage { get; set; }
+
         public bool HasDurability => MaxDurability > 0;
         public bool IsStackable => MaxStack > 1 && !HasDurability;
         public bool IsFood => Food != null;
@@ -206,6 +209,7 @@ namespace Afterfall.Domain.Items
         public bool IsReadable => Readable != null;
         public bool IsConsumable => Consumable != null;
         public bool IsTool => Tool != null;
+        public bool IsSalvageable => Salvage != null && Salvage.Count > 0;
 
         public bool HasTag(string tag)
         {

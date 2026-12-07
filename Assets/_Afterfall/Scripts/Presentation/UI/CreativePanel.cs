@@ -53,6 +53,8 @@ namespace Afterfall.Presentation.UI
         private readonly IntegerField _quantity;
         private readonly Button _favorite;
         private string _filter = "All";
+        private const string AnyFamily = "any", AnyCapability = "any";
+        private readonly DropdownField _family, _capability;
         private ItemDefinition _selected;
 
         // Vehicles tab
@@ -111,6 +113,18 @@ namespace Afterfall.Presentation.UI
                 string name = f;
                 _filterButtons[f] = filters.Put(UiKit.Btn(Pretty(f), () => SetFilter(name), "btn--small"));
             }
+            // Family and capability narrow the catalogue (thousands of items) further than the category buttons.
+            var facets = items.Put(UiKit.Div("row"));
+            var families = new List<string> { AnyFamily };
+            families.AddRange(ItemFamilies.All);
+            _family = facets.Put(new DropdownField("Family", families, 0));
+            _family.AddToClassList("grow");
+            _family.RegisterValueChangedCallback(_ => Filter());
+            var capabilities = new List<string> { AnyCapability };
+            capabilities.AddRange(ItemFamilies.CapabilityNames);
+            _capability = facets.Put(new DropdownField("Capability", capabilities, 0));
+            _capability.AddToClassList("grow");
+            _capability.RegisterValueChangedCallback(_ => Filter());
             var body = items.Put(UiKit.Div("row", "grow"));
             body.style.alignItems = Align.Stretch;
             _list = body.Put(new ListView(_shown, 34, MakeRow, BindRow) { selectionType = SelectionType.Single });
@@ -427,6 +441,9 @@ namespace Afterfall.Presentation.UI
 
         private static string Pretty(string name) => name == "FoodMedicine" ? "Food & medicine" : name;
 
+        /// <summary>"melee_weapon" -> "Melee weapon".</summary>
+        private static string Words(string id) => string.IsNullOrEmpty(id) ? "" : char.ToUpperInvariant(id[0]) + id.Substring(1).Replace('_', ' ');
+
         private void SetFilter(string name)
         {
             _filter = name;
@@ -437,7 +454,9 @@ namespace Afterfall.Presentation.UI
         private void Filter()
         {
             ItemCategory? category = Enum.TryParse(_filter, out ItemCategory c) ? c : (ItemCategory?)null;
-            List<ItemDefinition> found = _gc.Session.Creative.SearchItems(_search.value, category);
+            string family = _family == null || _family.value == AnyFamily ? null : _family.value;
+            string capability = _capability == null || _capability.value == AnyCapability ? null : _capability.value;
+            List<ItemDefinition> found = _gc.Session.Creative.SearchItems(_search.value, category, family, capability);
             if (_filter == FavoritesFilter)
             {
                 HashSet<string> fav = Ids(_gc.Settings.CreativeFavorites);
@@ -481,10 +500,12 @@ namespace Afterfall.Presentation.UI
             _selected = d;
             UiKit.SetIcon(_detailIcon, d);
             _detailName.text = d?.Name ?? "No item matches";
-            _detailInfo.text = d == null ? "" : string.Format(CultureInfo.InvariantCulture, "Id {0} · {1} · stack {2} · {3:0.##} kg{4}{5}",
+            _detailInfo.text = d == null ? "" : string.Format(CultureInfo.InvariantCulture, "Id {0} · {1} · stack {2} · {3:0.##} kg{4}{5}{6}{7}",
                 d.Id, Pretty(d.Category.ToString()), d.MaxStack, d.Weight,
                 d.HasDurability ? $" · durability {d.MaxDurability}" : "",
-                d.Tags != null && d.Tags.Length > 0 ? " · tags " + string.Join(", ", d.Tags) : "");
+                string.IsNullOrEmpty(d.Family) ? "" : $"\n{Words(d.Family)}" + (string.IsNullOrEmpty(d.Subcategory) ? "" : " / " + Words(d.Subcategory)) + $" · {Words(d.Rarity)}",
+                ItemFamilies.CapabilitiesOf(d).Count > 0 ? " · " + string.Join(", ", ItemFamilies.CapabilitiesOf(d)) : "",
+                d.Tags != null && d.Tags.Length > 0 ? "\ntags " + string.Join(", ", d.Tags) : "");
             _detailDesc.text = d?.Description ?? "";
             _favorite.text = d != null && Ids(_gc.Settings.CreativeFavorites).Contains(d.Id) ? "★" : "☆";
         }

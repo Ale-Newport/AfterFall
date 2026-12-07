@@ -1,0 +1,5524 @@
+[
+ {
+  "id": "animal_bowtie",
+  "name": "Animal Bow Tie",
+  "description": "Animal Bow Tie. Farm supplies.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_supply",
+  "rarity": "common",
+  "reference": [
+   "Base.Animal_BowtieGold",
+   "Base.Animal_BowtieGreen",
+   "Base.Animal_BowtieRed"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.49,
+  "maxDurability": 0,
+  "icon": "AB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_bowtie",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "animal_brain",
+  "name": "Animal Brain",
+  "description": "Animal Brain. Farm supplies.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_supply",
+  "rarity": "common",
+  "reference": [
+   "Base.Animal_Brain"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.526,
+  "maxDurability": 0,
+  "icon": "AB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_brain",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "animal_brain_small",
+  "name": "Small Animal Brain",
+  "description": "Small Animal Brain. Farm supplies.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_supply",
+  "rarity": "common",
+  "reference": [
+   "Base.Animal_Brain_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.486,
+  "maxDurability": 0,
+  "icon": "SA",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_brain_small",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "animal_feed_bag",
+  "name": "Animal Feed Bag",
+  "description": "Animal Feed Bag. Animal feed.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.AnimalFeedBag"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.806,
+  "maxDurability": 0,
+  "icon": "AF",
+  "color": "#B8996B",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8996B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "barley_bag_seed",
+  "name": "Barley Bag Seed",
+  "description": "Barley Bag Seed. Seeds of barley; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.BarleyBagSeed",
+   "Base.BarleyBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "icon": "BB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "barley_seed",
+  "name": "Barley Seed",
+  "description": "Barley Seed. Seeds of barley; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.BarleySeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "basil_bag_seed",
+  "name": "Basil Bag Seed",
+  "description": "Basil Bag Seed. Seeds of basil; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.BasilBagSeed",
+   "Base.BasilBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "icon": "BB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "basil_seed",
+  "name": "Basil Seed",
+  "description": "Basil Seed. Seeds of basil; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.BasilSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bell_pepper_bag_seed",
+  "name": "Bell Pepper Bag Seed",
+  "description": "Bell Pepper Bag Seed. Seeds of bell pepper; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.BellPepperBagSeed",
+   "Base.BellPepperBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "icon": "BP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bell_pepper_seed",
+  "name": "Bell Pepper Seed",
+  "description": "Bell Pepper Seed. Seeds of bell pepper; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.BellPepperSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "BP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "black_sage_bag_seed",
+  "name": "Black Sage Bag Seed",
+  "description": "Black Sage Bag Seed. Seeds of black sage; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.BlackSageBagSeed",
+   "Base.BlackSageBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "black_sage_seed",
+  "name": "Black Sage Seed",
+  "description": "Black Sage Seed. Seeds of black sage; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.BlackSageSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broadleaf_plantain_bag_seed",
+  "name": "Broadleaf Plantain Bag Seed",
+  "description": "Broadleaf Plantain Bag Seed. Seeds of broadleaf plantain; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.BroadleafPlantainBagSeed",
+   "Base.BroadleafPlantainBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.052,
+  "maxDurability": 0,
+  "icon": "BP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broadleaf_plantain_seed",
+  "name": "Broadleaf Plantain Seed",
+  "description": "Broadleaf Plantain Seed. Seeds of broadleaf plantain; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.BroadleafPlantainSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "BP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broccoli_bag_seed",
+  "name": "Broccoli Bag Seed",
+  "description": "Broccoli Bag Seed. Seeds of broccoli; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.BroccoliBagSeed2",
+   "Base.BroccoliBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "icon": "BB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broccoli_seed",
+  "name": "Broccoli Seed",
+  "description": "Broccoli Seed. Seeds of broccoli; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.BroccoliSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cabbage_bag_seed",
+  "name": "Cabbage Bag Seed",
+  "description": "Cabbage Bag Seed. Seeds of cabbage; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.CabbageBagSeed2",
+   "Base.CabbageBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cabbage_seed",
+  "name": "Cabbage Seed",
+  "description": "Cabbage Seed. Seeds of cabbage; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CabbageSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "carrot_bag_seed",
+  "name": "Carrot Bag Seed",
+  "description": "Carrot Bag Seed. Seeds of carrot; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.CarrotBagSeed2",
+   "Base.CarrotBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#E07A22"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "carrot_seed",
+  "name": "Carrot Seed",
+  "description": "Carrot Seed. Seeds of carrot; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CarrotSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#E07A22"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cat_food_bag",
+  "name": "Cat Food Bag",
+  "description": "Cat Food Bag. Animal feed.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_feed",
+  "rarity": "common",
+  "reference": [
+   "Base.CatFoodBag"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.924,
+  "maxDurability": 0,
+  "icon": "CF",
+  "color": "#B8996B",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8996B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cat_treats",
+  "name": "Cat Treats",
+  "description": "Cat Treats. Animal feed.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_feed",
+  "rarity": "common",
+  "reference": [
+   "Base.CatTreats"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.134,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#B8996B",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8996B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cauliflower_bag_seed",
+  "name": "Cauliflower Bag Seed",
+  "description": "Cauliflower Bag Seed. Seeds of cauliflower; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.CauliflowerBagSeed",
+   "Base.CauliflowerBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cauliflower_seed",
+  "name": "Cauliflower Seed",
+  "description": "Cauliflower Seed. Seeds of cauliflower; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CauliflowerSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chamomile_bag_seed",
+  "name": "Chamomile Bag Seed",
+  "description": "Chamomile Bag Seed. Seeds of chamomile; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.ChamomileBagSeed",
+   "Base.ChamomileBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chamomile_seed",
+  "name": "Chamomile Seed",
+  "description": "Chamomile Seed. Seeds of chamomile; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.ChamomileSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chives_bag_seed",
+  "name": "Chives Bag Seed",
+  "description": "Chives Bag Seed. Seeds of chives; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.ChivesBagSeed",
+   "Base.ChivesBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chives_seed",
+  "name": "Chives Seed",
+  "description": "Chives Seed. Seeds of chives; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.ChivesSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cilantro_bag_seed",
+  "name": "Cilantro Bag Seed",
+  "description": "Cilantro Bag Seed. Seeds of cilantro; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.CilantroBagSeed",
+   "Base.CilantroBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cilantro_seed",
+  "name": "Cilantro Seed",
+  "description": "Cilantro Seed. Seeds of cilantro; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CilantroSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "comfrey_bag_seed",
+  "name": "Comfrey Bag Seed",
+  "description": "Comfrey Bag Seed. Seeds of comfrey; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.ComfreyBagSeed",
+   "Base.ComfreyBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "comfrey_seed",
+  "name": "Comfrey Seed",
+  "description": "Comfrey Seed. Seeds of comfrey; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.ComfreySeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "common_mallow_bag_seed",
+  "name": "Common Mallow Bag Seed",
+  "description": "Common Mallow Bag Seed. Seeds of common mallow; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.CommonMallowBagSeed",
+   "Base.CommonMallowBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.052,
+  "maxDurability": 0,
+  "icon": "CM",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "common_mallow_seed",
+  "name": "Common Mallow Seed",
+  "description": "Common Mallow Seed. Seeds of common mallow; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CommonMallowSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "CM",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "compost_bag",
+  "name": "Compost Bag",
+  "description": "Compost Bag. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.CompostBag"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.132,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "corn_seed",
+  "name": "Corn Seed",
+  "description": "Corn Seed. Seeds of corn; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CornSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#E8C34A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cucumber_bag_seed",
+  "name": "Cucumber Bag Seed",
+  "description": "Cucumber Bag Seed. Seeds of cucumber; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.CucumberBagSeed",
+   "Base.CucumberBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cucumber_seed",
+  "name": "Cucumber Seed",
+  "description": "Cucumber Seed. Seeds of cucumber; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.CucumberSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dog_food_bag",
+  "name": "Dog Food Bag",
+  "description": "Dog Food Bag. Animal feed.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_feed",
+  "rarity": "common",
+  "reference": [
+   "Base.DogFoodBag"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.715,
+  "maxDurability": 0,
+  "icon": "DF",
+  "color": "#B8996B",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8996B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dogfood",
+  "name": "Dog Food",
+  "description": "Dog Food. Animal feed.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_feed",
+  "rarity": "common",
+  "reference": [
+   "Base.Dogfood",
+   "Base.DogfoodOpen"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.28,
+  "maxDurability": 0,
+  "icon": "DF",
+  "color": "#B8996B",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8996B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_chicken",
+  "name": "Dung Chicken",
+  "description": "Dung Chicken. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Chicken"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.901,
+  "maxDurability": 0,
+  "icon": "DC",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_cow",
+  "name": "Dung Cow",
+  "description": "Dung Cow. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Cow"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.079,
+  "maxDurability": 0,
+  "icon": "DC",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_deer",
+  "name": "Dung Deer",
+  "description": "Dung Deer. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Deer"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.001,
+  "maxDurability": 0,
+  "icon": "DD",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_mouse",
+  "name": "Dung Mouse",
+  "description": "Dung Mouse. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Mouse"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.054,
+  "maxDurability": 0,
+  "icon": "DM",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_pig",
+  "name": "Dung Pig",
+  "description": "Dung Pig. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Pig"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.903,
+  "maxDurability": 0,
+  "icon": "DP",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_rabbit",
+  "name": "Dung Rabbit",
+  "description": "Dung Rabbit. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Rabbit"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.092,
+  "maxDurability": 0,
+  "icon": "DR",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_raccoon",
+  "name": "Dung Raccoon",
+  "description": "Dung Raccoon. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Raccoon"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.959,
+  "maxDurability": 0,
+  "icon": "DR",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_rat",
+  "name": "Dung Rat",
+  "description": "Dung Rat. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Rat"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.146,
+  "maxDurability": 0,
+  "icon": "DR",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_sheep",
+  "name": "Dung Sheep",
+  "description": "Dung Sheep. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Sheep"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.939,
+  "maxDurability": 0,
+  "icon": "DS",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dung_turkey",
+  "name": "Dung Turkey",
+  "description": "Dung Turkey. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "fertilizer",
+  "rarity": "common",
+  "reference": [
+   "Base.Dung_Turkey"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.037,
+  "maxDurability": 0,
+  "icon": "DT",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fertilizer",
+  "name": "Fertilizer",
+  "description": "Fertilizer. Fertiliser.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.Fertilizer"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.145,
+  "maxDurability": 0,
+  "icon": "F",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flax_bag_seed",
+  "name": "Flax Bag Seed",
+  "description": "Flax Bag Seed. Seeds of flax; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.FlaxBagSeed",
+   "Base.FlaxBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "FB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flax_seed",
+  "name": "Flax Seed",
+  "description": "Flax Seed. Seeds of flax; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.FlaxSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "FS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gardening_spray",
+  "name": "Gardening Spray",
+  "description": "Gardening Spray. Treats crops.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.GardeningSprayEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.613,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "spray_bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gardening_spray_aphids",
+  "name": "Gardening Spray Aphids",
+  "description": "Gardening Spray Aphids. Treats crops.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.GardeningSprayAphids"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.675,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "spray_bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gardening_spray_cigarettes",
+  "name": "Gardening Spray Cigarettes",
+  "description": "Gardening Spray Cigarettes. Treats crops.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.GardeningSprayCigarettes"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.571,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "spray_bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gardening_spray_milk",
+  "name": "Gardening Spray Milk",
+  "description": "Gardening Spray Milk. Treats crops.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.GardeningSprayMilk"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.554,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "spray_bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garlic_bag_seed",
+  "name": "Garlic Bag Seed",
+  "description": "Garlic Bag Seed. Seeds of garlic; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.GarlicBagSeed",
+   "Base.GarlicBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "icon": "GB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garlic_seed",
+  "name": "Garlic Seed",
+  "description": "Garlic Seed. Seeds of garlic; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.GarlicSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "grass_bag",
+  "name": "Grass Bag",
+  "description": "Grass Bag. Farm supplies.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.GrassBag"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.47,
+  "maxDurability": 0,
+  "icon": "GB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "grass_bag",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "greenpeas_bag_seed",
+  "name": "Green Peas Bag Seed",
+  "description": "Green Peas Bag Seed. Seeds of greenpeas; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.GreenpeasBagSeed",
+   "Base.GreenpeasBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "GP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "greenpeas_seed",
+  "name": "Green Peas Seed",
+  "description": "Green Peas Seed. Seeds of greenpeas; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.GreenpeasSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "GP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "habanero_bag_seed",
+  "name": "Habanero Bag Seed",
+  "description": "Habanero Bag Seed. Seeds of habanero; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.HabaneroBagSeed",
+   "Base.HabaneroBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "icon": "HB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "habanero_seed",
+  "name": "Habanero Seed",
+  "description": "Habanero Seed. Seeds of habanero; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.HabaneroSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "HS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hemp_bag_seed",
+  "name": "Hemp Bag Seed",
+  "description": "Hemp Bag Seed. Seeds of hemp; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.HempBagSeed",
+   "Base.HempBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "icon": "HB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hemp_seed",
+  "name": "Hemp Seed",
+  "description": "Hemp Seed. Seeds of hemp; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.HempSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "HS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hops_bag_seed",
+  "name": "Hops Bag Seed",
+  "description": "Hops Bag Seed. Seeds of hops; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.HopsBagSeed",
+   "Base.HopsBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "HB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hops_seed",
+  "name": "Hops Seed",
+  "description": "Hops Seed. Seeds of hops; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.HopsSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "HS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jalapeno_bag_seed",
+  "name": "Jalapeño Bag Seed",
+  "description": "Jalapeño Bag Seed. Seeds of jalapeno; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.JalapenoBagSeed",
+   "Base.JalapenoBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "icon": "JB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jalapeno_seed",
+  "name": "Jalapeño Seed",
+  "description": "Jalapeño Seed. Seeds of jalapeno; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.JalapenoSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "JS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kale_bag_seed",
+  "name": "Kale Bag Seed",
+  "description": "Kale Bag Seed. Seeds of kale; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.KaleBagSeed",
+   "Base.KaleBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "icon": "KB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kale_seed",
+  "name": "Kale Seed",
+  "description": "Kale Seed. Seeds of kale; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.KaleSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "KS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lavender_bag_seed",
+  "name": "Lavender Bag Seed",
+  "description": "Lavender Bag Seed. Seeds of lavender; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.LavenderBagSeed",
+   "Base.LavenderBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#9E8EC9"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lavender_seed",
+  "name": "Lavender Seed",
+  "description": "Lavender Seed. Seeds of lavender; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.LavenderSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#9E8EC9"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leash",
+  "name": "Leash",
+  "description": "Leash. Farm supplies.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_supply",
+  "rarity": "common",
+  "reference": [
+   "Base.Leash"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.463,
+  "maxDurability": 0,
+  "icon": "L",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "leash",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leek_bag_seed",
+  "name": "Leek Bag Seed",
+  "description": "Leek Bag Seed. Seeds of leek; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.LeekBagSeed",
+   "Base.LeekBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.049,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leek_seed",
+  "name": "Leek Seed",
+  "description": "Leek Seed. Seeds of leek; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.LeekSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lemon_grass_bag_seed",
+  "name": "Lemon Grass Bag Seed",
+  "description": "Lemon Grass Bag Seed. Seeds of lemon grass; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.LemonGrassBagSeed",
+   "Base.LemonGrassBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "icon": "LG",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#E8D44A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lemon_grass_seed",
+  "name": "Lemon Grass Seed",
+  "description": "Lemon Grass Seed. Seeds of lemon grass; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.LemonGrassSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "LG",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#E8D44A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lettuce_bag_seed",
+  "name": "Lettuce Bag Seed",
+  "description": "Lettuce Bag Seed. Seeds of lettuce; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.LettuceBagSeed",
+   "Base.LettuceBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lettuce_seed",
+  "name": "Lettuce Seed",
+  "description": "Lettuce Seed. Seeds of lettuce; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.LettuceSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "marigold_bag_seed",
+  "name": "Marigold Bag Seed",
+  "description": "Marigold Bag Seed. Seeds of marigold; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.MarigoldBagSeed",
+   "Base.MarigoldBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "icon": "MB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "marigold_seed",
+  "name": "Marigold Seed",
+  "description": "Marigold Seed. Seeds of marigold; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.MarigoldSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "MS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mint_bag_seed",
+  "name": "Mint Bag Seed",
+  "description": "Mint Bag Seed. Seeds of mint; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.MintBagSeed",
+   "Base.MintBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "icon": "MB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#9ED9B8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mint_seed",
+  "name": "Mint Seed",
+  "description": "Mint Seed. Seeds of mint; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.MintSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "MS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#9ED9B8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "onion_bag_seed",
+  "name": "Onion Bag Seed",
+  "description": "Onion Bag Seed. Seeds of onion; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.OnionBagSeed",
+   "Base.OnionBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "icon": "OB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "onion_seed",
+  "name": "Onion Seed",
+  "description": "Onion Seed. Seeds of onion; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.OnionSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "OS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "oregano_bag_seed",
+  "name": "Oregano Bag Seed",
+  "description": "Oregano Bag Seed. Seeds of oregano; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.OreganoBagSeed",
+   "Base.OreganoBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "icon": "OB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "oregano_seed",
+  "name": "Oregano Seed",
+  "description": "Oregano Seed. Seeds of oregano; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.OreganoSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "OS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "parsley_bag_seed",
+  "name": "Parsley Bag Seed",
+  "description": "Parsley Bag Seed. Seeds of parsley; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.ParsleyBagSeed",
+   "Base.ParsleyBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "parsley_seed",
+  "name": "Parsley Seed",
+  "description": "Parsley Seed. Seeds of parsley; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.ParsleySeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "PS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "poppies",
+  "name": "Poppies",
+  "description": "Poppies. Seeds of poppies; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.Poppies"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "poppy_bag_seed",
+  "name": "Poppy Bag Seed",
+  "description": "Poppy Bag Seed. Seeds of poppy; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.PoppyBagSeed",
+   "Base.PoppyBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "poppy_pods",
+  "name": "Poppy Pods",
+  "description": "Poppy Pods. Seeds of poppy pods; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.PoppyPods",
+   "Base.PoppyPodsDried"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "PP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "poppy_seed",
+  "name": "Poppy Seed",
+  "description": "Poppy Seed. Seeds of poppy; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.PoppySeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "PS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "potato_bag_seed",
+  "name": "Potato Bag Seed",
+  "description": "Potato Bag Seed. Seeds of potato; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.PotatoBagSeed2",
+   "Base.PotatoBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pumpkin_bag_seed",
+  "name": "Pumpkin Bag Seed",
+  "description": "Pumpkin Bag Seed. Seeds of pumpkin; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.PumpkinBagSeed",
+   "Base.PumpkinBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pumpkin_seed",
+  "name": "Pumpkin Seed",
+  "description": "Pumpkin Seed. Seeds of pumpkin; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.PumpkinSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "PS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "red_radish_bag_seed",
+  "name": "Red Radish Bag Seed",
+  "description": "Red Radish Bag Seed. Seeds of red radish; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.RedRadishBagSeed2",
+   "Base.RedRadishBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "icon": "RR",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "red_radish_seed",
+  "name": "Red Radish Seed",
+  "description": "Red Radish Seed. Seeds of red radish; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.RedRadishSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "RR",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#B03A2E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rose_bag_seed",
+  "name": "Rose Bag Seed",
+  "description": "Rose Bag Seed. Seeds of rose; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.RoseBagSeed",
+   "Base.RoseBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "icon": "RB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rose_seed",
+  "name": "Rose Seed",
+  "description": "Rose Seed. Seeds of rose; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.RoseSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rosemary_bag_seed",
+  "name": "Rosemary Bag Seed",
+  "description": "Rosemary Bag Seed. Seeds of rosemary; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.RosemaryBagSeed",
+   "Base.RosemaryBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "icon": "RB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rosemary_seed",
+  "name": "Rosemary Seed",
+  "description": "Rosemary Seed. Seeds of rosemary; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.RosemarySeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rye_bag_seed",
+  "name": "Rye Bag Seed",
+  "description": "Rye Bag Seed. Seeds of rye; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.RyeBagSeed",
+   "Base.RyeBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.052,
+  "maxDurability": 0,
+  "icon": "RB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rye_seed",
+  "name": "Rye Seed",
+  "description": "Rye Seed. Seeds of rye; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.RyeSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sage_bag_seed",
+  "name": "Sage Bag Seed",
+  "description": "Sage Bag Seed. Seeds of sage; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.SageBagSeed",
+   "Base.SageBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.049,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sage_seed",
+  "name": "Sage Seed",
+  "description": "Sage Seed. Seeds of sage; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SageSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scythe",
+  "name": "Scythe",
+  "description": "Scythe. A tool for reap.",
+  "category": "Tool",
+  "family": "farming",
+  "subcategory": "tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Scythe"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.734,
+  "maxDurability": 404,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.2,
+   "cooldown": 1.2,
+   "range": 2.4,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.9,
+   "wearPerUse": 1,
+   "actions": [
+    "reap"
+   ]
+  },
+  "art": {
+   "shape": "scythe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scythe_forged",
+  "name": "Scythe Forged",
+  "description": "Scythe Forged. A tool for reap.",
+  "category": "Tool",
+  "family": "farming",
+  "subcategory": "tool",
+  "rarity": "common",
+  "reference": [
+   "Base.ScytheForged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.746,
+  "maxDurability": 454,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.7,
+   "cooldown": 1.2,
+   "range": 2.4,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1,
+   "actions": [
+    "reap"
+   ]
+  },
+  "art": {
+   "shape": "scythe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "seed_paste",
+  "name": "Seed Paste",
+  "description": "Seed Paste. Seeds of seed paste; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SeedPaste"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "seed_paste_bowl",
+  "name": "Seed Paste Bowl",
+  "description": "Seed Paste Bowl. Seeds of seed paste bowl; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SeedPasteBowl"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "slug_repellent",
+  "name": "Slug Repellent",
+  "description": "Slug Repellent. Treats crops.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "treatment",
+  "rarity": "common",
+  "reference": [
+   "Base.SlugRepellent"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.645,
+  "maxDurability": 0,
+  "icon": "SR",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "spray_bottle",
+   "colors": [
+    "#3E7B3A",
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "soybeans_bag_seed",
+  "name": "Soybeans Bag Seed",
+  "description": "Soybeans Bag Seed. Seeds of soybeans; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.SoybeansBagSeed",
+   "Base.SoybeansBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "soybeans_seed",
+  "name": "Soybeans Seed",
+  "description": "Soybeans Seed. Seeds of soybeans; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SoybeansSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spinach_bag_seed",
+  "name": "Spinach Bag Seed",
+  "description": "Spinach Bag Seed. Seeds of spinach; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.SpinachBagSeed",
+   "Base.SpinachBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#2E6B2A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spinach_seed",
+  "name": "Spinach Seed",
+  "description": "Spinach Seed. Seeds of spinach; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SpinachSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#2E6B2A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "strawberry_bag_seed",
+  "name": "Strawberry Bag Seed",
+  "description": "Strawberry Bag Seed. Seeds of strawberry; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.StrewberrieBagSeed2",
+   "Base.StrewberrieBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#C83A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "strawberry_seed",
+  "name": "Strawberry Seed",
+  "description": "Strawberry Seed. Seeds of strawberry; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.StrewberrieSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#C83A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sugar_beet_bag_seed",
+  "name": "Sugar Beet Bag Seed",
+  "description": "Sugar Beet Bag Seed. Seeds of sugar beet; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.SugarBeetBagSeed",
+   "Base.SugarBeetBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sugar_beet_seed",
+  "name": "Sugar Beet Seed",
+  "description": "Sugar Beet Seed. Seeds of sugar beet; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SugarBeetSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sunflower_bag_seed",
+  "name": "Sunflower Bag Seed",
+  "description": "Sunflower Bag Seed. Seeds of sunflower; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.SunflowerBagSeed",
+   "Base.SunflowerBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sunflower_head",
+  "name": "Sunflower Head",
+  "description": "Sunflower Head. Seeds of sunflower head; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SunflowerHead",
+   "Base.SunflowerHeadDried"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "SH",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sunflower_seeds",
+  "name": "Sunflower Seeds",
+  "description": "Sunflower Seeds. Seeds of sunflowers; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SunflowerSeeds"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sweet_potato_bag_seed",
+  "name": "Sweet Potato Bag Seed",
+  "description": "Sweet Potato Bag Seed. Seeds of sweet potato; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.SweetPotatoBagSeed",
+   "Base.SweetPotatoBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sweet_potato_seed",
+  "name": "Sweet Potato Seed",
+  "description": "Sweet Potato Seed. Seeds of sweet potato; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.SweetPotatoSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thyme_bag_seed",
+  "name": "Thyme Bag Seed",
+  "description": "Thyme Bag Seed. Seeds of thyme; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.ThymeBagSeed",
+   "Base.ThymeBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "icon": "TB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thyme_seed",
+  "name": "Thyme Seed",
+  "description": "Thyme Seed. Seeds of thyme; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.ThymeSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tobacco_bag_seed",
+  "name": "Tobacco Bag Seed",
+  "description": "Tobacco Bag Seed. Seeds of tobacco; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.TobaccoBagSeed",
+   "Base.TobaccoBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "icon": "TB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tobacco_seed",
+  "name": "Tobacco Seed",
+  "description": "Tobacco Seed. Seeds of tobacco; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.TobaccoSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tomato_bag_seed",
+  "name": "Tomato Bag Seed",
+  "description": "Tomato Bag Seed. Seeds of tomato; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.TomatoBagSeed2",
+   "Base.TomatoBagSeed2_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "icon": "TB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#C8382A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tomato_seed",
+  "name": "Tomato Seed",
+  "description": "Tomato Seed. Seeds of tomato; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.TomatoSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#C8382A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turnip_bag_seed",
+  "name": "Turnip Bag Seed",
+  "description": "Turnip Bag Seed. Seeds of turnip; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.TurnipBagSeed",
+   "Base.TurnipBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "icon": "TB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turnip_seed",
+  "name": "Turnip Seed",
+  "description": "Turnip Seed. Seeds of turnip; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.TurnipSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_dish",
+  "name": "Water Dish",
+  "description": "Water Dish. Farm supplies.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "animal_supply",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterDish"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.446,
+  "maxDurability": 0,
+  "icon": "WD",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "water_dish",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "watermelon_bag_seed",
+  "name": "Watermelon Bag Seed",
+  "description": "Watermelon Bag Seed. Seeds of watermelon; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.WatermelonBagSeed",
+   "Base.WatermelonBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "icon": "WB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "watermelon_seed",
+  "name": "Watermelon Seed",
+  "description": "Watermelon Seed. Seeds of watermelon; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.WatermelonSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "WS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wheat_bag_seed",
+  "name": "Wheat Bag Seed",
+  "description": "Wheat Bag Seed. Seeds of wheat; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.WheatBagSeed",
+   "Base.WheatBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "icon": "WB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wheat_seed",
+  "name": "Wheat Seed",
+  "description": "Wheat Seed. Seeds of wheat; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.WheatSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "WS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wild_garlic_bag_seed",
+  "name": "Wild Garlic Bag Seed",
+  "description": "Wild Garlic Bag Seed. Seeds of wild garlic; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.WildGarlicBagSeed",
+   "Base.WildGarlicBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "WG",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wild_garlic_seed",
+  "name": "Wild Garlic Seed",
+  "description": "Wild Garlic Seed. Seeds of wild garlic; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.WildGarlicSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "icon": "WG",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "zucchini_bag_seed",
+  "name": "Zucchini Bag Seed",
+  "description": "Zucchini Bag Seed. Seeds of zucchini; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed_packet_empty",
+  "rarity": "common",
+  "reference": [
+   "Base.ZucchiniBagSeed",
+   "Base.ZucchiniBagSeed_Empty"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "icon": "ZB",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "seed_packet",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "zucchini_seed",
+  "name": "Zucchini Seed",
+  "description": "Zucchini Seed. Seeds of zucchini; plant them in tilled soil.",
+  "category": "Natural",
+  "family": "farming",
+  "subcategory": "seed",
+  "rarity": "common",
+  "reference": [
+   "Base.ZucchiniSeed"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "ZS",
+  "color": "#C9A26B",
+  "art": {
+   "shape": "nuts",
+   "colors": [
+    "#C9A26B",
+    "#3E7B3A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

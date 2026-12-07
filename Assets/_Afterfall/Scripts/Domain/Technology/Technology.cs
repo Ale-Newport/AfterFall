@@ -21,7 +21,10 @@ namespace Afterfall.Domain.Technology
         CraftItem,
 
         /// <summary>Discover a point of interest.</summary>
-        DiscoverPoi
+        DiscoverPoi,
+
+        /// <summary>Finish reading an item (a book, magazine or document; the target is its item id).</summary>
+        ReadItem
     }
 
     public sealed class UnlockCondition
@@ -89,6 +92,28 @@ namespace Afterfall.Domain.Technology
             State.Progress.TryGetValue(key, out int current);
             State.Progress[key] = current + count;
             Evaluate();
+        }
+
+        /// <summary>
+        /// Learns a technology from a manual: unlocked at once when every prerequisite is known, its own
+        /// conditions waived (the reading stands in for working it out). Fails with the missing prerequisite.
+        /// </summary>
+        public OpResult Learn(string techId)
+        {
+            if (string.IsNullOrEmpty(techId) || !_techs.TryGetValue(techId, out TechDefinition tech))
+                return OpResult.Fail("unknown_tech", "it teaches nothing you can use.");
+            if (State.Unlocked.Contains(techId)) return OpResult.Success($"You already know {tech.Name}.");
+            foreach (string pre in tech.Prerequisites ?? Array.Empty<string>())
+            {
+                if (State.Unlocked.Contains(pre)) continue;
+                string name = _techs.TryGetValue(pre, out TechDefinition p) ? p.Name : pre;
+                return OpResult.Fail("prerequisite", $"it makes little sense without knowing {name} first.");
+            }
+            State.Unlocked.Add(techId);
+            _bus?.Publish(new TechnologyUnlocked(tech.Id, tech.Name));
+            _bus?.Publish(new Notification($"New technology: {tech.Name}", Severity.Success));
+            Evaluate();
+            return OpResult.Success($"You now understand {tech.Name}.");
         }
 
         /// <summary>Unlocks everything currently satisfiable (also used at new game for Start techs).</summary>

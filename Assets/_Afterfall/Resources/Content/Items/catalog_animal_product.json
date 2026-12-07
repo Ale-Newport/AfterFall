@@ -1,0 +1,2417 @@
+[
+ {
+  "id": "animal_sinew",
+  "name": "Animal Sinew",
+  "description": "Animal Sinew.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "organ",
+  "rarity": "common",
+  "reference": [
+   "Base.AnimalSinew"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "icon": "AS",
+  "color": "#B8996B",
+  "art": {
+   "shape": "animal_sinew",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bull_head_angus",
+  "name": "Angus Bull Head",
+  "description": "Angus Bull Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Bull_Head_Angus"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.017,
+  "maxDurability": 0,
+  "icon": "AB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bull_head_holstein",
+  "name": "Holstein Bull Head",
+  "description": "Holstein Bull Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Bull_Head_Holstein"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.08,
+  "maxDurability": 0,
+  "icon": "HB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bull_head_simmental",
+  "name": "Simmental Bull Head",
+  "description": "Simmental Bull Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Bull_Head_Simmental"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.742,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bull_skull",
+  "name": "Bull Skull",
+  "description": "Bull Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Bull_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.427,
+  "maxDurability": 0,
+  "icon": "BS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_head_angus",
+  "name": "Angus Calf Head",
+  "description": "Angus Calf Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Calf_Head_Angus"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.399,
+  "maxDurability": 0,
+  "icon": "AC",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_head_holstein",
+  "name": "Holstein Calf Head",
+  "description": "Holstein Calf Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Calf_Head_Holstein"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.03,
+  "maxDurability": 0,
+  "icon": "HC",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_head_simmental",
+  "name": "Simmental Calf Head",
+  "description": "Simmental Calf Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Calf_Head_Simmental"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.003,
+  "maxDurability": 0,
+  "icon": "SC",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_skull",
+  "name": "Calf Skull",
+  "description": "Calf Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Calf_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.473,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_chick_head",
+  "name": "Chicken Chick Head",
+  "description": "Chicken Chick Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Chicken_Chick_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.915,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#E8C08E",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#E8C08E",
+    "#D9A441",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 5,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_chick_skull",
+  "name": "Chicken Chick Skull",
+  "description": "Chicken Chick Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Chicken_Chick_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.502,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 5
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_feather",
+  "name": "Chicken Feather",
+  "description": "Chicken Feather.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "organ",
+  "rarity": "common",
+  "reference": [
+   "Base.ChickenFeather"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "CF",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "feathers",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_hen_head",
+  "name": "Chicken Hen Head",
+  "description": "Chicken Hen Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Chicken_Hen_Brown_Head",
+   "Base.Chicken_Hen_White_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.63,
+  "maxDurability": 0,
+  "icon": "CH",
+  "color": "#E8C08E",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#E8C08E",
+    "#D9A441",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 5,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_hen_skull",
+  "name": "Chicken Hen Skull",
+  "description": "Chicken Hen Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Chicken_Hen_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.53,
+  "maxDurability": 0,
+  "icon": "CH",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 5
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_rooster_head",
+  "name": "Chicken Rooster Head",
+  "description": "Chicken Rooster Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Chicken_Rooster_Head_Brown",
+   "Base.Chicken_Rooster_Head_White"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.134,
+  "maxDurability": 0,
+  "icon": "CR",
+  "color": "#E8C08E",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#E8C08E",
+    "#D9A441",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 5,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chicken_rooster_skull",
+  "name": "Chicken Rooster Skull",
+  "description": "Chicken Rooster Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Chicken_Rooster_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.504,
+  "maxDurability": 0,
+  "icon": "CR",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 5
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_head_angus",
+  "name": "Angus Cow Head",
+  "description": "Angus Cow Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Cow_Head_Angus"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.113,
+  "maxDurability": 0,
+  "icon": "AC",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_head_holstein",
+  "name": "Holstein Cow Head",
+  "description": "Holstein Cow Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Cow_Head_Holstein"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.655,
+  "maxDurability": 0,
+  "icon": "HC",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_head_simmental",
+  "name": "Simmental Cow Head",
+  "description": "Simmental Cow Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Cow_Head_Simmental"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.161,
+  "maxDurability": 0,
+  "icon": "SC",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 0,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_hide",
+  "name": "Cow Hide",
+  "description": "Cow Hide. A raw hide; tan it into leather.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "hide",
+  "rarity": "common",
+  "reference": [
+   "Base.CowHide"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.922,
+  "maxDurability": 0,
+  "icon": "CH",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_skull",
+  "name": "Cow Skull",
+  "description": "Cow Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Cow_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.528,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dapple_deer_hide",
+  "name": "Dapple Deer Hide",
+  "description": "Dapple Deer Hide. A raw hide; tan it into leather.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "hide",
+  "rarity": "common",
+  "reference": [
+   "Base.DappleDeerHide"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.974,
+  "maxDurability": 0,
+  "icon": "DD",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_buck_head",
+  "name": "Deer Buck Head",
+  "description": "Deer Buck Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Deer_Buck_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.392,
+  "maxDurability": 0,
+  "icon": "DB",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 1,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_doe_head",
+  "name": "Deer Doe Head",
+  "description": "Deer Doe Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Deer_Doe_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.632,
+  "maxDurability": 0,
+  "icon": "DD",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 1,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_doe_skull",
+  "name": "Deer Doe Skull",
+  "description": "Deer Doe Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerDoe_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.553,
+  "maxDurability": 0,
+  "icon": "DD",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_fawn_head",
+  "name": "Deer Fawn Head",
+  "description": "Deer Fawn Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Deer_Fawn_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.053,
+  "maxDurability": 0,
+  "icon": "DF",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 1,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_fawn_skull",
+  "name": "Deer Fawn Skull",
+  "description": "Deer Fawn Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerFawn_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.433,
+  "maxDurability": 0,
+  "icon": "DF",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_hide",
+  "name": "Deer Hide",
+  "description": "Deer Hide. A raw hide; tan it into leather.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "hide",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerHide"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.901,
+  "maxDurability": 0,
+  "icon": "DH",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#8A6A4A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_stag_skull",
+  "name": "Deer Stag Skull",
+  "description": "Deer Stag Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerStag_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.428,
+  "maxDurability": 0,
+  "icon": "DS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hematite",
+  "name": "Hematite",
+  "description": "Hematite. Metal stock.",
+  "category": "Processed",
+  "family": "animal_product",
+  "subcategory": "mineral",
+  "rarity": "common",
+  "reference": [
+   "Base.Hematite"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.258,
+  "maxDurability": 0,
+  "icon": "H",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ore",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hematite_large",
+  "name": "Large Hematite",
+  "description": "Large Hematite. Metal stock.",
+  "category": "Processed",
+  "family": "animal_product",
+  "subcategory": "mineral",
+  "rarity": "common",
+  "reference": [
+   "Base.HematiteLarge"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.126,
+  "maxDurability": 0,
+  "icon": "LH",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ore",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "herbivore_teeth",
+  "name": "Herbivore Teeth",
+  "description": "Herbivore Teeth. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "other",
+  "rarity": "common",
+  "reference": [
+   "Base.HerbivoreTeeth"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.098,
+  "maxDurability": 0,
+  "icon": "HT",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "teeth",
+   "colors": [
+    "#E3D9C1"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lamb_skull",
+  "name": "Lamb Skull",
+  "description": "Lamb Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Lamb_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.494,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_bellows",
+  "name": "Large Bellows",
+  "description": "Large Bellows. A forge's bellows; it blows air into the fire.",
+  "category": "Processed",
+  "family": "animal_product",
+  "subcategory": "mineral",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeBellows"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 6.631,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#7A5634",
+  "art": {
+   "shape": "bellows",
+   "colors": [
+    "#7A5634",
+    "#5A3A22",
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "malachite",
+  "name": "Malachite",
+  "description": "Malachite. Metal stock.",
+  "category": "Processed",
+  "family": "animal_product",
+  "subcategory": "mineral",
+  "rarity": "common",
+  "reference": [
+   "Base.Malachite"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.12,
+  "maxDurability": 0,
+  "icon": "M",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ore",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "malachite_large",
+  "name": "Large Malachite",
+  "description": "Large Malachite. Metal stock.",
+  "category": "Processed",
+  "family": "animal_product",
+  "subcategory": "mineral",
+  "rarity": "common",
+  "reference": [
+   "Base.MalachiteLarge"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.226,
+  "maxDurability": 0,
+  "icon": "LM",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "ore",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_boar_head",
+  "name": "Pig Boar Head",
+  "description": "Pig Boar Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Pig_Boar_Head_Black",
+   "Base.Pig_Boar_Head_Pink"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.399,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#D9A08C",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#D9A08C",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 2,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_piglet_head",
+  "name": "Pig Piglet Head",
+  "description": "Pig Piglet Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Pig_Piglet_Head_Black",
+   "Base.Pig_Piglet_Head_Pink"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.168,
+  "maxDurability": 0,
+  "icon": "PP",
+  "color": "#D9A08C",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#D9A08C",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 2,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_skull",
+  "name": "Pig Skull",
+  "description": "Pig Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Pig_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.5,
+  "maxDurability": 0,
+  "icon": "PS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_sow_head",
+  "name": "Pig Sow Head",
+  "description": "Pig Sow Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Pig_Sow_Head_Black",
+   "Base.Pig_Sow_Head_Pink"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.721,
+  "maxDurability": 0,
+  "icon": "PS",
+  "color": "#D9A08C",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#D9A08C",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 2,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_tusk",
+  "name": "Pig Tusk",
+  "description": "Pig Tusk. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "other",
+  "rarity": "common",
+  "reference": [
+   "Base.PigTusk"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.109,
+  "maxDurability": 0,
+  "icon": "PT",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "teeth",
+   "colors": [
+    "#E3D9C1"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "piglet_skull",
+  "name": "Piglet Skull",
+  "description": "Piglet Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Piglet_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.487,
+  "maxDurability": 0,
+  "icon": "PS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_head_appalachian",
+  "name": "Appalachian Rabbit Head",
+  "description": "Appalachian Rabbit Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Head_Appalachian"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.007,
+  "maxDurability": 0,
+  "icon": "AR",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 4,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_head_swamp",
+  "name": "Swamp Rabbit Head",
+  "description": "Swamp Rabbit Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Head_Swamp"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.824,
+  "maxDurability": 0,
+  "icon": "SR",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 4,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_head_tail_cotton",
+  "name": "Cotton Rabbit Head Tail",
+  "description": "Cotton Rabbit Head Tail. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Head_CottonTail"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.663,
+  "maxDurability": 0,
+  "icon": "CR",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 4,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_kitten_head_appalachian",
+  "name": "Appalachian Rabbit Kitten Head",
+  "description": "Appalachian Rabbit Kitten Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Kitten_Head_Appalachian"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.772,
+  "maxDurability": 0,
+  "icon": "AR",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 4,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_kitten_head_swamp",
+  "name": "Swamp Rabbit Kitten Head",
+  "description": "Swamp Rabbit Kitten Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Kitten_Head_Swamp"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.725,
+  "maxDurability": 0,
+  "icon": "SR",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 4,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_kitten_head_tail_cotton",
+  "name": "Cotton Rabbit Kitten Head Tail",
+  "description": "Cotton Rabbit Kitten Head Tail. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Kitten_Head_CottonTail"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.436,
+  "maxDurability": 0,
+  "icon": "CR",
+  "color": "#8A6A4A",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#8A6A4A",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 4,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_kitten_skull",
+  "name": "Rabbit Kitten Skull",
+  "description": "Rabbit Kitten Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_KittenSkull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.529,
+  "maxDurability": 0,
+  "icon": "RK",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 4
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_skull",
+  "name": "Rabbit Skull",
+  "description": "Rabbit Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Rabbit_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.534,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 4
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "raccoon_boar_head",
+  "name": "Raccoon Boar Head",
+  "description": "Raccoon Boar Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Raccoon_Boar_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.929,
+  "maxDurability": 0,
+  "icon": "RB",
+  "color": "#7A7068",
+  "art": {
+   "shape": "raccoon_head",
+   "colors": [
+    "#7A7068"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "raccoon_kit_head",
+  "name": "Raccoon Kit Head",
+  "description": "Raccoon Kit Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Raccoon_Kit_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.058,
+  "maxDurability": 0,
+  "icon": "RK",
+  "color": "#7A7068",
+  "art": {
+   "shape": "raccoon_head",
+   "colors": [
+    "#7A7068"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "raccoon_skull",
+  "name": "Raccoon Skull",
+  "description": "Raccoon Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Raccoon_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.503,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 6
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "raccoon_sow_head",
+  "name": "Raccoon Sow Head",
+  "description": "Raccoon Sow Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Raccoon_Sow_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.133,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#7A7068",
+  "art": {
+   "shape": "raccoon_head",
+   "colors": [
+    "#7A7068"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ram_skull",
+  "name": "Ram Skull",
+  "description": "Ram Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Ram_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.543,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sharp_fragment_bone",
+  "name": "Sharp Fragment Bone",
+  "description": "Sharp Fragment Bone. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.SharpBoneFragment"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.114,
+  "maxDurability": 0,
+  "icon": "SF",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "bones",
+   "colors": [
+    "#E3D9C1"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_ewe_head",
+  "name": "Sheep Ewe Head",
+  "description": "Sheep Ewe Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Sheep_Ewe_Head_Black",
+   "Base.Sheep_Ewe_Head_White"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.165,
+  "maxDurability": 0,
+  "icon": "SE",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#D9CFB8",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 3,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_lamb_head",
+  "name": "Sheep Lamb Head",
+  "description": "Sheep Lamb Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Sheep_Lamb_Head_Black",
+   "Base.Sheep_Lamb_Head_White"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.566,
+  "maxDurability": 0,
+  "icon": "SL",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#D9CFB8",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 3,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_ram_head",
+  "name": "Sheep Ram Head",
+  "description": "Sheep Ram Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Sheep_Ram_Head_Black",
+   "Base.Sheep_Ram_Head_White"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.681,
+  "maxDurability": 0,
+  "icon": "SR",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#D9CFB8",
+    "#3A2A24",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 3,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_skull",
+  "name": "Sheep Skull",
+  "description": "Sheep Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Sheep_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.573,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_animal_bone",
+  "name": "Small Animal Bone",
+  "description": "Small Animal Bone. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallAnimalBone"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.101,
+  "maxDurability": 0,
+  "icon": "SA",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "bones",
+   "colors": [
+    "#E3D9C1"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turkey_feather",
+  "name": "Turkey Feather",
+  "description": "Turkey Feather.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "organ",
+  "rarity": "common",
+  "reference": [
+   "Base.TurkeyFeather"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "icon": "TF",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "feathers",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turkey_gobbler_head",
+  "name": "Turkey Gobbler Head",
+  "description": "Turkey Gobbler Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Turkey_Gobbler_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.832,
+  "maxDurability": 0,
+  "icon": "TG",
+  "color": "#5A4632",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#5A4632",
+    "#D9A441",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 5,
+    "horns": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turkey_hen_head",
+  "name": "Turkey Hen Head",
+  "description": "Turkey Hen Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Turkey_Hen_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.428,
+  "maxDurability": 0,
+  "icon": "TH",
+  "color": "#5A4632",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#5A4632",
+    "#D9A441",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 5,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turkey_poult_head",
+  "name": "Turkey Poult Head",
+  "description": "Turkey Poult Head. Butchering leftovers.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "head",
+  "rarity": "common",
+  "reference": [
+   "Base.Turkey_Poult_Head"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 3.036,
+  "maxDurability": 0,
+  "icon": "TP",
+  "color": "#5A4632",
+  "art": {
+   "shape": "animal_head",
+   "colors": [
+    "#5A4632",
+    "#D9A441",
+    "#D9CBB0"
+   ],
+   "p": {
+    "kind": 5,
+    "horns": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turkey_poult_skull",
+  "name": "Turkey Poult Skull",
+  "description": "Turkey Poult Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Turkey_PoultSkull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.49,
+  "maxDurability": 0,
+  "icon": "TP",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 5
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turkey_skull",
+  "name": "Turkey Skull",
+  "description": "Turkey Skull. Bone.",
+  "category": "Natural",
+  "family": "animal_product",
+  "subcategory": "bone",
+  "rarity": "common",
+  "reference": [
+   "Base.Turkey_Skull"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.448,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "skull",
+   "colors": [
+    "#E3D9C1"
+   ],
+   "p": {
+    "kind": 5
+   }
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

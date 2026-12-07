@@ -91,7 +91,16 @@ namespace Afterfall.Domain.Items
         Back,
         Belt,
         Wrist,
-        Body
+        Body,
+
+        // Added with the catalogue (serialized by name, so appending keeps saves and content stable).
+        TorsoMid,
+        Underwear,
+        Ears,
+        Finger,
+        Vest,
+        ArmGuard,
+        LegGuard
     }
 
     /// <summary>Clothing, armour and accessories. Protection values are percentages of an attack's harm stopped.</summary>

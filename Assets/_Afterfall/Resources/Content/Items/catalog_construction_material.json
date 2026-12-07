@@ -1,0 +1,6945 @@
+[
+ {
+  "id": "adhesive_tape_box",
+  "name": "Box of Adhesive Tapes",
+  "description": "Box of Adhesive Tapes. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.AdhesiveTapeBox"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.268,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "tape_roll",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "barricade_cube_folded",
+  "name": "Barricade Cube Folded",
+  "description": "Barricade Cube Folded. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "other",
+  "rarity": "common",
+  "reference": [
+   "Base.BarricadeCube_Folded"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.497,
+  "maxDurability": 0,
+  "icon": "BC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "barricade_cube_folded",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "blower_fan",
+  "name": "Blower Fan",
+  "description": "Blower Fan. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.BlowerFan"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.485,
+  "maxDurability": 0,
+  "icon": "BF",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "blower_fan",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bone_bead_large",
+  "name": "Large Bone Bead",
+  "description": "Large Bone Bead. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.BoneBead_Large"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.513,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#E3D9C1",
+  "art": {
+   "shape": "bone_bead_large",
+   "colors": [
+    "#E3D9C1"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brain",
+  "name": "Brain",
+  "description": "Brain. Used to tan hides and boil glue.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.BrainTan"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.407,
+  "maxDurability": 0,
+  "icon": "B",
+  "color": "#D9A6A0",
+  "art": {
+   "shape": "animal_brain",
+   "colors": [
+    "#D9A6A0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "buckle",
+  "name": "Buckle",
+  "description": "Buckle. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Buckle"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.449,
+  "maxDurability": 0,
+  "icon": "B",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "buckle",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "burlap_piece",
+  "name": "Burlap Piece",
+  "description": "Burlap Piece. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.BurlapPiece"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.261,
+  "maxDurability": 0,
+  "icon": "BP",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "button",
+  "name": "Button",
+  "description": "Button. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Button"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.446,
+  "maxDurability": 0,
+  "icon": "B",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "button",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_angus_leather",
+  "name": "Angus Leather Calf",
+  "description": "Angus Leather Calf. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CalfLeather_Angus_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.892,
+  "maxDurability": 0,
+  "icon": "AL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_angus_leather_fur",
+  "name": "Angus Leather Fur Calf",
+  "description": "Angus Leather Fur Calf. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CalfLeather_Angus_Fur",
+   "Base.CalfLeather_Angus_Fur_Tan",
+   "Base.CalfLeather_Angus_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.207,
+  "maxDurability": 0,
+  "icon": "AL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_holstein_leather",
+  "name": "Holstein Leather Calf",
+  "description": "Holstein Leather Calf. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CalfLeather_Holstein_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.8,
+  "maxDurability": 0,
+  "icon": "HL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_holstein_leather_fur",
+  "name": "Holstein Leather Fur Calf",
+  "description": "Holstein Leather Fur Calf. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CalfLeather_Holstein_Fur",
+   "Base.CalfLeather_Holstein_Fur_Tan",
+   "Base.CalfLeather_Holstein_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.131,
+  "maxDurability": 0,
+  "icon": "HL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_simmental_leather",
+  "name": "Simmental Leather Calf",
+  "description": "Simmental Leather Calf. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CalfLeather_Simmental_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.139,
+  "maxDurability": 0,
+  "icon": "SL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calf_simmental_leather_fur",
+  "name": "Simmental Leather Fur Calf",
+  "description": "Simmental Leather Fur Calf. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CalfLeather_Simmental_Fur",
+   "Base.CalfLeather_Simmental_Fur_Tan",
+   "Base.CalfLeather_Simmental_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.85,
+  "maxDurability": 0,
+  "icon": "SL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_iron",
+  "name": "Ceramic Crucible Iron",
+  "description": "Ceramic Crucible Iron. Holds metal as it melts.",
+  "category": "Processed",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucible_Iron"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.211,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "crucible",
+   "colors": [
+    "#B0623A",
+    "#5E6166"
+   ],
+   "p": {
+    "s": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_small_iron",
+  "name": "Ceramic Crucible Small Iron",
+  "description": "Ceramic Crucible Small Iron. Holds metal as it melts.",
+  "category": "Processed",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucibleSmall_Iron"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.238,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "crucible",
+   "colors": [
+    "#B0623A",
+    "#5E6166"
+   ],
+   "p": {
+    "s": 0.7
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_small_steel",
+  "name": "Ceramic Crucible Small Steel",
+  "description": "Ceramic Crucible Small Steel. Holds metal as it melts.",
+  "category": "Processed",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucibleSmall_Steel"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 2.241,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "crucible",
+   "colors": [
+    "#B0623A",
+    "#5E6166"
+   ],
+   "p": {
+    "s": 0.7
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_steel",
+  "name": "Ceramic Crucible Steel",
+  "description": "Ceramic Crucible Steel. Holds metal as it melts.",
+  "category": "Processed",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucible_Steel"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.82,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#B0623A",
+  "art": {
+   "shape": "crucible",
+   "colors": [
+    "#B0623A",
+    "#5E6166"
+   ],
+   "p": {
+    "s": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_crucible_with_glass",
+  "name": "Ceramic Crucible with Glass",
+  "description": "Ceramic Crucible with Glass. Glass.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicCrucibleWithGlass"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.805,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#9FC4C8",
+  "art": {
+   "shape": "glass_pane",
+   "colors": [
+    "#9FC4C8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_mortar_and_pestle_unfired",
+  "name": "Ceramic Mortar and Pestle Unfired",
+  "description": "Ceramic Mortar and Pestle Unfired. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.CeramicMortarandPestleUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.267,
+  "maxDurability": 0,
+  "icon": "CM",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cheese_cloth",
+  "name": "Cheese Cloth",
+  "description": "Cheese Cloth. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CheeseCloth"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.315,
+  "maxDurability": 0,
+  "icon": "CC",
+  "color": "#E8C04A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#E8C04A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay",
+  "name": "Clay",
+  "description": "Clay. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.Clay"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.256,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#B0623A",
+  "art": {
+   "shape": "clay",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bar_mold",
+  "name": "Clay Bar Mold",
+  "description": "Clay Bar Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBarMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.652,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bar_mold_unfired",
+  "name": "Clay Bar Mold Unfired",
+  "description": "Clay Bar Mold Unfired. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBarMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.554,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bowl_unfired",
+  "name": "Clay Bowl Unfired",
+  "description": "Clay Bowl Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBowlUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.846,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#C99A72",
+  "art": {
+   "shape": "bowl",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_brick",
+  "name": "Clay Brick",
+  "description": "Clay Brick. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBrick"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.071,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "brick",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_brick_unfired",
+  "name": "Clay Brick Unfired",
+  "description": "Clay Brick Unfired. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBrickUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.776,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "brick",
+   "colors": [
+    "#B0623A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_ingot_mold",
+  "name": "Clay Ingot Mold",
+  "description": "Clay Ingot Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayIngotMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.673,
+  "maxDurability": 0,
+  "icon": "CI",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_ingot_mold_unfired",
+  "name": "Clay Ingot Mold Unfired",
+  "description": "Clay Ingot Mold Unfired. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayIngotMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.57,
+  "maxDurability": 0,
+  "icon": "CI",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_jar",
+  "name": "Clay Jar",
+  "description": "Clay Jar. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayJar"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.692,
+  "maxDurability": 0,
+  "icon": "CJ",
+  "color": "#B0623A",
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#B0623A",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_jar_glazed",
+  "name": "Clay Jar Glazed",
+  "description": "Clay Jar Glazed. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayJarGlazed"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.853,
+  "maxDurability": 0,
+  "icon": "CJ",
+  "color": "#3E6E8E",
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#3E6E8E",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_jar_unfired",
+  "name": "Clay Jar Unfired",
+  "description": "Clay Jar Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayJarUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.702,
+  "maxDurability": 0,
+  "icon": "CJ",
+  "color": "#C99A72",
+  "art": {
+   "shape": "jar",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_mug_unfired",
+  "name": "Clay Mug Unfired",
+  "description": "Clay Mug Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayMugUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.78,
+  "maxDurability": 0,
+  "icon": "CM",
+  "color": "#C99A72",
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_pipe_segment",
+  "name": "Clay Pipe Segment",
+  "description": "Clay Pipe Segment. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayPipeSegment"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.795,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#B0623A",
+  "art": {
+   "shape": "pipe",
+   "colors": [
+    "#B0623A",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_pipe_segment_unfired",
+  "name": "Clay Pipe Segment Unfired",
+  "description": "Clay Pipe Segment Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayPipeSegmentUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.811,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#C99A72",
+  "art": {
+   "shape": "pipe",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_plate_unfired",
+  "name": "Clay Plate Unfired",
+  "description": "Clay Plate Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayPlateUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.884,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#C99A72",
+  "art": {
+   "shape": "plate",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_pot",
+  "name": "Clay Pot",
+  "description": "Clay Pot. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayPot"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.683,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#B0623A",
+  "art": {
+   "shape": "plant_pot",
+   "colors": [
+    "#B0623A",
+    "#8E4A2A",
+    "#5A3A24"
+   ],
+   "p": {
+    "plant": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_pot_unfired",
+  "name": "Clay Pot Unfired",
+  "description": "Clay Pot Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayPotUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.852,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#C99A72",
+  "art": {
+   "shape": "plant_pot",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ],
+   "p": {
+    "plant": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_sheet_mold",
+  "name": "Clay Sheet Mold",
+  "description": "Clay Sheet Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClaySheetMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.61,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_sheet_mold_unfired",
+  "name": "Clay Sheet Mold Unfired",
+  "description": "Clay Sheet Mold Unfired. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClaySheetMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.653,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_shingle",
+  "name": "Clay Shingle",
+  "description": "Clay Shingle. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayShingle"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.782,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#B0623A",
+  "art": {
+   "shape": "shingles",
+   "colors": [
+    "#B0623A",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_shingle_unfired",
+  "name": "Clay Shingle Unfired",
+  "description": "Clay Shingle Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayShingleUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.801,
+  "maxDurability": 0,
+  "icon": "CS",
+  "color": "#C99A72",
+  "art": {
+   "shape": "shingles",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_tile",
+  "name": "Clay Tile",
+  "description": "Clay Tile. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayTile"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.71,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#B0623A",
+  "art": {
+   "shape": "tile",
+   "colors": [
+    "#B0623A",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_tile_unfired",
+  "name": "Clay Tile Unfired",
+  "description": "Clay Tile Unfired. Clay ware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayTileUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.731,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#C99A72",
+  "art": {
+   "shape": "tile",
+   "colors": [
+    "#C99A72",
+    "#8E4A2A",
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "claybag",
+  "name": "Claybag",
+  "description": "Claybag. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Claybag"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.523,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "claybag",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "concrete_powder",
+  "name": "Concrete Powder",
+  "description": "Concrete Powder. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.ConcretePowder"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.019,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_angus_leather",
+  "name": "Angus Leather Cow",
+  "description": "Angus Leather Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Angus_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.092,
+  "maxDurability": 0,
+  "icon": "AL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_angus_leather_fur",
+  "name": "Angus Leather Fur Cow",
+  "description": "Angus Leather Fur Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Angus_Fur",
+   "Base.CowLeather_Angus_Fur_Tan",
+   "Base.CowLeather_Angus_Fur_Tan_Medium",
+   "Base.CowLeather_Angus_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.82,
+  "maxDurability": 0,
+  "icon": "AL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_angus_leather_fur_small",
+  "name": "Angus Leather Fur Small Cow",
+  "description": "Angus Leather Fur Small Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Angus_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.009,
+  "maxDurability": 0,
+  "icon": "AL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_holstein_leather",
+  "name": "Holstein Leather Cow",
+  "description": "Holstein Leather Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Holstein_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.83,
+  "maxDurability": 0,
+  "icon": "HL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_holstein_leather_fur",
+  "name": "Holstein Leather Fur Cow",
+  "description": "Holstein Leather Fur Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Holstein_Fur",
+   "Base.CowLeather_Holstein_Fur_Tan",
+   "Base.CowLeather_Holstein_Fur_Tan_Medium",
+   "Base.CowLeather_Holstein_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.949,
+  "maxDurability": 0,
+  "icon": "HL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_holstein_leather_fur_small",
+  "name": "Holstein Leather Fur Small Cow",
+  "description": "Holstein Leather Fur Small Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Holstein_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.782,
+  "maxDurability": 0,
+  "icon": "HL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_simmental_leather",
+  "name": "Simmental Leather Cow",
+  "description": "Simmental Leather Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Simmental_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.839,
+  "maxDurability": 0,
+  "icon": "SL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_simmental_leather_fur",
+  "name": "Simmental Leather Fur Cow",
+  "description": "Simmental Leather Fur Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Simmental_Fur",
+   "Base.CowLeather_Simmental_Fur_Tan",
+   "Base.CowLeather_Simmental_Fur_Tan_Medium",
+   "Base.CowLeather_Simmental_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.797,
+  "maxDurability": 0,
+  "icon": "SL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cow_simmental_leather_fur_small",
+  "name": "Simmental Leather Fur Small Cow",
+  "description": "Simmental Leather Fur Small Cow. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.CowLeather_Simmental_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.913,
+  "maxDurability": 0,
+  "icon": "SL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_leather",
+  "name": "Leather Deer",
+  "description": "Leather Deer. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerLeather_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.912,
+  "maxDurability": 0,
+  "icon": "LD",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_leather_fur",
+  "name": "Leather Fur Deer",
+  "description": "Leather Fur Deer. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerLeather_Fur",
+   "Base.DeerLeather_Fur_Tan",
+   "Base.DeerLeather_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.913,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deer_leather_fur_small",
+  "name": "Leather Fur Small Deer",
+  "description": "Leather Fur Small Deer. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.DeerLeather_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.152,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "denim_strips",
+  "name": "Denim Strips",
+  "description": "Denim Strips. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.DenimStrips",
+   "Base.DenimStripsDirty"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.284,
+  "maxDurability": 0,
+  "icon": "DS",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "denim_strips_bundle",
+  "name": "Bundle of Denim Strips",
+  "description": "Bundle of Denim Strips. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "rare",
+  "reference": [
+   "Base.DenimStripsBundle",
+   "Base.DenimStripsDirtyBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.324,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dental_floss",
+  "name": "Dental Floss",
+  "description": "Dental Floss. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.DentalFloss"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.492,
+  "maxDurability": 0,
+  "icon": "DF",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "dental_floss",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dirtbag",
+  "name": "Dirtbag",
+  "description": "Dirtbag. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Dirtbag"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.473,
+  "maxDurability": 0,
+  "icon": "D",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "dirtbag",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dogbane",
+  "name": "Dogbane",
+  "description": "Dogbane. Plant fibre.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.Dogbane"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.104,
+  "maxDurability": 0,
+  "icon": "D",
+  "color": "#B9A65A",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#B9A65A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "doorknob",
+  "name": "Doorknob",
+  "description": "Doorknob. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.Doorknob"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "icon": "D",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "doorknob",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "drawer",
+  "name": "Drawer",
+  "description": "Drawer. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Drawer"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.46,
+  "maxDurability": 0,
+  "icon": "D",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "drawer",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "duct_tape_box",
+  "name": "Box of Duct Tapes",
+  "description": "Box of Duct Tapes. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.DuctTapeBox"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.285,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "tape_roll",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "epoxy",
+  "name": "Epoxy",
+  "description": "Epoxy. Adhesive.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Epoxy"
+  ],
+  "handling": "light",
+  "maxStack": 6,
+  "weight": 0.157,
+  "maxDurability": 0,
+  "icon": "E",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "tube",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fabric_roll_cotton",
+  "name": "Cotton Fabric Roll",
+  "description": "Cotton Fabric Roll. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.FabricRoll_Cotton"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.342,
+  "maxDurability": 0,
+  "icon": "CF",
+  "color": "#7A5634",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fabric_roll_dark_denim",
+  "name": "Dark Denim Fabric Roll",
+  "description": "Dark Denim Fabric Roll. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.FabricRoll_DenimDarkBlue"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.297,
+  "maxDurability": 0,
+  "icon": "DD",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fabric_roll_denim",
+  "name": "Denim Fabric Roll",
+  "description": "Denim Fabric Roll. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.FabricRoll_DenimBlack",
+   "Base.FabricRoll_DenimBlue"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.271,
+  "maxDurability": 0,
+  "icon": "DF",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fawn_leather",
+  "name": "Leather Fawn",
+  "description": "Leather Fawn. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.FawnLeather_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.056,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fawn_leather_fur",
+  "name": "Leather Fur Fawn",
+  "description": "Leather Fur Fawn. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.FawnLeather_Fur",
+   "Base.FawnLeather_Fur_Tan",
+   "Base.FawnLeather_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.706,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "firewood_bundle",
+  "name": "Bundle of Firewoods",
+  "description": "Bundle of Firewoods. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "rare",
+  "reference": [
+   "Base.FirewoodBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.524,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "BO",
+  "color": "#9C7048",
+  "burnSeconds": 20,
+  "art": {
+   "shape": "sticks",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flat_stone",
+  "name": "Flat Stone",
+  "description": "Flat Stone. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.FlatStone"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.118,
+  "maxDurability": 0,
+  "icon": "FS",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flax_heckled",
+  "name": "Flax Heckled",
+  "description": "Flax Heckled. Plant fibre.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.FlaxHeckled"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "icon": "FH",
+  "color": "#B9A65A",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#B9A65A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flax_scutched",
+  "name": "Flax Scutched",
+  "description": "Flax Scutched. Plant fibre.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.FlaxScutched"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.107,
+  "maxDurability": 0,
+  "icon": "FS",
+  "color": "#B9A65A",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#B9A65A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flax_tow",
+  "name": "Flax Tow",
+  "description": "Flax Tow. Plant fibre.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.FlaxTow"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.085,
+  "maxDurability": 0,
+  "icon": "FT",
+  "color": "#B9A65A",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#B9A65A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glass_panel",
+  "name": "Glass Panel",
+  "description": "Glass Panel. Glass.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "common",
+  "reference": [
+   "Base.GlassPanel"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.033,
+  "maxDurability": 0,
+  "icon": "GP",
+  "color": "#9FC4C8",
+  "art": {
+   "shape": "glass_pane",
+   "colors": [
+    "#9FC4C8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glue",
+  "name": "Glue",
+  "description": "Glue. Adhesive.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Glue"
+  ],
+  "handling": "light",
+  "maxStack": 6,
+  "weight": 0.141,
+  "maxDurability": 0,
+  "icon": "G",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "tube",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gold_sheet",
+  "name": "Gold Sheet",
+  "description": "Gold Sheet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.GoldSheet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.345,
+  "maxDurability": 0,
+  "icon": "GS",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gravelbag",
+  "name": "Gravelbag",
+  "description": "Gravelbag. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Gravelbag"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.524,
+  "maxDurability": 0,
+  "icon": "G",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "gravelbag",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gun_powder",
+  "name": "Gun Powder",
+  "description": "Gun Powder. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.GunPowder"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.549,
+  "maxDurability": 0,
+  "icon": "GP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "gun_powder",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hemp",
+  "name": "Hemp",
+  "description": "Hemp. Plant fibre.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.HempBroken"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.107,
+  "maxDurability": 0,
+  "icon": "H",
+  "color": "#B9A65A",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#B9A65A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hemp_scutched",
+  "name": "Hemp Scutched",
+  "description": "Hemp Scutched. Plant fibre.",
+  "category": "Natural",
+  "family": "construction_material",
+  "subcategory": "plant_fiber",
+  "rarity": "common",
+  "reference": [
+   "Base.HempScutched"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "icon": "HS",
+  "color": "#B9A65A",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#B9A65A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hinge",
+  "name": "Hinge",
+  "description": "Hinge. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.Hinge"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "icon": "H",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "hinge",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lamb_leather",
+  "name": "Leather Lamb",
+  "description": "Leather Lamb. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.LambLeather_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.244,
+  "maxDurability": 0,
+  "icon": "LL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lamb_leather_fur",
+  "name": "Leather Fur Lamb",
+  "description": "Leather Fur Lamb. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.LambLeather_Fur",
+   "Base.LambLeather_Fur_Tan",
+   "Base.LambLeather_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.848,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lantern_glass",
+  "name": "Glass Lantern",
+  "description": "Glass Lantern. Glass.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "common",
+  "reference": [
+   "Base.LanternGlass"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.069,
+  "maxDurability": 0,
+  "icon": "GL",
+  "color": "#9FC4C8",
+  "art": {
+   "shape": "glass_pane",
+   "colors": [
+    "#9FC4C8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_stone",
+  "name": "Large Stone",
+  "description": "Large Stone. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeStone"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.82,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "latch",
+  "name": "Latch",
+  "description": "Latch. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Latch"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.528,
+  "maxDurability": 0,
+  "icon": "L",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "latch",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leather_crude",
+  "name": "Leather Crude",
+  "description": "Leather Crude. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Leather_Crude_Medium",
+   "Base.Leather_Crude_Medium_Tan",
+   "Base.Leather_Crude_Medium_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.266,
+  "maxDurability": 0,
+  "icon": "LC",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leather_crude_large",
+  "name": "Leather Crude Large",
+  "description": "Leather Crude Large. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Leather_Crude_Large",
+   "Base.Leather_Crude_Large_Tan",
+   "Base.Leather_Crude_Large_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.275,
+  "maxDurability": 0,
+  "icon": "LC",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leather_crude_small",
+  "name": "Leather Crude Small",
+  "description": "Leather Crude Small. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Leather_Crude_Small",
+   "Base.Leather_Crude_Small_Tan",
+   "Base.Leather_Crude_Small_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.338,
+  "maxDurability": 0,
+  "icon": "LC",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leather_strips",
+  "name": "Leather Strips",
+  "description": "Leather Strips. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.LeatherStrips",
+   "Base.LeatherStripsDirty"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.291,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leather_strips_bundle",
+  "name": "Bundle of Leather Strips",
+  "description": "Bundle of Leather Strips. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "rare",
+  "reference": [
+   "Base.LeatherStripsBundle",
+   "Base.LeatherStripsDirtyBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.274,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "limestone",
+  "name": "Limestone",
+  "description": "Limestone. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.Limestone"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.205,
+  "maxDurability": 0,
+  "icon": "L",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "log_stacks",
+  "name": "Log Stacks",
+  "description": "Log Stacks. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.LogStacks2",
+   "Base.LogStacks3",
+   "Base.LogStacks4"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 1.525,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "LS",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "log",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "nails_box",
+  "name": "Box of Nails",
+  "description": "Box of Nails. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.NailsBox"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.371,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "nails_carton",
+  "name": "Carton of Nails",
+  "description": "Carton of Nails. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.NailsCarton"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.382,
+  "maxDurability": 0,
+  "icon": "CO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "nuts_bolts",
+  "name": "Nuts Bolts",
+  "description": "Nuts Bolts. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.NutsBolts"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "icon": "NB",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "bolt",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pack_frame",
+  "name": "Pack Frame",
+  "description": "Pack Frame. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.PackFrame"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.453,
+  "maxDurability": 0,
+  "icon": "PF",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "pack_frame",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pack_frame_large",
+  "name": "Large Pack Frame",
+  "description": "Large Pack Frame. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.PackFrameLarge"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.502,
+  "maxDurability": 0,
+  "icon": "LP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "pack_frame_large",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paint",
+  "name": "Paint",
+  "description": "Paint. Paint.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "paint",
+  "rarity": "common",
+  "reference": [
+   "Base.PaintBlack",
+   "Base.PaintBlue",
+   "Base.PaintBrown",
+   "Base.PaintCyan",
+   "Base.PaintGreen",
+   "Base.PaintGrey",
+   "Base.PaintOrange",
+   "Base.PaintPink",
+   "Base.PaintPurple",
+   "Base.PaintRed",
+   "Base.PaintTurquoise",
+   "Base.PaintWhite",
+   "Base.PaintYellow"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.016,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "can",
+   "colors": [
+    "#E8E6E0",
+    "#B8BCC2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paint_light",
+  "name": "Light Paint",
+  "description": "Light Paint. Paint.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "paint",
+  "rarity": "common",
+  "reference": [
+   "Base.PaintLightBlue",
+   "Base.PaintLightBrown"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.092,
+  "maxDurability": 0,
+  "icon": "LP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "can",
+   "colors": [
+    "#E8E6E0",
+    "#B8BCC2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paperclip",
+  "name": "Paper Clip",
+  "description": "Paper Clip. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Paperclip"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.538,
+  "maxDurability": 0,
+  "icon": "PC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "paperclip",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paperclip_box",
+  "name": "Box of Paper Clips",
+  "description": "Box of Paper Clips. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.PaperclipBox"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.432,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "paperclip_box",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_landrace_leather",
+  "name": "Landrace Leather Pig",
+  "description": "Landrace Leather Pig. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigLeather_Landrace_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.266,
+  "maxDurability": 0,
+  "icon": "LL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_landrace_leather_fur",
+  "name": "Landrace Leather Fur Pig",
+  "description": "Landrace Leather Fur Pig. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigLeather_Landrace_Fur",
+   "Base.PigLeather_Landrace_Fur_Tan",
+   "Base.PigLeather_Landrace_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.155,
+  "maxDurability": 0,
+  "icon": "LL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_landrace_leather_fur_small",
+  "name": "Landrace Leather Fur Small Pig",
+  "description": "Landrace Leather Fur Small Pig. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigLeather_Landrace_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.243,
+  "maxDurability": 0,
+  "icon": "LL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_leather",
+  "name": "Leather Pig",
+  "description": "Leather Pig. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigLeather_Black_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.005,
+  "maxDurability": 0,
+  "icon": "LP",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_leather_fur",
+  "name": "Leather Fur Pig",
+  "description": "Leather Fur Pig. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigLeather_Black_Fur",
+   "Base.PigLeather_Black_Fur_Tan",
+   "Base.PigLeather_Black_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.784,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pig_leather_fur_small",
+  "name": "Leather Fur Small Pig",
+  "description": "Leather Fur Small Pig. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigLeather_Black_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.209,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "piglet_landrace_leather",
+  "name": "Landrace Leather Piglet",
+  "description": "Landrace Leather Piglet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigletLeather_Landrace_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.069,
+  "maxDurability": 0,
+  "icon": "LL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "piglet_landrace_leather_fur",
+  "name": "Landrace Leather Fur Piglet",
+  "description": "Landrace Leather Fur Piglet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigletLeather_Landrace_Fur",
+   "Base.PigletLeather_Landrace_Fur_Tan",
+   "Base.PigletLeather_Landrace_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.161,
+  "maxDurability": 0,
+  "icon": "LL",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "piglet_leather",
+  "name": "Leather Piglet",
+  "description": "Leather Piglet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigletLeather_Black_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.062,
+  "maxDurability": 0,
+  "icon": "LP",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "piglet_leather_fur",
+  "name": "Leather Fur Piglet",
+  "description": "Leather Fur Piglet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.PigletLeather_Black_Fur",
+   "Base.PigletLeather_Black_Fur_Tan",
+   "Base.PigletLeather_Black_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.206,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plaster_powder",
+  "name": "Plaster Powder",
+  "description": "Plaster Powder. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasterPowder"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.805,
+  "maxDurability": 0,
+  "icon": "PP",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "sack",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "propane_tank",
+  "name": "Propane Tank",
+  "description": "Propane Tank. Gas for torches and stoves.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.PropaneTank"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 8.289,
+  "maxDurability": 0,
+  "icon": "PT",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "gas_bottle",
+   "colors": [
+    "#B8BCC2",
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_leather",
+  "name": "Leather Rabbit",
+  "description": "Leather Rabbit. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.RabbitLeather_Full",
+   "Base.RabbitLeather_Grey_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.059,
+  "maxDurability": 0,
+  "icon": "LR",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rabbit_leather_fur",
+  "name": "Leather Fur Rabbit",
+  "description": "Leather Fur Rabbit. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.RabbitLeather_Fur",
+   "Base.RabbitLeather_Fur_Tan",
+   "Base.RabbitLeather_Fur_Tan_Wet",
+   "Base.RabbitLeather_Grey_Fur",
+   "Base.RabbitLeather_Grey_Fur_Tan",
+   "Base.RabbitLeather_Grey_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.013,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "raccoon_leather",
+  "name": "Leather Raccoon",
+  "description": "Leather Raccoon. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.RaccoonLeather_Grey_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.709,
+  "maxDurability": 0,
+  "icon": "LR",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "raccoon_leather_fur",
+  "name": "Leather Fur Raccoon",
+  "description": "Leather Fur Raccoon. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.RaccoonLeather_Grey_Fur",
+   "Base.RaccoonLeather_Grey_Fur_Tan",
+   "Base.RaccoonLeather_Grey_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.04,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ripped_sheets_bundle",
+  "name": "Bundle of Ripped Sheets",
+  "description": "Bundle of Ripped Sheets. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "rare",
+  "reference": [
+   "Base.RippedSheetsBundle",
+   "Base.RippedSheetsDirtyBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#7A5634",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ripped_sheets_sterilized_bundle",
+  "name": "Bundle of Ripped Sheets Sterilizeds",
+  "description": "Bundle of Ripped Sheets Sterilizeds. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "rare",
+  "reference": [
+   "Base.RippedSheetsSterilizedBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.333,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rope_stack",
+  "name": "Rope Stack",
+  "description": "Rope Stack. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.RopeStack"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.281,
+  "maxDurability": 0,
+  "icon": "RS",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sandbag",
+  "name": "Sandbag",
+  "description": "Sandbag. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Sandbag"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.525,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "sandbag",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scotchtape",
+  "name": "Clear Tape",
+  "description": "Clear Tape. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Scotchtape"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.327,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "screws",
+  "name": "Screws",
+  "description": "Screws. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.Screws"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "screws",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "screws_box",
+  "name": "Box of Screws",
+  "description": "Box of Screws. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrewsBox"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.37,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "screws_carton",
+  "name": "Carton of Screws",
+  "description": "Carton of Screws. Hardware.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "fastener",
+  "rarity": "common",
+  "reference": [
+   "Base.ScrewsCarton"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.366,
+  "maxDurability": 0,
+  "icon": "CO",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "box",
+   "colors": [
+    "#8A8F96",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sharpened_stone",
+  "name": "Sharpened Stone",
+  "description": "Sharpened Stone. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.SharpedStone"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.043,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_leather",
+  "name": "Leather Sheep",
+  "description": "Leather Sheep. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.SheepLeather_Full"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.724,
+  "maxDurability": 0,
+  "icon": "LS",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#D9CFB8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_leather_fur",
+  "name": "Leather Fur Sheep",
+  "description": "Leather Fur Sheep. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.SheepLeather_Fur",
+   "Base.SheepLeather_Fur_Tan",
+   "Base.SheepLeather_Fur_Tan_Wet"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 2.071,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#D9CFB8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_leather_fur_small",
+  "name": "Leather Fur Small Sheep",
+  "description": "Leather Fur Small Sheep. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.SheepLeather_Fur_Tan_Small"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.978,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "hide",
+   "colors": [
+    "#D9CFB8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheet",
+  "name": "Sheet",
+  "description": "Sheet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Sheet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.263,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheet_rope",
+  "name": "Sheet Rope",
+  "description": "Sheet Rope. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.SheetRope"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.284,
+  "maxDurability": 0,
+  "icon": "SR",
+  "color": "#B8996B",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheet_rope_bundle",
+  "name": "Bundle of Sheet Ropes",
+  "description": "Bundle of Sheet Ropes. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "rare",
+  "reference": [
+   "Base.SheetRopeBundle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.341,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#B8996B",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "silver_sheet",
+  "name": "Silver Sheet",
+  "description": "Silver Sheet. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "rare",
+  "reference": [
+   "Base.SilverSheet"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.327,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "cloth",
+   "colors": [
+    "#B8BCC2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_handle",
+  "name": "Small Handle",
+  "description": "Small Handle. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallHandle"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.543,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "SH",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "pole",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spray_paint",
+  "name": "Spray Paint",
+  "description": "Spray Paint. Paint.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "paint",
+  "rarity": "common",
+  "reference": [
+   "Base.SprayPaint"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 1.089,
+  "maxDurability": 0,
+  "icon": "SP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "spray_can",
+   "colors": [
+    "#E8E6E0",
+    "#B8BCC2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_block",
+  "name": "Stone Block",
+  "description": "Stone Block. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneBlock"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.062,
+  "maxDurability": 0,
+  "icon": "SB",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_wheel",
+  "name": "Stone Wheel",
+  "description": "Stone Wheel. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneWheel"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 2.192,
+  "maxDurability": 0,
+  "icon": "SW",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_wheel_small",
+  "name": "Small Stone Wheel",
+  "description": "Small Stone Wheel. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "stone_earth",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneWheelSmall"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 1.887,
+  "maxDurability": 0,
+  "icon": "SS",
+  "color": "#B8B4AA",
+  "art": {
+   "shape": "rock",
+   "colors": [
+    "#B8B4AA"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "mining",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "string",
+  "name": "String",
+  "description": "String. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.String"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.33,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#7A5634",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tarp",
+  "name": "Tarp",
+  "description": "Tarp. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Tarp"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.285,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "tarp",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tarp_piece",
+  "name": "Tarp Piece",
+  "description": "Tarp Piece. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.TarpPiece"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.26,
+  "maxDurability": 0,
+  "icon": "TP",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "tarp",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thread",
+  "name": "Thread",
+  "description": "Thread. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Thread"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.308,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#3F5F8A",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#3F5F8A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thread_aramid",
+  "name": "Thread Aramid",
+  "description": "Thread Aramid. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Thread_Aramid"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.34,
+  "maxDurability": 0,
+  "icon": "TA",
+  "color": "#7A5634",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#7A5634"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thread_sinew",
+  "name": "Thread Sinew",
+  "description": "Thread Sinew. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Thread_Sinew"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.292,
+  "maxDurability": 0,
+  "icon": "TS",
+  "color": "#B8996B",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tire_piece",
+  "name": "Tire Piece",
+  "description": "Tire Piece. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "plastic_rubber",
+  "rarity": "common",
+  "reference": [
+   "Base.TirePiece"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.506,
+  "maxDurability": 0,
+  "icon": "TP",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "tire_piece",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "twigs",
+  "name": "Twigs",
+  "description": "Twigs. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.Twigs"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.647,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "T",
+  "color": "#9C7048",
+  "burnSeconds": 20,
+  "art": {
+   "shape": "sticks",
+   "colors": [
+    "#9C7048"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "twine",
+  "name": "Twine",
+  "description": "Twine. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Twine"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "rope_coil",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wallpaper",
+  "name": "Wallpaper",
+  "description": "Wallpaper. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Wallpaper_BlackFloral",
+   "Base.Wallpaper_GreenFloral",
+   "Base.Wallpaper_PinkFloral"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.522,
+  "maxDurability": 0,
+  "icon": "W",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wallpaper",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wallpaper_chevron",
+  "name": "Wallpaper Chevron",
+  "description": "Wallpaper Chevron. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Wallpaper_PinkChevron"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.557,
+  "maxDurability": 0,
+  "icon": "WC",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wallpaper_chevron",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wallpaper_diamond",
+  "name": "Diamond Wallpaper",
+  "description": "Diamond Wallpaper. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Wallpaper_GreenDiamond"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.572,
+  "maxDurability": 0,
+  "icon": "DW",
+  "color": "#DDEEF5",
+  "art": {
+   "shape": "wallpaper_diamond",
+   "colors": [
+    "#DDEEF5"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wallpaper_stripe",
+  "name": "Wallpaper Stripe",
+  "description": "Wallpaper Stripe. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Wallpaper_BeigeStripe",
+   "Base.Wallpaper_BlueStripe"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.543,
+  "maxDurability": 0,
+  "icon": "WS",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wallpaper_stripe",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "welding_rods",
+  "name": "Welding Rods",
+  "description": "Welding Rods. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.WeldingRods"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.489,
+  "maxDurability": 0,
+  "icon": "WR",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "welding_rods",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wire",
+  "name": "Wire",
+  "description": "Wire. A component.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Wire"
+  ],
+  "handling": "light",
+  "maxStack": 10,
+  "weight": 0.575,
+  "maxDurability": 0,
+  "icon": "W",
+  "color": "#8A8F96",
+  "art": {
+   "shape": "wire",
+   "colors": [
+    "#8A8F96"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_bar_cast_mold",
+  "name": "Wooden Bar Cast Mold",
+  "description": "Wooden Bar Cast Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenBarCastMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.559,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WB",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_brick_mold",
+  "name": "Wooden Brick Mold",
+  "description": "Wooden Brick Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenBrickMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.591,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WB",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_ingot_cast_mold",
+  "name": "Wooden Ingot Cast Mold",
+  "description": "Wooden Ingot Cast Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenIngotCastMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.649,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WI",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_shingle_mold",
+  "name": "Wooden Shingle Mold",
+  "description": "Wooden Shingle Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenShingleMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.674,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WS",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_tile_mold",
+  "name": "Wooden Tile Mold",
+  "description": "Wooden Tile Mold. Building material.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "wood",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenTileMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.538,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WT",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "woodglue",
+  "name": "Wood Glue",
+  "description": "Wood Glue. Adhesive.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.Woodglue"
+  ],
+  "handling": "light",
+  "maxStack": 6,
+  "weight": 0.135,
+  "maxDurability": 0,
+  "icon": "WG",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "tube",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wool",
+  "name": "Wool",
+  "description": "Wool. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.WoolRaw"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.321,
+  "maxDurability": 0,
+  "icon": "W",
+  "color": "#D9CFB8",
+  "art": {
+   "shape": "fiber",
+   "colors": [
+    "#D9CFB8"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "yarn",
+  "name": "Yarn",
+  "description": "Yarn. Material for sewing and building.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "textile",
+  "rarity": "common",
+  "reference": [
+   "Base.Yarn"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.317,
+  "maxDurability": 0,
+  "icon": "Y",
+  "color": "#B8996B",
+  "art": {
+   "shape": "yarn",
+   "colors": [
+    "#B8996B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

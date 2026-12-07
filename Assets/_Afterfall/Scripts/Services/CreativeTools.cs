@@ -74,17 +74,20 @@ namespace Afterfall.Services
         // ------------------------------------------------------------------ item browser
 
         /// <summary>
-        /// Items from the real catalogue whose name, id or tags contain <paramref name="query"/>
-        /// (case-insensitive), optionally in one category, ordered by category then name. New
-        /// content appears here automatically; nothing is listed by hand.
+        /// Items from the real catalogue whose name, id, tags, family, subcategory or material contain
+        /// <paramref name="query"/> (case-insensitive), optionally in one category, one family
+        /// (<see cref="ItemFamilies.All"/>) and with one capability (<see cref="ItemFamilies.CapabilityNames"/>),
+        /// ordered by category then name. New content appears here automatically; nothing is listed by hand.
         /// </summary>
-        public List<ItemDefinition> SearchItems(string query, ItemCategory? category = null)
+        public List<ItemDefinition> SearchItems(string query, ItemCategory? category = null, string family = null, string capability = null)
         {
             string q = (query ?? "").Trim();
             var result = new List<ItemDefinition>();
             foreach (ItemDefinition d in _session.Content.Items.All)
             {
                 if (category.HasValue && d.Category != category.Value) continue;
+                if (!string.IsNullOrEmpty(family) && !string.Equals(d.Family, family, StringComparison.Ordinal)) continue;
+                if (!string.IsNullOrEmpty(capability) && !ItemFamilies.HasCapability(d, capability)) continue;
                 if (q.Length > 0 && !Matches(d, q)) continue;
                 result.Add(d);
             }
@@ -100,6 +103,9 @@ namespace Afterfall.Services
         {
             if (d.Name.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
             if (d.Id.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (!string.IsNullOrEmpty(d.Family) && d.Family.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (!string.IsNullOrEmpty(d.Subcategory) && d.Subcategory.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
+            if (!string.IsNullOrEmpty(d.Material) && d.Material.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;
             if (d.Tags != null)
                 foreach (string t in d.Tags)
                     if (t.IndexOf(q, StringComparison.OrdinalIgnoreCase) >= 0) return true;

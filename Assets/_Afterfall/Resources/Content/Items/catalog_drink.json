@@ -1,0 +1,3807 @@
+[
+ {
+  "id": "beer_bottle",
+  "name": "Beer Bottle",
+  "description": "Beer Bottle. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.BeerBottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "BB",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "beer",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "beer_can",
+  "name": "Beer Can",
+  "description": "Beer Can. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.BeerCan",
+   "Base.BeerCanEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "BC",
+  "color": "#B03A2E",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "beer",
+   "startsMl": 330
+  },
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#B03A2E",
+    "#EDE6D8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "beer_imported",
+  "name": "Imported Beer",
+  "description": "Imported Beer. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.BeerImported"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "IB",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "beer",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bitters",
+  "name": "Bitters",
+  "description": "Bitters. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Bitters"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "B",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brandy",
+  "name": "Brandy",
+  "description": "Brandy. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Brandy"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "B",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "champagne",
+  "name": "Champagne",
+  "description": "Champagne. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "rare",
+  "reference": [
+   "Base.Champagne"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "C",
+  "color": "#3E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#7A2E3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cider",
+  "name": "Cider",
+  "description": "Cider. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Cider"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "C",
+  "color": "#3E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#7A2E3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "coffee_liqueur",
+  "name": "Coffee Liqueur",
+  "description": "Coffee Liqueur. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.CoffeeLiquer"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "CL",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "curacao",
+  "name": "Curacao",
+  "description": "Curacao. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Curacao"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "C",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fudge_ice_pop",
+  "name": "Fudge Ice Soda",
+  "description": "Fudge Ice Soda. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "soft_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.FudgeePop",
+   "Base.FudgeePop_Melted"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "FI",
+  "color": "#E2B93B",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "soda",
+   "startsMl": 330
+  },
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#E2B93B",
+    "#EDE6D8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gin",
+  "name": "Gin",
+  "description": "Gin. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Gin"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "G",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "grenadine",
+  "name": "Grenadine",
+  "description": "Grenadine. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Grenadine"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "G",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_drink",
+  "name": "Hot Drink",
+  "description": "Hot Drink. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "hot_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.HotDrink",
+   "Base.HotDrinkCopper",
+   "Base.HotDrinkGold",
+   "Base.HotDrinkRed",
+   "Base.HotDrinkSilver",
+   "Base.HotDrinkSpiffo",
+   "Base.HotDrinkWhite"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "HD",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "coffee",
+   "startsMl": 300
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#B8BCC2",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_drink_clay",
+  "name": "Clay Hot Drink",
+  "description": "Clay Hot Drink. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "hot_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.HotDrinkClay"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "CH",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "coffee",
+   "startsMl": 300
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#B8BCC2",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_drink_metal",
+  "name": "Metal Hot Drink",
+  "description": "Metal Hot Drink. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "hot_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.HotDrinkMetal"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "MH",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "coffee",
+   "startsMl": 300
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#B8BCC2",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_drink_tea",
+  "name": "Hot Drink Tea",
+  "description": "Hot Drink Tea. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "hot_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.HotDrinkTea"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "HD",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "tea",
+   "startsMl": 300
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#B8BCC2",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_drink_tea_ceramic",
+  "name": "Ceramic Hot Drink Tea",
+  "description": "Ceramic Hot Drink Tea. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "hot_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.HotDrinkTeaCeramic"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "CH",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "tea",
+   "startsMl": 300
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#B8BCC2",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hot_drink_tumbler",
+  "name": "Hot Drink Tumbler",
+  "description": "Hot Drink Tumbler. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "hot_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.HotDrinkTumbler"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "HD",
+  "color": "#E8E6E0",
+  "fluid": {
+   "capacityMl": 300,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "coffee",
+   "startsMl": 300
+  },
+  "art": {
+   "shape": "mug",
+   "colors": [
+    "#E8E6E0",
+    "#B03A2E",
+    "#B8BCC2",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice",
+  "name": "Juice",
+  "description": "Juice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceOrange"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "J",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_box",
+  "name": "Juice Box",
+  "description": "Juice Box. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceBox",
+   "Base.JuiceBoxOrange"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "JB",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 200,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 200
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_box_apple",
+  "name": "Apple Box",
+  "description": "Apple Box. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceBoxApple"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "AB",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 200,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 200
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#B5342C"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_box_fruitpunch",
+  "name": "Fruit Punch Box",
+  "description": "Fruit Punch Box. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceBoxFruitpunch"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "FP",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 200,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 200
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_cranberry",
+  "name": "Cranberry Juice",
+  "description": "Cranberry Juice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceCranberry"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "CJ",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_fruitpunch",
+  "name": "Fruit Punch Juice",
+  "description": "Fruit Punch Juice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceFruitpunch"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "FP",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_grape",
+  "name": "Grape Juice",
+  "description": "Grape Juice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceGrape"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "GJ",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#5E2E6E"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_lemon",
+  "name": "Lemon Juice",
+  "description": "Lemon Juice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceLemon"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "LJ",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#E8D44A"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "juice_tomato",
+  "name": "Tomato Juice",
+  "description": "Tomato Juice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "juice",
+  "rarity": "common",
+  "reference": [
+   "Base.JuiceTomato"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "TJ",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "fruit_juice",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#C8382A"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "milk",
+  "name": "Milk",
+  "description": "Milk. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "milk",
+  "rarity": "common",
+  "reference": [
+   "Base.Milk"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "M",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "milk",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "milk_bottle",
+  "name": "Milk Bottle",
+  "description": "Milk Bottle. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "milk",
+  "rarity": "common",
+  "reference": [
+   "Base.MilkBottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "MB",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "milk",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "milk_chocolate_personalsized",
+  "name": "Chocolate Milk Personalsized",
+  "description": "Chocolate Milk Personalsized. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "milk",
+  "rarity": "common",
+  "reference": [
+   "Base.MilkChocolate_Personalsized"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "CM",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "milk",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#5A3A24"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "milk_personalsized",
+  "name": "Milk Personalsized",
+  "description": "Milk Personalsized. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "milk",
+  "rarity": "common",
+  "reference": [
+   "Base.Milk_Personalsized"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "MP",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 1000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "milk",
+   "startsMl": 1000
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pop",
+  "name": "Soda",
+  "description": "Soda. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "soft_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.Pop",
+   "Base.Pop2",
+   "Base.Pop2Empty",
+   "Base.Pop3",
+   "Base.Pop3Empty",
+   "Base.PopEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "S",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "soda",
+   "startsMl": 330
+  },
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#2E5E9E",
+    "#EDE6D8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pop_bottle",
+  "name": "Soda Bottle",
+  "description": "Soda Bottle. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "soft_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.PopBottle"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "SB",
+  "color": "#9FC4E0",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "soda",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#9FC4E0",
+    "#E8E6E0",
+    "#2E5E9E",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 0,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pop_bottle_rare",
+  "name": "Rare Soda Bottle",
+  "description": "Rare Soda Bottle. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "soft_drink",
+  "rarity": "rare",
+  "reference": [
+   "Base.PopBottleRare"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "RS",
+  "color": "#9FC4E0",
+  "fluid": {
+   "capacityMl": 500,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "soda",
+   "startsMl": 500
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#9FC4E0",
+    "#E8E6E0",
+    "#2E5E9E",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 0,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "port",
+  "name": "Port",
+  "description": "Port. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Port"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "P",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rum",
+  "name": "Rum",
+  "description": "Rum. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Rum"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "R",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scotch",
+  "name": "Scotch",
+  "description": "Scotch. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Scotch"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "S",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sherry",
+  "name": "Sherry",
+  "description": "Sherry. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Sherry"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "S",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "simple_syrup",
+  "name": "Simple Syrup",
+  "description": "Simple Syrup. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "soft_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.SimpleSyrup"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "SS",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "soda",
+   "startsMl": 330
+  },
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#3E7B3A",
+    "#EDE6D8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "soda_can",
+  "name": "Soda Can",
+  "description": "Soda Can. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "soft_drink",
+  "rarity": "common",
+  "reference": [
+   "Base.SodaCan"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "SC",
+  "color": "#E2B93B",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "soda",
+   "startsMl": 330
+  },
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#E2B93B",
+    "#EDE6D8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tequila",
+  "name": "Tequila",
+  "description": "Tequila. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Tequila"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "T",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vermouth",
+  "name": "Vermouth",
+  "description": "Vermouth. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Vermouth"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "V",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vodka",
+  "name": "Vodka",
+  "description": "Vodka. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Vodka"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "V",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_pot_pasta",
+  "name": "Water Pot Pasta",
+  "description": "Water Pot Pasta. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterPotPasta"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WP",
+  "color": "#5E6166",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "water",
+   "startsMl": 2000
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#5E6166",
+    "#5E6166",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_pot_pasta_forged",
+  "name": "Water Pot Pasta Forged",
+  "description": "Water Pot Pasta Forged. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterPotForgedPasta"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WP",
+  "color": "#5E6166",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "water",
+   "startsMl": 2000
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#5E6166",
+    "#5E6166",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_pot_rice",
+  "name": "Water Pot Rice",
+  "description": "Water Pot Rice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterPotRice"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WP",
+  "color": "#5E6166",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "water",
+   "startsMl": 2000
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#5E6166",
+    "#5E6166",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_pot_rice_forged",
+  "name": "Water Pot Rice Forged",
+  "description": "Water Pot Rice Forged. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterPotForgedRice"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WP",
+  "color": "#5E6166",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "water",
+   "startsMl": 2000
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#5E6166",
+    "#5E6166",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_ration_can",
+  "name": "Water Ration Can",
+  "description": "Water Ration Can. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterRationCan",
+   "Base.WaterRationCanEmpty"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WR",
+  "color": "#2E5E9E",
+  "fluid": {
+   "capacityMl": 330,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "water",
+   "startsMl": 330
+  },
+  "art": {
+   "shape": "drink_can",
+   "colors": [
+    "#2E5E9E",
+    "#EDE6D8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_saucepan_pasta",
+  "name": "Water Saucepan Pasta",
+  "description": "Water Saucepan Pasta. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterSaucepanPasta",
+   "Base.WaterSaucepanPastaCopper"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WS",
+  "color": "#5E6166",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "water",
+   "startsMl": 2000
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#5E6166",
+    "#5E6166",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_saucepan_rice",
+  "name": "Water Saucepan Rice",
+  "description": "Water Saucepan Rice. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "water",
+  "rarity": "common",
+  "reference": [
+   "Base.WaterSaucepanRice",
+   "Base.WaterSaucepanRiceCopper"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WS",
+  "color": "#5E6166",
+  "fluid": {
+   "capacityMl": 2000,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": true,
+   "startsWith": "water",
+   "startsMl": 2000
+  },
+  "art": {
+   "shape": "pot",
+   "colors": [
+    "#5E6166",
+    "#5E6166",
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "fridge",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "whiskey",
+  "name": "Whiskey",
+  "description": "Whiskey. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Whiskey"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "W",
+  "color": "#8E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "spirits",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#8E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C98A3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wine",
+  "name": "Wine",
+  "description": "Wine. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.Wine",
+   "Base.Wine2",
+   "Base.Wine2Open",
+   "Base.WineOpen"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "W",
+  "color": "#3E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#7A2E3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wine_aged",
+  "name": "Aged Wine",
+  "description": "Aged Wine. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "rare",
+  "reference": [
+   "Base.WineAged"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "AW",
+  "color": "#3E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#7A2E3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wine_box",
+  "name": "Wine Box",
+  "description": "Wine Box. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.WineBox"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WB",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wine_boxed",
+  "name": "Boxed Wine",
+  "description": "Boxed Wine. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.WineRed_Boxed",
+   "Base.WineWhite_Boxed"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.06,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "BW",
+  "color": "#EDE6D8",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "carton",
+   "colors": [
+    "#EDE6D8",
+    "#3E7BB8"
+   ],
+   "p": {
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wine_screwtop",
+  "name": "Wine Screwtop",
+  "description": "Wine Screwtop. Drink it, or pour it out to use the container.",
+  "category": "FoodMedicine",
+  "family": "drink",
+  "subcategory": "alcohol",
+  "rarity": "common",
+  "reference": [
+   "Base.WineScrewtop"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "drink"
+  ],
+  "icon": "WS",
+  "color": "#3E5A2A",
+  "fluid": {
+   "capacityMl": 750,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "wine",
+   "startsMl": 750
+  },
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#3E5A2A",
+    "#E8E6E0",
+    "#B8BCC2",
+    "#7A2E3A"
+   ],
+   "p": {
+    "glass": 1,
+    "fill": 0.8
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.5,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

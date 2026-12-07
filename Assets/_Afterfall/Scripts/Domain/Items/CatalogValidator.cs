@@ -22,6 +22,36 @@ namespace Afterfall.Domain.Items
 
         public static bool IsFamily(string f) => f != null && FamilySet.Contains(f);
 
+        /// <summary>The capability names the creative browser filters by.</summary>
+        public static readonly string[] CapabilityNames = { "food", "drink", "medicine", "tool", "weapon", "wearable", "container", "readable", "fuel" };
+
+        /// <summary>Whether an item has a capability of <see cref="CapabilityNames"/>.</summary>
+        public static bool HasCapability(ItemDefinition d, string capability)
+        {
+            switch (capability)
+            {
+                case "food": return d.Food != null;
+                case "drink": return d.Fluid != null;
+                case "medicine": return d.Consumable != null && d.Food == null;
+                case "tool": return d.Tool != null && (d.Tool.GatherPower > 0f || (d.Tool.Actions != null && d.Tool.Actions.Length > 0));
+                case "weapon": return d.Tool != null && d.Tool.Damage > 0f;
+                case "wearable": return d.Wear != null;
+                case "container": return d.Container != null;
+                case "readable": return d.Readable != null;
+                case "fuel": return d.BurnSeconds > 0f || d.EnergyKJ > 0f;
+                default: return false;
+            }
+        }
+
+        /// <summary>The capabilities an item has, for display ("food, fuel").</summary>
+        public static List<string> CapabilitiesOf(ItemDefinition d)
+        {
+            var list = new List<string>();
+            foreach (string c in CapabilityNames)
+                if (HasCapability(d, c)) list.Add(c);
+            return list;
+        }
+
         /// <summary>Multiplier on an item's loot weight from its rarity.</summary>
         public static float RarityWeight(string rarity)
         {
@@ -62,6 +92,13 @@ namespace Afterfall.Domain.Items
                 if (i.Wear != null) CheckWear(i, who, errors);
                 if (i.Container != null) CheckContainer(i, who, errors);
                 if (i.Readable != null) CheckReadable(db, i, who, errors);
+                if (i.Salvage != null)
+                    foreach (ItemAmount a in i.Salvage)
+                    {
+                        if (!db.Items.Contains(a.ItemId)) errors.Add($"{who}: breaks down into unknown item '{a.ItemId}'.");
+                        else if (a.ItemId == i.Id) errors.Add($"{who}: breaks down into itself.");
+                        if (a.Quantity < 1) errors.Add($"{who}: salvage amounts must be at least 1.");
+                    }
                 if (i.Tool != null)
                 {
                     if (i.Tool.Damage < 0f || i.Tool.Range <= 0f || i.Tool.Cooldown <= 0f) errors.Add($"{who}: tool needs non-negative damage and positive range and cooldown.");

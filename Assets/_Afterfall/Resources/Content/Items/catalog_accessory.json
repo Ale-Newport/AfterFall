@@ -1,0 +1,6086 @@
+[
+ {
+  "id": "belly_button_dangle",
+  "name": "Dangle",
+  "description": "Dangle. Worn on the face.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.BellyButton_DangleGold",
+   "Base.BellyButton_DangleSilver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.103,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "D",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_dangle_diamond",
+  "name": "Diamond Dangle",
+  "description": "Diamond Dangle. Worn on the face.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.BellyButton_DangleSilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.091,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DD",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#DDEEF5",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_dangle_ruby",
+  "name": "Ruby Dangle",
+  "description": "Ruby Dangle. Worn on the face.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.BellyButton_DangleGoldRuby"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.109,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RD",
+  "color": "#A11B2E",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#A11B2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_ring",
+  "name": "Ring Navel",
+  "description": "Ring Navel. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.BellyButton_RingGold",
+   "Base.BellyButton_RingSilver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RN",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_ring_amethyst",
+  "name": "Amethyst Ring Navel",
+  "description": "Amethyst Ring Navel. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.BellyButton_RingSilverAmethyst"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "AR",
+  "color": "#8E5AB0",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#8E5AB0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_ring_diamond",
+  "name": "Diamond Ring Navel",
+  "description": "Diamond Ring Navel. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.BellyButton_RingGoldDiamond",
+   "Base.BellyButton_RingSilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DR",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#DDEEF5",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_ring_ruby",
+  "name": "Ruby Ring Navel",
+  "description": "Ruby Ring Navel. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.BellyButton_RingGoldRuby",
+   "Base.BellyButton_RingSilverRuby"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RR",
+  "color": "#A11B2E",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#A11B2E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_stud",
+  "name": "Stud",
+  "description": "Stud. Worn on the face.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.BellyButton_StudGold",
+   "Base.BellyButton_StudSilver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.111,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "S",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.0,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "belly_button_stud_diamond",
+  "name": "Diamond Stud",
+  "description": "Diamond Stud. Worn on the face.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.BellyButton_StudGoldDiamond",
+   "Base.BellyButton_StudSilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.107,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DS",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Face",
+   "insulation": 0.9,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#DDEEF5",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bracelet_bangle",
+  "name": "Bangle Bracelet",
+  "description": "Bangle Bracelet. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Bracelet_BangleLeftGold",
+   "Base.Bracelet_BangleLeftSilver",
+   "Base.Bracelet_BangleRightGold",
+   "Base.Bracelet_BangleRightSilver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "BB",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "bracelet",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bracelet_chain",
+  "name": "Chain Bracelet",
+  "description": "Chain Bracelet. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Bracelet_ChainLeftGold",
+   "Base.Bracelet_ChainLeftSilver",
+   "Base.Bracelet_ChainRightGold",
+   "Base.Bracelet_ChainRightSilver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CB",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "bracelet",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bracelet_friendship",
+  "name": "Friendship Bracelet",
+  "description": "Friendship Bracelet. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Bracelet_LeftFriendshipTINT",
+   "Base.Bracelet_RightFriendshipTINT"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "FB",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "bracelet",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cuirass_basic_bone",
+  "name": "Basic Bone Cuirass",
+  "description": "Basic Bone Cuirass. Worn on the body, over everything.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Cuirass_BasicBone"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.898,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "BB",
+  "color": "#E3D9C1",
+  "wear": {
+   "slot": "TorsoOuter",
+   "insulation": 5.4,
+   "wind": 0.5,
+   "water": 0.3,
+   "scratch": 20,
+   "bite": 8,
+   "mobility": 0.85,
+   "covers": [
+    "torso",
+    "arms"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "jacket",
+   "colors": [
+    "#E3D9C1",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:3"
+  ]
+ },
+ {
+  "id": "earring_loop_top_small",
+  "name": "Small Loop Top",
+  "description": "Small Loop Top. Worn on the ears.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Earring_LoopSmall_Gold_Top",
+   "Base.Earring_LoopSmall_Silver_Top"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SL",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Ears",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "earrings",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses",
+  "name": "Glasses",
+  "description": "Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses",
+   "Base.Glasses_Normal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "G",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_3d_glasses",
+  "name": "3d Glasses",
+  "description": "3d Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_3dGlasses"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "3G",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#26262A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_70s",
+  "name": "1970s Glasses",
+  "description": "1970s Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_70s_Gold"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "1G",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B8996B",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_aviators",
+  "name": "Aviators Glasses",
+  "description": "Aviators Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Aviators"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "AG",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B8996B",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cats_eye",
+  "name": "Cats Eye Glasses",
+  "description": "Cats Eye Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_CatsEye"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CE",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7D7F82",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cats_eye_sun",
+  "name": "Cats Eye Sunglasses",
+  "description": "Cats Eye Sunglasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_CatsEye_Sun"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CE",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7D7F82",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic",
+  "name": "Cosmetic Glasses",
+  "description": "Cosmetic Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_Normal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CG",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#6E4A8E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic_70s",
+  "name": "Cosmetic 1970s Glasses",
+  "description": "Cosmetic 1970s Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_70s_Gold"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.052,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "C1",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#6E4A8E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic_cats_eye",
+  "name": "Cosmetic Cats Eye Glasses",
+  "description": "Cosmetic Cats Eye Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_CatsEye"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CC",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3F5F8A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic_horn_rimmed",
+  "name": "Cosmetic Horn Rimmed Glasses",
+  "description": "Cosmetic Horn Rimmed Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_Normal_HornRimmed"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CH",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3E7B3A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic_monocle",
+  "name": "Cosmetic Monocle",
+  "description": "Cosmetic Monocle. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_MonocleLeft",
+   "Base.Glasses_Cosmetic_MonocleRight"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CM",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#26262A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic_moon",
+  "name": "Cosmetic Moon Glasses",
+  "description": "Cosmetic Moon Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_HalfMoon"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CM",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#6E4A8E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_cosmetic_round",
+  "name": "Cosmetic Round Glasses",
+  "description": "Cosmetic Round Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Cosmetic_Round_Normal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CR",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3F5F8A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_eyepatch",
+  "name": "Eye Patch Glasses",
+  "description": "Eye Patch Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Eyepatch_Left",
+   "Base.Glasses_Eyepatch_Right"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "EP",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7D7F82",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_groucho",
+  "name": "Groucho Glasses",
+  "description": "Groucho Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Groucho"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "GG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7A5634",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_horn_rimmed",
+  "name": "Horn Rimmed Glasses",
+  "description": "Horn Rimmed Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Normal_HornRimmed"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "HR",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B03A2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_macho",
+  "name": "Macho Glasses",
+  "description": "Macho Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Macho"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "MG",
+  "color": "#6E4A8E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#6E4A8E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_monocle",
+  "name": "Monocle",
+  "description": "Monocle. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_MonocleLeft",
+   "Base.Glasses_MonocleRight"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B03A2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_moon",
+  "name": "Moon Glasses",
+  "description": "Moon Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_HalfMoon"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.052,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "MG",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3E7B3A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_novelty_xray",
+  "name": "Novelty X-Ray Glasses",
+  "description": "Novelty X-Ray Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Novelty_Xray"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "NX",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B03A2E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_oversized",
+  "name": "Oversized Glasses",
+  "description": "Oversized Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_JackieO"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "OG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7A5634",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription",
+  "name": "Prescription Glasses",
+  "description": "Prescription Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PG",
+  "color": "#3E7B3A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3E7B3A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription_aviators",
+  "name": "Prescription Aviators Glasses",
+  "description": "Prescription Aviators Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription_Aviators"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PA",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription_cats_eye_sun",
+  "name": "Prescription Cats Eye Sunglasses",
+  "description": "Prescription Cats Eye Sunglasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription_CatsEye_Sun"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PC",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B8996B",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription_oversized",
+  "name": "Prescription Oversized Glasses",
+  "description": "Prescription Oversized Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription_JackieO"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PO",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3F5F8A",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription_round_shades",
+  "name": "Prescription Round Shades",
+  "description": "Prescription Round Shades. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription_Round_Shades"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PR",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7D7F82",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "sun": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription_shooting",
+  "name": "Prescription Shooting Glasses",
+  "description": "Prescription Shooting Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription_Shooting"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PS",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B8996B",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_prescription_sun",
+  "name": "Prescription Sunglasses",
+  "description": "Prescription Sunglasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Prescription_Sun"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PS",
+  "color": "#7D7F82",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7D7F82",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_reading",
+  "name": "Reading Glasses",
+  "description": "Reading Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Reading"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RG",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B03A2E",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_round",
+  "name": "Round Glasses",
+  "description": "Round Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Round_Normal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#7A5634",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_round_holo_skulls",
+  "name": "Round Holo Skulls Glasses",
+  "description": "Round Holo Skulls Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Round_HoloSkulls"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RH",
+  "color": "#9FB8E0",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#9FB8E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_round_shades",
+  "name": "Round Shades",
+  "description": "Round Shades. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Round_Shades"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RS",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B8996B",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "sun": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_safety_goggles",
+  "name": "Safety Goggles",
+  "description": "Safety Goggles. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_SafetyGoggles"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SG",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "goggles",
+   "colors": [
+    "#26262A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_shooting",
+  "name": "Shooting Glasses",
+  "description": "Shooting Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Shooting"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SG",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3F5F8A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_ski_goggles",
+  "name": "Ski Goggles",
+  "description": "Ski Goggles. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_SkiGoggles"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "goggles",
+   "colors": [
+    "#7A5634",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_sun",
+  "name": "Sunglasses",
+  "description": "Sunglasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Sun"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "S",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#B03A2E",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_sun_cheap",
+  "name": "Cheap Sunglasses",
+  "description": "Cheap Sunglasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_SunCheap"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CS",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_swimming_goggles",
+  "name": "Swimming Goggles",
+  "description": "Swimming Goggles. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_SwimmingGoggles"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.049,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SG",
+  "color": "#B03A2E",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "goggles",
+   "colors": [
+    "#B03A2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_venetian",
+  "name": "Venetian Glasses",
+  "description": "Venetian Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_Venetian"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "VG",
+  "color": "#E8E6E0",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_wave",
+  "name": "Wave Glasses",
+  "description": "Wave Glasses. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_NewWave"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "WG",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "glasses",
+   "colors": [
+    "#3F5F8A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "glasses_welding_goggles",
+  "name": "Welding Goggles",
+  "description": "Welding Goggles. Worn on the eyes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "eyewear",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Glasses_OldWeldingGoggles"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "WG",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Eyes",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "eyes"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "goggles",
+   "colors": [
+    "#7A5634",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "holster_ankle",
+  "name": "Holster Ankle",
+  "description": "Holster Ankle. Worn on the legs, over clothes.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.HolsterAnkle"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.712,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "HA",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "LegGuard",
+   "insulation": 0.0,
+   "wind": 0.1,
+   "water": 0,
+   "scratch": 35,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [
+    "legs"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "pads",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "cloth:1"
+  ]
+ },
+ {
+  "id": "locket",
+  "name": "Locket",
+  "description": "Locket. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Locket"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "L",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "medal",
+  "name": "Medal",
+  "description": "Medal. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Medal_Bronze",
+   "Base.Medal_Gold",
+   "Base.Medal_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "M",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace",
+  "name": "Necklace",
+  "description": "Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_Gold",
+   "Base.Necklace_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "N",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_amber_long",
+  "name": "Amber Long Necklace",
+  "description": "Amber Long Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_Amber"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "AL",
+  "color": "#D08A1E",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#D08A1E",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_boar_tusk",
+  "name": "Boar Tusk Necklace",
+  "description": "Boar Tusk Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_BoarTusk"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.057,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "BT",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_boar_tusk_multi",
+  "name": "Boar Tusk Multi Necklace",
+  "description": "Boar Tusk Multi Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_BoarTusk_Multi"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "BT",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_crucifix",
+  "name": "Crucifix Necklace",
+  "description": "Crucifix Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_Crucifix",
+   "Base.Necklace_SilverCrucifix"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CN",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_diamond",
+  "name": "Diamond Necklace",
+  "description": "Diamond Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Necklace_GoldDiamond",
+   "Base.Necklace_SilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DN",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#DDEEF5",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_diamond_long",
+  "name": "Diamond Long Necklace",
+  "description": "Diamond Long Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.NecklaceLong_GoldDiamond",
+   "Base.NecklaceLong_SilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DL",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#DDEEF5",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_dog_tag",
+  "name": "Dog Tag Necklace",
+  "description": "Dog Tag Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_DogTag",
+   "Base.Necklace_DogTag_Female",
+   "Base.Necklace_DogTag_Male"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DT",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_emerald_long",
+  "name": "Emerald Long Necklace",
+  "description": "Emerald Long Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.NecklaceLong_SilverEmerald"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "EL",
+  "color": "#1E8A5A",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#1E8A5A",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_long",
+  "name": "Long Necklace",
+  "description": "Long Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_Gold",
+   "Base.NecklaceLong_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.049,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "LN",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_pearl",
+  "name": "Pearl Necklace",
+  "description": "Pearl Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.Necklace_Pearl"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "PN",
+  "color": "#EDE6DA",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#EDE6DA",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_ruby",
+  "name": "Ruby Necklace",
+  "description": "Ruby Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.Necklace_GoldRuby"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RN",
+  "color": "#A11B2E",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#A11B2E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_sapphire",
+  "name": "Sapphire Necklace",
+  "description": "Sapphire Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.Necklace_SilverSapphire"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SN",
+  "color": "#1F4FA0",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#1F4FA0",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_sapphire_long",
+  "name": "Sapphire Long Necklace",
+  "description": "Sapphire Long Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.NecklaceLong_SilverSapphire"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.05,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SL",
+  "color": "#1F4FA0",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#1F4FA0",
+    "#C9A227",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_long_small",
+  "name": "Long Small Skull Necklace",
+  "description": "Long Small Skull Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_SkullSmall"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "LS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_mammal",
+  "name": "Skull Mammal Necklace",
+  "description": "Skull Mammal Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_SkullMammal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.055,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SM",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_mammal_long",
+  "name": "Long Skull Mammal Necklace",
+  "description": "Long Skull Mammal Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_SkullMammal"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.044,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "LS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_mammal_multi",
+  "name": "Skull Mammal Multi Necklace",
+  "description": "Skull Mammal Multi Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_SkullMammal_Multi"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SM",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_mammal_multi_long",
+  "name": "Long Skull Mammal Multi Necklace",
+  "description": "Long Skull Mammal Multi Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_SkullMammal_Multi"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "LS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_multi_long_small",
+  "name": "Long Small Skull Multi Necklace",
+  "description": "Long Small Skull Multi Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_SkullSmall_Multi"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.053,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "LS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_multi_small",
+  "name": "Small Skull Multi Necklace",
+  "description": "Small Skull Multi Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_SkullSmall_Multi"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.047,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.0,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_skull_small",
+  "name": "Small Skull Necklace",
+  "description": "Small Skull Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_SkullSmall"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "SS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 1.1,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_teeth",
+  "name": "Teeth Necklace",
+  "description": "Teeth Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_Teeth"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "TN",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_teeth_long",
+  "name": "Long Teeth Necklace",
+  "description": "Long Teeth Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NecklaceLong_Teeth"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "LT",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ],
+   "p": {
+    "length": 1.0
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "necklace_yin_yang",
+  "name": "Yin Yang Necklace",
+  "description": "Yin Yang Necklace. Worn on the neck.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Necklace_YingYang"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "YY",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Neck",
+   "insulation": 0.9,
+   "wind": 0.2,
+   "water": 0,
+   "scratch": 2,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "neck"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "necklace",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "nose_ring",
+  "name": "Nose Ring",
+  "description": "Nose Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NoseRing_Gold",
+   "Base.NoseRing_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "NR",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "nose_stud",
+  "name": "Nose Stud",
+  "description": "Nose Stud. Worn on the face.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.NoseStud_Gold",
+   "Base.NoseStud_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.095,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "NS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Face",
+   "insulation": 1.1,
+   "wind": 0.3,
+   "water": 0.1,
+   "scratch": 5,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [
+    "face"
+   ],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "face_mask",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_finger",
+  "name": "Finger Ring",
+  "description": "Finger Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Ring_Left_RingFinger_Gold",
+   "Base.Ring_Left_RingFinger_Silver",
+   "Base.Ring_Right_RingFinger_Gold",
+   "Base.Ring_Right_RingFinger_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "FR",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#C9A227",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_finger_diamond",
+  "name": "Diamond Finger Ring",
+  "description": "Diamond Finger Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Ring_Left_RingFinger_GoldDiamond",
+   "Base.Ring_Left_RingFinger_SilverDiamond",
+   "Base.Ring_Right_RingFinger_GoldDiamond",
+   "Base.Ring_Right_RingFinger_SilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DF",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#DDEEF5",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_finger_ruby",
+  "name": "Ruby Finger Ring",
+  "description": "Ruby Finger Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.Ring_Left_RingFinger_GoldRuby",
+   "Base.Ring_Right_RingFinger_GoldRuby"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.01,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RF",
+  "color": "#A11B2E",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#A11B2E",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_finger_signet",
+  "name": "Finger Signet Ring",
+  "description": "Finger Signet Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Ring_Left_RingFinger_Signet",
+   "Base.Ring_Right_RingFinger_Signet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "FS",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#C9A227",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_middle_finger",
+  "name": "Middle Finger Ring",
+  "description": "Middle Finger Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Ring_Left_MiddleFinger_Gold",
+   "Base.Ring_Left_MiddleFinger_Silver",
+   "Base.Ring_Right_MiddleFinger_Gold",
+   "Base.Ring_Right_MiddleFinger_Silver"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "MF",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#C9A227",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_middle_finger_diamond",
+  "name": "Diamond Middle Finger Ring",
+  "description": "Diamond Middle Finger Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "very_rare",
+  "reference": [
+   "Base.Ring_Left_MiddleFinger_GoldDiamond",
+   "Base.Ring_Left_MiddleFinger_SilverDiamond",
+   "Base.Ring_Right_MiddleFinger_GoldDiamond",
+   "Base.Ring_Right_MiddleFinger_SilverDiamond"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.011,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DM",
+  "color": "#DDEEF5",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": "diamond"
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#DDEEF5",
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_middle_finger_ruby",
+  "name": "Ruby Middle Finger Ring",
+  "description": "Ruby Middle Finger Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.Ring_Left_MiddleFinger_GoldRuby",
+   "Base.Ring_Right_MiddleFinger_GoldRuby"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "RM",
+  "color": "#A11B2E",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#A11B2E",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ring_middle_finger_signet",
+  "name": "Middle Finger Signet Ring",
+  "description": "Middle Finger Signet Ring. Worn on the finger.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "jewelry",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.Ring_Left_MiddleFinger_Signet",
+   "Base.Ring_Right_MiddleFinger_Signet"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.009,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "MF",
+  "color": "#C9A227",
+  "wear": {
+   "slot": "Finger",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "ring",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wrist_watch_classic",
+  "name": "Classic Wrist Watch",
+  "description": "Classic Wrist Watch. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "watch",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.WristWatch_Left_ClassicBlack",
+   "Base.WristWatch_Left_ClassicBrown",
+   "Base.WristWatch_Left_ClassicGold",
+   "Base.WristWatch_Right_ClassicBlack",
+   "Base.WristWatch_Right_ClassicBrown",
+   "Base.WristWatch_Right_ClassicGold"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CW",
+  "color": "#3F5F8A",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "watch",
+   "colors": [
+    "#3F5F8A",
+    "#B03A2E",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wrist_watch_classic_military",
+  "name": "Classic Military Wrist Watch",
+  "description": "Classic Military Wrist Watch. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "watch",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.WristWatch_Left_ClassicMilitary",
+   "Base.WristWatch_Right_ClassicMilitary"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.082,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "CM",
+  "color": "#56613A",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 25,
+   "bite": 25,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "watch",
+   "colors": [
+    "#56613A",
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "cargo": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wrist_watch_digital",
+  "name": "Digital Wrist Watch",
+  "description": "Digital Wrist Watch. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "watch",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.WristWatch_Left_DigitalBlack",
+   "Base.WristWatch_Left_DigitalRed",
+   "Base.WristWatch_Right_DigitalBlack",
+   "Base.WristWatch_Right_DigitalRed"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DW",
+  "color": "#B8996B",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "watch",
+   "colors": [
+    "#B8996B",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wrist_watch_digital_dress",
+  "name": "Digital Dress",
+  "description": "Digital Dress. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "watch",
+  "material": "fabric",
+  "rarity": "common",
+  "reference": [
+   "Base.WristWatch_Left_DigitalDress",
+   "Base.WristWatch_Right_DigitalDress"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "DD",
+  "color": "#26262A",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "watch",
+   "colors": [
+    "#26262A",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wrist_watch_expensive",
+  "name": "Expensive Wrist Watch",
+  "description": "Expensive Wrist Watch. Worn on the wrist.",
+  "category": "Salvaged",
+  "family": "accessory",
+  "subcategory": "watch",
+  "material": "fabric",
+  "rarity": "rare",
+  "reference": [
+   "Base.WristWatch_Left_Expensive",
+   "Base.WristWatch_Right_Expensive"
+  ],
+  "handling": "worn",
+  "maxStack": 1,
+  "weight": 0.048,
+  "maxDurability": 0,
+  "tags": [
+   "accessory",
+   "wearable"
+  ],
+  "icon": "EW",
+  "color": "#7A5634",
+  "wear": {
+   "slot": "Wrist",
+   "insulation": 0.0,
+   "wind": 0,
+   "water": 0,
+   "scratch": 0,
+   "bite": 0,
+   "mobility": 1.0,
+   "covers": [],
+   "pattern": ""
+  },
+  "art": {
+   "shape": "watch",
+   "colors": [
+    "#7A5634",
+    "#C9A227",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

@@ -7,6 +7,7 @@ using System.Text;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art.Items;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using UnityEngine;
@@ -21,13 +22,13 @@ namespace Afterfall.Presentation
     /// interest at several times of day. Screenshots land in &lt;dir&gt;/&lt;section&gt;/, a report with
     /// timings and every error logged in &lt;dir&gt;/gallery-report.txt; then the game quits.
     /// <c>-afterfall-gallery-sections a,b</c> limits it to some of: structures, nodes, props,
-    /// characters, icons, world.
+    /// characters, items (the item model kit), icons, world.
     /// </summary>
     public sealed class ModelGallery : MonoBehaviour
     {
         public const string Flag = "-afterfall-gallery";
         public const string SectionsFlag = "-afterfall-gallery-sections";
-        private static readonly string[] AllSections = { "structures", "nodes", "props", "characters", "icons", "world" };
+        private static readonly string[] AllSections = { "structures", "nodes", "props", "characters", "items", "icons", "world" };
 
         private GameBootstrap _boot;
         private string _dir;
@@ -86,7 +87,8 @@ namespace Afterfall.Presentation
             if (_sections.Contains("nodes")) yield return Nodes();
             if (_sections.Contains("props")) yield return Props();
             if (_sections.Contains("characters")) yield return Characters();
-            if (_sections.Contains("icons")) IconSheet();
+            if (_sections.Contains("items")) yield return ItemModels();
+            if (_sections.Contains("icons")) yield return IconSheets();
             if (_sections.Contains("world")) yield return World();
             Finish();
         }
@@ -472,46 +474,108 @@ namespace Afterfall.Presentation
             Line($"Characters: {rigs.Count} rigs, {tools.Length} held items");
         }
 
+        /// <summary>
+        /// Every shape of the item model kit at its real size, resting as on a shelf: a page per family group
+        /// and size class (similar sizes share a page), then a few kit items in a survivor's hand.
+        /// </summary>
+        private IEnumerator ItemModels()
+        {
+            int shots = 0, shapes = 0;
+            foreach (IGrouping<string, ShapeInfo> group in ItemShapes.All.GroupBy(s => s.Group).OrderBy(g => g.Key))
+            {
+                List<ItemModelMeshes.Built> built = group.OrderBy(s => s.Name)
+                    .Select(s => ItemModelMeshes.For(new ItemArt { Shape = s.Name }, "gallery " + s.Name))
+                    .OrderBy(b => b.Mesh.bounds.size.magnitude).ToList();
+                const int perPage = 12;
+                for (int page = 0; page * perPage < built.Count; page++)
+                {
+                    List<ItemModelMeshes.Built> items = built.Skip(page * perPage).Take(perPage).ToList();
+                    float cell = items.Max(b => Mathf.Max(b.Mesh.bounds.size.x, Mathf.Max(b.Mesh.bounds.size.y, b.Mesh.bounds.size.z))) + 0.12f;
+                    GameObject table = Subject("items_" + group.Key);
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        ItemModelMeshes.RestingPose(items[i], out Quaternion rot, out Vector3 offset);
+                        var holder = new GameObject(items[i].Model.Shape).transform;
+                        holder.SetParent(table.transform, false);
+                        holder.localPosition = new Vector3((i % 4) * cell, 0f, -(i / 4) * cell);
+                        GameObject go = Shapes.Mesh(holder, "Model", items[i].Mesh, items[i].Materials[0], offset, rot);
+                        go.GetComponent<Renderer>().sharedMaterials = items[i].Materials;
+                        shapes++;
+                    }
+                    yield return Shoot($"items/{group.Key}_{page}", table, 20f, 48f);
+                    Destroy(table);
+                    shots++;
+                }
+                foreach (ItemModelMeshes.Built b in built) Destroy(b.Mesh);
+            }
+
+            string[] inHand = { "hammer", "knife", "bat", "bottle", "flashlight", "pan" };
+            GameObject held = Subject("held kit");
+            for (int i = 0; i < inHand.Length; i++)
+            {
+                if (!ItemShapes.Has(inHand[i])) continue;
+                var holder = new GameObject(inHand[i]).transform;
+                holder.SetParent(held.transform, false);
+                holder.localPosition = new Vector3(i * 1.1f, 0f, 0f);
+                HumanoidRig rig = HumanoidRig.Create(holder, PlayerCharacter.SurvivorPalette, false);
+                rig.Animate(0f, false, true, 0.02f);
+                rig.SetHeldItem(new ItemDefinition { Id = "gallery_" + inHand[i], Name = inHand[i], Art = new ItemArt { Shape = inHand[i] } });
+            }
+            yield return Shoot("items/_held_kit", held, 30f, 10f, 1.3f);
+            Destroy(held);
+            Line($"Items: {shapes} kit shapes in {shots} shots, {inHand.Length} held");
+        }
+
         /// <summary>Every item icon on slot-coloured tiles, as the backpack shows them (plus a half-size row).</summary>
-        private void IconSheet()
+        /// <summary>
+        /// Every item's icon, a page of 144 per sheet (icons/sheet_NN.png): thousands of items do not fit one
+        /// texture (16384 px at most).
+        /// </summary>
+        private IEnumerator IconSheets()
         {
             ItemDefinition[] items = _boot.Content.Items.All.OrderBy(i => i.Category).ThenBy(i => i.Id).ToArray();
-            const int cols = 9, tile = 136;
-            int rows = (items.Length + cols - 1) / cols;
-            var sheet = new Texture2D(cols * tile, rows * tile, TextureFormat.RGBA32, false);
-            var bg = new Color32(40, 42, 38, 255);
-            var px = Enumerable.Repeat(bg, sheet.width * sheet.height).ToArray();
-            for (int k = 0; k < items.Length; k++)
-            {
-                Texture2D icon = ItemIcons.Get(items[k]);
-                if (icon == null) continue;
-                var tmp = RenderTexture.GetTemporary(icon.width, icon.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-                Graphics.Blit(icon, tmp);
-                var prev = RenderTexture.active;
-                RenderTexture.active = tmp;
-                var readable = new Texture2D(icon.width, icon.height, TextureFormat.RGBA32, false);
-                readable.ReadPixels(new Rect(0, 0, icon.width, icon.height), 0, 0);
-                readable.Apply();
-                RenderTexture.active = prev;
-                RenderTexture.ReleaseTemporary(tmp);
-                Color32[] ip = readable.GetPixels32();
-                int ox = (k % cols) * tile + 4, oy = (rows - 1 - k / cols) * tile + 4;
-                for (int y = 0; y < icon.height; y++)
-                    for (int x = 0; x < icon.width; x++)
-                    {
-                        Color32 c = ip[y * icon.width + x];
-                        int d = (oy + y) * sheet.width + ox + x;
-                        float a = c.a / 255f;
-                        px[d] = new Color32((byte)(c.r * a + px[d].r * (1 - a)), (byte)(c.g * a + px[d].g * (1 - a)), (byte)(c.b * a + px[d].b * (1 - a)), 255);
-                    }
-                Destroy(readable);
-            }
-            sheet.SetPixels32(px);
-            sheet.Apply();
+            const int cols = 12, rowsPerPage = 12, tile = 136, perPage = cols * rowsPerPage;
             Directory.CreateDirectory(Path.Combine(_dir, "icons"));
-            File.WriteAllBytes(Path.Combine(_dir, "icons", "sheet.png"), sheet.EncodeToPNG());
-            Destroy(sheet);
-            Line($"Icons: {items.Length} items ({items.Count(i => Art.ItemIconArt.HasDrawing(i.Id))} with their own drawing)");
+            var bg = new Color32(40, 42, 38, 255);
+            int pages = 0;
+            for (int first = 0; first < items.Length; first += perPage, pages++)
+            {
+                int count = Mathf.Min(perPage, items.Length - first);
+                int rows = (count + cols - 1) / cols;
+                var sheet = new Texture2D(cols * tile, rows * tile, TextureFormat.RGBA32, false);
+                var px = Enumerable.Repeat(bg, sheet.width * sheet.height).ToArray();
+                for (int k = 0; k < count; k++)
+                {
+                    Texture2D icon = ItemIcons.Get(items[first + k]);
+                    if (icon == null) continue;
+                    var tmp = RenderTexture.GetTemporary(icon.width, icon.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+                    Graphics.Blit(icon, tmp);
+                    var prev = RenderTexture.active;
+                    RenderTexture.active = tmp;
+                    var readable = new Texture2D(icon.width, icon.height, TextureFormat.RGBA32, false);
+                    readable.ReadPixels(new Rect(0, 0, icon.width, icon.height), 0, 0);
+                    readable.Apply();
+                    RenderTexture.active = prev;
+                    RenderTexture.ReleaseTemporary(tmp);
+                    Color32[] ip = readable.GetPixels32();
+                    int ox = (k % cols) * tile + 4, oy = (rows - 1 - k / cols) * tile + 4;
+                    for (int y = 0; y < icon.height; y++)
+                        for (int x = 0; x < icon.width; x++)
+                        {
+                            Color32 c = ip[y * icon.width + x];
+                            int d = (oy + y) * sheet.width + ox + x;
+                            float a = c.a / 255f;
+                            px[d] = new Color32((byte)(c.r * a + px[d].r * (1 - a)), (byte)(c.g * a + px[d].g * (1 - a)), (byte)(c.b * a + px[d].b * (1 - a)), 255);
+                        }
+                    Destroy(readable);
+                }
+                sheet.SetPixels32(px);
+                sheet.Apply();
+                File.WriteAllBytes(Path.Combine(_dir, "icons", $"sheet_{pages:00}.png"), sheet.EncodeToPNG());
+                Destroy(sheet);
+                yield return null;
+            }
+            Line($"Icons: {items.Length} items on {pages} sheets ({items.Count(i => Art.ItemIconArt.HasDrawing(i.Id))} with their own drawing)");
         }
 
         private IEnumerator World()

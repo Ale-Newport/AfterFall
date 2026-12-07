@@ -56,6 +56,7 @@ namespace Afterfall.Services
                 {
                     var rng = DeterministicRandom.Derive(seed, "loot:" + index);
                     foreach (ItemAmount a in table.Roll(rng, settings.LootAbundance)) s.Storage.AddUpTo(a.ItemId, a.Quantity);
+                    CatalogLoot.Fill(content, s.Storage, c.LootTable, seed, index.ToString(System.Globalization.CultureInfo.InvariantCulture), settings.LootAbundance);
                 }
                 world.AddStructure(s);
                 index++;
@@ -88,6 +89,10 @@ namespace Afterfall.Services
                 if (!zr.Chance(Math.Min(1f, 0.55f * settings.EnemyDensity))) continue;
                 session.Zombies.Spawn(p, "wanderer", zr);
             }
+            // What the survivor wears gets its id last, so every id seeded before it (and the streams keyed by
+            // them, such as survivors' errands) stays as it was before clothing could be worn.
+            player.Worn = new Inventory(world.Ids.Allocate(), content.Items, PlayerState.WornSlots, 0f, null, "Worn");
+            world.RegisterInventory(player.Worn, player.Id);
             world.Exploration.Reveal(player.Position, GameSession.RevealRadius);
             return session;
         }

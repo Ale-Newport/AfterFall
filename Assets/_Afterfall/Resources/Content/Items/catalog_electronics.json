@@ -1,0 +1,1933 @@
+[
+ {
+  "id": "amplifier",
+  "name": "Amplifier",
+  "description": "Amplifier. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Amplifier"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.087,
+  "maxDurability": 0,
+  "icon": "A",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "circuit_board",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "battery_box",
+  "name": "Box of Batteries",
+  "description": "Box of Batteries.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "battery",
+  "rarity": "common",
+  "reference": [
+   "Base.BatteryBox"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.113,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#26262A",
+  "art": {
+   "shape": "battery_cell",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "car_battery",
+  "name": "Car Battery",
+  "description": "Car Battery.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.CarBattery1",
+   "Base.CarBattery2",
+   "Base.CarBattery3"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 15.973,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#26262A",
+  "art": {
+   "shape": "battery_block",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ],
+   "p": {
+    "size": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cd_player",
+  "name": "CD Player",
+  "description": "CD Player. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "radio",
+  "rarity": "common",
+  "reference": [
+   "Base.CDplayer"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.524,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "disc",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "cordless_phone",
+  "name": "Cordless Phone",
+  "description": "Cordless Phone. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "appliance",
+  "rarity": "common",
+  "reference": [
+   "Base.CordlessPhone"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.576,
+  "maxDurability": 0,
+  "icon": "CP",
+  "color": "#5E6166",
+  "art": {
+   "shape": "phone",
+   "colors": [
+    "#5E6166",
+    "#1E2A33"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "duct_tape",
+  "name": "Duct Tape",
+  "description": "Duct Tape.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.DuctTape"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.097,
+  "maxDurability": 0,
+  "icon": "DT",
+  "color": "#26262A",
+  "art": {
+   "shape": "tape_roll",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "earbuds",
+  "name": "Earbuds",
+  "description": "Earbuds. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.Earbuds"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.654,
+  "maxDurability": 0,
+  "icon": "E",
+  "color": "#26262A",
+  "art": {
+   "shape": "headphones",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "electronics_scrap",
+  "name": "Electronics Scrap",
+  "description": "Electronics Scrap. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.ElectronicsScrap"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.539,
+  "maxDurability": 0,
+  "icon": "ES",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "circuit_board",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "fiberglass_tape",
+  "name": "Fiberglass Tape",
+  "description": "Fiberglass Tape.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "consumable",
+  "rarity": "common",
+  "reference": [
+   "Base.FiberglassTape"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "icon": "FT",
+  "color": "#26262A",
+  "art": {
+   "shape": "tape_roll",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "generator",
+  "name": "Generator",
+  "description": "Generator. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "motor",
+  "rarity": "common",
+  "reference": [
+   "Base.Generator",
+   "Base.Generator_Blue",
+   "Base.Generator_Old",
+   "Base.Generator_Yellow"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 14.668,
+  "maxDurability": 0,
+  "icon": "G",
+  "color": "#26262A",
+  "art": {
+   "shape": "generator",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "electric_motor:1",
+   "mechanical_parts:2",
+   "scrap_metal:3",
+   "copper_wire:2"
+  ]
+ },
+ {
+  "id": "hair_dryer",
+  "name": "Hair Dryer",
+  "description": "Hair Dryer. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.HairDryer"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.596,
+  "maxDurability": 0,
+  "icon": "HD",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "hair_dryer",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "hair_iron",
+  "name": "Hair Iron",
+  "description": "Hair Iron. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.HairIron"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.687,
+  "maxDurability": 0,
+  "icon": "HI",
+  "color": "#26262A",
+  "art": {
+   "shape": "hair_iron",
+   "colors": [
+    "#26262A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "ham_radio",
+  "name": "Ham Radio",
+  "description": "Ham Radio. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "walkie_talkie",
+  "rarity": "common",
+  "reference": [
+   "Base.HamRadio1",
+   "Base.HamRadio2"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.54,
+  "maxDurability": 0,
+  "icon": "HR",
+  "color": "#5E6166",
+  "art": {
+   "shape": "radio",
+   "colors": [
+    "#5E6166",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "ham_radio_make_shift",
+  "name": "Ham Radio Make Shift",
+  "description": "Ham Radio Make Shift. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "walkie_talkie",
+  "rarity": "common",
+  "reference": [
+   "Base.HamRadioMakeShift"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.621,
+  "maxDurability": 0,
+  "icon": "HR",
+  "color": "#5E6166",
+  "art": {
+   "shape": "radio",
+   "colors": [
+    "#5E6166",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "headphones",
+  "name": "Headphones",
+  "description": "Headphones. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "appliance",
+  "rarity": "common",
+  "reference": [
+   "Base.Headphones"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.676,
+  "maxDurability": 0,
+  "icon": "H",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "headphones",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "home_alarm",
+  "name": "Home Alarm",
+  "description": "Home Alarm. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.HomeAlarm"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.642,
+  "maxDurability": 0,
+  "icon": "HA",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "alarm_clock",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "light_bulb",
+  "name": "Light Bulb",
+  "description": "Light Bulb. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.LightBulb",
+   "Base.LightBulbBlue",
+   "Base.LightBulbCyan",
+   "Base.LightBulbGreen",
+   "Base.LightBulbMagenta",
+   "Base.LightBulbOrange",
+   "Base.LightBulbPink",
+   "Base.LightBulbPurple",
+   "Base.LightBulbRed",
+   "Base.LightBulbYellow"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.101,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "lightbulb",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "light_bulb_box",
+  "name": "Box of Light Bulbs",
+  "description": "Box of Light Bulbs. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.LightBulbBox"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.086,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "lightbulb",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "man_pack_radio",
+  "name": "Man Pack Radio",
+  "description": "Man Pack Radio. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "radio",
+  "rarity": "common",
+  "reference": [
+   "Base.ManPackRadio"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.583,
+  "maxDurability": 0,
+  "icon": "MP",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "radio",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "microphone",
+  "name": "Microphone",
+  "description": "Microphone. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "appliance",
+  "rarity": "common",
+  "reference": [
+   "Base.Microphone"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.515,
+  "maxDurability": 0,
+  "icon": "M",
+  "color": "#5E6166",
+  "art": {
+   "shape": "microphone",
+   "colors": [
+    "#5E6166",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "motion_sensor",
+  "name": "Motion Sensor",
+  "description": "Motion Sensor. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.MotionSensor"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.1,
+  "maxDurability": 0,
+  "icon": "MS",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "component",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "pager",
+  "name": "Pager",
+  "description": "Pager. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.Pager"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.602,
+  "maxDurability": 0,
+  "icon": "P",
+  "color": "#5E6166",
+  "art": {
+   "shape": "phone",
+   "colors": [
+    "#5E6166",
+    "#1E2A33"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "power_bar",
+  "name": "Power Bar",
+  "description": "Power Bar. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.PowerBar"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.632,
+  "maxDurability": 0,
+  "icon": "PB",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "extension_cord",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "radio",
+  "name": "Radio",
+  "description": "Radio. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "radio",
+  "rarity": "common",
+  "reference": [
+   "Base.RadioBlack",
+   "Base.RadioRed"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.66,
+  "maxDurability": 0,
+  "icon": "R",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "radio",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "radio_make_shift",
+  "name": "Radio Make Shift",
+  "description": "Radio Make Shift. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "radio",
+  "rarity": "common",
+  "reference": [
+   "Base.RadioMakeShift"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.632,
+  "maxDurability": 0,
+  "icon": "RM",
+  "color": "#5E6166",
+  "art": {
+   "shape": "radio",
+   "colors": [
+    "#5E6166",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "radio_receiver",
+  "name": "Radio Receiver",
+  "description": "Radio Receiver. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.RadioReceiver"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.107,
+  "maxDurability": 0,
+  "icon": "RR",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "circuit_board",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "radio_transmitter",
+  "name": "Radio Transmitter",
+  "description": "Radio Transmitter. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.RadioTransmitter"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.091,
+  "maxDurability": 0,
+  "icon": "RT",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "circuit_board",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "receiver",
+  "name": "Receiver",
+  "description": "Receiver. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.Receiver"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.095,
+  "maxDurability": 0,
+  "icon": "R",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "circuit_board",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "remote",
+  "name": "Remote",
+  "description": "Remote. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "appliance",
+  "rarity": "common",
+  "reference": [
+   "Base.Remote"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.583,
+  "maxDurability": 0,
+  "icon": "R",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "remote",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "remote_crafted",
+  "name": "Crafted Remote",
+  "description": "Crafted Remote. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "appliance",
+  "rarity": "common",
+  "reference": [
+   "Base.RemoteCraftedV1",
+   "Base.RemoteCraftedV2",
+   "Base.RemoteCraftedV3"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.584,
+  "maxDurability": 0,
+  "icon": "CR",
+  "color": "#5E6166",
+  "art": {
+   "shape": "remote",
+   "colors": [
+    "#5E6166",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "scanner_module",
+  "name": "Scanner Module",
+  "description": "Scanner Module. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.ScannerModule"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.114,
+  "maxDurability": 0,
+  "icon": "SM",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "circuit_board",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "speaker",
+  "name": "Speaker",
+  "description": "Speaker. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "appliance",
+  "rarity": "common",
+  "reference": [
+   "Base.Speaker"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.599,
+  "maxDurability": 0,
+  "icon": "S",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "speaker",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "timer_crafted",
+  "name": "Crafted Timer",
+  "description": "Crafted Timer. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "component",
+  "rarity": "common",
+  "reference": [
+   "Base.TimerCrafted"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.114,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "timer",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "trigger_crafted",
+  "name": "Crafted Trigger",
+  "description": "Crafted Trigger. An electronic part.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.TriggerCrafted"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.114,
+  "maxDurability": 0,
+  "icon": "CT",
+  "color": "#3E7B3A",
+  "art": {
+   "shape": "component",
+   "colors": [
+    "#3E7B3A",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical_minor",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1"
+  ]
+ },
+ {
+  "id": "tv",
+  "name": "TV",
+  "description": "TV. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "television",
+  "rarity": "common",
+  "reference": [
+   "Base.TvBlack"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 13.877,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tv",
+   "colors": [
+    "#5E6166",
+    "#1E2A33"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1",
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "tv_antique",
+  "name": "Antique TV",
+  "description": "Antique TV. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "television",
+  "rarity": "rare",
+  "reference": [
+   "Base.TvAntique"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 15.852,
+  "maxDurability": 0,
+  "icon": "AT",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tv",
+   "colors": [
+    "#5E6166",
+    "#1E2A33"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1",
+   "scrap_metal:4"
+  ]
+ },
+ {
+  "id": "tv_screen_wide",
+  "name": "Screen Wide TV",
+  "description": "Screen Wide TV. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "television",
+  "rarity": "common",
+  "reference": [
+   "Base.TvWideScreen"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.527,
+  "maxDurability": 0,
+  "icon": "SW",
+  "color": "#5E6166",
+  "art": {
+   "shape": "tv",
+   "colors": [
+    "#5E6166",
+    "#1E2A33"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "video_game",
+  "name": "Video Game",
+  "description": "Video Game. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "device",
+  "rarity": "common",
+  "reference": [
+   "Base.VideoGame"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.586,
+  "maxDurability": 0,
+  "icon": "VG",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "handheld_console",
+   "colors": [
+    "#E8E6E0",
+    "#1E2A33"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "walkie_talkie",
+  "name": "Walkie Talkie",
+  "description": "Walkie Talkie. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "walkie_talkie",
+  "rarity": "common",
+  "reference": [
+   "Base.WalkieTalkie1",
+   "Base.WalkieTalkie2",
+   "Base.WalkieTalkie3",
+   "Base.WalkieTalkie4",
+   "Base.WalkieTalkie5"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.584,
+  "maxDurability": 0,
+  "icon": "WT",
+  "color": "#5E6166",
+  "art": {
+   "shape": "walkie_talkie",
+   "colors": [
+    "#5E6166",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ },
+ {
+  "id": "walkie_talkie_make_shift",
+  "name": "Walkie Talkie Make Shift",
+  "description": "Walkie Talkie Make Shift. An electrical device; strip it for parts.",
+  "category": "Electrical",
+  "family": "electronics",
+  "subcategory": "walkie_talkie",
+  "rarity": "common",
+  "reference": [
+   "Base.WalkieTalkieMakeShift"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.653,
+  "maxDurability": 0,
+  "icon": "WT",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "walkie_talkie",
+   "colors": [
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "electrical",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "circuit_board:1"
+  ]
+ }
+]

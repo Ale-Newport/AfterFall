@@ -158,7 +158,19 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_caption, caption);
 
             CraftJob job = p.Crafting.Jobs.Count > 0 ? p.Crafting.Jobs[0] : null;
-            UiKit.Show(_craftPanel, job != null);
+            ItemDefinition reading = job == null && p.Reading != null && items.TryGet(p.Reading.ItemId, out ItemDefinition rd) ? rd : null;
+            UiKit.Show(_craftPanel, job != null || reading != null);
+            if (reading != null)
+            {
+                // The crafting strip doubles as the reading strip: nothing is crafted while reading.
+                if (_craftShown != "read:" + reading.Id)
+                {
+                    _craftShown = "read:" + reading.Id;
+                    UiKit.SetIcon(_craftIcon, reading);
+                }
+                _craftLabel.text = $"Reading {reading.Name} — move to put it down";
+                _craftBar.Set(ReadingRules.Progress(p, items), "");
+            }
             if (job != null)
             {
                 RecipeDefinition r = _gc.Session.Content.Recipe(job.RecipeId);

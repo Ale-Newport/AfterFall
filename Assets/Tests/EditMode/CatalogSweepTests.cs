@@ -1,0 +1,531 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Content;
+using Afterfall.Domain.Crafting;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.Technology;
+using Afterfall.Domain.World;
+using Afterfall.Persistence;
+using Afterfall.Services;
+using Newtonsoft.Json;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>
+    /// The catalogue sweep (docs/items/ITEM_SYSTEM.md, "Statuses"): every item goes into an inventory and out again,
+    /// is saved and loaded with its state, has each capability it carries used through the game's own commands and
+    /// rules, and has the ways a player can come by it listed. With the environment variable
+    /// <c>AFTERFALL_ITEM_EVIDENCE</c> set to a file path the per-item results are written there as JSON for
+    /// <c>tools/item-catalog/catalog.py report</c>.
+    /// </summary>
+    public class CatalogSweepTests
+    {
+        private const int Seed = 4242;
+
+        /// <summary>What the sweep found for one item (the evidence file's per-item record).</summary>
+        public sealed class ItemEvidence
+        {
+            public bool Registered;
+            public bool Inventory;
+            public bool Save;
+            public bool Integrated;
+            public List<string> Capabilities = new List<string>();
+            public List<string> Sources = new List<string>();
+            public List<string> UsedBy = new List<string>();
+            public List<string> Errors = new List<string>();
+        }
+
+        [Test]
+        public void EveryItem_SurvivesInventoryAndSave_ItsCapabilitiesWork_AndItCanBeFound()
+        {
+            ContentDatabase db = TestSupport.Content;
+            var results = new SortedDictionary<string, ItemEvidence>(StringComparer.Ordinal);
+            var validation = ContentValidator.Validate(db);
+            Dictionary<string, List<string>> sources = Sources(db);
+            Dictionary<string, List<string>> usedBy = UsedBy(db);
+
+            GameSession s = TestSupport.NewSession(Seed);
+            Structure campfire = TestSupport.Build(s.World, "campfire", s.Player.Position + new Vec3(6f, 0f, 0f));
+            ZombieState dummy = null;
+
+            foreach (ItemDefinition def in db.Items.All)
+            {
+                var e = new ItemEvidence();
+                results[def.Id] = e;
+                foreach (string err in validation)
+                    if (err.StartsWith("Item " + def.Id + ":", StringComparison.Ordinal)) e.Errors.Add(err);
+                e.Registered = e.Errors.Count == 0;
+                if (sources.TryGetValue(def.Id, out List<string> src)) e.Sources.AddRange(src);
+                e.Integrated = e.Sources.Count > 0;
+                if (usedBy.TryGetValue(def.Id, out List<string> uses)) e.UsedBy.AddRange(uses);
+
+                Check(e, "inventory", () => InventoryRoundTrip(db, def), ok => e.Inventory = ok);
+                Check(e, "save", () => SaveRoundTrip(db, def), ok => e.Save = ok);
+
+                if (def.Food != null) Capability(e, "food", () => Eat(s, def));
+                if (def.Fluid != null) Capability(e, "fluid", () => Drink(s, db, def));
+                if (def.Consumable != null && def.Food == null && def.Fluid == null) Capability(e, "consumable", () => Consume(s, def));
+                if (def.Tool != null && def.Tool.Damage > 0f) Capability(e, "melee", () => Swing(s, def, ref dummy));
+                if (def.Tool != null && def.Tool.GatherPower > 0f && HasNodeFor(db, def.Tool.Type)) Capability(e, "harvest", () => Harvest(s, db, def));
+                if (def.Tool != null && def.Tool.Type == ToolType.Hammer) e.Capabilities.Add("hammer");
+                if (def.BurnSeconds > 0f) Capability(e, "fuel", () => Fuel(campfire, def));
+                if (def.IsSalvageable) Capability(e, "salvage", () => BreakDown(s, def));
+                if (def.Wear != null) Capability(e, "wear", () => WearIt(s, def));
+                if (def.Readable != null) Capability(e, "readable", () => ReadIt(s, def));
+                if (def.Container != null) Capability(e, "container", () => CarryIn(s, db, def));
+                if (e.UsedBy.Count > 0) e.Capabilities.Add("material");
+            }
+
+            string path = Environment.GetEnvironmentVariable("AFTERFALL_ITEM_EVIDENCE");
+            if (!string.IsNullOrEmpty(path))
+            {
+                var doc = new Dictionary<string, object> { { "generatedBy", "CatalogSweepTests" }, { "items", results } };
+                File.WriteAllText(path, JsonConvert.SerializeObject(doc, Formatting.Indented, new JsonSerializerSettings { ContractResolver = new Newtonsoft.Json.Serialization.CamelCasePropertyNamesContractResolver() }));
+            }
+
+            var failures = new List<string>();
+            foreach (KeyValuePair<string, ItemEvidence> kv in results)
+                foreach (string err in kv.Value.Errors)
+                    failures.Add(kv.Key + ": " + err);
+            if (failures.Count > 0)
+                Assert.Fail($"{failures.Count} problems in the catalogue sweep, for example:\n" + string.Join("\n", failures.GetRange(0, Math.Min(40, failures.Count))));
+            Assert.Greater(results.Count, 1000, "the whole catalogue was swept");
+        }
+
+        [Test]
+        public void CatalogLoot_IsDeterministic_AndAddsToWorldContainers()
+        {
+            ContentDatabase db = TestSupport.Content;
+            CatalogLoot loot = CatalogLoot.Of(db);
+            Assert.Greater(loot.PoolSize("kitchen"), 50, "the kitchen pool holds catalogue items");
+            Assert.AreEqual(0, loot.PoolSize("start_cache"), "the start cache is left alone");
+            var a = loot.Roll("kitchen", DeterministicRandom.Derive(9, "loot2:x"), 1f);
+            var b = loot.Roll("kitchen", DeterministicRandom.Derive(9, "loot2:x"), 1f);
+            Assert.AreEqual(a.Count, b.Count);
+            for (int i = 0; i < a.Count; i++)
+            {
+                Assert.AreEqual(a[i].ItemId, b[i].ItemId);
+                Assert.AreEqual(a[i].Quantity, b[i].Quantity);
+            }
+
+            int found = 0, rolls = 0;
+            for (int i = 0; i < 200; i++)
+            {
+                var r = loot.Roll("kitchen", DeterministicRandom.Derive(9, "loot2:" + i), 1f);
+                rolls += r.Count;
+                foreach (ItemAmount x in r)
+                {
+                    Assert.IsTrue(db.Items.Contains(x.ItemId));
+                    Assert.GreaterOrEqual(x.Quantity, 1);
+                }
+                if (r.Count > 0) found++;
+            }
+            Assert.Greater(found, 100, "most kitchen containers get something from the catalogue");
+            Assert.LessOrEqual(rolls, 200 * CatalogLoot.MaxPicks);
+            Assert.AreEqual(0, loot.Roll("kitchen", DeterministicRandom.Derive(9, "loot2:0"), 0f).Count, "no abundance, no catalogue loot");
+        }
+
+        [Test]
+        public void BreakingDown_GivesTheMaterials_AllOrNothing_AndNeverEmptiesABag()
+        {
+            ContentDatabase db = ContentJson.Load(ContentJson.FromLookup(TestSupport.ReadContent));
+            db.Items.Add(new ItemDefinition { Id = "t_shirt", Name = "Shirt", MaxStack = 1, Weight = 0.3f, Salvage = new List<ItemAmount> { new ItemAmount("cloth", 2) } });
+            db.Items.Add(new ItemDefinition { Id = "t_radio", Name = "Radio", MaxStack = 1, Weight = 1f, Salvage = new List<ItemAmount> { new ItemAmount("copper_wire", 1), new ItemAmount("circuit_board", 1) } });
+            db.Items.Add(new ItemDefinition { Id = "t_sack", Name = "Sack", MaxStack = 1, Weight = 0.3f, Container = new ContainerStats { Slots = 2, MaxWeight = 5 }, Salvage = new List<ItemAmount> { new ItemAmount("cloth", 1) } });
+            var inv = new Inventory(new EntityId(9100), db.Items, 3, 0f, null, "Test");
+
+            Assert.IsTrue(inv.TryAdd("t_shirt", 1));
+            OpResult r = SalvageRules.BreakDown(inv, 0, db.Items);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual(0, inv.Count("t_shirt"));
+            Assert.AreEqual(2, inv.Count("cloth"));
+
+            Assert.IsFalse(SalvageRules.BreakDown(inv, 0, db.Items).Ok, "cloth itself does not break down");
+
+            // Two slots taken (cloth, radio) and one free: wire and board need two, so nothing happens.
+            Assert.IsTrue(inv.TryAdd("t_radio", 1));
+            Assert.IsTrue(inv.TryAdd("stone", 1));
+            int radio = -1;
+            for (int i = 0; i < inv.SlotCount; i++) if (inv.GetSlot(i).ItemId == "t_radio") radio = i;
+            OpResult full = SalvageRules.BreakDown(inv, radio, db.Items);
+            Assert.IsFalse(full.Ok);
+            Assert.AreEqual("inventory_full", full.Code);
+            Assert.AreEqual(1, inv.Count("t_radio"), "the radio is kept when its parts do not fit");
+            Assert.AreEqual(0, inv.Count("copper_wire"));
+
+            var bagInv = new Inventory(new EntityId(9101), db.Items, 4, 0f, null, "Test");
+            ItemState packed = ItemState.Default.WithContents(new[] { new ItemStack("stone", 2) });
+            Assert.IsTrue(bagInv.TryAdd("t_sack", 1, -1, packed));
+            OpResult bag = SalvageRules.BreakDown(bagInv, 0, db.Items);
+            Assert.IsFalse(bag.Ok, "a bag with things in it is not torn up");
+            Assert.AreEqual(1, bagInv.Count("t_sack"));
+        }
+
+        // ------------------------------------------------------------------ the checks
+
+        private static void Check(ItemEvidence e, string what, Func<string> check, Action<bool> set)
+        {
+            string problem;
+            try { problem = check(); }
+            catch (Exception ex) { problem = ex.GetType().Name + ": " + ex.Message; }
+            set(problem == null);
+            if (problem != null) e.Errors.Add(what + ": " + problem);
+        }
+
+        private static void Capability(ItemEvidence e, string name, Func<string> check) =>
+            Check(e, name, check, ok => { if (ok) e.Capabilities.Add(name); });
+
+        private static string InventoryRoundTrip(ContentDatabase db, ItemDefinition def)
+        {
+            var inv = new Inventory(new EntityId(9001), db.Items, 6, 0f, null, "Sweep");
+            int q = Math.Max(1, Math.Min(3, def.MaxStack));
+            ItemState state = NewItems.StateOf(def);
+            if (!inv.TryAdd(def.Id, q, -1, state)) return $"could not add {q}";
+            if (inv.Count(def.Id) != q) return $"holds {inv.Count(def.Id)} after adding {q}";
+            int removed = 0;
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                ItemStack st = inv.GetSlot(i);
+                if (!st.IsEmpty) removed += inv.TakeFromSlot(i, st.Quantity).Quantity;
+            }
+            if (removed != q || inv.Count(def.Id) != 0) return $"removed {removed} of {q}";
+            return null;
+        }
+
+        private static string SaveRoundTrip(ContentDatabase db, ItemDefinition def)
+        {
+            var inv = new Inventory(new EntityId(9002), db.Items, 4, 0f, null, "Sweep");
+            if (!inv.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "could not add";
+            string json = JsonConvert.SerializeObject(WorldStateMapper.ToDto(inv), JsonDefaults.Create(false));
+            var warnings = new List<string>();
+            Inventory back = WorldStateMapper.FromDto(JsonConvert.DeserializeObject<InventoryDto>(json, JsonDefaults.Create(false)), db, null, warnings);
+            if (warnings.Count > 0) return "load warned: " + warnings[0];
+            ItemStack a = inv.GetSlot(0), b = back.GetSlot(0);
+            if (a.ItemId != b.ItemId || a.Quantity != b.Quantity || a.Durability != b.Durability) return "stack changed in the save";
+            if (ItemState.StackKey(a.State) != ItemState.StackKey(b.State)) return "state changed in the save";
+            return null;
+        }
+
+        /// <summary>Puts one of the item in the first hotbar slot of a player with an empty inventory and fresh vitals.</summary>
+        private static int Give(GameSession s, ItemDefinition def)
+        {
+            s.Player.Inventory.ClearAll();
+            s.Player.Vitals.Health = 80f;
+            s.Player.Vitals.Hunger = 30f;
+            s.Player.Vitals.Thirst = 30f;
+            s.Player.Vitals.Stamina = 100f;
+            s.Player.NextActionTime = 0;
+            if (!s.Player.Inventory.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return -1;
+            for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
+                if (s.Player.Inventory.GetSlot(i).ItemId == def.Id) return i;
+            return -1;
+        }
+
+        private static string Eat(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            float hunger = s.Player.Vitals.Hunger;
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "eating refused: " + r.Message;
+            if (s.Player.Inventory.Count(def.Id) != 0) return "still in the inventory after eating";
+            if (def.Food.Calories > 0 && s.Player.Vitals.Hunger <= hunger) return "eating did not feed";
+            if (!string.IsNullOrEmpty(def.Food.Returns) && s.Player.Inventory.Count(def.Food.Returns) == 0 && s.World.Drops.Count == 0)
+                return "the leftover " + def.Food.Returns + " went missing";
+            return null;
+        }
+
+        private static string Drink(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            if (FluidRules.Contents(s.Player.Inventory.GetSlot(slot)) == 0)
+            {
+                FluidDefinition fill = null;
+                if (db.Fluids.TryGetValue("water", out FluidDefinition water) && FluidRules.CanHold(def, water)) fill = water;
+                else
+                    foreach (FluidDefinition f in db.Fluids.Values)
+                        if (FluidRules.CanHold(def, f)) { fill = f; break; }
+                if (fill == null) return "holds no fluid at all";
+                OpResult filled = FluidRules.Fill(s.Player.Inventory, slot, fill, db.Fluids);
+                if (!filled.Ok) return "filling refused: " + filled.Message;
+                if (!fill.Drinkable) return null;
+            }
+            ItemStack st = s.Player.Inventory.GetSlot(slot);
+            FluidDefinition inside = db.Fluid(FluidRules.FluidOf(st));
+            if (inside == null || !inside.Drinkable) return null;
+            int before = FluidRules.Contents(st);
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "drinking refused: " + r.Message;
+            if (FluidRules.Contents(s.Player.Inventory.GetSlot(slot)) >= before) return "drinking left it as full";
+            return null;
+        }
+
+        private static string Consume(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "using it refused: " + r.Message;
+            if (s.Player.Inventory.Count(def.Id) != 0) return "still in the inventory after use";
+            return null;
+        }
+
+        private static string Swing(GameSession s, ItemDefinition def, ref ZombieState dummy)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            OpResult eq = s.UseItem(slot);
+            if (!eq.Ok) return "equipping refused: " + eq.Message;
+            if (s.EquippedItem?.Id != def.Id) return "not held after equipping";
+            if (dummy == null || dummy.IsDead || !s.World.Zombies.ContainsKey(dummy.Id))
+                dummy = s.Zombies.Spawn(s.Player.Position + new Vec3(0.8f, 0f, 0f), "wanderer", DeterministicRandom.Derive(Seed, "sweep:" + def.Id));
+            dummy.Position = s.Player.Position + new Vec3(0.8f, 0f, 0f);
+            dummy.Health = 10000f;
+            OpResult r = s.MeleeAttack(new[] { dummy.Id });
+            if (!r.Ok) return "swing refused: " + r.Message;
+            if (dummy.Health >= 10000f) return "the blow did no damage";
+            return null;
+        }
+
+        private static bool HasNodeFor(ContentDatabase db, ToolType type)
+        {
+            foreach (ResourceNodeDefinition n in db.ResourceNodes.Values)
+                if (n.RequiredTool == type || n.PreferredTool == type) return true;
+            return false;
+        }
+
+        private static string Harvest(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            ResourceNodeState node = null;
+            foreach (ResourceNodeState n in s.World.ResourceNodes.Values)
+            {
+                ResourceNodeDefinition nd = db.Node(n.DefId);
+                if (nd == null || (nd.RequiredTool != def.Tool.Type && nd.PreferredTool != def.Tool.Type) || nd.Yields.Count == 0) continue;
+                if (node == null || n.Id.Value < node.Id.Value) node = n;
+            }
+            if (node == null) return "no node in the world takes this tool";
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            if (!s.UseItem(slot).Ok) return "equipping refused";
+            node.Depleted = false;
+            node.RemainingHarvests = Math.Max(2, node.RemainingHarvests);
+            s.Player.Position = node.Position;
+            var got = new List<ItemAmount>();
+            OpResult r = s.Harvest(node.Id, got);
+            if (!r.Ok) return "harvest refused: " + r.Message;
+            return null;
+        }
+
+        private static string WearIt(GameSession s, ItemDefinition def)
+        {
+            s.Worn.ClearAll();
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            float warmth = WearRules.Insulation(s.Worn, s.Content.Items), guard = WearRules.Protection(s.Worn, s.Content.Items);
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "putting it on refused: " + r.Message;
+            if (s.Player.Inventory.Count(def.Id) != 0 || s.Worn.Count(def.Id) != 1) return "not moved from the backpack to the worn items";
+            if (def.Wear.Insulation > 0.01f && WearRules.Insulation(s.Worn, s.Content.Items) <= warmth) return "wearing it is no warmer";
+            if (def.Wear.Scratch + def.Wear.Bite > 1f && (def.Wear.Covers?.Length ?? 0) > 0 && WearRules.Protection(s.Worn, s.Content.Items) <= guard)
+                return "wearing it protects nothing";
+            int worn = WearRules.WornIndex(s.Worn, s.Content.Items, def.Wear.Slot);
+            if (worn < 0) return "not found in its slot";
+            OpResult off = s.TakeOff(worn);
+            if (!off.Ok) return "taking it off refused: " + off.Message;
+            if (s.Player.Inventory.Count(def.Id) != 1) return "not back in the backpack after taking it off";
+            return null;
+        }
+
+        private static string ReadIt(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            s.Player.Reading = null;
+            s.Player.Activity = default;
+            int before = s.World.Tech.GetProgress(UnlockTrigger.ReadItem, def.Id);
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "reading refused: " + r.Message;
+            if (s.Player.Reading == null || s.Player.Reading.ItemId != def.Id) return "not reading it";
+            double hour = s.World.Clock.SecondsPerGameHour;
+            ItemDefinition done = ReadingRules.Tick(s.Player, s.Content.Items, def.Readable.Minutes / 120.0 * hour, hour, out string stopped);
+            if (done != null || stopped != null) return "finished or stopped halfway through";
+            done = ReadingRules.Tick(s.Player, s.Content.Items, def.Readable.Minutes / 60.0 * hour, hour, out stopped);
+            if (done != def) return "not finished after its reading time" + (stopped != null ? ": " + stopped : "");
+            string teaches = def.Readable.Teaches;
+            bool canLearn = !string.IsNullOrEmpty(teaches) && s.Content.Techs.TryGetValue(teaches, out TechDefinition tech)
+                && Array.TrueForAll(tech.Prerequisites ?? Array.Empty<string>(), s.World.Tech.Unlocked.Contains);
+            ReadingRules.Finish(done, s.Tech);
+            if (s.World.Tech.GetProgress(UnlockTrigger.ReadItem, def.Id) != before + 1) return "the read was not remembered";
+            if (canLearn && !s.World.Tech.IsUnlocked(teaches)) return $"a finished manual did not teach {teaches}";
+            return null;
+        }
+
+        private static string CarryIn(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int bag = Give(s, def);
+            if (bag < 0) return "could not give it to the player";
+            const string probe = "nails";
+            s.Player.Inventory.TryAdd(probe, 20);
+            int from = -1;
+            for (int i = 0; i < s.Player.Inventory.SlotCount; i++) if (s.Player.Inventory.GetSlot(i).ItemId == probe) from = i;
+            float before = s.Player.Inventory.TotalWeight;
+            OpResult put = s.PutInBag(bag, from);
+            if (!put.Ok) return "putting nails in refused: " + put.Message;
+            ItemStack full = s.Player.Inventory.GetSlot(bag);
+            if (s.Player.Inventory.Count(probe) != 0 || BagRules.Contents(full).Count != 1) return "the nails did not go into the bag";
+            if (def.Container.WeightReduction > 0.01f && s.Player.Inventory.TotalWeight >= before - 1e-5f) return "carrying them in the bag is no lighter";
+
+            // What a bag holds is saved with it.
+            var inv = new Inventory(new EntityId(9003), db.Items, 2, 0f, null, "Sweep");
+            inv.TryAddStack(full);
+            var warnings = new List<string>();
+            string json = JsonConvert.SerializeObject(WorldStateMapper.ToDto(inv), JsonDefaults.Create(false));
+            Inventory back = WorldStateMapper.FromDto(JsonConvert.DeserializeObject<InventoryDto>(json, JsonDefaults.Create(false)), db, null, warnings);
+            IReadOnlyList<ItemStack> saved = BagRules.Contents(back.GetSlot(0));
+            if (saved.Count != 1 || saved[0].ItemId != probe || saved[0].Quantity != 20) return "the contents changed in the save";
+
+            OpResult take = s.TakeOutOfBag(bag, 0);
+            if (!take.Ok) return "taking out refused: " + take.Message;
+            if (s.Player.Inventory.Count(probe) != 20 || BagRules.Contents(s.Player.Inventory.GetSlot(bag)).Count != 0) return "not everything came back out";
+            return null;
+        }
+
+        private static string BreakDown(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            OpResult r = s.BreakDown(slot);
+            if (!r.Ok) return "breaking down refused: " + r.Message;
+            if (s.Player.Inventory.Count(def.Id) != 0) return "still in the inventory after breaking it down";
+            foreach (ItemAmount a in def.Salvage)
+                if (s.Player.Inventory.Count(a.ItemId) < a.Quantity) return $"the {a.Quantity} {a.ItemId} it breaks into went missing";
+            return null;
+        }
+
+        private static string Fuel(Structure campfire, ItemDefinition def)
+        {
+            // A campfire is a heater: its fuel store only takes what burns (InventoryFilter.Burnable).
+            Inventory fuel = campfire.Heater?.Fuel;
+            if (fuel == null) return "the campfire has no fuel store";
+            fuel.ClearAll();
+            if (!fuel.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "the campfire will not take it as fuel";
+            return null;
+        }
+
+        // ------------------------------------------------------------------ where items come from and where they go
+
+        /// <summary>
+        /// The ways each item can be come by in play: the loot tables of containers that world generation places
+        /// (in the valley and the region), catalogue loot of those contexts, recipes, resource nodes, and what is
+        /// left after eating or using something that can itself be had.
+        /// </summary>
+        private static Dictionary<string, List<string>> Sources(ContentDatabase db)
+        {
+            var src = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            void Add(string item, string how)
+            {
+                if (string.IsNullOrEmpty(item)) return;
+                if (!src.TryGetValue(item, out List<string> l)) src[item] = l = new List<string>();
+                if (!l.Contains(how)) l.Add(how);
+            }
+
+            var tables = new SortedSet<string>(StringComparer.Ordinal);
+            foreach (int version in new[] { 1, 2 })
+            {
+                WorldLayout layout = WorldGenerator.Generate(Seed, version);
+                foreach (ContainerSeed c in layout.Containers) if (!string.IsNullOrEmpty(c.LootTable)) tables.Add(c.LootTable);
+                foreach (FixtureSeed f in layout.Fixtures) if (!string.IsNullOrEmpty(f.LootTable)) tables.Add(f.LootTable);
+            }
+            CatalogLoot loot = CatalogLoot.Of(db);
+            foreach (string t in tables)
+            {
+                if (db.LootTables.TryGetValue(t, out LootTable table))
+                    foreach (LootEntry le in table.Entries) Add(le.ItemId, "table:" + t);
+                foreach (string id in loot.ItemsIn(t)) Add(id, "loot:" + t);
+            }
+            foreach (ResourceNodeDefinition n in db.ResourceNodes.Values)
+                foreach (ResourceYield y in n.Yields) Add(y.ItemId, "node:" + n.Id);
+
+            // Then, until nothing new turns up: what recipes make from things that can be had (every input
+            // obtainable), leftovers (an empty can after eating) and what things that can be had break down into.
+            var recipes = new List<RecipeDefinition>(db.Recipes.Values);
+            recipes.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            bool grew = true;
+            while (grew)
+            {
+                grew = false;
+                foreach (RecipeDefinition r in recipes)
+                {
+                    if (!r.Inputs.TrueForAll(a => src.ContainsKey(a.ItemId))) continue;
+                    foreach (ItemAmount o in r.Outputs)
+                    {
+                        if (src.ContainsKey(o.ItemId) && src[o.ItemId].Contains("recipe:" + r.Id)) continue;
+                        grew |= !src.ContainsKey(o.ItemId);
+                        Add(o.ItemId, "recipe:" + r.Id);
+                    }
+                }
+                foreach (ItemDefinition d in db.Items.All)
+                {
+                    if (!src.ContainsKey(d.Id)) continue;
+                    foreach (string left in new[] { d.Food?.Returns, d.Consumable?.Returns })
+                    {
+                        if (string.IsNullOrEmpty(left) || src.ContainsKey(left)) continue;
+                        Add(left, "left_by:" + d.Id);
+                        grew = true;
+                    }
+                    if (d.Salvage == null) continue;
+                    foreach (ItemAmount a in d.Salvage)
+                    {
+                        if (src.ContainsKey(a.ItemId)) continue;
+                        Add(a.ItemId, "salvage:" + d.Id);
+                        grew = true;
+                    }
+                }
+                // Crops grown from seeds that can be had.
+                foreach (BuildingDefinition b in db.Buildings.Values)
+                {
+                    if (b.Farm == null || !src.ContainsKey(b.Farm.SeedItem) || src.ContainsKey(b.Farm.CropItem)) continue;
+                    Add(b.Farm.CropItem, "farm:" + b.Id);
+                    grew = true;
+                }
+            }
+            return src;
+        }
+
+        /// <summary>Recipes whose inputs can all be obtained in play (<see cref="Sources"/>), the rest listed.</summary>
+        internal static List<string> UnreachableRecipes(ContentDatabase db)
+        {
+            Dictionary<string, List<string>> src = Sources(db);
+            var missing = new List<string>();
+            foreach (RecipeDefinition r in db.Recipes.Values)
+            {
+                var lacking = r.Inputs.FindAll(a => !src.ContainsKey(a.ItemId)).ConvertAll(a => a.ItemId);
+                if (lacking.Count > 0) missing.Add(r.Id + " (needs " + string.Join(", ", lacking) + ")");
+            }
+            missing.Sort(StringComparer.Ordinal);
+            return missing;
+        }
+
+        /// <summary>What each item is used for besides its own capabilities: recipe inputs and building costs.</summary>
+        private static Dictionary<string, List<string>> UsedBy(ContentDatabase db)
+        {
+            var used = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            void Add(string item, string how)
+            {
+                if (!used.TryGetValue(item, out List<string> l)) used[item] = l = new List<string>();
+                if (!l.Contains(how)) l.Add(how);
+            }
+            foreach (RecipeDefinition r in db.Recipes.Values)
+                foreach (ItemAmount i in r.Inputs) Add(i.ItemId, "recipe:" + r.Id);
+            foreach (BuildingDefinition b in db.Buildings.Values)
+                foreach (ItemAmount i in b.Cost) Add(i.ItemId, "build:" + b.Id);
+            return used;
+        }
+    }
+}

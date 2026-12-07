@@ -1,0 +1,964 @@
+[
+ {
+  "id": "blow_torch",
+  "name": "Blow Torch",
+  "description": "Blow Torch. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.BlowTorch"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.384,
+  "maxDurability": 0,
+  "icon": "BT",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "blowtorch",
+   "colors": [
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "candle",
+  "name": "Candle",
+  "description": "Candle. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Candle",
+   "Base.CandleLit"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.356,
+  "maxDurability": 0,
+  "icon": "C",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "candle",
+   "colors": [
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "candle_box",
+  "name": "Box of Candles",
+  "description": "Box of Candles. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.CandleBox"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.407,
+  "maxDurability": 0,
+  "icon": "BO",
+  "color": "#C0392B",
+  "art": {
+   "shape": "candle",
+   "colors": [
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "flash_light_angle_head",
+  "name": "Light Flash Angle Head",
+  "description": "Light Flash Angle Head. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.FlashLight_AngleHead"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.377,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#26262A",
+  "art": {
+   "shape": "headlamp",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "flash_light_angle_head_army",
+  "name": "Light Army Flash Angle Head",
+  "description": "Light Army Flash Angle Head. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.FlashLight_AngleHead_Army"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.402,
+  "maxDurability": 0,
+  "icon": "LA",
+  "color": "#26262A",
+  "art": {
+   "shape": "headlamp",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "flashlight_crafted",
+  "name": "Crafted Flashlight",
+  "description": "Crafted Flashlight. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Flashlight_Crafted"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.364,
+  "maxDurability": 0,
+  "icon": "CF",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "flashlight",
+   "colors": [
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "hand_torch",
+  "name": "Hand Torch",
+  "description": "Hand Torch. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.HandTorch"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.353,
+  "maxDurability": 0,
+  "icon": "HT",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "torch",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lantern_electric_crafted",
+  "name": "Crafted Lantern Electric",
+  "description": "Crafted Lantern Electric. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Lantern_CraftedElectric"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.454,
+  "maxDurability": 0,
+  "icon": "CL",
+  "color": "#26262A",
+  "art": {
+   "shape": "lantern",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "lantern_hurricane",
+  "name": "Lantern Hurricane",
+  "description": "Lantern Hurricane. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Lantern_Hurricane",
+   "Base.Lantern_HurricaneLit",
+   "Base.Lantern_Hurricane_Copper",
+   "Base.Lantern_Hurricane_CopperLit",
+   "Base.Lantern_Hurricane_Gold",
+   "Base.Lantern_Hurricane_GoldLit",
+   "Base.Lantern_Hurricane_Silver",
+   "Base.Lantern_Hurricane_SilverLit"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.404,
+  "maxDurability": 0,
+  "icon": "LH",
+  "color": "#C0392B",
+  "art": {
+   "shape": "lantern",
+   "colors": [
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "lantern_hurricane_forged",
+  "name": "Lantern Hurricane Forged",
+  "description": "Lantern Hurricane Forged. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Lantern_Hurricane_Forged",
+   "Base.Lantern_Hurricane_ForgedLit"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.408,
+  "maxDurability": 0,
+  "icon": "LH",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "lantern",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "lantern_propane",
+  "name": "Lantern Propane",
+  "description": "Lantern Propane. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Lantern_Propane"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.37,
+  "maxDurability": 0,
+  "icon": "LP",
+  "color": "#C0392B",
+  "art": {
+   "shape": "lantern",
+   "colors": [
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "lighter",
+  "name": "Lighter",
+  "description": "Lighter. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "fire_starter",
+  "rarity": "common",
+  "reference": [
+   "Base.Lighter"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.054,
+  "maxDurability": 0,
+  "icon": "L",
+  "color": "#26262A",
+  "art": {
+   "shape": "lighter",
+   "colors": [
+    "#26262A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lighter_battery",
+  "name": "Lighter Battery",
+  "description": "Lighter Battery. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "fire_starter",
+  "rarity": "common",
+  "reference": [
+   "Base.Lighter_Battery"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.045,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#C9A227",
+  "art": {
+   "shape": "lighter",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lighter_bbq",
+  "name": "Lighter Barbecue",
+  "description": "Lighter Barbecue. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "fire_starter",
+  "rarity": "common",
+  "reference": [
+   "Base.LighterBBQ"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "icon": "LB",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "lighter",
+   "colors": [
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lighter_disposable",
+  "name": "Lighter Disposable",
+  "description": "Lighter Disposable. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "fire_starter",
+  "rarity": "common",
+  "reference": [
+   "Base.LighterDisposable"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "icon": "LD",
+  "color": "#C9A227",
+  "art": {
+   "shape": "lighter",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lighter_fluid",
+  "name": "Lighter Fluid",
+  "description": "Lighter Fluid. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "fire_starter",
+  "rarity": "common",
+  "reference": [
+   "Base.LighterFluid"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.043,
+  "maxDurability": 0,
+  "icon": "LF",
+  "color": "#C9A227",
+  "art": {
+   "shape": "bottle",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "matchbox",
+  "name": "Matchbox",
+  "description": "Matchbox. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Matchbox"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.051,
+  "maxDurability": 0,
+  "icon": "M",
+  "color": "#C9A227",
+  "art": {
+   "shape": "matches",
+   "colors": [
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "matches",
+  "name": "Matches",
+  "description": "Matches. Lights fires.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "fire_starter",
+  "rarity": "common",
+  "reference": [
+   "Base.Matches"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.056,
+  "maxDurability": 0,
+  "icon": "M",
+  "color": "#2E5E9E",
+  "art": {
+   "shape": "matches",
+   "colors": [
+    "#2E5E9E"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pen_light",
+  "name": "Light Pen",
+  "description": "Light Pen. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.PenLight"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.401,
+  "maxDurability": 0,
+  "icon": "LP",
+  "color": "#C0392B",
+  "art": {
+   "shape": "flashlight",
+   "colors": [
+    "#C0392B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ],
+  "salvage": [
+   "copper_wire:1",
+   "scrap_metal:1"
+  ]
+ },
+ {
+  "id": "propane_refill",
+  "name": "Propane Refill",
+  "description": "Propane Refill. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Propane_Refill"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.398,
+  "maxDurability": 0,
+  "icon": "PR",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "gas_bottle",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "torch",
+  "name": "Torch",
+  "description": "Torch. A light.",
+  "category": "Tool",
+  "family": "light_fire",
+  "subcategory": "light",
+  "rarity": "common",
+  "reference": [
+   "Base.Torch"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.383,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "torch",
+   "colors": [
+    "#E8E6E0"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "toolbox",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

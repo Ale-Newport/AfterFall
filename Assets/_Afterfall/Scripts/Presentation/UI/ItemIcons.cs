@@ -4,12 +4,14 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Afterfall.Domain.Items;
 using Afterfall.Presentation.Art;
+using Afterfall.Presentation.Art.Items;
 using UnityEngine;
 
 namespace Afterfall.Presentation.UI
 {
     /// <summary>
-    /// Item icon textures rendered from <see cref="ItemIconArt"/> once per item and cached, plus the small
+    /// Item icon textures rendered once per item and cached (<see cref="ItemIconRenderer.IconFor"/>: the hand
+    /// drawing, else the item's model, else its category symbol), plus the small
     /// UI textures that go with them (slot shading, glyphs). UI code always asks here and never creates
     /// textures itself, so refreshing a window costs no texture work.
     /// </summary>
@@ -26,11 +28,14 @@ namespace Afterfall.Presentation.UI
             if (def == null) return null;
             if (Cache.TryGetValue(def.Id, out Texture2D tex) && tex != null) return tex;
             // Not warmed up yet: render it right here (a few milliseconds, once).
-            IconCanvas art = ItemIconArt.Render(def.Id, def.Category.ToString(), def.Color, ItemIconArt.DefaultSize);
+            IconCanvas art = ItemIconRenderer.IconFor(def, ItemIconArt.DefaultSize);
             tex = ToTexture(art.ToRgba32(true), art.Size, "icon " + def.Id);
             Cache[def.Id] = tex;
             return tex;
         }
+
+        /// <summary>Whether the icon of <paramref name="def"/> is ready (warmed up or drawn before), so showing it costs nothing.</summary>
+        public static bool IsReady(ItemDefinition def) => def != null && Cache.TryGetValue(def.Id, out Texture2D tex) && tex != null;
 
         /// <summary>The icon for an item id, or null when the catalogue does not know it.</summary>
         public static Texture2D Get(ItemCatalog catalog, string itemId) =>
@@ -66,7 +71,7 @@ namespace Afterfall.Presentation.UI
             {
                 foreach (ItemDefinition def in jobs)
                 {
-                    IconCanvas art = ItemIconArt.Render(def.Id, def.Category.ToString(), def.Color, ItemIconArt.DefaultSize);
+                    IconCanvas art = ItemIconRenderer.IconFor(def, ItemIconArt.DefaultSize);
                     Rendered.Enqueue(new KeyValuePair<string, byte[]>(def.Id, art.ToRgba32(true)));
                 }
             }

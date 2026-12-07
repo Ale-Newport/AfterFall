@@ -1,0 +1,1379 @@
+[
+ {
+  "id": "3030_box",
+  "name": "Box of .30-30s",
+  "description": "Box of .30-30s. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.3030Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "3030_carton",
+  "name": "Carton of .30-30s",
+  "description": "Carton of .30-30s. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.3030Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "3030_rounds",
+  "name": ".30-30 Rounds",
+  "description": ".30-30 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.3030Bullets"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": ".R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "308_box",
+  "name": "Box of .308s",
+  "description": "Box of .308s. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.308Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "308_carton",
+  "name": "Carton of .308s",
+  "description": "Carton of .308s. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.308Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "308_rounds",
+  "name": ".308 Rounds",
+  "description": ".308 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.308Bullets"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": ".R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "357_rounds",
+  "name": ".357 Rounds",
+  "description": ".357 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets357"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": ".R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "357_rounds_box",
+  "name": "Box of .357 Rounds",
+  "description": "Box of .357 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets357Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "357_rounds_carton",
+  "name": "Carton of .357 Rounds",
+  "description": "Carton of .357 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets357Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "38_rounds",
+  "name": ".38 Rounds",
+  "description": ".38 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets38"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": ".R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "38_rounds_box",
+  "name": "Box of .38 Rounds",
+  "description": "Box of .38 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets38Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "38_rounds_carton",
+  "name": "Carton of .38 Rounds",
+  "description": "Carton of .38 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets38Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "44_rounds",
+  "name": ".44 Rounds",
+  "description": ".44 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets44"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": ".R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "44_rounds_box",
+  "name": "Box of .44 Rounds",
+  "description": "Box of .44 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets44Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "44_rounds_carton",
+  "name": "Carton of .44 Rounds",
+  "description": "Carton of .44 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets44Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "45_rounds",
+  "name": ".45 Rounds",
+  "description": ".45 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets45"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": ".R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "45_rounds_box",
+  "name": "Box of .45 Rounds",
+  "description": "Box of .45 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets45Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "45_rounds_carton",
+  "name": "Carton of .45 Rounds",
+  "description": "Carton of .45 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets45Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "556_box",
+  "name": "Box of 5.56s",
+  "description": "Box of 5.56s. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.556Box"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "556_carton",
+  "name": "Carton of 5.56s",
+  "description": "Carton of 5.56s. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.556Carton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "556_rounds",
+  "name": "5.56 Rounds",
+  "description": "5.56 Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.556Bullets"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "5R",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "9mm_rounds",
+  "name": "9 mm Rounds",
+  "description": "9 mm Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "round",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets9mm"
+  ],
+  "handling": "light",
+  "maxStack": 50,
+  "weight": 0.015,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "9M",
+  "color": "#C9A227",
+  "art": {
+   "shape": "cartridge",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "9mm_rounds_box",
+  "name": "Box of 9 mm Rounds",
+  "description": "Box of 9 mm Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets9mmBox"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "9mm_rounds_carton",
+  "name": "Carton of 9 mm Rounds",
+  "description": "Carton of 9 mm Rounds. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.Bullets9mmCarton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "battle_rifle_magazine",
+  "name": "Battle Rifle Magazine",
+  "description": "Battle Rifle Magazine. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "magazine",
+  "rarity": "rare",
+  "reference": [
+   "Base.M14Clip"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BR",
+  "color": "#C9A227",
+  "art": {
+   "shape": "magazine",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "magnum_pistol_magazine",
+  "name": "Magnum Pistol Magazine",
+  "description": "Magnum Pistol Magazine. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "magazine",
+  "rarity": "rare",
+  "reference": [
+   "Base.44Clip"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "MP",
+  "color": "#C9A227",
+  "art": {
+   "shape": "magazine",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pistol_magazine",
+  "name": "Pistol Magazine",
+  "description": "Pistol Magazine. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "magazine",
+  "rarity": "rare",
+  "reference": [
+   "Base.9mmClip"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "PM",
+  "color": "#C9A227",
+  "art": {
+   "shape": "magazine",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pistol_magazine_heavy",
+  "name": "Heavy Pistol Magazine",
+  "description": "Heavy Pistol Magazine. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "magazine",
+  "rarity": "rare",
+  "reference": [
+   "Base.45Clip"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "HP",
+  "color": "#C9A227",
+  "art": {
+   "shape": "magazine",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rifle_magazine",
+  "name": "Rifle Magazine",
+  "description": "Rifle Magazine. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "magazine",
+  "rarity": "rare",
+  "reference": [
+   "Base.556Clip",
+   "Base.JS14_Clip"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "RM",
+  "color": "#C9A227",
+  "art": {
+   "shape": "magazine",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shotgun_shells",
+  "name": "Shotgun Shells",
+  "description": "Shotgun Shells. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "shell",
+  "rarity": "rare",
+  "reference": [
+   "Base.ShotgunShells"
+  ],
+  "handling": "light",
+  "maxStack": 30,
+  "weight": 0.03,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "SS",
+  "color": "#C9A227",
+  "art": {
+   "shape": "shell",
+   "colors": [
+    "#C9A227",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shotgun_shells_box",
+  "name": "Box of Shotgun Shells",
+  "description": "Box of Shotgun Shells. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.ShotgunShellsBox"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.3,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "BO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shotgun_shells_carton",
+  "name": "Carton of Shotgun Shells",
+  "description": "Carton of Shotgun Shells. Ammunition for a firearm.",
+  "category": "Mechanical",
+  "family": "ammunition",
+  "subcategory": "box",
+  "rarity": "rare",
+  "reference": [
+   "Base.ShotgunShellsCarton"
+  ],
+  "handling": "light",
+  "maxStack": 4,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "ammunition"
+  ],
+  "icon": "CO",
+  "color": "#C9A227",
+  "art": {
+   "shape": "ammo_box",
+   "colors": [
+    "#3E5A3A",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

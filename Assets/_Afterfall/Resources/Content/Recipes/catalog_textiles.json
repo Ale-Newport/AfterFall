@@ -1,0 +1,444 @@
+[
+ {
+  "id": "make_cloth_from_fabric_roll_cotton",
+  "name": "Cloth Rags from Cotton Fabric Roll",
+  "inputs": [
+   "fabric_roll_cotton:1"
+  ],
+  "outputs": [
+   "cloth:12"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_denim_strips_from_fabric_roll_denim",
+  "name": "Denim Strips from Denim Fabric Roll",
+  "inputs": [
+   "fabric_roll_denim:1"
+  ],
+  "outputs": [
+   "denim_strips:12"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_denim_strips_from_fabric_roll_dark_denim",
+  "name": "Denim Strips from Dark Denim Fabric Roll",
+  "inputs": [
+   "fabric_roll_dark_denim:1"
+  ],
+  "outputs": [
+   "denim_strips:12"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_cloth_from_sheet",
+  "name": "Cloth Rags from Sheet",
+  "inputs": [
+   "sheet:1"
+  ],
+  "outputs": [
+   "cloth:4"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_cloth_from_cheese_cloth",
+  "name": "Cloth Rags from Cheese Cloth",
+  "inputs": [
+   "cheese_cloth:2"
+  ],
+  "outputs": [
+   "cloth:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_cloth_from_burlap_piece",
+  "name": "Cloth Rags from Burlap Piece",
+  "inputs": [
+   "burlap_piece:2"
+  ],
+  "outputs": [
+   "cloth:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_sheet_rope_from_sheet",
+  "name": "Sheet Rope",
+  "inputs": [
+   "sheet:2"
+  ],
+  "outputs": [
+   "sheet_rope:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_rope_from_sheet_rope",
+  "name": "Rope from Sheet Rope",
+  "inputs": [
+   "sheet_rope:3"
+  ],
+  "outputs": [
+   "rope:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_rope_from_twine",
+  "name": "Rope from Twine",
+  "inputs": [
+   "twine:4"
+  ],
+  "outputs": [
+   "rope:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_twine_from_string",
+  "name": "Twine from String",
+  "inputs": [
+   "string:3"
+  ],
+  "outputs": [
+   "twine:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_yarn_from_wool",
+  "name": "Yarn",
+  "inputs": [
+   "wool:2"
+  ],
+  "outputs": [
+   "yarn:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_thread_from_yarn",
+  "name": "Thread from Yarn",
+  "inputs": [
+   "yarn:1"
+  ],
+  "outputs": [
+   "thread:2"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_thread_from_dental_floss",
+  "name": "Thread from Dental Floss",
+  "inputs": [
+   "dental_floss:1"
+  ],
+  "outputs": [
+   "thread:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_thread_from_flax_heckled",
+  "name": "Thread from Flax Heckled",
+  "inputs": [
+   "flax_heckled:1"
+  ],
+  "outputs": [
+   "thread:3"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_flax_tow_from_flax_scutched",
+  "name": "Flax Tow",
+  "inputs": [
+   "flax_scutched:1"
+  ],
+  "outputs": [
+   "flax_tow:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_flax_heckled_from_flax_scutched",
+  "name": "Flax Heckled",
+  "inputs": [
+   "flax_scutched:1"
+  ],
+  "outputs": [
+   "flax_heckled:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_flax_scutched_from_flax_rippled",
+  "name": "Flax Scutched",
+  "inputs": [
+   "flax_rippled:1"
+  ],
+  "outputs": [
+   "flax_scutched:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_flax_rippled_from_flax",
+  "name": "Flax Rippled",
+  "inputs": [
+   "flax:2"
+  ],
+  "outputs": [
+   "flax_rippled:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_twine_from_flax_tow",
+  "name": "Twine from Flax Tow",
+  "inputs": [
+   "flax_tow:2"
+  ],
+  "outputs": [
+   "twine:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_hemp_from_hemp_bundle",
+  "name": "Hemp",
+  "inputs": [
+   "hemp_bundle:1"
+  ],
+  "outputs": [
+   "hemp:2"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_hemp_scutched_from_hemp",
+  "name": "Hemp Scutched",
+  "inputs": [
+   "hemp:1"
+  ],
+  "outputs": [
+   "hemp_scutched:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_twine_from_hemp_scutched",
+  "name": "Twine from Hemp Scutched",
+  "inputs": [
+   "hemp_scutched:1"
+  ],
+  "outputs": [
+   "twine:2"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_string_from_thread",
+  "name": "String",
+  "inputs": [
+   "thread:3"
+  ],
+  "outputs": [
+   "string:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_burlap_piece_from_twine",
+  "name": "Burlap Piece",
+  "inputs": [
+   "twine:4"
+  ],
+  "outputs": [
+   "burlap_piece:1"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_denim_strips_bundle_from_denim_strips",
+  "name": "Bundle of Denim Strips",
+  "inputs": [
+   "denim_strips:10",
+   "thread:1"
+  ],
+  "outputs": [
+   "denim_strips_bundle:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_ripped_sheets_bundle_from_cloth",
+  "name": "Bundle of Ripped Sheets",
+  "inputs": [
+   "cloth:6",
+   "thread:1"
+  ],
+  "outputs": [
+   "ripped_sheets_bundle:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_ripped_sheets_sterilized_bundle_from_ripped_sheets_bundle",
+  "name": "Bundle of Ripped Sheets Sterilizeds",
+  "inputs": [
+   "ripped_sheets_bundle:1",
+   "water_bottle:1"
+  ],
+  "outputs": [
+   "ripped_sheets_sterilized_bundle:1"
+  ],
+  "station": "campfire",
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_tarp_from_tarp_piece",
+  "name": "Tarp",
+  "inputs": [
+   "tarp_piece:4",
+   "thread_aramid:1"
+  ],
+  "outputs": [
+   "tarp:1"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_tarp_piece_from_tarp",
+  "name": "Tarp Piece",
+  "inputs": [
+   "tarp:1"
+  ],
+  "outputs": [
+   "tarp_piece:4"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_dogbane_from_twigs",
+  "name": "Dogbane",
+  "inputs": [
+   "twigs:2"
+  ],
+  "outputs": [
+   "dogbane:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_twine_from_dogbane",
+  "name": "Twine from Dogbane",
+  "inputs": [
+   "dogbane:2"
+  ],
+  "outputs": [
+   "twine:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_thread_aramid_from_fiberglass_tape",
+  "name": "Thread Aramid",
+  "inputs": [
+   "fiberglass_tape:1"
+  ],
+  "outputs": [
+   "thread_aramid:2"
+  ],
+  "station": "workbench",
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_cloth_from_dryer_lint",
+  "name": "Cloth Rags from Dryer Lint",
+  "inputs": [
+   "dryer_lint:6"
+  ],
+  "outputs": [
+   "cloth:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_dry_firestarter_block_from_dryer_lint",
+  "name": "Dry Fire Starter Block from Dryer Lint",
+  "inputs": [
+   "dryer_lint:2",
+   "twigs:2"
+  ],
+  "outputs": [
+   "dry_firestarter_block:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_dry_firestarter_block_from_magnesium_shavings",
+  "name": "Dry Fire Starter Block from Magnesium Shavings",
+  "inputs": [
+   "magnesium_shavings:2",
+   "splinters:2"
+  ],
+  "outputs": [
+   "dry_firestarter_block:1"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ },
+ {
+  "id": "make_dry_firestarter_block_from_twigs_bundle",
+  "name": "Dry Fire Starter Block from Bundle of Twigs",
+  "inputs": [
+   "twigs_bundle:1"
+  ],
+  "outputs": [
+   "dry_firestarter_block:2"
+  ],
+  "duration": 3.0,
+  "category": "Textiles"
+ }
+]

@@ -77,7 +77,8 @@ namespace Afterfall.Services
             Zombies.PlayerHit += (z, dmg) =>
             {
                 // Inside a vehicle the infected tear at the vehicle until its body gives way.
-                if (!Vehicles.AbsorbAttack(dmg)) DamagePlayer(dmg, "the infected");
+                // Clothing and armour take part of the harm (WearRules.Protection).
+                if (!Vehicles.AbsorbAttack(dmg)) DamagePlayer(dmg * (1f - WearRules.Protection(Player.Worn, Content.Items)), "the infected");
             };
             Zombies.Construction = Construction;
             if (Zombies.Adapter is DirectZombieAdapter direct) direct.IsBlocked = p => Zombies.IsInsideBlocker(p, 0.35f);
@@ -217,6 +218,8 @@ namespace Afterfall.Services
             ItemDefinition def = Content.Items.Get(st.ItemId);
             if (def.Food != null) return ItemUse.Eat(slot);
             if (def.Fluid != null) return ItemUse.Drink(slot);
+            if (def.Wear != null && def.Consumable == null) return Wear(slot);
+            if (def.Readable != null && def.Consumable == null) return Read(slot);
             if (def.Consumable == null)
             {
                 if (def.Tool != null && slot >= PlayerState.HotbarSize)
@@ -241,6 +244,78 @@ namespace Afterfall.Services
             Events.Publish(new Notification($"Used {def.Name}.", Severity.Info));
             return OpResult.Success($"Used {def.Name}.");
         }
+
+        /// <summary>What the survivor wears; made on first use in saves from before clothing could be worn.</summary>
+        public Inventory Worn
+        {
+            get
+            {
+                if (Player.Worn == null)
+                {
+                    Player.Worn = new Inventory(World.Ids.Allocate(), Content.Items, PlayerState.WornSlots, 0f, null, "Worn");
+                    World.RegisterInventory(Player.Worn, Player.Id);
+                }
+                return Player.Worn;
+            }
+        }
+
+        /// <summary>Puts on the clothing, armour or accessory in a backpack slot (<see cref="WearRules"/>).</summary>
+        public OpResult Wear(int slot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            OpResult r = WearRules.Wear(Player.Inventory, slot, Worn, Content.Items);
+            if (r.Ok) Events.Publish(new Notification(r.Message, Severity.Info));
+            return r;
+        }
+
+        /// <summary>Takes off a worn item into the backpack.</summary>
+        public OpResult TakeOff(int wornSlot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            OpResult r = WearRules.TakeOff(Worn, wornSlot, Player.Inventory, Content.Items);
+            if (r.Ok) Events.Publish(new Notification(r.Message, Severity.Info));
+            return r;
+        }
+
+        /// <summary>Breaks one item of a backpack slot down into its materials (<see cref="SalvageRules"/>).</summary>
+        public OpResult BreakDown(int slot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            OpResult r = SalvageRules.BreakDown(Player.Inventory, slot, Content.Items);
+            if (r.Ok) Events.Publish(new Notification(r.Message, Severity.Info));
+            return r;
+        }
+
+        /// <summary>Starts reading a book, magazine or document from a backpack slot (<see cref="ReadingRules"/>).</summary>
+        public OpResult Read(int slot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return ReadingRules.Start(Player, slot, Content.Items);
+        }
+
+        /// <summary>Puts as much as fits of a backpack stack into a bag in the backpack (<see cref="BagRules"/>).</summary>
+        public OpResult PutInBag(int bagSlot, int itemSlot, int quantity = int.MaxValue)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return BagRules.PutIn(Player.Inventory, bagSlot, Player.Inventory, itemSlot, quantity, Content.Items);
+        }
+
+        /// <summary>Takes a stack out of a bag in the backpack.</summary>
+        public OpResult TakeOutOfBag(int bagSlot, int index, int quantity = int.MaxValue)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return BagRules.TakeOut(Player.Inventory, bagSlot, index, quantity, Player.Inventory, Content.Items);
+        }
+
+        /// <summary>Takes everything that fits out of a bag in the backpack.</summary>
+        public OpResult EmptyBag(int bagSlot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return BagRules.Empty(Player.Inventory, bagSlot, Player.Inventory, Content.Items);
+        }
+
+        /// <summary>Puts down what is being read.</summary>
+        public void StopReading() => ReadingRules.Stop(Player);
 
         public OpResult DropFromSlot(int slot, int quantity)
         {
@@ -386,6 +461,8 @@ namespace Afterfall.Services
             if (Player == null || Player.Vitals.IsDead) return;
             if (World.Settings.IsCreative() && World.Settings.CreativeInvulnerable) return;
             Events.Publish(new PlayerDamaged(amount, source));
+            // Getting hurt puts the book down.
+            if (Player.Reading != null) ReadingRules.Stop(Player);
             if (SurvivalRules.Damage(Player.Vitals, amount)) HandleDeath(source);
         }
 
@@ -404,6 +481,15 @@ namespace Afterfall.Services
                 ItemStack st = p.Inventory.GetSlot(i);
                 if (!st.IsEmpty) stacks.Add(st);
             }
+            if (p.Worn != null)
+            {
+                for (int i = 0; i < p.Worn.SlotCount; i++)
+                {
+                    ItemStack st = p.Worn.GetSlot(i);
+                    if (!st.IsEmpty) stacks.Add(st);
+                }
+                p.Worn.ClearAll();
+            }
             // Refund in-progress crafting so nothing is destroyed by dying.
             foreach (CraftJob job in p.Crafting.Jobs)
             {
@@ -412,6 +498,7 @@ namespace Afterfall.Services
                 foreach (ItemAmount a in r.Inputs) stacks.AddRange(SplitStacks(a));
             }
             p.Crafting.Jobs.Clear();
+            p.Reading = null;
             p.Inventory.ClearAll();
             EntityId dropId = EntityId.None;
             if (stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;

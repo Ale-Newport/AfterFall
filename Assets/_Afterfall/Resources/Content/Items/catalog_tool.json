@@ -1,0 +1,7875 @@
+[
+ {
+  "id": "awl",
+  "name": "Awl",
+  "description": "Awl. A tool for punch.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Awl"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.086,
+  "maxDurability": 322,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "A",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.7,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "punch"
+   ]
+  },
+  "art": {
+   "shape": "awl"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "awl_bone",
+  "name": "Awl Bone",
+  "description": "Awl Bone. A tool for punch.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Awl_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.1,
+  "maxDurability": 366,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "AB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.8,
+   "wearPerUse": 1,
+   "actions": [
+    "punch"
+   ]
+  },
+  "art": {
+   "shape": "awl",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "awl_stone",
+  "name": "Awl Stone",
+  "description": "Awl Stone. A tool for punch.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Awl_Stone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.112,
+  "maxDurability": 449,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "AS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.8,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "punch"
+   ]
+  },
+  "art": {
+   "shape": "awl"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "axe",
+  "name": "Axe",
+  "description": "Axe. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.Axe",
+   "Base.Axe_Old"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.334,
+  "maxDurability": 385,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "A",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 15.0,
+   "cooldown": 0.95,
+   "range": 1.9,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 10.8,
+   "wearPerUse": 1,
+   "gatherPower": 1.1
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ball_peen_hammer",
+  "name": "Ball Peen Hammer",
+  "description": "Ball Peen Hammer. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.BallPeenHammer"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.732,
+  "maxDurability": 343,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 10.8,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ball_peen_hammer_forged",
+  "name": "Ball Peen Hammer Forged",
+  "description": "Ball Peen Hammer Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.BallPeenHammerForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.622,
+  "maxDurability": 476,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 10.3,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bellows",
+  "name": "Bellows",
+  "description": "Bellows. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.Bellows"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 3.011,
+  "maxDurability": 382,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "B",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.2,
+   "cooldown": 1.0,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.0,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "bellows"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bench_anvil",
+  "name": "Bench Anvil",
+  "description": "Bench Anvil. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BenchAnvil"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 43.513,
+  "maxDurability": 470,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.0,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bench_anvil_untreated",
+  "name": "Bench Anvil Untreated",
+  "description": "Bench Anvil Untreated. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BenchAnvilUntreated"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 39.78,
+  "maxDurability": 479,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.9,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "blacksmith_anvil",
+  "name": "Blacksmith Anvil",
+  "description": "Blacksmith Anvil. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BlacksmithAnvil"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 37.518,
+  "maxDurability": 336,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.0,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "blacksmith_anvil_assembled",
+  "name": "Blacksmith Anvil Assembled",
+  "description": "Blacksmith Anvil Assembled. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BlacksmithAnvilAssembled"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 38.992,
+  "maxDurability": 340,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.3,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.5,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "blacksmith_anvil_untreated",
+  "name": "Blacksmith Anvil Untreated",
+  "description": "Blacksmith Anvil Untreated. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BlacksmithAnvilUntreated"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 43.426,
+  "maxDurability": 450,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.1,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.4,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "block_anvil",
+  "name": "Block Anvil",
+  "description": "Block Anvil. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BlockAnvil"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 41.572,
+  "maxDurability": 406,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.3,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.5,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "block_anvil_untreated",
+  "name": "Block Anvil Untreated",
+  "description": "Block Anvil Untreated. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.BlockAnvilUntreated"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 34.017,
+  "maxDurability": 472,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.1,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.4,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bolt_cutters",
+  "name": "Bolt Cutters",
+  "description": "Bolt Cutters. A tool for cut_lock.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "pliers",
+  "rarity": "common",
+  "reference": [
+   "Base.BoltCutters"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.082,
+  "maxDurability": 351,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "BC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.9,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.5,
+   "wearPerUse": 1,
+   "actions": [
+    "cut_lock"
+   ]
+  },
+  "art": {
+   "shape": "bolt_cutters"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brush",
+  "name": "Brush",
+  "description": "Brush. A tool for paint.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Brush"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.109,
+  "maxDurability": 436,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "B",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.1,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "paint"
+   ]
+  },
+  "art": {
+   "shape": "paintbrush"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "calipers",
+  "name": "Calipers",
+  "description": "Calipers. A tool for measure.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Calipers"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.093,
+  "maxDurability": 402,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "C",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 0.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.4,
+   "wearPerUse": 1,
+   "actions": [
+    "measure"
+   ]
+  },
+  "art": {
+   "shape": "calipers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "carpentry_chisel",
+  "name": "Carpentry Chisel",
+  "description": "Carpentry Chisel. A tool for carve.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.CarpentryChisel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.344,
+  "maxDurability": 465,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.3,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.4,
+   "wearPerUse": 1,
+   "actions": [
+    "carve"
+   ]
+  },
+  "art": {
+   "shape": "chisel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bench_anvil_mold",
+  "name": "Clay Bench Anvil Mold",
+  "description": "Clay Bench Anvil Mold. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBenchAnvilMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.585,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bench_anvil_mold_unfired",
+  "name": "Clay Bench Anvil Mold Unfired",
+  "description": "Clay Bench Anvil Mold Unfired. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBenchAnvilMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.562,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bench_vise_parts_mold_crude",
+  "name": "Clay Bench Vise Parts Mold Crude",
+  "description": "Clay Bench Vise Parts Mold Crude. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayCrudeBenchVisePartsMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.614,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_bench_vise_parts_mold_unfired_crude",
+  "name": "Clay Bench Vise Parts Mold Unfired Crude",
+  "description": "Clay Bench Vise Parts Mold Unfired Crude. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayCrudeBenchVisePartsMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.594,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_blacksmith_anvil_mold",
+  "name": "Clay Blacksmith Anvil Mold",
+  "description": "Clay Blacksmith Anvil Mold. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBlacksmithAnvilMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.526,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_blacksmith_anvil_mold_unfired",
+  "name": "Clay Blacksmith Anvil Mold Unfired",
+  "description": "Clay Blacksmith Anvil Mold Unfired. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBlacksmithAnvilMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.528,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_block_anvil_mold",
+  "name": "Clay Block Anvil Mold",
+  "description": "Clay Block Anvil Mold. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBlockAnvilMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.614,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_block_anvil_mold_unfired",
+  "name": "Clay Block Anvil Mold Unfired",
+  "description": "Clay Block Anvil Mold Unfired. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayBlockAnvilMoldUnfired"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.674,
+  "maxDurability": 0,
+  "icon": "CB",
+  "color": "#B0623A",
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#B0623A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_tool",
+  "name": "Clay Tool",
+  "description": "Clay Tool. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayTool"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.468,
+  "maxDurability": 469,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.9,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "clay_tool"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "clay_tool_carved",
+  "name": "Clay Tool Carved",
+  "description": "Clay Tool Carved. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.ClayTool_Carved"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.531,
+  "maxDurability": 354,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.2,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.5,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "clay_tool_carved"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "club_hammer",
+  "name": "Club Hammer",
+  "description": "Club Hammer. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.ClubHammer"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.636,
+  "maxDurability": 475,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 10.6,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "club_hammer_forged",
+  "name": "Club Hammer Forged",
+  "description": "Club Hammer Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.ClubHammerForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.79,
+  "maxDurability": 467,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 10.5,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "compass_geometry",
+  "name": "Compass Geometry",
+  "description": "Compass Geometry. A tool for measure.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "measuring",
+  "rarity": "common",
+  "reference": [
+   "Base.CompassGeometry"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.096,
+  "maxDurability": 392,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CG",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "measure"
+   ]
+  },
+  "art": {
+   "shape": "compass"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crowbar",
+  "name": "Crowbar",
+  "description": "Crowbar. A tool for pry.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "crowbar",
+  "rarity": "common",
+  "reference": [
+   "Base.Crowbar"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.082,
+  "maxDurability": 433,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "C",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.8,
+   "cooldown": 0.9,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.3,
+   "wearPerUse": 1,
+   "actions": [
+    "pry"
+   ]
+  },
+  "art": {
+   "shape": "crowbar"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crowbar_forged",
+  "name": "Crowbar Forged",
+  "description": "Crowbar Forged. A tool for pry.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "crowbar",
+  "rarity": "common",
+  "reference": [
+   "Base.CrowbarForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.876,
+  "maxDurability": 337,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.3,
+   "cooldown": 0.9,
+   "range": 2.0,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.7,
+   "critChance": 0.05,
+   "staminaCost": 9.5,
+   "wearPerUse": 1,
+   "actions": [
+    "pry"
+   ]
+  },
+  "art": {
+   "shape": "crowbar"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_bench_vise",
+  "name": "Crude Bench Vise",
+  "description": "Crude Bench Vise. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeBenchVise"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.257,
+  "maxDurability": 136,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.4,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.0,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_bench_vise_parts",
+  "name": "Crude Bench Vise Parts",
+  "description": "Crude Bench Vise Parts. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeBenchViseParts"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.295,
+  "maxDurability": 136,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.9,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_saw",
+  "name": "Crude Saw",
+  "description": "Crude Saw. A tool for saw.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "saw",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeSaw"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.569,
+  "maxDurability": 133,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.3,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1,
+   "actions": [
+    "saw"
+   ]
+  },
+  "art": {
+   "shape": "saw"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_tongs_wooden",
+  "name": "Crude Tongs Wooden",
+  "description": "Crude Tongs Wooden. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "pliers",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeWoodenTongs"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.343,
+  "maxDurability": 116,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.7,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "crude_whetstone",
+  "name": "Crude Whetstone",
+  "description": "Crude Whetstone. A tool for sharpen.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sharpening",
+  "rarity": "common",
+  "reference": [
+   "Base.CrudeWhetstone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.381,
+  "maxDurability": 143,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CW",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.8,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "sharpen"
+   ]
+  },
+  "art": {
+   "shape": "sharpener"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "draw_plate",
+  "name": "Draw Plate",
+  "description": "Draw Plate. A tool for smithing.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.DrawPlate"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.436,
+  "maxDurability": 476,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "DP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.8,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.2,
+   "wearPerUse": 1,
+   "actions": [
+    "smithing"
+   ]
+  },
+  "art": {
+   "shape": "draw_plate"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "entrenching_tool",
+  "name": "Entrenching Tool",
+  "description": "Entrenching Tool. A tool for dig.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.EntrenchingTool"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.292,
+  "maxDurability": 353,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "ET",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.6,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 8.8,
+   "wearPerUse": 1,
+   "actions": [
+    "dig"
+   ]
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "file",
+  "name": "File",
+  "description": "File. A tool for file.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.File"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.319,
+  "maxDurability": 391,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "F",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.8,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.2,
+   "wearPerUse": 1,
+   "actions": [
+    "file"
+   ]
+  },
+  "art": {
+   "shape": "file"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fireplace_poker",
+  "name": "Fireplace Poker",
+  "description": "Fireplace Poker. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.FireplacePoker"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.969,
+  "maxDurability": 438,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "FP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.9,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "crowbar"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fleshing_tool",
+  "name": "Fleshing Tool",
+  "description": "Fleshing Tool. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Fleshing_Tool"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.538,
+  "maxDurability": 388,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "FT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.9,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "fleshing_tool"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fleshing_tool_bone",
+  "name": "Fleshing Tool Bone",
+  "description": "Fleshing Tool Bone. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Fleshing_Tool_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.483,
+  "maxDurability": 406,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "FT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.1,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.4,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "fleshing_tool_bone",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "funnel",
+  "name": "Funnel",
+  "description": "Funnel. A tool for pour.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Funnel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.11,
+  "maxDurability": 463,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "F",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "pour"
+   ]
+  },
+  "art": {
+   "shape": "funnel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_fork",
+  "name": "Garden Fork",
+  "description": "Garden Fork. A tool for till.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenFork"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.379,
+  "maxDurability": 416,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 14.1,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1,
+   "actions": [
+    "till"
+   ]
+  },
+  "art": {
+   "shape": "pitchfork"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_fork_forged",
+  "name": "Garden Fork Forged",
+  "description": "Garden Fork Forged. A tool for till.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenFork_Forged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.806,
+  "maxDurability": 421,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "GF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.7,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 10.2,
+   "wearPerUse": 1,
+   "actions": [
+    "till"
+   ]
+  },
+  "art": {
+   "shape": "pitchfork"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_hoe",
+  "name": "Garden Hoe",
+  "description": "Garden Hoe. A tool for till.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenHoe"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.603,
+  "maxDurability": 478,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "GH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.3,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Chop",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.7,
+   "wearPerUse": 1,
+   "actions": [
+    "till"
+   ]
+  },
+  "art": {
+   "shape": "hoe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_hoe_forged",
+  "name": "Garden Hoe Forged",
+  "description": "Garden Hoe Forged. A tool for till.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenHoeForged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.466,
+  "maxDurability": 408,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "GH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 8.3,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Chop",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.8,
+   "wearPerUse": 1,
+   "actions": [
+    "till"
+   ]
+  },
+  "art": {
+   "shape": "hoe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_saw",
+  "name": "Garden Saw",
+  "description": "Garden Saw. A tool for saw.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "saw",
+  "rarity": "common",
+  "reference": [
+   "Base.GardenSaw"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.596,
+  "maxDurability": 362,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "GS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.6,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.0,
+   "wearPerUse": 1,
+   "actions": [
+    "saw"
+   ]
+  },
+  "art": {
+   "shape": "saw"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hammer_forged",
+  "name": "Hammer Forged",
+  "description": "Hammer Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.HammerForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.775,
+  "maxDurability": 437,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 10.2,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hammer_stone",
+  "name": "Hammer Stone",
+  "description": "Hammer Stone. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.HammerStone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.673,
+  "maxDurability": 342,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 10.4,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.7,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "stone_tool",
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_axe",
+  "name": "Hand Axe",
+  "description": "Hand Axe. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.HandAxe",
+   "Base.HandAxe_Old"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.558,
+  "maxDurability": 477,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 15.4,
+   "cooldown": 0.95,
+   "range": 1.9,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 10.9,
+   "wearPerUse": 1,
+   "gatherPower": 1.1
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_axe_forged",
+  "name": "Hand Axe Forged",
+  "description": "Hand Axe Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.HandAxeForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.399,
+  "maxDurability": 336,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 14.5,
+   "cooldown": 0.95,
+   "range": 1.9,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 10.5,
+   "wearPerUse": 1,
+   "gatherPower": 1.1
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_drill",
+  "name": "Hand Drill",
+  "description": "Hand Drill. A tool for drill.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "drill",
+  "rarity": "common",
+  "reference": [
+   "Base.HandDrill"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.441,
+  "maxDurability": 425,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HD",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.3,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "drill"
+   ]
+  },
+  "art": {
+   "shape": "drill"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_fork",
+  "name": "Hand Fork",
+  "description": "Hand Fork. A tool for till.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.HandFork"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.703,
+  "maxDurability": 386,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.5,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Thrust",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 10.1,
+   "wearPerUse": 1,
+   "actions": [
+    "till"
+   ]
+  },
+  "art": {
+   "shape": "pitchfork"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_scythe",
+  "name": "Hand Scythe",
+  "description": "Hand Scythe. A tool for reap.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.HandScythe"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.049,
+  "maxDurability": 382,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.5,
+   "cooldown": 1.2,
+   "range": 2.4,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.6,
+   "wearPerUse": 1,
+   "actions": [
+    "reap"
+   ]
+  },
+  "art": {
+   "shape": "scythe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hand_scythe_forged",
+  "name": "Hand Scythe Forged",
+  "description": "Hand Scythe Forged. A tool for reap.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.HandScytheForged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.138,
+  "maxDurability": 378,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 13.9,
+   "cooldown": 1.2,
+   "range": 2.4,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 10.3,
+   "wearPerUse": 1,
+   "actions": [
+    "reap"
+   ]
+  },
+  "art": {
+   "shape": "scythe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "handiknife",
+  "name": "Utility Knife",
+  "description": "Utility Knife. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.Handiknife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.229,
+  "maxDurability": 342,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "UK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 7.6,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 7.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "heading_tool",
+  "name": "Heading Tool",
+  "description": "Heading Tool. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.HeadingTool"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.529,
+  "maxDurability": 355,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2.8,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "heading_tool"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "heavy_chain",
+  "name": "Heavy Chain",
+  "description": "Heavy Chain. A tool for tow.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.HeavyChain"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 3.379,
+  "maxDurability": 389,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.2,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.2,
+   "wearPerUse": 1,
+   "actions": [
+    "tow"
+   ]
+  },
+  "art": {
+   "shape": "hose"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "heavy_chain_hook",
+  "name": "Heavy Chain Hook",
+  "description": "Heavy Chain Hook. A tool for tow.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.HeavyChain_Hook"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 2.917,
+  "maxDurability": 412,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "HC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.5,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1,
+   "actions": [
+    "tow"
+   ]
+  },
+  "art": {
+   "shape": "hose"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ice_axe",
+  "name": "Ice Axe",
+  "description": "Ice Axe. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.IceAxe"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.269,
+  "maxDurability": 374,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "IA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Pickaxe",
+   "damage": 14.1,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Auto",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 10.4,
+   "wearPerUse": 1,
+   "gatherPower": 1.2
+  },
+  "art": {
+   "shape": "pickaxe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knapping_tool",
+  "name": "Knapping Tool",
+  "description": "Knapping Tool. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.KnappingTool"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.46,
+  "maxDurability": 391,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "KT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.2,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.4,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "knapping_tool"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knife_pocket",
+  "name": "Knife Pocket",
+  "description": "Knife Pocket. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.KnifePocket"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.174,
+  "maxDurability": 456,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "KP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.5,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knitting_needles",
+  "name": "Knitting Needles",
+  "description": "Knitting Needles. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.KnittingNeedles"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.018,
+  "maxDurability": 387,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "KN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knitting_needles_bone",
+  "name": "Knitting Needles Bone",
+  "description": "Knitting Needles Bone. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.KnittingNeedles_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.021,
+  "maxDurability": 384,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "KN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.4,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "knitting_needles_wood",
+  "name": "Knitting Needles Wood",
+  "description": "Knitting Needles Wood. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.KnittingNeedles_Wood"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.021,
+  "maxDurability": 462,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "KN",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.1,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_hook",
+  "name": "Large Hook",
+  "description": "Large Hook. A tool for tow.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeHook"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 3.311,
+  "maxDurability": 377,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "LH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.3,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.3,
+   "wearPerUse": 1,
+   "actions": [
+    "tow"
+   ]
+  },
+  "art": {
+   "shape": "hose"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_knife",
+  "name": "Large Knife",
+  "description": "Large Knife. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.216,
+  "maxDurability": 390,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "LK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 7.8,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 7.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_knife_scrap",
+  "name": "Large Knife Scrap",
+  "description": "Large Knife Scrap. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.LargeKnife_Scrap"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.218,
+  "maxDurability": 427,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "LK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.5,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "leaf_rake",
+  "name": "Leaf Rake",
+  "description": "Leaf Rake. A tool for rake.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.LeafRake"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.38,
+  "maxDurability": 447,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "LR",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.6,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 8.3,
+   "wearPerUse": 1,
+   "actions": [
+    "rake"
+   ]
+  },
+  "art": {
+   "shape": "rake"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "loupe",
+  "name": "Loupe",
+  "description": "Loupe. A tool for inspect.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Loupe"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.046,
+  "maxDurability": 380,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "L",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 0.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.4,
+   "wearPerUse": 1,
+   "actions": [
+    "inspect"
+   ]
+  },
+  "art": {
+   "shape": "magnifier"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "machete_forged",
+  "name": "Machete Forged",
+  "description": "Machete Forged. A melee weapon (slash).",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.MacheteForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.652,
+  "maxDurability": 399,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 16.4,
+   "cooldown": 0.75,
+   "range": 1.9,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.08,
+   "staminaCost": 11.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "machete"
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "machete_knife",
+  "name": "Machete Knife",
+  "description": "Machete Knife. A melee weapon (stab).",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.MacheteKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.267,
+  "maxDurability": 355,
+  "tags": [
+   "weapon"
+  ],
+  "icon": "MK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 8.9,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.12,
+   "staminaCost": 8.0,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ],
+   "p": {
+    "l": 0.24
+   }
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "masons_chisel",
+  "name": "Masons Chisel",
+  "description": "Masons Chisel. A tool for carve.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.MasonsChisel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.332,
+  "maxDurability": 327,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.5,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.0,
+   "wearPerUse": 1,
+   "actions": [
+    "carve"
+   ]
+  },
+  "art": {
+   "shape": "chisel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "masons_trowel",
+  "name": "Masons Trowel",
+  "description": "Masons Trowel. A tool for plaster.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.MasonsTrowel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.312,
+  "maxDurability": 399,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.9,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.8,
+   "wearPerUse": 1,
+   "actions": [
+    "plaster"
+   ]
+  },
+  "art": {
+   "shape": "trowel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "masons_trowel_wood",
+  "name": "Masons Trowel Wood",
+  "description": "Masons Trowel Wood. A tool for plaster.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.MasonsTrowel_Wood"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.266,
+  "maxDurability": 326,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.8,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "plaster"
+   ]
+  },
+  "art": {
+   "shape": "trowel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "measuring_tape",
+  "name": "Measuring Tape",
+  "description": "Measuring Tape. A tool for measure.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "measuring",
+  "rarity": "common",
+  "reference": [
+   "Base.MeasuringTape"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.195,
+  "maxDurability": 404,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "measure"
+   ]
+  },
+  "art": {
+   "shape": "tape_measure"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "metalworking_chisel",
+  "name": "Metalworking Chisel",
+  "description": "Metalworking Chisel. A tool for carve.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.MetalworkingChisel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.282,
+  "maxDurability": 360,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.9,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.2,
+   "wearPerUse": 1,
+   "actions": [
+    "carve"
+   ]
+  },
+  "art": {
+   "shape": "chisel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "metalworking_pliers",
+  "name": "Metalworking Pliers",
+  "description": "Metalworking Pliers. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "pliers",
+  "rarity": "common",
+  "reference": [
+   "Base.MetalworkingPliers"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.26,
+  "maxDurability": 451,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.2,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "metalworking_punch",
+  "name": "Metalworking Punch",
+  "description": "Metalworking Punch. A tool for punch.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.MetalworkingPunch"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.095,
+  "maxDurability": 467,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.2,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "punch"
+   ]
+  },
+  "art": {
+   "shape": "awl"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "multitool",
+  "name": "Multitool",
+  "description": "Multitool. A tool for screw, grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Multitool"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.223,
+  "maxDurability": 437,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "M",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 5.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.2,
+   "wearPerUse": 1,
+   "actions": [
+    "screw",
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "multitool"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "needle",
+  "name": "Needle",
+  "description": "Needle. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Needle"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.019,
+  "maxDurability": 367,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "N",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "needle_bone",
+  "name": "Needle Bone",
+  "description": "Needle Bone. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Needle_Bone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.022,
+  "maxDurability": 435,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "NB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle",
+   "colors": [
+    "#E3D9C1",
+    "#C9B99A"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "needle_brass",
+  "name": "Needle Brass",
+  "description": "Needle Brass. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Needle_Brass"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.02,
+  "maxDurability": 322,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "NB",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.1,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "needle_forged",
+  "name": "Needle Forged",
+  "description": "Needle Forged. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Needle_Forged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.018,
+  "maxDurability": 360,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "NF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 0.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.4,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "oil_press",
+  "name": "Oil Press",
+  "description": "Oil Press. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.OilPress"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.5,
+  "maxDurability": 466,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "OP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.0,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "oil_press"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "old_drill",
+  "name": "Old Drill",
+  "description": "Old Drill. A tool for drill.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "drill",
+  "rarity": "common",
+  "reference": [
+   "Base.OldDrill"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.457,
+  "maxDurability": 376,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "OD",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.1,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "drill"
+   ]
+  },
+  "art": {
+   "shape": "drill"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paintbrush",
+  "name": "Paintbrush",
+  "description": "Paintbrush. A tool for paint.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Paintbrush"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.107,
+  "maxDurability": 411,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 0.9,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.4,
+   "wearPerUse": 1,
+   "actions": [
+    "paint"
+   ]
+  },
+  "art": {
+   "shape": "paintbrush"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "paintbrush_crafted",
+  "name": "Crafted Paintbrush",
+  "description": "Crafted Paintbrush. A tool for paint.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.PaintbrushCrafted"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.102,
+  "maxDurability": 406,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "CP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "paint"
+   ]
+  },
+  "art": {
+   "shape": "paintbrush"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pick_axe_forged",
+  "name": "Pick Axe Forged",
+  "description": "Pick Axe Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.PickAxeForged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.969,
+  "maxDurability": 465,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "PA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Pickaxe",
+   "damage": 13.0,
+   "cooldown": 1.1,
+   "range": 2.0,
+   "swing": "Auto",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.9,
+   "wearPerUse": 1,
+   "gatherPower": 1.2
+  },
+  "art": {
+   "shape": "pickaxe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pipe_wrench",
+  "name": "Pipe Wrench",
+  "description": "Pipe Wrench. A tool for wrench.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "wrench",
+  "rarity": "common",
+  "reference": [
+   "Base.PipeWrench"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.425,
+  "maxDurability": 424,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "PW",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.1,
+   "cooldown": 0.9,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.4,
+   "wearPerUse": 1,
+   "actions": [
+    "wrench"
+   ]
+  },
+  "art": {
+   "shape": "pipe_wrench"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plaster_trowel",
+  "name": "Plaster Trowel",
+  "description": "Plaster Trowel. A tool for plaster.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.PlasterTrowel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.305,
+  "maxDurability": 414,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "PT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.1,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "plaster"
+   ]
+  },
+  "art": {
+   "shape": "trowel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pliers",
+  "name": "Pliers",
+  "description": "Pliers. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "pliers",
+  "rarity": "common",
+  "reference": [
+   "Base.Pliers"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.302,
+  "maxDurability": 335,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "P",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.7,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "primitive_scythe",
+  "name": "Primitive Scythe",
+  "description": "Primitive Scythe. A tool for reap.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.PrimitiveScythe"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.234,
+  "maxDurability": 366,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "PS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.8,
+   "cooldown": 1.2,
+   "range": 2.4,
+   "swing": "Slash",
+   "twoHanded": true,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1,
+   "actions": [
+    "reap"
+   ]
+  },
+  "art": {
+   "shape": "scythe"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "railroad_spike_puller",
+  "name": "Railroad Spike Puller",
+  "description": "Railroad Spike Puller. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.RailroadSpikePuller",
+   "Base.RailroadSpikePullerOld"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.496,
+  "maxDurability": 345,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "RS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.6,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.0,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "railroad_spike_puller"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rake",
+  "name": "Rake",
+  "description": "Rake. A tool for rake.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.Rake"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.261,
+  "maxDurability": 425,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "R",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 9.6,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 8.3,
+   "wearPerUse": 1,
+   "actions": [
+    "rake"
+   ]
+  },
+  "art": {
+   "shape": "rake"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ratchet",
+  "name": "Ratchet",
+  "description": "Ratchet. A tool for wrench.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "wrench",
+  "rarity": "common",
+  "reference": [
+   "Base.Ratchet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.449,
+  "maxDurability": 467,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "R",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.5,
+   "cooldown": 0.7,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.4,
+   "wearPerUse": 1,
+   "actions": [
+    "wrench"
+   ]
+  },
+  "art": {
+   "shape": "wrench"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rubber_hose",
+  "name": "Rubber Hose",
+  "description": "Rubber Hose. A tool for siphon.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.RubberHose"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.057,
+  "maxDurability": 355,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "RH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.1,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "siphon"
+   ]
+  },
+  "art": {
+   "shape": "hose"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "saw",
+  "name": "Saw",
+  "description": "Saw. A tool for saw.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "saw",
+  "rarity": "common",
+  "reference": [
+   "Base.Saw"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.631,
+  "maxDurability": 376,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.0,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.7,
+   "wearPerUse": 1,
+   "actions": [
+    "saw"
+   ]
+  },
+  "art": {
+   "shape": "saw"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "saw_flint",
+  "name": "Saw Flint",
+  "description": "Saw Flint. A tool for saw.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "saw",
+  "rarity": "common",
+  "reference": [
+   "Base.Saw_Flint"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.664,
+  "maxDurability": 411,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.5,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.5,
+   "wearPerUse": 1,
+   "actions": [
+    "saw"
+   ]
+  },
+  "art": {
+   "shape": "saw"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "screwdriver_improvised",
+  "name": "Improvised Screwdriver",
+  "description": "Improvised Screwdriver. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "screwdriver",
+  "rarity": "common",
+  "reference": [
+   "Base.Screwdriver_Improvised"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.316,
+  "maxDurability": 142,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "IS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.0,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.8,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_shears",
+  "name": "Sheep Shears",
+  "description": "Sheep Shears. A tool for shear.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.SheepShears"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.863,
+  "maxDurability": 430,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.2,
+   "cooldown": 0.7,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.3,
+   "wearPerUse": 1,
+   "actions": [
+    "shear"
+   ]
+  },
+  "art": {
+   "shape": "shears"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheep_shears_forged",
+  "name": "Sheep Shears Forged",
+  "description": "Sheep Shears Forged. A tool for shear.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "farming_tool",
+  "rarity": "common",
+  "reference": [
+   "Base.SheepShearsForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.743,
+  "maxDurability": 414,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 5.5,
+   "cooldown": 0.7,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.5,
+   "wearPerUse": 1,
+   "actions": [
+    "shear"
+   ]
+  },
+  "art": {
+   "shape": "shears"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sheet_snips_metal",
+  "name": "Metal Sheet Snips",
+  "description": "Metal Sheet Snips. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "pliers",
+  "rarity": "common",
+  "reference": [
+   "Base.SheetMetalSnips"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.258,
+  "maxDurability": 443,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "MS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.1,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.5,
+   "critChance": 0.05,
+   "staminaCost": 7.2,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shovel",
+  "name": "Shovel",
+  "description": "Shovel. A tool for dig.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.Shovel",
+   "Base.Shovel2"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 1.846,
+  "maxDurability": 331,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.2,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 8.6,
+   "wearPerUse": 1,
+   "actions": [
+    "dig"
+   ]
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sledgehammer",
+  "name": "Sledgehammer",
+  "description": "Sledgehammer. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.Sledgehammer",
+   "Base.Sledgehammer2"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 5.369,
+  "maxDurability": 438,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 19.0,
+   "cooldown": 1.3,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 1.0,
+   "critChance": 0.05,
+   "staminaCost": 12.6,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sledgehammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sledgehammer_forged",
+  "name": "Sledgehammer Forged",
+  "description": "Sledgehammer Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.SledgehammerForged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 5.585,
+  "maxDurability": 349,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 18.3,
+   "cooldown": 1.3,
+   "range": 2.0,
+   "swing": "Heavy",
+   "twoHanded": true,
+   "knockback": 1.0,
+   "critChance": 0.05,
+   "staminaCost": 12.2,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "sledgehammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_file_set",
+  "name": "Small File Set",
+  "description": "Small File Set. A tool for file.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallFileSet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.318,
+  "maxDurability": 372,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.3,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.5,
+   "wearPerUse": 1,
+   "actions": [
+    "file"
+   ]
+  },
+  "art": {
+   "shape": "file"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_knife",
+  "name": "Small Knife",
+  "description": "Small Knife. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "knife",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallKnife"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.193,
+  "maxDurability": 392,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SK",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Knife",
+   "damage": 7.7,
+   "cooldown": 0.45,
+   "range": 1.5,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.1,
+   "staminaCost": 7.5,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "knife",
+   "colors": [
+    "#C9CDD2",
+    "#2B2B2B"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_punch_set",
+  "name": "Small Punch Set",
+  "description": "Small Punch Set. A tool for punch.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallPunchSet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.102,
+  "maxDurability": 335,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SP",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.3,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "punch"
+   ]
+  },
+  "art": {
+   "shape": "awl"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_saw",
+  "name": "Small Saw",
+  "description": "Small Saw. A tool for saw.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "saw",
+  "rarity": "common",
+  "reference": [
+   "Base.SmallSaw"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.588,
+  "maxDurability": 445,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 6.2,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Slash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.8,
+   "wearPerUse": 1,
+   "actions": [
+    "saw"
+   ]
+  },
+  "art": {
+   "shape": "saw"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "smithing_hammer",
+  "name": "Smithing Hammer",
+  "description": "Smithing Hammer. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.SmithingHammer"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.661,
+  "maxDurability": 380,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SH",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 9.8,
+   "cooldown": 0.75,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.4,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "hammer"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "snow_shovel",
+  "name": "Snow Shovel",
+  "description": "Snow Shovel. A tool for dig.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.SnowShovel"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.277,
+  "maxDurability": 332,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SS",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 11.2,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.8,
+   "critChance": 0.05,
+   "staminaCost": 9.1,
+   "wearPerUse": 1,
+   "actions": [
+    "dig"
+   ]
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spade_forged",
+  "name": "Spade Forged",
+  "description": "Spade Forged. A tool for dig.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.SpadeForged"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.199,
+  "maxDurability": 435,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SF",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 15.1,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 10.8,
+   "wearPerUse": 1,
+   "actions": [
+    "dig"
+   ]
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "spade_wood",
+  "name": "Spade Wood",
+  "description": "Spade Wood. A tool for dig.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "shovel",
+  "rarity": "common",
+  "reference": [
+   "Base.SpadeWood"
+  ],
+  "handling": "two_hand",
+  "maxStack": 1,
+  "weight": 2.034,
+  "maxDurability": 353,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SW",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 12.8,
+   "cooldown": 1.0,
+   "range": 2.2,
+   "swing": "Bash",
+   "twoHanded": true,
+   "knockback": 0.9,
+   "critChance": 0.05,
+   "staminaCost": 9.7,
+   "wearPerUse": 1,
+   "actions": [
+    "dig"
+   ]
+  },
+  "art": {
+   "shape": "shovel"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stake",
+  "name": "Stake",
+  "description": "Stake. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Stake"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.44,
+  "maxDurability": 424,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "S",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.1,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.4,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "stake"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_anvil",
+  "name": "Stone Anvil",
+  "description": "Stone Anvil. A tool for smith.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneAnvil"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 42.696,
+  "maxDurability": 338,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.0,
+   "cooldown": 1.5,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "smith"
+   ]
+  },
+  "art": {
+   "shape": "anvil"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_chisel",
+  "name": "Stone Chisel",
+  "description": "Stone Chisel. A tool for carve.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneChisel"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.306,
+  "maxDurability": 453,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SC",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.9,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 6.2,
+   "wearPerUse": 1,
+   "actions": [
+    "carve"
+   ]
+  },
+  "art": {
+   "shape": "stone_tool",
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stone_drill",
+  "name": "Stone Drill",
+  "description": "Stone Drill. A tool for drill.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "drill",
+  "rarity": "common",
+  "reference": [
+   "Base.StoneDrill"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.384,
+  "maxDurability": 476,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "SD",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.7,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.7,
+   "wearPerUse": 1,
+   "actions": [
+    "drill"
+   ]
+  },
+  "art": {
+   "shape": "stone_tool",
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "thimble",
+  "name": "Thimble",
+  "description": "Thimble. A tool for sew.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sewing",
+  "rarity": "common",
+  "reference": [
+   "Base.Thimble"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.022,
+  "maxDurability": 361,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "T",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 1.0,
+   "cooldown": 0.5,
+   "range": 1.8,
+   "swing": "Stab",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sew"
+   ]
+  },
+  "art": {
+   "shape": "needle"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tire_iron",
+  "name": "Tire Iron",
+  "description": "Tire Iron. A tool for wrench.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.TireIron"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.327,
+  "maxDurability": 434,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "TI",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 10.4,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 8.7,
+   "wearPerUse": 1,
+   "actions": [
+    "wrench"
+   ]
+  },
+  "art": {
+   "shape": "lug_wrench"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tobacco",
+  "name": "Tobacco",
+  "description": "Tobacco.",
+  "category": "Salvaged",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Tobacco",
+   "Base.TobaccoDried"
+  ],
+  "handling": "light",
+  "maxStack": 1,
+  "weight": 0.262,
+  "maxDurability": 0,
+  "icon": "T",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "cigarette_pack",
+   "colors": [
+    "#E8E6E0",
+    "#E8E6E0",
+    "#C9A227"
+   ]
+  },
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "counter",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tongs",
+  "name": "Tongs",
+  "description": "Tongs. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "pliers",
+  "rarity": "common",
+  "reference": [
+   "Base.Tongs"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.259,
+  "maxDurability": 477,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "T",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.1,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "vise_grips",
+  "name": "Vise Grips",
+  "description": "Vise Grips. A tool for grip.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.ViseGrips"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.34,
+  "maxDurability": 412,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "VG",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4.3,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.9,
+   "wearPerUse": 1,
+   "actions": [
+    "grip"
+   ]
+  },
+  "art": {
+   "shape": "pliers"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "whetstone",
+  "name": "Whetstone",
+  "description": "Whetstone. A tool for sharpen.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "sharpening",
+  "rarity": "common",
+  "reference": [
+   "Base.Whetstone"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.35,
+  "maxDurability": 468,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "W",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.2,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.5,
+   "wearPerUse": 1,
+   "actions": [
+    "sharpen"
+   ]
+  },
+  "art": {
+   "shape": "sharpener"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wood_axe_forged",
+  "name": "Wood Axe Forged",
+  "description": "Wood Axe Forged. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "axe",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodAxeForged"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 1.539,
+  "maxDurability": 456,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "WA",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Axe",
+   "damage": 13.1,
+   "cooldown": 0.95,
+   "range": 1.9,
+   "swing": "Auto",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 9.9,
+   "wearPerUse": 1,
+   "gatherPower": 1.1
+  },
+  "art": {
+   "shape": "axe",
+   "colors": [
+    "#4A4D52",
+    "#B08A5A",
+    "#C9CDD2"
+   ]
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_bench_anvil_mold",
+  "name": "Wooden Bench Anvil Mold",
+  "description": "Wooden Bench Anvil Mold. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenBenchAnvilMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.656,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WB",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_bench_vise_parts_mold_crude",
+  "name": "Wooden Bench Vise Parts Mold Crude",
+  "description": "Wooden Bench Vise Parts Mold Crude. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenCrudeBenchVisePartsMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.579,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WB",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_blacksmith_anvil_mold",
+  "name": "Wooden Blacksmith Anvil Mold",
+  "description": "Wooden Blacksmith Anvil Mold. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenBlacksmithAnvilMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.53,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WB",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_block_anvil_mold",
+  "name": "Wooden Block Anvil Mold",
+  "description": "Wooden Block Anvil Mold. Building material.",
+  "category": "Construction",
+  "family": "tool",
+  "subcategory": "smithing",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenBlockAnvilMold"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.619,
+  "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
+  "icon": "WB",
+  "color": "#9C7048",
+  "burnSeconds": 15,
+  "art": {
+   "shape": "mould",
+   "colors": [
+    "#9C7048"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.6,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_mallet",
+  "name": "Wooden Mallet",
+  "description": "Wooden Mallet. A tool.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "hammer",
+  "rarity": "common",
+  "reference": [
+   "Base.WoodenMallet"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.602,
+  "maxDurability": 353,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "WM",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Hammer",
+   "damage": 8.5,
+   "cooldown": 0.8,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.8,
+   "wearPerUse": 1
+  },
+  "art": {
+   "shape": "mallet"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wrench",
+  "name": "Wrench",
+  "description": "Wrench. A tool for wrench.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "wrench",
+  "rarity": "common",
+  "reference": [
+   "Base.Wrench"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.393,
+  "maxDurability": 320,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "W",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 7.7,
+   "cooldown": 0.7,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 7.5,
+   "wearPerUse": 1,
+   "actions": [
+    "wrench"
+   ]
+  },
+  "art": {
+   "shape": "wrench"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "zipties",
+  "name": "Zip Ties",
+  "description": "Zip Ties. A tool for multi.",
+  "category": "Tool",
+  "family": "tool",
+  "subcategory": "multi",
+  "rarity": "common",
+  "reference": [
+   "Base.Zipties"
+  ],
+  "handling": "one_hand",
+  "maxStack": 1,
+  "weight": 0.467,
+  "maxDurability": 325,
+  "tags": [
+   "tool",
+   "weapon"
+  ],
+  "icon": "ZT",
+  "color": "#8A8F96",
+  "tool": {
+   "type": "Weapon",
+   "damage": 3.2,
+   "cooldown": 0.6,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.4,
+   "wearPerUse": 1,
+   "actions": [
+    "multi"
+   ]
+  },
+  "art": {
+   "shape": "zipties"
+  },
+  "loot": [
+   {
+    "in": "toolbox",
+    "weight": 1.0,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.8,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]
