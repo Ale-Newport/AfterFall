@@ -293,7 +293,7 @@
  {
   "id": "jack",
   "name": "Jack",
-  "description": "Jack. A tool for lift.",
+  "description": "Jack. A tool for lifting vehicles.",
   "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tool",
@@ -395,7 +395,7 @@
  {
   "id": "lug_wrench",
   "name": "Lug Wrench",
-  "description": "Lug Wrench. A tool for wrench.",
+  "description": "Lug Wrench. A tool for turning nuts and bolts.",
   "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tool",

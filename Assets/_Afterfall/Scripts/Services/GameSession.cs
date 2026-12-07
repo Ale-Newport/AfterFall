@@ -544,7 +544,30 @@ namespace Afterfall.Services
         public CraftCheck CheckRecipe(string recipeId)
         {
             RecipeDefinition r = Content.Recipe(recipeId);
-            return r == null ? new CraftCheck { Reason = "Unknown recipe" } : CraftingRules.Check(r, Player.Inventory, World.Tech, StationsInRange(), Tech);
+            return r == null ? new CraftCheck { Reason = "Unknown recipe" } : CraftingRules.Check(r, Player.Inventory, World.Tech, StationsInRange(), Tech, ToolSources());
+        }
+
+        /// <summary>Where a recipe's tools are looked for: the backpack first, then storage within <see cref="StationRange"/>.</summary>
+        public List<Inventory> ToolSources()
+        {
+            var list = new List<Inventory> { Player.Inventory };
+            foreach (Structure s in World.Structures.Values)
+                if (s.IsComplete && s.Storage != null && Vec3.Distance(s.Position, Player.Position) <= StationRange) list.Add(s.Storage);
+            return list;
+        }
+
+        /// <summary>Whether the edged item in <paramref name="slot"/> can be sharpened now, and why not.</summary>
+        public OpResult CanSharpen(int slot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return SharpenRules.Can(Player.Inventory, slot);
+        }
+
+        /// <summary>Sharpens the edged item in <paramref name="slot"/> with a whetstone or file carried in the backpack.</summary>
+        public OpResult Sharpen(int slot)
+        {
+            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
+            return SharpenRules.Sharpen(Player.Inventory, slot);
         }
 
         public OpResult Craft(string recipeId)
@@ -552,7 +575,7 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             RecipeDefinition r = Content.Recipe(recipeId);
             if (r == null) return OpResult.Fail("unknown", "Unknown recipe.");
-            return Player.Crafting.Enqueue(r, Player.Inventory, World.Tech, StationsInRange(), Tech);
+            return Player.Crafting.Enqueue(r, Player.Inventory, World.Tech, StationsInRange(), Tech, ToolSources());
         }
 
         public OpResult CancelCraft(int index) => Player.Crafting.Cancel(index, Player.Inventory, Content.Recipes);

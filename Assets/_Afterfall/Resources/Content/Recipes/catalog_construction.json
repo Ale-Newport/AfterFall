@@ -426,6 +426,9 @@
    "bag_hiking_bag:1"
   ],
   "station": "workbench",
+  "tools": [
+   "sew"
+  ],
   "duration": 10.0,
   "category": "Tailoring"
  },
@@ -441,6 +444,9 @@
    "bag_hiking_bag_big:1"
   ],
   "station": "workbench",
+  "tools": [
+   "sew"
+  ],
   "duration": 10.0,
   "category": "Tailoring"
  }

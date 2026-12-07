@@ -16,11 +16,14 @@ from vocab import color_of
 IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
                        "firearm", "ammo", "attachment", "light", "fire_start", "farming"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"}
+CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", "measure", "screw", "inspect", "shape", "scrape", "heading",
+                      "knap", "press", "draw", "stoke", "snip", "grind"}
+SHARPENING_ACTIONS = {"sharpen", "file"}
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"}
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS
 
 
 def h01(key, salt=""):
@@ -552,6 +555,10 @@ def tool_stats(type_, dmg, cooldown, swing, rng=1.8, two=False, gather=1.0, knoc
     return s
 
 
+# Shapes with an edge a whetstone or file can bring back (GameSession.Sharpen).
+EDGED = {"axe", "knife", "machete", "sword", "spear", "scythe", "sickle", "hoe", "cleaver", "stone_tool", "saw"}
+
+
 def weapon_like(c, shape, d, family_loot, weight=None, desc=None, extra_needs=(), length=None):
     nails = c.has("nails", "spike", "spiked", "railspike", "barbed", "bolts", "sawblade", "can", "sheet", "brake", "rake", "fork", "spade")
     dmg = d.dmg + (3 if nails else 0)
@@ -573,6 +580,8 @@ def weapon_like(c, shape, d, family_loot, weight=None, desc=None, extra_needs=()
     if c.has("bone", "jawbone"):
         colors = ["#E3D9C1", "#C9B99A"]
     it["art"] = art([shape], colors, **p)
+    if shape in EDGED:
+        it["tags"] = sorted(set(it["tags"]) | {"edged"})
     it["loot"] = loot(*family_loot)
     needs = ["melee"] + [f"tool:{a}" for a in d.actions if a not in TOOL_ACTIONS_IMPLEMENTED or a in TOOL_ACTIONS_EVIDENCED] + list(extra_needs)
     # Only tools some resource node takes (trees, rock and ore, scrap) harvest; a knife is a weapon here.
@@ -644,12 +653,21 @@ TOOLS = [
     (("trowel",), "trowel", ToolDefaults("Weapon", 4, 0.6, "Stab", actions=("plaster",)), 0.3),
     (("crowbar",), "crowbar", ToolDefaults("Weapon", 13, 0.9, "Bash", 2.0, knock=0.7, actions=("pry",)), 2.0),
     (("bolt_cutters",), "bolt_cutters", ToolDefaults("Weapon", 8, 0.9, "Bash", actions=("cut_lock",)), 2.0),
-    (("pliers", "tongs", "snips", "vise", "grips"), "pliers", ToolDefaults("Weapon", 4, 0.6, "Bash", actions=("grip",)), 0.3),
+    (("screwdriver",), "screwdriver", ToolDefaults("Weapon", 5, 0.5, "Stab", actions=("screw",)), 0.15),
+    (("snips",), "pliers", ToolDefaults("Weapon", 4, 0.6, "Bash", actions=("snip",)), 0.3),
+    (("clay_tool",), "clay_tool", ToolDefaults("Weapon", 2, 0.5, "Stab", actions=("shape",)), 0.1),
+    (("fleshing",), "fleshing_tool", ToolDefaults("Weapon", 5, 0.7, "Slash", actions=("scrape",)), 0.5),
+    (("heading_tool",), "heading_tool", ToolDefaults("Weapon", 6, 0.7, "Bash", actions=("heading",)), 0.6),
+    (("knapping",), "knapping_tool", ToolDefaults("Weapon", 4, 0.6, "Bash", actions=("knap",)), 0.25),
+    (("oil_press",), "oil_press", ToolDefaults("Weapon", 3, 1.0, "Bash", actions=("press",)), 4.0),
+    (("spike_puller",), "spike_puller", ToolDefaults("Weapon", 13, 1.0, "Bash", 2.0, True, knock=0.8, actions=("pry",)), 4.5),
+    (("draw_plate",), "draw_plate", ToolDefaults("Weapon", 3, 0.7, "Bash", actions=("draw",)), 0.6),
+    (("stake",), "stake", ToolDefaults("Weapon", 9, 0.6, "Stab", 1.6, crit=0.1), 0.4),
+    (("pliers", "tongs", "vise", "grips"), "pliers", ToolDefaults("Weapon", 4, 0.6, "Bash", actions=("grip",)), 0.3),
     (("pipe_wrench",), "pipe_wrench", ToolDefaults("Weapon", 11, 0.9, "Bash", actions=("wrench",)), 1.4),
     (("wrench", "ratchet"), "wrench", ToolDefaults("Weapon", 7, 0.7, "Bash", actions=("wrench",)), 0.4),
     (("tire_iron",), "lug_wrench", ToolDefaults("Weapon", 10, 0.8, "Bash", actions=("wrench",)), 1.2),
     (("car_jack", "jack"), "car_jack", ToolDefaults("Weapon", 4, 1.2, "Bash", actions=("lift",)), 4.0),
-    (("screwdriver",), "screwdriver", ToolDefaults("Weapon", 5, 0.5, "Stab", actions=("screw",)), 0.15),
     (("drill",), "drill", ToolDefaults("Weapon", 4, 0.8, "Bash", actions=("drill",)), 1.5),
     (("needle", "knitting", "thimble"), "needle", ToolDefaults("Weapon", 1, 0.5, "Stab", actions=("sew",)), 0.02),
     (("awl", "punch"), "awl", ToolDefaults("Weapon", 4, 0.5, "Stab", actions=("punch",)), 0.1),
@@ -657,7 +675,7 @@ TOOLS = [
     (("file",), "file", ToolDefaults("Weapon", 3, 0.6, "Stab", actions=("file",)), 0.3),
     (("chisel",), "chisel", ToolDefaults("Weapon", 5, 0.6, "Stab", actions=("carve",)), 0.3),
     (("anvil",), "anvil", ToolDefaults("Weapon", 3, 1.5, "Bash", actions=("smith",)), 40.0),
-    (("bellows",), "bellows", ToolDefaults("Weapon", 2, 1.0, "Bash", actions=("smith",)), 3.0),
+    (("bellows",), "bellows", ToolDefaults("Weapon", 2, 1.0, "Bash", actions=("stoke",)), 3.0),
     (("hoe",), "hoe", ToolDefaults("Weapon", 9, 1.0, "Chop", 2.2, True, actions=("till",)), 1.5),
     (("rake",), "rake", ToolDefaults("Weapon", 7, 1.0, "Bash", 2.2, True, actions=("rake",)), 1.2),
     (("garden_fork", "hand_fork"), "pitchfork", ToolDefaults("Weapon", 10, 1.0, "Thrust", 2.2, True, actions=("till",)), 1.6),
@@ -677,6 +695,26 @@ TOOLS = [
 ]
 
 
+# What a tool's action is for, in words (descriptions only).
+ACTION_WORDS = {"saw": "sawing", "sew": "sewing", "punch": "punching holes", "carve": "carving", "smith": "forging on", "grip": "gripping",
+                "drill": "drilling", "measure": "measuring", "screw": "driving screws", "inspect": "inspecting gems", "shape": "shaping clay",
+                "scrape": "scraping hides", "heading": "heading nails", "knap": "knapping stone", "press": "pressing oil", "draw": "drawing wire",
+                "stoke": "blowing a fire hot", "snip": "cutting sheet metal", "grind": "grinding", "sharpen": "sharpening blades", "file": "filing and sharpening",
+                "pry": "prying", "cut_lock": "cutting locks", "till": "tilling", "dig": "digging", "reap": "reaping", "wrench": "turning nuts and bolts",
+                "lift": "lifting vehicles", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
+                "shear": "shearing", "rake": "raking", "clear_snow": "clearing snow", "open_can": "opening cans"}
+TOOL_DESC = {
+    "clay_tool": "{name}. A loop and a blade for shaping wet clay at the bench.",
+    "fleshing_tool": "{name}. A curved, two-handled scraper that takes the flesh off a hide before it is tanned.",
+    "heading_tool": "{name}. A bar with a hole the nail is dropped into, so its head can be hammered on.",
+    "knapping_tool": "{name}. A hard point for flaking sharp edges off stone.",
+    "oil_press": "{name}. A small screw press that squeezes oil from seeds.",
+    "spike_puller": "{name}. A long claw bar for pulling spikes and prying things apart.",
+    "draw_plate": "{name}. A steel plate with holes from wide to fine; wire is pulled through it to make it thinner.",
+    "stake": "{name}. A sharpened wooden stake.",
+}
+
+
 def tool(c):
     if c.has("mold", "mould"):
         it, needs = construction(c)
@@ -685,6 +723,9 @@ def tool(c):
         return melee(c)
     if c.has("tobacco"):
         return household(c)
+    if c.key == "zipties":
+        return plain(c, "Salvaged", ["zipties"], ["#2B2B2B"], 0.05, 20, f"{c.name}. A bundle of plastic ties for binding things together.",
+                     [("toolbox", 1.0), ("workshop", 0.8), ("general", 0.2)])
     for words, shape, d, weight in TOOLS:
         if any(w in c.key for w in words):
             break
@@ -694,7 +735,9 @@ def tool(c):
     if c.has("stone", "crude", "flint", "primitive"):
         shape = "stone_tool" if shape in ("axe", "hammer", "knife", "pickaxe", "chisel", "drill") else shape
     it, needs = weapon_like(c, shape, d, [("toolbox", 1.0), ("workshop", 0.8), ("barn", 0.2)], weight=weight,
-                            desc=f"{c.name}. A tool" + (f" for {', '.join(x.replace('_', ' ') for x in d.actions)}." if d.actions else "."))
+                            desc=TOOL_DESC.get(shape, f"{c.name}. A tool" + (f" for {', '.join(ACTION_WORDS.get(x, x.replace('_', ' ')) for x in d.actions)}." if d.actions else ".")).replace("{name}", c.name))
+    if shape in ("clay_tool", "fleshing_tool") and c.has("carved", "bone"):
+        it["art"]["p"]["kind"] = 1
     it["tags"] = sorted(set(it["tags"]) | {"tool"})
     it["handling"] = "two_hand" if d.two else "one_hand"
     if shape == "stone_tool":
@@ -1191,9 +1234,17 @@ def medical(c):
         return it, ["tool:treat_wound"]
     elif c.has("coldpack"):
         health, shape, colors = 4.0, ["cold_pack"], ["#6BB8E8", "#E8E6E0"]
-    elif c.has("tissue", "mortar", "pestle", "scissors"):
+    elif c.has("mortar", "pestle"):
+        # A mortar and pestle grinds seeds and herbs (recipes that name the "grind" tool action).
+        it = item(c, "Tool", 1.1 if c.has("ceramic", "clay") else 0.9, color="#E8E6E0", durability=int(vary(c.key, 300, 0.2, "dur")), tags=["medical", "tool"],
+                  handling="one_hand", desc=f"{c.name}. A heavy bowl and pestle for grinding seeds and herbs.")
+        it["tool"] = tool_stats("Weapon", 4, 0.8, "Bash", 1.5, actions=("grind",))
+        it["art"] = art(["mortar"], ["#E8E6E0" if c.has("ceramic") else "#9A9590", "#B9B2A6"], kind=1 if c.has("ceramic") else 0)
+        it["loot"] = loot(("medical", 0.8), ("kitchen", 0.4))
+        return it, ["melee", "tool:grind"]
+    elif c.has("tissue", "scissors"):
         it = item(c, "FoodMedicine", 0.1, stack=4 if c.has("tissue") else 1, color="#E8E6E0", tags=["medical"], desc=f"{c.name}. Medical supplies.")
-        it["art"] = art(["box"] if c.has("tissue") else ["bowl"] if c.has("mortar", "pestle") else ["scissors"], ["#E8E6E0", "#6BB8E8"])
+        it["art"] = art(["box"] if c.has("tissue") else ["scissors"], ["#E8E6E0", "#6BB8E8"])
         it["loot"] = loot(("medical", 0.8), ("bathroom", 0.5))
         return it, ["material"]
     it = item(c, "FoodMedicine", weight, stack=stack, color=colors[0], tags=tags, desc=f"{c.name}. Restores a little health.")
@@ -1280,7 +1331,12 @@ def industrial(c):
     if c.sub == "ceramic":
         return plain(c, "Processed", ["bowl", "jar", "cup"], ["#B0623A"], 0.8, 4, f"{c.name}. Fired clay.", [("workshop", 0.3)])
     if c.has("bellows"):
-        return plain(c, "Processed", ["bellows"], ["#7A5634", "#5A3A22", "#8A8F96"], 6.0, 1, f"{c.name}. A forge's bellows; it blows air into the fire.", [("workshop", 0.4)])
+        it = item(c, "Tool", vary(c.key, 6.0), color="#7A5634", durability=int(vary(c.key, 400, 0.2, "dur")), tags=["tool"], handling="two_hand",
+                  desc=f"{c.name}. A forge's bellows; it blows a fire hot enough to work metal.")
+        it["tool"] = tool_stats("Weapon", 2, 1.0, "Bash", actions=("stoke",))
+        it["art"] = art(["bellows"], ["#7A5634", "#5A3A22", "#8A8F96"])
+        it["loot"] = loot(("workshop", 0.4))
+        return it, ["melee", "tool:stoke"]
     metal = color_of(c.tokens, "#8A8F96")
     shape = (["ingot"] if c.has("ingot", "slug", "bloom", "block") else ["bar"] if c.has("bar") else ["sheet_metal"] if c.has("sheet") else
              ["chain"] if c.has("chain") else ["wire_coil"] if c.has("wire") else ["ore"] if c.has("ore", "malachite", "hematite") else

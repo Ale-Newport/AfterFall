@@ -138,7 +138,8 @@ namespace Afterfall.Presentation.UI
         private readonly Label _weight, _detailTitle, _detailText;
         private readonly VisualElement _detailIcon, _detailActions, _recipeList, _queue;
         private readonly VisualElement _recipeIcon, _ingredients;
-        private readonly Label _recipeName, _recipeMeta, _recipeStatus;
+        private readonly Label _recipeName, _recipeMeta, _recipeStatus, _recipeTools;
+        private readonly SortedSet<string> _craftActions = new SortedSet<string>(System.StringComparer.Ordinal);
         private readonly List<ItemChip> _ingredientChips = new List<ItemChip>();
         private readonly Button _craftButton;
         private int _selected = -1;
@@ -189,6 +190,9 @@ namespace Afterfall.Presentation.UI
             var scroll = right.Put(new ScrollView());
             scroll.style.height = 260;
             _recipeList = scroll;
+            foreach (RecipeDefinition r in gc.Session.Content.Recipes.Values)
+                if (r.NeedsTools)
+                    foreach (string req in r.Tools) _craftActions.UnionWith(ToolActions.Alternatives(req));
             foreach (RecipeDefinition r in gc.Session.PlayerRecipes())
             {
                 RecipeDefinition rr = r;
@@ -207,6 +211,7 @@ namespace Afterfall.Presentation.UI
             _recipeName = headText.Put(UiKit.Text("Select a recipe.", "subtitle"));
             _recipeMeta = headText.Put(UiKit.Text("", "muted"));
             _ingredients = panel.Put(UiKit.Div("formula"));
+            _recipeTools = panel.Put(UiKit.Text("", "wrap"));
             _recipeStatus = panel.Put(UiKit.Text("", "wrap"));
             _craftButton = right.Put(UiKit.Btn("Craft", () =>
             {
@@ -214,6 +219,21 @@ namespace Afterfall.Presentation.UI
             }, "btn--primary", "btn--disabled"));
             right.Add(UiKit.Text("Queue", "subtitle"));
             _queue = right.Put(UiKit.Div("col"));
+        }
+
+        /// <summary>Searches the recipe list for <paramref name="search"/> and selects <paramref name="recipeId"/> (the scripted tour).</summary>
+        internal void ShowRecipe(string recipeId, string search)
+        {
+            _recipeSearch.value = search ?? "";
+            _recipe = recipeId;
+            Refresh();
+        }
+
+        /// <summary>Selects backpack slot <paramref name="slot"/> so its details show (the scripted tour).</summary>
+        internal void SelectSlot(int slot)
+        {
+            _selected = slot;
+            Refresh();
         }
 
         private void OnSlot(ItemSlot slot, PointerDownEvent e)
@@ -291,7 +311,6 @@ namespace Afterfall.Presentation.UI
             return sb.ToString();
         }
 
-        /// <summary>What the gear buttons depend on: rounds, magazine, jam and accessories; a light on or spent; a fire to light.</summary>
         /// <summary>Seeds, fertiliser and sprays offer their button only at a plot they suit: the key changes when one comes in reach.</summary>
         private string FarmKey(ItemDefinition d)
         {
@@ -302,6 +321,11 @@ namespace Afterfall.Presentation.UI
 
         private static bool IsFarmItem(ItemDefinition d) => d.Seed != null || d.Garden != null || d.HasTag("seed");
 
+        /// <summary>An edged item offers Sharpen while it is dull and a whetstone or file is carried.</summary>
+        private string SharpenKey(Inventory inv, int slot, ItemDefinition d) =>
+            SharpenRules.IsEdged(d) ? "|s" + (SharpenRules.Can(inv, slot).Ok ? "1" : "0") : "";
+
+        /// <summary>What the gear buttons depend on: rounds, magazine, jam and accessories; a light on or spent; a fire to light.</summary>
         private string GearKey(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items)
         {
             if (d.Firearm == null && d.Magazine == null && d.Light == null && d.FireStarter == null) return "";
@@ -433,8 +457,17 @@ namespace Afterfall.Presentation.UI
             if (d.Garden != null)
                 lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest" : "Fertiliser: the crop grows half again as fast")
                     + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
+            if (SharpenRules.IsEdged(d)) lines.Add("Edged: a whetstone or a file brings the edge back");
+            if (d.Tool != null)
+            {
+                // What it stands in for in recipes that name a tool.
+                var roles = new List<string>();
+                foreach (string a in _craftActions)
+                    if (d.Tool.Can(a)) roles.Add(ToolActions.Noun(a));
+                if (roles.Count > 0) lines.Add("Works as " + string.Join(", ", roles) + " in crafting");
+            }
             _detailText.text = string.Join("\n", lines);
-            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d);
+            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();
@@ -446,6 +479,7 @@ namespace Afterfall.Presentation.UI
                 if (d.Readable != null) _detailActions.Add(UiKit.Btn("Read", () => Report(Gc.Session.Read(slot)), "btn--small"));
                 if (d.Wear != null) _detailActions.Add(UiKit.Btn("Wear", () => Report(Gc.Session.Wear(slot)), "btn--small"));
                 if (d.IsSalvageable) _detailActions.Add(UiKit.Btn("Break down", () => Report(Gc.Session.BreakDown(slot)), "btn--small"));
+                if (SharpenRules.IsEdged(d) && SharpenRules.Can(inv, slot).Ok) _detailActions.Add(UiKit.Btn("Sharpen", () => Report(Gc.Sharpen(slot)), "btn--small"));
                 if (IsFarmItem(d) && Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position) != null)
                 {
                     string verb = d.Garden == null ? "Plant" : d.Garden.Effect == GardenStats.Protect ? "Spray the crop" : "Fertilise the plot";
@@ -548,6 +582,15 @@ namespace Afterfall.Presentation.UI
                     int have = inv.Available(a.ItemId);
                     _ingredientChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {Mathf.Min(have, a.Quantity)}/{a.Quantity}", have >= a.Quantity ? "good" : "bad");
                 }
+                // The tools it needs, found (in the backpack or a crate within reach) or missing.
+                if (r.NeedsTools)
+                {
+                    var parts = new List<string>();
+                    foreach (string req in r.Tools) parts.Add(ToolActions.Describe(req) + (c.MissingTools.Contains(req) ? " (missing)" : ""));
+                    _recipeTools.text = "Tools: " + string.Join(" · ", parts);
+                    UiKit.SetTone(_recipeTools, c.MissingTools.Count > 0 ? "bad" : "good");
+                }
+                else _recipeTools.text = "";
                 _recipeStatus.text = c.CanCraft ? "Ready to craft." : c.Reason;
                 UiKit.SetTone(_recipeStatus, c.CanCraft ? "good" : "bad");
                 UiKit.SetClass(_craftButton, "btn--disabled", !c.CanCraft);

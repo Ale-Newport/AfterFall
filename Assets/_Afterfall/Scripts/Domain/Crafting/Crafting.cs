@@ -12,12 +12,20 @@ namespace Afterfall.Domain.Crafting
         public bool Locked { get; set; }
         public bool StationMissing { get; set; }
         public List<ItemAmount> Missing { get; } = new List<ItemAmount>();
+
+        /// <summary>Tool requirements (<see cref="RecipeDefinition.Tools"/>) no tool within reach meets.</summary>
+        public List<string> MissingTools { get; } = new List<string>();
         public string Reason { get; set; } = "";
     }
 
     public static class CraftingRules
     {
-        public static CraftCheck Check(RecipeDefinition recipe, Inventory source, TechnologyState tech, ICollection<string> stationsInRange, TechnologyService techService = null)
+        /// <summary>
+        /// Whether <paramref name="recipe"/> can be crafted from <paramref name="source"/>. Tools are looked for in
+        /// <paramref name="toolSources"/> (the backpack, then storage within reach), or in <paramref name="source"/> alone.
+        /// </summary>
+        public static CraftCheck Check(RecipeDefinition recipe, Inventory source, TechnologyState tech, ICollection<string> stationsInRange, TechnologyService techService = null,
+            IReadOnlyList<Inventory> toolSources = null)
         {
             var check = new CraftCheck();
             if (!tech.IsUnlocked(recipe.RequiredTech))
@@ -38,7 +46,23 @@ namespace Afterfall.Domain.Crafting
                 foreach (ItemAmount m in check.Missing) parts.Add($"{m.Quantity} {source.Catalog.NameOf(m.ItemId)}");
                 check.Reason = "Missing " + string.Join(", ", parts);
             }
-            check.CanCraft = !check.StationMissing && check.Missing.Count == 0;
+            if (recipe.NeedsTools)
+            {
+                IReadOnlyList<Inventory> sources = toolSources ?? new[] { source };
+                var needs = new List<string>();
+                foreach (string req in recipe.Tools)
+                {
+                    if (ToolActions.Find(req, sources).Found) continue;
+                    check.MissingTools.Add(req);
+                    needs.Add(ToolActions.Describe(req));
+                }
+                if (needs.Count > 0)
+                {
+                    string what = string.Join(", ", needs);
+                    check.Reason = check.Reason.Length == 0 ? $"Needs {what} (carried, or in storage within reach)" : $"{check.Reason}; needs {what}";
+                }
+            }
+            check.CanCraft = !check.StationMissing && check.Missing.Count == 0 && check.MissingTools.Count == 0;
             return check;
         }
 
@@ -76,12 +100,20 @@ namespace Afterfall.Domain.Crafting
 
         public List<CraftJob> Jobs { get; } = new List<CraftJob>();
 
-        public OpResult Enqueue(RecipeDefinition recipe, Inventory inventory, TechnologyState tech, ICollection<string> stations, TechnologyService techService = null)
+        public OpResult Enqueue(RecipeDefinition recipe, Inventory inventory, TechnologyState tech, ICollection<string> stations, TechnologyService techService = null,
+            IReadOnlyList<Inventory> toolSources = null)
         {
             if (Jobs.Count >= MaxJobs) return OpResult.Fail("queue_full", "Crafting queue is full.");
-            CraftCheck check = CraftingRules.Check(recipe, inventory, tech, stations, techService);
-            if (!check.CanCraft) return OpResult.Fail(check.Locked ? "locked" : check.StationMissing ? "no_station" : "missing_items", check.Reason);
+            CraftCheck check = CraftingRules.Check(recipe, inventory, tech, stations, techService, toolSources);
+            if (!check.CanCraft)
+                return OpResult.Fail(check.Locked ? "locked" : check.StationMissing ? "no_station" : check.Missing.Count > 0 ? "missing_items" : "no_tool", check.Reason);
             if (!inventory.TryConsume(recipe.Inputs)) return OpResult.Fail("missing_items", "Ingredients are no longer available.");
+            // Tools are worn when the job is queued, as the ingredients are taken: a cancelled job refunds the ingredients only.
+            if (recipe.NeedsTools)
+            {
+                IReadOnlyList<Inventory> sources = toolSources ?? new[] { inventory };
+                foreach (string req in recipe.Tools) ToolActions.Wear(ToolActions.Find(req, sources));
+            }
             Jobs.Add(new CraftJob { RecipeId = recipe.Id, Duration = recipe.Duration });
             return OpResult.Success($"Crafting {recipe.Name}");
         }

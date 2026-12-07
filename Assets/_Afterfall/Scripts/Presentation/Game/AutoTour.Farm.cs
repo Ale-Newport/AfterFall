@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Farming;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
 
@@ -65,9 +66,11 @@ namespace Afterfall.Presentation
             OpResult wheat = s.PlantCrop(field.Id, "wheat_seed");
             field.Crop.Water = 100f;
             field.Crop.Growth = 0.85f;
-            Vector3 at = field.Position.ToUnity() + new Vector3(2.6f, 0f, -2.6f);
+            // Look at the plot from the side with nothing tall between it and the camera.
+            Vector3 side = ClearSide(s, field.Position.ToUnity());
+            Vector3 at = field.Position.ToUnity() + side * 3.2f;
             StandAndLook(gc, at, field.Position.ToUnity());
-            gc.CameraRig.Look(Mathf.Atan2(-2.6f, 2.6f) * Mathf.Rad2Deg, 24f);
+            gc.CameraRig.Look(Mathf.Atan2(-side.x, -side.z) * Mathf.Rad2Deg, 24f);
             yield return Seconds(1.2f);
             yield return Capture("20d_tilled_plot_wheat");
             CropPlan plan = s.Farming.PlanOf(field);
@@ -83,6 +86,40 @@ namespace Afterfall.Presentation
             foreach (string id in new[] { "garden_hoe", "scythe", "cabbage", "cabbage_seed", "wheat_sheaf", "wheat_seed", "gardening_spray", "gardening_spray_aphids", "dung_cow" })
                 for (int i = 0; i < bag.SlotCount; i++)
                     if (!bag.GetSlot(i).IsEmpty && bag.GetSlot(i).ItemId == id) bag.TakeFromSlot(i, bag.GetSlot(i).Quantity);
+        }
+
+        /// <summary>
+        /// Of eight directions round <paramref name="target"/>, the one whose line out to a camera 9 m away passes
+        /// farthest from any tree, rock or structure: the view is not blocked.
+        /// </summary>
+        private static Vector3 ClearSide(GameSession s, Vector3 target)
+        {
+            Vector3 best = new Vector3(0.7071f, 0f, -0.7071f);
+            float bestScore = -1f;
+            for (int k = 0; k < 8; k++)
+            {
+                float ang = k * Mathf.PI / 4f;
+                var dir = new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang));
+                float score = float.MaxValue;
+                void Near(Vector3 p)
+                {
+                    Vector3 d = p - target;
+                    d.y = 0f;
+                    float along = Mathf.Clamp(Vector3.Dot(d, dir), 0f, 9f);
+                    if (d.magnitude > 14f) return;
+                    score = Mathf.Min(score, (d - dir * along).magnitude);
+                }
+                foreach (ResourceNodeState n in s.World.ResourceNodes.Values)
+                    if (!n.Depleted) Near(n.Position.ToUnity());
+                foreach (Structure st in s.World.Structures.Values)
+                    if (Vector3.Distance(st.Position.ToUnity(), target) > 1.5f) Near(st.Position.ToUnity());
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    best = dir;
+                }
+            }
+            return best;
         }
 
         private static int SlotOf(Inventory inv, string itemId)

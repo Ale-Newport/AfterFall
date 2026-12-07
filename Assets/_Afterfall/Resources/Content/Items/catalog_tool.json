@@ -2,7 +2,7 @@
  {
   "id": "awl",
   "name": "Awl",
-  "description": "Awl. A tool for punch.",
+  "description": "Awl. A tool for punching holes.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -62,7 +62,7 @@
  {
   "id": "awl_bone",
   "name": "Awl Bone",
-  "description": "Awl Bone. A tool for punch.",
+  "description": "Awl Bone. A tool for punching holes.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -126,7 +126,7 @@
  {
   "id": "awl_stone",
   "name": "Awl Stone",
-  "description": "Awl Stone. A tool for punch.",
+  "description": "Awl Stone. A tool for punching holes.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -200,6 +200,7 @@
   "weight": 1.334,
   "maxDurability": 385,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -364,7 +365,7 @@
  {
   "id": "bellows",
   "name": "Bellows",
-  "description": "Bellows. A tool for smith.",
+  "description": "Bellows. A tool for blowing a fire hot.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -394,7 +395,7 @@
    "staminaCost": 5.0,
    "wearPerUse": 1,
    "actions": [
-    "smith"
+    "stoke"
    ]
   },
   "art": {
@@ -424,7 +425,7 @@
  {
   "id": "bench_anvil",
   "name": "Bench Anvil",
-  "description": "Bench Anvil. A tool for smith.",
+  "description": "Bench Anvil. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -484,7 +485,7 @@
  {
   "id": "bench_anvil_untreated",
   "name": "Bench Anvil Untreated",
-  "description": "Bench Anvil Untreated. A tool for smith.",
+  "description": "Bench Anvil Untreated. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -544,7 +545,7 @@
  {
   "id": "blacksmith_anvil",
   "name": "Blacksmith Anvil",
-  "description": "Blacksmith Anvil. A tool for smith.",
+  "description": "Blacksmith Anvil. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -604,7 +605,7 @@
  {
   "id": "blacksmith_anvil_assembled",
   "name": "Blacksmith Anvil Assembled",
-  "description": "Blacksmith Anvil Assembled. A tool for smith.",
+  "description": "Blacksmith Anvil Assembled. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -664,7 +665,7 @@
  {
   "id": "blacksmith_anvil_untreated",
   "name": "Blacksmith Anvil Untreated",
-  "description": "Blacksmith Anvil Untreated. A tool for smith.",
+  "description": "Blacksmith Anvil Untreated. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -724,7 +725,7 @@
  {
   "id": "block_anvil",
   "name": "Block Anvil",
-  "description": "Block Anvil. A tool for smith.",
+  "description": "Block Anvil. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -784,7 +785,7 @@
  {
   "id": "block_anvil_untreated",
   "name": "Block Anvil Untreated",
-  "description": "Block Anvil Untreated. A tool for smith.",
+  "description": "Block Anvil Untreated. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -844,7 +845,7 @@
  {
   "id": "bolt_cutters",
   "name": "Bolt Cutters",
-  "description": "Bolt Cutters. A tool for cut lock.",
+  "description": "Bolt Cutters. A tool for cutting locks.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -904,7 +905,7 @@
  {
   "id": "brush",
   "name": "Brush",
-  "description": "Brush. A tool for paint.",
+  "description": "Brush. A tool for painting.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -964,7 +965,7 @@
  {
   "id": "calipers",
   "name": "Calipers",
-  "description": "Calipers. A tool for measure.",
+  "description": "Calipers. A tool for measuring.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -1024,7 +1025,7 @@
  {
   "id": "carpentry_chisel",
   "name": "Carpentry Chisel",
-  "description": "Carpentry Chisel. A tool for carve.",
+  "description": "Carpentry Chisel. A tool for carving.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -1412,7 +1413,7 @@
  {
   "id": "clay_tool",
   "name": "Clay Tool",
-  "description": "Clay Tool. A tool for multi.",
+  "description": "Clay Tool. A loop and a blade for shaping wet clay at the bench.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -1422,7 +1423,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.468,
+  "weight": 0.094,
   "maxDurability": 469,
   "tags": [
    "tool",
@@ -1432,17 +1433,17 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 2.9,
-   "cooldown": 0.6,
+   "damage": 2.0,
+   "cooldown": 0.5,
    "range": 1.8,
-   "swing": "Bash",
+   "swing": "Stab",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.3,
+   "staminaCost": 4.9,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "shape"
    ]
   },
   "art": {
@@ -1472,7 +1473,7 @@
  {
   "id": "clay_tool_carved",
   "name": "Clay Tool Carved",
-  "description": "Clay Tool Carved. A tool for multi.",
+  "description": "Clay Tool Carved. A loop and a blade for shaping wet clay at the bench.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -1482,7 +1483,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.531,
+  "weight": 0.106,
   "maxDurability": 354,
   "tags": [
    "tool",
@@ -1492,21 +1493,24 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 3.2,
-   "cooldown": 0.6,
+   "damage": 2.2,
+   "cooldown": 0.5,
    "range": 1.8,
-   "swing": "Bash",
+   "swing": "Stab",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.5,
+   "staminaCost": 5.0,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "shape"
    ]
   },
   "art": {
-   "shape": "clay_tool_carved"
+   "shape": "clay_tool",
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -1646,7 +1650,7 @@
  {
   "id": "compass_geometry",
   "name": "Compass Geometry",
-  "description": "Compass Geometry. A tool for measure.",
+  "description": "Compass Geometry. A tool for measuring.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "measuring",
@@ -1706,7 +1710,7 @@
  {
   "id": "crowbar",
   "name": "Crowbar",
-  "description": "Crowbar. A tool for pry.",
+  "description": "Crowbar. A tool for prying.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "crowbar",
@@ -1766,7 +1770,7 @@
  {
   "id": "crowbar_forged",
   "name": "Crowbar Forged",
-  "description": "Crowbar Forged. A tool for pry.",
+  "description": "Crowbar Forged. A tool for prying.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "crowbar",
@@ -1826,7 +1830,7 @@
  {
   "id": "crude_bench_vise",
   "name": "Crude Bench Vise",
-  "description": "Crude Bench Vise. A tool for grip.",
+  "description": "Crude Bench Vise. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -1886,7 +1890,7 @@
  {
   "id": "crude_bench_vise_parts",
   "name": "Crude Bench Vise Parts",
-  "description": "Crude Bench Vise Parts. A tool for grip.",
+  "description": "Crude Bench Vise Parts. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -1946,7 +1950,7 @@
  {
   "id": "crude_saw",
   "name": "Crude Saw",
-  "description": "Crude Saw. A tool for saw.",
+  "description": "Crude Saw. A tool for sawing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "saw",
@@ -1959,6 +1963,7 @@
   "weight": 0.569,
   "maxDurability": 133,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -2006,7 +2011,7 @@
  {
   "id": "crude_tongs_wooden",
   "name": "Crude Tongs Wooden",
-  "description": "Crude Tongs Wooden. A tool for grip.",
+  "description": "Crude Tongs Wooden. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -2066,7 +2071,7 @@
  {
   "id": "crude_whetstone",
   "name": "Crude Whetstone",
-  "description": "Crude Whetstone. A tool for sharpen.",
+  "description": "Crude Whetstone. A tool for sharpening blades.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sharpening",
@@ -2126,7 +2131,7 @@
  {
   "id": "draw_plate",
   "name": "Draw Plate",
-  "description": "Draw Plate. A tool for smithing.",
+  "description": "Draw Plate. A steel plate with holes from wide to fine; wire is pulled through it to make it thinner.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -2136,7 +2141,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.436,
+  "weight": 0.523,
   "maxDurability": 476,
   "tags": [
    "tool",
@@ -2147,7 +2152,7 @@
   "tool": {
    "type": "Weapon",
    "damage": 2.8,
-   "cooldown": 0.6,
+   "cooldown": 0.7,
    "range": 1.8,
    "swing": "Bash",
    "twoHanded": false,
@@ -2156,7 +2161,7 @@
    "staminaCost": 5.2,
    "wearPerUse": 1,
    "actions": [
-    "smithing"
+    "draw"
    ]
   },
   "art": {
@@ -2186,7 +2191,7 @@
  {
   "id": "entrenching_tool",
   "name": "Entrenching Tool",
-  "description": "Entrenching Tool. A tool for dig.",
+  "description": "Entrenching Tool. A tool for digging.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -2246,7 +2251,7 @@
  {
   "id": "file",
   "name": "File",
-  "description": "File. A tool for file.",
+  "description": "File. A tool for filing and sharpening.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -2363,7 +2368,7 @@
  {
   "id": "fleshing_tool",
   "name": "Fleshing Tool",
-  "description": "Fleshing Tool. A tool for multi.",
+  "description": "Fleshing Tool. A curved, two-handled scraper that takes the flesh off a hide before it is tanned.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -2383,17 +2388,17 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 2.9,
-   "cooldown": 0.6,
+   "damage": 4.8,
+   "cooldown": 0.7,
    "range": 1.8,
-   "swing": "Bash",
+   "swing": "Slash",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.3,
+   "staminaCost": 6.2,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "scrape"
    ]
   },
   "art": {
@@ -2423,7 +2428,7 @@
  {
   "id": "fleshing_tool_bone",
   "name": "Fleshing Tool Bone",
-  "description": "Fleshing Tool Bone. A tool for multi.",
+  "description": "Fleshing Tool Bone. A curved, two-handled scraper that takes the flesh off a hide before it is tanned.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -2443,25 +2448,28 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 3.1,
-   "cooldown": 0.6,
+   "damage": 5.2,
+   "cooldown": 0.7,
    "range": 1.8,
-   "swing": "Bash",
+   "swing": "Slash",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.4,
+   "staminaCost": 6.3,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "scrape"
    ]
   },
   "art": {
-   "shape": "fleshing_tool_bone",
+   "shape": "fleshing_tool",
    "colors": [
     "#E3D9C1",
     "#C9B99A"
-   ]
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -2487,7 +2495,7 @@
  {
   "id": "funnel",
   "name": "Funnel",
-  "description": "Funnel. A tool for pour.",
+  "description": "Funnel. A tool for pouring.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -2547,7 +2555,7 @@
  {
   "id": "garden_fork",
   "name": "Garden Fork",
-  "description": "Garden Fork. A tool for till.",
+  "description": "Garden Fork. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -2607,7 +2615,7 @@
  {
   "id": "garden_fork_forged",
   "name": "Garden Fork Forged",
-  "description": "Garden Fork Forged. A tool for till.",
+  "description": "Garden Fork Forged. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -2667,7 +2675,7 @@
  {
   "id": "garden_hoe",
   "name": "Garden Hoe",
-  "description": "Garden Hoe. A tool for till.",
+  "description": "Garden Hoe. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -2680,6 +2688,7 @@
   "weight": 1.603,
   "maxDurability": 478,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -2727,7 +2736,7 @@
  {
   "id": "garden_hoe_forged",
   "name": "Garden Hoe Forged",
-  "description": "Garden Hoe Forged. A tool for till.",
+  "description": "Garden Hoe Forged. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -2740,6 +2749,7 @@
   "weight": 1.466,
   "maxDurability": 408,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -2787,7 +2797,7 @@
  {
   "id": "garden_saw",
   "name": "Garden Saw",
-  "description": "Garden Saw. A tool for saw.",
+  "description": "Garden Saw. A tool for sawing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "saw",
@@ -2800,6 +2810,7 @@
   "weight": 0.596,
   "maxDurability": 362,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -2917,6 +2928,7 @@
   "weight": 0.673,
   "maxDurability": 342,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -2978,6 +2990,7 @@
   "weight": 1.558,
   "maxDurability": 477,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -3041,6 +3054,7 @@
   "weight": 1.399,
   "maxDurability": 336,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -3091,7 +3105,7 @@
  {
   "id": "hand_drill",
   "name": "Hand Drill",
-  "description": "Hand Drill. A tool for drill.",
+  "description": "Hand Drill. A tool for drilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "drill",
@@ -3151,7 +3165,7 @@
  {
   "id": "hand_fork",
   "name": "Hand Fork",
-  "description": "Hand Fork. A tool for till.",
+  "description": "Hand Fork. A tool for tilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -3211,7 +3225,7 @@
  {
   "id": "hand_scythe",
   "name": "Hand Scythe",
-  "description": "Hand Scythe. A tool for reap.",
+  "description": "Hand Scythe. A tool for reaping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -3224,6 +3238,7 @@
   "weight": 2.049,
   "maxDurability": 382,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -3271,7 +3286,7 @@
  {
   "id": "hand_scythe_forged",
   "name": "Hand Scythe Forged",
-  "description": "Hand Scythe Forged. A tool for reap.",
+  "description": "Hand Scythe Forged. A tool for reaping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -3284,6 +3299,7 @@
   "weight": 2.138,
   "maxDurability": 378,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -3344,6 +3360,7 @@
   "weight": 0.229,
   "maxDurability": 342,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -3392,7 +3409,7 @@
  {
   "id": "heading_tool",
   "name": "Heading Tool",
-  "description": "Heading Tool. A tool for multi.",
+  "description": "Heading Tool. A bar with a hole the nail is dropped into, so its head can be hammered on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -3402,7 +3419,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.529,
+  "weight": 0.635,
   "maxDurability": 355,
   "tags": [
    "tool",
@@ -3412,17 +3429,17 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 2.8,
-   "cooldown": 0.6,
+   "damage": 5.6,
+   "cooldown": 0.7,
    "range": 1.8,
    "swing": "Bash",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.3,
+   "staminaCost": 6.5,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "heading"
    ]
   },
   "art": {
@@ -3452,7 +3469,7 @@
  {
   "id": "heavy_chain",
   "name": "Heavy Chain",
-  "description": "Heavy Chain. A tool for tow.",
+  "description": "Heavy Chain. A tool for towing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -3512,7 +3529,7 @@
  {
   "id": "heavy_chain_hook",
   "name": "Heavy Chain Hook",
-  "description": "Heavy Chain Hook. A tool for tow.",
+  "description": "Heavy Chain Hook. A tool for towing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -3630,7 +3647,7 @@
  {
   "id": "knapping_tool",
   "name": "Knapping Tool",
-  "description": "Knapping Tool. A tool for multi.",
+  "description": "Knapping Tool. A hard point for flaking sharp edges off stone.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -3640,7 +3657,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.46,
+  "weight": 0.23,
   "maxDurability": 391,
   "tags": [
    "tool",
@@ -3650,17 +3667,17 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 3.2,
+   "damage": 4.2,
    "cooldown": 0.6,
    "range": 1.8,
    "swing": "Bash",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.4,
+   "staminaCost": 5.9,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "knap"
    ]
   },
   "art": {
@@ -3703,6 +3720,7 @@
   "weight": 0.174,
   "maxDurability": 456,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -3751,7 +3769,7 @@
  {
   "id": "knitting_needles",
   "name": "Knitting Needles",
-  "description": "Knitting Needles. A tool for sew.",
+  "description": "Knitting Needles. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -3811,7 +3829,7 @@
  {
   "id": "knitting_needles_bone",
   "name": "Knitting Needles Bone",
-  "description": "Knitting Needles Bone. A tool for sew.",
+  "description": "Knitting Needles Bone. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -3875,7 +3893,7 @@
  {
   "id": "knitting_needles_wood",
   "name": "Knitting Needles Wood",
-  "description": "Knitting Needles Wood. A tool for sew.",
+  "description": "Knitting Needles Wood. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -3935,7 +3953,7 @@
  {
   "id": "large_hook",
   "name": "Large Hook",
-  "description": "Large Hook. A tool for tow.",
+  "description": "Large Hook. A tool for towing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -4008,6 +4026,7 @@
   "weight": 0.216,
   "maxDurability": 390,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -4069,6 +4088,7 @@
   "weight": 0.218,
   "maxDurability": 427,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -4117,7 +4137,7 @@
  {
   "id": "leaf_rake",
   "name": "Leaf Rake",
-  "description": "Leaf Rake. A tool for rake.",
+  "description": "Leaf Rake. A tool for raking.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -4177,7 +4197,7 @@
  {
   "id": "loupe",
   "name": "Loupe",
-  "description": "Loupe. A tool for inspect.",
+  "description": "Loupe. A tool for inspecting gems.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -4250,6 +4270,7 @@
   "weight": 0.652,
   "maxDurability": 399,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "MF",
@@ -4300,6 +4321,7 @@
   "weight": 0.267,
   "maxDurability": 355,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "MK",
@@ -4350,7 +4372,7 @@
  {
   "id": "masons_chisel",
   "name": "Masons Chisel",
-  "description": "Masons Chisel. A tool for carve.",
+  "description": "Masons Chisel. A tool for carving.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -4410,7 +4432,7 @@
  {
   "id": "masons_trowel",
   "name": "Masons Trowel",
-  "description": "Masons Trowel. A tool for plaster.",
+  "description": "Masons Trowel. A tool for plastering.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -4470,7 +4492,7 @@
  {
   "id": "masons_trowel_wood",
   "name": "Masons Trowel Wood",
-  "description": "Masons Trowel Wood. A tool for plaster.",
+  "description": "Masons Trowel Wood. A tool for plastering.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -4530,7 +4552,7 @@
  {
   "id": "measuring_tape",
   "name": "Measuring Tape",
-  "description": "Measuring Tape. A tool for measure.",
+  "description": "Measuring Tape. A tool for measuring.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "measuring",
@@ -4590,7 +4612,7 @@
  {
   "id": "metalworking_chisel",
   "name": "Metalworking Chisel",
-  "description": "Metalworking Chisel. A tool for carve.",
+  "description": "Metalworking Chisel. A tool for carving.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -4650,7 +4672,7 @@
  {
   "id": "metalworking_pliers",
   "name": "Metalworking Pliers",
-  "description": "Metalworking Pliers. A tool for grip.",
+  "description": "Metalworking Pliers. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -4710,7 +4732,7 @@
  {
   "id": "metalworking_punch",
   "name": "Metalworking Punch",
-  "description": "Metalworking Punch. A tool for punch.",
+  "description": "Metalworking Punch. A tool for punching holes.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -4770,7 +4792,7 @@
  {
   "id": "multitool",
   "name": "Multitool",
-  "description": "Multitool. A tool for screw, grip.",
+  "description": "Multitool. A tool for driving screws, gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -4831,7 +4853,7 @@
  {
   "id": "needle",
   "name": "Needle",
-  "description": "Needle. A tool for sew.",
+  "description": "Needle. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -4891,7 +4913,7 @@
  {
   "id": "needle_bone",
   "name": "Needle Bone",
-  "description": "Needle Bone. A tool for sew.",
+  "description": "Needle Bone. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -4955,7 +4977,7 @@
  {
   "id": "needle_brass",
   "name": "Needle Brass",
-  "description": "Needle Brass. A tool for sew.",
+  "description": "Needle Brass. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -5015,7 +5037,7 @@
  {
   "id": "needle_forged",
   "name": "Needle Forged",
-  "description": "Needle Forged. A tool for sew.",
+  "description": "Needle Forged. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -5075,7 +5097,7 @@
  {
   "id": "oil_press",
   "name": "Oil Press",
-  "description": "Oil Press. A tool for multi.",
+  "description": "Oil Press. A small screw press that squeezes oil from seeds.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -5085,7 +5107,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.5,
+  "weight": 3.999,
   "maxDurability": 466,
   "tags": [
    "tool",
@@ -5096,7 +5118,7 @@
   "tool": {
    "type": "Weapon",
    "damage": 3.0,
-   "cooldown": 0.6,
+   "cooldown": 1.0,
    "range": 1.8,
    "swing": "Bash",
    "twoHanded": false,
@@ -5105,7 +5127,7 @@
    "staminaCost": 5.3,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "press"
    ]
   },
   "art": {
@@ -5135,7 +5157,7 @@
  {
   "id": "old_drill",
   "name": "Old Drill",
-  "description": "Old Drill. A tool for drill.",
+  "description": "Old Drill. A tool for drilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "drill",
@@ -5195,7 +5217,7 @@
  {
   "id": "paintbrush",
   "name": "Paintbrush",
-  "description": "Paintbrush. A tool for paint.",
+  "description": "Paintbrush. A tool for painting.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -5255,7 +5277,7 @@
  {
   "id": "paintbrush_crafted",
   "name": "Crafted Paintbrush",
-  "description": "Crafted Paintbrush. A tool for paint.",
+  "description": "Crafted Paintbrush. A tool for painting.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -5373,7 +5395,7 @@
  {
   "id": "pipe_wrench",
   "name": "Pipe Wrench",
-  "description": "Pipe Wrench. A tool for wrench.",
+  "description": "Pipe Wrench. A tool for turning nuts and bolts.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "wrench",
@@ -5433,7 +5455,7 @@
  {
   "id": "plaster_trowel",
   "name": "Plaster Trowel",
-  "description": "Plaster Trowel. A tool for plaster.",
+  "description": "Plaster Trowel. A tool for plastering.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -5493,7 +5515,7 @@
  {
   "id": "pliers",
   "name": "Pliers",
-  "description": "Pliers. A tool for grip.",
+  "description": "Pliers. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -5553,7 +5575,7 @@
  {
   "id": "primitive_scythe",
   "name": "Primitive Scythe",
-  "description": "Primitive Scythe. A tool for reap.",
+  "description": "Primitive Scythe. A tool for reaping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -5566,6 +5588,7 @@
   "weight": 2.234,
   "maxDurability": 366,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -5613,7 +5636,7 @@
  {
   "id": "railroad_spike_puller",
   "name": "Railroad Spike Puller",
-  "description": "Railroad Spike Puller. A tool for multi.",
+  "description": "Railroad Spike Puller. A long claw bar for pulling spikes and prying things apart.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -5622,9 +5645,9 @@
    "Base.RailroadSpikePuller",
    "Base.RailroadSpikePullerOld"
   ],
-  "handling": "one_hand",
+  "handling": "two_hand",
   "maxStack": 1,
-  "weight": 0.496,
+  "weight": 4.467,
   "maxDurability": 345,
   "tags": [
    "tool",
@@ -5634,21 +5657,21 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 6.6,
-   "cooldown": 0.6,
-   "range": 1.8,
+   "damage": 17.6,
+   "cooldown": 1.0,
+   "range": 2.0,
    "swing": "Bash",
-   "twoHanded": false,
-   "knockback": 0.5,
+   "twoHanded": true,
+   "knockback": 0.9,
    "critChance": 0.05,
-   "staminaCost": 7.0,
+   "staminaCost": 11.9,
    "wearPerUse": 1,
    "actions": [
-    "multi"
+    "pry"
    ]
   },
   "art": {
-   "shape": "railroad_spike_puller"
+   "shape": "spike_puller"
   },
   "loot": [
    {
@@ -5674,7 +5697,7 @@
  {
   "id": "rake",
   "name": "Rake",
-  "description": "Rake. A tool for rake.",
+  "description": "Rake. A tool for raking.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -5734,7 +5757,7 @@
  {
   "id": "ratchet",
   "name": "Ratchet",
-  "description": "Ratchet. A tool for wrench.",
+  "description": "Ratchet. A tool for turning nuts and bolts.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "wrench",
@@ -5794,7 +5817,7 @@
  {
   "id": "rubber_hose",
   "name": "Rubber Hose",
-  "description": "Rubber Hose. A tool for siphon.",
+  "description": "Rubber Hose. A tool for siphoning.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -5854,7 +5877,7 @@
  {
   "id": "saw",
   "name": "Saw",
-  "description": "Saw. A tool for saw.",
+  "description": "Saw. A tool for sawing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "saw",
@@ -5867,6 +5890,7 @@
   "weight": 0.631,
   "maxDurability": 376,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -5914,7 +5938,7 @@
  {
   "id": "saw_flint",
   "name": "Saw Flint",
-  "description": "Saw Flint. A tool for saw.",
+  "description": "Saw Flint. A tool for sawing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "saw",
@@ -5927,6 +5951,7 @@
   "weight": 0.664,
   "maxDurability": 411,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -5974,7 +5999,7 @@
  {
   "id": "screwdriver_improvised",
   "name": "Improvised Screwdriver",
-  "description": "Improvised Screwdriver. A tool for grip.",
+  "description": "Improvised Screwdriver. A tool for driving screws.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "screwdriver",
@@ -5984,7 +6009,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.316,
+  "weight": 0.158,
   "maxDurability": 142,
   "tags": [
    "tool",
@@ -5994,21 +6019,21 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 4.0,
-   "cooldown": 0.6,
+   "damage": 5.0,
+   "cooldown": 0.5,
    "range": 1.8,
-   "swing": "Bash",
+   "swing": "Stab",
    "twoHanded": false,
    "knockback": 0.4,
    "critChance": 0.05,
-   "staminaCost": 5.8,
+   "staminaCost": 6.2,
    "wearPerUse": 1,
    "actions": [
-    "grip"
+    "screw"
    ]
   },
   "art": {
-   "shape": "pliers"
+   "shape": "screwdriver"
   },
   "loot": [
    {
@@ -6034,7 +6059,7 @@
  {
   "id": "sheep_shears",
   "name": "Sheep Shears",
-  "description": "Sheep Shears. A tool for shear.",
+  "description": "Sheep Shears. A tool for shearing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -6094,7 +6119,7 @@
  {
   "id": "sheep_shears_forged",
   "name": "Sheep Shears Forged",
-  "description": "Sheep Shears Forged. A tool for shear.",
+  "description": "Sheep Shears Forged. A tool for shearing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -6154,7 +6179,7 @@
  {
   "id": "sheet_snips_metal",
   "name": "Metal Sheet Snips",
-  "description": "Metal Sheet Snips. A tool for grip.",
+  "description": "Metal Sheet Snips. A tool for cutting sheet metal.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -6184,7 +6209,7 @@
    "staminaCost": 7.2,
    "wearPerUse": 1,
    "actions": [
-    "grip"
+    "snip"
    ]
   },
   "art": {
@@ -6214,7 +6239,7 @@
  {
   "id": "shovel",
   "name": "Shovel",
-  "description": "Shovel. A tool for dig.",
+  "description": "Shovel. A tool for digging.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6390,7 +6415,7 @@
  {
   "id": "small_file_set",
   "name": "Small File Set",
-  "description": "Small File Set. A tool for file.",
+  "description": "Small File Set. A tool for filing and sharpening.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -6463,6 +6488,7 @@
   "weight": 0.193,
   "maxDurability": 392,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -6511,7 +6537,7 @@
  {
   "id": "small_punch_set",
   "name": "Small Punch Set",
-  "description": "Small Punch Set. A tool for punch.",
+  "description": "Small Punch Set. A tool for punching holes.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -6571,7 +6597,7 @@
  {
   "id": "small_saw",
   "name": "Small Saw",
-  "description": "Small Saw. A tool for saw.",
+  "description": "Small Saw. A tool for sawing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "saw",
@@ -6584,6 +6610,7 @@
   "weight": 0.588,
   "maxDurability": 445,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -6688,7 +6715,7 @@
  {
   "id": "snow_shovel",
   "name": "Snow Shovel",
-  "description": "Snow Shovel. A tool for clear snow.",
+  "description": "Snow Shovel. A tool for clearing snow.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6748,7 +6775,7 @@
  {
   "id": "spade_forged",
   "name": "Spade Forged",
-  "description": "Spade Forged. A tool for dig.",
+  "description": "Spade Forged. A tool for digging.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6808,7 +6835,7 @@
  {
   "id": "spade_wood",
   "name": "Spade Wood",
-  "description": "Spade Wood. A tool for dig.",
+  "description": "Spade Wood. A tool for digging.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6868,7 +6895,7 @@
  {
   "id": "stake",
   "name": "Stake",
-  "description": "Stake. A tool for multi.",
+  "description": "Stake. A sharpened wooden stake.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -6878,7 +6905,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.44,
+  "weight": 0.352,
   "maxDurability": 424,
   "tags": [
    "tool",
@@ -6888,18 +6915,15 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 3.1,
+   "damage": 9.4,
    "cooldown": 0.6,
-   "range": 1.8,
-   "swing": "Bash",
+   "range": 1.6,
+   "swing": "Stab",
    "twoHanded": false,
    "knockback": 0.4,
-   "critChance": 0.05,
-   "staminaCost": 5.4,
-   "wearPerUse": 1,
-   "actions": [
-    "multi"
-   ]
+   "critChance": 0.1,
+   "staminaCost": 8.2,
+   "wearPerUse": 1
   },
   "art": {
    "shape": "stake"
@@ -6928,7 +6952,7 @@
  {
   "id": "stone_anvil",
   "name": "Stone Anvil",
-  "description": "Stone Anvil. A tool for smith.",
+  "description": "Stone Anvil. A tool for forging on.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -6988,7 +7012,7 @@
  {
   "id": "stone_chisel",
   "name": "Stone Chisel",
-  "description": "Stone Chisel. A tool for carve.",
+  "description": "Stone Chisel. A tool for carving.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "smithing",
@@ -7001,6 +7025,7 @@
   "weight": 0.306,
   "maxDurability": 453,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -7051,7 +7076,7 @@
  {
   "id": "stone_drill",
   "name": "Stone Drill",
-  "description": "Stone Drill. A tool for drill.",
+  "description": "Stone Drill. A tool for drilling.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "drill",
@@ -7064,6 +7089,7 @@
   "weight": 1.384,
   "maxDurability": 476,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -7114,7 +7140,7 @@
  {
   "id": "thimble",
   "name": "Thimble",
-  "description": "Thimble. A tool for sew.",
+  "description": "Thimble. A tool for sewing.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sewing",
@@ -7174,7 +7200,7 @@
  {
   "id": "tire_iron",
   "name": "Tire Iron",
-  "description": "Tire Iron. A tool for wrench.",
+  "description": "Tire Iron. A tool for turning nuts and bolts.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -7275,7 +7301,7 @@
  {
   "id": "tongs",
   "name": "Tongs",
-  "description": "Tongs. A tool for grip.",
+  "description": "Tongs. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -7335,7 +7361,7 @@
  {
   "id": "vise_grips",
   "name": "Vise Grips",
-  "description": "Vise Grips. A tool for grip.",
+  "description": "Vise Grips. A tool for gripping.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",
@@ -7395,7 +7421,7 @@
  {
   "id": "whetstone",
   "name": "Whetstone",
-  "description": "Whetstone. A tool for sharpen.",
+  "description": "Whetstone. A tool for sharpening blades.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "sharpening",
@@ -7468,6 +7494,7 @@
   "weight": 1.539,
   "maxDurability": 456,
   "tags": [
+   "edged",
    "tool",
    "weapon"
   ],
@@ -7755,7 +7782,7 @@
  {
   "id": "wrench",
   "name": "Wrench",
-  "description": "Wrench. A tool for wrench.",
+  "description": "Wrench. A tool for turning nuts and bolts.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "wrench",
@@ -7815,41 +7842,25 @@
  {
   "id": "zipties",
   "name": "Zip Ties",
-  "description": "Zip Ties. A tool for multi.",
-  "category": "Tool",
+  "description": "Zip Ties. A bundle of plastic ties for binding things together.",
+  "category": "Salvaged",
   "family": "tool",
   "subcategory": "multi",
   "rarity": "common",
   "reference": [
    "Base.Zipties"
   ],
-  "handling": "one_hand",
-  "maxStack": 1,
-  "weight": 0.467,
-  "maxDurability": 325,
-  "tags": [
-   "tool",
-   "weapon"
-  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.057,
+  "maxDurability": 0,
   "icon": "ZT",
-  "color": "#8A8F96",
-  "tool": {
-   "type": "Weapon",
-   "damage": 3.2,
-   "cooldown": 0.6,
-   "range": 1.8,
-   "swing": "Bash",
-   "twoHanded": false,
-   "knockback": 0.4,
-   "critChance": 0.05,
-   "staminaCost": 5.4,
-   "wearPerUse": 1,
-   "actions": [
-    "multi"
-   ]
-  },
+  "color": "#2B2B2B",
   "art": {
-   "shape": "zipties"
+   "shape": "zipties",
+   "colors": [
+    "#2B2B2B"
+   ]
   },
   "loot": [
    {
@@ -7865,7 +7876,7 @@
     "max": 1
    },
    {
-    "in": "barn",
+    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1

@@ -10,6 +10,9 @@
    "leather_crude_large:1"
   ],
   "station": "workbench",
+  "tools": [
+   "scrape"
+  ],
   "duration": 12.0,
   "category": "Tanning"
  },
@@ -24,6 +27,9 @@
    "leather_crude:1"
   ],
   "station": "workbench",
+  "tools": [
+   "scrape"
+  ],
   "duration": 12.0,
   "category": "Tanning"
  },
@@ -35,6 +41,9 @@
   ],
   "outputs": [
    "leather_strips:12"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -48,6 +57,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -59,6 +71,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -72,6 +87,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -83,6 +101,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -96,6 +117,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -108,6 +132,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -119,6 +146,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -133,6 +163,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -144,6 +177,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -158,6 +194,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -169,6 +208,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -183,6 +225,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -195,6 +240,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -206,6 +254,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -220,6 +271,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -231,6 +285,9 @@
   ],
   "outputs": [
    "cow_angus_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -245,6 +302,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -256,6 +316,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -270,6 +333,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -281,6 +347,9 @@
   ],
   "outputs": [
    "cow_holstein_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -295,6 +364,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -306,6 +378,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -320,6 +395,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -331,6 +409,9 @@
   ],
   "outputs": [
    "cow_simmental_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -345,6 +426,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -356,6 +440,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -370,6 +457,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -381,6 +471,9 @@
   ],
   "outputs": [
    "deer_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -395,6 +488,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -407,6 +503,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -418,6 +517,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -432,6 +534,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -443,6 +548,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -456,6 +564,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -467,6 +578,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -480,6 +594,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -491,6 +608,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -505,6 +625,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -516,6 +639,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -530,6 +656,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -541,6 +670,9 @@
   ],
   "outputs": [
    "pig_landrace_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -555,6 +687,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -566,6 +701,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -580,6 +718,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -591,6 +732,9 @@
   ],
   "outputs": [
    "pig_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -605,6 +749,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -616,6 +763,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -630,6 +780,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -641,6 +794,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -655,6 +811,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -666,6 +825,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -680,6 +842,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -691,6 +856,9 @@
   ],
   "outputs": [
    "leather_strips:4"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -705,6 +873,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -716,6 +887,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -730,6 +904,9 @@
    "leather_strips:8",
    "fur_tuft:4"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -741,6 +918,9 @@
   ],
   "outputs": [
    "sheep_leather_fur_small:2"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 2.0,
   "category": "Leather"
@@ -755,6 +935,9 @@
    "leather_strips:4",
    "fur_tuft:2"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -766,6 +949,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -779,6 +965,9 @@
   "outputs": [
    "leather_strips:8"
   ],
+  "tools": [
+   "cut"
+  ],
   "duration": 3.0,
   "category": "Leather"
  },
@@ -790,6 +979,9 @@
   ],
   "outputs": [
    "leather_strips:8"
+  ],
+  "tools": [
+   "cut"
   ],
   "duration": 3.0,
   "category": "Leather"
@@ -803,6 +995,9 @@
   ],
   "outputs": [
    "pillow:1"
+  ],
+  "tools": [
+   "sew"
   ],
   "duration": 4.0,
   "category": "Leather"

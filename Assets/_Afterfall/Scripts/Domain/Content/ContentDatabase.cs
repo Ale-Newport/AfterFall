@@ -122,9 +122,32 @@ namespace Afterfall.Domain.Content
                     errors.Add($"Item {i.Id}: returns unknown item '{i.Consumable.Returns}'.");
             }
 
+            // What some item can do, and which stations are machines (they run recipes on their own, with no tools).
+            var actions = new HashSet<string>(StringComparer.Ordinal);
+            foreach (ItemDefinition i in db.Items.All)
+            {
+                if (i.Tool == null) continue;
+                string own = ToolStats.ActionOf(i.Tool.Type);
+                if (own.Length > 0) actions.Add(own);
+                if (i.Tool.Actions != null) actions.UnionWith(i.Tool.Actions);
+            }
+            var machines = new HashSet<string>(StringComparer.Ordinal);
+            foreach (BuildingDefinition b in db.Buildings.Values)
+                if (b.Machine != null && !string.IsNullOrEmpty(b.Machine.Station)) machines.Add(b.Machine.Station);
+
             foreach (RecipeDefinition r in db.Recipes.Values)
             {
                 if (r.Outputs.Count == 0) errors.Add($"Recipe {r.Id}: has no outputs.");
+                if (r.NeedsTools)
+                {
+                    if (machines.Contains(r.Station ?? "")) errors.Add($"Recipe {r.Id}: a machine recipe cannot need tools.");
+                    foreach (string req in r.Tools)
+                    {
+                        string[] alts = ToolActions.Alternatives(req);
+                        if (alts.Length == 0) errors.Add($"Recipe {r.Id}: an empty tool requirement.");
+                        else if (Array.TrueForAll(alts, a => !actions.Contains(a))) errors.Add($"Recipe {r.Id}: no item can {req}.");
+                    }
+                }
                 if (r.Duration <= 0) errors.Add($"Recipe {r.Id}: duration must be positive.");
                 CheckAmounts(db, errors, $"Recipe {r.Id} input", r.Inputs);
                 CheckAmounts(db, errors, $"Recipe {r.Id} output", r.Outputs);

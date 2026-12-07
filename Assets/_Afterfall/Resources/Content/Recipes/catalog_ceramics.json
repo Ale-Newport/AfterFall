@@ -10,6 +10,10 @@
    "wooden_brick_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -39,6 +43,10 @@
    "wooden_tile_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -68,6 +76,10 @@
    "wooden_shingle_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -97,6 +109,10 @@
    "wooden_bar_cast_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -126,6 +142,10 @@
    "wooden_ingot_cast_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -155,6 +175,10 @@
    "wooden_bench_anvil_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -184,6 +208,10 @@
    "wooden_blacksmith_anvil_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -213,6 +241,10 @@
    "wooden_block_anvil_mold:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -242,6 +274,10 @@
    "wooden_bench_vise_parts_mold_crude:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut",
+   "measure"
+  ],
   "duration": 6.0,
   "category": "Ceramics"
  },
@@ -270,6 +306,9 @@
    "ceramic_crucible_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -296,6 +335,9 @@
    "ceramic_crucible_unfired_small:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -322,6 +364,9 @@
    "ceramic_ingot_cast_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -348,6 +393,9 @@
    "ceramic_mortar_and_pestle_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -374,6 +422,9 @@
    "ceramic_teacup_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -465,6 +516,9 @@
    "clay_bowl_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -517,6 +571,9 @@
    "clay_jar_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -543,6 +600,9 @@
    "clay_mug_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -569,6 +629,9 @@
    "clay_pipe_segment_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -595,6 +658,9 @@
    "clay_plate_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -621,6 +687,9 @@
    "clay_pot_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -647,6 +716,9 @@
    "clay_sheet_mold_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -699,6 +771,9 @@
    "glass_blowing_pipe_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -725,6 +800,9 @@
    "smoking_pipe_unfired:1"
   ],
   "station": "workbench",
+  "tools": [
+   "shape"
+  ],
   "duration": 4.0,
   "category": "Ceramics"
  },
@@ -739,6 +817,21 @@
   ],
   "station": "furnace",
   "duration": 20.0,
+  "category": "Ceramics"
+ },
+ {
+  "id": "carve_clay_tool_carved",
+  "name": "Clay Tool Carved",
+  "inputs": [
+   "splinters:2"
+  ],
+  "outputs": [
+   "clay_tool_carved:1"
+  ],
+  "tools": [
+   "carve|cut"
+  ],
+  "duration": 3.0,
   "category": "Ceramics"
  },
  {

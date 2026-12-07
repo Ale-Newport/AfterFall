@@ -434,6 +434,17 @@ namespace Afterfall.Domain.Items
             return broke;
         }
 
+        /// <summary>Raises the durability of the item in a slot by <paramref name="amount"/>, never above its maximum.</summary>
+        public void Mend(int index, int amount)
+        {
+            if (index < 0 || index >= _slots.Length || amount <= 0) return;
+            ItemStack s = _slots[index];
+            if (s.IsEmpty || !_catalog.TryGet(s.ItemId, out ItemDefinition def) || !def.HasDurability) return;
+            s.Durability = Math.Min(def.MaxDurability, s.Durability + amount);
+            _slots[index] = s;
+            NotifyChanged();
+        }
+
         // ------------------------------------------------------------------ slot manipulation (UI)
 
         /// <summary>Moves a stack between slots of this inventory: merge if compatible, otherwise swap.</summary>

@@ -298,6 +298,9 @@
   "outputs": [
    "denim_strips_bundle:1"
   ],
+  "tools": [
+   "sew"
+  ],
   "duration": 3.0,
   "category": "Textiles"
  },
@@ -310,6 +313,9 @@
   ],
   "outputs": [
    "ripped_sheets_bundle:1"
+  ],
+  "tools": [
+   "sew"
   ],
   "duration": 3.0,
   "category": "Textiles"
@@ -339,6 +345,9 @@
    "tarp:1"
   ],
   "station": "workbench",
+  "tools": [
+   "sew"
+  ],
   "duration": 3.0,
   "category": "Textiles"
  },

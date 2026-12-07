@@ -14,6 +14,8 @@ status=0
 
 run_tests() {
   local platform="$1" name="$2"
+  # A run that does not compile writes no results: never report the previous run's file instead.
+  rm -f "$OUT/$name.xml"
   "$UNITY" -batchmode -projectPath . -runTests -testPlatform "$platform" \
     -testResults "$PWD/$OUT/$name.xml" -logFile "$OUT/$name.log"
   local code=$?

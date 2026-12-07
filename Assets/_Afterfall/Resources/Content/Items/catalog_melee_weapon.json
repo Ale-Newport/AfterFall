@@ -15,6 +15,7 @@
   "weight": 0.939,
   "maxDurability": 434,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "AC",
@@ -80,6 +81,7 @@
   "weight": 2.354,
   "maxDurability": 422,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "AS",
@@ -145,6 +147,7 @@
   "weight": 0.867,
   "maxDurability": 338,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "AS",
@@ -210,6 +213,7 @@
   "weight": 2.251,
   "maxDurability": 441,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "AS",
@@ -2415,6 +2419,7 @@
   "weight": 0.319,
   "maxDurability": 99,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CK",
@@ -2479,6 +2484,7 @@
   "weight": 1.395,
   "maxDurability": 116,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CS",
@@ -2537,6 +2543,7 @@
   "weight": 1.192,
   "maxDurability": 108,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CS",
@@ -3469,6 +3476,7 @@
   "weight": 0.294,
   "maxDurability": 420,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "FK",
@@ -3596,6 +3604,7 @@
   "weight": 0.258,
   "maxDurability": 431,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "FK",
@@ -3659,6 +3668,7 @@
   "weight": 0.358,
   "maxDurability": 393,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "FN",
@@ -3942,6 +3952,7 @@
   "weight": 0.316,
   "maxDurability": 131,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "GS",
@@ -4338,6 +4349,7 @@
   "weight": 0.305,
   "maxDurability": 402,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "HD",
@@ -4572,6 +4584,7 @@
   "weight": 1.057,
   "maxDurability": 471,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "HB",
@@ -4636,6 +4649,7 @@
   "weight": 0.274,
   "maxDurability": 389,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "HK",
@@ -4699,6 +4713,7 @@
   "weight": 0.294,
   "maxDurability": 406,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "HK",
@@ -4977,6 +4992,7 @@
   "weight": 1.061,
   "maxDurability": 470,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "JB",
@@ -5150,6 +5166,7 @@
   "weight": 1.369,
   "maxDurability": 436,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "K",
@@ -5296,6 +5313,7 @@
   "weight": 0.257,
   "maxDurability": 355,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "KB",
@@ -5359,6 +5377,7 @@
   "weight": 0.325,
   "maxDurability": 114,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "KS",
@@ -5993,6 +6012,7 @@
   "weight": 1.342,
   "maxDurability": 385,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "RS",
@@ -6098,6 +6118,7 @@
   "weight": 0.332,
   "maxDurability": 375,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SB",
@@ -6161,6 +6182,7 @@
   "weight": 0.286,
   "maxDurability": 126,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LK",
@@ -6462,6 +6484,7 @@
   "weight": 0.702,
   "maxDurability": 120,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CM",
@@ -6512,6 +6535,7 @@
   "weight": 0.273,
   "maxDurability": 355,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "MC",
@@ -7404,6 +7428,7 @@
   "weight": 1.463,
   "maxDurability": 403,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "RS",
@@ -7459,6 +7484,7 @@
   "weight": 0.327,
   "maxDurability": 465,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "RS",
@@ -7627,6 +7653,7 @@
   "weight": 0.324,
   "maxDurability": 328,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "S",
@@ -7690,6 +7717,7 @@
   "weight": 0.263,
   "maxDurability": 439,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SF",
@@ -8474,6 +8502,7 @@
   "weight": 1.317,
   "maxDurability": 392,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -8532,6 +8561,7 @@
   "weight": 1.249,
   "maxDurability": 426,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -8704,6 +8734,7 @@
   "weight": 1.542,
   "maxDurability": 321,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "BS",
@@ -8758,6 +8789,7 @@
   "weight": 1.409,
   "maxDurability": 437,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LB",
@@ -8812,6 +8844,7 @@
   "weight": 1.469,
   "maxDurability": 333,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CS",
@@ -8867,6 +8900,7 @@
   "weight": 1.494,
   "maxDurability": 139,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CS",
@@ -8922,6 +8956,7 @@
   "weight": 1.447,
   "maxDurability": 99,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CL",
@@ -8977,6 +9012,7 @@
   "weight": 0.338,
   "maxDurability": 467,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "FK",
@@ -9040,6 +9076,7 @@
   "weight": 1.211,
   "maxDurability": 336,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "CF",
@@ -9095,6 +9132,7 @@
   "weight": 1.457,
   "maxDurability": 115,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "GS",
@@ -9150,6 +9188,7 @@
   "weight": 1.251,
   "maxDurability": 386,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "HF",
@@ -9206,6 +9245,7 @@
   "weight": 0.313,
   "maxDurability": 449,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "KS",
@@ -9269,6 +9309,7 @@
   "weight": 0.284,
   "maxDurability": 441,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LK",
@@ -9332,6 +9373,7 @@
   "weight": 0.275,
   "maxDurability": 458,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "KS",
@@ -9395,6 +9437,7 @@
   "weight": 0.312,
   "maxDurability": 340,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SK",
@@ -9458,6 +9501,7 @@
   "weight": 1.518,
   "maxDurability": 323,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LS",
@@ -9513,6 +9557,7 @@
   "weight": 1.206,
   "maxDurability": 400,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "PS",
@@ -9568,6 +9613,7 @@
   "weight": 0.331,
   "maxDurability": 446,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -9631,6 +9677,7 @@
   "weight": 0.259,
   "maxDurability": 403,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -9694,6 +9741,7 @@
   "weight": 1.328,
   "maxDurability": 421,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -9749,6 +9797,7 @@
   "weight": 0.309,
   "maxDurability": 322,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SK",
@@ -9812,6 +9861,7 @@
   "weight": 1.582,
   "maxDurability": 330,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -9867,6 +9917,7 @@
   "weight": 1.527,
   "maxDurability": 475,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LS",
@@ -10096,6 +10147,7 @@
   "weight": 2.457,
   "maxDurability": 409,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LS",
@@ -10161,6 +10213,7 @@
   "weight": 0.323,
   "maxDurability": 416,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "LS",
@@ -10268,6 +10321,7 @@
   "weight": 0.303,
   "maxDurability": 414,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SK",
@@ -10332,6 +10386,7 @@
   "weight": 1.441,
   "maxDurability": 334,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "S",
@@ -10391,6 +10446,7 @@
   "weight": 1.169,
   "maxDurability": 404,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "SS",
@@ -10751,6 +10807,7 @@
   "weight": 0.264,
   "maxDurability": 99,
   "tags": [
+   "edged",
    "weapon"
   ],
   "icon": "TS",

@@ -59,6 +59,8 @@ namespace Afterfall.Tests
             ItemDefinition grain = null;
             foreach (ItemDefinition d in db.Items.All)
                 if (d.Seed != null && d.Seed.Reap && (grain == null || string.CompareOrdinal(d.Id, grain.Id) < 0)) grain = d;
+            // A craft corner away from the rest: a workbench, a crate for heavy tools and a fire to work metal at.
+            var shop = new CraftCorner(s, db, s.Player.Position + new Vec3(0f, 0f, 20f));
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -95,6 +97,14 @@ namespace Afterfall.Tests
                 if (def.Tool != null && def.Tool.Can("till")) Capability(e, "till", () => TillWith(s, def));
                 if (def.Tool != null && def.Tool.Can("dig")) Capability(e, "dig", () => TillWith(s, def));
                 if (def.Tool != null && def.Tool.Can("reap")) Capability(e, "reap", () => ReapWith(s, bed, def, grain));
+                if (def.Tool != null)
+                    foreach (string action in shop.ActionsOf(def)) Capability(e, action, () => shop.CraftWith(def, action));
+                if (SharpenRules.IsSharpener(def))
+                {
+                    string ok = SharpenWith(s, db, def);
+                    foreach (string action in new[] { "sharpen", "file" })
+                        if (def.Tool.Can(action)) Capability(e, action, () => ok);
+                }
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -723,6 +733,136 @@ namespace Afterfall.Tests
             return null;
         }
 
+        /// <summary>
+        /// Crafts, with a tool, a recipe that names the tool's action: refused without it (when nothing else given meets
+        /// it), then made with it, the tool kept and worn. Heavy tools (anvils) wait in a crate by the bench.
+        /// </summary>
+        private sealed class CraftCorner
+        {
+            // Actions proven elsewhere (gathering, building, sharpening): crafting is not their evidence.
+            private static readonly HashSet<string> OtherEvidence = new HashSet<string>(StringComparer.Ordinal) { "hammer", "cut", "chop", "mine", "sharpen", "file", "till", "dig", "reap" };
+            private readonly GameSession _s;
+            private readonly ContentDatabase _db;
+            private readonly Vec3 _spot;
+            private readonly Structure _crate, _fire;
+            private readonly Dictionary<string, RecipeDefinition> _recipeFor = new Dictionary<string, RecipeDefinition>(StringComparer.Ordinal);
+            private readonly List<ItemDefinition> _tools = new List<ItemDefinition>();
+
+            public CraftCorner(GameSession s, ContentDatabase db, Vec3 spot)
+            {
+                _s = s;
+                _db = db;
+                _spot = spot;
+                TestSupport.Build(s.World, "workbench", spot + new Vec3(2f, 0f, 0f));
+                _crate = TestSupport.Build(s.World, "storage_crate", spot + new Vec3(-2f, 0f, 0f));
+                _fire = TestSupport.Build(s.World, "campfire", spot + new Vec3(0f, 0f, 2.5f));
+                foreach (ItemDefinition d in db.Items.All)
+                    if (d.Tool != null) _tools.Add(d);
+                _tools.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+                // For each action, the simplest recipe that names it: fewest tools, then fewest and lightest ingredients.
+                var recipes = new List<RecipeDefinition>(db.Recipes.Values);
+                recipes.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+                foreach (RecipeDefinition r in recipes)
+                {
+                    if (!r.NeedsTools) continue;
+                    foreach (string req in r.Tools)
+                        foreach (string a in ToolActions.Alternatives(req))
+                        {
+                            if (OtherEvidence.Contains(a)) continue;
+                            if (!_recipeFor.TryGetValue(a, out RecipeDefinition had) || Cost(r) < Cost(had)) _recipeFor[a] = r;
+                        }
+                }
+            }
+
+            private float Cost(RecipeDefinition r)
+            {
+                float kg = 0f;
+                foreach (ItemAmount i in r.Inputs) kg += (_db.Items.TryGet(i.ItemId, out ItemDefinition d) ? d.Weight : 1f) * i.Quantity;
+                return r.Tools.Count * 100f + r.Inputs.Count * 10f + kg;
+            }
+
+            /// <summary>The crafting actions this tool is proven by.</summary>
+            public IEnumerable<string> ActionsOf(ItemDefinition def)
+            {
+                foreach (string a in _recipeFor.Keys)
+                    if (def.Tool.Can(a)) yield return a;
+            }
+
+            private Inventory Home(ItemDefinition d) => d.Weight > 20f ? _crate.Storage : _s.Player.Inventory;
+
+            public string CraftWith(ItemDefinition def, string action)
+            {
+                RecipeDefinition r = _recipeFor[action];
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                _crate.Storage.ClearAll();
+                _s.Player.Position = _spot;
+                _s.Player.Crafting.Jobs.Clear();
+                if (!string.IsNullOrEmpty(r.RequiredTech)) _s.World.Tech.Unlocked.Add(r.RequiredTech);
+                _fire.Heater.Fuel.ClearAll();
+                _fire.Heater.Fuel.TryAdd("wood", 2);
+                _fire.Enabled = true;
+                _fire.Heater.Lit = true;
+                string mine = null;
+                foreach (string req in r.Tools)
+                    if (Array.IndexOf(ToolActions.Alternatives(req), action) >= 0) mine = req;
+                // The other tools first (any that also meets this requirement is avoided), then the ingredients.
+                var given = new List<ItemDefinition>();
+                foreach (string req in r.Tools)
+                {
+                    if (req == mine) continue;
+                    ItemDefinition other = _tools.Find(t => ToolActions.Satisfies(t, req) && !ToolActions.Satisfies(t, mine)) ?? _tools.Find(t => ToolActions.Satisfies(t, req));
+                    if (other == null) return $"nothing meets {req}";
+                    if (!Home(other).TryAdd(other.Id, 1, -1, NewItems.StateOf(other))) return $"could not hold {other.Id}";
+                    given.Add(other);
+                }
+                foreach (ItemAmount i in r.Inputs)
+                    if (!bag.TryAdd(i.ItemId, i.Quantity)) return $"could not hold {i.Quantity} {i.ItemId}";
+                CraftCheck without = _s.CheckRecipe(r.Id);
+                if (!given.Exists(g => ToolActions.Satisfies(g, mine)) && !without.MissingTools.Contains(mine))
+                    return $"{r.Id} could be made without {ToolActions.Describe(mine)}";
+                Inventory home = Home(def);
+                if (!home.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "could not hold the tool";
+                int slot = -1;
+                for (int i = 0; i < home.SlotCount && slot < 0; i++)
+                    if (home.GetSlot(i).ItemId == def.Id) slot = i;
+                int durability = home.GetSlot(slot).Durability;
+                ToolRef used = ToolActions.Find(mine, _s.ToolSources());
+                if (used.ItemId != def.Id) return $"{used.ItemId} was taken for {mine} instead";
+                OpResult q = _s.Craft(r.Id);
+                if (!q.Ok) return $"{r.Id} refused: {q.Message}";
+                if (def.HasDurability && home.Count(def.Id) == 1 && home.GetSlot(slot).Durability >= durability) return "the tool was not worn";
+                if (home.Count(def.Id) == 0 && !def.HasDurability) return "the tool was used up";
+                RecipeDefinition done = _s.Player.Crafting.Tick(r.Duration + 1f, bag, _db.Recipes);
+                if (done != r) return $"{r.Id} did not finish";
+                foreach (ItemAmount o in r.Outputs)
+                    if (bag.Count(o.ItemId) + _crate.Storage.Count(o.ItemId) < o.Quantity) return $"{r.Id} did not make {o.ItemId}";
+                return null;
+            }
+        }
+
+        /// <summary>Sharpens a dull edged blade with the whetstone or file: the blade comes back and the sharpener wears.</summary>
+        private static string SharpenWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            ItemDefinition blade = null;
+            foreach (ItemDefinition d in db.Items.All)
+                if (SharpenRules.IsEdged(d) && !SharpenRules.IsSharpener(d) && (blade == null || string.CompareOrdinal(d.Id, blade.Id) < 0)) blade = d;
+            if (blade == null) return "nothing in the catalogue has an edge";
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            if (!s.Player.Inventory.TryAdd(blade.Id, 1)) return "could not hold the blade";
+            int b = -1;
+            for (int i = 0; i < s.Player.Inventory.SlotCount && b < 0; i++)
+                if (s.Player.Inventory.GetSlot(i).ItemId == blade.Id) b = i;
+            s.Player.Inventory.Wear(b, blade.MaxDurability / 2);
+            int dull = s.Player.Inventory.GetSlot(b).Durability, wear = s.Player.Inventory.GetSlot(slot).Durability;
+            OpResult r = s.Sharpen(b);
+            if (!r.Ok) return "sharpening refused: " + r.Message;
+            if (s.Player.Inventory.GetSlot(b).Durability <= dull) return "the blade did not come back";
+            if (def.HasDurability && s.Player.Inventory.Count(def.Id) == 1 && s.Player.Inventory.GetSlot(slot).Durability >= wear) return "the sharpener was not worn";
+            return null;
+        }
+
         /// <summary>Refills a spent light or fire starter with the refill item.</summary>
         private static string RefillWith(GameSession s, ItemDefinition refill, ItemDefinition target)
         {
@@ -776,13 +916,14 @@ namespace Afterfall.Tests
             // obtainable), leftovers (an empty can after eating) and what things that can be had break down into.
             var recipes = new List<RecipeDefinition>(db.Recipes.Values);
             recipes.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+            Dictionary<string, List<string>> providers = ToolProviders(db);
             bool grew = true;
             while (grew)
             {
                 grew = false;
                 foreach (RecipeDefinition r in recipes)
                 {
-                    if (!r.Inputs.TrueForAll(a => src.ContainsKey(a.ItemId))) continue;
+                    if (!r.Inputs.TrueForAll(a => src.ContainsKey(a.ItemId)) || !ToolsObtainable(r, src, providers)) continue;
                     foreach (ItemAmount o in r.Outputs)
                     {
                         if (src.ContainsKey(o.ItemId) && src[o.ItemId].Contains("recipe:" + r.Id)) continue;
@@ -824,13 +965,43 @@ namespace Afterfall.Tests
             return src;
         }
 
-        /// <summary>Recipes whose inputs can all be obtained in play (<see cref="Sources"/>), the rest listed.</summary>
+        /// <summary>The items that meet each tool requirement any recipe names.</summary>
+        private static Dictionary<string, List<string>> ToolProviders(ContentDatabase db)
+        {
+            var map = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+            foreach (RecipeDefinition r in db.Recipes.Values)
+            {
+                if (!r.NeedsTools) continue;
+                foreach (string req in r.Tools)
+                {
+                    if (map.ContainsKey(req)) continue;
+                    var ids = new List<string>();
+                    foreach (ItemDefinition d in db.Items.All)
+                        if (ToolActions.Satisfies(d, req)) ids.Add(d.Id);
+                    map[req] = ids;
+                }
+            }
+            return map;
+        }
+
+        /// <summary>Whether each tool a recipe names is met by some item that can be obtained.</summary>
+        private static bool ToolsObtainable(RecipeDefinition r, Dictionary<string, List<string>> src, Dictionary<string, List<string>> providers)
+        {
+            if (!r.NeedsTools) return true;
+            foreach (string req in r.Tools)
+                if (!providers.TryGetValue(req, out List<string> ids) || !ids.Exists(src.ContainsKey)) return false;
+            return true;
+        }
+
+        /// <summary>Recipes whose inputs and tools can all be obtained in play (<see cref="Sources"/>), the rest listed.</summary>
         internal static List<string> UnreachableRecipes(ContentDatabase db)
         {
             Dictionary<string, List<string>> src = Sources(db);
+            Dictionary<string, List<string>> providers = ToolProviders(db);
             var missing = new List<string>();
             foreach (RecipeDefinition r in db.Recipes.Values)
             {
+                if (!ToolsObtainable(r, src, providers)) missing.Add(r.Id + " (needs a tool: " + string.Join(", ", r.Tools) + ")");
                 var lacking = r.Inputs.FindAll(a => !src.ContainsKey(a.ItemId)).ConvertAll(a => a.ItemId);
                 if (lacking.Count > 0) missing.Add(r.Id + " (needs " + string.Join(", ", lacking) + ")");
             }

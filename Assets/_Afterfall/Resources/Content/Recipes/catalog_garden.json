@@ -708,15 +708,77 @@
   "id": "grind_seed_paste",
   "name": "Seed Paste",
   "inputs": [
-   "sunflower_seeds:12",
-   "mortar_pestle:1"
+   "sunflower_seeds:12"
   ],
   "outputs": [
-   "seed_paste:1",
-   "mortar_pestle:1"
+   "seed_paste:1"
+  ],
+  "tools": [
+   "grind"
   ],
   "duration": 4.0,
   "category": "Garden"
+ },
+ {
+  "id": "press_sunflower_oil",
+  "name": "Oil Vegetable",
+  "inputs": [
+   "sunflower_seeds:24"
+  ],
+  "outputs": [
+   "oil_vegetable:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "press"
+  ],
+  "duration": 8.0,
+  "category": "Garden"
+ },
+ {
+  "id": "grind_comfrey_cataplasm",
+  "name": "Comfrey Cataplasm",
+  "inputs": [
+   "comfrey:2"
+  ],
+  "outputs": [
+   "comfrey_cataplasm:1"
+  ],
+  "tools": [
+   "grind"
+  ],
+  "duration": 4.0,
+  "category": "Medicine"
+ },
+ {
+  "id": "grind_plantain_cataplasm",
+  "name": "Plantain Cataplasm",
+  "inputs": [
+   "plantain:2"
+  ],
+  "outputs": [
+   "plantain_cataplasm:1"
+  ],
+  "tools": [
+   "grind"
+  ],
+  "duration": 4.0,
+  "category": "Medicine"
+ },
+ {
+  "id": "grind_wild_garlic_cataplasm",
+  "name": "Wild Garlic Cataplasm",
+  "inputs": [
+   "wild_garlic:2"
+  ],
+  "outputs": [
+   "wild_garlic_cataplasm:1"
+  ],
+  "tools": [
+   "grind"
+  ],
+  "duration": 4.0,
+  "category": "Medicine"
  },
  {
   "id": "make_seed_paste_bowl",

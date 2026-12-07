@@ -3,7 +3,8 @@
 
 Every recipe here is AFTERFALL's own design, written as chains of a few kinds (unpacking, shaping and firing clay,
 smelting and casting, forging and assembling tools, butchering, tanning and textiles), never copied from another
-game's recipe data. Recipes are abstract (inputs, a station, a time, outputs): no real-world instructions.
+game's recipe data. Recipes are abstract (inputs, a station, a time, outputs, and the tools they need by action:
+"saw", or "carve|cut" for either): no real-world instructions.
 
     python3 tools/item-catalog/recipes.py        # writes Content/Recipes/catalog_*.json and recipe_packs.json
 
@@ -25,16 +26,17 @@ HAND, BENCH, FIRE, FURNACE, SHOP = "", "workbench", "campfire", "furnace", "work
 
 
 def load_items():
-    names = {}
+    defs = {}
     for it in json.load(open(os.path.join(CONTENT, "items.json"))):
-        names[it["id"]] = it["name"]
+        defs[it["id"]] = it
     for path in sorted(glob.glob(os.path.join(CONTENT, "Items", "*.json"))):
         for it in json.load(open(path)):
-            names[it["id"]] = it["name"]
-    return names
+            defs[it["id"]] = it
+    return defs
 
 
-NAMES = load_items()
+DEFS = load_items()
+NAMES = {i: d["name"] for i, d in DEFS.items()}
 BASE_RECIPES = {r["id"] for r in json.load(open(os.path.join(CONTENT, "recipes.json")))}
 
 
@@ -46,7 +48,7 @@ class Book:
         self.ids = set(BASE_RECIPES)
         self.skipped = []
 
-    def add(self, pack, rid, name, inputs, outputs, station=HAND, tech="", category="General", duration=2.0):
+    def add(self, pack, rid, name, inputs, outputs, station=HAND, tech="", category="General", duration=2.0, tools=()):
         ins = [amount(a) for a in inputs]
         outs = [amount(a) for a in outputs]
         missing = [i for i, _ in ins + outs if i not in NAMES]
@@ -67,6 +69,10 @@ class Book:
         r["outputs"] = [f"{i}:{q}" for i, q in outs]
         if station:
             r["station"] = station
+        if tools:
+            if station in (FURNACE, SHOP):
+                raise SystemExit(f"{rid}: a machine recipe cannot need tools")
+            r["tools"] = list(tools)
         if tech:
             r["requiredTech"] = tech
         r["duration"] = duration
@@ -108,10 +114,12 @@ UNPACK = {
 for box, (inside, q) in UNPACK.items():
     B.add("catalog_unpacking", f"unpack_{box}", f"Open {n(box)}", [(box, 1)], [(inside, q)], HAND, category="Unpacking", duration=1.0)
 
-# Every boxed food, drink and ammunition carton opens into its contents.
+# Every boxed food, drink and ammunition carton opens into its contents. Things that only end in "box" are left
+# alone: a bag (a cigar box holds what is put in it), a drink sold in a box, a car's glove box.
+NOT_A_BOX = {"glove_box", "juice_box", "wine_box", "macandcheese_box"}
 for i in sorted(NAMES):
     m = re.match(r"^(.*)_(box|carton)$", i)
-    if not m or i in UNPACK:
+    if not m or i in UNPACK or i in NOT_A_BOX or any(k in DEFS[i] for k in ("container", "wear")):
         continue
     base = m.group(1)
     cands = [base, base + "_rounds", base + "s", base + "_box"] if m.group(2) == "carton" else [base, base + "_rounds", base + "s"]
@@ -134,8 +142,12 @@ for i in sorted(NAMES):
 for out, extra in (("gardening_spray_aphids", [("soap", 1)]), ("gardening_spray_cigarettes", [("cigarette", 4)]), ("gardening_spray_milk", [("canned_milk", 1)])):
     B.add("catalog_garden", f"mix_{out}", f"Mix {n(out)}", [("gardening_spray", 1), ("water_bottle", 1)] + extra, [(out, 1), ("empty_bottle", 1)], HAND,
           category="Garden", duration=3.0)
-B.add("catalog_garden", "grind_seed_paste", n("seed_paste"), [("sunflower_seeds", 12), ("mortar_pestle", 1)], [("seed_paste", 1), ("mortar_pestle", 1)], HAND,
-      category="Garden", duration=4.0)
+B.add("catalog_garden", "grind_seed_paste", n("seed_paste"), [("sunflower_seeds", 12)], [("seed_paste", 1)], HAND,
+      category="Garden", duration=4.0, tools=("grind",))
+B.add("catalog_garden", "press_sunflower_oil", n("oil_vegetable"), [("sunflower_seeds", 24)], [("oil_vegetable", 1)], BENCH, category="Garden",
+      duration=8.0, tools=("press",))
+for herb, poultice in (("comfrey", "comfrey_cataplasm"), ("plantain", "plantain_cataplasm"), ("wild_garlic", "wild_garlic_cataplasm")):
+    B.add("catalog_garden", f"grind_{poultice}", n(poultice), [(herb, 2)], [(poultice, 1)], HAND, category="Medicine", duration=4.0, tools=("grind",))
 B.add("catalog_garden", "make_seed_paste_bowl", n("seed_paste_bowl"), [("seed_paste", 1), ("bowl", 1)], [("seed_paste_bowl", 1)], HAND, category="Garden", duration=1.0)
 
 # ------------------------------------------------------------------------------------------------- clay: shape, then fire
@@ -158,7 +170,8 @@ PATTERNS = {"wooden_brick_mold": "clay_brick_unfired", "wooden_tile_mold": "clay
             "wooden_bench_anvil_mold": "clay_bench_anvil_mold_unfired", "wooden_blacksmith_anvil_mold": "clay_blacksmith_anvil_mold_unfired",
             "wooden_block_anvil_mold": "clay_block_anvil_mold_unfired", "wooden_bench_vise_parts_mold_crude": "clay_bench_vise_parts_mold_unfired_crude"}
 for pat, out in PATTERNS.items():
-    B.add("catalog_ceramics", f"carve_{pat}", f"Carve {n(pat)}", [("planks", 2), ("woodglue", 1)], [(pat, 1)], BENCH, category="Ceramics", duration=6.0)
+    B.add("catalog_ceramics", f"carve_{pat}", f"Carve {n(pat)}", [("planks", 2), ("woodglue", 1)], [(pat, 1)], BENCH, category="Ceramics", duration=6.0,
+          tools=("carve|cut", "measure"))
     q = 2 if any(k in out for k in ("brick", "tile", "shingle")) else 1
     B.add("catalog_ceramics", f"press_{out}", f"Press {n(out)}", [(pat, 1), ("clay", clay_amount(out) * q)], [(out, q), (pat, 1)], BENCH,
           category="Ceramics", duration=4.0)
@@ -170,8 +183,11 @@ for i in sorted(NAMES):
     if not has(fired):
         continue
     if i not in PATTERNS.values():
-        B.add("catalog_ceramics", f"shape_{i}", f"Shape {n(i)}", [("clay", clay_amount(i))], [(i, 1)], BENCH, category="Ceramics", duration=4.0)
+        B.add("catalog_ceramics", f"shape_{i}", f"Shape {n(i)}", [("clay", clay_amount(i))], [(i, 1)], BENCH, category="Ceramics", duration=4.0,
+              tools=("shape",))
     B.add("catalog_ceramics", f"fire_{i}", f"Fire {n(fired)}", [(i, 1)], [(fired, 1)], FURNACE, category="Ceramics", duration=20.0)
+B.add("catalog_ceramics", "carve_clay_tool_carved", n("clay_tool_carved"), [("splinters", 2)], [("clay_tool_carved", 1)], HAND, category="Ceramics",
+      duration=3.0, tools=("carve|cut",))
 B.add("catalog_ceramics", "glaze_clay_jar", f"Glaze {n('clay_jar')}", [("clay_jar", 1), ("quicklime", 1)], [("clay_jar_glazed", 1)], FURNACE,
       category="Ceramics", duration=20.0)
 
@@ -226,12 +242,43 @@ STOCK = [
     ("circular_sawblade", [("steel_ingot", 2)], 1), ("small_sawblade", [("steel_ingot", 1)], 1), ("hacksaw_blade", [("small_bar", 1)], 2),
     ("glass_blowing_pipe", [("small_bar", 2)], 1), ("needle_forged", [("wire", 1)], 4), ("bucket_forged", [("sheet_metal", 1), ("iron_band", 1)], 1),
 ]
+# The tools each piece of stock is worked with: hot work on the anvil with a hammer and tongs, wire drawn through a
+# draw plate, sheet cut with snips or a saw, holes punched or drilled, teeth and threads filed.
+FORGE = ("smith", "hammer", "grip")
+STOCK_TOOLS = {
+    "iron_band": FORGE, "iron_band_small": FORGE, "copper_sheet": FORGE, "gold_sheet": FORGE, "silver_sheet": FORGE, "heavy_chain_link": FORGE,
+    "bucket_forged": FORGE, "wire": ("draw", "grip"), "copper_wire": ("draw", "grip"), "barbed_wire": ("grip",), "heavy_chain": ("grip",),
+    "small_sheet_metal": ("snip|saw",), "small_sheet": ("snip|saw",), "buckle": ("file",), "button": ("drill",),
+    "hinge": ("screw",), "latch": ("screw",), "doorknob": ("screw",), "nuts_bolts": ("file",), "screws": ("file",),
+    "pierced_ingot_iron": ("punch",) + FORGE, "pierced_ingot_steel": ("punch",) + FORGE, "pierced_chunk_iron": ("punch",) + FORGE,
+    "pierced_chunk_steel": ("punch",) + FORGE, "pierced_block_iron": ("punch",) + FORGE, "pierced_block_steel": ("punch",) + FORGE,
+    "circular_sawblade": ("file",), "small_sawblade": ("file",), "hacksaw_blade": ("file",), "needle_forged": ("file",),
+    "welding_rods": ("draw",), "glass_blowing_pipe": ("drill",),
+}
 for out, ins, q in STOCK:
-    B.add("catalog_metalworking", f"work_{out}", n(out), ins, [(out, q)], BENCH, "metalworking", "Metalworking", 6.0)
+    B.add("catalog_metalworking", f"work_{out}", n(out), ins, [(out, q)], BENCH, "metalworking", "Metalworking", 6.0, tools=STOCK_TOOLS.get(out, ()))
+B.add("catalog_metalworking", "forge_nails", n("nails"), [("small_bar", 1)], [("nails", 20)], BENCH, "metalworking", "Metalworking", 8.0,
+      tools=("smith", "hammer", "heading"))
 # Pierced stock is the anvil's core: anvils from blocks and chunks.
 for anvil, ins in (("block_anvil_untreated", [("pierced_block_iron", 1)]), ("bench_anvil_untreated", [("pierced_ingot_iron", 2), ("pierced_chunk_steel", 1)]),
                    ("blacksmith_anvil_untreated", [("pierced_block_steel", 1), ("pierced_ingot_steel", 2)])):
     B.add("catalog_metalworking", f"forge_{anvil}", n(anvil), ins, [(anvil, 1)], FURNACE, "metalworking", "Metalworking", 30.0)
+# Or cast in a fired clay mould (kept); a new anvil is dressed (ground flat and oiled) before it is used.
+for mould, anvil, q in (("clay_bench_anvil_mold", "bench_anvil_untreated", 6), ("clay_blacksmith_anvil_mold", "blacksmith_anvil_untreated", 8),
+                        ("clay_block_anvil_mold", "block_anvil_untreated", 6)):
+    B.add("catalog_metalworking", f"cast_{anvil}", f"Cast {n(anvil)}", [(mould, 1), ("iron_ingot", q)], [(anvil, 1), (mould, 1)], FURNACE, "metalworking",
+          "Casting", 30.0)
+for raw, anvil in (("bench_anvil_untreated", "bench_anvil"), ("blacksmith_anvil_untreated", "blacksmith_anvil"), ("block_anvil_untreated", "block_anvil")):
+    B.add("catalog_metalworking", f"dress_{anvil}", f"Dress {n(anvil)}", [(raw, 1), ("oil_vegetable", 1)], [(anvil, 1)], BENCH, "metalworking",
+          "Metalworking", 10.0, tools=("file|sharpen",))
+B.add("catalog_metalworking", "mount_blacksmith_anvil", n("blacksmith_anvil_assembled"), [("blacksmith_anvil", 1), ("wood", 1)],
+      [("blacksmith_anvil_assembled", 1)], BENCH, "metalworking", "Metalworking", 6.0, tools=("saw",))
+B.add("catalog_metalworking", "cast_crude_bench_vise_parts", n("crude_bench_vise_parts"), [("clay_bench_vise_parts_mold_crude", 1), ("iron_scrap", 4)],
+      [("crude_bench_vise_parts", 1), ("clay_bench_vise_parts_mold_crude", 1)], FURNACE, "metalworking", "Casting", 20.0)
+B.add("catalog_metalworking", "assemble_crude_bench_vise", n("crude_bench_vise"), [("crude_bench_vise_parts", 1), ("planks", 1), ("screws", 4)],
+      [("crude_bench_vise", 1)], BENCH, "metalworking", "Metalworking", 6.0, tools=("screw",))
+B.add("catalog_metalworking", "carve_crude_tongs_wooden", n("crude_tongs_wooden"), [("planks", 1), ("twine", 1)], [("crude_tongs_wooden", 1)], BENCH,
+      category="Tools", duration=4.0, tools=("carve|cut",))
 
 # ------------------------------------------------------------------------------------------------- forging heads and blades
 HEADS = [  # head, metal ingot qty
@@ -243,16 +290,21 @@ HEADS = [  # head, metal ingot qty
     ("katana_blade", 3),
 ]
 for head, q in HEADS:
-    B.add("catalog_metalworking", f"forge_{head}", f"Forge {n(head)}", [("steel_ingot", q)], [(head, 1)], BENCH, "metalworking", "Forging", 10.0)
+    B.add("catalog_metalworking", f"forge_{head}", f"Forge {n(head)}", [("steel_ingot", q)], [(head, 1)], BENCH, "metalworking", "Forging", 10.0, tools=FORGE)
 CRUDE = [("crude_blade", 1), ("crude_sword_blade", 3), ("crude_sword_blade_short", 2), ("crude_sword_blade_no_tang", 3),
          ("crude_sword_blade_no_tang_short", 2), ("long_blade_crude", 2)]
 for blade, q in CRUDE:
-    B.add("catalog_metalworking", f"hammer_{blade}", f"Hammer out {n(blade)}", [("scrap_metal", q * 3)], [(blade, 1)], BENCH, category="Forging", duration=10.0)
+    B.add("catalog_metalworking", f"hammer_{blade}", f"Hammer out {n(blade)}", [("scrap_metal", q * 3)], [(blade, 1)], FIRE, category="Forging", duration=10.0,
+          tools=("hammer", "stoke"))
 
 # Handles from wood; heads and handles make tools.
-B.add("catalog_tools", "carve_small_handle", n("small_handle"), [("planks", 1)], [("small_handle", 2)], BENCH, category="Tools", duration=3.0)
-B.add("catalog_tools", "carve_long_handle", n("long_handle"), [("planks", 2)], [("long_handle", 1)], BENCH, category="Tools", duration=4.0)
-B.add("catalog_tools", "carve_katana_handle", n("katana_handle"), [("small_handle", 1), ("leather_strips", 2)], [("katana_handle", 1)], BENCH, category="Tools", duration=4.0)
+B.add("catalog_tools", "carve_small_handle", n("small_handle"), [("planks", 1)], [("small_handle", 2)], BENCH, category="Tools", duration=3.0, tools=("carve|cut",))
+B.add("catalog_tools", "carve_long_handle", n("long_handle"), [("planks", 2)], [("long_handle", 1)], BENCH, category="Tools", duration=4.0, tools=("saw",))
+B.add("catalog_tools", "carve_katana_handle", n("katana_handle"), [("small_handle", 1), ("leather_strips", 2)], [("katana_handle", 1)], BENCH, category="Tools",
+      duration=4.0, tools=("carve|cut",))
+B.add("catalog_tools", "carve_fleshing_tool_bone", n("fleshing_tool_bone"), [("small_animal_bone", 2)], [("fleshing_tool_bone", 1)], BENCH, category="Tools",
+      duration=4.0, tools=("carve|cut",))
+B.add("catalog_tools", "carve_knapping_tool", n("knapping_tool"), [("small_animal_bone", 1)], [("knapping_tool", 1)], HAND, category="Tools", duration=3.0)
 ASSEMBLE = [  # head, handle, extra, tool
     ("ball_peen_hammer_head", "small_handle", None, "ball_peen_hammer"), ("clawhammer_head", "small_handle", None, "hammer"),
     ("club_hammer_head", "small_handle", None, "club_hammer"), ("fire_axe_head", "long_handle", None, "axe"),
@@ -284,12 +336,14 @@ for head, handle, extra, tool in ASSEMBLE:
     B.add("catalog_tools", f"assemble_{tool}_{head}", f"Assemble {n(made)}", ins, [(made, 1)], BENCH, category="Tools", duration=5.0)
 
 # Stone: split, knap and shape.
+STONE_TOOLS = {"sharpened_stone": ("knap|hammer",), "stone_blade": ("knap|hammer",), "stone_blade_long": ("knap|hammer",), "stone_axe_head": ("knap|hammer",),
+               "stone_block": ("carve",), "stone_maul_head": ("carve",), "stone_mace_head": ("carve",), "stone_wheel": ("carve",), "stone_wheel_small": ("carve",)}
 STONE = [("flat_stone", [("large_stone", 1)], 2, HAND), ("stone_block", [("large_stone", 2)], 1, BENCH), ("sharpened_stone", [("flat_stone", 1)], 1, HAND),
          ("stone_blade", [("sharpened_stone", 1)], 1, HAND), ("stone_blade_long", [("flat_stone", 2)], 1, HAND), ("stone_axe_head", [("sharpened_stone", 1), ("stone", 1)], 1, HAND),
          ("stone_maul_head", [("stone_block", 1)], 1, BENCH), ("stone_mace_head", [("large_stone", 1)], 1, BENCH),
          ("stone_wheel", [("stone_block", 2)], 1, BENCH), ("stone_wheel_small", [("stone_block", 1)], 1, BENCH), ("crude_whetstone", [("flat_stone", 1)], 1, HAND)]
 for out, ins, q, st in STONE:
-    B.add("catalog_stone", f"stone_{out}", n(out), ins, [(out, q)], st, category="Stonework", duration=4.0)
+    B.add("catalog_stone", f"stone_{out}", n(out), ins, [(out, q)], st, category="Stonework", duration=4.0, tools=STONE_TOOLS.get(out, ()))
 
 # ------------------------------------------------------------------------------------------------- building mixes
 B.add("catalog_construction", "mix_plaster_powder", n("plaster_powder"), [("quicklime", 1), ("stone", 1)], [("plaster_powder", 2)], BENCH, category="Construction", duration=4.0)
@@ -324,7 +378,8 @@ B.add("catalog_construction", "cast_ceramic_ingot", n("ceramic_ingot_cast_unfire
 B.add("catalog_construction", "pack_frame", n("pack_frame"), [("small_bar", 2), ("leather_strips", 2)], [("pack_frame", 1)], BENCH, "metalworking", "Tools", 6.0)
 B.add("catalog_construction", "pack_frame_large", n("pack_frame_large"), [("pack_frame", 1), ("small_bar", 2), ("leather_strips", 2)], [("pack_frame_large", 1)], BENCH, "metalworking", "Tools", 6.0)
 for frame, bag in (("pack_frame", "bag_hiking_bag"), ("pack_frame_large", "bag_hiking_bag_big")):
-    B.add("catalog_construction", f"frame_{bag}", n(bag), [(frame, 1), ("cloth", 6), ("thread", 1)], [(bag, 1)], BENCH, category="Tailoring", duration=10.0)
+    B.add("catalog_construction", f"frame_{bag}", n(bag), [(frame, 1), ("cloth", 6), ("thread", 1)], [(bag, 1)], BENCH, category="Tailoring", duration=10.0,
+          tools=("sew",))
 
 # ------------------------------------------------------------------------------------------------- butchering
 SKULL = {  # head prefix → skull
@@ -347,39 +402,46 @@ for i in sorted(NAMES):
                 outs.append(("herbivore_teeth", 2))
             if i.startswith("pig_boar"):
                 outs.append(("pig_tusk", 2))
-            B.add("catalog_butchering", f"butcher_{i}", f"Butcher {n(i)}", [(i, 1)], outs, BENCH, category="Butchering", duration=8.0)
+            B.add("catalog_butchering", f"butcher_{i}", f"Butcher {n(i)}", [(i, 1)], outs, BENCH, category="Butchering", duration=8.0, tools=("cut",))
             break
 for i in sorted(NAMES):
     if i.endswith("_skull") or i in ("hominid_skull", "hominid_skull_partial"):
         q = 4 if i.startswith(("bull", "cow", "calf", "pig", "sheep", "ram", "lamb", "deer", "hominid")) else 1
-        B.add("catalog_butchering", f"crush_{i}", f"Break up {n(i)}", [(i, 1)], [("small_animal_bone", q)], BENCH, category="Butchering", duration=4.0)
+        B.add("catalog_butchering", f"crush_{i}", f"Break up {n(i)}", [(i, 1)], [("small_animal_bone", q)], BENCH, category="Butchering", duration=4.0,
+              tools=("hammer",))
 BONE = [("sharp_fragment_bone", [("small_animal_bone", 1)], 2), ("bone_bead_large", [("small_animal_bone", 1)], 4), ("needle_bone", [("sharp_fragment_bone", 1)], 2),
         ("fishing_hook_bone", [("sharp_fragment_bone", 1)], 2), ("awl_bone", [("sharp_fragment_bone", 1)], 1), ("hatchet_head_bone", [("small_animal_bone", 3)], 1),
         ("necklace_teeth", [("herbivore_teeth", 6), ("twine", 1)], 1), ("necklace_boar_tusk", [("pig_tusk", 1), ("twine", 1)], 1),
         ("necklace_choker_bone", [("bone_bead_large", 6), ("twine", 1)], 1), ("thread_sinew", [("animal_sinew", 1)], 3),
         ("pillow_crafted", [("chicken_feather", 12), ("cloth", 2)], 1), ("pillow", [("turkey_feather", 8), ("cloth", 2)], 1)]
+BONE_TOOLS = {"bone_bead_large": ("drill",), "needle_bone": ("carve|cut",), "fishing_hook_bone": ("carve|cut",), "awl_bone": ("carve|cut",),
+              "hatchet_head_bone": ("carve|cut",), "necklace_teeth": ("drill|punch",), "necklace_boar_tusk": ("drill|punch",), "pillow_crafted": ("sew",),
+              "pillow": ("sew",)}
 for out, ins, q in BONE:
-    B.add("catalog_butchering", f"craft_{out}", n(out), ins, [(out, q)], HAND, category="Bone and feather", duration=4.0)
+    B.add("catalog_butchering", f"craft_{out}", n(out), ins, [(out, q)], HAND, category="Bone and feather", duration=4.0, tools=BONE_TOOLS.get(out, ()))
 B.add("catalog_butchering", "render_brain_glue", n("glue"), [("brain", 1), ("water_bottle", 1)], [("glue", 2), ("empty_bottle", 1)], FIRE, category="Butchering", duration=10.0)
 for brain in ("animal_brain", "animal_brain_small"):
-    B.add("catalog_butchering", f"tan_with_{brain}", n("leather_crude"), [("deer_hide", 1), (brain, 1)], [("leather_crude", 2)], BENCH, category="Tanning", duration=12.0)
+    B.add("catalog_butchering", f"tan_with_{brain}", n("leather_crude"), [("deer_hide", 1), (brain, 1)], [("leather_crude", 2)], BENCH, category="Tanning", duration=12.0,
+          tools=("scrape",))
 
 # ------------------------------------------------------------------------------------------------- tanning and leather
-B.add("catalog_leather", "tan_cow_hide", n("leather_crude_large"), [("cow_hide", 1), ("quicklime", 1)], [("leather_crude_large", 1)], BENCH, category="Tanning", duration=12.0)
-B.add("catalog_leather", "tan_dapple_deer_hide", n("leather_crude"), [("dapple_deer_hide", 1), ("quicklime", 1)], [("leather_crude", 1)], BENCH, category="Tanning", duration=12.0)
+B.add("catalog_leather", "tan_cow_hide", n("leather_crude_large"), [("cow_hide", 1), ("quicklime", 1)], [("leather_crude_large", 1)], BENCH, category="Tanning", duration=12.0,
+      tools=("scrape",))
+B.add("catalog_leather", "tan_dapple_deer_hide", n("leather_crude"), [("dapple_deer_hide", 1), ("quicklime", 1)], [("leather_crude", 1)], BENCH, category="Tanning", duration=12.0,
+      tools=("scrape",))
 for i, q in (("leather_crude_large", 12), ("leather_crude", 8), ("leather_crude_small", 4)):
-    B.add("catalog_leather", f"strip_{i}", f"Cut {n(i)} into strips", [(i, 1)], [("leather_strips", q)], HAND, category="Leather", duration=3.0)
+    B.add("catalog_leather", f"strip_{i}", f"Cut {n(i)} into strips", [(i, 1)], [("leather_strips", q)], HAND, category="Leather", duration=3.0, tools=("cut",))
 for i in sorted(NAMES):
     if re.search(r"_leather(_fur)?(_small)?$", i) and not i.startswith(("leather_", "jacket", "vest", "trousers", "gloves", "shoes")):
         small = i.endswith("_small") or i.startswith(("calf", "fawn", "lamb", "piglet", "rabbit", "raccoon"))
         q = 4 if small else 8
         outs = [("leather_strips", q)] + ([("fur_tuft", 2 if small else 4)] if "_fur" in i else [])
-        B.add("catalog_leather", f"strip_{i}", f"Cut {n(i)} into strips", [(i, 1)], outs, HAND, category="Leather", duration=3.0)
+        B.add("catalog_leather", f"strip_{i}", f"Cut {n(i)} into strips", [(i, 1)], outs, HAND, category="Leather", duration=3.0, tools=("cut",))
         if not small and not i.endswith("_small"):
             smaller = (i + "_small") if "_fur" in i else None
             if smaller and has(smaller):
-                B.add("catalog_leather", f"halve_{i}", f"Cut {n(i)} in half", [(i, 1)], [(smaller, 2)], HAND, category="Leather", duration=2.0)
-B.add("catalog_leather", "stuff_fur_tuft", n("pillow"), [("fur_tuft", 10), ("cloth", 2)], [("pillow", 1)], HAND, category="Leather", duration=4.0)
+                B.add("catalog_leather", f"halve_{i}", f"Cut {n(i)} in half", [(i, 1)], [(smaller, 2)], HAND, category="Leather", duration=2.0, tools=("cut",))
+B.add("catalog_leather", "stuff_fur_tuft", n("pillow"), [("fur_tuft", 10), ("cloth", 2)], [("pillow", 1)], HAND, category="Leather", duration=4.0, tools=("sew",))
 B.add("catalog_leather", "bundle_leather_strips", n("leather_strips_bundle"), [("leather_strips", 10), ("twine", 1)], [("leather_strips_bundle", 1)], HAND,
       category="Leather", duration=2.0)
 
@@ -400,10 +462,11 @@ TEXTILE = [
     ("dry_firestarter_block", [("twigs_bundle", 1)], 2, HAND),
 ]
 TEXTILE_MADE = collections.Counter(out for out, _, _, _ in TEXTILE)
+SEWN = {"denim_strips_bundle", "ripped_sheets_bundle", "tarp"}
 for k, (out, ins, q, st) in enumerate(TEXTILE):
     # "from ..." only tells apart several ways to make the same thing.
     name = f"{n(out)} from {n(ins[0][0])}" if TEXTILE_MADE[out] > 1 else n(out)
-    B.add("catalog_textiles", f"make_{out}_from_{ins[0][0]}", name, ins, [(out, q)], st, category="Textiles", duration=3.0)
+    B.add("catalog_textiles", f"make_{out}_from_{ins[0][0]}", name, ins, [(out, q)], st, category="Textiles", duration=3.0, tools=("sew",) if out in SEWN else ())
 
 # Crafted clothing: burlap, cotton and denim garments sewn at the bench.
 FABRIC = {"burlap": ("burlap_piece", 1), "cotton": ("cloth", 2), "denim": ("denim_strips", 2)}
@@ -419,20 +482,22 @@ for i in sorted(NAMES):
         continue
     size = SIZE.get(base, 2) + (1 if "_long_" in i else 0)
     mat, per = FABRIC[m.group(2)]
-    B.add("catalog_tailoring", f"sew_{i}", f"Sew {n(i)}", [(mat, size * per), ("thread", 1)], [(i, 1)], BENCH, category="Tailoring", duration=10.0)
+    B.add("catalog_tailoring", f"sew_{i}", f"Sew {n(i)}", [(mat, size * per), ("thread", 1)], [(i, 1)], BENCH, category="Tailoring", duration=10.0,
+          tools=("sew", "measure|cut"))
 for i in sorted(NAMES):
     if i.endswith(("_hide", "_leather")) and i.startswith(("jacket", "vest", "trousers", "skirt", "hat", "hoodie", "bandeau", "briefs", "underpants", "bra", "dress",
                                                           "apron", "long_coat", "shoes", "gloves", "wallet", "holster", "bag")):
         big = i.startswith(("jacket", "long_coat", "trousers", "hoodie", "dress", "bag"))
         hide = "leather_crude_large" if big else "leather_crude"
-        B.add("catalog_tailoring", f"sew_{i}", f"Sew {n(i)}", [(hide, 1), ("thread_sinew", 2)], [(i, 1)], BENCH, category="Tailoring", duration=12.0)
+        B.add("catalog_tailoring", f"sew_{i}", f"Sew {n(i)}", [(hide, 1), ("thread_sinew", 2)], [(i, 1)], BENCH, category="Tailoring", duration=12.0,
+              tools=("sew", "punch"))
 
 # ------------------------------------------------------------------------------------------------- household and repair goods
 HOUSE = [
     ("soap", [("quicklime", 1), ("oil_vegetable", 1)], 2, FIRE), ("duct_tape", [("cloth", 1), ("glue", 1)], 1, BENCH),
     ("scotchtape", [("glue", 1), ("sheet_paper", 1)], 2, BENCH), ("fishing_line", [("thread", 2)], 1, HAND), ("premium_fishing_line", [("thread_aramid", 1)], 1, HAND),
     ("sponge", [("cloth", 1)], 1, HAND), ("toilet_paper", [("sheet_paper", 2)], 1, HAND), ("tissue", [("toilet_paper", 1)], 4, HAND),
-    ("staples", [("wire", 1)], 50, BENCH), ("paperclip", [("wire", 1)], 10, BENCH), ("straight_razor", [("small_bar", 1), ("small_handle", 1)], 1, BENCH),
+    ("staples", [("wire", 1)], 1, BENCH), ("paperclip", [("wire", 1)], 10, BENCH), ("straight_razor", [("small_bar", 1), ("small_handle", 1)], 1, BENCH),
     ("magnifying_glass", [("lantern_glass", 1), ("small_handle", 1)], 1, BENCH), ("flask", [("small_sheet_metal", 2)], 1, BENCH),
     ("goblet_wood", [("planks", 1)], 1, BENCH), ("cutting_board_wooden", [("planks", 1)], 1, BENCH), ("rolling_pin", [("planks", 1)], 1, BENCH),
     ("wooden_spoon", [("splinters", 2)], 1, HAND), ("wooden_fork", [("splinters", 2)], 1, HAND), ("chopsticks", [("splinters", 1)], 2, HAND),
@@ -454,11 +519,23 @@ HOUSE = [
     ("christmas_wreath", [("twigs", 6), ("twine", 1)], 1, HAND), ("christmas_hanging", [("sheet_paper", 2), ("string", 1)], 1, HAND),
     ("pierced_wood", [("planks", 1)], 2, BENCH), ("plastic_tray", [("cutting_board_plastic", 1)], 1, BENCH),
 ]
+WHITTLED = ("goblet_wood", "rolling_pin", "dice_wood", "dice_bone", "spoon_bone", "fork_bone", "game_piece", "comb", "wooden_spoon", "wooden_fork")
+SAWN = ("cutting_board_wooden", "clipboard", "toy_car", "cube", "chess", "checker_board", "backgammon_board", "hobby_horse", "plastic_tray")
+HOUSE_TOOLS = dict([(o, ("carve|cut",)) for o in WHITTLED] + [(o, ("saw",)) for o in SAWN] + [
+    ("tsquare", ("saw", "measure")), ("frame", ("saw", "measure")), ("pierced_wood", ("drill",)), ("straight_razor", ("sharpen|file",)),
+    ("whisk", ("grip",)), ("strainer", ("grip",)), ("corkscrew", ("grip",)), ("staples", ("grip|snip",)), ("paperclip", ("grip",)),
+    ("kitchen_tongs", ("snip|saw",)), ("cheese_grater", ("punch",)), ("spoon_forged", FORGE), ("fork_forged", FORGE),
+    ("saucepan", ("hammer",)), ("flask", ("hammer",)), ("ladle", ("hammer",)), ("magnifying_glass", ("grip",))])
 for out, ins, q, st in HOUSE:
-    B.add("catalog_household", f"craft_{out}", n(out), ins, [(out, q)], st, category="Household", duration=4.0)
+    B.add("catalog_household", f"craft_{out}", n(out), ins, [(out, q)], st, category="Household", duration=4.0, tools=HOUSE_TOOLS.get(out, ()))
+# Zip ties bind a bundle as well as twine does.
+B.add("catalog_household", "tie_twigs_bundle", n("twigs_bundle") + " (zip ties)", [("twigs", 8), ("zipties", 1)], [("twigs_bundle", 1)], HAND, category="Household", duration=1.0)
+B.add("catalog_household", "tie_firewood_bundle", n("firewood_bundle") + " (zip ties)", [("wood", 4), ("zipties", 1)], [("firewood_bundle", 1)], HAND,
+      category="Household", duration=1.0)
 # Salvage parts from things that are only parts: what they break into is what makes them.
 for gem in ("amethyst", "diamond", "emerald", "ruby", "sapphire", "crystal", "crystal_large"):
-    B.add("catalog_household", f"set_ring_{gem}", f"Set {n(gem)} in a ring", [(gem, 1), ("gold_sheet", 1)], [("ring_finger_diamond" if gem == "diamond" else "ring_finger_ruby" if gem == "ruby" else "ring_finger", 1)], BENCH, category="Jewellery", duration=8.0)
+    B.add("catalog_household", f"set_ring_{gem}", f"Set {n(gem)} in a ring", [(gem, 1), ("gold_sheet", 1)], [("ring_finger_diamond" if gem == "diamond" else "ring_finger_ruby" if gem == "ruby" else "ring_finger", 1)], BENCH, category="Jewellery", duration=8.0,
+          tools=("inspect", "grip"))
 for coin, metal in (("gold_coin", "gold_scrap"), ("silver_coin", "silver_scrap")):
     B.add("catalog_household", f"melt_{coin}", f"Melt {n(coin)}", [(coin, 4)], [(metal, 1)], FURNACE, category="Jewellery", duration=8.0)
 

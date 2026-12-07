@@ -59,6 +59,8 @@ There are 8 categories: Natural, Salvaged, Processed, Food/Medicine, Tool, Const
   | Electrification | IV | acquire the generator schematic + smelt 2 ingots | generator, poles, lamps, battery bank, machine workshop |
   | Water Works | V | machine 4 gears | electric water pump |
 - Unlocking grants knowledge only. Every material cost still applies.
+- **Tools in crafting.** Many hand, workbench and campfire recipes need tools as well as materials: a saw to cut a board, a needle to sew, a chisel or a knife to carve, an anvil, a hammer and tongs to forge, a fleshing tool to scrape a hide, a mortar and pestle to grind herbs. Tools are kept and wear a little with each job; they count when carried or in a crate within reach of the bench (an anvil is too heavy to carry about). The crafting panel names the tools a recipe needs and the missing ones. Machines need no hand tools.
+- **Sharpening.** Knives, axes, machetes, blades and other edged tools are sharpened from the inventory with a whetstone or a file: each sharpening brings back about a third of the edge, never more than new, and wears the sharpener.
 
 ## 8. Construction
 Flow: **Blueprint → materials delivered → construction work → complete**. You can place a blueprint without having the materials. Delivering and working happen by holding E, and a hammer doubles build speed. Snapping: foundations snap edge to edge on a 3 m module, walls snap to foundation edges, and roofs snap above walls. Placement explains every failure: technology, distance, water, support, slope, obstruction, outside the map, a nearby water requirement, or a duplicate. Demolition refunds 50% and spills any contents. Repair costs a share of the build cost proportional to the damage, and needs a hammer.

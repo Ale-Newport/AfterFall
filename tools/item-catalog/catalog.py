@@ -28,7 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import templates  # noqa: E402
-from templates import Ctx, FAMILY_BUILDERS, IMPLEMENTED_SYSTEMS, TOOL_ACTIONS_IMPLEMENTED  # noqa: E402
+from templates import Ctx, CRAFT_TOOL_ACTIONS, FAMILY_BUILDERS, IMPLEMENTED_SYSTEMS, SHARPENING_ACTIONS, TOOL_ACTIONS_IMPLEMENTED  # noqa: E402
 from vocab import EXCLUDE, EXISTING, check_clean, clean_tail, display_name, key_tail  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -211,6 +211,8 @@ NEED_EVIDENCE = {"wear": "wear", "salvage": "salvage", "readable": "readable", "
                  "fuel": "fuel", "material": "material", "tool:chop": "harvest", "tool:mine": "harvest", "tool:hammer": "hammer",
                  "tool:cut": "harvest", "firearm": "firearm", "ammo": "ammo", "attachment": "attachment", "light": "light",
                  "fire_start": "fire_start", "farming": "farming", "tool:till": "till", "tool:dig": "dig", "tool:reap": "reap"}
+# A crafting tool is proven by crafting a recipe that names it (and wearing it); a whetstone or file by sharpening a blade.
+NEED_EVIDENCE.update({f"tool:{a}": a for a in CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS})
 
 
 def implemented(m, caps=None):

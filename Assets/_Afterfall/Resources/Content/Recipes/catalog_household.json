@@ -108,9 +108,12 @@
    "wire:1"
   ],
   "outputs": [
-   "staples:50"
+   "staples:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip|snip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -124,6 +127,9 @@
    "paperclip:10"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -138,6 +144,9 @@
    "straight_razor:1"
   ],
   "station": "workbench",
+  "tools": [
+   "sharpen|file"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -152,6 +161,9 @@
    "magnifying_glass:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -165,6 +177,9 @@
    "flask:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -178,6 +193,9 @@
    "goblet_wood:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -191,6 +209,9 @@
    "cutting_board_wooden:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -204,6 +225,9 @@
    "rolling_pin:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -216,6 +240,9 @@
   "outputs": [
    "wooden_spoon:1"
   ],
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -227,6 +254,9 @@
   ],
   "outputs": [
    "wooden_fork:1"
+  ],
+  "tools": [
+   "carve|cut"
   ],
   "duration": 4.0,
   "category": "Household"
@@ -265,6 +295,11 @@
    "spoon_forged:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -278,6 +313,11 @@
    "fork_forged:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -290,6 +330,9 @@
   "outputs": [
    "spoon_bone:1"
   ],
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -301,6 +344,9 @@
   ],
   "outputs": [
    "fork_bone:1"
+  ],
+  "tools": [
+   "carve|cut"
   ],
   "duration": 4.0,
   "category": "Household"
@@ -316,6 +362,9 @@
    "ladle:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -343,6 +392,9 @@
    "whisk:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -357,6 +409,9 @@
    "strainer:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -371,6 +426,9 @@
    "saucepan:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -384,6 +442,9 @@
    "kitchen_tongs:1"
   ],
   "station": "workbench",
+  "tools": [
+   "snip|saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -426,6 +487,9 @@
    "corkscrew:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -467,6 +531,9 @@
    "cheese_grater:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -519,6 +586,9 @@
   "outputs": [
    "comb:1"
   ],
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -558,6 +628,10 @@
    "tsquare:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw",
+   "measure"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -572,6 +646,9 @@
    "clipboard:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -586,6 +663,10 @@
    "frame:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw",
+   "measure"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -601,6 +682,9 @@
    "hobby_horse:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -615,6 +699,9 @@
    "toy_car:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -628,6 +715,9 @@
    "cube:2"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -639,6 +729,9 @@
   ],
   "outputs": [
    "dice_wood:2"
+  ],
+  "tools": [
+   "carve|cut"
   ],
   "duration": 4.0,
   "category": "Household"
@@ -652,6 +745,9 @@
   "outputs": [
    "dice_bone:2"
   ],
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -663,6 +759,9 @@
   ],
   "outputs": [
    "game_piece:4"
+  ],
+  "tools": [
+   "carve|cut"
   ],
   "duration": 4.0,
   "category": "Household"
@@ -678,6 +777,9 @@
    "chess:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -692,6 +794,9 @@
    "checker_board:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -706,6 +811,9 @@
    "backgammon_board:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -758,6 +866,9 @@
    "pierced_wood:2"
   ],
   "station": "workbench",
+  "tools": [
+   "drill"
+  ],
   "duration": 4.0,
   "category": "Household"
  },
@@ -771,7 +882,36 @@
    "plastic_tray:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
+  "category": "Household"
+ },
+ {
+  "id": "tie_twigs_bundle",
+  "name": "Bundle of Twigs (zip ties)",
+  "inputs": [
+   "twigs:8",
+   "zipties:1"
+  ],
+  "outputs": [
+   "twigs_bundle:1"
+  ],
+  "duration": 1.0,
+  "category": "Household"
+ },
+ {
+  "id": "tie_firewood_bundle",
+  "name": "Bundle of Firewoods (zip ties)",
+  "inputs": [
+   "wood:4",
+   "zipties:1"
+  ],
+  "outputs": [
+   "firewood_bundle:1"
+  ],
+  "duration": 1.0,
   "category": "Household"
  },
  {
@@ -785,6 +925,10 @@
    "ring_finger:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },
@@ -799,6 +943,10 @@
    "ring_finger_diamond:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },
@@ -813,6 +961,10 @@
    "ring_finger:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },
@@ -827,6 +979,10 @@
    "ring_finger_ruby:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },
@@ -841,6 +997,10 @@
    "ring_finger:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },
@@ -855,6 +1015,10 @@
    "ring_finger:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },
@@ -869,6 +1033,10 @@
    "ring_finger:1"
   ],
   "station": "workbench",
+  "tools": [
+   "inspect",
+   "grip"
+  ],
   "duration": 8.0,
   "category": "Jewellery"
  },

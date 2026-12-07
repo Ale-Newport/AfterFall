@@ -38,7 +38,7 @@ The scripted tour measures the visible palm against its target: both hands withi
 | Chop | Axe: trees, the infected | 0.75 s · 48 % | Hit or harvest |
 | Mine | Pickaxe: rock, ore; breaking ground for a tilled plot | 0.8 s · 50 % | Harvest |
 | Hammer | Hammer; building (hold E), repairing structures and broken doors | 0.5 s · 42 % | Build step / repair |
-| Saw | Salvaging a burnt-out wreck | 0.9 s (held) | Salvage |
+| Saw | Salvaging a burnt-out wreck; sharpening a blade on a whetstone or file from the inventory | 0.9 s (held for salvage) · 45 % | Salvage; the blade sharpened |
 | PickUp | Branch piles, stones, opening a dropped bundle | 0.95 s · 50 % (after any steps up to it) | Items taken |
 | Harvest | Plants, crops, drinking from the lake; planting, fertilising and spraying from the inventory | 1.1 s | Harvest |
 | Throw | A held stone (left click) | 0.8 s · 46 % | Release: the stone flies to the aim point, lands as a pickup and is heard there |

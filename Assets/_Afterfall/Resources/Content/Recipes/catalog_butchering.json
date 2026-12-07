@@ -12,6 +12,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -28,6 +31,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -44,6 +50,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -60,6 +69,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -76,6 +88,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -92,6 +107,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -107,6 +125,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -122,6 +143,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -137,6 +161,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -153,6 +180,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -169,6 +199,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -185,6 +218,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -201,6 +237,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -217,6 +256,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -233,6 +275,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -249,6 +294,9 @@
    "pig_tusk:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -264,6 +312,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -279,6 +330,9 @@
    "steak:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -294,6 +348,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -309,6 +366,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -324,6 +384,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -339,6 +402,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -354,6 +420,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -369,6 +438,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -384,6 +456,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -399,6 +474,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -414,6 +492,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -430,6 +511,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -446,6 +530,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -462,6 +549,9 @@
    "herbivore_teeth:2"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -477,6 +567,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -492,6 +585,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -507,6 +603,9 @@
    "smallanimalmeat:1"
   ],
   "station": "workbench",
+  "tools": [
+   "cut"
+  ],
   "duration": 8.0,
   "category": "Butchering"
  },
@@ -520,6 +619,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -533,6 +635,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -546,6 +651,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -559,6 +667,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -572,6 +683,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -585,6 +699,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -598,6 +715,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -611,6 +731,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -624,6 +747,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -637,6 +763,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -650,6 +779,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -663,6 +795,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -676,6 +811,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -689,6 +827,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -702,6 +843,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -715,6 +859,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -728,6 +875,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -741,6 +891,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -754,6 +907,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -767,6 +923,9 @@
    "small_animal_bone:4"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -780,6 +939,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -793,6 +955,9 @@
    "small_animal_bone:1"
   ],
   "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
   "duration": 4.0,
   "category": "Butchering"
  },
@@ -817,6 +982,9 @@
   "outputs": [
    "bone_bead_large:4"
   ],
+  "tools": [
+   "drill"
+  ],
   "duration": 4.0,
   "category": "Bone and feather"
  },
@@ -828,6 +996,9 @@
   ],
   "outputs": [
    "needle_bone:2"
+  ],
+  "tools": [
+   "carve|cut"
   ],
   "duration": 4.0,
   "category": "Bone and feather"
@@ -841,6 +1012,9 @@
   "outputs": [
    "fishing_hook_bone:2"
   ],
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Bone and feather"
  },
@@ -853,6 +1027,9 @@
   "outputs": [
    "awl_bone:1"
   ],
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
   "category": "Bone and feather"
  },
@@ -864,6 +1041,9 @@
   ],
   "outputs": [
    "hatchet_head_bone:1"
+  ],
+  "tools": [
+   "carve|cut"
   ],
   "duration": 4.0,
   "category": "Bone and feather"
@@ -878,6 +1058,9 @@
   "outputs": [
    "necklace_teeth:1"
   ],
+  "tools": [
+   "drill|punch"
+  ],
   "duration": 4.0,
   "category": "Bone and feather"
  },
@@ -890,6 +1073,9 @@
   ],
   "outputs": [
    "necklace_boar_tusk:1"
+  ],
+  "tools": [
+   "drill|punch"
   ],
   "duration": 4.0,
   "category": "Bone and feather"
@@ -929,6 +1115,9 @@
   "outputs": [
    "pillow_crafted:1"
   ],
+  "tools": [
+   "sew"
+  ],
   "duration": 4.0,
   "category": "Bone and feather"
  },
@@ -941,6 +1130,9 @@
   ],
   "outputs": [
    "pillow:1"
+  ],
+  "tools": [
+   "sew"
   ],
   "duration": 4.0,
   "category": "Bone and feather"
@@ -971,6 +1163,9 @@
    "leather_crude:2"
   ],
   "station": "workbench",
+  "tools": [
+   "scrape"
+  ],
   "duration": 12.0,
   "category": "Tanning"
  },
@@ -985,6 +1180,9 @@
    "leather_crude:2"
   ],
   "station": "workbench",
+  "tools": [
+   "scrape"
+  ],
   "duration": 12.0,
   "category": "Tanning"
  }

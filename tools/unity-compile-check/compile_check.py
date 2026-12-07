@@ -215,7 +215,8 @@ def run_pass(args, editor):
     os.makedirs(projdir)
     defines = base_defines(editor)
     refs = unity_refs(args.unity, editor)
-    pkg_dirs = [d for d in [args.packages, os.path.join(ROOT, "Library", "PackageCache")] if d and os.path.isdir(d)]
+    # Absolute: the generated projects live elsewhere, so a relative --packages would not resolve from them.
+    pkg_dirs = [os.path.abspath(d) for d in [args.packages, os.path.join(ROOT, "Library", "PackageCache")] if d and os.path.isdir(d)]
 
     csprojs = {}
     known = {}

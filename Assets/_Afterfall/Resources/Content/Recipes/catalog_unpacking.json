@@ -780,18 +780,6 @@
   "category": "Unpacking"
  },
  {
-  "id": "unpack_cigar_box",
-  "name": "Open Cigar Box",
-  "inputs": [
-   "cigar_box:1"
-  ],
-  "outputs": [
-   "cigar:12"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
   "id": "unpack_coldpack_box",
   "name": "Open Box of Cold Packs",
   "inputs": [
@@ -823,42 +811,6 @@
   ],
   "outputs": [
    "dogfood:12"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
-  "id": "unpack_glove_box",
-  "name": "Open Box of Gloves",
-  "inputs": [
-   "glove_box:1"
-  ],
-  "outputs": [
-   "gloves:12"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
-  "id": "unpack_juice_box",
-  "name": "Open Juice Box",
-  "inputs": [
-   "juice_box:1"
-  ],
-  "outputs": [
-   "juice:12"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
-  "id": "unpack_macandcheese_box",
-  "name": "Open Box of Mac and Cheeses",
-  "inputs": [
-   "macandcheese_box:1"
-  ],
-  "outputs": [
-   "macandcheese:12"
   ],
   "duration": 1.0,
   "category": "Unpacking"
@@ -955,18 +907,6 @@
   ],
   "outputs": [
    "water_ration_can:6"
-  ],
-  "duration": 1.0,
-  "category": "Unpacking"
- },
- {
-  "id": "unpack_wine_box",
-  "name": "Open Wine Box",
-  "inputs": [
-   "wine_box:1"
-  ],
-  "outputs": [
-   "wine:12"
   ],
   "duration": 1.0,
   "category": "Unpacking"

@@ -9,6 +9,9 @@
    "small_handle:2"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 3.0,
   "category": "Tools"
  },
@@ -22,6 +25,9 @@
    "long_handle:1"
   ],
   "station": "workbench",
+  "tools": [
+   "saw"
+  ],
   "duration": 4.0,
   "category": "Tools"
  },
@@ -36,7 +42,38 @@
    "katana_handle:1"
   ],
   "station": "workbench",
+  "tools": [
+   "carve|cut"
+  ],
   "duration": 4.0,
+  "category": "Tools"
+ },
+ {
+  "id": "carve_fleshing_tool_bone",
+  "name": "Fleshing Tool Bone",
+  "inputs": [
+   "small_animal_bone:2"
+  ],
+  "outputs": [
+   "fleshing_tool_bone:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "carve|cut"
+  ],
+  "duration": 4.0,
+  "category": "Tools"
+ },
+ {
+  "id": "carve_knapping_tool",
+  "name": "Knapping Tool",
+  "inputs": [
+   "small_animal_bone:1"
+  ],
+  "outputs": [
+   "knapping_tool:1"
+  ],
+  "duration": 3.0,
   "category": "Tools"
  },
  {

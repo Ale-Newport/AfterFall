@@ -1192,20 +1192,38 @@
  {
   "id": "large_bellows",
   "name": "Large Bellows",
-  "description": "Large Bellows. A forge's bellows; it blows air into the fire.",
-  "category": "Processed",
+  "description": "Large Bellows. A forge's bellows; it blows a fire hot enough to work metal.",
+  "category": "Tool",
   "family": "animal_product",
   "subcategory": "mineral",
   "rarity": "common",
   "reference": [
    "Base.LargeBellows"
   ],
-  "handling": "light",
+  "handling": "two_hand",
   "maxStack": 1,
   "weight": 6.631,
-  "maxDurability": 0,
+  "maxDurability": 390,
+  "tags": [
+   "tool"
+  ],
   "icon": "LB",
   "color": "#7A5634",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2,
+   "cooldown": 1.0,
+   "range": 1.8,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.9,
+   "wearPerUse": 1,
+   "actions": [
+    "stoke"
+   ]
+  },
   "art": {
    "shape": "bellows",
    "colors": [

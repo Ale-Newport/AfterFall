@@ -581,6 +581,11 @@
    "iron_band:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -595,6 +600,11 @@
    "iron_band_small:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -609,6 +619,10 @@
    "wire:4"
   ],
   "station": "workbench",
+  "tools": [
+   "draw",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -623,6 +637,10 @@
    "copper_wire:6"
   ],
   "station": "workbench",
+  "tools": [
+   "draw",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -637,6 +655,11 @@
    "copper_sheet:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -651,6 +674,9 @@
    "barbed_wire:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -665,6 +691,11 @@
    "heavy_chain_link:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -679,6 +710,9 @@
    "heavy_chain:1"
   ],
   "station": "workbench",
+  "tools": [
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -693,6 +727,9 @@
    "small_sheet_metal:4"
   ],
   "station": "workbench",
+  "tools": [
+   "snip|saw"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -707,6 +744,9 @@
    "small_sheet:2"
   ],
   "station": "workbench",
+  "tools": [
+   "snip|saw"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -721,6 +761,11 @@
    "gold_sheet:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -735,6 +780,11 @@
    "silver_sheet:2"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -749,6 +799,9 @@
    "buckle:4"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -763,6 +816,9 @@
    "button:12"
   ],
   "station": "workbench",
+  "tools": [
+   "drill"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -778,6 +834,9 @@
    "hinge:2"
   ],
   "station": "workbench",
+  "tools": [
+   "screw"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -793,6 +852,9 @@
    "latch:1"
   ],
   "station": "workbench",
+  "tools": [
+   "screw"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -808,6 +870,9 @@
    "doorknob:1"
   ],
   "station": "workbench",
+  "tools": [
+   "screw"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -822,6 +887,9 @@
    "nuts_bolts:8"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -836,6 +904,9 @@
    "screws:20"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -850,6 +921,12 @@
    "pierced_ingot_iron:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch",
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -864,6 +941,12 @@
    "pierced_ingot_steel:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch",
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -878,6 +961,12 @@
    "pierced_chunk_iron:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch",
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -892,6 +981,12 @@
    "pierced_chunk_steel:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch",
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -906,6 +1001,12 @@
    "pierced_block_iron:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch",
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -920,6 +1021,12 @@
    "pierced_block_steel:1"
   ],
   "station": "workbench",
+  "tools": [
+   "punch",
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -935,6 +1042,9 @@
    "welding_rods:6"
   ],
   "station": "workbench",
+  "tools": [
+   "draw"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -963,6 +1073,9 @@
    "circular_sawblade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -977,6 +1090,9 @@
    "small_sawblade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -991,6 +1107,9 @@
    "hacksaw_blade:2"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -1005,6 +1124,9 @@
    "glass_blowing_pipe:1"
   ],
   "station": "workbench",
+  "tools": [
+   "drill"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -1019,6 +1141,9 @@
    "needle_forged:4"
   ],
   "station": "workbench",
+  "tools": [
+   "file"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
   "category": "Metalworking"
@@ -1034,8 +1159,32 @@
    "bucket_forged:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "forge_nails",
+  "name": "Nails (Small Bar)",
+  "inputs": [
+   "small_bar:1"
+  ],
+  "outputs": [
+   "nails:20"
+  ],
+  "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "heading"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 8.0,
   "category": "Metalworking"
  },
  {
@@ -1083,6 +1232,178 @@
   "category": "Metalworking"
  },
  {
+  "id": "cast_bench_anvil_untreated",
+  "name": "Cast Bench Anvil Untreated",
+  "inputs": [
+   "clay_bench_anvil_mold:1",
+   "iron_ingot:6"
+  ],
+  "outputs": [
+   "bench_anvil_untreated:1",
+   "clay_bench_anvil_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 30.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_blacksmith_anvil_untreated",
+  "name": "Cast Blacksmith Anvil Untreated",
+  "inputs": [
+   "clay_blacksmith_anvil_mold:1",
+   "iron_ingot:8"
+  ],
+  "outputs": [
+   "blacksmith_anvil_untreated:1",
+   "clay_blacksmith_anvil_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 30.0,
+  "category": "Casting"
+ },
+ {
+  "id": "cast_block_anvil_untreated",
+  "name": "Cast Block Anvil Untreated",
+  "inputs": [
+   "clay_block_anvil_mold:1",
+   "iron_ingot:6"
+  ],
+  "outputs": [
+   "block_anvil_untreated:1",
+   "clay_block_anvil_mold:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 30.0,
+  "category": "Casting"
+ },
+ {
+  "id": "dress_bench_anvil",
+  "name": "Dress Bench Anvil",
+  "inputs": [
+   "bench_anvil_untreated:1",
+   "oil_vegetable:1"
+  ],
+  "outputs": [
+   "bench_anvil:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "file|sharpen"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "dress_blacksmith_anvil",
+  "name": "Dress Blacksmith Anvil",
+  "inputs": [
+   "blacksmith_anvil_untreated:1",
+   "oil_vegetable:1"
+  ],
+  "outputs": [
+   "blacksmith_anvil:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "file|sharpen"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "dress_block_anvil",
+  "name": "Dress Block Anvil",
+  "inputs": [
+   "block_anvil_untreated:1",
+   "oil_vegetable:1"
+  ],
+  "outputs": [
+   "block_anvil:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "file|sharpen"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 10.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "mount_blacksmith_anvil",
+  "name": "Blacksmith Anvil Assembled",
+  "inputs": [
+   "blacksmith_anvil:1",
+   "wood:1"
+  ],
+  "outputs": [
+   "blacksmith_anvil_assembled:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "cast_crude_bench_vise_parts",
+  "name": "Crude Bench Vise Parts",
+  "inputs": [
+   "clay_bench_vise_parts_mold_crude:1",
+   "iron_scrap:4"
+  ],
+  "outputs": [
+   "crude_bench_vise_parts:1",
+   "clay_bench_vise_parts_mold_crude:1"
+  ],
+  "station": "furnace",
+  "requiredTech": "metalworking",
+  "duration": 20.0,
+  "category": "Casting"
+ },
+ {
+  "id": "assemble_crude_bench_vise",
+  "name": "Crude Bench Vise",
+  "inputs": [
+   "crude_bench_vise_parts:1",
+   "planks:1",
+   "screws:4"
+  ],
+  "outputs": [
+   "crude_bench_vise:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
+  ],
+  "requiredTech": "metalworking",
+  "duration": 6.0,
+  "category": "Metalworking"
+ },
+ {
+  "id": "carve_crude_tongs_wooden",
+  "name": "Crude Tongs Wooden",
+  "inputs": [
+   "planks:1",
+   "twine:1"
+  ],
+  "outputs": [
+   "crude_tongs_wooden:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "carve|cut"
+  ],
+  "duration": 4.0,
+  "category": "Tools"
+ },
+ {
   "id": "forge_ball_peen_hammer_head",
   "name": "Forge Ball Peen Hammer Head",
   "inputs": [
@@ -1092,6 +1413,11 @@
    "ball_peen_hammer_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1106,6 +1432,11 @@
    "clawhammer_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1120,6 +1451,11 @@
    "club_hammer_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1134,6 +1470,11 @@
    "fire_axe_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1148,6 +1489,11 @@
    "garden_hoe_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1162,6 +1508,11 @@
    "hand_axe_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1176,6 +1527,11 @@
    "hand_scythe_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1190,6 +1546,11 @@
    "hunting_knife_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1204,6 +1565,11 @@
    "kitchen_knife_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1218,6 +1584,11 @@
    "large_knife_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1232,6 +1603,11 @@
    "machete_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1246,6 +1622,11 @@
    "machete_blade_no_tang:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1260,6 +1641,11 @@
    "meat_cleaver_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1274,6 +1660,11 @@
    "old_axe_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1288,6 +1679,11 @@
    "pick_axe_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1302,6 +1698,11 @@
    "rake_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1316,6 +1717,11 @@
    "scythe_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1330,6 +1736,11 @@
    "sledgehammer_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1344,6 +1755,11 @@
    "smithing_hammer_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1358,6 +1774,11 @@
    "spade_head_forged:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1372,6 +1793,11 @@
    "spear_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1386,6 +1812,11 @@
    "spear_head_long:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1400,6 +1831,11 @@
    "wood_axe_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1414,6 +1850,11 @@
    "mace_head:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1428,6 +1869,11 @@
    "sword_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1442,6 +1888,11 @@
    "sword_blade_no_tang:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1456,6 +1907,11 @@
    "short_sword_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1470,6 +1926,11 @@
    "short_sword_blade_no_tang:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1484,6 +1945,11 @@
    "katana_blade:1"
   ],
   "station": "workbench",
+  "tools": [
+   "smith",
+   "hammer",
+   "grip"
+  ],
   "requiredTech": "metalworking",
   "duration": 10.0,
   "category": "Forging"
@@ -1497,7 +1963,11 @@
   "outputs": [
    "crude_blade:1"
   ],
-  "station": "workbench",
+  "station": "campfire",
+  "tools": [
+   "hammer",
+   "stoke"
+  ],
   "duration": 10.0,
   "category": "Forging"
  },
@@ -1510,7 +1980,11 @@
   "outputs": [
    "crude_sword_blade:1"
   ],
-  "station": "workbench",
+  "station": "campfire",
+  "tools": [
+   "hammer",
+   "stoke"
+  ],
   "duration": 10.0,
   "category": "Forging"
  },
@@ -1523,7 +1997,11 @@
   "outputs": [
    "crude_sword_blade_short:1"
   ],
-  "station": "workbench",
+  "station": "campfire",
+  "tools": [
+   "hammer",
+   "stoke"
+  ],
   "duration": 10.0,
   "category": "Forging"
  },
@@ -1536,7 +2014,11 @@
   "outputs": [
    "crude_sword_blade_no_tang:1"
   ],
-  "station": "workbench",
+  "station": "campfire",
+  "tools": [
+   "hammer",
+   "stoke"
+  ],
   "duration": 10.0,
   "category": "Forging"
  },
@@ -1549,7 +2031,11 @@
   "outputs": [
    "crude_sword_blade_no_tang_short:1"
   ],
-  "station": "workbench",
+  "station": "campfire",
+  "tools": [
+   "hammer",
+   "stoke"
+  ],
   "duration": 10.0,
   "category": "Forging"
  },
@@ -1562,7 +2048,11 @@
   "outputs": [
    "long_blade_crude:1"
   ],
-  "station": "workbench",
+  "station": "campfire",
+  "tools": [
+   "hammer",
+   "stoke"
+  ],
   "duration": 10.0,
   "category": "Forging"
  }

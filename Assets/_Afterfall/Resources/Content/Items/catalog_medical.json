@@ -555,28 +555,48 @@
  {
   "id": "ceramic_mortar_and_pestle",
   "name": "Ceramic Mortar and Pestle",
-  "description": "Ceramic Mortar and Pestle. Medical supplies.",
-  "category": "FoodMedicine",
+  "description": "Ceramic Mortar and Pestle. A heavy bowl and pestle for grinding seeds and herbs.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "supply",
   "rarity": "common",
   "reference": [
    "Base.CeramicMortarandPestle"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.1,
-  "maxDurability": 0,
+  "weight": 1.1,
+  "maxDurability": 295,
   "tags": [
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "CM",
   "color": "#E8E6E0",
+  "tool": {
+   "type": "Weapon",
+   "damage": 4,
+   "cooldown": 0.8,
+   "range": 1.5,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.8,
+   "wearPerUse": 1,
+   "actions": [
+    "grind"
+   ]
+  },
   "art": {
-   "shape": "bowl",
+   "shape": "mortar",
    "colors": [
     "#E8E6E0",
-    "#6BB8E8"
-   ]
+    "#B9B2A6"
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -586,8 +606,8 @@
     "max": 1
    },
    {
-    "in": "bathroom",
-    "weight": 0.5,
+    "in": "kitchen",
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }
@@ -1054,28 +1074,48 @@
  {
   "id": "mortar_pestle",
   "name": "Mortar Pestle",
-  "description": "Mortar Pestle. Medical supplies.",
-  "category": "FoodMedicine",
+  "description": "Mortar Pestle. A heavy bowl and pestle for grinding seeds and herbs.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "supply",
   "rarity": "common",
   "reference": [
    "Base.MortarPestle"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.1,
-  "maxDurability": 0,
+  "weight": 0.9,
+  "maxDurability": 334,
   "tags": [
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "MP",
   "color": "#E8E6E0",
-  "art": {
-   "shape": "bowl",
-   "colors": [
-    "#E8E6E0",
-    "#6BB8E8"
+  "tool": {
+   "type": "Weapon",
+   "damage": 4,
+   "cooldown": 0.8,
+   "range": 1.5,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.8,
+   "wearPerUse": 1,
+   "actions": [
+    "grind"
    ]
+  },
+  "art": {
+   "shape": "mortar",
+   "colors": [
+    "#9A9590",
+    "#B9B2A6"
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -1085,8 +1125,8 @@
     "max": 1
    },
    {
-    "in": "bathroom",
-    "weight": 0.5,
+    "in": "kitchen",
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }

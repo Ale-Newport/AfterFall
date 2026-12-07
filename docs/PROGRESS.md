@@ -1,17 +1,17 @@
 # Progress log
 
-_Last updated: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-07 (the item universe's fourth batch: tools in crafting and sharpening, 424 recipes that name their tools, 3914 reference ids TESTED). Earlier: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-12-07: **309/309 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-12-07: **309/309 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-12-07: **317/317 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-07: **317/317 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-12-07: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-12-07: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last scripted tour of the build | 2026-12-07: the full tour with the tools scene (a board that needs a saw, a knife sharpened on a whetstone; `20e`–`20g`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
 | Last model gallery | 2026-12-07: items and icons sections (435 kit shapes, 3275 icons on 23 sheets), 0 errors logged, reviewed by eye. 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
@@ -114,6 +114,38 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Not started
 Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, explosives, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Item universe, fourth batch: tools in crafting and sharpening (2026-12-07)
+- **Recipes name their tools** (`RecipeDefinition.Tools`, `ToolActions`): 424 of 783 catalogue recipes need tools by
+  action: saw, sew, punch, carve, cut, smith (an anvil), hammer, grip (tongs or pliers), drill, measure, screw,
+  inspect, shape, scrape, heading, knap, press, draw, stoke, snip, grind, file, sharpen; `carve|cut` means either.
+  Tools count in the backpack or in storage within 5 m of the survivor (`GameSession.ToolSources`), are kept, and
+  wear once when the job is queued. `CraftingRules.Check` lists the missing tools and says which ("Needs a chisel or a
+  knife (carried, or in storage within reach)"); the queue refuses with `no_tool`. Only hand, bench and campfire
+  recipes name tools; `ContentValidator` rejects tools on machines and requirements no item meets.
+- **Sharpening** (`SharpenRules`, `GameSession.Sharpen`): edged tools and weapons (knives, axes, machetes, swords,
+  spears, scythes, sickles, hoes, cleavers, stone tools, saws) are sharpened from the inventory with a carried
+  whetstone or file: 35 % of the full edge back per sharpening, never above new, the sharpener wears; a Sharpen
+  button and `BodyAction.Saw` at the contact (`GameController.Sharpen`).
+- **Content**: mortars and pestles and bellows became tools (grind, stoke); ten new craft-tool shapes (clay tools,
+  fleshing tools, a heading tool, a knapping tool, an oil press, a spike puller, a stake, zip ties, a draw plate, a
+  mortar and pestle in stone and ceramic). Bogus unpacking recipes were removed (a cigar box, juice and wine boxes, a
+  glove box, a mac and cheese box), and staples are made one box at a time (they do not stack).
+- **UI**: the crafting panel lists a recipe's tools and marks the missing ones; an item's details say which crafting
+  actions it works as, and an edged one that a whetstone or file brings back.
+- **Verification**: the catalogue sweep crafts, for every tool and each crafting action it can do, the cheapest
+  recipe that needs it (refused without it, made with it, the tool found, worn and kept) and sharpens every
+  whetstone and file's blade; the recipe graph counts a recipe reachable only when its tools are obtainable;
+  `ToolCraftingTests` (8 tests). Tools are 117 of 146 reference ids TESTED (52 before); 3914 reference ids TESTED
+  (79.9 %), 2809 AFTERFALL items TESTED; 104 stand-in models (115 before). Headless 317/317; Unity EditMode 317/317 and
+  PlayMode 7/7; the macOS build's full tour passes (0 errors logged) with the new tools scene: the crafting panel names
+  the saw a cutting board needs (`20e`, shown with the saw already carried), the board is made and the saw wears, a dull
+  kitchen knife's details say it is edged and offer Sharpen (`20f`), and it is sharpened on a whetstone (158 → 297 of
+  396; `20g`). `20d` now looks at the wheat from the clearest side; a pine still fills the left of the frame.
+- **Tooling**: `tools/run-unity-checks.sh` deletes old result files first (a run that did not compile had reported the
+  previous run's results), and `compile_check.py` resolves a relative `--packages` path (Newtonsoft was not found).
+- **Not done**: prying, wrenching and treating wounds as tool actions, colonists crafting with tools, repairing
+  worn tools other than by sharpening. No human has crafted with a tool.
 
 ## Item universe, third batch: crops, tilled plots, fertiliser, sprays and reaping (2026-12-07)
 - **Every seed grows its own crop** (`SeedStats` on 55 seeds; `FarmingSystem.Plan/PlanOf`, `CropPlan`): its crop item,
@@ -428,8 +460,8 @@ Bugs that only showed up in the engine, all fixed:
 ## Next development tasks
 0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): farming
    animal husbandry, fishing and trapping, sleeping gear and tents, vehicle parts fitted to vehicles, tool actions
-   (pry, drill, saw, sew, wrench), explosives,
-   colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 113 stand-in shapes, then
+   (pry, wrench, treating wounds), the 176 materials no recipe or building uses yet, explosives,
+   colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 104 stand-in shapes, then
    placeable furniture (341 ids). A person should look at the item gallery and play with wearing, reading and bags.
 0. **World expansion follow-ups**: colonists driving.
 1. **Playtest the acceptance scenario and the realism overhaul's manual checks** (docs/PLAYTEST_REALISM_OVERHAUL.md) ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.

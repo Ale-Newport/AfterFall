@@ -1144,7 +1144,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "punch"
       ],
       "sources": [
         "loot:barn",
@@ -1160,7 +1161,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "punch"
       ],
       "sources": [
         "loot:barn",
@@ -1177,7 +1179,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "punch"
       ],
       "sources": [
         "loot:barn",
@@ -4897,7 +4900,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "stoke"
       ],
       "sources": [
         "loot:barn",
@@ -5074,12 +5078,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:dress_bench_anvil"
       ],
       "usedBy": [],
       "errors": []
@@ -5090,15 +5096,20 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
         "loot:workshop",
+        "recipe:cast_bench_anvil_untreated",
         "recipe:forge_bench_anvil_untreated"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:dress_bench_anvil"
+      ],
       "errors": []
     },
     "berries": {
@@ -5364,14 +5375,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:dress_blacksmith_anvil"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:mount_blacksmith_anvil"
+      ],
       "errors": []
     },
     "blacksmith_anvil_assembled": {
@@ -5380,12 +5396,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:mount_blacksmith_anvil"
       ],
       "usedBy": [],
       "errors": []
@@ -5396,15 +5414,20 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
         "loot:workshop",
+        "recipe:cast_blacksmith_anvil_untreated",
         "recipe:forge_blacksmith_anvil_untreated"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:dress_blacksmith_anvil"
+      ],
       "errors": []
     },
     "bleach": {
@@ -5429,12 +5452,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:dress_block_anvil"
       ],
       "usedBy": [],
       "errors": []
@@ -5445,15 +5470,20 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
         "loot:workshop",
+        "recipe:cast_block_anvil_untreated",
         "recipe:forge_block_anvil_untreated"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:dress_block_anvil"
+      ],
       "errors": []
     },
     "block_mace": {
@@ -9506,7 +9536,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "measure"
       ],
       "sources": [
         "loot:barn",
@@ -10875,7 +10906,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "carve"
       ],
       "sources": [
         "loot:barn",
@@ -11321,9 +11353,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "grind"
+      ],
       "sources": [
-        "loot:bathroom",
+        "loot:kitchen",
         "loot:medical",
         "recipe:fire_ceramic_mortar_and_pestle_unfired"
       ],
@@ -12373,8 +12408,7 @@
       "sources": [
         "loot:counter",
         "loot:general",
-        "loot:study",
-        "recipe:unpack_cigar_box"
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -12386,17 +12420,14 @@
       "integrated": true,
       "capabilities": [
         "salvage",
-        "container",
-        "material"
+        "container"
       ],
       "sources": [
         "loot:general",
         "loot:store",
         "loot:wardrobe"
       ],
-      "usedBy": [
-        "recipe:unpack_cigar_box"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "cigar_box_gaming": {
@@ -12780,13 +12811,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
+        "recipe:cast_bench_anvil_untreated",
         "recipe:fire_clay_bench_anvil_mold_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cast_bench_anvil_untreated"
+      ],
       "errors": []
     },
     "clay_bench_anvil_mold_unfired": {
@@ -12812,13 +12848,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
+        "recipe:cast_crude_bench_vise_parts",
         "recipe:fire_clay_bench_vise_parts_mold_unfired_crude"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cast_crude_bench_vise_parts"
+      ],
       "errors": []
     },
     "clay_bench_vise_parts_mold_unfired_crude": {
@@ -12844,13 +12885,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
+        "recipe:cast_blacksmith_anvil_untreated",
         "recipe:fire_clay_blacksmith_anvil_mold_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cast_blacksmith_anvil_untreated"
+      ],
       "errors": []
     },
     "clay_blacksmith_anvil_mold_unfired": {
@@ -12876,13 +12922,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:barn",
         "loot:workshop",
+        "recipe:cast_block_anvil_untreated",
         "recipe:fire_clay_block_anvil_mold_unfired"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cast_block_anvil_untreated"
+      ],
       "errors": []
     },
     "clay_block_anvil_mold_unfired": {
@@ -13311,7 +13362,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "shape"
       ],
       "sources": [
         "loot:barn",
@@ -13327,12 +13379,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "shape"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:carve_clay_tool_carved"
       ],
       "usedBy": [],
       "errors": []
@@ -13749,13 +13803,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:medical"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:grind_comfrey_cataplasm"
+      ],
       "errors": []
     },
     "comfrey_bag_seed": {
@@ -13785,7 +13842,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:medical"
+        "loot:medical",
+        "recipe:grind_comfrey_cataplasm"
       ],
       "usedBy": [],
       "errors": []
@@ -13906,7 +13964,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "measure"
       ],
       "sources": [
         "loot:barn",
@@ -15148,12 +15207,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:assemble_crude_bench_vise"
       ],
       "usedBy": [],
       "errors": []
@@ -15164,14 +15225,19 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:cast_crude_bench_vise_parts"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:assemble_crude_bench_vise"
+      ],
       "errors": []
     },
     "crude_blade": {
@@ -15215,7 +15281,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "saw"
       ],
       "sources": [
         "loot:barn",
@@ -15354,12 +15421,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:carve_crude_tongs_wooden"
       ],
       "usedBy": [],
       "errors": []
@@ -15370,7 +15439,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sharpen"
       ],
       "sources": [
         "loot:barn",
@@ -16892,7 +16962,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "draw"
       ],
       "sources": [
         "loot:barn",
@@ -18646,7 +18717,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "file"
       ],
       "sources": [
         "loot:barn",
@@ -18725,7 +18797,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:tie_firewood_bundle"
       ],
       "usedBy": [
         "recipe:unpack_firewood_bundle"
@@ -19298,7 +19371,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "scrape"
       ],
       "sources": [
         "loot:barn",
@@ -19314,12 +19388,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "scrape"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:carve_fleshing_tool_bone"
       ],
       "usedBy": [],
       "errors": []
@@ -20130,7 +20206,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "saw"
       ],
       "sources": [
         "loot:barn",
@@ -21261,15 +21338,12 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage",
-        "material"
+        "salvage"
       ],
       "sources": [
         "loot:workshop"
       ],
-      "usedBy": [
-        "recipe:unpack_glove_box"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "gloves": {
@@ -21283,8 +21357,7 @@
       ],
       "sources": [
         "loot:store",
-        "loot:wardrobe",
-        "recipe:unpack_glove_box"
+        "loot:wardrobe"
       ],
       "usedBy": [],
       "errors": []
@@ -23028,7 +23101,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "drill"
       ],
       "sources": [
         "loot:barn",
@@ -25431,7 +25505,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "heading"
       ],
       "sources": [
         "loot:barn",
@@ -26919,6 +26994,9 @@
         "recipe:work_iron_band",
         "recipe:work_wire",
         "recipe:work_pierced_ingot_iron",
+        "recipe:cast_bench_anvil_untreated",
+        "recipe:cast_blacksmith_anvil_untreated",
+        "recipe:cast_block_anvil_untreated",
         "build:workshop"
       ],
       "errors": []
@@ -26991,6 +27069,7 @@
       "usedBy": [
         "recipe:smelt_iron_scrap",
         "recipe:cast_iron_ingot_mold",
+        "recipe:cast_crude_bench_vise_parts",
         "recipe:crucible_iron",
         "recipe:crucible_small_iron"
       ],
@@ -27947,8 +28026,7 @@
         "loot:counter",
         "loot:fridge",
         "loot:kitchen",
-        "loot:store",
-        "recipe:unpack_juice_box"
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -27959,8 +28037,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid",
-        "material"
+        "fluid"
       ],
       "sources": [
         "loot:counter",
@@ -27968,9 +28045,7 @@
         "loot:kitchen",
         "loot:store"
       ],
-      "usedBy": [
-        "recipe:unpack_juice_box"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "juice_box_apple": {
@@ -28890,12 +28965,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "knap"
       ],
       "sources": [
         "loot:barn",
         "loot:toolbox",
-        "loot:workshop"
+        "loot:workshop",
+        "recipe:carve_knapping_tool"
       ],
       "usedBy": [],
       "errors": []
@@ -29137,7 +29214,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -29153,7 +29231,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -29169,7 +29248,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -29382,7 +29462,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "stoke"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -30796,7 +30879,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "inspect"
       ],
       "sources": [
         "loot:barn",
@@ -30866,8 +30950,7 @@
       ],
       "sources": [
         "loot:fridge",
-        "loot:store",
-        "recipe:unpack_macandcheese_box"
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -30878,16 +30961,13 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food",
-        "material"
+        "food"
       ],
       "sources": [
         "loot:fridge",
         "loot:store"
       ],
-      "usedBy": [
-        "recipe:unpack_macandcheese_box"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "macaroni": {
@@ -32080,7 +32160,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "carve"
       ],
       "sources": [
         "loot:barn",
@@ -32177,7 +32258,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "measure"
       ],
       "sources": [
         "loot:barn",
@@ -32522,7 +32604,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "carve"
       ],
       "sources": [
         "loot:barn",
@@ -32538,7 +32621,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip"
       ],
       "sources": [
         "loot:barn",
@@ -32554,7 +32638,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "punch"
       ],
       "sources": [
         "loot:barn",
@@ -32976,16 +33061,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "material"
+        "melee",
+        "grind"
       ],
       "sources": [
-        "loot:bathroom",
-        "loot:medical",
-        "recipe:grind_seed_paste"
+        "loot:kitchen",
+        "loot:medical"
       ],
-      "usedBy": [
-        "recipe:grind_seed_paste"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "motion_sensor": {
@@ -33104,7 +33187,9 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "screw",
+        "grip"
       ],
       "sources": [
         "loot:barn",
@@ -33258,6 +33343,7 @@
       "sources": [
         "table:toolbox",
         "table:workshop",
+        "recipe:forge_nails",
         "recipe:nails",
         "recipe:unpack_nails_box"
       ],
@@ -33792,7 +33878,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -33808,7 +33895,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -33825,7 +33913,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -33841,7 +33930,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -34213,7 +34303,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "press"
       ],
       "sources": [
         "loot:barn",
@@ -34235,9 +34326,13 @@
       "sources": [
         "loot:counter",
         "loot:kitchen",
-        "loot:store"
+        "loot:store",
+        "recipe:press_sunflower_oil"
       ],
       "usedBy": [
+        "recipe:dress_bench_anvil",
+        "recipe:dress_blacksmith_anvil",
+        "recipe:dress_block_anvil",
         "recipe:craft_soap"
       ],
       "errors": []
@@ -34294,7 +34389,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "drill"
       ],
       "sources": [
         "loot:barn",
@@ -37458,6 +37554,8 @@
         "recipe:carve_wooden_blacksmith_anvil_mold",
         "recipe:carve_wooden_block_anvil_mold",
         "recipe:carve_wooden_bench_vise_parts_mold_crude",
+        "recipe:assemble_crude_bench_vise",
+        "recipe:carve_crude_tongs_wooden",
         "recipe:carve_small_handle",
         "recipe:carve_long_handle",
         "recipe:assemble_plank_sawblade_circular_sawblade",
@@ -37493,13 +37591,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:medical"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:grind_plantain_cataplasm"
+      ],
       "errors": []
     },
     "plantain_cataplasm": {
@@ -37512,7 +37613,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:medical"
+        "loot:medical",
+        "recipe:grind_plantain_cataplasm"
       ],
       "usedBy": [],
       "errors": []
@@ -37690,7 +37792,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip"
       ],
       "sources": [
         "loot:barn",
@@ -40527,7 +40630,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "saw"
       ],
       "sources": [
         "loot:barn",
@@ -40544,7 +40648,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "saw"
       ],
       "sources": [
         "loot:barn",
@@ -40976,7 +41081,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "screw"
       ],
       "sources": [
         "loot:barn",
@@ -41003,7 +41109,8 @@
       "usedBy": [
         "recipe:work_hinge",
         "recipe:work_latch",
-        "recipe:work_doorknob"
+        "recipe:work_doorknob",
+        "recipe:assemble_crude_bench_vise"
       ],
       "errors": []
     },
@@ -41732,7 +41839,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "snip"
       ],
       "sources": [
         "loot:barn",
@@ -44404,6 +44512,8 @@
         "recipe:crush_turkey_skull"
       ],
       "usedBy": [
+        "recipe:carve_fleshing_tool_bone",
+        "recipe:carve_knapping_tool",
         "recipe:craft_sharp_fragment_bone",
         "recipe:craft_bone_bead_large",
         "recipe:craft_hatchet_head_bone",
@@ -44434,6 +44544,7 @@
         "recipe:work_welding_rods",
         "recipe:work_hacksaw_blade",
         "recipe:work_glass_blowing_pipe",
+        "recipe:forge_nails",
         "recipe:pack_frame",
         "recipe:pack_frame_large",
         "recipe:craft_straight_razor",
@@ -44448,7 +44559,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "file"
       ],
       "sources": [
         "loot:barn",
@@ -44553,7 +44665,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "punch"
       ],
       "sources": [
         "loot:barn",
@@ -44569,7 +44682,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "saw"
       ],
       "sources": [
         "loot:barn",
@@ -45970,6 +46084,7 @@
         "recipe:split_splinters"
       ],
       "usedBy": [
+        "recipe:carve_clay_tool_carved",
         "recipe:fill_dirtbag",
         "recipe:mix_woodglue",
         "recipe:make_dry_firestarter_block_from_magnesium_shavings",
@@ -46634,7 +46749,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "smith"
       ],
       "sources": [
         "loot:barn",
@@ -46757,7 +46873,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "carve"
       ],
       "sources": [
         "loot:barn",
@@ -46773,7 +46890,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "drill"
       ],
       "sources": [
         "loot:barn",
@@ -47252,7 +47370,8 @@
         "recipe:open_sunflower_bag_seed"
       ],
       "usedBy": [
-        "recipe:grind_seed_paste"
+        "recipe:grind_seed_paste",
+        "recipe:press_sunflower_oil"
       ],
       "errors": []
     },
@@ -48211,7 +48330,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sew"
       ],
       "sources": [
         "loot:barn",
@@ -49026,7 +49146,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip"
       ],
       "sources": [
         "loot:barn",
@@ -51130,7 +51251,8 @@
       "usedBy": [
         "recipe:make_dogbane_from_twigs",
         "recipe:make_dry_firestarter_block_from_dryer_lint",
-        "recipe:craft_christmas_wreath"
+        "recipe:craft_christmas_wreath",
+        "recipe:tie_twigs_bundle"
       ],
       "errors": []
     },
@@ -51145,7 +51267,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:general"
+        "loot:general",
+        "recipe:tie_twigs_bundle"
       ],
       "usedBy": [
         "recipe:unpack_twigs_bundle",
@@ -51171,6 +51294,7 @@
         "recipe:make_twine_from_string"
       ],
       "usedBy": [
+        "recipe:carve_crude_tongs_wooden",
         "recipe:assemble_hatchet_bone_hatchet_head_bone",
         "recipe:assemble_axe_stone_stone_axe_head",
         "recipe:assemble_stone_maul_stone_maul_head",
@@ -52132,7 +52256,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "grip"
       ],
       "sources": [
         "loot:barn",
@@ -52814,7 +52939,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "sharpen"
       ],
       "sources": [
         "loot:barn",
@@ -52931,13 +53057,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "material"
       ],
       "sources": [
         "loot:barn",
         "loot:medical"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:grind_wild_garlic_cataplasm"
+      ],
       "errors": []
     },
     "wild_garlic_bag_seed": {
@@ -52967,7 +53096,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:medical"
+        "loot:medical",
+        "recipe:grind_wild_garlic_cataplasm"
       ],
       "usedBy": [],
       "errors": []
@@ -53011,8 +53141,7 @@
       "sources": [
         "loot:kitchen",
         "loot:store",
-        "loot:study",
-        "recipe:unpack_wine_box"
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -53039,17 +53168,14 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fluid",
-        "material"
+        "fluid"
       ],
       "sources": [
         "loot:kitchen",
         "loot:store",
         "loot:study"
       ],
-      "usedBy": [
-        "recipe:unpack_wine_box"
-      ],
+      "usedBy": [],
       "errors": []
     },
     "wine_boxed": {
@@ -53174,8 +53300,10 @@
         "recipe:metal_pickaxe",
         "recipe:charcoal",
         "recipe:char_wood_pit",
+        "recipe:mount_blacksmith_anvil",
         "recipe:split_splinters",
         "recipe:stack_logs",
+        "recipe:tie_firewood_bundle",
         "build:workbench",
         "build:campfire",
         "build:barricade",
@@ -53778,14 +53906,17 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "material"
       ],
       "sources": [
-        "loot:barn",
+        "loot:general",
         "loot:toolbox",
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:tie_twigs_bundle",
+        "recipe:tie_firewood_bundle"
+      ],
       "errors": []
     },
     "zucchini": {
