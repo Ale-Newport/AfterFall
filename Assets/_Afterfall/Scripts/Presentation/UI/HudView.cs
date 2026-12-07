@@ -88,7 +88,7 @@ namespace Afterfall.Presentation.UI
             PlayerState p = _gc.Session.Player;
             SurvivalState v = p.Vitals;
             ItemCatalog items = _gc.Session.Content.Items;
-            _health.Set(v.Health / v.MaxHealth, $"Health {v.Health:0}/{v.MaxHealth:0}");
+            _health.Set(v.Health / v.MaxHealth, $"Health {v.Health:0}/{v.MaxHealth:0}{(WoundRules.IsBleeding(v) ? "  BLEEDING" : "")}");
             _stamina.Set(v.Stamina / v.MaxStamina, $"Stamina {v.Stamina:0}");
             _hunger.Set(v.Hunger / 100f, $"Food {v.Hunger:0}%{(v.Hunger < 20 ? "  STARVING" : "")}");
             _thirst.Set(v.Thirst / 100f, $"Water {v.Thirst:0}%{(v.Thirst < 20 ? "  THIRSTY" : "")}");
@@ -238,6 +238,13 @@ namespace Afterfall.Presentation.UI
             if (v.Thirst <= 0f) lines.Add("! Dehydrated — you are losing health. Drink now.");
             else if (v.Thirst < 20f) lines.Add("! Thirsty");
             if (v.Health < 30f && !v.IsDead) lines.Add("! Badly hurt — use a bandage");
+            string wounds = WoundRules.Status(v);
+            if (wounds.Length > 0 && !v.IsDead)
+            {
+                // Wounds that are only healing are a note, not a warning.
+                string line = char.ToUpperInvariant(wounds[0]) + wounds.Substring(1);
+                lines.Add(WoundRules.NeedsCare(v) ? "! " + line + " — treat " + (v.Wounds.Count > 1 ? "them" : "it") + " from the backpack (I)" : line);
+            }
             if (carried > PlayerState.CarryComfortKg) lines.Add("! Over-encumbered — moving slower");
             if (v.Warmth <= 0f && !v.IsDead) lines.Add("! Freezing — you are losing health. Get to a fire or under a roof.");
             else if (SurvivalRules.IsCold(v, _gc.Session.Content.Survival)) lines.Add("! Cold — food burns faster and you tire sooner");

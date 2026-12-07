@@ -246,7 +246,10 @@
   {
     "id": "bandage",
     "name": "Bandage",
-    "description": "Stops bleeding and patches wounds.",
+    "description": "Clean cloth wound dressing. Stops a cut bleeding; under it a deep gash bleeds slower until it clots.",
+    "firstAid": {
+      "act": "dress"
+    },
     "category": "FoodMedicine",
     "maxStack": 10,
     "weight": 0.05,
@@ -259,7 +262,11 @@
   {
     "id": "medkit",
     "name": "First Aid Kit",
-    "description": "Proper treatment for serious injuries.",
+    "description": "A first aid kit: dresses and cleans a wound in one go, and restores a good deal of health.",
+    "firstAid": {
+      "act": "dress",
+      "cleans": true
+    },
     "category": "FoodMedicine",
     "maxStack": 5,
     "weight": 0.5,

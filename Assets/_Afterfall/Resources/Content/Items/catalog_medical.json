@@ -2,7 +2,7 @@
  {
   "id": "adhesive_bandage_box",
   "name": "Box of Adhesive Bandages",
-  "description": "Box of Adhesive Bandages. Restores a little health.",
+  "description": "Box of Adhesive Bandages. Plasters for scratches and small cuts.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "dressing",
@@ -43,12 +43,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "dress",
+   "fits": "small"
+  }
  },
  {
   "id": "alcohol_bandage",
   "name": "Alcohol Bandage",
-  "description": "Alcohol Bandage. Restores a little health.",
+  "description": "Alcohol Bandage. A bandage soaked in alcohol: it cleans the wound as it dresses it.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "dressing",
@@ -89,12 +93,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "dress",
+   "cleans": true
+  }
  },
  {
   "id": "alcohol_ripped_sheets",
   "name": "Alcohol Ripped Sheets",
-  "description": "Alcohol Ripped Sheets. Restores a little health.",
+  "description": "Alcohol Ripped Sheets. Strips of sheet soaked in alcohol: a dressing that cleans as it goes on.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "dressing",
@@ -135,12 +143,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "dress",
+   "cleans": true
+  }
  },
  {
   "id": "alcohol_wipes",
   "name": "Alcohol Wipes",
-  "description": "Alcohol Wipes. Restores a little health.",
+  "description": "Alcohol Wipes. Clean a small wound before it is dressed.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "supply",
@@ -181,12 +193,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "disinfect",
+   "strength": 10
+  }
  },
  {
   "id": "alcoholed_balls_cotton",
   "name": "Cotton Alcohol-Soaked Balls",
-  "description": "Cotton Alcohol-Soaked Balls. Restores a little health.",
+  "description": "Cotton Alcohol-Soaked Balls. Dab a wound clean before it is dressed.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "supply",
@@ -227,12 +243,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "disinfect",
+   "strength": 10
+  }
  },
  {
   "id": "antibiotics",
   "name": "Antibiotics",
-  "description": "Antibiotics. Restores a little health.",
+  "description": "Antibiotics. Fight an infected wound from the inside: most of the infection goes in one course.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "medicine",
@@ -273,12 +293,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "antibiotic",
+   "strength": 60
+  }
  },
  {
   "id": "antibiotics_box",
   "name": "Box of Antibiotics",
-  "description": "Box of Antibiotics. Restores a little health.",
+  "description": "Box of Antibiotics. Open it for the strips inside, or take a course from it.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "medicine",
@@ -319,7 +343,11 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "antibiotic",
+   "strength": 60
+  }
  },
  {
   "id": "antidepressants",
@@ -370,7 +398,7 @@
  {
   "id": "bandage_box",
   "name": "Box of Bandages",
-  "description": "Box of Bandages. Restores a little health.",
+  "description": "Box of Bandages. Open it for the rolls inside, or dress a wound from it.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "dressing",
@@ -411,12 +439,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "dress"
+  }
  },
  {
   "id": "bandaid",
   "name": "Adhesive Bandage",
-  "description": "Adhesive Bandage. Restores a little health.",
+  "description": "Adhesive Bandage. Covers a scratch or a small cut; far too small for a deep gash.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "dressing",
@@ -457,7 +488,11 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "dress",
+   "fits": "small"
+  }
  },
  {
   "id": "beta_blockers",
@@ -754,7 +789,7 @@
  {
   "id": "comfrey_cataplasm",
   "name": "Comfrey Cataplasm",
-  "description": "Comfrey Cataplasm. Restores a little health.",
+  "description": "Comfrey Cataplasm. A poultice of comfrey: it draws some of an infection out of a wound.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "herbal",
@@ -797,7 +832,11 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "antibiotic",
+   "strength": 25
+  }
  },
  {
   "id": "common_mallow",
@@ -940,7 +979,7 @@
  {
   "id": "disinfectant",
   "name": "Disinfectant",
-  "description": "Disinfectant. Restores a little health.",
+  "description": "Disinfectant. Cleans an open wound so it does not go bad; dress it after.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "disinfectant",
@@ -981,25 +1020,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "disinfect",
+   "strength": 20
+  }
  },
  {
   "id": "forceps_forged",
   "name": "Forged Forceps",
-  "description": "Forged Forceps. A medical instrument.",
-  "category": "FoodMedicine",
+  "description": "Forged Forceps. Locking jaws that pull glass out of a wound, or hold a suture needle to stitch with.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "instrument",
   "rarity": "common",
   "reference": [
    "Base.Forceps_Forged"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 176,
   "tags": [
    "instrument",
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "FF",
   "color": "#C9CDD2",
@@ -1023,7 +1068,23 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "extract",
+    "suture"
+   ]
+  }
  },
  {
   "id": "ginseng",
@@ -1227,7 +1288,7 @@
  {
   "id": "plantain_cataplasm",
   "name": "Plantain Cataplasm",
-  "description": "Plantain Cataplasm. Restores a little health.",
+  "description": "Plantain Cataplasm. A poultice of plantain leaves: it eases an infected wound.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "herbal",
@@ -1270,25 +1331,31 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "antibiotic",
+   "strength": 25
+  }
  },
  {
   "id": "scalpel",
   "name": "Scalpel",
-  "description": "Scalpel. A medical instrument.",
-  "category": "FoodMedicine",
+  "description": "Scalpel. A fine blade for lancing an infected wound so it drains.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "instrument",
   "rarity": "common",
   "reference": [
    "Base.Scalpel"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 212,
   "tags": [
    "instrument",
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "S",
   "color": "#C9CDD2",
@@ -1313,24 +1380,41 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "lance"
+   ]
+  }
  },
  {
   "id": "scissors_blunt_medical",
   "name": "Blunt Medical Scissors",
   "description": "Blunt Medical Scissors. Round-tipped, for cutting dressings and clothing away from a wound.",
-  "category": "FoodMedicine",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "supply",
   "rarity": "common",
   "reference": [
    "Base.ScissorsBluntMedical"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 163,
   "tags": [
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "BM",
   "color": "#E8E6E0",
@@ -1354,7 +1438,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "cut_dressing"
+   ]
+  }
  },
  {
   "id": "sleeping_painkillers",
@@ -1405,7 +1504,7 @@
  {
   "id": "splint",
   "name": "Splint",
-  "description": "Splint. A medical instrument.",
+  "description": "Splint. Holds a broken arm or leg straight so the bone can knit.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1443,25 +1542,30 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "splint"
+  }
  },
  {
   "id": "stethoscope",
   "name": "Stethoscope",
-  "description": "Stethoscope. A medical instrument.",
-  "category": "FoodMedicine",
+  "description": "Stethoscope. Listening to the chest and pulse tells how far an infection has gone before it shows.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "instrument",
   "rarity": "common",
   "reference": [
    "Base.Stethoscope"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 211,
   "tags": [
    "instrument",
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "S",
   "color": "#C9CDD2",
@@ -1486,12 +1590,27 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "examine"
+   ]
+  }
  },
  {
   "id": "suture_needle",
   "name": "Suture Needle",
-  "description": "Suture Needle. A medical instrument.",
+  "description": "Suture Needle. Curved and threaded: held in a needle holder or forceps, it stitches a gash closed.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1529,12 +1648,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "stitch"
+  }
  },
  {
   "id": "suture_needle_box",
   "name": "Box of Suture Needles",
-  "description": "Box of Suture Needles. A medical instrument.",
+  "description": "Box of Suture Needles. Open it for the needles inside.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1577,20 +1699,22 @@
  {
   "id": "suture_needle_holder",
   "name": "Suture Needle Holder",
-  "description": "Suture Needle Holder. A medical instrument.",
-  "category": "FoodMedicine",
+  "description": "Suture Needle Holder. Grips a curved needle firmly enough to stitch a gash closed.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "instrument",
   "rarity": "common",
   "reference": [
    "Base.SutureNeedleHolder"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 169,
   "tags": [
    "instrument",
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "SN",
   "color": "#C9CDD2",
@@ -1615,7 +1739,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "suture"
+   ]
+  }
  },
  {
   "id": "tissue",
@@ -1708,7 +1847,7 @@
  {
   "id": "tongue_depressor",
   "name": "Tongue Depressor",
-  "description": "Tongue Depressor. A medical instrument.",
+  "description": "Tongue Depressor. A flat wooden stick: taped on, a splint for a broken hand or wrist.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1744,12 +1883,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "splint",
+   "fits": "hand"
+  }
  },
  {
   "id": "tongue_depressor_box",
   "name": "Box of Tongue Depressors",
-  "description": "Box of Tongue Depressors. A medical instrument.",
+  "description": "Box of Tongue Depressors. Open it for the sticks inside.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "instrument",
@@ -1793,20 +1936,22 @@
  {
   "id": "tweezers",
   "name": "Tweezers",
-  "description": "Tweezers. A medical instrument.",
-  "category": "FoodMedicine",
+  "description": "Tweezers. Fine points for picking glass out of a wound.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "instrument",
   "rarity": "common",
   "reference": [
    "Base.Tweezers"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 227,
   "tags": [
    "instrument",
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "T",
   "color": "#C9CDD2",
@@ -1830,25 +1975,42 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "extract"
+   ]
+  }
  },
  {
   "id": "tweezers_forged",
   "name": "Forged Tweezers",
-  "description": "Forged Tweezers. A medical instrument.",
-  "category": "FoodMedicine",
+  "description": "Forged Tweezers. Hammered from scrap: they still pick glass out of a wound.",
+  "category": "Tool",
   "family": "medical",
   "subcategory": "instrument",
   "rarity": "common",
   "reference": [
    "Base.Tweezers_Forged"
   ],
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 0.1,
-  "maxDurability": 0,
+  "maxDurability": 207,
   "tags": [
    "instrument",
-   "medical"
+   "medical",
+   "tool"
   ],
   "icon": "FT",
   "color": "#C9CDD2",
@@ -1872,7 +2034,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "extract"
+   ]
+  }
  },
  {
   "id": "vitamins",
@@ -1970,7 +2147,7 @@
  {
   "id": "wild_garlic_cataplasm",
   "name": "Wild Garlic Cataplasm",
-  "description": "Wild Garlic Cataplasm. Restores a little health.",
+  "description": "Wild Garlic Cataplasm. A poultice of wild garlic: it fights an infection a little.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "herbal",
@@ -2013,6 +2190,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "firstAid": {
+   "act": "antibiotic",
+   "strength": 25
+  }
  }
 ]

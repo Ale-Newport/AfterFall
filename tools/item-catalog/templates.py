@@ -30,12 +30,14 @@ FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
 VEHICLE_TOOL_ACTIONS = {"lift", "inflate"}
+IMPLEMENTED_SYSTEMS |= {"first_aid"}
+FIRST_AID_TOOL_ACTIONS = {"extract", "suture", "lance", "examine", "cut_dressing"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS
 
 # The kitchen's tools by item key and the actions they do.
 KITCHEN_TOOLS = {
@@ -864,7 +866,7 @@ ACTION_WORDS = {"saw": "sawing", "sew": "sewing", "punch": "punching holes", "ca
                 "scrape": "scraping hides", "heading": "heading nails", "knap": "knapping stone", "press": "pressing oil", "draw": "drawing wire",
                 "stoke": "blowing a fire hot", "snip": "cutting sheet metal", "grind": "grinding", "sharpen": "sharpening blades", "file": "filing and sharpening",
                 "pry": "prying", "cut_lock": "cutting locks", "till": "tilling", "dig": "digging", "reap": "reaping", "wrench": "turning nuts and bolts",
-                "lift": "lifting vehicles", "inflate": "pumping tyres", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
+                "lift": "lifting vehicles", "inflate": "pumping tyres", "extract": "taking glass out", "suture": "stitching", "lance": "lancing", "examine": "examining", "cut_dressing": "cutting dressings", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
                 "shear": "shearing", "rake": "raking", "clear_snow": "clearing snow", "open_can": "opening cans"}
 TOOL_DESC = {
     "clay_tool": "{name}. A loop and a blade for shaping wet clay at the bench.",
@@ -1394,7 +1396,8 @@ def medical(c):
                                              (("suture",), "suture_kit"), (("depressor",), "tongue_depressor")) if c.has(*words)), "instrument")
         it["art"] = art([shape], INSTRUMENT_COLORS.get(shape, ["#C9CDD2", "#2B2B2B"]), **({"n": 5} if shape == "tongue_depressor" and c.has("box") else {}))
         it["loot"] = loot(("medical", 1.0), ("bathroom", 0.2))
-        return it, ["tool:treat_wound"]
+        # A box is opened into what it holds (an unpacking recipe); the rest are tools or supplies (ODDS).
+        return it, (["material"] if c.has("box") else ["first_aid"])
     elif c.has("coldpack"):
         health, shape, colors = 4.0, ["cold_pack"], ["#6BB8E8", "#E8E6E0"]
     elif c.has("mortar", "pestle"):
@@ -2162,6 +2165,12 @@ def _as_tool(it, actions, dmg=3, cooldown=0.6, durability=200, handling="one_han
 PASTE = "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
 
 
+def FA(act, strength=0, cleans=False, fits=""):
+    """A first-aid supply (FirstAidStats): what it does to a wound, how much infection it clears, whether it cleans as it dresses."""
+    fa = {"act": act, "strength": strength, "cleans": cleans, "fits": fits}
+    return {k: v for k, v in fa.items() if v not in (0, "", False, None)}
+
+
 def VF(slot, factor=None, body=0, tyres=0, tools=("lift", "wrench"), fits="", mends=False):
     """A vehicle part's fit (VehicleFitStats): the slot, the stat factor it brings, the body and tyre condition it restores, the tools."""
     fit = {"slot": slot, "factor": factor, "body": body, "tyres": tyres, "tools": list(tools), "fits": fits, "mends": mends}
@@ -2224,7 +2233,7 @@ ODDS = {
     "smoking_pipe_unfired": {"name": "Unfired Clay Pipe", "weight": 0.08, "stack": 1, "art_shape": "smoking_pipe", "art_colors": ["#C99A72", "#8E6A44"],
                              "desc": "Unfired Clay Pipe. Shaped clay: fired in a furnace, a tobacco pipe."},
     "gun_powder": {"name": "Gunpowder", "needs": ["explosive"], "desc": "Gunpowder. Black powder for reloading and blasting."},
-    "scissors_blunt_medical": {"name": "Blunt Medical Scissors", "needs": ["tool:treat_wound"],
+    "scissors_blunt_medical": {"name": "Blunt Medical Scissors", "tool": ["cut_dressing"],
                                "desc": "Blunt Medical Scissors. Round-tipped, for cutting dressings and clothing away from a wound."},
     "credit_card": {"needs": ["locks"], "art_shape": "card", "desc": "Credit Card. Worthless now, but stiff and thin enough to slip a spring latch."},
     "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
@@ -2232,6 +2241,43 @@ ODDS = {
     "vhs_home": {"name": "Home Video Tape", "needs": ["electronics"], "desc": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player."},
     "vhs_retail": {"name": "Film on Video Tape", "needs": ["electronics"], "desc": "Film on Video Tape. A shop-bought film; it plays in a video player."},
     "disc_retail": {"name": "Film on Disc", "needs": ["electronics"], "desc": "Film on Disc. A shop-bought film; it plays in a disc player."},
+    # wounds and first aid (batch 12): instruments are tools by action, supplies treat a wound (FirstAidStats)
+    "tweezers": {"tool": ["extract"], "desc": "Tweezers. Fine points for picking glass out of a wound."},
+    "tweezers_forged": {"name": "Forged Tweezers", "tool": ["extract"], "desc": "Forged Tweezers. Hammered from scrap: they still pick glass out of a wound."},
+    "forceps_forged": {"name": "Forged Forceps", "tool": ["extract", "suture"],
+                       "desc": "Forged Forceps. Locking jaws that pull glass out of a wound, or hold a suture needle to stitch with."},
+    "suture_needle_holder": {"tool": ["suture"], "desc": "Suture Needle Holder. Grips a curved needle firmly enough to stitch a gash closed."},
+    "scalpel": {"tool": ["lance"], "desc": "Scalpel. A fine blade for lancing an infected wound so it drains."},
+    "stethoscope": {"tool": ["examine"], "desc": "Stethoscope. Listening to the chest and pulse tells how far an infection has gone before it shows."},
+    "splint": {"first_aid": FA("splint"), "desc": "Splint. Holds a broken arm or leg straight so the bone can knit."},
+    "tongue_depressor": {"first_aid": FA("splint", fits="hand"), "desc": "Tongue Depressor. A flat wooden stick: taped on, a splint for a broken hand or wrist."},
+    "suture_needle": {"first_aid": FA("stitch"), "desc": "Suture Needle. Curved and threaded: held in a needle holder or forceps, it stitches a gash closed."},
+    "suture_needle_box": {"desc": "Box of Suture Needles. Open it for the needles inside."},
+    "tongue_depressor_box": {"desc": "Box of Tongue Depressors. Open it for the sticks inside."},
+    "bandaid": {"first_aid": FA("dress", fits="small"), "needs": ["consumable", "first_aid"],
+                "desc": "Adhesive Bandage. Covers a scratch or a small cut; far too small for a deep gash."},
+    "adhesive_bandage_box": {"first_aid": FA("dress", fits="small"), "needs": ["consumable", "first_aid"],
+                             "desc": "Box of Adhesive Bandages. Plasters for scratches and small cuts."},
+    "bandage_box": {"first_aid": FA("dress"), "needs": ["consumable", "first_aid"], "desc": "Box of Bandages. Open it for the rolls inside, or dress a wound from it."},
+    "alcohol_bandage": {"first_aid": FA("dress", cleans=True), "needs": ["consumable", "first_aid"],
+                        "desc": "Alcohol Bandage. A bandage soaked in alcohol: it cleans the wound as it dresses it."},
+    "alcohol_ripped_sheets": {"first_aid": FA("dress", cleans=True), "needs": ["consumable", "first_aid"],
+                              "desc": "Alcohol Ripped Sheets. Strips of sheet soaked in alcohol: a dressing that cleans as it goes on."},
+    "disinfectant": {"first_aid": FA("disinfect", strength=20), "needs": ["consumable", "first_aid"],
+                     "desc": "Disinfectant. Cleans an open wound so it does not go bad; dress it after."},
+    "alcohol_wipes": {"first_aid": FA("disinfect", strength=10), "needs": ["consumable", "first_aid"], "desc": "Alcohol Wipes. Clean a small wound before it is dressed."},
+    "alcoholed_balls_cotton": {"first_aid": FA("disinfect", strength=10), "needs": ["consumable", "first_aid"],
+                               "desc": "Cotton Alcohol-Soaked Balls. Dab a wound clean before it is dressed."},
+    "antibiotics": {"first_aid": FA("antibiotic", strength=60), "needs": ["consumable", "first_aid"],
+                    "desc": "Antibiotics. Fight an infected wound from the inside: most of the infection goes in one course."},
+    "antibiotics_box": {"first_aid": FA("antibiotic", strength=60), "needs": ["consumable", "first_aid"],
+                        "desc": "Box of Antibiotics. Open it for the strips inside, or take a course from it."},
+    "comfrey_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
+                          "desc": "Comfrey Cataplasm. A poultice of comfrey: it draws some of an infection out of a wound."},
+    "plantain_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
+                           "desc": "Plantain Cataplasm. A poultice of plantain leaves: it eases an infected wound."},
+    "wild_garlic_cataplasm": {"first_aid": FA("antibiotic", strength=25), "needs": ["consumable", "first_aid"],
+                              "desc": "Wild Garlic Cataplasm. A poultice of wild garlic: it fights an infection a little."},
     # masonry and earthworks (batch 9): what they weigh, and what they build
     "sandbag": {"weight": 6.0, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#B5A57E", "#B5A57E"], "art_p": {"w": 0.5, "h": 0.32, "d": 0.24},
                 "desc": "Sandbag. A sack of earth tied shut: stacked in courses, a wall that stops the infected and soaks up blows."},
@@ -2378,6 +2424,8 @@ def finish(c, it, needs):
         it["deploys"] = fix["deploys"]
     if "vehicle_fit" in fix:
         it["vehicleFit"] = dict(fix["vehicle_fit"])
+    if "first_aid" in fix:
+        it["firstAid"] = dict(fix["first_aid"])
     if "wall_finish" in fix:
         it["wallFinish"] = {k: v for k, v in fix["wall_finish"].items() if v not in ("", None, False)}
     if "tags" in fix:

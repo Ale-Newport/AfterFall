@@ -79,7 +79,11 @@ namespace Afterfall.Services
             {
                 // Inside a vehicle the infected tear at the vehicle until its body gives way.
                 // Clothing and armour take part of the harm (WearRules.Protection).
-                if (!Vehicles.AbsorbAttack(dmg)) DamagePlayer(dmg * (1f - WearRules.Protection(Player.Worn, Content.Items)), "the infected");
+                // What gets through may leave a wound (WoundRules.FromAttack).
+                if (Vehicles.AbsorbAttack(dmg)) return;
+                float hurt = dmg * (1f - WearRules.Protection(Player.Worn, Content.Items));
+                DamagePlayer(hurt, "the infected");
+                WoundFromAttack(hurt);
             };
             Zombies.Construction = Construction;
             if (Zombies.Adapter is DirectZombieAdapter direct) direct.IsBlocked = p => Zombies.IsInsideBlocker(p, 0.35f);
@@ -191,7 +195,9 @@ namespace Afterfall.Services
         public void EmitNoise(Vec3 position, float radius, string source) => Zombies.Noise.Emit(position, radius, Now, source);
 
         public float CarriedWeight => Player.Inventory.TotalWeight;
-        public float SpeedMultiplier => SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, PlayerState.CarryComfortKg, PlayerState.CarryMaxKg);
+        /// <summary>Walking speed: slower with too much carried, and with a broken leg (less once it is splinted).</summary>
+        public float SpeedMultiplier =>
+            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, PlayerState.CarryComfortKg, PlayerState.CarryMaxKg) * WoundRules.SpeedFactor(Player.Vitals);
 
         public bool CanSprint => !Player.Vitals.IsDead && Player.Vitals.Stamina > 1f;
 
@@ -223,6 +229,19 @@ namespace Afterfall.Services
             if (def.Fluid != null && (def.Tool == null || FluidRules.FluidOf(st) != null)) return ItemUse.Drink(slot);
             if (def.Wear != null && def.Consumable == null) return Wear(slot);
             if (def.Readable != null && def.Consumable == null) return Read(slot);
+            // A dressing, a disinfectant or a splint goes to the wound that most needs it.
+            if (def.Tool == null && WoundRules.IsFirstAid(def))
+            {
+                int wound = WoundFor(slot);
+                if (wound >= 0)
+                {
+                    OpResult treated = TreatWound(wound, slot);
+                    if (treated.Ok) Events.Publish(new Notification(treated.Message, Severity.Info));
+                    return treated;
+                }
+                if (def.Consumable == null)
+                    return OpResult.Fail("first_aid", Wounds.Count == 0 ? "You have no wounds to treat." : $"Nothing the {def.Name.ToLowerInvariant()} can do for your wounds now.");
+            }
             if (def.Consumable == null)
             {
                 if (def.Tool != null && slot >= PlayerState.HotbarSize)
@@ -399,7 +418,7 @@ namespace Afterfall.Services
         {
             reason = "";
             if (Player.Vitals.IsDead) reason = DeadReason;
-            else if (Player.Vitals.Stamina < (EquippedItem?.Tool?.StaminaCost ?? 6f)) reason = "Too exhausted to swing.";
+            else if (Player.Vitals.Stamina < (EquippedItem?.Tool?.StaminaCost ?? 6f) * WoundRules.SwingCostFactor(Player.Vitals)) reason = "Too exhausted to swing.";
             return reason.Length == 0;
         }
 
@@ -410,7 +429,8 @@ namespace Afterfall.Services
             ItemDefinition weapon = EquippedItem;
             ToolStats stats = weapon?.Tool;
             float damage = stats?.Damage ?? 7f;
-            float cost = stats?.StaminaCost ?? 6f;
+            // A broken arm or hand makes every swing harder.
+            float cost = (stats?.StaminaCost ?? 6f) * WoundRules.SwingCostFactor(Player.Vitals);
             float cooldown = stats?.Cooldown ?? 0.6f;
             float range = stats?.Range ?? 1.6f;
             if (!SurvivalRules.TrySpendStamina(Player.Vitals, cost)) return OpResult.Fail("exhausted", "Too exhausted to swing.");

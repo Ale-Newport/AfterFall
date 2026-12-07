@@ -51,6 +51,7 @@ The scripted tour measures the visible palm against its target: both hands withi
 | EnterVehicle / ExitVehicle | Ducking in through the door, straightening up out of it | 0.7 s · 60 % / 0.6 s | Seated at contact |
 | Shoot | A loaded firearm (left click) | 0.55 s · 30 % | The shot: the infected along the crosshair then, nearest first (`GameSession.Fire`); the arms kick up after it |
 | Reload | R with a firearm; the Reload and Load buttons | 1.1 s · 72 % (only when it would do something: `GameSession.CanReload`) | The magazine seated or the rounds loaded, or the jam cleared (`GameSession.Reload`) |
+| Treat | First aid from the backpack (a supply used, or a wound's button) | 2.2 s · 70 %, head bowed, crouched for a leg | The treatment is applied (`GameSession.TreatWound`) |
 | Kindle | Lighting a campfire (its Light button, a fire starter's "Light the fire") | 1.6 s · 60 %, crouched | The flame struck: it catches or goes out (`GameSession.LightFire`) |
 
 Held actions end when their reason does (the window closes, the fuel stops) or when the survivor walks off; whole-body actions are cancelled by moving faster than 0.9 m/s; seated, only hand actions play (the glovebox), and the hands on the wheel follow the steering.

@@ -431,7 +431,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -515,7 +516,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -530,7 +532,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -545,7 +548,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -560,7 +564,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -882,7 +887,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -899,6 +905,7 @@
       "integrated": true,
       "capabilities": [
         "consumable",
+        "first_aid",
         "material"
       ],
       "sources": [
@@ -3952,6 +3959,7 @@
       "integrated": true,
       "capabilities": [
         "consumable",
+        "first_aid",
         "material"
       ],
       "sources": [
@@ -3975,6 +3983,7 @@
       "integrated": true,
       "capabilities": [
         "consumable",
+        "first_aid",
         "material"
       ],
       "sources": [
@@ -3992,7 +4001,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -14154,7 +14164,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:barn",
@@ -17028,7 +17039,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:bathroom",
@@ -20107,7 +20119,11 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "extract",
+        "suture"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -33162,7 +33178,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "table:bathroom",
@@ -38534,7 +38551,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:barn",
@@ -41824,7 +41842,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "lance"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -41946,7 +41967,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "cut_dressing"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -47275,7 +47299,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "first_aid"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -47859,7 +47885,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "examine"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -48725,7 +48754,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "first_aid"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical",
@@ -48756,7 +48787,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "suture"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -50487,7 +50521,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "first_aid"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical",
@@ -52581,7 +52617,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "extract"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -52594,7 +52633,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "extract"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical"
@@ -54554,7 +54596,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "consumable"
+        "consumable",
+        "first_aid"
       ],
       "sources": [
         "loot:barn",

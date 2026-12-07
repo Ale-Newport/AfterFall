@@ -6,6 +6,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Power;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 
@@ -119,7 +120,11 @@ namespace Afterfall.Services
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
             if (!r.Ok) return r;
             r = VehicleRules.SmashWindow(v, def);
-            if (r.Ok) _s.EmitNoise(v.Position, SmashNoise, "breaking glass");
+            if (!r.Ok) return r;
+            _s.EmitNoise(v.Position, SmashNoise, "breaking glass");
+            // Bare hands through glass: often a shard in the hand. Gloves keep it out.
+            bool gloved = WearRules.WornIndex(Player.Worn, _s.Content.Items, EquipSlot.Hands) >= 0;
+            if (!gloved && World.SessionRng.Chance(0.5f)) _s.Injure(WoundKind.Shard, "right hand", "The glass leaves");
             return r;
         }
 
@@ -380,7 +385,13 @@ namespace Afterfall.Services
             if (v == null || speed < 4f) return;
             bool running = v.EngineOn;
             VehicleRules.Crash(v, speed, VehicleFitRules.CrashFactor(v, _s.Content.Items));
-            if (Player.VehicleId == id && speed > 14f) _s.DamagePlayer((speed - 14f) * 2.5f, "a crash");
+            if (Player.VehicleId == id && speed > 14f)
+            {
+                _s.DamagePlayer((speed - 14f) * 2.5f, "a crash");
+                // A hard crash breaks a bone; a lesser one cuts.
+                if (speed > 20f) _s.Injure(WoundKind.Fracture, World.SessionRng.Chance(0.5f) ? "left leg" : "right arm", "The crash leaves");
+                else if (speed > 16f) _s.Injure(WoundKind.Cut, "forehead", "The crash leaves");
+            }
             if (running && !v.EngineOn) _s.Events.Publish(new Notification("The engine dies in the crash.", Severity.Warning));
         }
 

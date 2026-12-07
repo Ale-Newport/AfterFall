@@ -47,7 +47,9 @@ namespace Afterfall.Presentation
         /// <summary>The weapon held low, the left hand down to the belt and back up to seat a magazine or rounds.</summary>
         Reload,
         /// <summary>Crouched at a fire, striking a match or a lighter and cupping the flame down to the kindling.</summary>
-        Kindle
+        Kindle,
+        /// <summary>Head bowed over a wound, one hand working round it (a forearm held up, or crouched to a leg).</summary>
+        Treat
     }
 
     /// <summary>
@@ -83,6 +85,7 @@ namespace Afterfall.Presentation
                 case BodyAction.Shoot: return 0.55f;
                 case BodyAction.Reload: return 1.1f;
                 case BodyAction.Kindle: return 1.6f;
+                case BodyAction.Treat: return 2.2f;
                 default: return 0.5f;
             }
         }
@@ -106,6 +109,7 @@ namespace Afterfall.Presentation
                 case BodyAction.Shoot: return 0.3f;
                 case BodyAction.Reload: return 0.72f;
                 case BodyAction.Kindle: return 0.6f;
+                case BodyAction.Treat: return 0.7f;
                 default: return 0.45f;
             }
         }
@@ -116,7 +120,7 @@ namespace Afterfall.Presentation
         /// <summary>Actions that bend the whole body (walking off cancels them; arm-only actions carry on while walking).</summary>
         public static bool FullBody(BodyAction a) =>
             a == BodyAction.PickUp || a == BodyAction.Search || a == BodyAction.Harvest || a == BodyAction.Repair ||
-            a == BodyAction.Pour || a == BodyAction.EnterVehicle || a == BodyAction.ExitVehicle || a == BodyAction.Kindle;
+            a == BodyAction.Pour || a == BodyAction.EnterVehicle || a == BodyAction.ExitVehicle || a == BodyAction.Kindle || a == BodyAction.Treat;
     }
 
     public sealed partial class HumanoidRig
@@ -343,6 +347,29 @@ namespace Afterfall.Presentation
                     p.HeadRot = new Vector3(16f, 0f, 0f);
                     p.Pelvis.y = b.Pelvis.y - 0.04f;
                     return p;
+                }
+                case BodyAction.Treat:
+                {
+                    // The wounded limb held still before the body (or crouched to a leg), the other hand winding round it.
+                    Vector3 at = ActionTarget(1.15f, 0.32f);
+                    bool low = at.y < 0.8f;
+                    Pose work = b;
+                    if (low)
+                    {
+                        work.Pelvis = new Vector3(b.Pelvis.x, b.Pelvis.y - 0.3f, b.Pelvis.z - 0.05f);
+                        work.PelvisRot = new Vector3(14f, b.PelvisRot.y, 0f);
+                        work.ChestRot = new Vector3(30f, 0f, 0f);
+                        work.FootL = new Vector3(b.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.16f);
+                        work.FootR = new Vector3(b.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.12f);
+                        work.FootPitchL = 0f;
+                        work.FootPitchR = 25f;
+                    }
+                    else work.ChestRot = new Vector3(b.ChestRot.x + 10f, b.ChestRot.y, b.ChestRot.z);
+                    work.HeadRot = new Vector3(low ? 12f : 30f, 0f, 0f);
+                    float c = t * Mathf.PI * 2f * 3f;
+                    AimArm(ref work, false, at + new Vector3(-0.07f, 0f, 0f));
+                    AimArm(ref work, true, at + new Vector3(0.07f + Mathf.Cos(c) * 0.04f, Mathf.Sin(c) * 0.05f, 0.03f));
+                    return Blend(b, work, Env(t, 0.22f, 0.2f));
                 }
                 case BodyAction.Eat:
                 case BodyAction.Drink:

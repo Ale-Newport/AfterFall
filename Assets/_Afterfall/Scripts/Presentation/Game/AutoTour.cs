@@ -259,6 +259,7 @@ namespace Afterfall.Presentation
             yield return MasonryScene(gc, town);
             yield return FinishesScene(gc, town);
             yield return VehicleFittingScene(gc, town);
+            yield return WoundsScene(gc);
             yield return WeatherScene(gc, town);
             yield return GearScene(gc, town);
 

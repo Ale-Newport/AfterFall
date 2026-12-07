@@ -53,7 +53,7 @@ SYSTEM_NOTES = {
     "light": "hand-held lights", "fire_start": "lighting fires with tools", "radio": "radios", "power": "portable power",
     "electronics": "electrical devices", "vehicle_parts": "fitting vehicle parts", "locks": "padlocks and spare keys",
     "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action",
-    "paint": "painting", "finish": "wall finishes", "charge": "battery charging", "gas": "gas bottles", "navigation": "compasses",
+    "paint": "painting", "finish": "wall finishes", "charge": "battery charging", "first_aid": "first aid", "gas": "gas bottles", "navigation": "compasses",
 }
 
 
@@ -221,6 +221,8 @@ NEED_EVIDENCE.update({"paint": "finish", "finish": "finish", "tool:paint": "pain
 # Vehicle parts are proven by fitting each to a vehicle; the jack by lifting one for a wheel, the foot pump by pumping tyres,
 # the charger by charging a battery from a powered network.
 NEED_EVIDENCE.update({"vehicle_parts": "vehicle_part", "charge": "charge", "tool:lift": "lift", "tool:inflate": "inflate"})
+NEED_EVIDENCE.update({"first_aid": "first_aid", "tool:extract": "extract", "tool:suture": "suture", "tool:lance": "lance",
+                      "tool:examine": "examine", "tool:cut_dressing": "cut_dressing"})
 
 
 def implemented(m, caps=None):

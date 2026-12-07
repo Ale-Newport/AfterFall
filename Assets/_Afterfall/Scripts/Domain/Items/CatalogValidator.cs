@@ -266,6 +266,21 @@ namespace Afterfall.Domain.Items
             }
             if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
+            if (i.FirstAid != null) CheckFirstAid(i, who, errors);
+        }
+
+        /// <summary>The first-aid acts a supply can have, and what it may be limited to.</summary>
+        public static readonly string[] FirstAidActs = { "dress", "disinfect", "antibiotic", "stitch", "splint" };
+        public static readonly string[] FirstAidFits = { "", "small", "hand" };
+
+        /// <summary>A first-aid supply names a known act and limit, with no negative strength.</summary>
+        private static void CheckFirstAid(ItemDefinition i, string who, List<string> errors)
+        {
+            Afterfall.Domain.Survival.FirstAidStats f = i.FirstAid;
+            if (Array.IndexOf(FirstAidActs, f.Act ?? "") < 0) errors.Add($"{who}: unknown first-aid act '{f.Act}'.");
+            if (Array.IndexOf(FirstAidFits, f.Fits ?? "") < 0) errors.Add($"{who}: unknown first-aid limit '{f.Fits}'.");
+            if (f.Strength < 0f) errors.Add($"{who}: a first-aid strength must not be negative.");
+            if (f.Act == "antibiotic" && f.Strength <= 0f) errors.Add($"{who}: an antibiotic must clear some infection.");
         }
 
         /// <summary>The vehicle part slots a part can go in, and what a vehicle may be asked to have for it.</summary>

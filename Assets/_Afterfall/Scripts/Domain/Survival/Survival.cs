@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 
@@ -26,6 +27,9 @@ namespace Afterfall.Domain.Survival
         /// <summary>0..100 food poisoning from spoiled or undercooked food and untreated water; drains health while it lasts.</summary>
         public float Sickness { get; set; }
 
+        /// <summary>Wounds on the body (<see cref="WoundRules"/>): bleeding, going bad and healing over game hours.</summary>
+        public List<Wound> Wounds { get; set; } = new List<Wound>();
+
         public bool IsDead => Health <= 0f;
 
         public void ResetForRespawn()
@@ -37,6 +41,7 @@ namespace Afterfall.Domain.Survival
             Warmth = Math.Max(Warmth, 60f);
             SinceExertion = 10f;
             Sickness = 0f;
+            Wounds.Clear();
         }
     }
 
@@ -137,7 +142,8 @@ namespace Afterfall.Domain.Survival
             {
                 s.Health = Clamp(s.Health - damage, 0f, s.MaxHealth);
             }
-            else if (s.Hunger >= c.WellFedThreshold && s.Thirst >= c.WellFedThreshold && !cold)
+            // A wound that bleeds or has gone bad keeps the body from mending.
+            else if (s.Hunger >= c.WellFedThreshold && s.Thirst >= c.WellFedThreshold && !cold && !WoundRules.IsBleeding(s) && !WoundRules.IsInfected(s))
             {
                 s.Health = Clamp(s.Health + c.HealthRegenPerHour * hours, 0f, s.MaxHealth);
             }

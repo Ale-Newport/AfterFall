@@ -239,6 +239,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A part fitted to a vehicle from outside it (<c>VehicleFitRules</c>); null otherwise.</summary>
         public Afterfall.Domain.Vehicles.VehicleFitStats VehicleFit { get; set; }
 
+        /// <summary>A first-aid supply: what it does to a wound (dress, disinfect, antibiotic, stitch, splint); null if it is not one.</summary>
+        public Afterfall.Domain.Survival.FirstAidStats FirstAid { get; set; }
+
         /// <summary>
         /// The defensive structure it is set up as from the backpack (a folding barricade unfolded across a gap), packed up
         /// whole again (<c>CampRules.BuildingFor</c>); empty otherwise.

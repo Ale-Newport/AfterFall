@@ -55,6 +55,11 @@ namespace Afterfall.Services
             p.FeltTemperatureC = WearRules.FeltTemperature(climate.TemperatureC, p.Worn, _session.Content.Items, weather.Rain, weather.Storm, climate.Sheltered);
             p.Sheltered = climate.Sheltered;
             loss += SurvivalRules.TickWarmth(p.Vitals, _session.Content.Survival, p.FeltTemperatureC, dt, w.Clock.SecondsPerGameHour);
+            bool wasBleeding = WoundRules.IsBleeding(p.Vitals);
+            loss += WoundRules.Tick(p.Vitals, (float)(dt / w.Clock.SecondsPerGameHour), out int healed);
+            if (healed > 0) _session.Events.Publish(new Notification(healed == 1 ? "A wound has healed." : $"{healed} wounds have healed.", Severity.Success));
+            if (wasBleeding && !WoundRules.IsBleeding(p.Vitals) && !p.Vitals.IsDead)
+                _session.Events.Publish(new Notification("The bleeding has stopped.", Severity.Info));
             if (w.Settings.IsCreative() && w.Settings.CreativeInvulnerable)
             {
                 KeepTopped(p.Vitals);
@@ -139,7 +144,8 @@ namespace Afterfall.Services
         }
 
         private static string CauseOf(SurvivalState v, string fallback) =>
-            v.Hunger <= 0 ? "starvation" : v.Thirst <= 0 ? "dehydration" : v.Warmth <= 0 ? "the cold" : v.Sickness > 0 ? "food poisoning" : fallback;
+            v.Hunger <= 0 ? "starvation" : v.Thirst <= 0 ? "dehydration" : v.Warmth <= 0 ? "the cold" : WoundRules.IsBleeding(v) ? "blood loss" :
+            WoundRules.IsInfected(v) ? "an infected wound" : v.Sickness > 0 ? "food poisoning" : fallback;
 
         private void WarnNeeds(SurvivalState v)
         {

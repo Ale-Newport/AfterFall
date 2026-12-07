@@ -8,6 +8,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.Weather;
@@ -70,6 +71,8 @@ namespace Afterfall.Tests
             var walls = new FinishCorner(s, db, s.Player.Position + new Vec3(-20f, 0f, 0f));
             // One vehicle of each kind beside a fuelled generator, for parts, jacks, pumps and the charger.
             var bay = new VehicleBay(s, db, s.Player.Position + new Vec3(20f, 0f, -20f));
+            // Wounds made on the survivor and treated with every supply and instrument.
+            var clinic = new Clinic(s, db);
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -129,6 +132,10 @@ namespace Afterfall.Tests
                 if (def.Tool != null && def.Tool.Can("lift")) Capability(e, "lift", () => bay.LiftWith(def));
                 if (def.Tool != null && def.Tool.Can(VehicleFitRules.InflateAction)) Capability(e, VehicleFitRules.InflateAction, () => bay.PumpWith(def));
                 if (def.Id == VehicleFitRules.ChargerItem) Capability(e, "charge", () => bay.ChargeWith(def));
+                if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
+                if (def.Tool != null)
+                    foreach (string action in Clinic.Actions)
+                        if (def.Tool.Can(action)) Capability(e, action, () => clinic.Use(def, action));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -1580,6 +1587,152 @@ namespace Afterfall.Tests
                 foreach (ItemDefinition d in _db.Items.All)
                     if (ToolActions.Satisfies(d, requirement) && (best == null || string.CompareOrdinal(d.Id, best.Id) < 0)) best = d;
                 return best;
+            }
+        }
+
+        /// <summary>
+        /// First aid on the survivor: for every supply and instrument, a wound it treats is made (glass for tweezers, a
+        /// dirty dressing for scissors, a showing infection for a scalpel, a broken hand or leg for a splint), the item
+        /// treats it through the game's command, and what it changed is checked. The wounds are cleared after each.
+        /// </summary>
+        private sealed class Clinic
+        {
+            /// <summary>The instrument actions proven here.</summary>
+            public static readonly string[] Actions = WoundRules.InstrumentActs;
+
+            private readonly GameSession _s;
+            private readonly ContentDatabase _db;
+
+            public Clinic(GameSession s, ContentDatabase db)
+            {
+                _s = s;
+                _db = db;
+            }
+
+            /// <summary>Treats a wound made for it with the supply <paramref name="def"/> (a dressing, disinfectant, antibiotic, needle or splint).</summary>
+            public string TreatWith(ItemDefinition def) => Treat(def, def.FirstAid.Act);
+
+            /// <summary>Treats a wound made for it with the instrument <paramref name="def"/> by <paramref name="act"/>.</summary>
+            public string Use(ItemDefinition def, string act) => Treat(def, act);
+
+            /// <summary>Treats, then leaves the survivor unhurt with an empty backpack whatever happened (other checks follow).</summary>
+            private string Treat(ItemDefinition def, string act)
+            {
+                SurvivalState v = _s.Player.Vitals;
+                string err = TreatOnce(def, act);
+                v.Wounds.Clear();
+                v.Sickness = 0f;
+                v.Health = v.MaxHealth;
+                _s.Player.Inventory.ClearAll();
+                return err;
+            }
+
+            private string TreatOnce(ItemDefinition def, string act)
+            {
+                SurvivalState v = _s.Player.Vitals;
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                v.Wounds.Clear();
+                v.Health = v.MaxHealth;
+                v.Sickness = 0f;
+                if (!bag.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "could not hold it";
+                Wound w = Make(act, def.FirstAid);
+                // Stitching takes a needle and something to hold it with.
+                if (act == WoundRules.Stitch && !Hold(WoundRules.Suture)) return "no tool can suture";
+                if (act == WoundRules.Suture && !HoldNeedle()) return "there is no suture needle";
+                int slot = SlotHolding(bag, def.Id);
+                int wearBefore = def.HasDurability ? bag.GetSlot(slot).Durability : 0;
+                OpResult r = _s.TreatWound(0, slot);
+                if (!r.Ok) return "treating was refused: " + r.Message;
+                string err = Changed(w, act);
+                if (err != null) return err;
+                if (def.FirstAid != null && bag.Count(def.Id) != 0) return "the supply was not used";
+                if (def.FirstAid == null && def.HasDurability)
+                {
+                    int now = SlotHolding(bag, def.Id);
+                    if (now >= 0 && bag.GetSlot(now).Durability >= wearBefore) return "the instrument did not wear";
+                }
+                return null;
+            }
+
+            /// <summary>A wound <paramref name="act"/> treats, in the state it needs.</summary>
+            private Wound Make(string act, FirstAidStats supply)
+            {
+                SurvivalState v = _s.Player.Vitals;
+                switch (act)
+                {
+                    case WoundRules.Dress:
+                        return WoundRules.Inflict(v, WoundKind.Cut, "left forearm");
+                    case WoundRules.Disinfect:
+                    {
+                        Wound w = WoundRules.Inflict(v, WoundKind.Cut, "left forearm");
+                        w.Infection = 5f;
+                        return w;
+                    }
+                    case WoundRules.Antibiotic:
+                    case WoundRules.Lance:
+                    {
+                        Wound w = WoundRules.Inflict(v, WoundKind.Cut, "left calf");
+                        w.Bleeding = false;
+                        w.Infection = 50f;
+                        return w;
+                    }
+                    case WoundRules.Stitch:
+                    case WoundRules.Suture:
+                        return WoundRules.Inflict(v, WoundKind.Deep, "right forearm");
+                    case WoundRules.Splint:
+                        return WoundRules.Inflict(v, WoundKind.Fracture, supply != null && supply.Fits == "hand" ? "right hand" : "left leg");
+                    case WoundRules.Extract:
+                        return WoundRules.Inflict(v, WoundKind.Shard, "right hand");
+                    case WoundRules.CutDressing:
+                    {
+                        Wound w = WoundRules.Inflict(v, WoundKind.Cut, "left shoulder");
+                        w.Bleeding = false;
+                        w.Dressed = true;
+                        w.DressingHours = WoundRules.DressingLifeHours + 1f;
+                        return w;
+                    }
+                    default:
+                    {
+                        Wound w = WoundRules.Inflict(v, WoundKind.Cut, "left forearm");
+                        w.Infection = 8f;
+                        return w;
+                    }
+                }
+            }
+
+            private static string Changed(Wound w, string act)
+            {
+                switch (act)
+                {
+                    case WoundRules.Dress: return w.Dressed && !w.Bleeding ? null : "the wound was not dressed";
+                    case WoundRules.Disinfect: return w.CleanHours > 0f && w.Infection < 5f ? null : "the wound was not cleaned";
+                    case WoundRules.Antibiotic: return w.Infection < 50f ? null : "the infection did not ease";
+                    case WoundRules.Lance: return w.Infection < 50f && w.Bleeding ? null : "the infection was not drained";
+                    case WoundRules.Stitch:
+                    case WoundRules.Suture: return w.Stitched && !w.Bleeding ? null : "the wound was not stitched";
+                    case WoundRules.Splint: return w.Splinted ? null : "the bone was not splinted";
+                    case WoundRules.Extract: return !w.Embedded ? null : "the glass did not come out";
+                    case WoundRules.Examine: return w.ExaminedHours > 0f ? null : "the wound was not examined";
+                    case WoundRules.CutDressing: return !w.Dressed ? null : "the dressing did not come off";
+                    default: return "unknown act " + act;
+                }
+            }
+
+            private bool Hold(string requirement)
+            {
+                ItemDefinition best = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (ToolActions.Satisfies(d, requirement) && (best == null || string.CompareOrdinal(d.Id, best.Id) < 0)) best = d;
+                return best != null && _s.Player.Inventory.TryAdd(best.Id, 1, -1, NewItems.StateOf(best));
+            }
+
+            private bool HoldNeedle()
+            {
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (d.FirstAid != null && d.FirstAid.Act == WoundRules.Stitch)
+                        return _s.Player.Inventory.TryAdd(d.Id, 1, -1, NewItems.StateOf(d));
+                return false;
             }
         }
     }

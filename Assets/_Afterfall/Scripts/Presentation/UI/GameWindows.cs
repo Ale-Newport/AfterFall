@@ -7,6 +7,7 @@ using Afterfall.Domain.Events;
 using Afterfall.Domain.Industry;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Power;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -152,6 +153,7 @@ namespace Afterfall.Presentation.UI
         private readonly Label _wornInfo;
         private readonly VisualElement _wornList;
         private string _wornShown;
+        private readonly Label _woundsInfo;
 
         public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Backpack & Crafting")
         {
@@ -167,6 +169,7 @@ namespace Afterfall.Presentation.UI
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             _wornInfo = left.Put(UiKit.Text("", "muted"));
             _wornList = left.Put(UiKit.Div("row", "wrap-row"));
+            _woundsInfo = left.Put(UiKit.Text("", "wrap"));
             var detail = left.Put(UiKit.Div("row", "item-detail"));
             detail.style.alignItems = Align.FlexStart;
             _detailIcon = detail.Put(UiKit.ItemIcon(null, "icon-64"));
@@ -298,6 +301,28 @@ namespace Afterfall.Presentation.UI
             _wornInfo.text = any
                 ? $"Worn: warmth +{WearRules.Insulation(worn, items):0.#} °C · protection {WearRules.Protection(worn, items) * 100f:0} % (click to take off)"
                 : "Wearing nothing extra. Right-click clothing to put it on.";
+            SurvivalState vitals = Gc.Session.Player.Vitals;
+            var wounds = new List<string>();
+            foreach (Wound w in vitals.Wounds) wounds.Add("• " + WoundRules.Describe(w));
+            _woundsInfo.text = wounds.Count == 0 ? "" : "Wounds (select a dressing, a remedy or an instrument to treat one):\n" + string.Join("\n", wounds);
+            UiKit.Show(_woundsInfo, wounds.Count > 0);
+        }
+
+        /// <summary>"Dress the cut on your left forearm": what the item would do to the wound.</summary>
+        private string TreatLabel(ItemDefinition d, Wound w)
+        {
+            foreach (string a in WoundRules.ActsOf(d))
+                if (WoundRules.Problem(Gc.Session.Player.Vitals, w, a, d.FirstAid).Length == 0) return WoundRules.Verb(a) + " " + WoundRules.Name(w);
+            return "Treat " + WoundRules.Name(w);
+        }
+
+        /// <summary>A first-aid item's buttons depend on which wounds it can treat now.</summary>
+        private string WoundKey(ItemDefinition d)
+        {
+            if (!WoundRules.IsFirstAid(d)) return "";
+            var sb = new System.Text.StringBuilder("|w");
+            for (int i = 0; i < Gc.Session.Wounds.Count; i++) sb.Append(Gc.Session.TreatProblem(i, _selected).Length == 0 ? '1' : '0');
+            return sb.ToString();
         }
 
         /// <summary>Changes when the bag buttons must be rebuilt: what a selected bag holds, or which bags are carried.</summary>
@@ -427,6 +452,14 @@ namespace Afterfall.Presentation.UI
                 string wallName = (Gc.Session.Content.Building(wall.DefId)?.Name ?? "wall").ToLowerInvariant();
                 _detailActions.Add(UiKit.Btn($"{WallFinishRules.Verb(d.WallFinish)} the {wallName}", () => Report(Gc.FinishWall(wallId, slot)), "btn--small"));
             }
+            if (WoundRules.IsFirstAid(d))
+                for (int w = 0, shown = 0; w < Gc.Session.Wounds.Count && shown < 4; w++)
+                {
+                    if (Gc.Session.TreatProblem(w, slot).Length > 0) continue;
+                    int wound = w;
+                    shown++;
+                    _detailActions.Add(UiKit.Btn(TreatLabel(d, Gc.Session.Wounds[w]), () => Report(Gc.TreatWound(wound, slot)), "btn--small"));
+                }
         }
 
         private void RefreshDetail(Inventory inv, ItemCatalog items)
@@ -515,8 +548,10 @@ namespace Afterfall.Presentation.UI
             }
             string outdoors = OutdoorsLine(d, items);
             if (outdoors.Length > 0) lines.Add(outdoors);
+            string firstAid = WoundRules.Explain(d);
+            if (firstAid.Length > 0) lines.Add(firstAid);
             _detailText.text = string.Join("\n", lines);
-            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d);
+            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d) + WoundKey(d);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();

@@ -349,6 +349,39 @@ charger (`charge`) are in docs/VEHICLE_SYSTEM.md → Parts and fittings. The swe
 each kind by a fuelled generator and fits every part to one it suits (made to need it first: soft tyres, a battered
 body, a smashed window), changes a wheel with every jack, pumps with every foot pump and charges with the charger.
 
+## Wounds and first aid
+
+Wounds live on the survivor's body (`SurvivalState.Wounds`, saved with the vitals; `WoundRules`): a scratch, a cut, a
+deep gash, glass in the flesh or a broken bone, each on a named place. The infected's blows that get through clothing
+may leave one (the harder the blow, the likelier and worse; rolled from the saved session stream); smashing a car
+window bare-handed can leave glass in the hand; a hard crash cuts or breaks a bone.
+
+Over game hours a wound bleeds (a cut 4 health an hour, a deep gash 10, glass 2; dressed, a quarter), an uncleaned open
+wound goes bad (infection; past 10 it grows by itself, gives fever through `Sickness` and stops the wound healing; it
+shows past 25, or at once to a stethoscope), and a wound heals once nothing holds it back. Bleeding or an infection
+stops health regenerating. A broken leg slows the survivor (×0.6, splinted ×0.85); a broken arm or hand makes every
+swing cost more stamina (×2, splinted ×1.3).
+
+| Item | Does |
+|---|---|
+| Bandage, Box of Bandages, Adhesive Bandage (scratches and cuts only), First Aid Kit, Alcohol Bandage and Alcohol Ripped Sheets (they also clean) | dress: a cut stops bleeding, a deep gash bleeds at a quarter until it clots (6 h) |
+| Disinfectant, Alcohol Wipes, Cotton Alcohol-Soaked Balls | disinfect: no new infection for 3 h, or as long as the dressing put on after stays fresh (12 h) |
+| Antibiotics (and the box), Comfrey, Plantain and Wild Garlic Cataplasm | ease every infected wound (−60, a poultice −25) |
+| Suture Needle (used up) with a Suture Needle Holder or Forged Forceps | stitch a cut or gash: the bleeding stops and it heals at full speed |
+| Splint; Tongue Depressor (a hand or wrist only) | splint a broken bone so it can knit |
+| Tweezers, Forged Tweezers, Forged Forceps (`extract`) | take the glass out (nothing can be dressed over glass) |
+| Scalpel (`lance`) | lances an infection that shows: −40, and the wound bleeds again |
+| Stethoscope (`examine`) | shows every wound's infection exactly for 6 h |
+| Blunt Medical Scissors (`cut_dressing`), or any knife | cut a dirty dressing off (a fresh one cannot go on over it) |
+
+Each item's `firstAid` (`FirstAidStats`: act, strength, cleans, fits) or tool actions say what it does;
+`CatalogValidator.CheckFirstAid` checks them. `GameSession.TreatWound(wound, slot)` treats with a backpack item, and
+using a supply from the backpack treats the wound that needs it most (bleeding first); with no wound to treat, a supply
+that restores health still does. The backpack lists the wounds and offers a button for each wound a selected item can
+treat (`GameController.TreatWound`: head bowed over the wound, `BodyAction.Treat`, the treatment at the contact moment).
+The boxes of suture needles and tongue depressors are opened into needles and sticks. The sweep's `Clinic` makes a
+wound for every supply and instrument action and treats it.
+
 ## Comforts
 
 Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;

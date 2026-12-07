@@ -136,6 +136,11 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **A flat battery** charges from a running generator through a battery charger clipped on under the hood.
 - **A light bar** on the roof flashes and draws the infected from far off, a lure that eats the battery; a hood ornament marks the car as the settlement's.
 
+## 11j. Wounds and first aid
+- **Wounds that matter.** The infected's teeth and nails leave scratches, cuts and deep gashes; glass and crashes do their share. A wound bleeds, can go bad, and keeps the body from mending until it is seen to.
+- **First aid.** Dress a cut, clean a wound before it goes bad, stitch a gash with a needle and a holder, pull glass out with tweezers, splint a broken leg to walk again; antibiotics or a herbal poultice for an infection, a scalpel to lance one, a stethoscope to catch one early.
+- **Choices.** A survivor with no needle can still live through a gash: dressed, it clots in the end. Infection is the slow danger of wounds left dirty.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

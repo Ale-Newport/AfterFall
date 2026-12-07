@@ -627,6 +627,9 @@ namespace Afterfall.Presentation
         {
             ItemStack st = Session.Player.Inventory.GetSlot(slot);
             ItemDefinition def = st.IsEmpty ? null : Session.Content.Items.Get(st.ItemId);
+            // A dressing, disinfectant or splint is put on the wound that most needs it, with the hands at the wound.
+            if (def != null && def.Tool == null && Afterfall.Domain.Survival.WoundRules.IsFirstAid(def) && Session.WoundFor(slot) >= 0)
+                return TreatWound(Session.WoundFor(slot), slot);
             OpResult r = Session.UseItem(slot);
             if (r.Ok && def != null && Player.Vehicle == null && (def.Consumable != null || def.Food != null || def.Fluid != null))
             {

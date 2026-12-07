@@ -105,6 +105,11 @@ namespace Afterfall.Domain.Items
                 case "pry": return "a crowbar";
                 case "lift": return "a jack";
                 case "inflate": return "a foot pump";
+                case "extract": return "tweezers or forceps";
+                case "suture": return "a needle holder or forceps";
+                case "lance": return "a scalpel";
+                case "examine": return "a stethoscope";
+                case "cut_dressing": return "medical scissors";
                 case "boil": return "a pot";
                 case "fry": return "a frying pan";
                 case "bake": return "a baking tray";
