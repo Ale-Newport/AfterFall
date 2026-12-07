@@ -50,6 +50,32 @@ namespace Afterfall.Domain.Power
         public IReadOnlyList<PowerNetworkInfo> Networks => _networks;
         public int TopologyRebuilds { get; private set; }
 
+        /// <summary>A device plugged into a structure's network from outside it (a vehicle's battery charger): served after the structures.</summary>
+        private sealed class PlugLoad
+        {
+            public EntityId Structure;
+            public float Watts;
+            public bool Powered;
+        }
+
+        private readonly Dictionary<EntityId, PlugLoad> _plugs = new Dictionary<EntityId, PlugLoad>();
+
+        /// <summary>
+        /// Plugs <paramref name="device"/> into the network of <paramref name="structureId"/>, drawing <paramref name="watts"/>
+        /// from the next balance on (generators burn for it, batteries cover it); not saved, so its owner plugs it in again each tick.
+        /// </summary>
+        public void Plug(EntityId device, EntityId structureId, float watts)
+        {
+            if (!_plugs.TryGetValue(device, out PlugLoad p)) _plugs[device] = p = new PlugLoad();
+            p.Structure = structureId;
+            p.Watts = watts;
+        }
+
+        public void Unplug(EntityId device) => _plugs.Remove(device);
+
+        /// <summary>Whether the plugged-in device got its watts in the last balance.</summary>
+        public bool PlugPowered(EntityId device) => _plugs.TryGetValue(device, out PlugLoad p) && p.Powered;
+
         public PowerNetworkInfo NetworkOf(EntityId structureId)
         {
             if (!_world.Structures.TryGetValue(structureId, out Structure s) || s.Power == null) return null;
@@ -61,6 +87,7 @@ namespace Afterfall.Domain.Power
         public void Tick(double dt)
         {
             if (_builtVersion != _world.PowerTopologyVersion) RebuildTopology();
+            foreach (PlugLoad p in _plugs.Values) p.Powered = false;
             foreach (PowerNetworkInfo net in _networks) Balance(net, dt);
         }
 
@@ -220,6 +247,16 @@ namespace Afterfall.Domain.Power
                         ? (HasAnyGenerator(net) ? "No power: generator out of fuel or off" : "No power source on this network")
                         : $"Insufficient power: shed by priority ({available:0} W available, {totalDemand:0} W demanded)";
                 }
+            }
+
+            // Devices plugged in from outside (a charger on a vehicle's battery) come last.
+            foreach (PlugLoad p in _plugs.Values)
+            {
+                if (!net.Members.Contains(p.Structure)) continue;
+                totalDemand += p.Watts;
+                p.Powered = supplied + p.Watts <= available + 1e-3f;
+                if (p.Powered) supplied += p.Watts;
+                else unpowered++;
             }
 
             // Generators cover consumption first; surplus charges batteries; batteries cover any deficit.

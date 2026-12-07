@@ -236,6 +236,9 @@ namespace Afterfall.Domain.Items
         /// <summary>Paint, wallpaper or plaster for the inside of a wall (<c>WallFinishRules</c>); null otherwise.</summary>
         public WallFinishStats WallFinish { get; set; }
 
+        /// <summary>A part fitted to a vehicle from outside it (<c>VehicleFitRules</c>); null otherwise.</summary>
+        public Afterfall.Domain.Vehicles.VehicleFitStats VehicleFit { get; set; }
+
         /// <summary>
         /// The defensive structure it is set up as from the backpack (a folding barricade unfolded across a gap), packed up
         /// whole again (<c>CampRules.BuildingFor</c>); empty otherwise.

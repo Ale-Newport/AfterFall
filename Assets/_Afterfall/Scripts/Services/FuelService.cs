@@ -87,7 +87,7 @@ namespace Afterfall.Services
                     if (v != null && def != null)
                     {
                         litres = v.Fuel;
-                        capacity = def.FuelCapacity;
+                        capacity = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items);
                     }
                     break;
                 default:
@@ -272,9 +272,10 @@ namespace Afterfall.Services
                 case FuelPoint.Vehicle:
                     VehicleState v = _s.Vehicles.Get(e.Id);
                     VehicleDefinition def = _s.Vehicles.Def(v);
-                    float room = def.FuelCapacity - v.Fuel;
+                    float tank = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items);
+                    float room = tank - v.Fuel;
                     int g = Math.Min(dl, (int)Math.Floor(room * FuelRules.Dl + 1e-3f));
-                    v.Fuel = Math.Min(def.FuelCapacity, v.Fuel + g / (float)FuelRules.Dl);
+                    v.Fuel = Math.Min(tank, v.Fuel + g / (float)FuelRules.Dl);
                     return g;
                 default:
                     return FuelRules.ChangeCan(Bag, e.Slot, dl);

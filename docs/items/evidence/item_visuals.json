@@ -212,6 +212,7 @@
     "hockey_stick",
     "hoe",
     "holster",
+    "hood_ornament",
     "hoodie",
     "hook",
     "hose",
@@ -10403,12 +10404,12 @@
       "problem": null
     },
     "engine_door": {
-      "shape": "car_door",
+      "shape": "trunk_lid",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 364,
-      "iconCoverage": 0.401,
+      "triangles": 500,
+      "iconCoverage": 0.282,
       "problem": null
     },
     "engine_maul": {
@@ -14786,12 +14787,12 @@
       "problem": null
     },
     "hood_ornament": {
-      "shape": "car_door",
+      "shape": "hood_ornament",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 364,
-      "iconCoverage": 0.401,
+      "triangles": 988,
+      "iconCoverage": 0.341,
       "problem": null
     },
     "hoodie_down": {
@@ -28025,12 +28026,12 @@
       "problem": null
     },
     "trunk_door": {
-      "shape": "car_door",
+      "shape": "trunk_lid",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 364,
-      "iconCoverage": 0.401,
+      "triangles": 500,
+      "iconCoverage": 0.282,
       "problem": null
     },
     "tshirt": {
@@ -28718,12 +28719,12 @@
       "problem": null
     },
     "van_seats_trunk": {
-      "shape": "trunk_lid",
+      "shape": "car_seat",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 500,
-      "iconCoverage": 0.282,
+      "triangles": 2032,
+      "iconCoverage": 0.241,
       "problem": null
     },
     "varmint_rifle": {

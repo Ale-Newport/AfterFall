@@ -237,6 +237,13 @@ namespace Afterfall.Persistence
 
         /// <summary>Null in saves from before gloveboxes (an empty one is made on load).</summary>
         public InventoryDto Glovebox { get; set; }
+
+        /// <summary>Parts fitted in remembered slots (slot → item id); null when none (and in saves from before vehicle parts).</summary>
+        public Dictionary<string, string> Fitted { get; set; }
+
+        public bool LightbarOn { get; set; }
+        public string Charger { get; set; } = "";
+        public long ChargingFrom { get; set; }
     }
 
     public sealed class NodeDto

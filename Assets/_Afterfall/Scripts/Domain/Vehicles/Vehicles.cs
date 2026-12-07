@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
 
@@ -165,6 +166,17 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>The glovebox (null on vehicles without one): a separate, small inventory.</summary>
         public Inventory Glovebox { get; set; }
+
+        /// <summary>Parts fitted in the slots that change its figures or its look (slot → item id; <see cref="VehicleFitRules"/>).</summary>
+        public Dictionary<string, string> Fitted { get; set; } = new Dictionary<string, string>(StringComparer.Ordinal);
+
+        /// <summary>The fitted light bar is flashing: a lure for the infected that drains the battery.</summary>
+        public bool LightbarOn { get; set; }
+
+        /// <summary>The battery charger clipped to its battery ("" none), and the powered structure it is plugged into (None: not charging).</summary>
+        public string Charger { get; set; } = "";
+
+        public EntityId ChargingFrom { get; set; }
 
         public bool DoorOpen(int door) => (DoorsOpen & (1 << door)) != 0;
 
@@ -357,7 +369,7 @@ namespace Afterfall.Domain.Vehicles
         public static string StartProblem(VehicleState v, VehicleDefinition def, Inventory keys)
         {
             if (!HasKey(keys, v) && !v.KeyInIgnition && !v.Hotwired) return "No key. Find its key, or hotwire it (screwdriver and copper wire).";
-            if (v.Battery < 5f) return "The battery is flat. Replace it with a battery.";
+            if (v.Battery < 5f) return "The battery is flat. Charge it with a battery charger, or replace it with a battery.";
             if (v.Engine < 10f) return "The engine is wrecked. Repair it with mechanical parts and a hammer.";
             if (v.Fuel <= 0.01f) return "The tank is empty. Pour in a fuel can.";
             return "";
@@ -436,12 +448,13 @@ namespace Afterfall.Domain.Vehicles
         public static OpResult Refuel(VehicleState v, VehicleDefinition def, Inventory from)
         {
             if (from == null || from.Available(FuelItem) <= 0) return OpResult.Fail("no_fuel", "You need a fuel can.");
-            float room = def.FuelCapacity - v.Fuel;
+            float capacity = VehicleFitRules.FuelCapacity(v, def, from.Catalog);
+            float room = capacity - v.Fuel;
             if (room < 1f) return OpResult.Fail("full", "The tank is full.");
             from.TryRemove(FuelItem, 1);
             float added = Math.Min(room, LitresPerCan);
             v.Fuel += added;
-            return OpResult.Success($"Poured in {added:0} L ({v.Fuel:0}/{def.FuelCapacity:0} L).");
+            return OpResult.Success($"Poured in {added:0} L ({v.Fuel:0}/{capacity:0} L).");
         }
 
         /// <summary>What repairing a component costs (a hammer is always needed).</summary>
@@ -491,11 +504,14 @@ namespace Afterfall.Domain.Vehicles
             return OpResult.Success($"Repaired the {c.ToString().ToLowerInvariant()} ({Condition(v, c):0}%).");
         }
 
-        /// <summary>Damage from a hit at <paramref name="speed"/> m/s: the body takes most, the engine some once the body is weak.</summary>
-        public static void Crash(VehicleState v, float speed)
+        /// <summary>
+        /// Damage from a hit at <paramref name="speed"/> m/s: the body takes most, the engine some once the body is weak.
+        /// <paramref name="damageFactor"/> is what the fitted suspension lets through (<see cref="VehicleFitRules.CrashFactor"/>).
+        /// </summary>
+        public static void Crash(VehicleState v, float speed, float damageFactor = 1f)
         {
             if (speed < 4f) return;
-            float dmg = (speed - 4f) * 2.2f;
+            float dmg = (speed - 4f) * 2.2f * damageFactor;
             v.Body = Math.Max(0f, v.Body - dmg);
             if (v.Body < 40f) v.Engine = Math.Max(0f, v.Engine - dmg * 0.5f);
             if (v.Engine < 10f) v.EngineOn = false;
@@ -503,8 +519,8 @@ namespace Afterfall.Domain.Vehicles
 
         public static string Name(VehicleState v, VehicleDefinition def) => string.IsNullOrEmpty(v.LockId) ? "this " + def.Name.ToLowerInvariant() : v.LockId;
 
-        /// <summary>One line of condition for prompts and the inspect window.</summary>
-        public static string Summary(VehicleState v, VehicleDefinition def) =>
-            $"fuel {v.Fuel:0}/{def.FuelCapacity:0} L · engine {v.Engine:0}% · body {v.Body:0}% · tyres {v.Tyres:0}% · battery {v.Battery:0}%";
+        /// <summary>One line of condition for prompts and the inspect window (the tank as fitted when <paramref name="items"/> is given).</summary>
+        public static string Summary(VehicleState v, VehicleDefinition def, ItemCatalog items = null) =>
+            $"fuel {v.Fuel:0}/{(items != null ? VehicleFitRules.FuelCapacity(v, def, items) : def.FuelCapacity):0} L · engine {v.Engine:0}% · body {v.Body:0}% · tyres {v.Tyres:0}% · battery {v.Battery:0}%";
     }
 }

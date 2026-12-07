@@ -265,6 +265,29 @@ namespace Afterfall.Domain.Items
                 if (b != null && !b.IsDefensive) errors.Add($"{who}: a barricade's structure '{i.Deploys}' must be defensive.");
             }
             if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
+            if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
+        }
+
+        /// <summary>The vehicle part slots a part can go in, and what a vehicle may be asked to have for it.</summary>
+        public static readonly string[] VehicleSlots = { "tyre", "brakes", "suspension", "muffler", "tank", "trunk", "seat", "door", "lid", "hood", "window",
+                                                         "windshield", "glovebox", "lightbar", "ornament" };
+        public static readonly string[] VehicleFits = { "", "doors", "rear_doors", "roof", "hood", "cargo", "lid", "glovebox" };
+
+        /// <summary>A vehicle part names a known slot and fit, changes something, and needs only tools some item has.</summary>
+        private static void CheckVehicleFit(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            Afterfall.Domain.Vehicles.VehicleFitStats f = i.VehicleFit;
+            if (Array.IndexOf(VehicleSlots, f.Slot ?? "") < 0) errors.Add($"{who}: unknown vehicle part slot '{f.Slot}'.");
+            if (Array.IndexOf(VehicleFits, f.Fits ?? "") < 0) errors.Add($"{who}: unknown vehicle requirement '{f.Fits}'.");
+            if (f.Factor < 0f || f.Body < 0f || f.Tyres < 0f) errors.Add($"{who}: a vehicle part's figures must not be negative.");
+            if (f.Factor <= 0f && f.Body <= 0f && f.Tyres <= 0f && !f.Mends && !Afterfall.Domain.Vehicles.VehicleFitRules.Remembered(f.Slot ?? ""))
+                errors.Add($"{who}: a vehicle part must change something.");
+            foreach (string req in f.Tools ?? Array.Empty<string>())
+            {
+                bool toolExists = false;
+                foreach (ItemDefinition d in db.Items.All) toolExists |= ToolActions.Satisfies(d, req);
+                if (!toolExists) errors.Add($"{who}: no tool can '{req}' to fit it.");
+            }
         }
 
         /// <summary>A wall finish names a known finish (or is a paste that leaves something), a tool some item has, and pastes that exist.</summary>

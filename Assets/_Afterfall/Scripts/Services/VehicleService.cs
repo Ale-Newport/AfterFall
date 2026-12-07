@@ -2,8 +2,10 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Power;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 
@@ -135,7 +137,7 @@ namespace Afterfall.Services
             if (v == null) return OpResult.Fail("not_in", "Get in first.");
             if (v.EngineOn) return VehicleRules.StopEngine(v);
             OpResult r = VehicleRules.StartEngine(v, Def(v), Player.Inventory);
-            if (r.Ok) _s.EmitNoise(v.Position, Def(v).EngineNoise, "engine");
+            if (r.Ok) _s.EmitNoise(v.Position, VehicleFitRules.EngineNoise(v, Def(v), _s.Content.Items), "engine");
             return r;
         }
 
@@ -178,7 +180,8 @@ namespace Afterfall.Services
             if (!r.Ok) return r;
             Inventory inv = Player.Inventory;
             if (inv.Available(VehicleRules.FuelItem) <= 0) return OpResult.Fail("no_fuel", "You need a fuel can (or pour from a jerrycan at the filler).");
-            float room = def.FuelCapacity - v.Fuel;
+            float capacity = VehicleFitRules.FuelCapacity(v, def, _s.Content.Items);
+            float room = capacity - v.Fuel;
             if (room < 1f) return OpResult.Fail("full", "The tank is full.");
             int canDl = (int)Math.Round(VehicleRules.LitresPerCan * FuelRules.Dl);
             int roomDl = (int)Math.Floor(room * FuelRules.Dl);
@@ -190,7 +193,7 @@ namespace Afterfall.Services
             inv.TryRemove(VehicleRules.FuelItem, 1);
             v.Fuel += roomDl / (float)FuelRules.Dl;
             FuelRules.ChangeCan(inv, spareSlot, canDl - roomDl);
-            return OpResult.Success($"Poured in {roomDl / (float)FuelRules.Dl:0.0} L ({v.Fuel:0}/{def.FuelCapacity:0} L); the other {(canDl - roomDl) / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
+            return OpResult.Success($"Poured in {roomDl / (float)FuelRules.Dl:0.0} L ({v.Fuel:0}/{capacity:0} L); the other {(canDl - roomDl) / (float)FuelRules.Dl:0.0} L went into your jerrycan.");
         }
 
         public OpResult Repair(EntityId id, VehicleComponent c)
@@ -202,6 +205,78 @@ namespace Afterfall.Services
             r = VehicleRules.Repair(v, c, Player.Inventory, _s.HasTool(ToolType.Hammer), Def(v));
             if (r.Ok) _s.EmitNoise(v.Position, 9f, "repairs");
             return r;
+        }
+
+        // ------------------------------------------------------------ parts
+
+        /// <summary>
+        /// Fits the vehicle part in backpack <paramref name="slot"/> from outside, with the tools it names (in the backpack
+        /// or storage within reach, worn once each). Noisy work.
+        /// </summary>
+        public OpResult FitPart(EntityId id, int slot)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to work on it.");
+            r = VehicleFitRules.Fit(v, def, Player.Inventory, slot, _s.ToolSources());
+            if (r.Ok) _s.EmitNoise(v.Position, 9f, "repairs");
+            return r;
+        }
+
+        /// <summary>Pumps soft tyres back up with a foot pump (never past 60 %).</summary>
+        public OpResult PumpTyres(EntityId id)
+        {
+            OpResult r = Check(id, out VehicleState v, out _);
+            if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the tyres.");
+            return VehicleFitRules.Pump(v, _s.ToolSources());
+        }
+
+        /// <summary>Switches the fitted light bar's flashing on or off (from the seat or beside it).</summary>
+        public OpResult SetLightbar(EntityId id, bool on)
+        {
+            OpResult r = Check(id, out VehicleState v, out _);
+            return r.Ok ? VehicleFitRules.SetLightbar(v, on) : r;
+        }
+
+        /// <summary>Clips a battery charger from the backpack to the battery and plugs it into the nearest powered structure within reach.</summary>
+        public OpResult ClipCharger(EntityId id)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the battery.");
+            Structure plug = PowerNear(v);
+            string name = plug != null ? (_s.Content.Building(plug.DefId)?.Name ?? "socket").ToLowerInvariant() : "";
+            return VehicleFitRules.ClipCharger(v, def, Player.Inventory, plug?.Id ?? EntityId.None, name);
+        }
+
+        /// <summary>Unplugs the charger and puts it back in the backpack.</summary>
+        public OpResult UnclipCharger(EntityId id)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            if (Player.VehicleId == id) return OpResult.Fail("inside", "Get out to reach the battery.");
+            r = VehicleFitRules.UnclipCharger(v, Player.Inventory);
+            if (r.Ok) _s.Power.Unplug(v.Id);
+            return r;
+        }
+
+        /// <summary>The nearest complete structure within the charger's reach whose network has power to give (a running generator or stored charge).</summary>
+        public Structure PowerNear(VehicleState v)
+        {
+            Structure best = null;
+            float bestDistance = float.MaxValue;
+            foreach (Structure st in World.StructuresNear(v.Position, VehicleFitRules.ChargerReach))
+            {
+                if (st.Power == null || !st.IsComplete) continue;
+                PowerNetworkInfo net = _s.Power.NetworkOf(st.Id);
+                if (net == null || (net.RunningGenerators == 0 && net.StoredJoules <= 1.0)) continue;
+                float d = Vec3.DistanceXZ(st.Position, v.Position);
+                if (d > VehicleFitRules.ChargerReach || d >= bestDistance) continue;
+                best = st;
+                bestDistance = d;
+            }
+            return best;
         }
 
         /// <summary>Opens or closes one door (front-left 0, front-right 1, rear-left 2, rear-right 3); its key unlocks a locked one.</summary>
@@ -304,7 +379,7 @@ namespace Afterfall.Services
             VehicleState v = Get(id);
             if (v == null || speed < 4f) return;
             bool running = v.EngineOn;
-            VehicleRules.Crash(v, speed);
+            VehicleRules.Crash(v, speed, VehicleFitRules.CrashFactor(v, _s.Content.Items));
             if (Player.VehicleId == id && speed > 14f) _s.DamagePlayer((speed - 14f) * 2.5f, "a crash");
             if (running && !v.EngineOn) _s.Events.Publish(new Notification("The engine dies in the crash.", Severity.Warning));
         }
@@ -371,15 +446,42 @@ namespace Afterfall.Services
 
         public void Tick(double dt)
         {
+            double hours = dt * 24.0 / _s.World.Clock.DayLengthSeconds;
             foreach (VehicleState v in _s.World.Vehicles.Values)
             {
+                if (v.LightbarOn)
+                {
+                    _s.EmitNoise(v.Position, VehicleFitRules.LureRadius, "light bar");
+                    if (VehicleFitRules.DrainLightbar(v, hours))
+                        _s.Events.Publish(new Notification("A light bar flickers out: the battery is flat.", Severity.Warning));
+                }
+                if (v.ChargingFrom.IsValid) Charge(v, hours);
                 if (!v.EngineOn) continue;
                 VehicleDefinition def = _s.Content.Vehicle(v.DefId);
                 if (def == null) continue;
-                _s.EmitNoise(v.Position, def.EngineNoise, "engine");
+                _s.EmitNoise(v.Position, VehicleFitRules.EngineNoise(v, def, _s.Content.Items), "engine");
                 // Nobody is driving it (left running): it idles until the tank runs dry.
                 if (_s.Player.VehicleId != v.Id) VehicleRules.BurnFuel(v, def, 0f, 0f, dt);
             }
+        }
+
+        /// <summary>
+        /// A clipped-on charger draws its watts from the network it is plugged into and fills the battery while the network
+        /// carries it; the lead pulls out if the vehicle has moved away, and a full battery stops it.
+        /// </summary>
+        private void Charge(VehicleState v, double hours)
+        {
+            if (!_s.World.Structures.TryGetValue(v.ChargingFrom, out Structure plug) || Vec3.DistanceXZ(plug.Position, v.Position) > VehicleFitRules.ChargerReach + 0.5f)
+            {
+                v.ChargingFrom = EntityId.None;
+                _s.Power.Unplug(v.Id);
+                _s.Events.Publish(new Notification("The battery charger's lead has pulled out: the vehicle is too far from the power.", Severity.Warning));
+                return;
+            }
+            _s.Power.Plug(v.Id, v.ChargingFrom, VehicleFitRules.ChargerWatts);
+            if (!VehicleFitRules.Charge(v, hours, _s.Power.PlugPowered(v.Id))) return;
+            _s.Power.Unplug(v.Id);
+            _s.Events.Publish(new Notification("A vehicle's battery is fully charged: unclip the charger.", Severity.Info));
         }
     }
 }

@@ -25,6 +25,7 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "light_bar", ItemPose.Upright, WsLightBar);
             Add(g, "tire_pump", ItemPose.Upright, WsTirePump);
             Add(g, "glove_box", ItemPose.Upright, WsGloveBox);
+            Add(g, "hood_ornament", ItemPose.Upright, WsHoodOrnament);
             Add(g, "anvil", ItemPose.Upright, WsAnvil);
             Add(g, "bellows", ItemPose.Flat, WsBellows);
             Add(g, "blade_blank", ItemPose.Flat, WsBladeBlank, 0f, 30f);
@@ -853,6 +854,27 @@ namespace Afterfall.Presentation.Art.Items
                 new[] { 0.007f }, 5, 8, rubber);
             m.Surface = ItemSurface.Metal;
             Prim.Rod(m, Xf.Identity, new P3(0.09f, 0.01f, 0.13f), new P3(0.128f, 0.01f, 0.114f), 0.01f, 10, Brass);
+        }
+
+        /// <summary>
+        /// A chromed hood ornament: a swept comet rising from a small plinth with two backswept fins, about ten
+        /// centimetres long, nose towards +Z (as it stands on a hood).
+        /// </summary>
+        private static void WsHoodOrnament(ItemMesh m, ShapeArgs a)
+        {
+            Rgba chrome = a.C(0, "#D8DCE0"), shade = a.C(1, "#8A8F96");
+            m.Surface = ItemSurface.Metal;
+            Prim.RoundBox(m, Xf.Move(0f, 0.008f, -0.01f), 0.034f, 0.016f, 0.07f, 0.6f, shade, 12);
+            Prim.RoundBox(m, Xf.Move(0f, 0.019f, -0.01f), 0.026f, 0.008f, 0.058f, 0.6f, chrome, 12);
+            // The comet: thick at the root on the plinth, drawn forward and up to a fine point.
+            WsTube(m, Xf.Identity, new[] { new P3(0f, 0.02f, -0.035f), new P3(0f, 0.04f, -0.012f), new P3(0f, 0.062f, 0.018f), new P3(0f, 0.074f, 0.05f), new P3(0f, 0.078f, 0.072f) },
+                new[] { 0.011f, 0.012f, 0.009f, 0.005f, 0.0015f }, 5, 14, chrome);
+            // Two fins swept back from the shoulders.
+            foreach (float s in new[] { -1f, 1f })
+            {
+                Xf fin = Xf.Move(s * 0.01f, 0.05f, 0f) * Xf.RotY(s * 18f) * Xf.RotZ(s * -28f);
+                Prim.RoundBox(m, fin * Xf.Move(s * 0.012f, 0f, -0.022f), 0.026f, 0.004f, 0.05f, 0.5f, chrome, 10);
+            }
         }
 
         /// <summary>

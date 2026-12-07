@@ -130,6 +130,12 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Making a house a home.** Paint, wallpaper and plaster go on the inside of a settlement's walls: a brush for paint and wallpaper (with a bucket of paste), a trowel for plaster, nothing for spray paint. Plaster fills a damaged wall's cracks.
 - **Morale.** A colonist whose bed stands among finished walls is happier for it: a room that looks lived in is one reason more to stay.
 
+## 11i. Vehicle parts
+- **Keeping a car on the road.** Wheels go on with a jack and a lug wrench; doors, a hood, a trunk lid, seats and cargo tubs with a wrench; glass with a screwdriver. A foot pump gets soft tyres home but not worn ones.
+- **Choosing parts.** Vented brakes stop harder, heavy-duty suspension takes crashes better, a quiet muffler lets the engine be heard less far, a long-range tank and a deep cargo tub carry more; worn parts do less.
+- **A flat battery** charges from a running generator through a battery charger clipped on under the hood.
+- **A light bar** on the roof flashes and draws the infected from far off, a lure that eats the battery; a hood ornament marks the car as the settlement's.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

@@ -5254,7 +5254,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -5268,7 +5269,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -10883,7 +10885,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "charge"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -18822,7 +18826,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -20368,7 +20373,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -20381,7 +20387,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "vehicle_part"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -21936,7 +21944,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -26826,7 +26835,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -27739,7 +27749,8 @@
       "integrated": true,
       "capabilities": [
         "melee",
-        "salvage"
+        "salvage",
+        "lift"
       ],
       "sources": [
         "loot:barn",
@@ -31002,7 +31013,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -33609,7 +33621,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -33623,7 +33636,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -33637,7 +33651,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -33650,7 +33665,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "vehicle_part"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -34793,7 +34810,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -34807,7 +34825,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -34821,7 +34840,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -34835,7 +34855,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -34849,7 +34870,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -34862,7 +34884,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "vehicle_part"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -34875,7 +34899,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -35115,7 +35140,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -35129,7 +35155,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -35160,6 +35187,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "vehicle_part",
         "material"
       ],
       "sources": [
@@ -40346,7 +40374,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -40360,7 +40389,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -40373,7 +40403,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "vehicle_part"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -40385,7 +40417,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "vehicle_part"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -42173,7 +42207,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "screw"
+      ],
       "sources": [
         "table:toolbox",
         "table:workshop"
@@ -45700,7 +45737,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -45890,7 +45928,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -50147,7 +50186,9 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "melee",
+        "salvage",
+        "inflate"
       ],
       "sources": [
         "loot:workshop"
@@ -50917,7 +50958,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -51720,7 +51762,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -53000,7 +53043,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "vehicle_part"
       ],
       "sources": [
         "loot:workshop"
@@ -54541,7 +54585,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "vehicle_part"
+      ],
       "sources": [
         "loot:workshop"
       ],

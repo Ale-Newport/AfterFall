@@ -497,13 +497,22 @@
   {
     "id": "screwdriver",
     "name": "Screwdriver",
-    "description": "A flat-head screwdriver. Opens panels and gets at a car's ignition wiring.",
+    "description": "A flat-head screwdriver. Opens panels, gets at a car's ignition wiring, and drives screws: hinges, latches, a car's glass and trim.",
     "category": "Tool",
     "maxStack": 1,
     "weight": 0.15,
     "maxDurability": 0,
     "icon": "SD",
-    "color": "#C04030"
+    "color": "#C04030",
+    "tool": {
+      "type": "Weapon",
+      "damage": 5,
+      "cooldown": 0.5,
+      "range": 1.4,
+      "swing": "Stab",
+      "staminaCost": 4,
+      "actions": ["screw"]
+    }
   },
   {
     "id": "jerrycan_empty",

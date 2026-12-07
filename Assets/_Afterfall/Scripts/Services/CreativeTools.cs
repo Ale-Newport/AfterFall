@@ -304,7 +304,7 @@ namespace Afterfall.Services
             if (!Enabled) return OpResult.Fail("locked", Locked);
             if (!World.Vehicles.TryGetValue(id, out var v)) return OpResult.Fail("missing", "No such vehicle.");
             var def = _session.Content.Vehicle(v.DefId);
-            v.Fuel = def.FuelCapacity;
+            v.Fuel = Afterfall.Domain.Vehicles.VehicleFitRules.FuelCapacity(v, def, _session.Content.Items);
             v.Engine = v.Body = v.Tyres = v.Battery = 100f;
             v.WindowBroken = false;
             return OpResult.Success("Refuelled and repaired.");

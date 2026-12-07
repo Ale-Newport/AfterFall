@@ -101,6 +101,10 @@ namespace Afterfall.Domain.Items
                 case "open_can": return "a tin opener";
                 case "paint": return "a paintbrush";
                 case "plaster": return "a trowel";
+                case "wrench": return "a wrench";
+                case "pry": return "a crowbar";
+                case "lift": return "a jack";
+                case "inflate": return "a foot pump";
                 case "boil": return "a pot";
                 case "fry": return "a frying pan";
                 case "bake": return "a baking tray";

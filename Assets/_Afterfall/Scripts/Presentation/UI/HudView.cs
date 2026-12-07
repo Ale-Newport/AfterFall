@@ -131,7 +131,7 @@ namespace Afterfall.Presentation.UI
                 float kmh = (_gc.Player.Vehicle != null ? _gc.Player.Vehicle.Speed : 0f) * 3.6f;
                 string ignition = car.EngineOn ? "engine running" : "engine off";
                 string how = car.KeyInIgnition ? "key in the ignition" : car.Hotwired ? "hotwired" : Afterfall.Domain.Vehicles.VehicleRules.HasKey(p.Inventory, car) ? "your key" : "no key";
-                _vehicle.text = $"{cdef?.Name}  {kmh:0} km/h   ·   fuel {car.Fuel:0.0}/{cdef?.FuelCapacity:0} L   ·   {ignition} ({how})   ·   engine {car.Engine:0}% body {car.Body:0}% tyres {car.Tyres:0}%";
+                _vehicle.text = $"{cdef?.Name}  {kmh:0} km/h   ·   fuel {car.Fuel:0.0}/{(cdef != null ? Afterfall.Domain.Vehicles.VehicleFitRules.FuelCapacity(car, cdef, _gc.Session.Content.Items) : 0f):0} L   ·   {ignition} ({how})   ·   engine {car.Engine:0}% body {car.Body:0}% tyres {car.Tyres:0}%";
                 UiKit.SetClass(_vehicle, "warn", car.Fuel < 2f || car.Body < 25f);
             }
             Waypoint.Refresh(!tactical && !windows && !v.IsDead);

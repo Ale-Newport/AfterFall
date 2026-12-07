@@ -77,6 +77,7 @@ namespace Afterfall.Presentation
             VehicleMeshes m = MeshFactory.Vehicle(Def.Visual, paint, Def.WheelRadius);
             var model = new GameObject("Model").transform;
             model.SetParent(transform, false);
+            _model = model;
             Shapes.Mesh(model, "Body", m.Body[0], PaintMat, Vector3.zero);
             Shapes.Mesh(model, "Trim", m.Body[1], TrimMat, Vector3.zero);
             Shapes.Mesh(model, "Glass", m.Body[2], GlassMat, Vector3.zero);
@@ -117,6 +118,7 @@ namespace Afterfall.Presentation
             _glove = Panel(model, "GloveboxLid", m.Glovebox, m.GloveboxHinge, RubberMat);
             _wheelLeft = m.WheelLeft;
             _wheelRight = m.WheelRight;
+            MeasureMounts(m);
 
             float[] zs = { Def.WheelFrontZ, Def.WheelFrontZ, Def.WheelRearZ, Def.WheelRearZ };
             float[] xs = { -Def.WheelHalfTrack, Def.WheelHalfTrack, -Def.WheelHalfTrack, Def.WheelHalfTrack };
@@ -235,6 +237,7 @@ namespace Afterfall.Presentation
             float dist = Vector3.Distance(_gc.Player.transform.position, transform.position);
             SetActivePhysics(driven || dist < ActiveRange);
             UpdateLightsAndEngine(v, dt);
+            UpdateFitted(v, dt);
 
             // Doors: the driver's door swings open while someone gets in or out, others follow the saved state.
             _doorHold -= dt;
@@ -294,21 +297,23 @@ namespace Afterfall.Presentation
             bool driven = Driven;
             float fwd = ForwardSpeed;
             float motor = 0f, brake = 0f, steer = 0f;
+            // The fitted brakes bite harder or softer than the vehicle's own.
+            float brakeTorque = VehicleFitRules.BrakeTorque(v, Def, _gc.Session.Content.Items);
             bool hand = !driven || Handbrake;
             if (driven)
             {
                 float condition = Mathf.Lerp(0.45f, 1f, v.Engine / 100f);
                 if (Throttle > 0.05f)
                 {
-                    if (fwd < -0.6f) brake = Def.BrakeTorque * Throttle;
+                    if (fwd < -0.6f) brake = brakeTorque * Throttle;
                     else if (v.EngineOn && fwd * 3.6f < Def.MaxSpeedKmh) motor = Throttle * Def.MotorTorque * condition;
                 }
                 else if (Throttle < -0.05f)
                 {
-                    if (fwd > 0.6f) brake = Def.BrakeTorque * -Throttle;
+                    if (fwd > 0.6f) brake = brakeTorque * -Throttle;
                     else if (v.EngineOn && -fwd * 3.6f < 25f) motor = Throttle * Def.MotorTorque * 0.55f * condition;
                 }
-                else if (Mathf.Abs(fwd) < 0.4f) brake = Def.BrakeTorque * 0.2f;
+                else if (Mathf.Abs(fwd) < 0.4f) brake = brakeTorque * 0.2f;
                 float sens = Mathf.Lerp(1f, 0.35f, Mathf.Clamp01(Mathf.Abs(fwd) / 28f));
                 steer = Steer * Def.MaxSteerDegrees * sens;
             }
@@ -322,7 +327,7 @@ namespace Afterfall.Presentation
                 // Front-wheel drive for cars, all four for 4x4s.
                 bool powered = Def.FourWheelDrive || front;
                 w.motorTorque = powered ? motor / driven4 : 0f;
-                w.brakeTorque = brake + (hand && !front ? Def.BrakeTorque * 0.8f : 0f) + (!driven ? Def.BrakeTorque * 0.4f : 0f);
+                w.brakeTorque = brake + (hand && !front ? brakeTorque * 0.8f : 0f) + (!driven ? brakeTorque * 0.4f : 0f);
                 WheelFrictionCurve s = w.sidewaysFriction;
                 s.stiffness = 2.1f * grip;
                 w.sidewaysFriction = s;

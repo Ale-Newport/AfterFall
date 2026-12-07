@@ -9,6 +9,7 @@ using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Technology;
+using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -67,6 +68,8 @@ namespace Afterfall.Tests
             var home = new ComfortHome();
             // A wall on a foundation, to paint, paper and plaster.
             var walls = new FinishCorner(s, db, s.Player.Position + new Vec3(-20f, 0f, 0f));
+            // One vehicle of each kind beside a fuelled generator, for parts, jacks, pumps and the charger.
+            var bay = new VehicleBay(s, db, s.Player.Position + new Vec3(20f, 0f, -20f));
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -122,6 +125,10 @@ namespace Afterfall.Tests
                 if (def.Tool != null)
                     foreach (string action in FinishCorner.Actions)
                         if (def.Tool.Can(action)) Capability(e, action, () => walls.FinishUsing(def, action));
+                if (VehicleFitRules.IsPart(def)) Capability(e, "vehicle_part", () => bay.FitIt(def));
+                if (def.Tool != null && def.Tool.Can("lift")) Capability(e, "lift", () => bay.LiftWith(def));
+                if (def.Tool != null && def.Tool.Can(VehicleFitRules.InflateAction)) Capability(e, VehicleFitRules.InflateAction, () => bay.PumpWith(def));
+                if (def.Id == VehicleFitRules.ChargerItem) Capability(e, "charge", () => bay.ChargeWith(def));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -976,7 +983,7 @@ namespace Afterfall.Tests
         private sealed class CraftCorner
         {
             // Actions proven elsewhere (gathering, building, sharpening): crafting is not their evidence.
-            private static readonly HashSet<string> OtherEvidence = new HashSet<string>(StringComparer.Ordinal) { "hammer", "cut", "chop", "mine", "sharpen", "file", "till", "dig", "reap", "paint", "plaster" };
+            private static readonly HashSet<string> OtherEvidence = new HashSet<string>(StringComparer.Ordinal) { "hammer", "cut", "chop", "mine", "sharpen", "file", "till", "dig", "reap", "paint", "plaster", "lift", "inflate" };
             private readonly GameSession _s;
             private readonly ContentDatabase _db;
             private readonly Vec3 _spot;
@@ -1399,6 +1406,181 @@ namespace Afterfall.Tests
             foreach (BuildingDefinition b in db.Buildings.Values)
                 foreach (ItemAmount i in b.Cost) Add(i.ItemId, "build:" + b.Id);
             return used;
+        }
+
+        /// <summary>
+        /// One vehicle of each kind beside a fuelled generator: every vehicle part is fitted to a vehicle it suits (made to
+        /// need it first), every jack lifts one for a wheel, every foot pump pumps its tyres and the charger charges its battery.
+        /// </summary>
+        private sealed class VehicleBay
+        {
+            /// <summary>The tool actions proven at a vehicle.</summary>
+            public static readonly string[] Actions = { "lift", VehicleFitRules.InflateAction };
+
+            private readonly GameSession _s;
+            private readonly ContentDatabase _db;
+            private readonly List<VehicleState> _vehicles = new List<VehicleState>();
+
+            public VehicleBay(GameSession s, ContentDatabase db, Vec3 at)
+            {
+                _s = s;
+                _db = db;
+                var defs = new List<VehicleDefinition>(db.Vehicles.Values);
+                defs.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
+                for (int i = 0; i < defs.Count; i++)
+                {
+                    VehicleState v = VehicleService.Create(s.World, db, defs[i], at + new Vec3(i * 7f, 0f, 0f), 0f);
+                    s.World.AddVehicle(v);
+                    _vehicles.Add(v);
+                }
+                Structure gen = TestSupport.Build(s.World, "generator", at + new Vec3(0f, 0f, -5f));
+                gen.Generator.Fuel.TryAdd("fuel_can", 3);
+            }
+
+            /// <summary>Fits <paramref name="part"/> to the first vehicle it suits, with the first tool for each of its requirements.</summary>
+            public string FitIt(ItemDefinition part)
+            {
+                VehicleFitStats f = part.VehicleFit;
+                VehicleState v = Suited(f);
+                if (v == null) return "no vehicle takes it";
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                foreach (string req in f.Tools ?? Array.Empty<string>())
+                {
+                    ItemDefinition tool = FirstTool(req);
+                    if (tool == null) return "no tool can " + req;
+                    if (bag.Count(tool.Id) == 0 && !bag.TryAdd(tool.Id, 1)) return "could not hold " + tool.Id;
+                }
+                return Fit(v, part, f);
+            }
+
+            /// <summary>Changes a wheel with <paramref name="jack"/> and the first wrench, and checks the jack wore.</summary>
+            public string LiftWith(ItemDefinition jack)
+            {
+                ItemDefinition wheel = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (VehicleFitRules.IsPart(d) && d.VehicleFit.Slot == "tyre" && (wheel == null || string.CompareOrdinal(d.Id, wheel.Id) < 0)) wheel = d;
+                if (wheel == null) return "there is no wheel to change";
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!bag.TryAdd(jack.Id, 1)) return "could not hold the jack";
+                foreach (string req in wheel.VehicleFit.Tools)
+                {
+                    if (ToolActions.Satisfies(jack, req)) continue;
+                    ItemDefinition tool = FirstTool(req);
+                    if (tool == null || !bag.TryAdd(tool.Id, 1)) return "no tool can " + req;
+                }
+                if (!ToolActions.Satisfies(jack, "lift")) return "it does not lift";
+                int before = bag.GetSlot(SlotHolding(bag, jack.Id)).Durability;
+                string err = Fit(Suited(wheel.VehicleFit), wheel, wheel.VehicleFit);
+                if (err != null) return err;
+                int slot = SlotHolding(bag, jack.Id);
+                if (slot >= 0 && jack.MaxDurability > 0 && bag.GetSlot(slot).Durability >= before) return "the jack did not wear";
+                return null;
+            }
+
+            /// <summary>Pumps soft tyres with <paramref name="pump"/>.</summary>
+            public string PumpWith(ItemDefinition pump)
+            {
+                VehicleState v = _vehicles[0];
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!bag.TryAdd(pump.Id, 1)) return "could not hold the pump";
+                Ready(v);
+                v.Tyres = 30f;
+                OpResult r = _s.Vehicles.PumpTyres(v.Id);
+                if (!r.Ok) return "pumping was refused: " + r.Message;
+                if (v.Tyres <= 30f) return "the tyres did not come up";
+                bag.ClearAll();
+                return null;
+            }
+
+            /// <summary>Clips <paramref name="charger"/> to a flat-ish battery by the generator, lets it charge a little, and unclips it.</summary>
+            public string ChargeWith(ItemDefinition charger)
+            {
+                VehicleState v = _vehicles[0];
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!bag.TryAdd(charger.Id, 1)) return "could not hold the charger";
+                Ready(v);
+                v.Battery = 40f;
+                v.HoodOpen = true;
+                // The network must have been balanced once to know it has power.
+                TestSupport.Run(_s, 1.0, 0.25);
+                OpResult r = _s.Vehicles.ClipCharger(v.Id);
+                if (!r.Ok) return "clipping on was refused: " + r.Message;
+                TestSupport.Run(_s, 3.0, 0.25);
+                if (v.Battery <= 40f) return "the battery did not charge";
+                OpResult off = _s.Vehicles.UnclipCharger(v.Id);
+                if (!off.Ok || bag.Count(charger.Id) != 1) return "the charger did not come back: " + off.Message;
+                bag.ClearAll();
+                return null;
+            }
+
+            private VehicleState Suited(VehicleFitStats f)
+            {
+                foreach (VehicleState v in _vehicles)
+                    if (VehicleFitRules.Suits(_db.Vehicle(v.DefId), f).Length == 0) return v;
+                return null;
+            }
+
+            /// <summary>Puts the vehicle back as found and stands the survivor beside it.</summary>
+            private void Ready(VehicleState v)
+            {
+                v.EngineOn = false;
+                v.LightbarOn = false;
+                v.Locked = false;
+                v.Charger = "";
+                v.ChargingFrom = EntityId.None;
+                _s.Power.Unplug(v.Id);
+                v.Fitted.Clear();
+                v.Storage.ClearAll();
+                v.Glovebox?.ClearAll();
+                VehicleFitRules.ApplyCapacities(v, _db.Vehicle(v.DefId), _db.Items);
+                _s.Player.VehicleId = EntityId.None;
+                _s.Player.Position = v.Position + new Vec3(_db.Vehicle(v.DefId).SizeX * 0.5f + 1f, 0f, 0f);
+                _s.Player.NextActionTime = 0;
+            }
+
+            /// <summary>Makes the vehicle need the part, fits it, and checks what it changed.</summary>
+            private string Fit(VehicleState v, ItemDefinition part, VehicleFitStats f)
+            {
+                VehicleDefinition def = _db.Vehicle(v.DefId);
+                Ready(v);
+                v.Tyres = 10f;
+                v.Body = 40f;
+                v.WindowBroken = f.Mends;
+                v.Fuel = 0f;
+                Inventory bag = _s.Player.Inventory;
+                if (!bag.TryAdd(part.Id, 1, -1, NewItems.StateOf(part))) return "could not hold it";
+                OpResult r = _s.Vehicles.FitPart(v.Id, SlotHolding(bag, part.Id));
+                if (!r.Ok) return "fitting was refused: " + r.Message;
+                if (bag.Count(part.Id) != 0) return "the part did not go on";
+                if (f.Tyres > 0f && v.Tyres <= 10f) return "the tyres did not change";
+                if (f.Body > 0f && v.Body <= 40f) return "the body did not change";
+                if (f.Mends && v.WindowBroken) return "the window was not mended";
+                if (VehicleFitRules.Remembered(f.Slot))
+                {
+                    if (!v.Fitted.TryGetValue(f.Slot, out string fitted) || fitted != part.Id) return "the vehicle does not remember it";
+                    float factor = f.Factor > 0f ? f.Factor : 1f;
+                    if (f.Slot == VehicleFitRules.Tank && Math.Abs(VehicleFitRules.FuelCapacity(v, def, _db.Items) - def.FuelCapacity * factor) > 1e-3f) return "the tank did not change";
+                    if (f.Slot == VehicleFitRules.Trunk && Math.Abs(v.Storage.MaxWeight - def.StorageMaxWeight * factor) > 1e-3f) return "the cargo did not change";
+                    if (f.Slot == VehicleFitRules.GloveboxSlot && Math.Abs(v.Glovebox.MaxWeight - def.GloveboxMaxWeight * factor) > 1e-3f) return "the glovebox did not change";
+                    if (f.Slot == VehicleFitRules.Ornament && !v.Claimed) return "the ornament did not claim it";
+                    if (f.Slot == VehicleFitRules.Lightbar && !_s.Vehicles.SetLightbar(v.Id, true).Ok) return "the light bar would not switch on";
+                }
+                Ready(v);
+                bag.ClearAll();
+                return null;
+            }
+
+            private ItemDefinition FirstTool(string requirement)
+            {
+                ItemDefinition best = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (ToolActions.Satisfies(d, requirement) && (best == null || string.CompareOrdinal(d.Id, best.Id) < 0)) best = d;
+                return best;
+            }
         }
     }
 }

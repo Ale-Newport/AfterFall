@@ -1,8 +1,8 @@
 [
  {
   "id": "big_gas_tank",
-  "name": "Big Gas Tank",
-  "description": "Big Gas Tank. A vehicle part.",
+  "name": "Long-Range Fuel Tank",
+  "description": "Long-Range Fuel Tank. A deep tank that fills the spare-wheel well: fitted, the vehicle holds 40 % more fuel.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "gas_tank",
@@ -14,9 +14,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 8.779,
+  "weight": 16.0,
   "maxDurability": 0,
-  "icon": "BG",
+  "icon": "LF",
   "color": "#5E6166",
   "art": {
    "shape": "gas_tank",
@@ -32,14 +32,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "tank",
+   "factor": 1.4,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:4"
   ]
  },
  {
   "id": "big_trunk",
-  "name": "Big Trunk",
-  "description": "Big Trunk. A vehicle part.",
+  "name": "Deep Cargo Tub",
+  "description": "Deep Cargo Tub. A deep, ribbed floor for a trunk or bed: fitted, it carries 30 % more.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",
@@ -51,9 +59,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 10.232,
+  "weight": 13.0,
   "maxDurability": 0,
-  "icon": "BT",
+  "icon": "DC",
   "color": "#26262A",
   "art": {
    "shape": "trunk_lid",
@@ -69,14 +77,23 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "trunk",
+   "factor": 1.3,
+   "body": 4,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "cargo"
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:4"
   ]
  },
  {
   "id": "car_battery_charger",
   "name": "Car Battery Charger",
-  "description": "Car Battery Charger. A vehicle part.",
+  "description": "Car Battery Charger. Clipped to a vehicle's battery and plugged into a powered network within 8 m (a running generator or a charged battery bank), it charges the battery to full in an hour of game time.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "battery",
@@ -86,7 +103,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.474,
+  "weight": 3.5,
   "maxDurability": 0,
   "icon": "CB",
   "color": "#26262A",
@@ -110,8 +127,8 @@
  },
  {
   "id": "engine_door",
-  "name": "Engine Door",
-  "description": "Engine Door. A vehicle part.",
+  "name": "Car Hood",
+  "description": "Car Hood. A bonnet panel and its hinges: bolted on in place of a battered one, the body +12.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",
@@ -123,12 +140,12 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 9.827,
+  "weight": 14.0,
   "maxDurability": 0,
-  "icon": "ED",
+  "icon": "CH",
   "color": "#26262A",
   "art": {
-   "shape": "car_door",
+   "shape": "trunk_lid",
    "colors": [
     "#26262A"
    ]
@@ -141,14 +158,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "hood",
+   "body": 12,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "hood"
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:4"
   ]
  },
  {
   "id": "front_car_door",
   "name": "Front Car Door",
-  "description": "Front Car Door. A vehicle part.",
+  "description": "Front Car Door. A front door with its glass and hinges: bolted on in place of a battered one, the body +15.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",
@@ -160,7 +185,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 11.029,
+  "weight": 18.0,
   "maxDurability": 0,
   "icon": "FC",
   "color": "#8A8F96",
@@ -178,14 +203,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "door",
+   "body": 15,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "doors"
+  },
   "salvage": [
    "scrap_metal:4"
   ]
  },
  {
   "id": "front_window",
-  "name": "Front Window",
-  "description": "Front Window. A vehicle part.",
+  "name": "Front Door Glass",
+  "description": "Front Door Glass. A side window for a front door: screwed into a door whose glass was smashed, it can be locked again.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "window",
@@ -197,9 +230,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 6.979,
+  "weight": 3.5,
   "maxDurability": 0,
-  "icon": "FW",
+  "icon": "FD",
   "color": "#5E6166",
   "art": {
    "shape": "windshield",
@@ -214,12 +247,21 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "window",
+   "body": 3,
+   "tools": [
+    "screw"
+   ],
+   "fits": "doors",
+   "mends": true
+  }
  },
  {
   "id": "glove_box",
-  "name": "Box of Gloves",
-  "description": "Box of Gloves. A vehicle part.",
+  "name": "Glove Compartment",
+  "description": "Glove Compartment. A deep moulded box and its latch: screwed in behind the dash, the glovebox holds half as much again.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "other",
@@ -231,9 +273,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.589,
+  "weight": 2.5,
   "maxDurability": 0,
-  "icon": "BO",
+  "icon": "GC",
   "color": "#26262A",
   "art": {
    "shape": "glove_box",
@@ -249,6 +291,14 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "glovebox",
+   "factor": 1.5,
+   "tools": [
+    "screw"
+   ],
+   "fits": "glovebox"
+  },
   "salvage": [
    "scrap_metal:1"
   ]
@@ -256,7 +306,7 @@
  {
   "id": "hood_ornament",
   "name": "Hood Ornament",
-  "description": "Hood Ornament. A vehicle part.",
+  "description": "Hood Ornament. A chromed figure for the front of a hood: fitted, it marks the vehicle as your settlement's.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "hood",
@@ -268,13 +318,14 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 8.862,
+  "weight": 0.4,
   "maxDurability": 0,
   "icon": "HO",
   "color": "#8A8F96",
   "art": {
-   "shape": "car_door",
+   "shape": "hood_ornament",
    "colors": [
+    "#D8DCE0",
     "#8A8F96"
    ]
   },
@@ -286,8 +337,12 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "ornament",
+   "fits": "hood"
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:1"
   ]
  },
  {
@@ -357,7 +412,7 @@
  {
   "id": "lightbar",
   "name": "Light Bar",
-  "description": "Light Bar. A vehicle part.",
+  "description": "Light Bar. A bar of flashing lamps for a roof: fitted, switched on, its flashing draws the infected from far off, a lure to lead them away. It drains the battery.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "light",
@@ -370,7 +425,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.453,
+  "weight": 6.0,
   "maxDurability": 0,
   "icon": "LB",
   "color": "#26262A",
@@ -388,8 +443,15 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "lightbar",
+   "tools": [
+    "screw"
+   ],
+   "fits": "roof"
+  },
   "salvage": [
-   "scrap_metal:1"
+   "scrap_metal:2"
   ]
  },
  {
@@ -457,8 +519,8 @@
  },
  {
   "id": "modern_brake",
-  "name": "Modern Brake",
-  "description": "Modern Brake. A vehicle part.",
+  "name": "Vented Brakes",
+  "description": "Vented Brakes. Drilled discs and four-pot calipers: fitted, the vehicle stops a fifth harder.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "brakes",
@@ -470,9 +532,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.643,
+  "weight": 5.0,
   "maxDurability": 0,
-  "icon": "MB",
+  "icon": "VB",
   "color": "#26262A",
   "art": {
    "shape": "brake_disc",
@@ -488,15 +550,23 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "brakes",
+   "factor": 1.2,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1",
+   "scrap_metal:2",
    "mechanical_parts:1"
   ]
  },
  {
   "id": "modern_car_muffler",
-  "name": "Modern Car Muffler",
-  "description": "Modern Car Muffler. A vehicle part.",
+  "name": "Quiet Muffler",
+  "description": "Quiet Muffler. A packed, double-chambered silencer: fitted, the engine is heard 30 % less far.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -508,9 +578,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 4.114,
+  "weight": 6.5,
   "maxDurability": 0,
-  "icon": "MC",
+  "icon": "QM",
   "color": "#5E6166",
   "art": {
    "shape": "muffler",
@@ -526,14 +596,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "muffler",
+   "factor": 0.7,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1"
+   "scrap_metal:2"
   ]
  },
  {
   "id": "modern_suspension",
-  "name": "Modern Suspension",
-  "description": "Modern Suspension. A vehicle part.",
+  "name": "Heavy-Duty Suspension",
+  "description": "Heavy-Duty Suspension. Gas struts and stiff springs: fitted, the vehicle takes 30 % less damage in a crash.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "suspension",
@@ -545,9 +623,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.544,
+  "weight": 6.5,
   "maxDurability": 0,
-  "icon": "MS",
+  "icon": "HS",
   "color": "#8A8F96",
   "art": {
    "shape": "spring",
@@ -563,14 +641,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "suspension",
+   "factor": 0.7,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1"
+   "scrap_metal:2"
   ]
  },
  {
   "id": "modern_tire",
-  "name": "Modern Tire",
-  "description": "Modern Tire. A vehicle part.",
+  "name": "Performance Wheel",
+  "description": "Performance Wheel. A deep-treaded radial on an alloy rim: with a jack and a wrench it replaces the worst wheel (tyres +30).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -582,9 +668,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 7.583,
+  "weight": 16.0,
   "maxDurability": 0,
-  "icon": "MT",
+  "icon": "PW",
   "color": "#5E6166",
   "art": {
    "shape": "tire",
@@ -599,12 +685,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "tyre",
+   "tyres": 30,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  }
  },
  {
   "id": "normal_brake",
-  "name": "Normal Brake",
-  "description": "Normal Brake. A vehicle part.",
+  "name": "Brakes",
+  "description": "Brakes. A disc, a caliper and pads: fitted with a jack and a wrench, the vehicle stops as it should.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "brakes",
@@ -616,9 +710,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 4.138,
+  "weight": 4.5,
   "maxDurability": 0,
-  "icon": "NB",
+  "icon": "B",
   "color": "#26262A",
   "art": {
    "shape": "brake_disc",
@@ -634,15 +728,23 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "brakes",
+   "factor": 1.0,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1",
+   "scrap_metal:2",
    "mechanical_parts:1"
   ]
  },
  {
   "id": "normal_car_muffler",
-  "name": "Normal Car Muffler",
-  "description": "Normal Car Muffler. A vehicle part.",
+  "name": "Muffler",
+  "description": "Muffler. A sound silencer box: fitted, the engine is heard 15 % less far.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -654,9 +756,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 4.222,
+  "weight": 7.0,
   "maxDurability": 0,
-  "icon": "NC",
+  "icon": "M",
   "color": "#5E6166",
   "art": {
    "shape": "muffler",
@@ -672,14 +774,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "muffler",
+   "factor": 0.85,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1"
+   "scrap_metal:2"
   ]
  },
  {
   "id": "normal_car_seat",
-  "name": "Normal Car Seat",
-  "description": "Normal Car Seat. A vehicle part.",
+  "name": "Car Seat",
+  "description": "Car Seat. A sprung seat on its runners: bolted in, the rear seats are back where they were (body +5).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "seat",
@@ -691,9 +801,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 9.491,
+  "weight": 14.0,
   "maxDurability": 0,
-  "icon": "NC",
+  "icon": "CS",
   "color": "#26262A",
   "art": {
    "shape": "car_seat",
@@ -709,6 +819,15 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "seat",
+   "factor": 1.0,
+   "body": 5,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "doors"
+  },
   "salvage": [
    "cloth:2",
    "scrap_metal:1"
@@ -716,8 +835,8 @@
  },
  {
   "id": "normal_gas_tank",
-  "name": "Normal Gas Tank",
-  "description": "Normal Gas Tank. A vehicle part.",
+  "name": "Fuel Tank",
+  "description": "Fuel Tank. A sound tank and its straps: fitted, the vehicle holds its proper load of fuel.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "gas_tank",
@@ -729,9 +848,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 11.428,
+  "weight": 12.0,
   "maxDurability": 0,
-  "icon": "NG",
+  "icon": "FT",
   "color": "#8A8F96",
   "art": {
    "shape": "gas_tank",
@@ -747,14 +866,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "tank",
+   "factor": 1.0,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
    "scrap_metal:4"
   ]
  },
  {
   "id": "normal_suspension",
-  "name": "Normal Suspension",
-  "description": "Normal Suspension. A vehicle part.",
+  "name": "Shock Absorbers",
+  "description": "Shock Absorbers. A set of springs and dampers: fitted, the vehicle takes 15 % less damage in a crash.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "suspension",
@@ -766,9 +893,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.765,
+  "weight": 6.0,
   "maxDurability": 0,
-  "icon": "NS",
+  "icon": "SA",
   "color": "#26262A",
   "art": {
    "shape": "spring",
@@ -784,14 +911,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "suspension",
+   "factor": 0.85,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1"
+   "scrap_metal:2"
   ]
  },
  {
   "id": "normal_tire",
-  "name": "Normal Tire",
-  "description": "Normal Tire. A vehicle part.",
+  "name": "Wheel",
+  "description": "Wheel. A sound tyre on its rim: with a jack and a wrench it replaces the worst wheel (tyres +25).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -803,9 +938,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 8.13,
+  "weight": 15.0,
   "maxDurability": 0,
-  "icon": "NT",
+  "icon": "W",
   "color": "#8A8F96",
   "art": {
    "shape": "tire",
@@ -820,12 +955,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "tyre",
+   "tyres": 25,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  }
  },
  {
   "id": "normal_trunk",
-  "name": "Normal Trunk",
-  "description": "Normal Trunk. A vehicle part.",
+  "name": "Cargo Tub",
+  "description": "Cargo Tub. A sound floor for a trunk or bed: fitted, it carries its proper load.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",
@@ -837,9 +980,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 8.533,
+  "weight": 11.0,
   "maxDurability": 0,
-  "icon": "NT",
+  "icon": "CT",
   "color": "#26262A",
   "art": {
    "shape": "trunk_lid",
@@ -855,14 +998,23 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "trunk",
+   "factor": 1.0,
+   "body": 4,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "cargo"
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:4"
   ]
  },
  {
   "id": "old_brake",
-  "name": "Old Brake",
-  "description": "Old Brake. A vehicle part.",
+  "name": "Worn Brakes",
+  "description": "Worn Brakes. Drums and shoes from an old car: fitted, it stops at 85 % of its proper bite.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "brakes",
@@ -874,9 +1026,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 3.828,
+  "weight": 4.0,
   "maxDurability": 0,
-  "icon": "OB",
+  "icon": "WB",
   "color": "#26262A",
   "art": {
    "shape": "brake_disc",
@@ -892,6 +1044,14 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "brakes",
+   "factor": 0.85,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
    "scrap_metal:1",
    "mechanical_parts:1"
@@ -899,8 +1059,8 @@
  },
  {
   "id": "old_car_muffler",
-  "name": "Old Car Muffler",
-  "description": "Old Car Muffler. A vehicle part.",
+  "name": "Rusted Muffler",
+  "description": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15 % further away.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "muffler",
@@ -912,9 +1072,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 4.346,
+  "weight": 8.0,
   "maxDurability": 0,
-  "icon": "OC",
+  "icon": "RM",
   "color": "#26262A",
   "art": {
    "shape": "muffler",
@@ -930,14 +1090,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "muffler",
+   "factor": 1.15,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:1"
+   "scrap_metal:3"
   ]
  },
  {
   "id": "old_tire",
-  "name": "Old Tire",
-  "description": "Old Tire. A vehicle part.",
+  "name": "Worn Wheel",
+  "description": "Worn Wheel. A tyre with little tread left, on its rim: with a jack and a wrench it replaces the worst wheel (tyres +20).",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "tire",
@@ -949,9 +1117,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 7.177,
+  "weight": 14.0,
   "maxDurability": 0,
-  "icon": "OT",
+  "icon": "WW",
   "color": "#8A8F96",
   "art": {
    "shape": "tire",
@@ -966,12 +1134,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "tyre",
+   "tyres": 20,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  }
  },
  {
   "id": "rear_car_door",
   "name": "Rear Car Door",
-  "description": "Rear Car Door. A vehicle part.",
+  "description": "Rear Car Door. A rear door with its glass and hinges: on a four-door, bolted on in place of a battered one, the body +15.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",
@@ -983,7 +1159,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 11.207,
+  "weight": 17.0,
   "maxDurability": 0,
   "icon": "RC",
   "color": "#5E6166",
@@ -1001,14 +1177,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "door",
+   "body": 15,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "rear_doors"
+  },
   "salvage": [
    "scrap_metal:4"
   ]
  },
  {
   "id": "rear_car_door_double",
-  "name": "Rear Car Door Double",
-  "description": "Rear Car Door Double. A vehicle part.",
+  "name": "Rear Van Doors",
+  "description": "Rear Van Doors. A pair of rear doors on one frame: on a four-door, bolted on in place of battered ones, the body +20.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",
@@ -1020,9 +1204,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 11.361,
+  "weight": 22.0,
   "maxDurability": 0,
-  "icon": "RC",
+  "icon": "RV",
   "color": "#8A8F96",
   "art": {
    "shape": "car_door",
@@ -1038,14 +1222,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "door",
+   "body": 20,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "rear_doors"
+  },
   "salvage": [
    "scrap_metal:4"
   ]
  },
  {
   "id": "rear_window",
-  "name": "Rear Window",
-  "description": "Rear Window. A vehicle part.",
+  "name": "Rear Door Glass",
+  "description": "Rear Door Glass. A side window for a rear door: screwed into a door whose glass was smashed, it can be locked again.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "window",
@@ -1057,9 +1249,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 9.135,
+  "weight": 3.0,
   "maxDurability": 0,
-  "icon": "RW",
+  "icon": "RD",
   "color": "#8A8F96",
   "art": {
    "shape": "windshield",
@@ -1074,12 +1266,21 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "window",
+   "body": 3,
+   "tools": [
+    "screw"
+   ],
+   "fits": "rear_doors",
+   "mends": true
+  }
  },
  {
   "id": "rear_windshield",
-  "name": "Rear Windshield",
-  "description": "Rear Windshield. A vehicle part.",
+  "name": "Rear Window",
+  "description": "Rear Window. The back glass and its seal: fitted in place of a cracked one, the body +8.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "window",
@@ -1091,7 +1292,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 7.847,
+  "weight": 9.0,
   "maxDurability": 0,
   "icon": "RW",
   "color": "#8A8F96",
@@ -1108,12 +1309,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "windshield",
+   "body": 8,
+   "tools": [
+    "screw"
+   ],
+   "fits": "doors"
+  }
  },
  {
   "id": "small_gas_tank",
-  "name": "Small Gas Tank",
-  "description": "Small Gas Tank. A vehicle part.",
+  "name": "Small Fuel Tank",
+  "description": "Small Fuel Tank. Fitted in place of the old one, the vehicle holds three quarters of its fuel.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "gas_tank",
@@ -1125,9 +1334,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 10.894,
+  "weight": 9.0,
   "maxDurability": 0,
-  "icon": "SG",
+  "icon": "SF",
   "color": "#8A8F96",
   "art": {
    "shape": "gas_tank",
@@ -1143,14 +1352,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "tank",
+   "factor": 0.75,
+   "tools": [
+    "lift",
+    "wrench"
+   ]
+  },
   "salvage": [
-   "scrap_metal:4"
+   "scrap_metal:3"
   ]
  },
  {
   "id": "small_trunk",
-  "name": "Small Trunk",
-  "description": "Small Trunk. A vehicle part.",
+  "name": "Shallow Cargo Tub",
+  "description": "Shallow Cargo Tub. A pressed-steel floor for a trunk or bed: fitted, it carries 80 % of the usual load.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",
@@ -1162,9 +1379,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 9.904,
+  "weight": 9.0,
   "maxDurability": 0,
-  "icon": "ST",
+  "icon": "SC",
   "color": "#8A8F96",
   "art": {
    "shape": "trunk_lid",
@@ -1180,26 +1397,38 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "trunk",
+   "factor": 0.8,
+   "body": 4,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "cargo"
+  },
   "salvage": [
    "scrap_metal:3"
   ]
  },
  {
   "id": "tire_pump",
-  "name": "Tire Pump",
-  "description": "Tire Pump. A vehicle part.",
-  "category": "Mechanical",
+  "name": "Foot Pump",
+  "description": "Foot Pump. Pumps up soft tyres: worn tyres below 60 % come back up by 20, never past 60.",
+  "category": "Tool",
   "family": "vehicle_part",
   "subcategory": "tire",
   "rarity": "common",
   "reference": [
    "Base.TirePump"
   ],
-  "handling": "carried",
+  "handling": "one_hand",
   "maxStack": 1,
-  "weight": 7.742,
-  "maxDurability": 0,
-  "icon": "TP",
+  "weight": 2.5,
+  "maxDurability": 230,
+  "tags": [
+   "tool"
+  ],
+  "icon": "FP",
   "color": "#26262A",
   "art": {
    "shape": "tire_pump",
@@ -1215,15 +1444,30 @@
     "max": 1
    }
   ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "inflate"
+   ]
+  },
   "salvage": [
-   "scrap_metal:3",
+   "scrap_metal:1",
    "mechanical_parts:1"
   ]
  },
  {
   "id": "trailer_trunk",
-  "name": "Trailer Trunk",
-  "description": "Trailer Trunk. A vehicle part.",
+  "name": "Cargo Box",
+  "description": "Cargo Box. A boxed frame with raised sides, off a trailer: bolted into a trunk or bed, it carries 60 % more.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "trunk",
@@ -1235,9 +1479,9 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 10.079,
+  "weight": 15.0,
   "maxDurability": 0,
-  "icon": "TT",
+  "icon": "CB",
   "color": "#26262A",
   "art": {
    "shape": "trunk_lid",
@@ -1253,14 +1497,23 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "trunk",
+   "factor": 1.6,
+   "body": 4,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "cargo"
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:4"
   ]
  },
  {
   "id": "trunk_door",
-  "name": "Trunk Door",
-  "description": "Trunk Door. A vehicle part.",
+  "name": "Trunk Lid",
+  "description": "Trunk Lid. A lid or tailgate and its hinges: bolted on in place of a battered one, the body +12.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "door",
@@ -1272,12 +1525,12 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 9.642,
+  "weight": 12.0,
   "maxDurability": 0,
-  "icon": "TD",
+  "icon": "TL",
   "color": "#5E6166",
   "art": {
-   "shape": "car_door",
+   "shape": "trunk_lid",
    "colors": [
     "#5E6166"
    ]
@@ -1290,14 +1543,22 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "lid",
+   "body": 12,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "lid"
+  },
   "salvage": [
-   "scrap_metal:3"
+   "scrap_metal:4"
   ]
  },
  {
   "id": "van_seats_trunk",
-  "name": "Van Seats Trunk",
-  "description": "Van Seats Trunk. A vehicle part.",
+  "name": "Fold-Flat Rear Seats",
+  "description": "Fold-Flat Rear Seats. Seats that fold into a load floor: bolted into a four-door, it carries a quarter more.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "seat",
@@ -1307,12 +1568,12 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 11.341,
+  "weight": 20.0,
   "maxDurability": 0,
-  "icon": "VS",
+  "icon": "FR",
   "color": "#8A8F96",
   "art": {
-   "shape": "trunk_lid",
+   "shape": "car_seat",
    "colors": [
     "#8A8F96"
    ]
@@ -1325,14 +1586,23 @@
     "max": 1
    }
   ],
+  "vehicleFit": {
+   "slot": "seat",
+   "factor": 1.25,
+   "tools": [
+    "wrench"
+   ],
+   "fits": "rear_doors"
+  },
   "salvage": [
-   "scrap_metal:4"
+   "cloth:2",
+   "scrap_metal:1"
   ]
  },
  {
   "id": "windshield",
   "name": "Windshield",
-  "description": "Windshield. A vehicle part.",
+  "description": "Windshield. Laminated front glass and its seal: fitted in place of a cracked one, the body +10.",
   "category": "Mechanical",
   "family": "vehicle_part",
   "subcategory": "window",
@@ -1344,7 +1614,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 7.499,
+  "weight": 12.0,
   "maxDurability": 0,
   "icon": "W",
   "color": "#26262A",
@@ -1361,6 +1631,14 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "vehicleFit": {
+   "slot": "windshield",
+   "body": 10,
+   "tools": [
+    "screw"
+   ],
+   "fits": "doors"
+  }
  }
 ]

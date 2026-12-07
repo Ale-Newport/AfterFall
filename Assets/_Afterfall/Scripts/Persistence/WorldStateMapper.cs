@@ -108,7 +108,9 @@ namespace Afterfall.Persistence
                     Engine = v.Engine, Body = v.Body, Tyres = v.Tyres, Battery = v.Battery, Locked = v.Locked, LockId = v.LockId,
                     KeyInIgnition = v.KeyInIgnition, Hotwired = v.Hotwired, WindowBroken = v.WindowBroken, EngineOn = v.EngineOn,
                     DoorsOpen = v.DoorsOpen, TrunkOpen = v.TrunkOpen, HoodOpen = v.HoodOpen, GloveboxOpen = v.GloveboxOpen, Known = v.Known, Claimed = v.Claimed, OdometerMetres = v.OdometerMetres,
-                    DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null
+                    DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null,
+                    Fitted = v.Fitted != null && v.Fitted.Count > 0 ? new Dictionary<string, string>(v.Fitted, StringComparer.Ordinal) : null,
+                    LightbarOn = v.LightbarOn, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value
                 });
             }
             MapNavigation nav = w.Navigation;
@@ -481,14 +483,23 @@ namespace Afterfall.Persistence
                     Engine = vd.Engine, Body = vd.Body, Tyres = vd.Tyres, Battery = vd.Battery, Locked = vd.Locked, LockId = vd.LockId ?? "",
                     KeyInIgnition = vd.KeyInIgnition, Hotwired = vd.Hotwired, WindowBroken = vd.WindowBroken, EngineOn = vd.EngineOn,
                     DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
-                    DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? ""
+                    DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? "",
+                    LightbarOn = vd.LightbarOn, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom)
                 };
+                // Parts that are no longer in the catalogue drop out (the vehicle's own part is back).
+                foreach (KeyValuePair<string, string> kv in vd.Fitted ?? new Dictionary<string, string>())
+                {
+                    if (content.Items.TryGet(kv.Value, out ItemDefinition fittedPart) && fittedPart.VehicleFit != null) v.Fitted[kv.Key] = kv.Value;
+                    else warnings?.Add($"A vehicle's fitted '{kv.Value}' is no longer a vehicle part.");
+                }
+                if (!v.Fitted.ContainsKey(Afterfall.Domain.Vehicles.VehicleFitRules.Lightbar)) v.LightbarOn = false;
                 var vdef = content.Vehicle(vd.DefId);
                 v.Storage = FromDto(vd.Storage, content, null, warnings) ?? new Inventory(w.Ids.Allocate(), content.Items, vdef.StorageSlots, vdef.StorageMaxWeight, null, vdef.Name + " trunk");
                 // Saves from before gloveboxes get an empty one (with a fresh id above every saved one).
                 if (vdef.HasGlovebox)
                     v.Glovebox = FromDto(vd.Glovebox, content, InventoryFilter.Small(vdef.GloveboxItemWeight), warnings)
                         ?? new Inventory(w.Ids.Allocate(), content.Items, vdef.GloveboxSlots, vdef.GloveboxMaxWeight, InventoryFilter.Small(vdef.GloveboxItemWeight), vdef.Name + " glovebox");
+                Afterfall.Domain.Vehicles.VehicleFitRules.ApplyCapacities(v, vdef, content.Items);
                 w.AddVehicle(v);
             }
             if (w.Player != null && w.Player.InVehicle && !w.Vehicles.ContainsKey(w.Player.VehicleId)) w.Player.VehicleId = EntityId.None;

@@ -225,7 +225,7 @@ namespace Afterfall.Presentation
             if (v == null) return null;
             Aimed a = Current(gc);
             string act = PromptFor(gc, v, a);
-            return $"{act}\n{Def.Name}: {VehicleRules.Summary(v, Def)}";
+            return $"{act}\n{Def.Name}: {VehicleRules.Summary(v, Def, _gc.Session.Content.Items)}";
         }
 
         private string PromptFor(GameController gc, VehicleState v, Aimed a)
@@ -269,7 +269,7 @@ namespace Afterfall.Presentation
         private string FillerPrompt(GameController gc, VehicleState v)
         {
             Inventory bag = gc.Session.Player.Inventory;
-            string tank = $"Fuel filler ({v.Fuel:0.0}/{Def.FuelCapacity:0} L)";
+            string tank = $"Fuel filler ({v.Fuel:0.0}/{VehicleFitRules.FuelCapacity(v, Def, _gc.Session.Content.Items):0} L)";
             int full = FuelRules.CanWithFuel(bag);
             int room = FuelRules.CanWithRoom(bag);
             string pour = full >= 0 ? $"[E] Pour from your jerrycan ({FuelRules.CanLitres(bag.GetSlot(full)):0.0} L)"

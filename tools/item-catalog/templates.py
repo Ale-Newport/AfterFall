@@ -27,12 +27,15 @@ IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "d
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
+# Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
+IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
+VEHICLE_TOOL_ACTIONS = {"lift", "inflate"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS
 
 # The kitchen's tools by item key and the actions they do.
 KITCHEN_TOOLS = {
@@ -861,7 +864,7 @@ ACTION_WORDS = {"saw": "sawing", "sew": "sewing", "punch": "punching holes", "ca
                 "scrape": "scraping hides", "heading": "heading nails", "knap": "knapping stone", "press": "pressing oil", "draw": "drawing wire",
                 "stoke": "blowing a fire hot", "snip": "cutting sheet metal", "grind": "grinding", "sharpen": "sharpening blades", "file": "filing and sharpening",
                 "pry": "prying", "cut_lock": "cutting locks", "till": "tilling", "dig": "digging", "reap": "reaping", "wrench": "turning nuts and bolts",
-                "lift": "lifting vehicles", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
+                "lift": "lifting vehicles", "inflate": "pumping tyres", "pour": "pouring", "siphon": "siphoning", "paint": "painting", "plaster": "plastering", "tow": "towing",
                 "shear": "shearing", "rake": "raking", "clear_snow": "clearing snow", "open_can": "opening cans"}
 TOOL_DESC = {
     "clay_tool": "{name}. A loop and a blade for shaping wet clay at the bench.",
@@ -2159,6 +2162,11 @@ def _as_tool(it, actions, dmg=3, cooldown=0.6, durability=200, handling="one_han
 PASTE = "bucket_wallpaper_paste|bucket_carved_wallpaper_paste"
 
 
+def VF(slot, factor=None, body=0, tyres=0, tools=("lift", "wrench"), fits="", mends=False):
+    """A vehicle part's fit (VehicleFitStats): the slot, the stat factor it brings, the body and tyre condition it restores, the tools."""
+    fit = {"slot": slot, "factor": factor, "body": body, "tyres": tyres, "tools": list(tools), "fits": fits, "mends": mends}
+    return {k: v for k, v in fit.items() if v not in (None, 0, "", False, [])}
+
 ODDS = {
     # hardware and stock that the workshop pack (recipes.py) now uses
     "nuts_bolts": {"name": "Nuts and Bolts", "weight": 0.02, "stack": 100,
@@ -2268,6 +2276,77 @@ ODDS = {
                               "needs": ["deploy"], "loot": [("workshop", 0.15), ("barn", 0.15)],
                               "desc": "Folding Barricade. Two hinged frames of planks that fold flat: set up from the backpack, a barrier "
                                       "across a gap that holds the infected back; Hold X folds it up again."},
+    # Vehicle parts (VehicleFitRules): fitted from outside with the tools each names; what each does to the vehicle.
+    "old_tire": {"name": "Worn Wheel", "weight": 14.0, "vehicle_fit": VF("tyre", tyres=20),
+                 "desc": "Worn Wheel. A tyre with little tread left, on its rim: with a jack and a wrench it replaces the worst wheel (tyres +20)."},
+    "normal_tire": {"name": "Wheel", "weight": 15.0, "vehicle_fit": VF("tyre", tyres=25),
+                    "desc": "Wheel. A sound tyre on its rim: with a jack and a wrench it replaces the worst wheel (tyres +25)."},
+    "modern_tire": {"name": "Performance Wheel", "weight": 16.0, "vehicle_fit": VF("tyre", tyres=30),
+                    "desc": "Performance Wheel. A deep-treaded radial on an alloy rim: with a jack and a wrench it replaces the worst wheel (tyres +30)."},
+    "old_brake": {"name": "Worn Brakes", "weight": 4.0, "vehicle_fit": VF("brakes", 0.85),
+                  "desc": "Worn Brakes. Drums and shoes from an old car: fitted, it stops at 85 % of its proper bite."},
+    "normal_brake": {"name": "Brakes", "weight": 4.5, "vehicle_fit": VF("brakes", 1.0),
+                     "desc": "Brakes. A disc, a caliper and pads: fitted with a jack and a wrench, the vehicle stops as it should."},
+    "modern_brake": {"name": "Vented Brakes", "weight": 5.0, "vehicle_fit": VF("brakes", 1.2),
+                     "desc": "Vented Brakes. Drilled discs and four-pot calipers: fitted, the vehicle stops a fifth harder."},
+    "normal_suspension": {"name": "Shock Absorbers", "weight": 6.0, "vehicle_fit": VF("suspension", 0.85),
+                          "desc": "Shock Absorbers. A set of springs and dampers: fitted, the vehicle takes 15 % less damage in a crash."},
+    "modern_suspension": {"name": "Heavy-Duty Suspension", "weight": 6.5, "vehicle_fit": VF("suspension", 0.7),
+                          "desc": "Heavy-Duty Suspension. Gas struts and stiff springs: fitted, the vehicle takes 30 % less damage in a crash."},
+    "old_car_muffler": {"name": "Rusted Muffler", "weight": 8.0, "vehicle_fit": VF("muffler", 1.15),
+                        "desc": "Rusted Muffler. Holed and blowing: fitted, the engine is heard 15 % further away."},
+    "normal_car_muffler": {"name": "Muffler", "weight": 7.0, "vehicle_fit": VF("muffler", 0.85),
+                           "desc": "Muffler. A sound silencer box: fitted, the engine is heard 15 % less far."},
+    "modern_car_muffler": {"name": "Quiet Muffler", "weight": 6.5, "vehicle_fit": VF("muffler", 0.7),
+                           "desc": "Quiet Muffler. A packed, double-chambered silencer: fitted, the engine is heard 30 % less far."},
+    "small_gas_tank": {"name": "Small Fuel Tank", "weight": 9.0, "vehicle_fit": VF("tank", 0.75),
+                       "desc": "Small Fuel Tank. Fitted in place of the old one, the vehicle holds three quarters of its fuel."},
+    "normal_gas_tank": {"name": "Fuel Tank", "weight": 12.0, "vehicle_fit": VF("tank", 1.0),
+                        "desc": "Fuel Tank. A sound tank and its straps: fitted, the vehicle holds its proper load of fuel."},
+    "big_gas_tank": {"name": "Long-Range Fuel Tank", "weight": 16.0, "vehicle_fit": VF("tank", 1.4),
+                     "desc": "Long-Range Fuel Tank. A deep tank that fills the spare-wheel well: fitted, the vehicle holds 40 % more fuel."},
+    "small_trunk": {"name": "Shallow Cargo Tub", "weight": 9.0, "vehicle_fit": VF("trunk", 0.8, body=4, tools=("wrench",), fits="cargo"),
+                    "desc": "Shallow Cargo Tub. A pressed-steel floor for a trunk or bed: fitted, it carries 80 % of the usual load."},
+    "normal_trunk": {"name": "Cargo Tub", "weight": 11.0, "vehicle_fit": VF("trunk", 1.0, body=4, tools=("wrench",), fits="cargo"),
+                     "desc": "Cargo Tub. A sound floor for a trunk or bed: fitted, it carries its proper load."},
+    "big_trunk": {"name": "Deep Cargo Tub", "weight": 13.0, "vehicle_fit": VF("trunk", 1.3, body=4, tools=("wrench",), fits="cargo"),
+                  "desc": "Deep Cargo Tub. A deep, ribbed floor for a trunk or bed: fitted, it carries 30 % more."},
+    "trailer_trunk": {"name": "Cargo Box", "weight": 15.0, "vehicle_fit": VF("trunk", 1.6, body=4, tools=("wrench",), fits="cargo"),
+                      "desc": "Cargo Box. A boxed frame with raised sides, off a trailer: bolted into a trunk or bed, it carries 60 % more."},
+    "front_car_door": {"weight": 18.0, "vehicle_fit": VF("door", body=15, tools=("wrench",), fits="doors"),
+                       "desc": "Front Car Door. A front door with its glass and hinges: bolted on in place of a battered one, the body +15."},
+    "rear_car_door": {"weight": 17.0, "vehicle_fit": VF("door", body=15, tools=("wrench",), fits="rear_doors"),
+                      "desc": "Rear Car Door. A rear door with its glass and hinges: on a four-door, bolted on in place of a battered one, the body +15."},
+    "rear_car_door_double": {"name": "Rear Van Doors", "weight": 22.0, "vehicle_fit": VF("door", body=20, tools=("wrench",), fits="rear_doors"),
+                             "desc": "Rear Van Doors. A pair of rear doors on one frame: on a four-door, bolted on in place of battered ones, the body +20."},
+    "trunk_door": {"name": "Trunk Lid", "weight": 12.0, "art_shape": "trunk_lid", "vehicle_fit": VF("lid", body=12, tools=("wrench",), fits="lid"),
+                   "desc": "Trunk Lid. A lid or tailgate and its hinges: bolted on in place of a battered one, the body +12."},
+    "engine_door": {"name": "Car Hood", "weight": 14.0, "art_shape": "trunk_lid", "vehicle_fit": VF("hood", body=12, tools=("wrench",), fits="hood"),
+                    "desc": "Car Hood. A bonnet panel and its hinges: bolted on in place of a battered one, the body +12."},
+    "front_window": {"name": "Front Door Glass", "weight": 3.5, "vehicle_fit": VF("window", body=3, tools=("screw",), fits="doors", mends=True),
+                     "desc": "Front Door Glass. A side window for a front door: screwed into a door whose glass was smashed, it can be locked again."},
+    "rear_window": {"name": "Rear Door Glass", "weight": 3.0, "vehicle_fit": VF("window", body=3, tools=("screw",), fits="rear_doors", mends=True),
+                    "desc": "Rear Door Glass. A side window for a rear door: screwed into a door whose glass was smashed, it can be locked again."},
+    "windshield": {"weight": 12.0, "vehicle_fit": VF("windshield", body=10, tools=("screw",), fits="doors"),
+                   "desc": "Windshield. Laminated front glass and its seal: fitted in place of a cracked one, the body +10."},
+    "rear_windshield": {"name": "Rear Window", "weight": 9.0, "vehicle_fit": VF("windshield", body=8, tools=("screw",), fits="doors"),
+                        "desc": "Rear Window. The back glass and its seal: fitted in place of a cracked one, the body +8."},
+    "normal_car_seat": {"name": "Car Seat", "weight": 14.0, "vehicle_fit": VF("seat", 1.0, body=5, tools=("wrench",), fits="doors"),
+                        "desc": "Car Seat. A sprung seat on its runners: bolted in, the rear seats are back where they were (body +5)."},
+    "van_seats_trunk": {"name": "Fold-Flat Rear Seats", "weight": 20.0, "art_shape": "car_seat", "vehicle_fit": VF("seat", 1.25, tools=("wrench",), fits="rear_doors"),
+                        "desc": "Fold-Flat Rear Seats. Seats that fold into a load floor: bolted into a four-door, it carries a quarter more."},
+    "glove_box": {"name": "Glove Compartment", "weight": 2.5, "vehicle_fit": VF("glovebox", 1.5, tools=("screw",), fits="glovebox"),
+                  "desc": "Glove Compartment. A deep moulded box and its latch: screwed in behind the dash, the glovebox holds half as much again."},
+    "lightbar": {"name": "Light Bar", "weight": 6.0, "vehicle_fit": VF("lightbar", tools=("screw",), fits="roof"),
+                 "desc": "Light Bar. A bar of flashing lamps for a roof: fitted, switched on, its flashing draws the infected from far off, "
+                             "a lure to lead them away. It drains the battery."},
+    "hood_ornament": {"name": "Hood Ornament", "weight": 0.4, "art_shape": "hood_ornament", "art_colors": ["#D8DCE0", "#8A8F96"], "vehicle_fit": VF("ornament", tools=(), fits="hood"),
+                      "desc": "Hood Ornament. A chromed figure for the front of a hood: fitted, it marks the vehicle as your settlement's."},
+    "tire_pump": {"name": "Foot Pump", "weight": 2.5, "tool": ["inflate"], "needs": ["tool:inflate"],
+                  "desc": "Foot Pump. Pumps up soft tyres: worn tyres below 60 % come back up by 20, never past 60."},
+    "car_battery_charger": {"name": "Car Battery Charger", "weight": 3.5, "needs": ["charge"],
+                            "desc": "Car Battery Charger. Clipped to a vehicle's battery and plugged into a powered network within 8 m "
+                                    "(a running generator or a charged battery bank), it charges the battery to full in an hour of game time."},
 }
 
 
@@ -2297,6 +2376,8 @@ def finish(c, it, needs):
         it["handling"] = fix["handling"]
     if "deploys" in fix:
         it["deploys"] = fix["deploys"]
+    if "vehicle_fit" in fix:
+        it["vehicleFit"] = dict(fix["vehicle_fit"])
     if "wall_finish" in fix:
         it["wallFinish"] = {k: v for k, v in fix["wall_finish"].items() if v not in ("", None, False)}
     if "tags" in fix:

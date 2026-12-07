@@ -40,6 +40,42 @@ Rules (`VehicleRules`), all with a reason when they refuse:
 
 `VehicleSystem` (1 Hz) makes running engines noisy and lets an engine left running idle its fuel away.
 
+## Parts and fittings (Domain/Vehicles/VehicleParts.cs, Services/VehicleService.cs)
+Vehicle parts from the item catalogue are fitted from outside the vehicle, engine off, with the tools each part names
+(`vehicleFit` on the item: slot, factor, body and tyre points, tools, what the vehicle must have). Every refusal says why.
+
+| Slot | Parts | Tools | What it changes |
+|---|---|---|---|
+| tyre | Worn Wheel, Wheel, Performance Wheel | a jack and a wrench | tyres +20 / +25 / +30 points |
+| brakes | Worn Brakes, Brakes, Vented Brakes | a jack and a wrench | brake torque × 0.85 / 1.0 / 1.2 |
+| suspension | Shock Absorbers, Heavy-Duty Suspension | a jack and a wrench | crash damage × 0.85 / 0.7 |
+| muffler | Rusted, plain and Quiet Muffler | a jack and a wrench | how far the engine is heard × 1.15 / 0.85 / 0.7 |
+| tank | Small, plain and Long-Range Fuel Tank | a jack and a wrench | fuel capacity × 0.75 / 1.0 / 1.4 (a smaller tank is refused until the fuel is below it) |
+| trunk | Shallow and Deep Cargo Tub, Cargo Tub, Cargo Box | a wrench | cargo weight × 0.8–1.6, body +4 (not on the quad bike's rack; a smaller tub is refused until the load fits) |
+| seat | Car Seat, Fold-Flat Rear Seats | a wrench | body +5; fold-flat seats add a quarter to the cargo weight (four-door vehicles) |
+| door, lid, hood | Front and Rear Car Door, Rear Van Doors, Trunk Lid, Car Hood | a wrench | body +12 to +20 |
+| window, windshield | Front and Rear Door Glass, Windshield, Rear Window | a screwdriver | body +3 to +10; door glass replaces a smashed side window (the doors lock again) |
+| glovebox | Glove Compartment | a screwdriver | the glovebox holds half as much again |
+| lightbar | Light Bar | a screwdriver | needs a roof; switched on it flashes red and blue and lures the infected from 55 m, taking 10 points of battery a game hour |
+| ornament | Hood Ornament | none | needs a hood; it claims the vehicle for the settlement |
+
+Remembered slots (brakes, suspension, muffler, tank, trunk, seat, glovebox, light bar, ornament) are saved in
+`VehicleState.Fitted` (`VehicleDto.Fitted`) and the figures follow them: `VehicleFitRules.FuelCapacity`, `BrakeTorque`,
+`CrashFactor`, `EngineNoise`, `CargoWeight` and `GloveboxWeight`, which every refuel, pump, filler, crash, engine
+noise and trunk uses. An older save loads with the vehicle's own parts; an unknown part id is dropped with a warning.
+
+- **Foot pump** (`inflate`): soft tyres come up 20 points a go, never past 60 %; worn treads need new wheels and
+  shredded tyres (below 5 %) cannot be pumped.
+- **Battery charger**: with the hood open and a structure with power to give within 8 m (a running generator or a
+  charged battery bank on its network), the charger is clipped to the battery and plugged in: it draws 300 W from the
+  network (`PowerSystem.Plug`; served after the consumers) and charges 100 points a game hour while the network carries
+  it. A full battery stops it; the lead pulls out if the vehicle moves away; unclipping puts it back in the backpack.
+  A flat battery's start refusal names the charger.
+- **In the world**: the vehicle window's "Parts and fittings" page lists every part in the backpack with "Fit the …"
+  (disabled with the reason) and the pump, light bar and charger buttons; fitting crouches at the wheel, door,
+  window or hood (`BodyAction.Repair`, the part going on at the contact moment) and is a 9 m noise. The light bar and
+  the ornament are drawn with their own item models on the roof and the hood (`VehicleView.Fitted.cs`, no colliders).
+
 ## Presentation (Presentation/World/VehicleView.cs, Rendering/MeshFactory.Vehicles.cs)
 - **Models**: sedan and pickup bodies reuse the wreck's lofted shell in good paint with light rust; the door openings are dark and the doors are separate hinged panels carrying their windows; seats, dashboard and steering wheel inside. The quad bike is built from parts (frame, fenders, tank, seat, racks, handlebars, lights). Wheels are separate meshes that turn and steer.
 - **Physics**: a rigidbody on four `WheelCollider`s (Unity's built-in Vehicles module, now enabled in the manifest), lowered centre of mass, speed-sensitive steering, front-wheel or four-wheel drive, brakes and reverse, handbrake, downforce and a self-righting torque; a vehicle stuck on its side is set back on its wheels after a few seconds. Engine condition scales torque and tyre condition scales grip. Away from the survivor (over 90 m) a vehicle is kinematic and still.
@@ -76,6 +112,8 @@ A searchable list of every vehicle type with its specification; spawn options fo
 ## Tests
 - Headless (`VehicleCompartmentTests`, 9): doors open, close, lock and unlock with the key, and locking shuts them; the trunk, bed, rack and glovebox with their limits and reasons; the hood and engine repairs; pumping over time with fuel conserved; jerrycan fill, partial pours, trunk round trips, siphoning and stopping when walking away; a sealed can overflowing into a jerrycan; the new state through a save, and an older save gaining a glovebox; parked cars along the region's roads (deterministic) and in the basin's chunks; the wreck's deliberate salvage.
 - Headless (`VehicleTests`, 7): seeded placement and how each vehicle is reached; locked cars, keys and smashed windows; hotwiring needs, chance, consumption, consequences and determinism; fuel burn, stalling and refuelling; crashes, the infected and repairs; save and load with the trunk, keys and the driver; creative spawn, reset and delete.
+- Headless (`VehiclePartTests`, 7): wheels need a jack and a wrench and fill the tyres; brakes, suspension, muffler and tank change their figures and a smaller tank waits for the fuel to drop; panels, glass, seats, cargo tubs and the glovebox, with the vehicles each suits; the foot pump's gain, cap and refusals; the light bar's lure and drain until the battery is flat; the charger from a powered network, stopping when full and waiting without power; the fitted parts, the light bar and the charger through a save.
+- In the build (tour `VehicleFittingScene`, `20o`): a battered sedan by a fuelled generator gets its tyres pumped, three wheels, a front door, door glass, a windshield, vented brakes, a quiet muffler, a light bar and a hood ornament; its battery charges from the generator and the light bar flashes.
 - In the build (tour `VehicleScene`): the sedan is locked; its key is found in the apartments; get in seated; start; drive more than 100 m along the road to the gas station (fuel and odometer change, upright); get out on safe ground; lock it; save, reload and find it where it was parked with the same fuel, locked, key in the backpack; get into the pickup, fail to start it, hotwire it, start it, run down an infected; ride the quad bike; spawn a pickup from the creative panel.
 
 ## Not done yet

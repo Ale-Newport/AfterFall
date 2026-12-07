@@ -339,6 +339,16 @@ metres from the wall's corner, so wallpaper drops hang straight). A colonist who
 within 3.2 m on its floor counts "a room with finished walls" among their reasons (+4 morale). Painting over a finish
 replaces it; the same finish again is refused, unless plaster has cracks to fill.
 
+## Vehicle parts
+
+The catalogue's 33 vehicle parts carry a `vehicleFit` (`VehicleFitStats`): the slot, its factor, the body and tyre
+points it puts back, the tools (each a tool requirement: `lift` for a jack, `wrench`, `screw`) and what the vehicle
+must have (four doors, a roof, a hood, a cargo floor, a glovebox). `CatalogValidator.CheckVehicleFit` checks the slot,
+the figures and the tool requirements. Fitting, the figures they change, the foot pump (`inflate`) and the battery
+charger (`charge`) are in docs/VEHICLE_SYSTEM.md → Parts and fittings. The sweep's `VehicleBay` parks one vehicle of
+each kind by a fuelled generator and fits every part to one it suits (made to need it first: soft tyres, a battered
+body, a smashed window), changes a wheel with every jack, pumps with every foot pump and charges with the charger.
+
 ## Comforts
 
 Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;
