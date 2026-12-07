@@ -175,6 +175,10 @@ namespace Afterfall.Presentation
         public BuildingDefinition Def;
         public bool BuiltComplete;
         private Transform _engine, _fire, _lampHead, _indicator, _crops, _soil, _leaf;
+        // The plant shapes a plot can show (leafy, grain, tall, vine, flower), in the order of CropFormNames.
+        private Transform[] _cropForms;
+        private static readonly string[] CropFormNames = { "leafy", "grain", "tall", "vine", "flower" };
+        private static readonly string[] CropFormParts = { "Crops", "CropsGrain", "CropsTall", "CropsVine", "CropsFlower" };
         private BoxCollider _leafCollider;
         private UnityEngine.AI.NavMeshObstacle _leafObstacle;
         private float _leafAngle;
@@ -221,6 +225,8 @@ namespace Afterfall.Presentation
             _lampHead = FindDeep(transform, "LampHead");
             _indicator = FindDeep(transform, "Indicator");
             _crops = FindDeep(transform, "Crops");
+            _cropForms = new Transform[CropFormParts.Length];
+            for (int i = 0; i < CropFormParts.Length; i++) _cropForms[i] = FindDeep(transform, CropFormParts[i]);
             _soil = FindDeep(transform, "Soil");
             _leaf = FindDeep(transform, "Leaf");
             if (_leaf != null && Def.IsDoor && BuiltComplete) SetUpDoorLeaf();
@@ -339,7 +345,8 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Updates animated state (machine activity, lights) from the domain.</summary>
-        public void RefreshVisualState(Structure s, float dt)
+        /// <param name="cropForm">How the planted crop looks (<c>SeedStats.Form</c>); null for structures that grow nothing.</param>
+        public void RefreshVisualState(Structure s, float dt, string cropForm = null)
         {
             if (s == null || !s.IsComplete) return;
             if (_leaf != null && Def.IsDoor) AnimateDoor(s, dt);
@@ -374,11 +381,14 @@ namespace Afterfall.Presentation
             if (_crops != null && s.Crop != null)
             {
                 bool planted = s.Crop.Planted;
-                _crops.gameObject.SetActive(planted);
+                int form = System.Math.Max(0, System.Array.IndexOf(CropFormNames, cropForm ?? "leafy"));
+                for (int i = 0; i < _cropForms.Length; i++)
+                    if (_cropForms[i] != null) _cropForms[i].gameObject.SetActive(planted && i == form);
+                Transform shown = _cropForms[form] ?? _crops;
                 if (planted)
                 {
                     float g = Mathf.Clamp01(s.Crop.Growth);
-                    _crops.localScale = new Vector3(1f, Mathf.Lerp(0.15f, 1.6f, g), 1f) * Mathf.Lerp(0.4f, 1f, g);
+                    shown.localScale = new Vector3(1f, Mathf.Lerp(0.15f, 1.6f, g), 1f) * Mathf.Lerp(0.4f, 1f, g);
                 }
                 if (_soilMat != null) MaterialLibrary.SetColor(_soilMat, Color.Lerp(new Color(0.45f, 0.36f, 0.25f), new Color(0.16f, 0.11f, 0.07f), s.Crop.Water / 100f));
             }
@@ -396,6 +406,10 @@ namespace Afterfall.Presentation
             if (!s.IsComplete)
             {
                 List<ItemAmount> remaining = gc.Session.Construction.RemainingCost(s);
+                if (remaining.Count == 0 && Def.NeedsTool)
+                    return PlacementRules.ToolSlot(Def, gc.Session.Player.Inventory) >= 0
+                        ? $"[Hold E] Break the ground for {Def.Name}  {gc.Session.Construction.WorkProgress01(s) * 100:0}%"
+                        : $"{Def.Name}: {PlacementRules.NeedsToolReason(Def)}";
                 if (remaining.Count == 0) return $"[Hold E] Build {Def.Name}  {gc.Session.Construction.WorkProgress01(s) * 100:0}%";
                 var parts = new List<string>();
                 foreach (ItemAmount a in remaining)
@@ -411,12 +425,23 @@ namespace Afterfall.Presentation
                 return $"[E] Repair {Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){(Def.IsBroken(s.Health) ? " — BROKEN" : "")} — {RepairCostText(gc, s)}{own}";
             if (s.Crop != null && Def.Farm != null)
             {
-                string crop = gc.Session.Content.Items.NameOf(Def.Farm.CropItem);
+                Afterfall.Domain.Farming.CropPlan plan = gc.Session.Farming.PlanOf(s);
+                ItemCatalog items = gc.Session.Content.Items;
+                Inventory inv = gc.Session.Player.Inventory;
+                string crop = items.NameOf(plan.Valid ? plan.Crop : Def.Farm.CropItem);
                 string water = s.Crop.Irrigated ? "irrigated" : $"soil water {s.Crop.Water:0}%";
-                if (!s.Crop.Planted) return $"[E] Plant {gc.Session.Content.Items.NameOf(Def.Farm.SeedItem)} (have {gc.Session.Player.Inventory.Count(Def.Farm.SeedItem)}) · {water}{own}";
-                if (s.Crop.Ready) return $"[E] Harvest {crop}{own}";
+                string care = (s.Crop.Fertilized ? " · fertilised" : "") + (s.Crop.Protected ? " · sprayed" : "");
+                if (!s.Crop.Planted)
+                {
+                    string seed = gc.Session.Farming.SeedToPlant(s, inv);
+                    return seed.Length > 0
+                        ? $"[E] Plant {items.NameOf(seed)} (have {inv.Count(seed)}; choose another seed with Plant in the inventory) · {water}{care}{own}"
+                        : $"{Def.Name}: no seeds to plant (seed packets turn up in barns and shops) · {water}{care}{own}";
+                }
+                if (s.Crop.Ready)
+                    return $"[E] Harvest {crop}{(plan.Reap && gc.Session.Farming.ReapingTool(inv) < 0 ? " by hand (a scythe would save half of it)" : "")}{own}";
                 string action = s.Crop.Water < 30f && !s.Crop.Irrigated ? "[E] Water (uses a water bottle) · " : "";
-                return $"{action}{crop} growing {s.Crop.Growth * 100:0}% · {water}{(s.Crop.Water <= 0f && !s.Crop.Irrigated ? " — DRY, not growing" : "")}{own}";
+                return $"{action}{crop} growing {s.Crop.Growth * 100:0}% · {water}{care}{(s.Crop.Water <= 0f && !s.Crop.Irrigated ? " — DRY, not growing" : "")}{own}";
             }
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
             if (s.Storage != null) return $"[E] Open {Def.Name}{own}";
@@ -524,7 +549,9 @@ namespace Afterfall.Presentation
         public void InteractHeld(GameController gc, float dt)
         {
             OpResult r = gc.Session.BuildStep(Id, dt);
-            if (gc.Player.Rig.Action != BodyAction.Hammer) gc.Player.Act(BodyAction.Hammer, transform.position + Vector3.up * 0.6f);
+            // Breaking ground is a stroke down into the soil; everything else is hammered together.
+            BodyAction motion = Def.NeedsTool ? BodyAction.Mine : BodyAction.Hammer;
+            if (gc.Player.Rig.Action != motion) gc.Player.Act(motion, transform.position + Vector3.up * (Def.NeedsTool ? 0.05f : 0.6f));
             if (!r.Ok && !string.IsNullOrEmpty(r.Message)) gc.ToastThrottled(r.Message, Severity.Warning);
         }
     }

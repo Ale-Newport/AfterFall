@@ -88,13 +88,13 @@ namespace Afterfall.Presentation
                     k.Group("Soil", Vector3.zero);
                     PlanterSoil(k, sx, sz, soil);
                     k.EndGroup();
-                    if (k.Detail)
-                    {
-                        var crops = new Vector3(0f, soil + 0.04f, 0f);
-                        k.Group("Crops", crops);
-                        Crops(k, sx, crops);
-                        k.EndGroup();
-                    }
+                    if (k.Detail) CropForms(k, sx, new Vector3(0f, soil + 0.04f, 0f));
+                    break;
+                case "field":
+                    k.Group("Soil", Vector3.zero);
+                    FieldSoil(k, sx, sz, 0.05f);
+                    k.EndGroup();
+                    if (k.Detail) CropForms(k, sx, new Vector3(0f, 0.08f, 0f));
                     break;
                 case "furnace":
                     Furnace(k, sx, sy, sz);
@@ -272,6 +272,7 @@ namespace Afterfall.Presentation
                     break;
                 case "bed":
                 case "planter":
+                case "field":
                 case "campfire":
                     break;
                 case "lightning_rod":

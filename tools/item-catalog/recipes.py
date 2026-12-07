@@ -120,6 +120,24 @@ for i in sorted(NAMES):
         q = 4 if m.group(2) == "carton" and target.endswith("_box") else (6 if base.startswith(("canned", "tinned", "tuna", "dented", "mystery", "water_ration")) else 12)
         B.add("catalog_unpacking", f"unpack_{i}", f"Open {n(i)}", [(i, 1)], [(target, q)], HAND, category="Unpacking", duration=1.0)
 
+# ------------------------------------------------------------------------------------------------- the garden
+# A seed packet opens into its seeds; a garden sprayer is filled with a home-made pest spray (soapy water, tobacco
+# steeped in water, milk); ground seeds make a paste.
+SEED_OF = {"potato": "seed_potato", "sunflower": "sunflower_seeds"}
+for i in sorted(NAMES):
+    if not i.endswith("_bag_seed"):
+        continue
+    crop = i[:-len("_bag_seed")]
+    seed = SEED_OF.get(crop, crop + "_seed")
+    if has(seed):
+        B.add("catalog_garden", f"open_{i}", f"Open {n(i)}", [(i, 1)], [(seed, 6 if seed == "seed_potato" else 10)], HAND, category="Garden", duration=1.0)
+for out, extra in (("gardening_spray_aphids", [("soap", 1)]), ("gardening_spray_cigarettes", [("cigarette", 4)]), ("gardening_spray_milk", [("canned_milk", 1)])):
+    B.add("catalog_garden", f"mix_{out}", f"Mix {n(out)}", [("gardening_spray", 1), ("water_bottle", 1)] + extra, [(out, 1), ("empty_bottle", 1)], HAND,
+          category="Garden", duration=3.0)
+B.add("catalog_garden", "grind_seed_paste", n("seed_paste"), [("sunflower_seeds", 12), ("mortar_pestle", 1)], [("seed_paste", 1), ("mortar_pestle", 1)], HAND,
+      category="Garden", duration=4.0)
+B.add("catalog_garden", "make_seed_paste_bowl", n("seed_paste_bowl"), [("seed_paste", 1), ("bowl", 1)], [("seed_paste_bowl", 1)], HAND, category="Garden", duration=1.0)
+
 # ------------------------------------------------------------------------------------------------- clay: shape, then fire
 CLAY_SIZE = {"brick": 2, "tile": 1, "shingle": 1, "pipe_segment": 2, "pot": 3, "jar": 2, "bowl": 1, "mug": 1, "plate": 1, "teacup": 1,
              "crucible": 3, "crucible_small": 2, "mortar_and_pestle": 2, "ingot_mold": 2, "bar_mold": 2, "sheet_mold": 2,

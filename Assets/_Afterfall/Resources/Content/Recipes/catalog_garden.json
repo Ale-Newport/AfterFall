@@ -1,0 +1,734 @@
+[
+ {
+  "id": "open_barley_bag_seed",
+  "name": "Open Barley Bag Seed",
+  "inputs": [
+   "barley_bag_seed:1"
+  ],
+  "outputs": [
+   "barley_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_basil_bag_seed",
+  "name": "Open Basil Bag Seed",
+  "inputs": [
+   "basil_bag_seed:1"
+  ],
+  "outputs": [
+   "basil_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_bell_pepper_bag_seed",
+  "name": "Open Bell Pepper Bag Seed",
+  "inputs": [
+   "bell_pepper_bag_seed:1"
+  ],
+  "outputs": [
+   "bell_pepper_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_black_sage_bag_seed",
+  "name": "Open Black Sage Bag Seed",
+  "inputs": [
+   "black_sage_bag_seed:1"
+  ],
+  "outputs": [
+   "black_sage_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_broadleaf_plantain_bag_seed",
+  "name": "Open Broadleaf Plantain Bag Seed",
+  "inputs": [
+   "broadleaf_plantain_bag_seed:1"
+  ],
+  "outputs": [
+   "broadleaf_plantain_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_broccoli_bag_seed",
+  "name": "Open Broccoli Bag Seed",
+  "inputs": [
+   "broccoli_bag_seed:1"
+  ],
+  "outputs": [
+   "broccoli_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_cabbage_bag_seed",
+  "name": "Open Cabbage Bag Seed",
+  "inputs": [
+   "cabbage_bag_seed:1"
+  ],
+  "outputs": [
+   "cabbage_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_carrot_bag_seed",
+  "name": "Open Carrot Bag Seed",
+  "inputs": [
+   "carrot_bag_seed:1"
+  ],
+  "outputs": [
+   "carrot_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_cauliflower_bag_seed",
+  "name": "Open Cauliflower Bag Seed",
+  "inputs": [
+   "cauliflower_bag_seed:1"
+  ],
+  "outputs": [
+   "cauliflower_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_chamomile_bag_seed",
+  "name": "Open Chamomile Bag Seed",
+  "inputs": [
+   "chamomile_bag_seed:1"
+  ],
+  "outputs": [
+   "chamomile_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_chives_bag_seed",
+  "name": "Open Chives Bag Seed",
+  "inputs": [
+   "chives_bag_seed:1"
+  ],
+  "outputs": [
+   "chives_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_cilantro_bag_seed",
+  "name": "Open Cilantro Bag Seed",
+  "inputs": [
+   "cilantro_bag_seed:1"
+  ],
+  "outputs": [
+   "cilantro_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_comfrey_bag_seed",
+  "name": "Open Comfrey Bag Seed",
+  "inputs": [
+   "comfrey_bag_seed:1"
+  ],
+  "outputs": [
+   "comfrey_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_common_mallow_bag_seed",
+  "name": "Open Common Mallow Bag Seed",
+  "inputs": [
+   "common_mallow_bag_seed:1"
+  ],
+  "outputs": [
+   "common_mallow_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_corn_bag_seed",
+  "name": "Open Corn Bag Seed",
+  "inputs": [
+   "corn_bag_seed:1"
+  ],
+  "outputs": [
+   "corn_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_cucumber_bag_seed",
+  "name": "Open Cucumber Bag Seed",
+  "inputs": [
+   "cucumber_bag_seed:1"
+  ],
+  "outputs": [
+   "cucumber_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_flax_bag_seed",
+  "name": "Open Flax Bag Seed",
+  "inputs": [
+   "flax_bag_seed:1"
+  ],
+  "outputs": [
+   "flax_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_garlic_bag_seed",
+  "name": "Open Garlic Bag Seed",
+  "inputs": [
+   "garlic_bag_seed:1"
+  ],
+  "outputs": [
+   "garlic_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_greenpeas_bag_seed",
+  "name": "Open Green Peas Bag Seed",
+  "inputs": [
+   "greenpeas_bag_seed:1"
+  ],
+  "outputs": [
+   "greenpeas_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_habanero_bag_seed",
+  "name": "Open Habanero Bag Seed",
+  "inputs": [
+   "habanero_bag_seed:1"
+  ],
+  "outputs": [
+   "habanero_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_hemp_bag_seed",
+  "name": "Open Hemp Bag Seed",
+  "inputs": [
+   "hemp_bag_seed:1"
+  ],
+  "outputs": [
+   "hemp_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_hops_bag_seed",
+  "name": "Open Hops Bag Seed",
+  "inputs": [
+   "hops_bag_seed:1"
+  ],
+  "outputs": [
+   "hops_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_jalapeno_bag_seed",
+  "name": "Open Jalapeño Bag Seed",
+  "inputs": [
+   "jalapeno_bag_seed:1"
+  ],
+  "outputs": [
+   "jalapeno_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_kale_bag_seed",
+  "name": "Open Kale Bag Seed",
+  "inputs": [
+   "kale_bag_seed:1"
+  ],
+  "outputs": [
+   "kale_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_lavender_bag_seed",
+  "name": "Open Lavender Bag Seed",
+  "inputs": [
+   "lavender_bag_seed:1"
+  ],
+  "outputs": [
+   "lavender_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_leek_bag_seed",
+  "name": "Open Leek Bag Seed",
+  "inputs": [
+   "leek_bag_seed:1"
+  ],
+  "outputs": [
+   "leek_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_lemon_grass_bag_seed",
+  "name": "Open Lemon Grass Bag Seed",
+  "inputs": [
+   "lemon_grass_bag_seed:1"
+  ],
+  "outputs": [
+   "lemon_grass_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_lettuce_bag_seed",
+  "name": "Open Lettuce Bag Seed",
+  "inputs": [
+   "lettuce_bag_seed:1"
+  ],
+  "outputs": [
+   "lettuce_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_marigold_bag_seed",
+  "name": "Open Marigold Bag Seed",
+  "inputs": [
+   "marigold_bag_seed:1"
+  ],
+  "outputs": [
+   "marigold_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_mint_bag_seed",
+  "name": "Open Mint Bag Seed",
+  "inputs": [
+   "mint_bag_seed:1"
+  ],
+  "outputs": [
+   "mint_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_onion_bag_seed",
+  "name": "Open Onion Bag Seed",
+  "inputs": [
+   "onion_bag_seed:1"
+  ],
+  "outputs": [
+   "onion_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_oregano_bag_seed",
+  "name": "Open Oregano Bag Seed",
+  "inputs": [
+   "oregano_bag_seed:1"
+  ],
+  "outputs": [
+   "oregano_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_parsley_bag_seed",
+  "name": "Open Parsley Bag Seed",
+  "inputs": [
+   "parsley_bag_seed:1"
+  ],
+  "outputs": [
+   "parsley_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_poppy_bag_seed",
+  "name": "Open Poppy Bag Seed",
+  "inputs": [
+   "poppy_bag_seed:1"
+  ],
+  "outputs": [
+   "poppy_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_potato_bag_seed",
+  "name": "Open Potato Bag Seed",
+  "inputs": [
+   "potato_bag_seed:1"
+  ],
+  "outputs": [
+   "seed_potato:6"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_pumpkin_bag_seed",
+  "name": "Open Pumpkin Bag Seed",
+  "inputs": [
+   "pumpkin_bag_seed:1"
+  ],
+  "outputs": [
+   "pumpkin_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_red_radish_bag_seed",
+  "name": "Open Red Radish Bag Seed",
+  "inputs": [
+   "red_radish_bag_seed:1"
+  ],
+  "outputs": [
+   "red_radish_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_rose_bag_seed",
+  "name": "Open Rose Bag Seed",
+  "inputs": [
+   "rose_bag_seed:1"
+  ],
+  "outputs": [
+   "rose_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_rosemary_bag_seed",
+  "name": "Open Rosemary Bag Seed",
+  "inputs": [
+   "rosemary_bag_seed:1"
+  ],
+  "outputs": [
+   "rosemary_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_rye_bag_seed",
+  "name": "Open Rye Bag Seed",
+  "inputs": [
+   "rye_bag_seed:1"
+  ],
+  "outputs": [
+   "rye_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_sage_bag_seed",
+  "name": "Open Sage Bag Seed",
+  "inputs": [
+   "sage_bag_seed:1"
+  ],
+  "outputs": [
+   "sage_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_soybeans_bag_seed",
+  "name": "Open Soybeans Bag Seed",
+  "inputs": [
+   "soybeans_bag_seed:1"
+  ],
+  "outputs": [
+   "soybeans_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_spinach_bag_seed",
+  "name": "Open Spinach Bag Seed",
+  "inputs": [
+   "spinach_bag_seed:1"
+  ],
+  "outputs": [
+   "spinach_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_strawberry_bag_seed",
+  "name": "Open Strawberry Bag Seed",
+  "inputs": [
+   "strawberry_bag_seed:1"
+  ],
+  "outputs": [
+   "strawberry_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_sugar_beet_bag_seed",
+  "name": "Open Sugar Beet Bag Seed",
+  "inputs": [
+   "sugar_beet_bag_seed:1"
+  ],
+  "outputs": [
+   "sugar_beet_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_sunflower_bag_seed",
+  "name": "Open Sunflower Bag Seed",
+  "inputs": [
+   "sunflower_bag_seed:1"
+  ],
+  "outputs": [
+   "sunflower_seeds:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_sweet_potato_bag_seed",
+  "name": "Open Sweet Potato Bag Seed",
+  "inputs": [
+   "sweet_potato_bag_seed:1"
+  ],
+  "outputs": [
+   "sweet_potato_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_thyme_bag_seed",
+  "name": "Open Thyme Bag Seed",
+  "inputs": [
+   "thyme_bag_seed:1"
+  ],
+  "outputs": [
+   "thyme_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_tobacco_bag_seed",
+  "name": "Open Tobacco Bag Seed",
+  "inputs": [
+   "tobacco_bag_seed:1"
+  ],
+  "outputs": [
+   "tobacco_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_tomato_bag_seed",
+  "name": "Open Tomato Bag Seed",
+  "inputs": [
+   "tomato_bag_seed:1"
+  ],
+  "outputs": [
+   "tomato_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_turnip_bag_seed",
+  "name": "Open Turnip Bag Seed",
+  "inputs": [
+   "turnip_bag_seed:1"
+  ],
+  "outputs": [
+   "turnip_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_watermelon_bag_seed",
+  "name": "Open Watermelon Bag Seed",
+  "inputs": [
+   "watermelon_bag_seed:1"
+  ],
+  "outputs": [
+   "watermelon_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_wheat_bag_seed",
+  "name": "Open Wheat Bag Seed",
+  "inputs": [
+   "wheat_bag_seed:1"
+  ],
+  "outputs": [
+   "wheat_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_wild_garlic_bag_seed",
+  "name": "Open Wild Garlic Bag Seed",
+  "inputs": [
+   "wild_garlic_bag_seed:1"
+  ],
+  "outputs": [
+   "wild_garlic_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "open_zucchini_bag_seed",
+  "name": "Open Zucchini Bag Seed",
+  "inputs": [
+   "zucchini_bag_seed:1"
+  ],
+  "outputs": [
+   "zucchini_seed:10"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ },
+ {
+  "id": "mix_gardening_spray_aphids",
+  "name": "Mix Gardening Spray Aphids",
+  "inputs": [
+   "gardening_spray:1",
+   "water_bottle:1",
+   "soap:1"
+  ],
+  "outputs": [
+   "gardening_spray_aphids:1",
+   "empty_bottle:1"
+  ],
+  "duration": 3.0,
+  "category": "Garden"
+ },
+ {
+  "id": "mix_gardening_spray_cigarettes",
+  "name": "Mix Gardening Spray Cigarettes",
+  "inputs": [
+   "gardening_spray:1",
+   "water_bottle:1",
+   "cigarette:4"
+  ],
+  "outputs": [
+   "gardening_spray_cigarettes:1",
+   "empty_bottle:1"
+  ],
+  "duration": 3.0,
+  "category": "Garden"
+ },
+ {
+  "id": "mix_gardening_spray_milk",
+  "name": "Mix Gardening Spray Milk",
+  "inputs": [
+   "gardening_spray:1",
+   "water_bottle:1",
+   "canned_milk:1"
+  ],
+  "outputs": [
+   "gardening_spray_milk:1",
+   "empty_bottle:1"
+  ],
+  "duration": 3.0,
+  "category": "Garden"
+ },
+ {
+  "id": "grind_seed_paste",
+  "name": "Seed Paste",
+  "inputs": [
+   "sunflower_seeds:12",
+   "mortar_pestle:1"
+  ],
+  "outputs": [
+   "seed_paste:1",
+   "mortar_pestle:1"
+  ],
+  "duration": 4.0,
+  "category": "Garden"
+ },
+ {
+  "id": "make_seed_paste_bowl",
+  "name": "Seed Paste Bowl",
+  "inputs": [
+   "seed_paste:1",
+   "bowl:1"
+  ],
+  "outputs": [
+   "seed_paste_bowl:1"
+  ],
+  "duration": 1.0,
+  "category": "Garden"
+ }
+]

@@ -1109,6 +1109,8 @@ namespace Afterfall.Domain.Colony
 
         private void PlanBlueprint(Structure s, List<Structure> storages, double now)
         {
+            // Ground that needs a hoe or spade is the survivor's to break; colonists do not carry farm tools.
+            if (_content.Building(s.DefId)?.NeedsTool == true) return;
             List<ItemAmount> remaining = _construction.RemainingCost(s);
             if (remaining.Count == 0)
             {
@@ -1185,8 +1187,10 @@ namespace Afterfall.Domain.Colony
             string item;
             if (!crop.Planted)
             {
+                // Replant what grew here last, else the bed's own seed, else any seed in storage.
                 action = FarmAction.Plant;
-                item = def.Farm.SeedItem;
+                item = SeedInStorage(storages, crop.LastSeedId, def.Farm);
+                if (string.IsNullOrEmpty(item)) return;
             }
             else if (crop.Water < 30f && !crop.Irrigated)
             {
@@ -1204,6 +1208,25 @@ namespace Afterfall.Domain.Colony
                 });
                 return;
             }
+        }
+
+        private string SeedInStorage(List<Structure> storages, string last, FarmSpec spec)
+        {
+            bool Free(string id)
+            {
+                foreach (Structure st in storages)
+                    if (st.Storage.Available(id) - PendingOutgoing(st.Storage.Id, id) > 0) return true;
+                return false;
+            }
+            if (!string.IsNullOrEmpty(last) && _farming.CanPlant(last, spec) && Free(last)) return last;
+            if (Free(spec.SeedItem)) return spec.SeedItem;
+            foreach (Structure st in storages)
+                for (int i = 0; i < st.Storage.SlotCount; i++)
+                {
+                    ItemStack stack = st.Storage.GetSlot(i);
+                    if (!stack.IsEmpty && _farming.CanPlant(stack.ItemId, spec) && Free(stack.ItemId)) return stack.ItemId;
+                }
+            return "";
         }
 
         /// <summary>Content tag of items colonists may burn on their own (wood, charcoal, fuel cans).</summary>
@@ -1628,7 +1651,7 @@ namespace Afterfall.Domain.Colony
             OpResult r;
             switch (j.Farm)
             {
-                case FarmAction.Plant: r = plot.Crop.Planted ? OpResult.Success() : _farming.Plant(plot, c.Carry); break;
+                case FarmAction.Plant: r = plot.Crop.Planted ? OpResult.Success() : _farming.Plant(plot, c.Carry, j.ItemId); break;
                 case FarmAction.Water: r = plot.Crop.Water >= 90f ? OpResult.Success() : _farming.Water(plot, c.Carry); break;
                 default: r = plot.Crop.Ready ? _farming.Harvest(plot, c.Carry) : OpResult.Success(); break;
             }

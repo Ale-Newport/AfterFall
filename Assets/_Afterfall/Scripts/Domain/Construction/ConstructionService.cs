@@ -65,8 +65,26 @@ namespace Afterfall.Domain.Construction
             }
             if (probe.Blocked) r.Reasons.Add(string.IsNullOrEmpty(probe.BlockedBy) ? "Blocked by an obstacle." : $"Blocked by {probe.BlockedBy}.");
             if (builder != null && !creative) r.MissingMaterials.AddRange(builder.Missing(def.Cost));
+            if (builder != null && !creative && def.NeedsTool && ToolSlot(def, builder) < 0) r.Reasons.Add(NeedsToolReason(def));
             return r;
         }
+
+        /// <summary>The slot of a tool in <paramref name="inv"/> that can do one of the building's <see cref="BuildingDefinition.ToolActions"/>, or -1.</summary>
+        public static int ToolSlot(BuildingDefinition def, Inventory inv)
+        {
+            if (def == null || !def.NeedsTool || inv == null) return -1;
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                ItemStack st = inv.GetSlot(i);
+                if (st.IsEmpty || !inv.Catalog.TryGet(st.ItemId, out ItemDefinition d) || d.Tool == null) continue;
+                foreach (string a in def.ToolActions)
+                    if (d.Tool.Can(a)) return i;
+            }
+            return -1;
+        }
+
+        public static string NeedsToolReason(BuildingDefinition def) =>
+            $"Needs a tool that can {string.Join(" or ", def.ToolActions)} (a hoe, garden fork or spade).";
     }
 
     /// <summary>Creates structures and their functional components.</summary>
@@ -229,9 +247,16 @@ namespace Afterfall.Domain.Construction
                 foreach (ItemAmount a in remaining) parts.Add($"{a.Quantity} {_content.Items.NameOf(a.ItemId)}");
                 return OpResult.Fail("missing_materials", "Needs " + string.Join(", ", parts) + ".");
             }
+            int tool = def.NeedsTool ? PlacementRules.ToolSlot(def, workerInventory) : -1;
+            if (def.NeedsTool && tool < 0) return OpResult.Fail("no_tool", PlacementRules.NeedsToolReason(def));
             s.WorkDone += Math.Max(0f, seconds);
             s.Health = Math.Max(s.Health, def.MaxHealth * (0.25f + 0.75f * Math.Min(1f, s.WorkDone / def.BuildSeconds)));
-            if (s.WorkDone >= def.BuildSeconds) Complete(s);
+            if (s.WorkDone >= def.BuildSeconds)
+            {
+                // The tool that tilled or dug it is worn once by the job.
+                if (tool >= 0 && workerInventory.Catalog.TryGet(workerInventory.GetSlot(tool).ItemId, out ItemDefinition t)) workerInventory.Wear(tool, t.Tool.WearPerUse);
+                Complete(s);
+            }
             return OpResult.Success();
         }
 

@@ -1196,6 +1196,151 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
+        /// Every crop form a plot can show, each its own part under <paramref name="origin"/> (on the soil): "Crops" is
+        /// the leafy plant (roots, greens, herbs); CropsGrain, CropsTall, CropsVine and CropsFlower are the others. The
+        /// view shows the one the planted seed grows (<c>SeedStats.Form</c>) and scales it with growth.
+        /// </summary>
+        public static void CropForms(StructureKit k, float sx, Vector3 origin)
+        {
+            k.Group("Crops", origin);
+            Crops(k, sx, origin);
+            k.Group("CropsGrain", origin);
+            GrainCrop(k, sx, origin);
+            k.Group("CropsTall", origin);
+            TallCrop(k, sx, origin);
+            k.Group("CropsVine", origin);
+            VineCrop(k, sx, origin);
+            k.Group("CropsFlower", origin);
+            FlowerCrop(k, sx, origin);
+            k.EndGroup();
+        }
+
+        /// <summary>Wheat, barley, rye, flax or hemp: close rows of thin stalks with a long leaf and a ripening ear each.</summary>
+        public static void GrainCrop(StructureKit k, float sx, Vector3 origin)
+        {
+            Color ear = Rel(new Color(0.86f, 0.72f, 0.38f), StructurePalette.Plain);
+            int n = 0;
+            foreach (float z in new[] { -0.3f, -0.1f, 0.1f, 0.3f })
+            {
+                for (int i = 0; i < 9; i++, n++)
+                {
+                    float x = (i / 8f - 0.5f) * sx * 0.82f + (Fixed(n + 400) - 0.5f) * 0.05f;
+                    Vector3 p = origin + new Vector3(x, 0f, z + (Fixed(n + 410) - 0.5f) * 0.06f);
+                    float h = 0.24f + Fixed(n + 420) * 0.08f;
+                    Vector3 lean = new Vector3((Fixed(n + 430) - 0.5f) * 0.06f, 0f, (Fixed(n + 440) - 0.5f) * 0.06f);
+                    Vector3 tip = p + Vector3.up * h + lean;
+                    float straw = 0.85f + Fixed(n + 450) * 0.15f;
+                    k.Cylinder(S.Foliage, p, tip, 0.0035f, 0.0025f, 4, new Color(straw, straw, straw * 0.75f, 0.8f), true, false, false);
+                    k.Sphere(S.Plain, tip + Vector3.up * 0.028f + lean * 0.3f, new Vector3(0.007f, 0.032f, 0.007f), ear, 1, true, null,
+                        Quaternion.FromToRotation(Vector3.up, (Vector3.up * h + lean).normalized));
+                    float yaw = Fixed(n + 460) * 360f;
+                    k.Sphere(S.Foliage, Vector3.Lerp(p, tip, 0.35f) + Quaternion.Euler(0f, yaw, 0f) * Vector3.forward * 0.035f, new Vector3(0.006f, 0.004f, 0.05f),
+                        new Color(0.85f, 0.85f, 0.85f, 0.8f), 1, true, null, Quaternion.Euler(-30f, yaw, 0f));
+                }
+            }
+        }
+
+        /// <summary>Corn, sunflowers, tobacco or hops: a few tall stalks with broad leaves up them and a tassel on top.</summary>
+        public static void TallCrop(StructureKit k, float sx, Vector3 origin)
+        {
+            Color tassel = Rel(new Color(0.8f, 0.68f, 0.4f), StructurePalette.Plain);
+            int n = 0;
+            foreach (float z in new[] { -0.25f, 0.25f })
+            {
+                foreach (float x in new[] { -sx * 0.3f, 0f, sx * 0.3f })
+                {
+                    Vector3 p = origin + new Vector3(x + (Fixed(n + 500) - 0.5f) * 0.06f, 0f, z);
+                    float h = 0.36f + Fixed(n + 510) * 0.06f;
+                    Vector3 tip = p + Vector3.up * h;
+                    k.Cylinder(S.Foliage, p, tip, 0.011f, 0.007f, 6, new Color(0.9f, 0.95f, 0.8f, 0.85f), true, false, false);
+                    for (int l = 0; l < 5; l++)
+                    {
+                        float t = 0.18f + l * 0.15f;
+                        float yaw = l * 137f + Fixed(n * 5 + l + 520) * 30f;
+                        Quaternion rot = Quaternion.Euler(0f, yaw, 0f);
+                        k.Sphere(S.Foliage, Vector3.Lerp(p, tip, t) + rot * Vector3.forward * 0.07f, new Vector3(0.022f, 0.005f, 0.085f),
+                            new Color(0.8f + t * 0.2f, 0.8f + t * 0.2f, 0.8f + t * 0.2f, 0.75f + t * 0.25f), 1, true, null, rot * Quaternion.Euler(-18f, 0f, 0f));
+                    }
+                    for (int f = 0; f < 4; f++)
+                    {
+                        Quaternion rot = Quaternion.Euler(0f, f * 90f + 20f, 0f);
+                        k.Sphere(S.Plain, tip + rot * Vector3.forward * 0.018f + Vector3.up * 0.02f, new Vector3(0.003f, 0.004f, 0.026f), tassel, 0, true, null,
+                            rot * Quaternion.Euler(-40f, 0f, 0f));
+                    }
+                    n++;
+                }
+            }
+        }
+
+        /// <summary>Pumpkins, melons, cucumbers, courgettes, tomatoes or strawberries: low sprawling leaves with fruit lying among them.</summary>
+        public static void VineCrop(StructureKit k, float sx, Vector3 origin)
+        {
+            Color fruit = Rel(new Color(0.86f, 0.42f, 0.14f), StructurePalette.Plain);
+            int n = 0;
+            for (int i = 0; i < 16; i++, n++)
+            {
+                float x = (Fixed(n + 600) - 0.5f) * sx * 0.85f, z = (Fixed(n + 610) - 0.5f) * 0.8f;
+                float yaw = Fixed(n + 620) * 360f, h = 0.03f + Fixed(n + 630) * 0.07f;
+                Vector3 p = origin + new Vector3(x, h, z);
+                k.Cylinder(S.Foliage, origin + new Vector3(x * 0.6f, 0f, z * 0.6f), p, 0.004f, 0.003f, 4, new Color(0.85f, 0.9f, 0.75f, 0.8f), true, false, false);
+                float shade = 0.75f + Fixed(n + 640) * 0.3f;
+                k.Sphere(S.Foliage, p, new Vector3(0.06f, 0.01f, 0.052f), new Color(shade, shade, shade, 0.8f), 1, true, null, Quaternion.Euler(-12f, yaw, 0f));
+            }
+            for (int i = 0; i < 4; i++, n++)
+            {
+                Vector3 p = origin + new Vector3((i / 3f - 0.5f) * sx * 0.6f + (Fixed(n + 650) - 0.5f) * 0.1f, 0.035f, (i % 2 == 0 ? -0.18f : 0.2f));
+                k.Sphere(S.Plain, p, new Vector3(0.048f, 0.04f, 0.046f), fruit, 1);
+            }
+        }
+
+        /// <summary>Lavender, marigolds, roses, chamomile or poppies: bushy clumps covered in small blooms.</summary>
+        public static void FlowerCrop(StructureKit k, float sx, Vector3 origin)
+        {
+            Color[] blooms =
+            {
+                Rel(new Color(0.78f, 0.2f, 0.18f), StructurePalette.Plain), Rel(new Color(0.95f, 0.72f, 0.15f), StructurePalette.Plain),
+                Rel(new Color(0.62f, 0.52f, 0.82f), StructurePalette.Plain), Rel(new Color(0.94f, 0.92f, 0.86f), StructurePalette.Plain)
+            };
+            int n = 0;
+            foreach (float z in new[] { -0.25f, 0.25f })
+            {
+                foreach (float x in new[] { -sx * 0.32f, -sx * 0.1f, sx * 0.1f, sx * 0.32f })
+                {
+                    Vector3 p = origin + new Vector3(x + (Fixed(n + 700) - 0.5f) * 0.05f, 0f, z + (Fixed(n + 710) - 0.5f) * 0.05f);
+                    Color bloom = blooms[n % blooms.Length];
+                    for (int s = 0; s < 6; s++)
+                    {
+                        float a = (s / 6f + Fixed(n * 6 + s + 720) * 0.1f) * Mathf.PI * 2f;
+                        Vector3 tip = p + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (0.04f + Fixed(n * 6 + s + 730) * 0.04f) + Vector3.up * (0.14f + Fixed(n * 6 + s + 740) * 0.08f);
+                        k.Cylinder(S.Foliage, p, tip, 0.004f, 0.003f, 4, new Color(0.85f, 0.9f, 0.75f, 0.8f), true, false, false);
+                        k.Sphere(S.Foliage, Vector3.Lerp(p, tip, 0.4f), new Vector3(0.022f, 0.006f, 0.03f), new Color(0.85f, 0.85f, 0.85f, 0.75f), 1, true, null,
+                            Quaternion.Euler(-20f, -a * Mathf.Rad2Deg, 0f));
+                        k.Sphere(S.Plain, tip, new Vector3(0.02f, 0.012f, 0.02f), bloom, 1);
+                    }
+                    n++;
+                }
+            }
+        }
+
+        /// <summary>Ground broken up with a hoe or spade: two raised rows of loose soil with clods, edges sloping into the turf.</summary>
+        public static void FieldSoil(StructureKit k, float sx, float sz, float level)
+        {
+            float hx = sx * 0.5f, hz = sz * 0.5f;
+            float Row(float z) => Mathf.Exp(-Mathf.Pow((z - 0.25f) / 0.14f, 2f)) + Mathf.Exp(-Mathf.Pow((z + 0.25f) / 0.14f, 2f));
+            float Height(float x, float z)
+            {
+                float edge = Mathf.Clamp01(Mathf.Min(hx - Mathf.Abs(x), hz - Mathf.Abs(z)) / 0.18f);
+                float clod = (MeshFactory.Hash(93, new Vector3(Mathf.Round(x * 16f), 0f, Mathf.Round(z * 16f))) - 0.5f) * 0.016f;
+                return (level + Row(z) * 0.05f + clod) * Mathf.SmoothStep(0f, 1f, edge) - 0.01f;
+            }
+            k.Heightfield(S.Soil, -hx, hx, -hz, hz, 34, 20, Height, (x, y, z) =>
+            {
+                float furrow = 1f - Mathf.Clamp01(Row(z));
+                return new Color(1f - furrow * 0.12f, 1f - furrow * 0.12f, 1f - furrow * 0.1f, 1f - furrow * 0.3f);
+            });
+        }
+
+        /// <summary>
         /// Potato plants in the crop rows around the Crops pivot (on the soil): stems and clusters of
         /// oval leaves, sized so the game's growth scale (up to 1.6 high) ends near half a metre.
         /// </summary>

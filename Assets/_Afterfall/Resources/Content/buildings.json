@@ -215,7 +215,7 @@
   {
     "id": "planter_bed",
     "name": "Planter Bed",
-    "description": "Grows potatoes from seed. Needs water \u2014 water it by hand, or place it within 10 m of a running electric water pump for automatic irrigation.",
+    "description": "A raised bed for any seed you have (seed potatoes, vegetables, herbs, grain, flowers). Needs water \u2014 water it by hand, or place it within 10 m of a running electric water pump for automatic irrigation.",
     "category": "Farming",
     "cost": [
       "planks:4",
@@ -237,6 +237,37 @@
       "seedReturnMax": 2,
       "growSeconds": 900,
       "waterPerSecond": 0.08
+    },
+    "blocksMovement": false,
+    "requiredTech": "agriculture"
+  },
+  {
+    "id": "tilled_plot",
+    "name": "Tilled Plot",
+    "description": "A patch of ground broken up with a hoe, garden fork or spade, for any seed you have. Costs no materials, only the work of the tool. Water it by hand, let the rain fall on it, or irrigate it from an electric water pump within 10 m.",
+    "category": "Farming",
+    "cost": [],
+    "toolActions": [
+      "till",
+      "dig"
+    ],
+    "buildSeconds": 6,
+    "maxHealth": 60,
+    "sizeX": 2.2,
+    "sizeY": 0.15,
+    "sizeZ": 1.3,
+    "maxSlopeDegrees": 15,
+    "visual": "field",
+    "color": "#5A4330",
+    "farm": {
+      "seedItem": "seed_potato",
+      "cropItem": "potato",
+      "yieldMin": 3,
+      "yieldMax": 5,
+      "seedReturnMin": 1,
+      "seedReturnMax": 2,
+      "growSeconds": 900,
+      "waterPerSecond": 0.1
     },
     "blocksMovement": false,
     "requiredTech": "agriculture"

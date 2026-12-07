@@ -23,7 +23,7 @@ namespace Afterfall.Domain.Items
         public static bool IsFamily(string f) => f != null && FamilySet.Contains(f);
 
         /// <summary>The capability names the creative browser filters by.</summary>
-        public static readonly string[] CapabilityNames = { "food", "drink", "medicine", "tool", "weapon", "wearable", "container", "readable", "fuel" };
+        public static readonly string[] CapabilityNames = { "food", "drink", "medicine", "tool", "weapon", "wearable", "container", "readable", "fuel", "farming" };
 
         /// <summary>Whether an item has a capability of <see cref="CapabilityNames"/>.</summary>
         public static bool HasCapability(ItemDefinition d, string capability)
@@ -39,6 +39,7 @@ namespace Afterfall.Domain.Items
                 case "container": return d.Container != null;
                 case "readable": return d.Readable != null;
                 case "fuel": return d.BurnSeconds > 0f || d.EnergyKJ > 0f;
+                case "farming": return d.Seed != null || d.Garden != null;
                 default: return false;
             }
         }
@@ -94,6 +95,7 @@ namespace Afterfall.Domain.Items
                 if (i.Readable != null) CheckReadable(db, i, who, errors);
                 if (i.Firearm != null || i.Magazine != null || i.Attachment != null) CheckFirearm(db, i, who, errors);
                 if (i.Light != null || i.FireStarter != null) CheckLight(db, i, who, errors);
+                if (i.Seed != null || i.Garden != null) CheckGarden(db, i, who, errors);
                 if (i.Salvage != null)
                     foreach (ItemAmount a in i.Salvage)
                     {
@@ -219,6 +221,30 @@ namespace Afterfall.Domain.Items
                 if (!string.IsNullOrEmpty(f.Refill) && !db.Items.Contains(f.Refill)) errors.Add($"{who}: refilled with unknown item '{f.Refill}'.");
             }
         }
+
+        private static void CheckGarden(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            if (i.Seed != null)
+            {
+                SeedStats d = i.Seed;
+                if (!db.Items.Contains(d.Crop)) errors.Add($"{who}: grows unknown crop '{d.Crop}'.");
+                if (d.GrowSeconds <= 0f) errors.Add($"{who}: a seed needs a positive growing time.");
+                if (d.YieldMin < 1 || d.YieldMax < d.YieldMin || d.SeedReturnMin < 0 || d.SeedReturnMax < d.SeedReturnMin)
+                    errors.Add($"{who}: a seed's yield and seed return must be ranges with at least one crop.");
+                if (Array.IndexOf(SeedForms, d.Form ?? "") < 0) errors.Add($"{who}: unknown crop form '{d.Form}'.");
+            }
+            if (i.Garden != null)
+            {
+                GardenStats g = i.Garden;
+                if (g.Effect != GardenStats.Fertilize && g.Effect != GardenStats.Protect) errors.Add($"{who}: unknown garden effect '{g.Effect}'.");
+                if (g.Uses < 1) errors.Add($"{who}: a garden item needs at least one use.");
+                if (g.Uses > 1 && i.MaxStack != 1) errors.Add($"{who}: a sprayer that empties keeps its own charge and must have MaxStack 1.");
+                if (!string.IsNullOrEmpty(g.Empty) && !db.Items.Contains(g.Empty)) errors.Add($"{who}: leaves unknown item '{g.Empty}'.");
+            }
+        }
+
+        /// <summary>How a growing plant can look (<see cref="SeedStats.Form"/>).</summary>
+        public static readonly string[] SeedForms = { "leafy", "grain", "tall", "vine", "flower" };
 
         private static void CheckReadable(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
         {

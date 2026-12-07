@@ -601,7 +601,8 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             if (!World.Structures.TryGetValue(structureId, out Structure s)) return OpResult.Fail("missing", "Nothing to build.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + FootprintRadius(s)) return OpResult.Fail("too_far", "Move closer to build.");
-            bool hammer = HasTool(ToolType.Hammer);
+            // A hammer speeds up building; ground broken with a hoe or spade goes at the tool's pace.
+            bool hammer = Content.Building(s.DefId)?.NeedsTool != true && HasTool(ToolType.Hammer);
             OpResult r = Construction.Work(s, seconds * (hammer ? 2f : 1f), Player.Inventory);
             if (r.Ok) EmitNoise(s.Position, 7f, "construction");
             return r;
@@ -830,7 +831,8 @@ namespace Afterfall.Services
             return action(s);
         }
 
-        public OpResult PlantCrop(EntityId plot) => WithPlot(plot, s => Farming.Plant(s, Player.Inventory));
+        public OpResult PlantCrop(EntityId plot, string seedId = null) => WithPlot(plot, s => Farming.Plant(s, Player.Inventory, seedId));
+        public OpResult TreatCrop(EntityId plot, string itemId) => WithPlot(plot, s => Farming.Treat(s, Player.Inventory, itemId));
         public OpResult WaterCrop(EntityId plot) => WithPlot(plot, s => Farming.Water(s, Player.Inventory));
         public OpResult HarvestCrop(EntityId plot) => WithPlot(plot, s => Farming.Harvest(s, Player.Inventory));
 

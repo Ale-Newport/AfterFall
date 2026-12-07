@@ -79,7 +79,8 @@ namespace Afterfall.Presentation
 
             float dt = Time.deltaTime;
             foreach (KeyValuePair<EntityId, StructureView> kv in _structures)
-                if (_gc.Session.World.Structures.TryGetValue(kv.Key, out Structure s)) kv.Value.RefreshVisualState(s, dt);
+                if (_gc.Session.World.Structures.TryGetValue(kv.Key, out Structure s))
+                    kv.Value.RefreshVisualState(s, dt, s.Crop != null ? _gc.Session.Farming.PlanOf(s).Form : null);
 
             if (_streamNodes)
             {

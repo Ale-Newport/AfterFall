@@ -292,6 +292,16 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>What the gear buttons depend on: rounds, magazine, jam and accessories; a light on or spent; a fire to light.</summary>
+        /// <summary>Seeds, fertiliser and sprays offer their button only at a plot they suit: the key changes when one comes in reach.</summary>
+        private string FarmKey(ItemDefinition d)
+        {
+            if (!IsFarmItem(d)) return "";
+            Structure plot = Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position);
+            return "|f" + (plot != null ? plot.Id.Value.ToString() : "-");
+        }
+
+        private static bool IsFarmItem(ItemDefinition d) => d.Seed != null || d.Garden != null || d.HasTag("seed");
+
         private string GearKey(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items)
         {
             if (d.Firearm == null && d.Magazine == null && d.Light == null && d.FireStarter == null) return "";
@@ -417,8 +427,14 @@ namespace Afterfall.Presentation.UI
                 lines.Add($"Firearm accessory ({d.Attachment.Slot})" + (d.Attachment.Fits != null && d.Attachment.Fits.Length > 0 ? " for " + string.Join(", ", d.Attachment.Fits) : ""));
             if (d.Light != null) lines.Add("Light: " + LightRules.Describe(d, st, items));
             if (d.FireStarter != null) lines.Add(FireStartRules.Describe(d, st, items));
+            if (d.Seed != null)
+                lines.Add($"Seed: grows {items.NameOf(d.Seed.Crop)} in {d.Seed.GrowSeconds / 60f:0} min of watered growth ({d.Seed.YieldMin}–{d.Seed.YieldMax} a harvest)"
+                    + (d.Seed.Reap ? "; reap it with a scythe" : ""));
+            if (d.Garden != null)
+                lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest" : "Fertiliser: the crop grows half again as fast")
+                    + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
             _detailText.text = string.Join("\n", lines);
-            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items);
+            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();
@@ -430,6 +446,11 @@ namespace Afterfall.Presentation.UI
                 if (d.Readable != null) _detailActions.Add(UiKit.Btn("Read", () => Report(Gc.Session.Read(slot)), "btn--small"));
                 if (d.Wear != null) _detailActions.Add(UiKit.Btn("Wear", () => Report(Gc.Session.Wear(slot)), "btn--small"));
                 if (d.IsSalvageable) _detailActions.Add(UiKit.Btn("Break down", () => Report(Gc.Session.BreakDown(slot)), "btn--small"));
+                if (IsFarmItem(d) && Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position) != null)
+                {
+                    string verb = d.Garden == null ? "Plant" : d.Garden.Effect == GardenStats.Protect ? "Spray the crop" : "Fertilise the plot";
+                    _detailActions.Add(UiKit.Btn(verb, () => Report(Gc.UseOnPlot(slot)), "btn--small"));
+                }
                 if (d.Container != null)
                 {
                     IReadOnlyList<ItemStack> inside = BagRules.Contents(st);

@@ -54,6 +54,11 @@ namespace Afterfall.Tests
             ZombieState dummy = null;
             Dictionary<string, ItemDefinition> gunFor = GunsByAmmo(db);
             Dictionary<string, List<ItemDefinition>> refilled = RefilledBy(db);
+            s.World.Tech.Unlocked.Add("agriculture");
+            Structure bed = TestSupport.Build(s.World, "planter_bed", s.Player.Position + new Vec3(-6f, 0f, 0f));
+            ItemDefinition grain = null;
+            foreach (ItemDefinition d in db.Items.All)
+                if (d.Seed != null && d.Seed.Reap && (grain == null || string.CompareOrdinal(d.Id, grain.Id) < 0)) grain = d;
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -85,6 +90,11 @@ namespace Afterfall.Tests
                 if (def.Attachment != null) Capability(e, "attachment", () => FitIt(s, db, def));
                 if (def.Light != null) Capability(e, "light", () => LightIt(s, db, def));
                 if (def.FireStarter != null) Capability(e, "fire_start", () => LightCampfire(s, campfire, def));
+                if (def.Seed != null) Capability(e, "farming", () => PlantIt(s, bed, def));
+                if (def.Garden != null) Capability(e, "farming", () => TreatIt(s, bed, def));
+                if (def.Tool != null && def.Tool.Can("till")) Capability(e, "till", () => TillWith(s, def));
+                if (def.Tool != null && def.Tool.Can("dig")) Capability(e, "dig", () => TillWith(s, def));
+                if (def.Tool != null && def.Tool.Can("reap")) Capability(e, "reap", () => ReapWith(s, bed, def, grain));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -611,6 +621,108 @@ namespace Afterfall.Tests
             return null;
         }
 
+        private static void EmptyPlot(GameSession s, Structure plot)
+        {
+            plot.Crop.SeedId = "";
+            plot.Crop.Growth = 0f;
+            plot.Crop.Water = 100f;
+            plot.Crop.Fertilized = false;
+            plot.Crop.Protected = false;
+            plot.Crop.LastSeedId = "";
+            s.Player.Position = plot.Position + new Vec3(1.2f, 0f, 0f);
+        }
+
+        /// <summary>Plants the seed from the inventory in an empty, watered bed, sees it grow, ripens it and harvests the crop it names.</summary>
+        private static string PlantIt(GameSession s, Structure plot, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            EmptyPlot(s, plot);
+            OpResult r = s.UseOnPlot(slot);
+            if (!r.Ok) return "planting refused: " + r.Message;
+            if (plot.Crop.SeedId != def.Id) return "the bed holds '" + plot.Crop.SeedId + "'";
+            s.Farming.Tick(5.0);
+            if (plot.Crop.Growth <= 0f) return "a watered seed did not grow";
+            plot.Crop.Growth = 1f;
+            s.Player.Inventory.ClearAll();
+            r = s.HarvestCrop(plot.Id);
+            if (!r.Ok) return "harvest refused: " + r.Message;
+            if (s.Player.Inventory.Count(def.Seed.Crop) < 1) return "the harvest gave no " + def.Seed.Crop;
+            if (plot.Crop.Planted) return "the bed was not emptied by the harvest";
+            return null;
+        }
+
+        /// <summary>Puts fertiliser or a spray on the bed from the inventory and checks what it does and what is left of it.</summary>
+        private static string TreatIt(GameSession s, Structure plot, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            EmptyPlot(s, plot);
+            string seed = s.Content.Building(plot.DefId).Farm.SeedItem;
+            bool spray = def.Garden.Effect == GardenStats.Protect;
+            if (spray) plot.Crop.SeedId = seed;
+            OpResult r = s.UseOnPlot(slot);
+            if (!r.Ok) return "treating refused: " + r.Message;
+            if (spray ? !plot.Crop.Protected : !plot.Crop.Fertilized) return "the bed was not treated";
+            int left = s.Player.Inventory.Count(def.Id);
+            if (def.Garden.Uses > 1 && left != 1) return $"a {def.Garden.Uses}-use item is gone after one use";
+            if (def.Garden.Uses == 1 && left != 0) return "a single-use item was not used up";
+            if (def.Garden.Uses == 1 && !string.IsNullOrEmpty(def.Garden.Empty) && s.Player.Inventory.Count(def.Garden.Empty) != 1) return "its empty was not left";
+            plot.Crop.SeedId = seed;
+            plot.Crop.Growth = 0f;
+            s.Farming.Tick(10.0);
+            float growth = plot.Crop.Growth;
+            float plain = 10f / s.Content.Building(plot.DefId).Farm.GrowSeconds;
+            if (!spray && growth < plain * 1.4f) return $"fertilised growth {growth:0.0000} is not faster than {plain:0.0000}";
+            if (spray)
+            {
+                plot.Crop.Growth = 1f;
+                s.Player.Inventory.ClearAll();
+                if (!s.HarvestCrop(plot.Id).Ok) return "the sprayed crop could not be harvested";
+                if (s.Player.Inventory.Count(s.Content.Building(plot.DefId).Farm.CropItem) < s.Content.Building(plot.DefId).Farm.YieldMin + 1) return "the sprayed crop gave no more than an unsprayed one can";
+            }
+            return null;
+        }
+
+        /// <summary>Breaks ground for a tilled plot with nothing but the tool: the plot is finished and the tool worn.</summary>
+        private static string TillWith(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            int durability = s.Player.Inventory.GetSlot(slot).Durability;
+            Vec3 at = s.Player.Position + new Vec3(0f, 0f, 2f);
+            OpResult placed = s.PlaceBlueprint("tilled_plot", at, 0f, new PlacementProbe { Distance = 3f }, out Structure plot);
+            if (!placed.Ok) return "placing refused: " + placed.Message;
+            string problem = null;
+            for (int i = 0; i < 40 && !plot.IsComplete && problem == null; i++)
+            {
+                OpResult r = s.BuildStep(plot.Id, 0.5f);
+                if (!r.Ok) problem = "breaking ground refused: " + r.Message;
+            }
+            if (problem == null && (!plot.IsComplete || plot.Crop == null)) problem = "the plot was not finished";
+            if (problem == null && def.HasDurability && s.Player.Inventory.Count(def.Id) == 1 && s.Player.Inventory.GetSlot(slot).Durability >= durability) problem = "the tool was not worn";
+            s.World.RemoveStructure(plot.Id);
+            return problem;
+        }
+
+        /// <summary>Harvests a ripe grain crop with the tool: the full harvest, and the tool worn.</summary>
+        private static string ReapWith(GameSession s, Structure plot, ItemDefinition def, ItemDefinition grain)
+        {
+            if (grain == null) return "no grain seed in the catalogue";
+            int slot = Give(s, def);
+            if (slot < 0) return "could not give it to the player";
+            int durability = s.Player.Inventory.GetSlot(slot).Durability;
+            EmptyPlot(s, plot);
+            plot.Crop.SeedId = grain.Id;
+            plot.Crop.Growth = 1f;
+            OpResult r = s.HarvestCrop(plot.Id);
+            if (!r.Ok) return "harvest refused: " + r.Message;
+            if (!r.Message.Contains(def.Name)) return "harvested by hand: " + r.Message;
+            if (s.Player.Inventory.Count(grain.Seed.Crop) < grain.Seed.YieldMin) return "less than a full harvest";
+            if (def.HasDurability && s.Player.Inventory.Count(def.Id) == 1 && s.Player.Inventory.GetSlot(slot).Durability >= durability) return "the tool was not worn";
+            return null;
+        }
+
         /// <summary>Refills a spent light or fire starter with the refill item.</summary>
         private static string RefillWith(GameSession s, ItemDefinition refill, ItemDefinition target)
         {
@@ -700,6 +812,12 @@ namespace Afterfall.Tests
                 {
                     if (b.Farm == null || !src.ContainsKey(b.Farm.SeedItem) || src.ContainsKey(b.Farm.CropItem)) continue;
                     Add(b.Farm.CropItem, "farm:" + b.Id);
+                    grew = true;
+                }
+                foreach (ItemDefinition d in db.Items.All)
+                {
+                    if (d.Seed == null || !src.ContainsKey(d.Id) || src.ContainsKey(d.Seed.Crop)) continue;
+                    Add(d.Seed.Crop, "grown:" + d.Id);
                     grew = true;
                 }
             }

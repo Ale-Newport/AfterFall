@@ -1,17 +1,17 @@
 # Progress log
 
-_Last updated: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-12-07: **300/300 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-12-07: **300/300 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-12-07: **309/309 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-07: **309/309 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-12-07: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-12-07: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last scripted tour of the build | 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
 | Last model gallery | 2026-12-07: items and icons sections (435 kit shapes, 3275 icons on 23 sheets), 0 errors logged, reviewed by eye. 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
@@ -114,6 +114,32 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Not started
 Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, explosives, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Item universe, third batch: crops, tilled plots, fertiliser, sprays and reaping (2026-12-07)
+- **Every seed grows its own crop** (`SeedStats` on 55 seeds; `FarmingSystem.Plan/PlanOf`, `CropPlan`): its crop item,
+  growing time, yield, seeds back, whether it is reaped, and its form while growing (leafy, grain, tall, vine,
+  flower; `MeshFactory.CropForms`, scaled with growth). Seed potatoes in a planter bed keep the bed's values, so older
+  games grow as before. E plants what grew last, else the bed's seed, else any seed carried; an inventory seed's Plant
+  button sows it in the nearest plot (`GameSession.UseOnPlot`, `BodyAction.Harvest`, at the contact).
+- **Tilled plots** (`tilled_plot`): a field broken in the ground with no materials but a tool that tills or digs
+  (`BuildingDefinition.ToolActions`, `PlacementRules.ToolSlot`); placement and every build step say what is missing,
+  the swing is `BodyAction.Mine` and the tool wears. Colonists leave tilling to the survivor.
+- **Fertiliser and sprays** (`GardenStats`, `FarmingSystem.Treat`): fertiliser, compost and manure make the next crop
+  grow 1.5 times as fast; a crop spray adds one to the harvest; a multi-use sprayer empties into an empty sprayer
+  (`ItemState.Spent`). Grain reaped by hand gives half; a scythe or sickle gives all and wears.
+- **Colonists** replant what grew last in a bed, else its seed, else any seed in storage.
+- **Saves**: `CropState` gained `Fertilized`, `Protected` and `LastSeedId` (older saves load with the planted seed).
+- **Items and recipes**: four new model shapes (manure, cut flowers, seed pods, a sunflower head); a garden recipe pack
+  (opening seed packets, mixing three crop sprays, grinding sunflower seeds into a paste; 768 recipes in 12 packs).
+- **Verification**: the sweep plants every seed in a planter bed, treats a plot with every fertiliser and spray, breaks
+  ground with every tool that tills or digs and reaps grain with every reaping tool; `CropTests` (9 tests). Farming is
+  135 of 149 reference ids TESTED (the 14 left are animal husbandry items); 3847 reference ids TESTED (78.6 %), 2742
+  AFTERFALL items TESTED. Headless 309/309; Unity EditMode 309/309 and PlayMode 7/7; the macOS build's full tour passes
+  (0 errors logged) with the new farm scene: ground broken with a hoe (the hoe wore), manure, cabbage seeds and a spray used
+  from the inventory, 3 cabbages harvested, then wheat grown in the plot (`20d`) and cut with a scythe for 6 sheaves. In
+  `20d` a pine hides most of the plot (the grain stalks show at its edge); the next tour run moves the camera.
+- **Not done**: animal husbandry, seasons, crop diseases and pests, colonists fertilising or spraying. No human has
+  planted a seed.
 
 ## Item universe, second batch: firearms, lights and fire (2026-12-07)
 Game-level rules only: no real-world manufacturing, assembly or modification of weapons, no real makes
@@ -401,7 +427,8 @@ Bugs that only showed up in the engine, all fixed:
 
 ## Next development tasks
 0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): farming
-   (more crops and seeds), vehicle parts fitted to vehicles, tool actions (pry, drill, till, saw), explosives,
+   animal husbandry, fishing and trapping, sleeping gear and tents, vehicle parts fitted to vehicles, tool actions
+   (pry, drill, saw, sew, wrench), explosives,
    colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 113 stand-in shapes, then
    placeable furniture (341 ids). A person should look at the item gallery and play with wearing, reading and bags.
 0. **World expansion follow-ups**: colonists driving.

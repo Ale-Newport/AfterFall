@@ -121,6 +121,7 @@
     "duffel",
     "dumbbell",
     "dumpling",
+    "dung",
     "earrings",
     "egg",
     "electric_razor",
@@ -142,6 +143,7 @@
     "flare",
     "flashlight",
     "flask",
+    "flowers",
     "foam",
     "fork",
     "fruit",
@@ -337,6 +339,7 @@
     "screws",
     "scythe",
     "seed_packet",
+    "seed_pod",
     "sharpener",
     "shears",
     "sheet",
@@ -378,6 +381,7 @@
     "sticky_notes",
     "stone_tool",
     "suitcase",
+    "sunflower_head",
     "suture_kit",
     "sweater",
     "sword",
@@ -9915,93 +9919,93 @@
       "problem": null
     },
     "dung_chicken": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.289,
       "problem": null
     },
     "dung_cow": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.292,
       "problem": null
     },
     "dung_deer": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.288,
       "problem": null
     },
     "dung_mouse": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.288,
       "problem": null
     },
     "dung_pig": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.313,
       "problem": null
     },
     "dung_rabbit": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.293,
       "problem": null
     },
     "dung_raccoon": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.309,
       "problem": null
     },
     "dung_rat": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.289,
       "problem": null
     },
     "dung_sheep": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.291,
       "problem": null
     },
     "dung_turkey": {
-      "shape": "sack",
+      "shape": "dung",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 672,
+      "iconCoverage": 0.314,
       "problem": null
     },
     "dungarees": {
@@ -21264,12 +21268,12 @@
       "problem": null
     },
     "poppies": {
-      "shape": "nuts",
+      "shape": "flowers",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 720,
-      "iconCoverage": 0.217,
+      "triangles": 2384,
+      "iconCoverage": 0.232,
       "problem": null
     },
     "poppy_bag_seed": {
@@ -21282,12 +21286,12 @@
       "problem": null
     },
     "poppy_pods": {
-      "shape": "nuts",
+      "shape": "seed_pod",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 720,
-      "iconCoverage": 0.218,
+      "triangles": 996,
+      "iconCoverage": 0.229,
       "problem": null
     },
     "poppy_seed": {
@@ -23127,21 +23131,21 @@
       "problem": null
     },
     "seed_paste": {
-      "shape": "nuts",
+      "shape": "jar",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 720,
-      "iconCoverage": 0.218,
+      "triangles": 428,
+      "iconCoverage": 0.363,
       "problem": null
     },
     "seed_paste_bowl": {
-      "shape": "nuts",
+      "shape": "bowl",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 720,
-      "iconCoverage": 0.22,
+      "triangles": 466,
+      "iconCoverage": 0.285,
       "problem": null
     },
     "seed_potato": {
@@ -26340,12 +26344,12 @@
       "problem": null
     },
     "sunflower_head": {
-      "shape": "nuts",
+      "shape": "sunflower_head",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 720,
-      "iconCoverage": 0.219,
+      "triangles": 3204,
+      "iconCoverage": 0.377,
       "problem": null
     },
     "sunflower_seeds": {

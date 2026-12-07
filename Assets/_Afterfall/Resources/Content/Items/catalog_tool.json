@@ -844,7 +844,7 @@
  {
   "id": "bolt_cutters",
   "name": "Bolt Cutters",
-  "description": "Bolt Cutters. A tool for cut_lock.",
+  "description": "Bolt Cutters. A tool for cut lock.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "pliers",
@@ -6688,7 +6688,7 @@
  {
   "id": "snow_shovel",
   "name": "Snow Shovel",
-  "description": "Snow Shovel. A tool for dig.",
+  "description": "Snow Shovel. A tool for clear snow.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6718,7 +6718,7 @@
    "staminaCost": 9.1,
    "wearPerUse": 1,
    "actions": [
-    "dig"
+    "clear_snow"
    ]
   },
   "art": {

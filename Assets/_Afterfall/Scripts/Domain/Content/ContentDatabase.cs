@@ -134,7 +134,11 @@ namespace Afterfall.Domain.Content
 
             foreach (BuildingDefinition b in db.Buildings.Values)
             {
-                if (b.Buildable && b.Cost.Count == 0) errors.Add($"Building {b.Id}: buildable but has no cost.");
+                // A tilled plot costs no materials, only the work of a tool.
+                if (b.Buildable && b.Cost.Count == 0 && !b.NeedsTool) errors.Add($"Building {b.Id}: buildable but has no cost.");
+                if (b.ToolActions != null)
+                    foreach (string a in b.ToolActions)
+                        if (string.IsNullOrEmpty(a)) errors.Add($"Building {b.Id}: an empty tool action.");
                 if (b.BuildSeconds <= 0) errors.Add($"Building {b.Id}: BuildSeconds must be positive.");
                 if (b.MaxHealth <= 0) errors.Add($"Building {b.Id}: MaxHealth must be positive.");
                 CheckAmounts(db, errors, $"Building {b.Id} cost", b.Cost);

@@ -61,6 +61,8 @@ its id.
 | `attachment` | `AttachmentStats` | a firearm accessory: its slot (optic, rail, barrel, stock, sling), the kinds it fits, range, accuracy, cooldown and reload changes, a weapon light | `FirearmRules.Fits/Attach/Detach/Stats` |
 | `light` | `LightStats` | a carried light: radius, hours of battery or fuel, power (battery, fuel, flame), refill item, needs a flame to light, burns away | `LightRules` (see "Lights and fire" below) |
 | `fireStarter` | `FireStarterStats` | matches, lighters, a blowtorch: uses, reliability, refill item | `FireStartRules`, `GameSession.LightFire` |
+| `seed` | `SeedStats` | sowing: the crop it grows, growing time, yield, seeds returned, whether it is reaped (grain), its growing form (leafy, grain, tall, vine, flower) | `FarmingSystem.Plan/Plant/Harvest` (see "Farming" below) |
+| `garden` | `GardenStats` | treating a plot: fertiliser (faster growth) or a crop spray (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
 | `art` | `ItemArt` | the shape archetype and parameters of its model and icon | item model kit |
 | `loot` | `ItemLoot[]` | where it turns up: loot context (a loot table id), weight, amount | catalogue loot pass |
 
@@ -137,6 +139,33 @@ refilled. Fires are lit, not switched on: a campfire is built laid but unlit, `G
 (crouching at it, `BodyAction.Kindle`) lights it with a flame when it has fuel and the survivor is within
 reach, and a fire that burns out goes cold and must be relit. A new game's start cache holds a box of
 matches.
+
+## Farming
+
+Every seed grows its own crop. A seed's `seed` block names the crop item, how long it takes to grow at full
+water (`growSeconds`), the yield and seeds returned, whether it is reaped and the form it shows while it grows
+(`leafy`, `grain`, `tall`, `vine`, `flower`; the plot draws that form and scales it with growth). The bed's own
+seed (a planter bed's seed potatoes) keeps the bed's `farm` values, so older games grow as before. `CropPlan`
+(`FarmingSystem.Plan/PlanOf`) gives a plot's values for the seed in it.
+
+- **Planting.** E on an empty plot plants what grew there last, else the plot's own seed, else the first seed
+  carried; an inventory seed's Plant button sows that seed in the nearest plot within reach
+  (`GameSession.UseOnPlot`, `BodyAction.Harvest`, applied at the contact). The plot remembers `LastSeedId`.
+- **Tilled plots.** `tilled_plot` is a field broken in the ground: it costs no materials but needs a tool that
+  can till or dig (`BuildingDefinition.ToolActions`; hoes, garden forks, spades and shovels): placement and
+  each build step say so without one, the build swing is `BodyAction.Mine`, and the tool wears when the plot is
+  finished. Colonists leave tilling to the survivor.
+- **Fertiliser and sprays** (`garden`). Fertiliser and manure work on a plot with or without a crop and make the
+  next crop grow `FarmingSystem.FertileGrowth` (1.5) times as fast; a crop spray needs a planted crop and adds
+  one to its harvest. A multi-use item tracks what is used in `ItemState.Spent` and becomes its `empty` item
+  (an empty sprayer) when used up. Both flags end with the harvest and are saved.
+- **Reaping.** A grain crop (`reap`) harvested by hand gives only half its crop; with a tool that can reap
+  (scythe, sickle) it gives the full harvest and the tool wears.
+- **Colonists** plant and replant what grew last in a bed (from storage), else the bed's own seed, else any
+  seed in storage.
+
+Seed packets are opened (a recipe) for their seeds; sunflower heads and poppies break down into seeds and
+pods. Animal husbandry (feed, brains, leashes, pet bowls) is not a system yet and those items wait.
 
 ## Art
 
@@ -215,8 +244,10 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   magazine also filled on its own: `ammo`); fitting an accessory to a firearm it fits, checking that it
   changes the shot, and taking it off (`attachment`); switching a light on (with matches for a flame
   light), checking it lights the survivor's surroundings, draining it until it goes out or burns away and
-  refilling it (`light`); lighting a fuelled, put-out campfire (`fire_start`); and refilling a spent light
-  or fire starter with each refill item;
+  refilling it (`light`); lighting a fuelled, put-out campfire (`fire_start`); refilling a spent light
+  or fire starter with each refill item; planting a seed in a planter bed and checking the crop it grows,
+  fertilising or spraying a plot (`farming`); breaking ground for a tilled plot with a tool that tills or digs
+  (`till`, `dig`; the tool must wear) and reaping a ripe grain crop for the full harvest (`reap`);
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -257,7 +288,9 @@ time, outputs):
 - **stonework**, **butchering** (heads into skulls, brains, meat and teeth; skulls into bone; bone tools and
   jewellery), **tanning and leather**, **textiles** (fibre to yarn, thread, twine and rope) and **tailoring**
   (crafted burlap, cotton, denim and hide clothing);
-- **household** goods and **jewellery**.
+- **household** goods and **jewellery**;
+- **the garden**: opening seed packets, mixing crop sprays in an empty sprayer, grinding sunflower seeds into a
+  paste.
 
 A recipe whose items do not all exist is skipped and listed (`-v`). The crafting window has a search box (recipe,
 product, ingredient or category) and a "Can make now" filter; machines list their station's recipes.
@@ -287,7 +320,8 @@ Every in-scope reference id has one status in `REFERENCE_ITEMS.csv`; only the la
 Internal reference ids (wound overlays, body parts, test items) are out of scope and listed with the
 reason. Nothing is counted as play-tested: no human play-test has happened.
 
-Needs whose system does not exist yet (farming beyond potatoes, animals, fishing and trapping, sleeping
+Needs whose system does not exist yet (animals, fishing and trapping, sleeping
 gear, vehicle parts, locks, explosives, music, smoking, cosmetics, and tool actions such as sawing, digging
 or sewing) keep an item at VISUALIZED or lower; the coverage report lists them per family. Firearms,
-ammunition, accessories, lights and fire starting are implemented and swept.
+ammunition, accessories, lights, fire starting, seeds, fertiliser, sprays and the tilling, digging and
+reaping tool actions are implemented and swept.

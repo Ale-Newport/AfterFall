@@ -215,6 +215,12 @@ namespace Afterfall.Domain.Items
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 
+        /// <summary>A seed and the crop it grows (<c>FarmingSystem</c>); null otherwise.</summary>
+        public SeedStats Seed { get; set; }
+
+        /// <summary>Fertiliser or a crop spray (<c>FarmingSystem.Treat</c>); null otherwise.</summary>
+        public GardenStats Garden { get; set; }
+
         public bool HasDurability => MaxDurability > 0;
         public bool IsStackable => MaxStack > 1 && !HasDurability;
         public bool IsFood => Food != null;
@@ -228,6 +234,7 @@ namespace Afterfall.Domain.Items
         public bool IsFirearm => Firearm != null;
         public bool IsLight => Light != null;
         public bool IsFireStarter => FireStarter != null;
+        public bool IsSeed => Seed != null;
 
         public bool HasTag(string tag)
         {

@@ -253,6 +253,7 @@ namespace Afterfall.Presentation
             yield return PumpOutpost(gc, town);
             yield return PowerGrid(gc, town);
             yield return Gathering(gc, town);
+            yield return FarmScene(gc, town);
             yield return WeatherScene(gc, town);
             yield return GearScene(gc, town);
 

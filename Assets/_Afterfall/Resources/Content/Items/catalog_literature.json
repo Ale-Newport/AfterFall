@@ -8567,7 +8567,7 @@
  {
   "id": "corn_bag_seed",
   "name": "Corn Bag Seed",
-  "description": "Corn Bag Seed. Seeds of corn; plant them in tilled soil.",
+  "description": "Corn Bag Seed. A packet of corn seeds; open it for the seeds.",
   "category": "Natural",
   "family": "literature",
   "subcategory": "book",

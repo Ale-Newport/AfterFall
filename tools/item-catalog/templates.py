@@ -14,9 +14,13 @@ from vocab import color_of
 
 # Systems that exist in AFTERFALL today (the report checks `needs` against this).
 IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
-                       "firearm", "ammo", "attachment", "light", "fire_start"}
+                       "firearm", "ammo", "attachment", "light", "fire_start", "farming"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut"}
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"}
+
+# Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
+# item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"}
 
 
 def h01(key, salt=""):
@@ -570,7 +574,7 @@ def weapon_like(c, shape, d, family_loot, weight=None, desc=None, extra_needs=()
         colors = ["#E3D9C1", "#C9B99A"]
     it["art"] = art([shape], colors, **p)
     it["loot"] = loot(*family_loot)
-    needs = ["melee"] + [f"tool:{a}" for a in d.actions if a not in TOOL_ACTIONS_IMPLEMENTED] + list(extra_needs)
+    needs = ["melee"] + [f"tool:{a}" for a in d.actions if a not in TOOL_ACTIONS_IMPLEMENTED or a in TOOL_ACTIONS_EVIDENCED] + list(extra_needs)
     # Only tools some resource node takes (trees, rock and ore, scrap) harvest; a knife is a weapon here.
     if d.type in ("Axe", "Pickaxe", "Hammer"):
         needs.append("harvest")
@@ -635,7 +639,8 @@ TOOLS = [
     (("ice_axe", "pick"), "pickaxe", ToolDefaults("Pickaxe", 14, 1.1, "Auto", 2.0, True, 1.2), 2.6),
     (("axe",), "axe", ToolDefaults("Axe", 14, 0.95, "Auto", 1.9, False, 1.1), 1.4),
     (("saw",), "saw", ToolDefaults("Weapon", 6, 0.8, "Slash", actions=("saw",)), 0.6),
-    (("shovel", "spade", "entrenching", "snow"), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("dig",)), 2.0),
+    (("snow_shovel",), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("clear_snow",)), 2.0),
+    (("shovel", "spade", "entrenching"), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("dig",)), 2.0),
     (("trowel",), "trowel", ToolDefaults("Weapon", 4, 0.6, "Stab", actions=("plaster",)), 0.3),
     (("crowbar",), "crowbar", ToolDefaults("Weapon", 13, 0.9, "Bash", 2.0, knock=0.7, actions=("pry",)), 2.0),
     (("bolt_cutters",), "bolt_cutters", ToolDefaults("Weapon", 8, 0.9, "Bash", actions=("cut_lock",)), 2.0),
@@ -689,7 +694,7 @@ def tool(c):
     if c.has("stone", "crude", "flint", "primitive"):
         shape = "stone_tool" if shape in ("axe", "hammer", "knife", "pickaxe", "chisel", "drill") else shape
     it, needs = weapon_like(c, shape, d, [("toolbox", 1.0), ("workshop", 0.8), ("barn", 0.2)], weight=weight,
-                            desc=f"{c.name}. A tool" + (f" for {', '.join(d.actions)}." if d.actions else "."))
+                            desc=f"{c.name}. A tool" + (f" for {', '.join(x.replace('_', ' ') for x in d.actions)}." if d.actions else "."))
     it["tags"] = sorted(set(it["tags"]) | {"tool"})
     it["handling"] = "two_hand" if d.two else "one_hand"
     if shape == "stone_tool":
@@ -1361,15 +1366,103 @@ def light_fire(c):
     return plain(c, "Tool", [c.key], ["#8A8A8A"], 0.3, 1, f"{c.name}.", [("general", 0.4)], needs=("light",), handling="one_hand")
 
 
+# What each seed grows into: AFTERFALL's own values. crop item, seconds of watered growth, harvest min-max, seeds back
+# min-max, reaped (a grain or fibre: a scythe saves half of it), and how the growing plant looks.
+CROPS = {
+    # grain and fibre
+    "wheat": ("wheat_sheaf", 1200, 3, 6, 1, 3, True, "grain"), "barley": ("barley_sheaf", 1140, 3, 6, 1, 3, True, "grain"),
+    "rye": ("rye_sheaf", 1200, 3, 6, 1, 3, True, "grain"), "flax": ("flax", 1080, 3, 5, 1, 3, True, "grain"),
+    "hemp": ("hemp_bundle", 1200, 3, 5, 1, 3, True, "grain"),
+    # tall
+    "corn": ("corn", 1200, 2, 4, 1, 2, False, "tall"), "sunflower": ("sunflower_head", 1320, 1, 2, 0, 1, False, "tall"),
+    "tobacco": ("tobacco", 1200, 2, 3, 1, 2, False, "tall"), "hops": ("hops", 1200, 2, 4, 1, 2, False, "tall"),
+    # vines and fruit on the ground
+    "pumpkin": ("pumpkin", 1500, 1, 2, 1, 2, False, "vine"), "watermelon": ("watermelon", 1500, 1, 2, 1, 2, False, "vine"),
+    "cucumber": ("cucumber", 960, 2, 4, 1, 2, False, "vine"), "zucchini": ("zucchini", 960, 2, 3, 1, 2, False, "vine"),
+    "strawberry": ("strawberry", 900, 3, 6, 1, 2, False, "vine"), "tomato": ("tomato", 1080, 3, 5, 1, 2, False, "vine"),
+    # leaves, heads, roots and pods
+    "cabbage": ("cabbage", 1020, 1, 2, 1, 2, False, "leafy"), "broccoli": ("broccoli", 1020, 1, 2, 1, 2, False, "leafy"),
+    "cauliflower": ("cauliflower", 1080, 1, 2, 1, 2, False, "leafy"), "lettuce": ("lettuce", 720, 2, 3, 1, 2, False, "leafy"),
+    "spinach": ("spinach", 660, 2, 3, 1, 2, False, "leafy"), "kale": ("kale", 720, 2, 3, 1, 2, False, "leafy"),
+    "carrot": ("carrots", 840, 3, 5, 1, 2, False, "leafy"), "red_radish": ("red_radish", 540, 3, 6, 1, 2, False, "leafy"),
+    "turnip": ("turnip", 780, 2, 4, 1, 2, False, "leafy"), "onion": ("onion", 900, 2, 4, 1, 2, False, "leafy"),
+    "leek": ("leek", 960, 2, 3, 1, 2, False, "leafy"), "garlic": ("garlic", 1080, 2, 4, 1, 2, False, "leafy"),
+    "sugar_beet": ("sugar_beet", 1080, 2, 3, 1, 2, False, "leafy"), "sweet_potato": ("sweet_potato", 1020, 3, 5, 1, 2, False, "leafy"),
+    "bell_pepper": ("bell_pepper", 1080, 2, 4, 1, 2, False, "leafy"), "habanero": ("pepper_habanero", 1080, 3, 5, 1, 2, False, "leafy"),
+    "jalapeno": ("pepper_jalapeno", 1080, 3, 5, 1, 2, False, "leafy"), "greenpeas": ("greenpeas", 840, 3, 5, 1, 2, False, "leafy"),
+    "soybeans": ("soybeans", 960, 3, 5, 1, 2, False, "leafy"), "potato": ("potato", 900, 3, 5, 1, 2, False, "leafy"),
+    # herbs
+    "basil": ("basil", 660, 2, 4, 1, 2, False, "leafy"), "chives": ("chives", 600, 2, 4, 1, 2, False, "leafy"),
+    "cilantro": ("cilantro", 600, 2, 4, 1, 2, False, "leafy"), "oregano": ("oregano", 660, 2, 4, 1, 2, False, "leafy"),
+    "parsley": ("parsley", 660, 2, 4, 1, 2, False, "leafy"), "rosemary": ("rosemary", 780, 2, 4, 1, 2, False, "leafy"),
+    "sage": ("sage", 720, 2, 4, 1, 2, False, "leafy"), "thyme": ("thyme", 720, 2, 4, 1, 2, False, "leafy"),
+    "mint": ("mint_herb", 600, 2, 4, 1, 2, False, "leafy"), "lemon_grass": ("lemon_grass", 780, 2, 4, 1, 2, False, "leafy"),
+    "black_sage": ("black_sage", 720, 2, 4, 1, 2, False, "leafy"), "broadleaf_plantain": ("plantain", 660, 2, 4, 1, 2, False, "leafy"),
+    "comfrey": ("comfrey", 720, 2, 4, 1, 2, False, "leafy"), "common_mallow": ("common_mallow", 720, 2, 4, 1, 2, False, "leafy"),
+    "wild_garlic": ("wild_garlic", 780, 2, 4, 1, 2, False, "leafy"),
+    # flowers
+    "chamomile": ("chamomile", 780, 2, 4, 1, 2, False, "flower"), "lavender": ("lavender", 840, 2, 4, 1, 2, False, "flower"),
+    "marigold": ("marigold", 780, 2, 4, 1, 2, False, "flower"), "rose": ("roses", 960, 2, 3, 1, 2, False, "flower"),
+    "poppy": ("poppies", 840, 2, 4, 1, 2, False, "flower"),
+}
+
+# The loose seed a packet opens into (recipes.py) when it is not "<crop>_seed".
+SEED_OF = {"potato": "seed_potato", "sunflower": "sunflower_seeds"}
+
+# Fertiliser and crop sprays: effect, plots one item treats, what is left when it is used up.
+GARDEN = {
+    "fertilizer": ("fertilize", 6, ""), "compost_bag": ("fertilize", 4, ""),
+    "gardening_spray_aphids": ("protect", 5, "gardening_spray"), "gardening_spray_cigarettes": ("protect", 5, "gardening_spray"),
+    "gardening_spray_milk": ("protect", 5, "gardening_spray"), "slug_repellent": ("protect", 4, ""),
+}
+
+
+def crop_of(key):
+    return key.replace("_bag_seed", "").replace("_seeds", "").replace("_seed", "")
+
+
 def farming(c):
+    k = c.key
+    if k in ("poppies", "poppy_pods", "sunflower_head", "seed_paste", "seed_paste_bowl"):
+        return farm_produce(c)
     if c.sub in ("seed", "seed_packet_empty") or c.has("seed", "seeds"):
-        packet = c.has("bag")
-        crop = c.key.replace("_bag_seed", "").replace("_seed", "").replace("_seeds", "")
-        return plain(c, "Natural", ["seed_packet"] if packet else ["nuts", "seed_packet"], ["#C9A26B", color_of(c.tokens, "#3E7B3A")],
-                     0.01 if not packet else 0.05, 50 if not packet else 10, f"{c.name}. Seeds of {crop.replace('_', ' ')}; plant them in tilled soil.",
-                     [("barn", 1.0), ("store", 0.3)], needs=("farming",))
-    if c.sub == "fertilizer" or c.has("dung", "compost", "fertilizer"):
-        return plain(c, "Natural", ["sack"], ["#5A3A24"], 1.0, 10, f"{c.name}. Fertiliser.", [("barn", 1.0)], needs=("farming",))
+        crop = crop_of(k)
+        spec = CROPS.get(crop)
+        name = crop.replace("_", " ")
+        grows = spec[0].replace("_", " ") if spec else name
+        if c.has("bag"):
+            # A packet opens into its loose seeds (recipes.py): that recipe is what it is for.
+            return plain(c, "Natural", ["seed_packet"], ["#C9A26B", color_of(c.tokens, "#3E7B3A")], 0.05, 10,
+                         f"{c.name}. A packet of {name} seeds; open it for the seeds.", [("barn", 1.0), ("store", 0.3)])
+        it, needs = plain(c, "Natural", ["nuts", "seed_packet"], ["#C9A26B", color_of(c.tokens, "#3E7B3A")], 0.01, 50,
+                          f"{c.name}. Plant them in a planter bed or a tilled plot and keep them watered; they grow into {grows}.",
+                          [("barn", 1.0), ("store", 0.3)], needs=("farming",))
+        if spec:
+            crop_item, grow, lo, hi, slo, shi, reap, form = spec
+            it["seed"] = {"crop": crop_item, "growSeconds": grow, "yieldMin": lo, "yieldMax": hi, "seedReturnMin": slo, "seedReturnMax": shi,
+                          "reap": reap, "form": form}
+        return it, needs
+    if k in GARDEN:
+        effect, uses, empty = GARDEN[k]
+        spray = effect == "protect"
+        if spray:
+            it, needs = plain(c, "Natural", ["spray_bottle"], ["#3E7B3A", "#E8E6E0"] if k != "slug_repellent" else ["#5A7A8A", "#E8E6E0"], 0.6, 1,
+                              f"{c.name}. Spray it on a growing crop and pests leave it alone: one more crop at harvest. Treats {uses} plots.",
+                              [("barn", 0.6), ("store", 0.2)], needs=("farming",))
+        else:
+            it, needs = plain(c, "Natural", ["sack"], ["#5A3A24" if k == "compost_bag" else "#B8996B", "#3E7B3A"], 1.2, 1,
+                              f"{c.name}. Work it into a plot's soil and the crop grows half again as fast. Treats {uses} plots.",
+                              [("barn", 1.0), ("store", 0.3)], needs=("farming",))
+        it["garden"] = {"effect": effect, "uses": uses, "empty": empty}
+        return it, needs
+    if c.sub == "fertilizer" or c.has("dung"):
+        it, needs = plain(c, "Natural", ["dung"], ["#5A4632", "#3A2E22"], 0.8, 10,
+                          f"{c.name}. Manure: work it into a plot's soil and the crop grows half again as fast.", [("barn", 1.0)], needs=("farming",))
+        it["garden"] = {"effect": "fertilize", "uses": 1, "empty": ""}
+        return it, needs
+    if k == "gardening_spray":
+        return plain(c, "Natural", ["spray_bottle"], ["#E8E6E0", "#3E7B3A"], 0.5, 1,
+                     f"{c.name}. An empty garden sprayer: mix a crop spray in it (soap, tobacco or milk with water).", [("barn", 0.6), ("store", 0.2)])
     if c.sub == "animal_feed" or c.has("food", "treats", "feed"):
         return plain(c, "Natural", ["sack"], ["#B8996B", "#B03A2E"], 2.0, 4, f"{c.name}. Animal feed.", [("barn", 0.8), ("store", 0.3)], needs=("animals",))
     if c.has("spray", "repellent"):
@@ -1377,6 +1470,34 @@ def farming(c):
     if c.has("scythe"):
         return tool(c)
     return plain(c, "Natural", [c.key], ["#8A6A4A"], 0.5, 4, f"{c.name}. Farm supplies.", [("barn", 0.6)], needs=("animals",))
+
+
+def farm_produce(c):
+    """Harvested flowers and seed heads that break down into their seeds, and the paste ground from seeds."""
+    k = c.key
+    if k == "sunflower_head":
+        it, _ = plain(c, "Natural", ["sunflower_head"], ["#E8B92A", "#4A3424", "#6E8A3A"], 0.4, 4,
+                      f"{c.name}. A ripe sunflower head; break it down for its seeds.", [("barn", 0.4)])
+        it["salvage"] = ["sunflower_seeds:12"]
+        return it, ["salvage"]
+    if k == "poppies":
+        it, _ = plain(c, "Natural", ["flowers"], ["#C8322A", "#4E7A3A", "#2A2422"], 0.05, 10,
+                      f"{c.name}. Cut red poppies; when they fade, the seed pods are left.", [("barn", 0.3)])
+        it["salvage"] = ["poppy_pods:2"]
+        return it, ["salvage"]
+    if k == "poppy_pods":
+        it, _ = plain(c, "Natural", ["seed_pod"], ["#9AA86A", "#5A6A3A"], 0.02, 20,
+                      f"{c.name}. Dry seed pods; break them open for poppy seeds.", [("barn", 0.3)])
+        it["salvage"] = ["poppy_seed:6"]
+        return it, ["salvage"]
+    bowl = k == "seed_paste_bowl"
+    it, _ = plain(c, "FoodMedicine", ["bowl"] if bowl else ["jar"], ["#E8E2D6", "#B89A62"] if bowl else ["#B89A62", "#8A8F96", "#E8E2D6"], 0.35 if bowl else 0.25, 4,
+                  f"{c.name}. Seeds ground to a rich paste" + (" in a bowl." if bowl else "."), [("kitchen", 0.3), ("barn", 0.2)],
+                  art_p={"fill": 0.6} if bowl else {"fill": 0.8})
+    it["food"] = {"calories": 320, "hunger": 26, "thirst": 0, "freshHours": 168, "cookable": False, "unsafeRaw": False, "cookMinutes": 20,
+                  "returns": "bowl" if bowl else "", "group": "condiment"}
+    it["tags"] = sorted(set(it["tags"]) | {"food"})
+    return it, ["food"]
 
 
 def animal_kind(c):

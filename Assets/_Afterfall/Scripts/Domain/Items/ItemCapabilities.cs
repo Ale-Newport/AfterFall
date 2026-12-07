@@ -305,6 +305,47 @@ namespace Afterfall.Domain.Items
         public string Refill { get; set; } = "";
     }
 
+    /// <summary>
+    /// A seed, seed tuber or set: what it grows into in a planter bed or a tilled plot (<c>FarmingSystem</c>).
+    /// </summary>
+    public sealed class SeedStats
+    {
+        /// <summary>The item harvested (a cabbage, a wheat sheaf, roses).</summary>
+        public string Crop { get; set; } = "";
+
+        /// <summary>Seconds of watered growth from planting to harvest.</summary>
+        public float GrowSeconds { get; set; } = 900f;
+
+        public int YieldMin { get; set; } = 2;
+        public int YieldMax { get; set; } = 4;
+
+        /// <summary>Seeds of its own kind the harvest gives back.</summary>
+        public int SeedReturnMin { get; set; }
+        public int SeedReturnMax { get; set; } = 1;
+
+        /// <summary>A grain or fibre crop: cut with a reaping tool (scythe, sickle), or half of it is lost pulling it by hand.</summary>
+        public bool Reap { get; set; }
+
+        /// <summary>How the growing plant looks: leafy, grain, tall, vine or flower.</summary>
+        public string Form { get; set; } = "leafy";
+    }
+
+    /// <summary>Something put on a growing crop: fertiliser feeds it, a spray or repellent keeps pests off it.</summary>
+    public sealed class GardenStats
+    {
+        /// <summary><see cref="Fertilize"/> (it grows faster) or <see cref="Protect"/> (pests take none of the harvest).</summary>
+        public string Effect { get; set; } = Fertilize;
+
+        /// <summary>Plots one item treats; a sprayer with more than one is kept and empties a little each time (its state's Spent).</summary>
+        public int Uses { get; set; } = 1;
+
+        /// <summary>What is left when it is used up ("" = nothing; the empty sprayer for a spray).</summary>
+        public string Empty { get; set; } = "";
+
+        public const string Fertilize = "fertilize";
+        public const string Protect = "protect";
+    }
+
     /// <summary>Where an item turns up in the world: a loot context, its weight in that context's pool and the amount.</summary>
     public sealed class ItemLoot
     {

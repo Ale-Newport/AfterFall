@@ -139,7 +139,7 @@
  {
   "id": "barley_bag_seed",
   "name": "Barley Bag Seed",
-  "description": "Barley Bag Seed. Seeds of barley; plant them in tilled soil.",
+  "description": "Barley Bag Seed. A packet of barley seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -179,7 +179,7 @@
  {
   "id": "barley_seed",
   "name": "Barley Seed",
-  "description": "Barley Seed. Seeds of barley; plant them in tilled soil.",
+  "description": "Barley Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into barley sheaf.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -213,12 +213,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "barley_sheaf",
+   "growSeconds": 1140,
+   "yieldMin": 3,
+   "yieldMax": 6,
+   "seedReturnMin": 1,
+   "seedReturnMax": 3,
+   "reap": true,
+   "form": "grain"
+  }
  },
  {
   "id": "basil_bag_seed",
   "name": "Basil Bag Seed",
-  "description": "Basil Bag Seed. Seeds of basil; plant them in tilled soil.",
+  "description": "Basil Bag Seed. A packet of basil seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -258,7 +268,7 @@
  {
   "id": "basil_seed",
   "name": "Basil Seed",
-  "description": "Basil Seed. Seeds of basil; plant them in tilled soil.",
+  "description": "Basil Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into basil.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -292,12 +302,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "basil",
+   "growSeconds": 660,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "bell_pepper_bag_seed",
   "name": "Bell Pepper Bag Seed",
-  "description": "Bell Pepper Bag Seed. Seeds of bell pepper; plant them in tilled soil.",
+  "description": "Bell Pepper Bag Seed. A packet of bell pepper seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -337,7 +357,7 @@
  {
   "id": "bell_pepper_seed",
   "name": "Bell Pepper Seed",
-  "description": "Bell Pepper Seed. Seeds of bell pepper; plant them in tilled soil.",
+  "description": "Bell Pepper Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into bell pepper.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -371,12 +391,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "bell_pepper",
+   "growSeconds": 1080,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "black_sage_bag_seed",
   "name": "Black Sage Bag Seed",
-  "description": "Black Sage Bag Seed. Seeds of black sage; plant them in tilled soil.",
+  "description": "Black Sage Bag Seed. A packet of black sage seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -416,7 +446,7 @@
  {
   "id": "black_sage_seed",
   "name": "Black Sage Seed",
-  "description": "Black Sage Seed. Seeds of black sage; plant them in tilled soil.",
+  "description": "Black Sage Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into black sage.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -450,12 +480,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "black_sage",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "broadleaf_plantain_bag_seed",
   "name": "Broadleaf Plantain Bag Seed",
-  "description": "Broadleaf Plantain Bag Seed. Seeds of broadleaf plantain; plant them in tilled soil.",
+  "description": "Broadleaf Plantain Bag Seed. A packet of broadleaf plantain seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -495,7 +535,7 @@
  {
   "id": "broadleaf_plantain_seed",
   "name": "Broadleaf Plantain Seed",
-  "description": "Broadleaf Plantain Seed. Seeds of broadleaf plantain; plant them in tilled soil.",
+  "description": "Broadleaf Plantain Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into plantain.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -529,12 +569,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "plantain",
+   "growSeconds": 660,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "broccoli_bag_seed",
   "name": "Broccoli Bag Seed",
-  "description": "Broccoli Bag Seed. Seeds of broccoli; plant them in tilled soil.",
+  "description": "Broccoli Bag Seed. A packet of broccoli seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -574,7 +624,7 @@
  {
   "id": "broccoli_seed",
   "name": "Broccoli Seed",
-  "description": "Broccoli Seed. Seeds of broccoli; plant them in tilled soil.",
+  "description": "Broccoli Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into broccoli.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -608,12 +658,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "broccoli",
+   "growSeconds": 1020,
+   "yieldMin": 1,
+   "yieldMax": 2,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "cabbage_bag_seed",
   "name": "Cabbage Bag Seed",
-  "description": "Cabbage Bag Seed. Seeds of cabbage; plant them in tilled soil.",
+  "description": "Cabbage Bag Seed. A packet of cabbage seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -653,7 +713,7 @@
  {
   "id": "cabbage_seed",
   "name": "Cabbage Seed",
-  "description": "Cabbage Seed. Seeds of cabbage; plant them in tilled soil.",
+  "description": "Cabbage Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into cabbage.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -687,12 +747,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "cabbage",
+   "growSeconds": 1020,
+   "yieldMin": 1,
+   "yieldMax": 2,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "carrot_bag_seed",
   "name": "Carrot Bag Seed",
-  "description": "Carrot Bag Seed. Seeds of carrot; plant them in tilled soil.",
+  "description": "Carrot Bag Seed. A packet of carrot seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -732,7 +802,7 @@
  {
   "id": "carrot_seed",
   "name": "Carrot Seed",
-  "description": "Carrot Seed. Seeds of carrot; plant them in tilled soil.",
+  "description": "Carrot Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into carrots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -766,7 +836,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "carrots",
+   "growSeconds": 840,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "cat_food_bag",
@@ -849,7 +929,7 @@
  {
   "id": "cauliflower_bag_seed",
   "name": "Cauliflower Bag Seed",
-  "description": "Cauliflower Bag Seed. Seeds of cauliflower; plant them in tilled soil.",
+  "description": "Cauliflower Bag Seed. A packet of cauliflower seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -889,7 +969,7 @@
  {
   "id": "cauliflower_seed",
   "name": "Cauliflower Seed",
-  "description": "Cauliflower Seed. Seeds of cauliflower; plant them in tilled soil.",
+  "description": "Cauliflower Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into cauliflower.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -923,12 +1003,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "cauliflower",
+   "growSeconds": 1080,
+   "yieldMin": 1,
+   "yieldMax": 2,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "chamomile_bag_seed",
   "name": "Chamomile Bag Seed",
-  "description": "Chamomile Bag Seed. Seeds of chamomile; plant them in tilled soil.",
+  "description": "Chamomile Bag Seed. A packet of chamomile seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -968,7 +1058,7 @@
  {
   "id": "chamomile_seed",
   "name": "Chamomile Seed",
-  "description": "Chamomile Seed. Seeds of chamomile; plant them in tilled soil.",
+  "description": "Chamomile Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into chamomile.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1002,12 +1092,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "chamomile",
+   "growSeconds": 780,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "flower"
+  }
  },
  {
   "id": "chives_bag_seed",
   "name": "Chives Bag Seed",
-  "description": "Chives Bag Seed. Seeds of chives; plant them in tilled soil.",
+  "description": "Chives Bag Seed. A packet of chives seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -1047,7 +1147,7 @@
  {
   "id": "chives_seed",
   "name": "Chives Seed",
-  "description": "Chives Seed. Seeds of chives; plant them in tilled soil.",
+  "description": "Chives Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into chives.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1081,12 +1181,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "chives",
+   "growSeconds": 600,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "cilantro_bag_seed",
   "name": "Cilantro Bag Seed",
-  "description": "Cilantro Bag Seed. Seeds of cilantro; plant them in tilled soil.",
+  "description": "Cilantro Bag Seed. A packet of cilantro seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -1126,7 +1236,7 @@
  {
   "id": "cilantro_seed",
   "name": "Cilantro Seed",
-  "description": "Cilantro Seed. Seeds of cilantro; plant them in tilled soil.",
+  "description": "Cilantro Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into cilantro.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1160,12 +1270,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "cilantro",
+   "growSeconds": 600,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "comfrey_bag_seed",
   "name": "Comfrey Bag Seed",
-  "description": "Comfrey Bag Seed. Seeds of comfrey; plant them in tilled soil.",
+  "description": "Comfrey Bag Seed. A packet of comfrey seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -1205,7 +1325,7 @@
  {
   "id": "comfrey_seed",
   "name": "Comfrey Seed",
-  "description": "Comfrey Seed. Seeds of comfrey; plant them in tilled soil.",
+  "description": "Comfrey Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into comfrey.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1239,12 +1359,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "comfrey",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "common_mallow_bag_seed",
   "name": "Common Mallow Bag Seed",
-  "description": "Common Mallow Bag Seed. Seeds of common mallow; plant them in tilled soil.",
+  "description": "Common Mallow Bag Seed. A packet of common mallow seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -1284,7 +1414,7 @@
  {
   "id": "common_mallow_seed",
   "name": "Common Mallow Seed",
-  "description": "Common Mallow Seed. Seeds of common mallow; plant them in tilled soil.",
+  "description": "Common Mallow Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into common mallow.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1318,12 +1448,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "common_mallow",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "compost_bag",
   "name": "Compost Bag",
-  "description": "Compost Bag. Fertiliser.",
+  "description": "Compost Bag. Work it into a plot's soil and the crop grows half again as fast. Treats 4 plots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -1332,15 +1472,16 @@
    "Base.CompostBag"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 1.132,
+  "maxStack": 1,
+  "weight": 1.358,
   "maxDurability": 0,
   "icon": "CB",
   "color": "#5A3A24",
   "art": {
    "shape": "sack",
    "colors": [
-    "#5A3A24"
+    "#5A3A24",
+    "#3E7B3A"
    ]
   },
   "loot": [
@@ -1349,13 +1490,24 @@
     "weight": 1.0,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 4,
+   "empty": ""
+  }
  },
  {
   "id": "corn_seed",
   "name": "Corn Seed",
-  "description": "Corn Seed. Seeds of corn; plant them in tilled soil.",
+  "description": "Corn Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into corn.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1389,12 +1541,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "corn",
+   "growSeconds": 1200,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "tall"
+  }
  },
  {
   "id": "cucumber_bag_seed",
   "name": "Cucumber Bag Seed",
-  "description": "Cucumber Bag Seed. Seeds of cucumber; plant them in tilled soil.",
+  "description": "Cucumber Bag Seed. A packet of cucumber seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -1434,7 +1596,7 @@
  {
   "id": "cucumber_seed",
   "name": "Cucumber Seed",
-  "description": "Cucumber Seed. Seeds of cucumber; plant them in tilled soil.",
+  "description": "Cucumber Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into cucumber.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1468,7 +1630,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "cucumber",
+   "growSeconds": 960,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "vine"
+  }
  },
  {
   "id": "dog_food_bag",
@@ -1552,7 +1724,7 @@
  {
   "id": "dung_chicken",
   "name": "Dung Chicken",
-  "description": "Dung Chicken. Fertiliser.",
+  "description": "Dung Chicken. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1562,14 +1734,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.901,
+  "weight": 0.721,
   "maxDurability": 0,
   "icon": "DC",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1579,12 +1752,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_cow",
   "name": "Dung Cow",
-  "description": "Dung Cow. Fertiliser.",
+  "description": "Dung Cow. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1594,14 +1772,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 1.079,
+  "weight": 0.863,
   "maxDurability": 0,
   "icon": "DC",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1611,12 +1790,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_deer",
   "name": "Dung Deer",
-  "description": "Dung Deer. Fertiliser.",
+  "description": "Dung Deer. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1626,14 +1810,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 1.001,
+  "weight": 0.801,
   "maxDurability": 0,
   "icon": "DD",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1643,12 +1828,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_mouse",
   "name": "Dung Mouse",
-  "description": "Dung Mouse. Fertiliser.",
+  "description": "Dung Mouse. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1658,14 +1848,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 1.054,
+  "weight": 0.843,
   "maxDurability": 0,
   "icon": "DM",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1675,12 +1866,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_pig",
   "name": "Dung Pig",
-  "description": "Dung Pig. Fertiliser.",
+  "description": "Dung Pig. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1690,14 +1886,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.903,
+  "weight": 0.723,
   "maxDurability": 0,
   "icon": "DP",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1707,12 +1904,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_rabbit",
   "name": "Dung Rabbit",
-  "description": "Dung Rabbit. Fertiliser.",
+  "description": "Dung Rabbit. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1722,14 +1924,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 1.092,
+  "weight": 0.874,
   "maxDurability": 0,
   "icon": "DR",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1739,12 +1942,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_raccoon",
   "name": "Dung Raccoon",
-  "description": "Dung Raccoon. Fertiliser.",
+  "description": "Dung Raccoon. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1754,14 +1962,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.959,
+  "weight": 0.767,
   "maxDurability": 0,
   "icon": "DR",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1771,12 +1980,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_rat",
   "name": "Dung Rat",
-  "description": "Dung Rat. Fertiliser.",
+  "description": "Dung Rat. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1786,14 +2000,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 1.146,
+  "weight": 0.917,
   "maxDurability": 0,
   "icon": "DR",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1803,12 +2018,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_sheep",
   "name": "Dung Sheep",
-  "description": "Dung Sheep. Fertiliser.",
+  "description": "Dung Sheep. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1818,14 +2038,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.939,
+  "weight": 0.751,
   "maxDurability": 0,
   "icon": "DS",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1835,12 +2056,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "dung_turkey",
   "name": "Dung Turkey",
-  "description": "Dung Turkey. Fertiliser.",
+  "description": "Dung Turkey. Manure: work it into a plot's soil and the crop grows half again as fast.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "fertilizer",
@@ -1850,14 +2076,15 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 1.037,
+  "weight": 0.829,
   "maxDurability": 0,
   "icon": "DT",
-  "color": "#5A3A24",
+  "color": "#5A4632",
   "art": {
-   "shape": "sack",
+   "shape": "dung",
    "colors": [
-    "#5A3A24"
+    "#5A4632",
+    "#3A2E22"
    ]
   },
   "loot": [
@@ -1867,12 +2094,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 1,
+   "empty": ""
+  }
  },
  {
   "id": "fertilizer",
   "name": "Fertilizer",
-  "description": "Fertilizer. Fertiliser.",
+  "description": "Fertilizer. Work it into a plot's soil and the crop grows half again as fast. Treats 6 plots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -1881,15 +2113,16 @@
    "Base.Fertilizer"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 1.145,
+  "maxStack": 1,
+  "weight": 1.374,
   "maxDurability": 0,
   "icon": "F",
-  "color": "#5A3A24",
+  "color": "#B8996B",
   "art": {
    "shape": "sack",
    "colors": [
-    "#5A3A24"
+    "#B8996B",
+    "#3E7B3A"
    ]
   },
   "loot": [
@@ -1898,13 +2131,24 @@
     "weight": 1.0,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "fertilize",
+   "uses": 6,
+   "empty": ""
+  }
  },
  {
   "id": "flax_bag_seed",
   "name": "Flax Bag Seed",
-  "description": "Flax Bag Seed. Seeds of flax; plant them in tilled soil.",
+  "description": "Flax Bag Seed. A packet of flax seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -1944,7 +2188,7 @@
  {
   "id": "flax_seed",
   "name": "Flax Seed",
-  "description": "Flax Seed. Seeds of flax; plant them in tilled soil.",
+  "description": "Flax Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into flax.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -1978,12 +2222,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "flax",
+   "growSeconds": 1080,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 3,
+   "reap": true,
+   "form": "grain"
+  }
  },
  {
   "id": "gardening_spray",
   "name": "Gardening Spray",
-  "description": "Gardening Spray. Treats crops.",
+  "description": "Gardening Spray. An empty garden sprayer: mix a crop spray in it (soap, tobacco or milk with water).",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -1993,15 +2247,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.613,
+  "weight": 0.511,
   "maxDurability": 0,
   "icon": "GS",
-  "color": "#3E7B3A",
+  "color": "#E8E6E0",
   "art": {
    "shape": "spray_bottle",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0"
+    "#E8E6E0",
+    "#3E7B3A"
    ]
   },
   "loot": [
@@ -2010,13 +2264,19 @@
     "weight": 0.6,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
    }
   ]
  },
  {
   "id": "gardening_spray_aphids",
   "name": "Gardening Spray Aphids",
-  "description": "Gardening Spray Aphids. Treats crops.",
+  "description": "Gardening Spray Aphids. Spray it on a growing crop and pests leave it alone: one more crop at harvest. Treats 5 plots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -2043,13 +2303,24 @@
     "weight": 0.6,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "protect",
+   "uses": 5,
+   "empty": "gardening_spray"
+  }
  },
  {
   "id": "gardening_spray_cigarettes",
   "name": "Gardening Spray Cigarettes",
-  "description": "Gardening Spray Cigarettes. Treats crops.",
+  "description": "Gardening Spray Cigarettes. Spray it on a growing crop and pests leave it alone: one more crop at harvest. Treats 5 plots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -2076,13 +2347,24 @@
     "weight": 0.6,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "protect",
+   "uses": 5,
+   "empty": "gardening_spray"
+  }
  },
  {
   "id": "gardening_spray_milk",
   "name": "Gardening Spray Milk",
-  "description": "Gardening Spray Milk. Treats crops.",
+  "description": "Gardening Spray Milk. Spray it on a growing crop and pests leave it alone: one more crop at harvest. Treats 5 plots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -2109,13 +2391,24 @@
     "weight": 0.6,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "protect",
+   "uses": 5,
+   "empty": "gardening_spray"
+  }
  },
  {
   "id": "garlic_bag_seed",
   "name": "Garlic Bag Seed",
-  "description": "Garlic Bag Seed. Seeds of garlic; plant them in tilled soil.",
+  "description": "Garlic Bag Seed. A packet of garlic seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2155,7 +2448,7 @@
  {
   "id": "garlic_seed",
   "name": "Garlic Seed",
-  "description": "Garlic Seed. Seeds of garlic; plant them in tilled soil.",
+  "description": "Garlic Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into garlic.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2189,7 +2482,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "garlic",
+   "growSeconds": 1080,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "grass_bag",
@@ -2226,7 +2529,7 @@
  {
   "id": "greenpeas_bag_seed",
   "name": "Green Peas Bag Seed",
-  "description": "Green Peas Bag Seed. Seeds of greenpeas; plant them in tilled soil.",
+  "description": "Green Peas Bag Seed. A packet of greenpeas seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2266,7 +2569,7 @@
  {
   "id": "greenpeas_seed",
   "name": "Green Peas Seed",
-  "description": "Green Peas Seed. Seeds of greenpeas; plant them in tilled soil.",
+  "description": "Green Peas Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into greenpeas.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2300,12 +2603,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "greenpeas",
+   "growSeconds": 840,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "habanero_bag_seed",
   "name": "Habanero Bag Seed",
-  "description": "Habanero Bag Seed. Seeds of habanero; plant them in tilled soil.",
+  "description": "Habanero Bag Seed. A packet of habanero seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2345,7 +2658,7 @@
  {
   "id": "habanero_seed",
   "name": "Habanero Seed",
-  "description": "Habanero Seed. Seeds of habanero; plant them in tilled soil.",
+  "description": "Habanero Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into pepper habanero.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2379,12 +2692,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "pepper_habanero",
+   "growSeconds": 1080,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "hemp_bag_seed",
   "name": "Hemp Bag Seed",
-  "description": "Hemp Bag Seed. Seeds of hemp; plant them in tilled soil.",
+  "description": "Hemp Bag Seed. A packet of hemp seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2424,7 +2747,7 @@
  {
   "id": "hemp_seed",
   "name": "Hemp Seed",
-  "description": "Hemp Seed. Seeds of hemp; plant them in tilled soil.",
+  "description": "Hemp Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into hemp bundle.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2458,12 +2781,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "hemp_bundle",
+   "growSeconds": 1200,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 3,
+   "reap": true,
+   "form": "grain"
+  }
  },
  {
   "id": "hops_bag_seed",
   "name": "Hops Bag Seed",
-  "description": "Hops Bag Seed. Seeds of hops; plant them in tilled soil.",
+  "description": "Hops Bag Seed. A packet of hops seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2503,7 +2836,7 @@
  {
   "id": "hops_seed",
   "name": "Hops Seed",
-  "description": "Hops Seed. Seeds of hops; plant them in tilled soil.",
+  "description": "Hops Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into hops.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2537,12 +2870,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "hops",
+   "growSeconds": 1200,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "tall"
+  }
  },
  {
   "id": "jalapeno_bag_seed",
   "name": "Jalapeño Bag Seed",
-  "description": "Jalapeño Bag Seed. Seeds of jalapeno; plant them in tilled soil.",
+  "description": "Jalapeño Bag Seed. A packet of jalapeno seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2582,7 +2925,7 @@
  {
   "id": "jalapeno_seed",
   "name": "Jalapeño Seed",
-  "description": "Jalapeño Seed. Seeds of jalapeno; plant them in tilled soil.",
+  "description": "Jalapeño Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into pepper jalapeno.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2616,12 +2959,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "pepper_jalapeno",
+   "growSeconds": 1080,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "kale_bag_seed",
   "name": "Kale Bag Seed",
-  "description": "Kale Bag Seed. Seeds of kale; plant them in tilled soil.",
+  "description": "Kale Bag Seed. A packet of kale seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2661,7 +3014,7 @@
  {
   "id": "kale_seed",
   "name": "Kale Seed",
-  "description": "Kale Seed. Seeds of kale; plant them in tilled soil.",
+  "description": "Kale Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into kale.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2695,12 +3048,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "kale",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "lavender_bag_seed",
   "name": "Lavender Bag Seed",
-  "description": "Lavender Bag Seed. Seeds of lavender; plant them in tilled soil.",
+  "description": "Lavender Bag Seed. A packet of lavender seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2740,7 +3103,7 @@
  {
   "id": "lavender_seed",
   "name": "Lavender Seed",
-  "description": "Lavender Seed. Seeds of lavender; plant them in tilled soil.",
+  "description": "Lavender Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into lavender.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2774,7 +3137,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "lavender",
+   "growSeconds": 840,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "flower"
+  }
  },
  {
   "id": "leash",
@@ -2811,7 +3184,7 @@
  {
   "id": "leek_bag_seed",
   "name": "Leek Bag Seed",
-  "description": "Leek Bag Seed. Seeds of leek; plant them in tilled soil.",
+  "description": "Leek Bag Seed. A packet of leek seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2851,7 +3224,7 @@
  {
   "id": "leek_seed",
   "name": "Leek Seed",
-  "description": "Leek Seed. Seeds of leek; plant them in tilled soil.",
+  "description": "Leek Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into leek.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2885,12 +3258,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "leek",
+   "growSeconds": 960,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "lemon_grass_bag_seed",
   "name": "Lemon Grass Bag Seed",
-  "description": "Lemon Grass Bag Seed. Seeds of lemon grass; plant them in tilled soil.",
+  "description": "Lemon Grass Bag Seed. A packet of lemon grass seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -2930,7 +3313,7 @@
  {
   "id": "lemon_grass_seed",
   "name": "Lemon Grass Seed",
-  "description": "Lemon Grass Seed. Seeds of lemon grass; plant them in tilled soil.",
+  "description": "Lemon Grass Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into lemon grass.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -2964,12 +3347,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "lemon_grass",
+   "growSeconds": 780,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "lettuce_bag_seed",
   "name": "Lettuce Bag Seed",
-  "description": "Lettuce Bag Seed. Seeds of lettuce; plant them in tilled soil.",
+  "description": "Lettuce Bag Seed. A packet of lettuce seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3009,7 +3402,7 @@
  {
   "id": "lettuce_seed",
   "name": "Lettuce Seed",
-  "description": "Lettuce Seed. Seeds of lettuce; plant them in tilled soil.",
+  "description": "Lettuce Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into lettuce.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3043,12 +3436,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "lettuce",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "marigold_bag_seed",
   "name": "Marigold Bag Seed",
-  "description": "Marigold Bag Seed. Seeds of marigold; plant them in tilled soil.",
+  "description": "Marigold Bag Seed. A packet of marigold seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3088,7 +3491,7 @@
  {
   "id": "marigold_seed",
   "name": "Marigold Seed",
-  "description": "Marigold Seed. Seeds of marigold; plant them in tilled soil.",
+  "description": "Marigold Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into marigold.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3122,12 +3525,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "marigold",
+   "growSeconds": 780,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "flower"
+  }
  },
  {
   "id": "mint_bag_seed",
   "name": "Mint Bag Seed",
-  "description": "Mint Bag Seed. Seeds of mint; plant them in tilled soil.",
+  "description": "Mint Bag Seed. A packet of mint seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3167,7 +3580,7 @@
  {
   "id": "mint_seed",
   "name": "Mint Seed",
-  "description": "Mint Seed. Seeds of mint; plant them in tilled soil.",
+  "description": "Mint Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into mint herb.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3201,12 +3614,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "mint_herb",
+   "growSeconds": 600,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "onion_bag_seed",
   "name": "Onion Bag Seed",
-  "description": "Onion Bag Seed. Seeds of onion; plant them in tilled soil.",
+  "description": "Onion Bag Seed. A packet of onion seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3246,7 +3669,7 @@
  {
   "id": "onion_seed",
   "name": "Onion Seed",
-  "description": "Onion Seed. Seeds of onion; plant them in tilled soil.",
+  "description": "Onion Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into onion.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3280,12 +3703,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "onion",
+   "growSeconds": 900,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "oregano_bag_seed",
   "name": "Oregano Bag Seed",
-  "description": "Oregano Bag Seed. Seeds of oregano; plant them in tilled soil.",
+  "description": "Oregano Bag Seed. A packet of oregano seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3325,7 +3758,7 @@
  {
   "id": "oregano_seed",
   "name": "Oregano Seed",
-  "description": "Oregano Seed. Seeds of oregano; plant them in tilled soil.",
+  "description": "Oregano Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into oregano.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3359,12 +3792,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "oregano",
+   "growSeconds": 660,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "parsley_bag_seed",
   "name": "Parsley Bag Seed",
-  "description": "Parsley Bag Seed. Seeds of parsley; plant them in tilled soil.",
+  "description": "Parsley Bag Seed. A packet of parsley seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3404,7 +3847,7 @@
  {
   "id": "parsley_seed",
   "name": "Parsley Seed",
-  "description": "Parsley Seed. Seeds of parsley; plant them in tilled soil.",
+  "description": "Parsley Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into parsley.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3438,12 +3881,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "parsley",
+   "growSeconds": 660,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "poppies",
   "name": "Poppies",
-  "description": "Poppies. Seeds of poppies; plant them in tilled soil.",
+  "description": "Poppies. Cut red poppies; when they fade, the seed pods are left.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3452,37 +3905,35 @@
    "Base.Poppies"
   ],
   "handling": "light",
-  "maxStack": 50,
-  "weight": 0.009,
+  "maxStack": 10,
+  "weight": 0.045,
   "maxDurability": 0,
   "icon": "P",
-  "color": "#C9A26B",
+  "color": "#C8322A",
   "art": {
-   "shape": "nuts",
+   "shape": "flowers",
    "colors": [
-    "#C9A26B",
-    "#3E7B3A"
+    "#C8322A",
+    "#4E7A3A",
+    "#2A2422"
    ]
   },
   "loot": [
    {
     "in": "barn",
-    "weight": 1.0,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "poppy_pods:2"
   ]
  },
  {
   "id": "poppy_bag_seed",
   "name": "Poppy Bag Seed",
-  "description": "Poppy Bag Seed. Seeds of poppy; plant them in tilled soil.",
+  "description": "Poppy Bag Seed. A packet of poppy seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3522,7 +3973,7 @@
  {
   "id": "poppy_pods",
   "name": "Poppy Pods",
-  "description": "Poppy Pods. Seeds of poppy pods; plant them in tilled soil.",
+  "description": "Poppy Pods. Dry seed pods; break them open for poppy seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3532,37 +3983,34 @@
    "Base.PoppyPodsDried"
   ],
   "handling": "light",
-  "maxStack": 50,
-  "weight": 0.009,
+  "maxStack": 20,
+  "weight": 0.019,
   "maxDurability": 0,
   "icon": "PP",
-  "color": "#C9A26B",
+  "color": "#9AA86A",
   "art": {
-   "shape": "nuts",
+   "shape": "seed_pod",
    "colors": [
-    "#C9A26B",
-    "#3E7B3A"
+    "#9AA86A",
+    "#5A6A3A"
    ]
   },
   "loot": [
    {
     "in": "barn",
-    "weight": 1.0,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "poppy_seed:6"
   ]
  },
  {
   "id": "poppy_seed",
   "name": "Poppy Seed",
-  "description": "Poppy Seed. Seeds of poppy; plant them in tilled soil.",
+  "description": "Poppy Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into poppies.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3596,12 +4044,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "poppies",
+   "growSeconds": 840,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "flower"
+  }
  },
  {
   "id": "potato_bag_seed",
   "name": "Potato Bag Seed",
-  "description": "Potato Bag Seed. Seeds of potato; plant them in tilled soil.",
+  "description": "Potato Bag Seed. A packet of potato seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3641,7 +4099,7 @@
  {
   "id": "pumpkin_bag_seed",
   "name": "Pumpkin Bag Seed",
-  "description": "Pumpkin Bag Seed. Seeds of pumpkin; plant them in tilled soil.",
+  "description": "Pumpkin Bag Seed. A packet of pumpkin seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3681,7 +4139,7 @@
  {
   "id": "pumpkin_seed",
   "name": "Pumpkin Seed",
-  "description": "Pumpkin Seed. Seeds of pumpkin; plant them in tilled soil.",
+  "description": "Pumpkin Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into pumpkin.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3715,12 +4173,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "pumpkin",
+   "growSeconds": 1500,
+   "yieldMin": 1,
+   "yieldMax": 2,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "vine"
+  }
  },
  {
   "id": "red_radish_bag_seed",
   "name": "Red Radish Bag Seed",
-  "description": "Red Radish Bag Seed. Seeds of red radish; plant them in tilled soil.",
+  "description": "Red Radish Bag Seed. A packet of red radish seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3760,7 +4228,7 @@
  {
   "id": "red_radish_seed",
   "name": "Red Radish Seed",
-  "description": "Red Radish Seed. Seeds of red radish; plant them in tilled soil.",
+  "description": "Red Radish Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into red radish.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3794,12 +4262,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "red_radish",
+   "growSeconds": 540,
+   "yieldMin": 3,
+   "yieldMax": 6,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "rose_bag_seed",
   "name": "Rose Bag Seed",
-  "description": "Rose Bag Seed. Seeds of rose; plant them in tilled soil.",
+  "description": "Rose Bag Seed. A packet of rose seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3839,7 +4317,7 @@
  {
   "id": "rose_seed",
   "name": "Rose Seed",
-  "description": "Rose Seed. Seeds of rose; plant them in tilled soil.",
+  "description": "Rose Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into roses.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3873,12 +4351,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "roses",
+   "growSeconds": 960,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "flower"
+  }
  },
  {
   "id": "rosemary_bag_seed",
   "name": "Rosemary Bag Seed",
-  "description": "Rosemary Bag Seed. Seeds of rosemary; plant them in tilled soil.",
+  "description": "Rosemary Bag Seed. A packet of rosemary seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3918,7 +4406,7 @@
  {
   "id": "rosemary_seed",
   "name": "Rosemary Seed",
-  "description": "Rosemary Seed. Seeds of rosemary; plant them in tilled soil.",
+  "description": "Rosemary Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into rosemary.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -3952,12 +4440,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "rosemary",
+   "growSeconds": 780,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "rye_bag_seed",
   "name": "Rye Bag Seed",
-  "description": "Rye Bag Seed. Seeds of rye; plant them in tilled soil.",
+  "description": "Rye Bag Seed. A packet of rye seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -3997,7 +4495,7 @@
  {
   "id": "rye_seed",
   "name": "Rye Seed",
-  "description": "Rye Seed. Seeds of rye; plant them in tilled soil.",
+  "description": "Rye Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into rye sheaf.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4031,12 +4529,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "rye_sheaf",
+   "growSeconds": 1200,
+   "yieldMin": 3,
+   "yieldMax": 6,
+   "seedReturnMin": 1,
+   "seedReturnMax": 3,
+   "reap": true,
+   "form": "grain"
+  }
  },
  {
   "id": "sage_bag_seed",
   "name": "Sage Bag Seed",
-  "description": "Sage Bag Seed. Seeds of sage; plant them in tilled soil.",
+  "description": "Sage Bag Seed. A packet of sage seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4076,7 +4584,7 @@
  {
   "id": "sage_seed",
   "name": "Sage Seed",
-  "description": "Sage Seed. Seeds of sage; plant them in tilled soil.",
+  "description": "Sage Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into sage.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4110,7 +4618,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "sage",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "scythe",
@@ -4235,8 +4753,8 @@
  {
   "id": "seed_paste",
   "name": "Seed Paste",
-  "description": "Seed Paste. Seeds of seed paste; plant them in tilled soil.",
-  "category": "Natural",
+  "description": "Seed Paste. Seeds ground to a rich paste.",
+  "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "seed",
   "rarity": "common",
@@ -4244,38 +4762,56 @@
    "Base.SeedPaste"
   ],
   "handling": "light",
-  "maxStack": 50,
-  "weight": 0.009,
+  "maxStack": 4,
+  "weight": 0.216,
   "maxDurability": 0,
+  "tags": [
+   "food"
+  ],
   "icon": "SP",
-  "color": "#C9A26B",
+  "color": "#B89A62",
   "art": {
-   "shape": "nuts",
+   "shape": "jar",
    "colors": [
-    "#C9A26B",
-    "#3E7B3A"
-   ]
+    "#B89A62",
+    "#8A8F96",
+    "#E8E2D6"
+   ],
+   "p": {
+    "fill": 0.8
+   }
   },
   "loot": [
    {
-    "in": "barn",
-    "weight": 1.0,
+    "in": "kitchen",
+    "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
-    "in": "store",
-    "weight": 0.3,
+    "in": "barn",
+    "weight": 0.2,
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "food": {
+   "calories": 320,
+   "hunger": 26,
+   "thirst": 0,
+   "freshHours": 168,
+   "cookable": false,
+   "unsafeRaw": false,
+   "cookMinutes": 20,
+   "returns": "",
+   "group": "condiment"
+  }
  },
  {
   "id": "seed_paste_bowl",
   "name": "Seed Paste Bowl",
-  "description": "Seed Paste Bowl. Seeds of seed paste bowl; plant them in tilled soil.",
-  "category": "Natural",
+  "description": "Seed Paste Bowl. Seeds ground to a rich paste in a bowl.",
+  "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "seed",
   "rarity": "common",
@@ -4283,37 +4819,54 @@
    "Base.SeedPasteBowl"
   ],
   "handling": "light",
-  "maxStack": 50,
-  "weight": 0.01,
+  "maxStack": 4,
+  "weight": 0.35,
   "maxDurability": 0,
+  "tags": [
+   "food"
+  ],
   "icon": "SP",
-  "color": "#C9A26B",
+  "color": "#E8E2D6",
   "art": {
-   "shape": "nuts",
+   "shape": "bowl",
    "colors": [
-    "#C9A26B",
-    "#3E7B3A"
-   ]
+    "#E8E2D6",
+    "#B89A62"
+   ],
+   "p": {
+    "fill": 0.6
+   }
   },
   "loot": [
    {
-    "in": "barn",
-    "weight": 1.0,
+    "in": "kitchen",
+    "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
-    "in": "store",
-    "weight": 0.3,
+    "in": "barn",
+    "weight": 0.2,
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "food": {
+   "calories": 320,
+   "hunger": 26,
+   "thirst": 0,
+   "freshHours": 168,
+   "cookable": false,
+   "unsafeRaw": false,
+   "cookMinutes": 20,
+   "returns": "bowl",
+   "group": "condiment"
+  }
  },
  {
   "id": "slug_repellent",
   "name": "Slug Repellent",
-  "description": "Slug Repellent. Treats crops.",
+  "description": "Slug Repellent. Spray it on a growing crop and pests leave it alone: one more crop at harvest. Treats 4 plots.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -4326,11 +4879,11 @@
   "weight": 0.645,
   "maxDurability": 0,
   "icon": "SR",
-  "color": "#3E7B3A",
+  "color": "#5A7A8A",
   "art": {
    "shape": "spray_bottle",
    "colors": [
-    "#3E7B3A",
+    "#5A7A8A",
     "#E8E6E0"
    ]
   },
@@ -4340,13 +4893,24 @@
     "weight": 0.6,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "protect",
+   "uses": 4,
+   "empty": ""
+  }
  },
  {
   "id": "soybeans_bag_seed",
   "name": "Soybeans Bag Seed",
-  "description": "Soybeans Bag Seed. Seeds of soybeans; plant them in tilled soil.",
+  "description": "Soybeans Bag Seed. A packet of soybeans seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4386,7 +4950,7 @@
  {
   "id": "soybeans_seed",
   "name": "Soybeans Seed",
-  "description": "Soybeans Seed. Seeds of soybeans; plant them in tilled soil.",
+  "description": "Soybeans Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into soybeans.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4420,12 +4984,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "soybeans",
+   "growSeconds": 960,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "spinach_bag_seed",
   "name": "Spinach Bag Seed",
-  "description": "Spinach Bag Seed. Seeds of spinach; plant them in tilled soil.",
+  "description": "Spinach Bag Seed. A packet of spinach seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4465,7 +5039,7 @@
  {
   "id": "spinach_seed",
   "name": "Spinach Seed",
-  "description": "Spinach Seed. Seeds of spinach; plant them in tilled soil.",
+  "description": "Spinach Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into spinach.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4499,12 +5073,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "spinach",
+   "growSeconds": 660,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "strawberry_bag_seed",
   "name": "Strawberry Bag Seed",
-  "description": "Strawberry Bag Seed. Seeds of strawberry; plant them in tilled soil.",
+  "description": "Strawberry Bag Seed. A packet of strawberry seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4544,7 +5128,7 @@
  {
   "id": "strawberry_seed",
   "name": "Strawberry Seed",
-  "description": "Strawberry Seed. Seeds of strawberry; plant them in tilled soil.",
+  "description": "Strawberry Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into strawberry.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4578,12 +5162,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "strawberry",
+   "growSeconds": 900,
+   "yieldMin": 3,
+   "yieldMax": 6,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "vine"
+  }
  },
  {
   "id": "sugar_beet_bag_seed",
   "name": "Sugar Beet Bag Seed",
-  "description": "Sugar Beet Bag Seed. Seeds of sugar beet; plant them in tilled soil.",
+  "description": "Sugar Beet Bag Seed. A packet of sugar beet seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4623,7 +5217,7 @@
  {
   "id": "sugar_beet_seed",
   "name": "Sugar Beet Seed",
-  "description": "Sugar Beet Seed. Seeds of sugar beet; plant them in tilled soil.",
+  "description": "Sugar Beet Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into sugar beet.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4657,12 +5251,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "sugar_beet",
+   "growSeconds": 1080,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "sunflower_bag_seed",
   "name": "Sunflower Bag Seed",
-  "description": "Sunflower Bag Seed. Seeds of sunflower; plant them in tilled soil.",
+  "description": "Sunflower Bag Seed. A packet of sunflower seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4702,7 +5306,7 @@
  {
   "id": "sunflower_head",
   "name": "Sunflower Head",
-  "description": "Sunflower Head. Seeds of sunflower head; plant them in tilled soil.",
+  "description": "Sunflower Head. A ripe sunflower head; break it down for its seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4712,37 +5316,35 @@
    "Base.SunflowerHeadDried"
   ],
   "handling": "light",
-  "maxStack": 50,
-  "weight": 0.01,
+  "maxStack": 4,
+  "weight": 0.403,
   "maxDurability": 0,
   "icon": "SH",
-  "color": "#C9A26B",
+  "color": "#E8B92A",
   "art": {
-   "shape": "nuts",
+   "shape": "sunflower_head",
    "colors": [
-    "#C9A26B",
-    "#3E7B3A"
+    "#E8B92A",
+    "#4A3424",
+    "#6E8A3A"
    ]
   },
   "loot": [
    {
     "in": "barn",
-    "weight": 1.0,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "store",
-    "weight": 0.3,
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "sunflower_seeds:12"
   ]
  },
  {
   "id": "sunflower_seeds",
   "name": "Sunflower Seeds",
-  "description": "Sunflower Seeds. Seeds of sunflowers; plant them in tilled soil.",
+  "description": "Sunflower Seeds. Plant them in a planter bed or a tilled plot and keep them watered; they grow into sunflower head.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4776,12 +5378,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "sunflower_head",
+   "growSeconds": 1320,
+   "yieldMin": 1,
+   "yieldMax": 2,
+   "seedReturnMin": 0,
+   "seedReturnMax": 1,
+   "reap": false,
+   "form": "tall"
+  }
  },
  {
   "id": "sweet_potato_bag_seed",
   "name": "Sweet Potato Bag Seed",
-  "description": "Sweet Potato Bag Seed. Seeds of sweet potato; plant them in tilled soil.",
+  "description": "Sweet Potato Bag Seed. A packet of sweet potato seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4821,7 +5433,7 @@
  {
   "id": "sweet_potato_seed",
   "name": "Sweet Potato Seed",
-  "description": "Sweet Potato Seed. Seeds of sweet potato; plant them in tilled soil.",
+  "description": "Sweet Potato Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into sweet potato.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4855,12 +5467,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "sweet_potato",
+   "growSeconds": 1020,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "thyme_bag_seed",
   "name": "Thyme Bag Seed",
-  "description": "Thyme Bag Seed. Seeds of thyme; plant them in tilled soil.",
+  "description": "Thyme Bag Seed. A packet of thyme seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4900,7 +5522,7 @@
  {
   "id": "thyme_seed",
   "name": "Thyme Seed",
-  "description": "Thyme Seed. Seeds of thyme; plant them in tilled soil.",
+  "description": "Thyme Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into thyme.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -4934,12 +5556,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "thyme",
+   "growSeconds": 720,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "tobacco_bag_seed",
   "name": "Tobacco Bag Seed",
-  "description": "Tobacco Bag Seed. Seeds of tobacco; plant them in tilled soil.",
+  "description": "Tobacco Bag Seed. A packet of tobacco seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -4979,7 +5611,7 @@
  {
   "id": "tobacco_seed",
   "name": "Tobacco Seed",
-  "description": "Tobacco Seed. Seeds of tobacco; plant them in tilled soil.",
+  "description": "Tobacco Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into tobacco.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5013,12 +5645,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "tobacco",
+   "growSeconds": 1200,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "tall"
+  }
  },
  {
   "id": "tomato_bag_seed",
   "name": "Tomato Bag Seed",
-  "description": "Tomato Bag Seed. Seeds of tomato; plant them in tilled soil.",
+  "description": "Tomato Bag Seed. A packet of tomato seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -5058,7 +5700,7 @@
  {
   "id": "tomato_seed",
   "name": "Tomato Seed",
-  "description": "Tomato Seed. Seeds of tomato; plant them in tilled soil.",
+  "description": "Tomato Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into tomato.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5092,12 +5734,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "tomato",
+   "growSeconds": 1080,
+   "yieldMin": 3,
+   "yieldMax": 5,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "vine"
+  }
  },
  {
   "id": "turnip_bag_seed",
   "name": "Turnip Bag Seed",
-  "description": "Turnip Bag Seed. Seeds of turnip; plant them in tilled soil.",
+  "description": "Turnip Bag Seed. A packet of turnip seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -5137,7 +5789,7 @@
  {
   "id": "turnip_seed",
   "name": "Turnip Seed",
-  "description": "Turnip Seed. Seeds of turnip; plant them in tilled soil.",
+  "description": "Turnip Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into turnip.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5171,7 +5823,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "turnip",
+   "growSeconds": 780,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "water_dish",
@@ -5208,7 +5870,7 @@
  {
   "id": "watermelon_bag_seed",
   "name": "Watermelon Bag Seed",
-  "description": "Watermelon Bag Seed. Seeds of watermelon; plant them in tilled soil.",
+  "description": "Watermelon Bag Seed. A packet of watermelon seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -5248,7 +5910,7 @@
  {
   "id": "watermelon_seed",
   "name": "Watermelon Seed",
-  "description": "Watermelon Seed. Seeds of watermelon; plant them in tilled soil.",
+  "description": "Watermelon Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into watermelon.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5282,12 +5944,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "watermelon",
+   "growSeconds": 1500,
+   "yieldMin": 1,
+   "yieldMax": 2,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "vine"
+  }
  },
  {
   "id": "wheat_bag_seed",
   "name": "Wheat Bag Seed",
-  "description": "Wheat Bag Seed. Seeds of wheat; plant them in tilled soil.",
+  "description": "Wheat Bag Seed. A packet of wheat seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -5327,7 +5999,7 @@
  {
   "id": "wheat_seed",
   "name": "Wheat Seed",
-  "description": "Wheat Seed. Seeds of wheat; plant them in tilled soil.",
+  "description": "Wheat Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into wheat sheaf.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5361,12 +6033,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "wheat_sheaf",
+   "growSeconds": 1200,
+   "yieldMin": 3,
+   "yieldMax": 6,
+   "seedReturnMin": 1,
+   "seedReturnMax": 3,
+   "reap": true,
+   "form": "grain"
+  }
  },
  {
   "id": "wild_garlic_bag_seed",
   "name": "Wild Garlic Bag Seed",
-  "description": "Wild Garlic Bag Seed. Seeds of wild garlic; plant them in tilled soil.",
+  "description": "Wild Garlic Bag Seed. A packet of wild garlic seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -5406,7 +6088,7 @@
  {
   "id": "wild_garlic_seed",
   "name": "Wild Garlic Seed",
-  "description": "Wild Garlic Seed. Seeds of wild garlic; plant them in tilled soil.",
+  "description": "Wild Garlic Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into wild garlic.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5440,12 +6122,22 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "wild_garlic",
+   "growSeconds": 780,
+   "yieldMin": 2,
+   "yieldMax": 4,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "leafy"
+  }
  },
  {
   "id": "zucchini_bag_seed",
   "name": "Zucchini Bag Seed",
-  "description": "Zucchini Bag Seed. Seeds of zucchini; plant them in tilled soil.",
+  "description": "Zucchini Bag Seed. A packet of zucchini seeds; open it for the seeds.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed_packet_empty",
@@ -5485,7 +6177,7 @@
  {
   "id": "zucchini_seed",
   "name": "Zucchini Seed",
-  "description": "Zucchini Seed. Seeds of zucchini; plant them in tilled soil.",
+  "description": "Zucchini Seed. Plant them in a planter bed or a tilled plot and keep them watered; they grow into zucchini.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "seed",
@@ -5519,6 +6211,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "seed": {
+   "crop": "zucchini",
+   "growSeconds": 960,
+   "yieldMin": 2,
+   "yieldMax": 3,
+   "seedReturnMin": 1,
+   "seedReturnMax": 2,
+   "reap": false,
+   "form": "vine"
+  }
  }
 ]

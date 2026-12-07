@@ -169,6 +169,14 @@ namespace Afterfall.Domain.Construction
         public string RequiredTech { get; set; } = "";
         public bool Buildable { get; set; } = true;
 
+        /// <summary>
+        /// Building it needs a tool that can do one of these (a hoe tills a plot, a spade digs one); empty = none. The
+        /// tool is worn once when the work is done.
+        /// </summary>
+        public string[] ToolActions { get; set; } = System.Array.Empty<string>();
+
+        public bool NeedsTool => ToolActions != null && ToolActions.Length > 0;
+
         public StorageSpec Storage { get; set; }
         public string CraftingStation { get; set; } = "";
         public MachineSpec Machine { get; set; }
