@@ -1620,7 +1620,7 @@
  {
   "id": "tissue",
   "name": "Tissue",
-  "description": "Tissue. Medical supplies.",
+  "description": "Tissue. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "supply",
@@ -1632,7 +1632,7 @@
   "weight": 0.1,
   "maxDurability": 0,
   "tags": [
-   "medical"
+   "hygiene"
   ],
   "icon": "T",
   "color": "#E8E6E0",
@@ -1645,23 +1645,26 @@
   },
   "loot": [
    {
-    "in": "medical",
-    "weight": 0.8,
+    "in": "bathroom",
+    "weight": 1.0,
     "min": 1,
     "max": 1
    },
    {
-    "in": "bathroom",
-    "weight": 0.5,
+    "in": "medical",
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "tissue_box",
   "name": "Box of Tissues",
-  "description": "Box of Tissues. Medical supplies.",
+  "description": "Box of Tissues. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "FoodMedicine",
   "family": "medical",
   "subcategory": "supply",
@@ -1673,7 +1676,7 @@
   "weight": 0.1,
   "maxDurability": 0,
   "tags": [
-   "medical"
+   "hygiene"
   ],
   "icon": "BO",
   "color": "#E8E6E0",
@@ -1686,18 +1689,21 @@
   },
   "loot": [
    {
-    "in": "medical",
-    "weight": 0.8,
+    "in": "bathroom",
+    "weight": 1.0,
     "min": 1,
     "max": 1
    },
    {
-    "in": "bathroom",
-    "weight": 0.5,
+    "in": "medical",
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "tongue_depressor",

@@ -152,7 +152,7 @@
  },
  {
   "id": "craft_magnifying_glass",
-  "name": "Glass Magnifying",
+  "name": "Magnifying Glass",
   "inputs": [
    "lantern_glass:1",
    "small_handle:1"
@@ -707,7 +707,7 @@
  },
  {
   "id": "craft_cube",
-  "name": "Cube",
+  "name": "Puzzle Cube",
   "inputs": [
    "planks:1"
   ],

@@ -63,6 +63,7 @@ its id.
 | `fireStarter` | `FireStarterStats` | matches, lighters, a blowtorch: uses, reliability, refill item | `FireStartRules`, `GameSession.LightFire` |
 | `seed` | `SeedStats` | sowing: the crop it grows, growing time, yield, seeds returned, whether it is reaped (grain), its growing form (leafy, grain, tall, vine, flower) | `FarmingSystem.Plan/Plant/Harvest` (see "Farming" below) |
 | `garden` | `GardenStats` | treating a plot: fertiliser (faster growth) or a crop spray (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
+| `comfort` | `ComfortStats` | a comfort for a settlement: games, hygiene, sport, decor, tableware, toys, curios or writing | `MoraleRules`: while one is in the settlement's storage, colonists' morale rises by its kind's points, each kind once (see "Comforts" below) |
 | `art` | `ItemArt` | the shape archetype and parameters of its model and icon | item model kit |
 | `loot` | `ItemLoot[]` | where it turns up: loot context (a loot table id), weight, amount | catalogue loot pass |
 
@@ -192,6 +193,30 @@ wears it.
   35 % of its full durability, never above new, and wears the sharpener; a blade at 95 % or more is "already
   sharp".
 
+## Comforts
+
+Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;
+while at least one of a kind is in the storage of the settlement's structures, every colonist's morale target rises by
+the kind's points and the colonist names it among their reasons (`ComfortStats.Kinds`, `MoraleRules.Target`,
+`ColonySystem.UpdateMorale`):
+
+| Kind | Points | Reason colonists give | Items |
+|---|---:|---|---|
+| games | 3 | games for the evenings | cards, dice, chess, checkers, backgammon, poker chips, tarot cards, a spirit board |
+| hygiene | 3 | things to wash and groom with | toothbrushes and toothpaste, combs, razors, sponges, perfume, cologne, hair gel and spray, tissues, a toilet brush |
+| sport | 2 | sports gear to play with | balls of every sport, darts, golf tees, a shuttlecock |
+| decor | 2 | decorations about the place | ornaments and wreaths, a snow globe, picture frames, ornamental books |
+| tableware | 2 | plates and cutlery | plates, forks, spoons, chopsticks, plastic cutlery, a spork, trays, straws, cutting boards |
+| toys | 1 | toys about the place | dolls, plush animals, toy cars and planes, a hobby horse, a yo-yo, cap guns and caps, building bricks, sparklers, crayons |
+| curios | 1 | curiosities to look at | specimen jars, medals and badges, a meteorite, old skull fragments, a suspicious package |
+| writing | 1 | paper and pens | pens, markers, erasers, correction fluid, a clipboard, a stapler, a hole punch, staples |
+
+Each kind counts once however many there are, so variety matters more than quantity; a comfort in the survivor's own
+backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:
+paper money and pinecones burn (fuel), a dry fire-starter block is tinder, a magnesium block lights fires (a fire starter
+with many uses, less sure than a match), a magnifying glass inspects and a T-square measures (crafting tools), goblets and
+a hip flask hold drinks. The census's "Big" is now a "Large Plush Raccoon" with an original name.
+
 The tools these recipes need have their own models: clay tools (wire loops, carved), fleshing tools (steel, bone),
 a heading tool, an antler knapping tool, an oil press, a spike puller, a draw plate, bellows, a mortar and pestle
 (stone, ceramic) and a sharpened stake; zip ties are a material.
@@ -279,7 +304,8 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   (`till`, `dig`; the tool must wear) and reaping a ripe grain crop for the full harvest (`reap`); for each
   crafting tool action a tool can do, the cheapest recipe that needs it, at a corner with a workbench, a
   crate and a lit campfire: refused without the tool, then crafted with it (the tool is the one found, it
-  wears and the outputs arrive); sharpening a blade worn to half with a whetstone or file (`sharpen`, `file`);
+  wears and the outputs arrive); sharpening a blade worn to half with a whetstone or file (`sharpen`, `file`); keeping a comfort in a
+  settlement's crate, where a recruited colonist must name its kind among their morale reasons, and not before (`comfort`);
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -359,4 +385,4 @@ Needs whose system does not exist yet (animals, fishing and trapping, sleeping g
 explosives, music, smoking, cosmetics, and tool actions such as prying, wrenching or treating wounds) keep an
 item at VISUALIZED or lower; the coverage report lists them per family. Firearms, ammunition, accessories,
 lights, fire starting, seeds, fertiliser, sprays, the tilling, digging and reaping tool actions, the crafting
-tool actions and sharpening are implemented and swept.
+tool actions, sharpening and comforts are implemented and swept.

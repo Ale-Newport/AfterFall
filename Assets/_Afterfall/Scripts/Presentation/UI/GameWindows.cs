@@ -457,6 +457,8 @@ namespace Afterfall.Presentation.UI
             if (d.Garden != null)
                 lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest" : "Fertiliser: the crop grows half again as fast")
                     + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
+            ComfortKind comfort = d.Comfort != null ? ComfortStats.KindOf(d.Comfort.Kind) : null;
+            if (comfort != null) lines.Add($"Comfort: {comfort.Reason} (colonists' morale +{comfort.Points:0} while one is in the settlement's storage)");
             if (SharpenRules.IsEdged(d)) lines.Add("Edged: a whetstone or a file brings the edge back");
             if (d.Tool != null)
             {

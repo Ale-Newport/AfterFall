@@ -1283,7 +1283,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -1342,7 +1344,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -1357,7 +1361,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -4251,7 +4256,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -4521,7 +4528,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -4695,7 +4704,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -5162,7 +5172,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage",
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -5235,7 +5248,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -6481,7 +6496,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -7208,7 +7225,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -8130,7 +8149,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -8907,7 +8928,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -10636,7 +10658,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -10652,6 +10676,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -10773,7 +10798,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -10972,7 +10999,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -11017,7 +11046,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -11635,7 +11665,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe",
@@ -11742,7 +11774,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe",
@@ -12287,7 +12321,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -12301,7 +12337,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -12317,7 +12355,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -12332,7 +12371,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -12346,7 +12387,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -12360,7 +12403,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -13193,6 +13238,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -13429,7 +13475,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:office",
         "loot:study",
@@ -13614,7 +13662,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -13764,7 +13814,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom"
       ],
@@ -13776,7 +13828,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "recipe:craft_comb"
@@ -14665,7 +14719,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -15058,7 +15114,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:office",
         "loot:study"
@@ -15492,7 +15550,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -15867,6 +15927,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -15883,7 +15944,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -15961,7 +16024,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -16481,7 +16546,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -16512,7 +16579,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe",
@@ -16526,7 +16595,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe",
@@ -16676,7 +16747,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -16785,7 +16857,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -18436,7 +18510,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:office",
         "loot:study"
@@ -19193,11 +19269,14 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fluid",
+        "salvage"
+      ],
       "sources": [
         "loot:general",
-        "loot:study",
-        "loot:wardrobe",
+        "loot:kitchen",
+        "loot:store",
         "recipe:craft_flask"
       ],
       "usedBy": [],
@@ -19498,7 +19577,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -19540,7 +19621,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -19553,7 +19636,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -19567,7 +19652,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -19629,7 +19716,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -19643,7 +19731,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -21657,11 +21747,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fluid"
+      ],
       "sources": [
         "loot:general",
-        "loot:study",
-        "loot:wardrobe"
+        "loot:kitchen",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -21671,11 +21763,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fluid"
+      ],
       "sources": [
         "loot:general",
-        "loot:study",
-        "loot:wardrobe",
+        "loot:kitchen",
+        "loot:store",
         "recipe:craft_goblet_wood"
       ],
       "usedBy": [],
@@ -21687,7 +21781,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -21797,7 +21892,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -21810,7 +21907,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -22887,7 +22986,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -22900,7 +23001,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -25605,7 +25708,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -25832,7 +25936,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -25847,7 +25953,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -26115,6 +26223,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -26132,7 +26241,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -26147,6 +26258,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -29592,7 +29704,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -31610,11 +31724,12 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "fire_start",
         "material"
       ],
       "sources": [
-        "loot:counter",
-        "loot:general"
+        "loot:general",
+        "loot:store"
       ],
       "usedBy": [
         "recipe:unpack_magnesium_firestarter"
@@ -31627,12 +31742,12 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "fuel",
+        "fire_start",
         "material"
       ],
       "sources": [
-        "loot:barn",
         "loot:general",
+        "loot:store",
         "recipe:unpack_magnesium_firestarter"
       ],
       "usedBy": [
@@ -31645,10 +31760,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "inspect"
+      ],
       "sources": [
-        "loot:counter",
-        "loot:general",
+        "loot:office",
+        "loot:study",
         "recipe:craft_magnifying_glass"
       ],
       "usedBy": [],
@@ -32113,7 +32231,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:office",
         "loot:study"
@@ -32670,7 +32790,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -32946,7 +33068,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -32986,7 +33109,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fuel"
+      ],
       "sources": [
         "loot:office",
         "loot:study",
@@ -36240,7 +36365,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -36415,7 +36542,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom"
       ],
@@ -37289,7 +37418,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fuel"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -37676,7 +37807,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -37689,7 +37822,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -37702,7 +37837,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -37715,7 +37852,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -37777,7 +37916,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -37838,7 +37979,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "salvage",
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -37865,7 +38009,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -37972,7 +38118,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -39264,7 +39412,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -39307,7 +39457,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom"
       ],
@@ -39604,7 +39756,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -39786,7 +39940,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -40305,7 +40461,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -40798,7 +40956,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -45069,7 +45229,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45117,7 +45279,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -45392,7 +45556,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -45797,7 +45963,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45811,7 +45979,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45825,7 +45995,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45839,7 +46011,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45853,7 +46027,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45867,7 +46043,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45881,7 +46059,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45895,7 +46075,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45909,7 +46091,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45923,7 +46107,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45937,7 +46123,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -45951,7 +46139,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -46048,7 +46238,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -46105,7 +46297,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -46119,7 +46313,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -46132,7 +46328,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -46146,7 +46344,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -46160,7 +46360,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen"
@@ -46281,7 +46483,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -46311,7 +46514,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:office",
         "loot:study"
@@ -46324,7 +46529,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -47020,7 +47227,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "recipe:craft_straight_razor"
@@ -47047,7 +47256,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -47427,7 +47638,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -47891,7 +48104,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -47989,7 +48204,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -48033,7 +48250,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -48895,7 +49113,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:medical",
@@ -48911,6 +49131,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -49047,7 +49268,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "recipe:craft_toilet_brush"
@@ -49332,7 +49555,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "recipe:craft_toothbrush"
@@ -49361,7 +49586,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom"
       ],
@@ -49509,7 +49736,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -49524,7 +49752,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -49540,7 +49769,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -49555,7 +49785,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -49571,7 +49802,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:general",
@@ -49586,7 +49818,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -49601,7 +49835,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",
@@ -50848,10 +51084,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "measure"
+      ],
       "sources": [
-        "loot:counter",
-        "loot:general",
+        "loot:office",
+        "loot:workshop",
         "recipe:craft_tsquare"
       ],
       "usedBy": [],
@@ -53473,7 +53712,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -53545,7 +53786,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:kitchen",
@@ -53890,7 +54133,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study",

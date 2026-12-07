@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Domain.Items;
 
 namespace Afterfall.Domain.Colony
 {
@@ -28,6 +29,9 @@ namespace Afterfall.Domain.Colony
 
         /// <summary>Food items in the settlement's storage.</summary>
         public int StoredFood;
+
+        /// <summary>Comfort kinds (<see cref="ComfortStats"/>) in the settlement's storage; each adds its points once.</summary>
+        public ICollection<string> Comforts;
     }
 
     /// <summary>
@@ -87,6 +91,9 @@ namespace Afterfall.Domain.Colony
             else Add("alone", -4f);
             if (at.StoredFood >= 10) Add("food in store", 5f);
             else if (at.StoredFood == 0) Add("nothing to eat in store", -8f);
+            if (at.Comforts != null)
+                foreach (ComfortKind k in ComfortStats.Kinds)
+                    if (at.Comforts.Contains(k.Id)) Add(k.Reason, k.Points);
             foreach (MoraleMemory m in c.MoraleMemories)
                 if (m.Until > now) Add(m.Reason, m.Amount);
             reasons?.Sort((a, b) => Math.Abs(b.Points).CompareTo(Math.Abs(a.Points)));

@@ -241,6 +241,7 @@ namespace Afterfall.Domain.Items
                 if (g.Uses > 1 && i.MaxStack != 1) errors.Add($"{who}: a sprayer that empties keeps its own charge and must have MaxStack 1.");
                 if (!string.IsNullOrEmpty(g.Empty) && !db.Items.Contains(g.Empty)) errors.Add($"{who}: leaves unknown item '{g.Empty}'.");
             }
+            if (i.Comfort != null && ComfortStats.KindOf(i.Comfort.Kind) == null) errors.Add($"{who}: unknown comfort kind '{i.Comfort.Kind}'.");
         }
 
         /// <summary>How a growing plant can look (<see cref="SeedStats.Form"/>).</summary>

@@ -283,14 +283,19 @@ namespace Afterfall.Domain.Colony
             foreach (ColonistState o in _world.Colonists.Values)
                 if (o.Recruited && !o.Leaving && o.Activity != ColonistActivity.Down) living++;
             if (living == 0) return;
+            var comforts = new HashSet<string>(StringComparer.Ordinal);
             foreach (Structure st in PlayerStorages())
                 foreach (KeyValuePair<string, int> kv in st.Storage.Totals())
-                    if (_content.Items.Get(kv.Key)?.Consumable?.Hunger > 0f) food += kv.Value;
+                {
+                    ItemDefinition d = _content.Items.Get(kv.Key);
+                    if (d?.Consumable?.Hunger > 0f) food += kv.Value;
+                    if (d?.Comfort != null) comforts.Add(d.Comfort.Kind);
+                }
             foreach (EntityId id in SortedColonists())
             {
                 ColonistState c = _world.Colonists[id];
                 if (!c.Recruited || c.Leaving || c.Activity == ColonistActivity.Down) continue;
-                var at = new MoraleCircumstances { Companions = living - 1, StoredFood = food };
+                var at = new MoraleCircumstances { Companions = living - 1, StoredFood = food, Comforts = comforts };
                 if (c.HomeBed.IsValid && _world.Structures.TryGetValue(c.HomeBed, out Structure bed))
                 {
                     at.HasBed = true;

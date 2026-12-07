@@ -1862,7 +1862,7 @@
  {
   "id": "carving_fork",
   "name": "Carving Fork",
-  "description": "Carving Fork. A kitchen tool.",
+  "description": "Carving Fork. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -1900,7 +1900,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "ceramic_teacup",
@@ -2013,7 +2016,7 @@
  {
   "id": "chopsticks",
   "name": "Chopsticks",
-  "description": "Chopsticks. A kitchen tool.",
+  "description": "Chopsticks. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -2051,7 +2054,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "clay_bowl",
@@ -2250,7 +2256,7 @@
  {
   "id": "cocktail_umbrella",
   "name": "Cocktail Umbrella",
-  "description": "Cocktail Umbrella. A kitchen tool.",
+  "description": "Cocktail Umbrella. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -2291,7 +2297,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "cookie_jar",
@@ -2761,7 +2770,7 @@
  {
   "id": "cutting_board_plastic",
   "name": "Plastic Cutting Board",
-  "description": "Plastic Cutting Board. A kitchen tool.",
+  "description": "Plastic Cutting Board. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -2799,12 +2808,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "cutting_board_wooden",
   "name": "Wooden Cutting Board",
-  "description": "Wooden Cutting Board. A kitchen tool.",
+  "description": "Wooden Cutting Board. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "other",
@@ -2842,7 +2854,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "drinking_glass",
@@ -3094,7 +3109,7 @@
  {
   "id": "fork",
   "name": "Fork",
-  "description": "Fork. A kitchen tool.",
+  "description": "Fork. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -3134,12 +3149,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "fork_bone",
   "name": "Fork Bone",
-  "description": "Fork Bone. A kitchen tool.",
+  "description": "Fork Bone. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -3177,12 +3195,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "fork_forged",
   "name": "Fork Forged",
-  "description": "Fork Forged. A kitchen tool.",
+  "description": "Fork Forged. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -3220,7 +3241,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "fountain_cup",
@@ -5151,7 +5175,7 @@
  {
   "id": "plastic_fork",
   "name": "Plastic Fork",
-  "description": "Plastic Fork. A kitchen tool.",
+  "description": "Plastic Fork. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -5189,12 +5213,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "plastic_knife",
   "name": "Plastic Knife",
-  "description": "Plastic Knife. A kitchen tool.",
+  "description": "Plastic Knife. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -5232,12 +5259,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "plastic_spoon",
   "name": "Plastic Spoon",
-  "description": "Plastic Spoon. A kitchen tool.",
+  "description": "Plastic Spoon. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -5275,12 +5305,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "plate",
   "name": "Plate",
-  "description": "Plate. A kitchen tool.",
+  "description": "Plate. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "plate",
@@ -5318,7 +5351,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "pot",
@@ -5751,7 +5787,7 @@
  {
   "id": "spoon",
   "name": "Spoon",
-  "description": "Spoon. A kitchen tool.",
+  "description": "Spoon. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5791,12 +5827,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "spoon_bone",
   "name": "Spoon Bone",
-  "description": "Spoon Bone. A kitchen tool.",
+  "description": "Spoon Bone. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5834,12 +5873,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "spoon_forged",
   "name": "Spoon Forged",
-  "description": "Spoon Forged. A kitchen tool.",
+  "description": "Spoon Forged. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "utensil",
@@ -5877,7 +5919,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "sportsbottle",
@@ -6434,7 +6479,7 @@
  {
   "id": "wooden_fork",
   "name": "Wooden Fork",
-  "description": "Wooden Fork. A kitchen tool.",
+  "description": "Wooden Fork. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -6472,12 +6517,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "wooden_spoon",
   "name": "Wooden Spoon",
-  "description": "Wooden Spoon. A kitchen tool.",
+  "description": "Wooden Spoon. A kitchen tool. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Tool",
   "family": "cookware",
   "subcategory": "cutlery",
@@ -6515,6 +6563,9 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  }
 ]

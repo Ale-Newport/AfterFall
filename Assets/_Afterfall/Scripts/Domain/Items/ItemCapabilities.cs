@@ -346,6 +346,53 @@ namespace Afterfall.Domain.Items
         public const string Protect = "protect";
     }
 
+    /// <summary>
+    /// Something that makes a settlement feel lived in (games, toys, tableware, decorations, things to wash with): while one
+    /// is in the settlement's storage, colonists' morale rises by its kind's points (<c>MoraleRules</c>). Each kind counts
+    /// once, however many of it there are.
+    /// </summary>
+    public sealed class ComfortStats
+    {
+        /// <summary>One of the <see cref="Kinds"/>.</summary>
+        public string Kind { get; set; } = "";
+
+        /// <summary>Every comfort kind: its id, the morale it adds and how colonists put it.</summary>
+        public static readonly ComfortKind[] Kinds =
+        {
+            new ComfortKind("games", 3f, "games for the evenings"),
+            new ComfortKind("hygiene", 3f, "things to wash and groom with"),
+            new ComfortKind("sport", 2f, "sports gear to play with"),
+            new ComfortKind("decor", 2f, "decorations about the place"),
+            new ComfortKind("tableware", 2f, "plates and cutlery"),
+            new ComfortKind("toys", 1f, "toys about the place"),
+            new ComfortKind("curios", 1f, "curiosities to look at"),
+            new ComfortKind("writing", 1f, "paper and pens"),
+        };
+
+        /// <summary>The kind with id <paramref name="id"/>, or null.</summary>
+        public static ComfortKind KindOf(string id)
+        {
+            foreach (ComfortKind k in Kinds)
+                if (k.Id == id) return k;
+            return null;
+        }
+    }
+
+    /// <summary>A comfort kind (<see cref="ComfortStats.Kinds"/>): its id, morale points and the reason colonists give.</summary>
+    public sealed class ComfortKind
+    {
+        public ComfortKind(string id, float points, string reason)
+        {
+            Id = id;
+            Points = points;
+            Reason = reason;
+        }
+
+        public string Id { get; }
+        public float Points { get; }
+        public string Reason { get; }
+    }
+
     /// <summary>Where an item turns up in the world: a loot context, its weight in that context's pool and the amount.</summary>
     public sealed class ItemLoot
     {

@@ -33,6 +33,7 @@
     "blister_pack",
     "block",
     "blowtorch",
+    "board_game",
     "bolt",
     "bolt_cutters",
     "bones",
@@ -64,6 +65,7 @@
     "candy_bar",
     "canteen",
     "cap",
+    "cap_roll",
     "car_door",
     "car_jack",
     "car_seat",
@@ -108,6 +110,7 @@
     "crutch",
     "cue",
     "cup",
+    "dart",
     "desk_phone",
     "device",
     "dice",
@@ -128,6 +131,7 @@
     "egg",
     "electric_razor",
     "envelope",
+    "eraser",
     "extension_cord",
     "eye_dropper",
     "face_mask",
@@ -138,6 +142,7 @@
     "file",
     "fillet",
     "fire_bottle",
+    "fire_steel",
     "first_aid_kit",
     "fish",
     "fishing_lure",
@@ -168,6 +173,7 @@
     "gloves",
     "goggles",
     "golf_club",
+    "golf_tee",
     "grater",
     "grenade",
     "grub",
@@ -191,6 +197,7 @@
     "herb",
     "hide",
     "hinge",
+    "hobby_horse",
     "hockey_stick",
     "hoe",
     "holster",
@@ -282,6 +289,7 @@
     "pen",
     "pencil",
     "pepper",
+    "perfume",
     "periodical",
     "phone",
     "photo",
@@ -292,6 +300,7 @@
     "pill_box",
     "pillow",
     "pineapple",
+    "pinecone",
     "pipe",
     "pipe_weapon",
     "pipe_wrench",
@@ -368,10 +377,12 @@
     "slice",
     "smoke_detector",
     "smoking_pipe",
+    "snow_globe",
     "soap",
     "socks",
     "solar_panel",
     "soldering_iron",
+    "sparkler",
     "spatula",
     "speaker",
     "spear",
@@ -385,16 +396,19 @@
     "spring",
     "stake",
     "staple_gun",
+    "stapler",
     "stethoscope",
     "sticks",
     "sticky_notes",
     "stone_tool",
+    "straw",
     "suitcase",
     "sunflower_head",
     "suture_kit",
     "sweater",
     "sword",
     "syringe",
+    "t_square",
     "tank_top",
     "tape_measure",
     "tape_roll",
@@ -420,6 +434,7 @@
     "towel",
     "toy_block",
     "toy_car",
+    "toy_plane",
     "trap",
     "tray",
     "trophy",
@@ -448,6 +463,7 @@
     "wrap",
     "wrench",
     "yarn",
+    "yoyo",
     "zipties"
   ],
   "items": {
@@ -1136,12 +1152,12 @@
       "problem": null
     },
     "backgammon_board": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "board_game",
+      "shape": "board_game",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 952,
+      "iconCoverage": 0.283,
       "problem": null
     },
     "bacon": {
@@ -3242,12 +3258,12 @@
       "problem": null
     },
     "big": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "big",
+      "shape": "teddy",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1528,
+      "iconCoverage": 0.312,
       "problem": null
     },
     "big_gas_tank": {
@@ -3962,12 +3978,12 @@
       "problem": null
     },
     "book_fancy_prop": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "book_fancy_prop",
+      "shape": "book",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 346,
+      "iconCoverage": 0.362,
       "problem": null
     },
     "book_fancy_religion": {
@@ -4349,12 +4365,12 @@
       "problem": null
     },
     "book_prop": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "book_prop",
+      "shape": "book",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 346,
+      "iconCoverage": 0.362,
       "problem": null
     },
     "book_quackery": {
@@ -6176,21 +6192,21 @@
       "problem": null
     },
     "cap_gun_cap": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "cap_gun_cap",
+      "shape": "cap_roll",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 312,
+      "iconCoverage": 0.178,
       "problem": null
     },
     "cap_gun_cap_box": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "cap_gun_cap_box",
+      "shape": "box",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 36,
+      "iconCoverage": 0.368,
       "problem": null
     },
     "capers": {
@@ -7850,12 +7866,12 @@
       "problem": null
     },
     "cologne": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "perfume",
+      "shape": "perfume",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 496,
+      "iconCoverage": 0.266,
       "problem": null
     },
     "comb": {
@@ -9047,12 +9063,12 @@
       "problem": null
     },
     "dart": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "dart",
+      "shape": "dart",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 660,
+      "iconCoverage": 0.07,
       "problem": null
     },
     "dead_bird": {
@@ -10415,12 +10431,12 @@
       "problem": null
     },
     "eraser": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "eraser",
+      "shape": "eraser",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 28,
+      "iconCoverage": 0.292,
       "problem": null
     },
     "explosive_schematic": {
@@ -12242,21 +12258,21 @@
       "problem": null
     },
     "goblet": {
-      "shape": "cup",
+      "shape": "glass",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 240,
-      "iconCoverage": 0.347,
+      "triangles": 60,
+      "iconCoverage": 0.293,
       "problem": null
     },
     "goblet_wood": {
-      "shape": "cup",
+      "shape": "glass",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 240,
-      "iconCoverage": 0.347,
+      "triangles": 60,
+      "iconCoverage": 0.293,
       "problem": null
     },
     "goblin_plush": {
@@ -12323,12 +12339,12 @@
       "problem": null
     },
     "golf_tee": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "golf_tee",
+      "shape": "golf_tee",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 168,
+      "iconCoverage": 0.09,
       "problem": null
     },
     "golfclub": {
@@ -14564,21 +14580,21 @@
       "problem": null
     },
     "hobby_horse": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "hobby_horse",
+      "shape": "hobby_horse",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1140,
+      "iconCoverage": 0.119,
       "problem": null
     },
     "hole_puncher": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "stapler",
+      "shape": "stapler",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 584,
+      "iconCoverage": 0.325,
       "problem": null
     },
     "hollow_book": {
@@ -16625,12 +16641,12 @@
       "problem": null
     },
     "large_meteorite": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "large_meteorite",
+      "shape": "rock",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
       "triangles": 120,
-      "iconCoverage": 0.463,
+      "iconCoverage": 0.393,
       "problem": null
     },
     "large_stone": {
@@ -17651,30 +17667,30 @@
       "problem": null
     },
     "magnesium_firestarter": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "magnesium_firestarter",
-      "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
-      "problem": null
-    },
-    "magnesium_shavings": {
-      "shape": "sticks",
+      "shape": "fire_steel",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 860,
-      "iconCoverage": 0.163,
+      "triangles": 346,
+      "iconCoverage": 0.296,
+      "problem": null
+    },
+    "magnesium_shavings": {
+      "shape": "fire_steel",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 346,
+      "iconCoverage": 0.296,
       "problem": null
     },
     "magnifying_glass": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "magnifying_glass",
+      "shape": "magnifier",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 464,
+      "iconCoverage": 0.197,
       "problem": null
     },
     "magnum_pistol": {
@@ -20369,12 +20385,12 @@
       "problem": null
     },
     "perfume": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "perfume",
+      "shape": "perfume",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 300,
+      "iconCoverage": 0.367,
       "problem": null
     },
     "perogies": {
@@ -20837,12 +20853,12 @@
       "problem": null
     },
     "pinecone": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "pinecone",
+      "shape": "pinecone",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 2672,
+      "iconCoverage": 0.309,
       "problem": null
     },
     "pipe": {
@@ -21071,12 +21087,12 @@
       "problem": null
     },
     "plastic_tray": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "plastic_tray",
+      "shape": "tray",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 60,
+      "iconCoverage": 0.297,
       "problem": null
     },
     "plasticbag": {
@@ -21143,12 +21159,12 @@
       "problem": null
     },
     "plushabug": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "plushabug",
+      "shape": "teddy",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1528,
+      "iconCoverage": 0.312,
       "problem": null
     },
     "pocketwatch": {
@@ -22142,12 +22158,12 @@
       "problem": null
     },
     "revolver_cap_gun": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "revolver_cap_gun",
+      "shape": "revolver",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 124,
+      "iconCoverage": 0.181,
       "problem": null
     },
     "revolver_case": {
@@ -22250,12 +22266,12 @@
       "problem": null
     },
     "rifle_cap_gun": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "rifle_cap_gun",
+      "shape": "long_gun",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 80,
+      "iconCoverage": 0.133,
       "problem": null
     },
     "rifle_case": {
@@ -22529,12 +22545,12 @@
       "problem": null
     },
     "rubberducky": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "rubberducky",
+      "shape": "rubber_duck",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1008,
+      "iconCoverage": 0.353,
       "problem": null
     },
     "ruby": {
@@ -25103,12 +25119,12 @@
       "problem": null
     },
     "snow_globe": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "snow_globe",
+      "shape": "snow_globe",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1064,
+      "iconCoverage": 0.393,
       "problem": null
     },
     "snow_shovel": {
@@ -25283,12 +25299,12 @@
       "problem": null
     },
     "sparklers": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "sparklers",
+      "shape": "sparkler",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 168,
+      "iconCoverage": 0.06,
       "problem": null
     },
     "spatula": {
@@ -25670,12 +25686,12 @@
       "problem": null
     },
     "spirit_board": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "spirit_board",
+      "shape": "board_game",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1124,
+      "iconCoverage": 0.289,
       "problem": null
     },
     "splint": {
@@ -25823,12 +25839,12 @@
       "problem": null
     },
     "stapler": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "stapler",
+      "shape": "stapler",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 512,
+      "iconCoverage": 0.22,
       "problem": null
     },
     "staples": {
@@ -26192,12 +26208,12 @@
       "problem": null
     },
     "straw": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "straw",
+      "shape": "straw",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 464,
+      "iconCoverage": 0.057,
       "problem": null
     },
     "strawberry": {
@@ -26399,12 +26415,12 @@
       "problem": null
     },
     "suspicious_package": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "suspicious_package",
+      "shape": "box",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 36,
+      "iconCoverage": 0.368,
       "problem": null
     },
     "suture_needle": {
@@ -27533,12 +27549,12 @@
       "problem": null
     },
     "toy_plane": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "toy_plane",
+      "shape": "toy_plane",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1108,
+      "iconCoverage": 0.186,
       "problem": null
     },
     "trailer_trunk": {
@@ -28244,12 +28260,12 @@
       "problem": null
     },
     "tsquare": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "tsquare",
+      "shape": "t_square",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 376,
+      "iconCoverage": 0.088,
       "problem": null
     },
     "tuna_tin": {
@@ -29882,12 +29898,12 @@
       "problem": null
     },
     "yoyo": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "yoyo",
+      "shape": "yoyo",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 460,
+      "iconCoverage": 0.287,
       "problem": null
     },
     "zipties": {

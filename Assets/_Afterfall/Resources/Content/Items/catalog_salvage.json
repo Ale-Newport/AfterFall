@@ -2,7 +2,7 @@
  {
   "id": "backgammon_board",
   "name": "Backgammon Board",
-  "description": "Backgammon Board.",
+  "description": "Backgammon Board. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -22,7 +22,10 @@
     "#7A5634",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -37,7 +40,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "bell",
@@ -85,7 +91,7 @@
  {
   "id": "book_fancy_prop",
   "name": "Fancy Prop Book",
-  "description": "Fancy Prop Book.",
+  "description": "Fancy Prop Book. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -100,7 +106,7 @@
   "icon": "FP",
   "color": "#B03A2E",
   "art": {
-   "shape": "book_fancy_prop",
+   "shape": "book",
    "colors": [
     "#B03A2E",
     "#E8E6E0",
@@ -120,12 +126,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "book_prop",
   "name": "Prop Book",
-  "description": "Prop Book.",
+  "description": "Prop Book. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -140,7 +149,7 @@
   "icon": "PB",
   "color": "#6E4A8E",
   "art": {
-   "shape": "book_prop",
+   "shape": "book",
    "colors": [
     "#6E4A8E",
     "#E8E6E0",
@@ -160,7 +169,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "camera",
@@ -342,7 +354,7 @@
  {
   "id": "card_deck",
   "name": "Deck Card",
-  "description": "Deck Card.",
+  "description": "Deck Card. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -377,12 +389,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "checker_board",
   "name": "Checker Board",
-  "description": "Checker Board.",
+  "description": "Checker Board. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -417,12 +432,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "chess",
   "name": "Chess",
-  "description": "Chess.",
+  "description": "Chess. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -458,7 +476,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "cigarette_carton",
@@ -509,7 +530,7 @@
  {
   "id": "clay_plate",
   "name": "Clay Plate",
-  "description": "Clay Plate.",
+  "description": "Clay Plate. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -544,7 +565,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "clitter",
@@ -589,7 +613,7 @@
  {
   "id": "cologne",
   "name": "Cologne",
-  "description": "Cologne.",
+  "description": "Cologne. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "hygiene",
@@ -609,7 +633,10 @@
     "#6E4A8E",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -618,12 +645,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "comb",
   "name": "Comb",
-  "description": "Comb.",
+  "description": "Comb. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "hygiene",
@@ -652,7 +682,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "cork",
@@ -697,7 +730,7 @@
  {
   "id": "crayons",
   "name": "Crayons",
-  "description": "Crayons.",
+  "description": "Crayons. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "stationery",
@@ -732,7 +765,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "credit_card",
@@ -817,7 +853,7 @@
  {
   "id": "dice_bone",
   "name": "Dice Bone",
-  "description": "Dice Bone.",
+  "description": "Dice Bone. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -852,12 +888,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "dice_wood",
   "name": "Dice Wood",
-  "description": "Dice Wood.",
+  "description": "Dice Wood. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -892,7 +931,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "dog_tag_pet_blank",
@@ -980,7 +1022,7 @@
  {
   "id": "frame",
   "name": "Frame",
-  "description": "Frame.",
+  "description": "Frame. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "decor",
@@ -1015,7 +1057,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "fur_tuft",
@@ -1106,7 +1151,7 @@
  {
   "id": "hole_puncher",
   "name": "Hole Puncher",
-  "description": "Hole Puncher.",
+  "description": "Hole Puncher. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -1126,7 +1171,10 @@
     "#3E7B3A",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -1141,12 +1189,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "money",
   "name": "Money",
-  "description": "Money.",
+  "description": "Money. Worthless now, but it burns.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "valuable",
@@ -1158,8 +1209,12 @@
   "maxStack": 10,
   "weight": 0.022,
   "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
   "icon": "M",
   "color": "#7A5634",
+  "burnSeconds": 8,
   "art": {
    "shape": "money",
    "colors": [
@@ -1226,7 +1281,7 @@
  {
   "id": "perfume",
   "name": "Perfume",
-  "description": "Perfume.",
+  "description": "Perfume. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "hygiene",
@@ -1246,7 +1301,10 @@
     "#2E5E9E",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -1255,12 +1313,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "pinecone",
   "name": "Pinecone",
-  "description": "Pinecone.",
+  "description": "Pinecone. Dry cones catch quickly and burn hot for a little while.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -1272,12 +1333,16 @@
   "maxStack": 10,
   "weight": 0.019,
   "maxDurability": 0,
+  "tags": [
+   "fuel"
+  ],
   "icon": "P",
-  "color": "#6E4A8E",
+  "color": "#7A5030",
+  "burnSeconds": 25,
   "art": {
    "shape": "pinecone",
    "colors": [
-    "#6E4A8E",
+    "#7A5030",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -1346,7 +1411,7 @@
  {
   "id": "plastic_tray",
   "name": "Plastic Tray",
-  "description": "Plastic Tray.",
+  "description": "Plastic Tray. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -1361,7 +1426,7 @@
   "icon": "PT",
   "color": "#D9D4C8",
   "art": {
-   "shape": "plastic_tray",
+   "shape": "tray",
    "colors": [
     "#D9D4C8",
     "#E8E6E0",
@@ -1381,12 +1446,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "poker_chips",
   "name": "Poker Chips",
-  "description": "Poker Chips.",
+  "description": "Poker Chips. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -1421,12 +1489,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "razor",
   "name": "Razor",
-  "description": "Razor.",
+  "description": "Razor. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "hygiene",
@@ -1455,7 +1526,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "rubber_band",
@@ -1543,7 +1617,7 @@
  {
   "id": "stapler",
   "name": "Stapler",
-  "description": "Stapler.",
+  "description": "Stapler. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "stationery",
@@ -1563,7 +1637,10 @@
     "#E2B93B",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -1578,12 +1655,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "straw",
   "name": "Straw",
-  "description": "Straw.",
+  "description": "Straw. Kept in a settlement's storage, tableware lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -1596,11 +1676,11 @@
   "weight": 0.021,
   "maxDurability": 0,
   "icon": "S",
-  "color": "#3E7B3A",
+  "color": "#B03A2E",
   "art": {
    "shape": "straw",
    "colors": [
-    "#3E7B3A",
+    "#B03A2E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -1618,7 +1698,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tableware"
+  }
  },
  {
   "id": "tin_can",
@@ -1666,7 +1749,7 @@
  {
   "id": "toothbrush",
   "name": "Toothbrush",
-  "description": "Toothbrush.",
+  "description": "Toothbrush. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "hygiene",
@@ -1695,12 +1778,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "toothpaste",
   "name": "Toothpaste",
-  "description": "Toothpaste.",
+  "description": "Toothpaste. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "hygiene",
@@ -1729,43 +1815,63 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "tsquare",
   "name": "T-Square",
-  "description": "T-Square.",
-  "category": "Salvaged",
+  "description": "T-Square. Measures and squares a cut.",
+  "category": "Tool",
   "family": "salvage",
   "subcategory": "misc",
   "rarity": "common",
   "reference": [
    "Base.Tsquare"
   ],
-  "handling": "light",
+  "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.269,
-  "maxDurability": 0,
+  "weight": 0.4,
+  "maxDurability": 243,
+  "tags": [
+   "tool"
+  ],
   "icon": "T",
-  "color": "#3E7B3A",
+  "color": "#D9C49A",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.9,
+   "wearPerUse": 1,
+   "actions": [
+    "measure"
+   ]
+  },
   "art": {
-   "shape": "tsquare",
+   "shape": "t_square",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#C9A227"
+    "#D9C49A",
+    "#7A4E2E"
    ]
   },
   "loot": [
    {
-    "in": "general",
+    "in": "office",
     "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
-    "in": "counter",
-    "weight": 0.3,
+    "in": "workshop",
+    "weight": 0.4,
     "min": 1,
     "max": 1
    }

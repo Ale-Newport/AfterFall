@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
@@ -61,6 +62,8 @@ namespace Afterfall.Tests
                 if (d.Seed != null && d.Seed.Reap && (grain == null || string.CompareOrdinal(d.Id, grain.Id) < 0)) grain = d;
             // A craft corner away from the rest: a workbench, a crate for heavy tools and a fire to work metal at.
             var shop = new CraftCorner(s, db, s.Player.Position + new Vec3(0f, 0f, 20f));
+            // A settlement of one colonist and a crate, to see what a comfort in store does for morale.
+            var home = new ComfortHome();
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -105,6 +108,7 @@ namespace Afterfall.Tests
                     foreach (string action in new[] { "sharpen", "file" })
                         if (def.Tool.Can(action)) Capability(e, action, () => ok);
                 }
+                if (def.Comfort != null) Capability(e, "comfort", () => home.Keep(def));
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
@@ -737,6 +741,54 @@ namespace Afterfall.Tests
         /// Crafts, with a tool, a recipe that names the tool's action: refused without it (when nothing else given meets
         /// it), then made with it, the tool kept and worn. Heavy tools (anvils) wait in a crate by the bench.
         /// </summary>
+        private sealed class ComfortHome
+        {
+            private readonly GameSession _s;
+            private readonly Structure _crate;
+            private readonly ColonistState _c;
+
+            public ComfortHome()
+            {
+                _s = TestSupport.NewSession(7070);
+                _s.Threats.SpawningEnabled = false;
+                foreach (EntityId id in new List<EntityId>(_s.World.Zombies.Keys)) _s.World.Zombies.Remove(id);
+                Vec3 p = _s.Player.Position;
+                TestSupport.Build(_s.World, "bed", new Vec3(p.X - 3, p.Y, p.Z));
+                _crate = TestSupport.Build(_s.World, "storage_crate", new Vec3(p.X + 3, p.Y, p.Z));
+                foreach (ColonistState c in _s.World.Colonists.Values)
+                {
+                    _c = c;
+                    break;
+                }
+                _c.Position = new Vec3(p.X + 1, p.Y, p.Z + 1);
+                OpResult joined = _s.Recruit(_c.Id);
+                if (!joined.Ok) throw new InvalidOperationException("the sweep's colonist would not join: " + joined.Message);
+            }
+
+            private bool Cheered(ComfortKind k)
+            {
+                foreach ((string reason, float points) in _c.MoraleReasons)
+                    if (reason == k.Reason && Math.Abs(points - k.Points) < 0.01f) return true;
+                return false;
+            }
+
+            /// <summary>Keeps the item in the settlement's crate: the colonist must name its kind among their reasons, and not before.</summary>
+            public string Keep(ItemDefinition def)
+            {
+                ComfortKind kind = ComfortStats.KindOf(def.Comfort.Kind);
+                if (kind == null) return $"unknown comfort kind '{def.Comfort.Kind}'";
+                _crate.Storage.ClearAll();
+                TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                if (Cheered(kind)) return $"'{kind.Reason}' with nothing in store";
+                if (!_crate.Storage.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "does not fit in the crate";
+                TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                bool ok = Cheered(kind);
+                string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                _crate.Storage.ClearAll();
+                return ok ? null : $"kept in the crate, the colonist's reasons are {why}, not '{kind.Reason}'";
+            }
+        }
+
         private sealed class CraftCorner
         {
             // Actions proven elsewhere (gathering, building, sharpening): crafting is not their evidence.

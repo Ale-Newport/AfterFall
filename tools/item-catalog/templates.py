@@ -14,7 +14,7 @@ from vocab import color_of
 
 # Systems that exist in AFTERFALL today (the report checks `needs` against this).
 IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "fluid", "consumable", "melee", "harvest", "material", "fuel", "fuel_can", "keys",
-                       "firearm", "ammo", "attachment", "light", "fire_start", "farming"}
+                       "firearm", "ammo", "attachment", "light", "fire_start", "farming", "comfort"}
 
 CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", "measure", "screw", "inspect", "shape", "scrape", "heading",
                       "knap", "press", "draw", "stoke", "snip", "grind"}
@@ -472,7 +472,8 @@ def drink(c):
 VESSELS = [
     (("bucket",), "bucket", 10000, 1.2, True), (("pot", "saucepan"), "pot", 3000, 1.4, True),
     (("kettle",), "kettle", 1700, 1.0, True), (("canteen",), "canteen", 1000, 0.4, False),
-    (("mug", "mugl", "teacup", "cup"), "mug", 330, 0.3, True), (("bowl",), "bowl", 500, 0.35, True),
+    (("mug", "mugl", "teacup", "cup"), "mug", 330, 0.3, True), (("bowl",), "bowl", 500, 0.35, True), (("goblet",), "glass", 250, 0.3, False),
+    (("flask",), "flask", 250, 0.25, False),
     (("jar", "jug"), "jar", 750, 0.4, False), (("glass", "tumbler", "champagne", "wine"), "glass", 300, 0.25, False),
     (("bottle", "sportsbottle", "feeding"), "bottle", 750, 0.2, False), (("pan",), "pan", 800, 1.0, True),
 ]
@@ -481,7 +482,7 @@ VESSELS = [
 def cookware(c):
     if c.sub in ("knife",) or c.has("cleaver"):
         return weapon_like(c, "knife", ToolDefaults("Knife", 9, 0.5, "Stab"), family_loot=[("kitchen", 1.0), ("counter", 0.3)])
-    if c.sub == "fluid_container" or c.has("bowl", "mug", "cup", "glass", "jar", "kettle", "bucket", "canteen", "bottle", "pot"):
+    if c.sub == "fluid_container" or c.has("bowl", "mug", "cup", "glass", "jar", "kettle", "bucket", "canteen", "bottle", "pot", "goblet", "flask"):
         for words, shape, cap, weight, heat in VESSELS:
             if c.has(*words) or any(w in c.key for w in words):
                 break
@@ -495,7 +496,8 @@ def cookware(c):
             accepts, shape, start = ["paint", "water"], "bucket", ""
         elif c.has("beer", "vinegar", "mayonnaise", "remoulade"):
             start = {"beer": "beer", "vinegar": "vinegar"}.get(next((w for w in ("beer", "vinegar") if c.has(w)), ""), "")
-        mat = "clay" if c.has("clay", "ceramic") else ("metal" if c.has("metal", "copper", "silver", "gold", "kettle", "pot", "canteen", "bucket") else "")
+        mat = "clay" if c.has("clay", "ceramic") else ("metal" if c.has("metal", "copper", "silver", "gold", "kettle", "pot", "canteen", "bucket", "flask") else
+                                                       "wood" if c.has("wood", "wooden") else "")
         colors = [color_of(c.tokens, {"clay": "#B0623A", "metal": "#8A8F96"}.get(mat, pick(c.key, ["#E8E6E0", "#2E5E9E", "#B03A2E", "#3E7B3A"]))), "#E8E6E0", "#5E6166", "#9FC4E0"]
         it = item(c, "Tool", vary(c.key, weight), color=colors[0], desc=f"{c.name}. Holds water and other drinks; fill it at a water source.",
                   tags=["vessel"], handling="light", material=mat)
@@ -533,7 +535,10 @@ def cookware(c):
               tags=["utensil"], handling="light", material="wood" if wood else ("plastic" if plastic else "metal"))
     it["art"] = art(shape, [color, "#2B2B2B"]) if shape != ["umbrella"] else art(shape, ["#E2577A", "#E3CFA4"], l=0.2)
     it["loot"] = loot(("kitchen", 1.0), ("counter", 0.3))
-    return it, (["tool:open_can"] if actions else ["material"])
+    if actions:
+        return it, ["tool:open_can"]
+    kind = comfort_kind(c)
+    return it, (as_comfort(it, kind) if kind == "tableware" else ["material"])
 
 
 # ----------------------------------------------------------------------------------------------- tools & weapons
@@ -1242,7 +1247,12 @@ def medical(c):
         it["art"] = art(["mortar"], ["#E8E6E0" if c.has("ceramic") else "#9A9590", "#B9B2A6"], kind=1 if c.has("ceramic") else 0)
         it["loot"] = loot(("medical", 0.8), ("kitchen", 0.4))
         return it, ["melee", "tool:grind"]
-    elif c.has("tissue", "scissors"):
+    elif c.has("tissue"):
+        it = item(c, "FoodMedicine", 0.1, stack=4, color="#E8E6E0", tags=["hygiene"], desc=f"{c.name}.")
+        it["art"] = art(["box"], ["#E8E6E0", "#6BB8E8"])
+        it["loot"] = loot(("bathroom", 1.0), ("medical", 0.4))
+        return it, as_comfort(it, "hygiene")
+    elif c.has("scissors"):
         it = item(c, "FoodMedicine", 0.1, stack=4 if c.has("tissue") else 1, color="#E8E6E0", tags=["medical"], desc=f"{c.name}. Medical supplies.")
         it["art"] = art(["box"] if c.has("tissue") else ["scissors"], ["#E8E6E0", "#6BB8E8"])
         it["loot"] = loot(("medical", 0.8), ("bathroom", 0.5))
@@ -1612,8 +1622,16 @@ def camping(c):
                      [("general", 0.4), ("store", 0.3)], needs=("sleep",), handling="carried")
     if c.sub == "tent" or c.has("tent"):
         return plain(c, "Tool", ["tent_bag"], ["#3E7B3A", "#26262A"], 4.0, 1, f"{c.name}. A shelter to pitch.", [("general", 0.3), ("store", 0.2)], needs=("camp",), handling="carried")
-    if c.has("firestarter", "magnesium", "twigs", "shavings"):
-        return plain(c, "Natural", ["sticks"] if c.has("twigs", "shavings") else ["packet"], ["#9C7048"], 0.1, 20, f"{c.name}. Tinder.", [("general", 0.4), ("barn", 0.3)], burn=10)
+    if c.has("magnesium"):
+        # Shavings from the block and a strike of its steel: many fires, less sure than a match.
+        it = item(c, "Tool", 0.08, color="#9EA3A8", tags=["fire"], handling="light", desc=f"{c.name}. Scrape shavings and strike sparks into them: many fires, less sure than a match.")
+        it["fireStarter"] = {"uses": 60, "reliability": 0.7, "refill": ""}
+        it["art"] = art(["fire_steel"], ["#B8BCC2", "#2B2B2B"])
+        it["loot"] = loot(("general", 0.3), ("store", 0.3))
+        return it, ["fire_start"]
+    if c.has("firestarter", "twigs", "shavings"):
+        it, needs = plain(c, "Natural", ["sticks"] if c.has("twigs", "shavings") else ["packet"], ["#9C7048"], 0.1, 20, f"{c.name}. Tinder.", [("general", 0.4), ("barn", 0.3)], burn=10)
+        return it, (["fuel"] if c.has("firestarter") else needs)
     if c.has("compass"):
         return plain(c, "Tool", ["compass"], ["#C9A227", "#E8E6E0"], 0.1, 1, f"{c.name}. Points north.", [("general", 0.3)], needs=("navigation",))
     return cookware(c)
@@ -1654,6 +1672,61 @@ ELECTRONIC_SHAPES = [
 ]
 
 
+# Comforts (ComfortStats): what an odd household thing does for a settlement while it is in storage. Each kind counts once
+# towards colonists' morale (MoraleRules); the item keeps any other use it has.
+COMFORT_GAMES = ("dice", "tarot", "spirit_board", "backgammon", "card_deck", "checker", "chess", "poker", "cards", "domino", "dominoes", "mahjong")
+COMFORT_SPORT = ("baseball", "basketball", "football", "soccer", "tennis", "golf", "birdie", "pool_ball", "dart", "ball", "frisbee")
+COMFORT_TOYS = ("toy", "doll", "plush", "plushabug", "bricktoys", "cube", "hobby_horse", "rubberducky", "rat_figurine", "yoyo", "cap_gun", "sparklers",
+                "crayons", "teddy", "big")
+COMFORT_DECOR = ("christmas", "ornament", "wreath", "snow_globe", "book_prop", "book_fancy_prop", "frame")
+COMFORT_CURIOS = ("badge", "medal", "meteorite", "hominid", "specimen", "suspicious_package")
+COMFORT_WRITING = ("clipboard", "correction", "eraser", "marker", "pen_fancy", "staples", "scissors_blunt", "hole_puncher", "stapler")
+COMFORT_HYGIENE = ("hairgel", "hairspray", "sponge", "toilet_brush", "straight_razor", "cologne", "perfume", "comb", "razor", "toothbrush",
+                   "toothpaste", "tissue")
+COMFORT_TABLEWARE = ("plate", "fork", "spoon", "spork", "chopsticks", "plastic_knife", "cocktail_umbrella", "plastic_tray", "straw", "cutting_board")
+
+
+def comfort_kind(c):
+    """The comfort kind of an odd household thing that has no other use, or None."""
+    def any_of(words):
+        return any(c.has(w) or ("_" in w and w in c.key) or c.key == w for w in words)
+    for kind, words in (("hygiene", COMFORT_HYGIENE), ("games", COMFORT_GAMES), ("sport", COMFORT_SPORT), ("writing", COMFORT_WRITING),
+                        ("tableware", COMFORT_TABLEWARE), ("decor", COMFORT_DECOR), ("curios", COMFORT_CURIOS), ("toys", COMFORT_TOYS)):
+        if any_of(words):
+            return kind
+    return None
+
+
+COMFORT_WORDS = {"games": "a game for the evenings", "hygiene": "something to wash or groom with", "sport": "something to play sport with",
+                 "decor": "a decoration", "tableware": "tableware", "toys": "a toy", "curios": "a curiosity", "writing": "something to write with"}
+
+
+def as_comfort(it, kind):
+    """Makes an item a comfort: a settlement with one in storage cheers its colonists (`comfort`)."""
+    it["comfort"] = {"kind": kind}
+    it["description"] = (it.get("description", "").rstrip(".") + ". " if it.get("description") else "") + \
+        f"Kept in a settlement's storage, {COMFORT_WORDS[kind]} lifts colonists' morale."
+    return ["comfort"]
+
+
+# Odd household things whose model is not found by their words.
+KEY_SHAPES = {"big": (["teddy"], None), "plushabug": (["teddy"], None), "rubberducky": (["rubber_duck"], None), "hobby_horse": (["hobby_horse"], None),
+              "large_meteorite": (["rock"], {"count": 1, "r": 0.09}), "magnifying_glass": (["magnifier"], None), "tsquare": (["t_square"], None),
+              "revolver_cap_gun": (["revolver"], {"l": 0.1}), "rifle_cap_gun": (["long_gun"], {"l": 0.55}), "cap_gun_cap": (["cap_roll"], None),
+              "cap_gun_cap_box": (["box"], None), "suspicious_package": (["box"], None), "spirit_board": (["board_game"], {"kind": 1}),
+              "backgammon_board": (["board_game"], {"kind": 0}), "book_prop": (["book"], None), "book_fancy_prop": (["book"], None),
+              "plastic_tray": (["tray"], None), "sparklers": (["sparkler"], {"count": 3}), "yoyo": (["yoyo"], None),
+              "hole_puncher": (["stapler"], {"kind": 1}), "stapler": (["stapler"], {"kind": 0}), "cologne": (["perfume"], {"kind": 1}),
+              "perfume": (["perfume"], {"kind": 0})}
+
+# Names that said too little ("Big") or named another game's mascot.
+NAME_FIXES = {"big": "Large Plush Raccoon", "cube": "Puzzle Cube", "plushabug": "Plush Bug", "magnifying_glass": "Magnifying Glass"}
+
+# Colours the words do not give.
+KEY_COLORS = {"pinecone": "#7A5030", "rubberducky": "#E8C02E", "big": "#7E7A74", "plushabug": "#3E7B3A", "snow_globe": "#7A4E2E",
+              "hobby_horse": "#8A5A3A", "yoyo": "#B03A2E", "toy_plane": "#B03A2E", "eraser": "#E89AA4", "straw": "#B03A2E",
+              "sparklers": "#7E7A74", "golf_tee": "#E8E6E0", "dart": "#B03A2E", "cap_gun_cap": "#C0392B"}
+
 HOUSEHOLD_SHAPES = [
     (("guitar_pick",), ["guitar_pick"]), (("banjo",), ["banjo"]), (("violin",), ["violin"]), (("guitar", "keytar"), ["guitar"]), (("harmonica",), ["harmonica"]), (("whistle",), ["whistle"]), (("flute", "recorder"), ["recorder"]), (("saxophone", "trumpet"), ["brass_instrument"]),
     (("drumstick", "tuning"), ["drumstick"]), (("ball", "basketball", "football", "baseball", "birdie"), ["ball"]),
@@ -1682,8 +1755,24 @@ HOUSEHOLD_SHAPES = [
 
 
 def household(c):
-    shape = None
-    for words, s in HOUSEHOLD_SHAPES:
+    if c.has("goblet", "flask"):
+        return cookware(c)
+    if c.has("magnesium") or "firestarter" in c.key:
+        return camping(c)
+    if c.key in ("magnifying_glass", "tsquare"):
+        # A magnifying glass looks closely (the "inspect" action, like a loupe); a T-square measures and squares a cut.
+        act, shape = ("inspect", ["magnifier"]) if c.key == "magnifying_glass" else ("measure", ["t_square"])
+        it = item(c, "Tool", 0.15 if act == "inspect" else 0.4, color="#C9A227" if act == "inspect" else "#D9C49A", durability=int(vary(c.key, 250, 0.2, "dur")),
+                  tags=["tool"], handling="one_hand",
+                  desc=f"{c.name}. " + ("Shows fine work close up: setting stones and checking small parts." if act == "inspect" else "Measures and squares a cut."))
+        it["tool"] = tool_stats("Weapon", 2, 0.6, "Bash", 1.4, actions=(act,))
+        it["art"] = art(shape, ["#C9A227", "#5E3A24"] if act == "inspect" else ["#D9C49A", "#7A4E2E"])
+        it["loot"] = loot(("study", 0.6), ("office", 0.5)) if act == "inspect" else loot(("office", 0.6), ("workshop", 0.4))
+        if c.key in NAME_FIXES:
+            it["name"] = NAME_FIXES[c.key]
+        return it, ["melee", f"tool:{act}"]
+    shape, art_fix = KEY_SHAPES.get(c.key, (None, None))
+    for words, s in ([] if shape else HOUSEHOLD_SHAPES):
         if c.has(*words) or any(w in c.key for w in words if "_" in w):
             shape = s
             break
@@ -1715,7 +1804,30 @@ def household(c):
         art_p = {"motif": 1 if c.has("heart") else 2 if c.has("star") else 3 if c.has("happyface", "smiley", "happy") else 0}
     if shape in (["bones"], ["skull"], ["human_skull"]):
         color = "#E3D9C1"
-    return plain(c, "Salvaged", shape, [color, "#E8E6E0", "#C9A227"], weight, stack, f"{c.name}.", lt, needs=needs, rarity=rarity, art_p=art_p)
+    colors = [KEY_COLORS.get(c.key, color), "#E8E6E0", "#C9A227"]
+    if shape in (["revolver"], ["long_gun"]):
+        colors = ["#D8D4CC", "#B03A2E", "#E07A1F"]
+    elif shape == ["rock"]:
+        colors = ["#3A3634", "#5E5650", "#8A7F74"]
+    if art_fix:
+        art_p = dict(art_p or {}, **art_fix)
+    # Paper money, pinecones and the like are worth nothing now but burn.
+    burn = {"money": 8, "pinecone": 25}.get(c.key, 0)
+    if burn and needs == ("material",):
+        needs = ("fuel",)
+    it, needs = plain(c, "Salvaged", shape, colors, weight, stack, f"{c.name}.", lt, needs=needs, rarity=rarity, art_p=art_p, burn=burn)
+    if c.key in NAME_FIXES:
+        it["name"] = NAME_FIXES[c.key]
+        it["description"] = f"{NAME_FIXES[c.key]}."
+        it["icon"] = "".join(w[0] for w in NAME_FIXES[c.key].split()[:2]).upper()
+    if c.key == "money":
+        it["description"] = "Money. Worthless now, but it burns."
+    elif c.key == "pinecone":
+        it["description"] = "Pinecone. Dry cones catch quickly and burn hot for a little while."
+    kind = comfort_kind(c) if needs == ["material"] else None
+    if kind:
+        needs = as_comfort(it, kind)
+    return it, needs
 
 
 def furniture(c):

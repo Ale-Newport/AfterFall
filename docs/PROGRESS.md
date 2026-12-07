@@ -1,17 +1,17 @@
 # Progress log
 
-_Last updated: 2026-12-07 (the item universe's fourth batch: tools in crafting and sharpening, 424 recipes that name their tools, 3914 reference ids TESTED). Earlier: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
+_Last updated: 2026-12-07 (the item universe's fifth batch: comforts that cheer colonists from storage, and other uses for household odds and ends, 4046 reference ids TESTED). Earlier: 2026-12-07 (the item universe's fourth batch: tools in crafting and sharpening, 424 recipes that name their tools, 3914 reference ids TESTED). Earlier: 2026-12-07 (the item universe's third batch: a crop for every seed, tilled plots broken with a hoe, fertiliser, crop sprays and reaping grain, 3847 reference ids TESTED). Earlier: 2026-12-07 (the item universe's second batch: firearms, ammunition and accessories, carried lights and fire starting, the 82 catalogue items of those families, 93 reference ids, all TESTED). Earlier: 2026-12-07 (session 10: the item universe expansion — a 3234-item catalogue with generated models and icons, loot, wearing, reading, bags, breaking down and 708 recipes). Earlier: 2026-12-06 (session 9: the gameplay realism and interaction overhaul — real parked cars instead of scrap, vehicle parts, compartments and gas station pumps, body actions with contact moments, strafing and planted feet, throwing stones, the grass removed, architectural checks for interiors, and a live controls reference). Earlier: 2026-11-29 (session 8: the 64 km Kessel Basin and its follow-ups — floating origin, real enterable city buildings and houses, routes by road, street furniture, distant trees; character variety, LODs, faces and motion-captured gait; colony professions, morale, leaving and survivors' days)._
 
 ## Snapshot
 | | |
 |---|---|
 | Branch | `main` (every commit pushed to `origin`). Latest release: `v0.1.1` |
 | Unity version | 6000.3.28f1 (arm64), installed through Unity Hub 3.22.6 with a Personal license |
-| Last headless tests | 2026-12-07: **317/317 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
-| Last Unity EditMode run | 2026-12-07: **317/317 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
+| Last headless tests | 2026-12-07: **321/321 passed** (`dotnet test`, .NET 10.0.403, macOS 27, Apple M2 Max). GitHub Actions runs the same suite on Linux, Windows and macOS on each push. |
+| Last Unity EditMode run | 2026-12-07: **321/321 passed** in 6000.3.28f1 (`tools/run-unity-checks.sh editmode`) |
 | Last Unity PlayMode run | 2026-12-07: **7/7 passed** (5 smoke tests plus 2 Input System integration tests; the Input System package's 2 Windows mouse tests skip themselves on macOS). |
 | Last player builds | 2026-12-07: macOS (universal), no errors. 2026-11-20: Windows x64 (Mono), attached to the v0.1.1 release with the macOS build |
-| Last scripted tour of the build | 2026-12-07: the full tour with the tools scene (a board that needs a saw, a knife sharpened on a whetstone; `20e`–`20g`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
+| Last scripted tour of the build | 2026-12-07: the full tour with comforts in the settlement's crate (Mara names games, washing things and tableware among her reasons): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the tools scene (a board that needs a saw, a knife sharpened on a whetstone; `20e`–`20g`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the farm scene (a tilled plot, cabbages, wheat cut with a scythe; `20d`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with firearms, a carried torch and a campfire lit with matches (`21c2`, `23`–`23c`): **0 failed checks, 0 errors logged**. 2026-12-07: the full tour with the item catalogue (crafting search, creative filters): **0 failed checks, 0 errors logged**. 2026-12-06: the full tour with the vehicle-parts, fuel, wreck and controls scenes: **0 failed checks, 0 errors logged** (docs/PLAYTEST_REALISM_OVERHAUL.md). 2026-11-28: the full tour and the basin tour (`-afterfall-tour-basin`, with the city's real buildings and a route by road): **0 failed checks, 0 errors logged**. 2026-11-27 (macOS, with every world-expansion scene and a new game in the 2 km region): **0 failed checks, 0 errors logged**, valley new game in 2.5 s, region in 7.6 s; region frames 8.3–8.4 ms average in every town. 2026-11-24: new game in 2.4 s, frames 8.3–8.6 ms average at the start camp, in the strategic view, in the rain and at night (vsync-capped, Apple M2 Max, 1600×900). 2026-11-20 (v0.1.1): Windows (GitHub-hosted `windows-latest`, WARP software rendering, 800×450, patience 25): **0 failed checks, 0 errors logged**, 46 minutes. |
 | Last model gallery | 2026-12-07: items and icons sections (435 kit shapes, 3275 icons on 23 sheets), 0 errors logged, reviewed by eye. 2026-11-28: characters section (14 models, faces, walk and run strips), 0 errors logged, reviewed by eye. 2026-11-09: **151 screenshots, 0 errors logged** (all sections). |
 | Human playtest of the acceptance loop | **not yet** |
 | Windows build | built (v0.1.1); the full scripted tour passes on a GitHub-hosted runner; **never run on a real Windows PC with a GPU** |
@@ -114,6 +114,31 @@ All twelve are fixed (commit `fix(game): runtime issues found in presentation re
 
 ## Not started
 Conveyors and pipes, disasters other than storms and cold snaps (fires, floods, disease), factions, wildlife, the armoured infected, explosives, vehicles, multiple regions and streaming, skinned character animation, recorded audio, localisation.
+
+## Item universe, fifth batch: comforts and household odds and ends (2026-12-07)
+- **Comforts** (`ComfortStats`, `MoraleRules`, `ColonySystem.UpdateMorale`): 8 kinds (games, hygiene, sport, decor,
+  tableware, toys, curios, writing) on the household and scavenged odds and ends that had no use. While one of a kind is
+  in the settlement's storage, colonists' morale rises by 1–3 points and they say why; each kind counts once.
+- **Other uses**: paper money and pinecones burn; a dry fire-starter block is tinder; a magnesium block is a fire starter;
+  a magnifying glass inspects and a T-square measures in crafting; goblets and a hip flask hold drinks. "Big" became a
+  "Large Plush Raccoon" (the census name was another game's mascot).
+- **Models**: 16 new shapes (a dart, a golf tee, a toy plane, a hobby horse, a yo-yo, backgammon and a spirit board, a
+  snow globe, an eraser, a stapler and hole punch, a T-square, perfume and cologne, a pinecone, a bendy straw,
+  sparklers, a roll of caps, a magnesium fire steel) and old shapes for items that had none (a plush raccoon and bug, a
+  rubber duck, a meteorite, a magnifier, cap guns); 73 items still use the stand-in model.
+- **UI**: an item's details name its comfort kind and points; the tour puts a deck of cards, a toothbrush and a plate in
+  the settlement's crate and checks that Mara names them among her morale reasons. The colony panel
+  (`14_colony_panel`) shows only her first four reasons, so the comforts are not visible there yet; the crafting panel
+  now marks a missing saw before it is carried (`20e_crafting_needs_a_saw`, then `20e2_with_a_saw_it_can_be_made`).
+- **Verification**: the sweep keeps every comfort in a settlement's crate and checks that a recruited colonist names its
+  kind; `ComfortTests` (4 tests). 4046 reference ids TESTED (82.6 %), 2920 AFTERFALL items TESTED.
+  Headless 321/321; Unity EditMode 321/321 and PlayMode 7/7; the macOS build's full tour: 0 failed checks, 0 errors
+  logged ("Comforts in the crate cheer Mara Voss: games for the evenings +3, things to wash and groom with +3, plates
+  and cutlery +2"). The first tour run of this build failed 14 checks timed by the clock (walking, stairs, driving, a
+  potato baking) while it ran at about 40 fps by the clock with the machine busy; run again with the display kept
+  awake (`caffeinate -diu`), the same build passed at 120 fps.
+- **Found for the next batch**: colonists eat only the original consumables, never the 528 catalogue foods; the
+  kitchen batch fixes that.
 
 ## Item universe, fourth batch: tools in crafting and sharpening (2026-12-07)
 - **Recipes name their tools** (`RecipeDefinition.Tools`, `ToolActions`): 424 of 783 catalogue recipes need tools by
@@ -460,8 +485,9 @@ Bugs that only showed up in the engine, all fixed:
 ## Next development tasks
 0. **Item universe, next batch** (docs/items/ITEM_COVERAGE_REPORT.md lists what each item waits for): farming
    animal husbandry, fishing and trapping, sleeping gear and tents, vehicle parts fitted to vehicles, tool actions
-   (pry, wrench, treating wounds), the 176 materials no recipe or building uses yet, explosives,
-   colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 104 stand-in shapes, then
+   (pry, wrench, treating wounds), the kitchen (cooking tools, meals, colonists eating catalogue food), the
+   construction and industrial materials no recipe or building uses yet, explosives,
+   colonists who light fires and guards with firearms, recipes taught by books, a bag worn on the back, the 73 stand-in shapes, then
    placeable furniture (341 ids). A person should look at the item gallery and play with wearing, reading and bags.
 0. **World expansion follow-ups**: colonists driving.
 1. **Playtest the acceptance scenario and the realism overhaul's manual checks** (docs/PLAYTEST_REALISM_OVERHAUL.md) ([#1](https://github.com/Ale-Newport/AfterFall/issues/1), docs/TESTING.md) by hand in the editor or the macOS build, including a session into days 2–3 for storms and a cold snap. Tune movement, camera, harvest and colonist pacing, day length, and weather balance. Record time to first construction and to first machine output.

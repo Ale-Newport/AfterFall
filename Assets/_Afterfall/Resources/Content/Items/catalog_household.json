@@ -95,7 +95,7 @@
  {
   "id": "badge",
   "name": "Badge",
-  "description": "Badge.",
+  "description": "Badge. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -136,12 +136,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "badger_plush",
   "name": "Badger Plush",
-  "description": "Badger Plush.",
+  "description": "Badger Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -177,6 +180,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -224,7 +230,7 @@
  {
   "id": "baseball",
   "name": "Baseball",
-  "description": "Baseball.",
+  "description": "Baseball. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -259,12 +265,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "basketball",
   "name": "Basketball",
-  "description": "Basketball.",
+  "description": "Basketball. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -299,7 +308,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "bath_towel",
@@ -388,7 +400,7 @@
  {
   "id": "beaver_plush",
   "name": "Beaver Plush",
-  "description": "Beaver Plush.",
+  "description": "Beaver Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -424,14 +436,17 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
  },
  {
   "id": "big",
-  "name": "Big",
-  "description": "Big.",
+  "name": "Large Plush Raccoon",
+  "description": "Large Plush Raccoon. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -443,12 +458,12 @@
   "maxStack": 1,
   "weight": 0.259,
   "maxDurability": 0,
-  "icon": "B",
-  "color": "#E8E6E0",
+  "icon": "LP",
+  "color": "#7E7A74",
   "art": {
-   "shape": "big",
+   "shape": "teddy",
    "colors": [
-    "#E8E6E0",
+    "#7E7A74",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -466,12 +481,18 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "comfort": {
+   "kind": "toys"
+  },
+  "salvage": [
+   "cloth:1"
   ]
  },
  {
   "id": "birdie",
   "name": "Birdie",
-  "description": "Birdie.",
+  "description": "Birdie. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -506,12 +527,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "bricktoys",
   "name": "Toy Bricks",
-  "description": "Toy Bricks.",
+  "description": "Toy Bricks. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -552,7 +576,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "bullhorn",
@@ -601,7 +628,7 @@
  {
   "id": "bunny_plush",
   "name": "Bunny Plush",
-  "description": "Bunny Plush.",
+  "description": "Bunny Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -637,6 +664,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -784,7 +814,7 @@
  {
   "id": "cap_gun_cap",
   "name": "Cap Gun Cap",
-  "description": "Cap Gun Cap.",
+  "description": "Cap Gun Cap. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -797,11 +827,11 @@
   "weight": 0.32,
   "maxDurability": 0,
   "icon": "CG",
-  "color": "#3E7B3A",
+  "color": "#C0392B",
   "art": {
-   "shape": "cap_gun_cap",
+   "shape": "cap_roll",
    "colors": [
-    "#3E7B3A",
+    "#C0392B",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -825,12 +855,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "cap_gun_cap_box",
   "name": "Box of Cap Gun Caps",
-  "description": "Box of Cap Gun Caps.",
+  "description": "Box of Cap Gun Caps. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -845,7 +878,7 @@
   "icon": "BO",
   "color": "#E2B93B",
   "art": {
-   "shape": "cap_gun_cap_box",
+   "shape": "box",
    "colors": [
     "#E2B93B",
     "#E8E6E0",
@@ -871,12 +904,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "cat_toy",
   "name": "Cat Toy",
-  "description": "Cat Toy.",
+  "description": "Cat Toy. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -918,6 +954,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -925,7 +964,7 @@
  {
   "id": "christmas_hanging",
   "name": "Christmas Hanging",
-  "description": "Christmas Hanging.",
+  "description": "Christmas Hanging. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -966,12 +1005,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "christmas_ornament_gold",
   "name": "Gold Christmas Ornament",
-  "description": "Gold Christmas Ornament.",
+  "description": "Gold Christmas Ornament. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1015,6 +1057,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "decor"
+  },
   "salvage": [
    "scrap_metal:1"
   ]
@@ -1022,7 +1067,7 @@
  {
   "id": "christmas_ornament_green",
   "name": "Green Christmas Ornament",
-  "description": "Green Christmas Ornament.",
+  "description": "Green Christmas Ornament. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1065,12 +1110,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "christmas_ornament_red",
   "name": "Red Christmas Ornament",
-  "description": "Red Christmas Ornament.",
+  "description": "Red Christmas Ornament. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1113,12 +1161,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "christmas_wreath",
   "name": "Christmas Wreath",
-  "description": "Christmas Wreath.",
+  "description": "Christmas Wreath. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1159,7 +1210,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "cigar",
@@ -1428,7 +1482,7 @@
  {
   "id": "clipboard",
   "name": "Clipboard",
-  "description": "Clipboard.",
+  "description": "Clipboard. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "stationery",
@@ -1463,12 +1517,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "correction_fluid",
   "name": "Correction Fluid",
-  "description": "Correction Fluid.",
+  "description": "Correction Fluid. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -1503,7 +1560,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "crystal",
@@ -1605,8 +1665,8 @@
  },
  {
   "id": "cube",
-  "name": "Cube",
-  "description": "Cube.",
+  "name": "Puzzle Cube",
+  "description": "Puzzle Cube. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1618,7 +1678,7 @@
   "maxStack": 1,
   "weight": 0.255,
   "maxDurability": 0,
-  "icon": "C",
+  "icon": "PC",
   "color": "#3E7B3A",
   "art": {
    "shape": "dice",
@@ -1647,12 +1707,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "dart",
   "name": "Dart",
-  "description": "Dart.",
+  "description": "Dart. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -1665,11 +1728,11 @@
   "weight": 0.022,
   "maxDurability": 0,
   "icon": "D",
-  "color": "#7A5634",
+  "color": "#B03A2E",
   "art": {
    "shape": "dart",
    "colors": [
-    "#7A5634",
+    "#B03A2E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -1687,7 +1750,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "diamond",
@@ -1741,7 +1807,7 @@
  {
   "id": "dice",
   "name": "Dice",
-  "description": "Dice.",
+  "description": "Dice. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -1789,7 +1855,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "disc_retail",
@@ -1924,7 +1993,7 @@
  {
   "id": "dog_plush",
   "name": "Dog Plush",
-  "description": "Dog Plush.",
+  "description": "Dog Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -1960,6 +2029,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -2059,7 +2131,7 @@
  {
   "id": "doll",
   "name": "Doll",
-  "description": "Doll.",
+  "description": "Doll. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -2100,7 +2172,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "drumstick",
@@ -2194,7 +2269,7 @@
  {
   "id": "eraser",
   "name": "Eraser",
-  "description": "Eraser.",
+  "description": "Eraser. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "stationery",
@@ -2207,11 +2282,11 @@
   "weight": 0.019,
   "maxDurability": 0,
   "icon": "E",
-  "color": "#E2B93B",
+  "color": "#E89AA4",
   "art": {
    "shape": "eraser",
    "colors": [
-    "#E2B93B",
+    "#E89AA4",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -2229,7 +2304,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "extinguisher",
@@ -2314,47 +2392,69 @@
  {
   "id": "flask",
   "name": "Flask",
-  "description": "Flask.",
-  "category": "Salvaged",
+  "description": "Flask. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
   "family": "household",
   "subcategory": "collectible",
-  "rarity": "uncommon",
+  "material": "metal",
+  "rarity": "common",
   "reference": [
    "Base.Flask"
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.316,
+  "weight": 0.264,
   "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
   "icon": "F",
-  "color": "#6E4A8E",
+  "color": "#8A8F96",
+  "fluid": {
+   "capacityMl": 250,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
   "art": {
    "shape": "flask",
    "colors": [
-    "#6E4A8E",
+    "#8A8F96",
     "#E8E6E0",
-    "#C9A227"
-   ]
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
   },
   "loot": [
    {
-    "in": "study",
-    "weight": 0.6,
+    "in": "kitchen",
+    "weight": 1.0,
     "min": 1,
     "max": 1
    },
    {
-    "in": "general",
+    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
-    "in": "wardrobe",
+    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1
    }
+  ],
+  "salvage": [
+   "scrap_metal:1"
   ]
  },
  {
@@ -2400,7 +2500,7 @@
  {
   "id": "football",
   "name": "Football",
-  "description": "Football.",
+  "description": "Football. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -2435,12 +2535,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "fox_plush",
   "name": "Fox Plush",
-  "description": "Fox Plush.",
+  "description": "Fox Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -2476,6 +2579,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -2689,11 +2795,11 @@
  {
   "id": "goblet",
   "name": "Goblet",
-  "description": "Goblet.",
-  "category": "Salvaged",
+  "description": "Goblet. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
   "family": "household",
   "subcategory": "collectible",
-  "rarity": "uncommon",
+  "rarity": "common",
   "reference": [
    "Base.Goblet",
    "Base.Goblet_Gold",
@@ -2703,31 +2809,49 @@
   "maxStack": 1,
   "weight": 0.336,
   "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
   "icon": "G",
-  "color": "#6E4A8E",
+  "color": "#3E7B3A",
+  "fluid": {
+   "capacityMl": 250,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
   "art": {
-   "shape": "cup",
+   "shape": "glass",
    "colors": [
-    "#6E4A8E",
+    "#3E7B3A",
     "#E8E6E0",
-    "#C9A227"
-   ]
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
   },
   "loot": [
    {
-    "in": "study",
-    "weight": 0.6,
+    "in": "kitchen",
+    "weight": 1.0,
     "min": 1,
     "max": 1
    },
    {
-    "in": "general",
+    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
-    "in": "wardrobe",
+    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1
@@ -2737,11 +2861,12 @@
  {
   "id": "goblet_wood",
   "name": "Goblet Wood",
-  "description": "Goblet Wood.",
-  "category": "Salvaged",
+  "description": "Goblet Wood. Holds water and other drinks; fill it at a water source.",
+  "category": "Tool",
   "family": "household",
   "subcategory": "collectible",
-  "rarity": "uncommon",
+  "material": "wood",
+  "rarity": "common",
   "reference": [
    "Base.Goblet_Wood"
   ],
@@ -2749,31 +2874,49 @@
   "maxStack": 1,
   "weight": 0.318,
   "maxDurability": 0,
+  "tags": [
+   "vessel"
+  ],
   "icon": "GW",
   "color": "#9C7048",
+  "fluid": {
+   "capacityMl": 250,
+   "accepts": [
+    "water",
+    "drink"
+   ],
+   "sipMl": 250,
+   "heatproof": false,
+   "startsWith": "",
+   "startsMl": 0
+  },
   "art": {
-   "shape": "cup",
+   "shape": "glass",
    "colors": [
     "#9C7048",
     "#E8E6E0",
-    "#C9A227"
-   ]
+    "#5E6166",
+    "#9FC4E0"
+   ],
+   "p": {
+    "fill": 0.0
+   }
   },
   "loot": [
    {
-    "in": "study",
-    "weight": 0.6,
+    "in": "kitchen",
+    "weight": 1.0,
     "min": 1,
     "max": 1
    },
    {
-    "in": "general",
+    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
-    "in": "wardrobe",
+    "in": "general",
     "weight": 0.2,
     "min": 1,
     "max": 1
@@ -2783,7 +2926,7 @@
  {
   "id": "goblin_plush",
   "name": "Goblin Plush",
-  "description": "Goblin Plush.",
+  "description": "Goblin Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -2819,6 +2962,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -2872,7 +3018,7 @@
  {
   "id": "golf_ball",
   "name": "Golf Ball",
-  "description": "Golf Ball.",
+  "description": "Golf Ball. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -2907,12 +3053,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "golf_tee",
   "name": "Golf Tee",
-  "description": "Golf Tee.",
+  "description": "Golf Tee. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -2925,11 +3074,11 @@
   "weight": 0.021,
   "maxDurability": 0,
   "icon": "GT",
-  "color": "#3E7B3A",
+  "color": "#E8E6E0",
   "art": {
    "shape": "golf_tee",
    "colors": [
-    "#3E7B3A",
+    "#E8E6E0",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -2947,7 +3096,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "guitar_acoustic",
@@ -3241,7 +3393,7 @@
  {
   "id": "hairgel",
   "name": "Hair Gel",
-  "description": "Hair Gel.",
+  "description": "Hair Gel. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -3279,12 +3431,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "hairspray",
   "name": "Hairspray",
-  "description": "Hairspray.",
+  "description": "Hairspray. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -3319,7 +3474,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "harmonica",
@@ -3364,7 +3522,7 @@
  {
   "id": "hedgehog_plush",
   "name": "Hedgehog Plush",
-  "description": "Hedgehog Plush.",
+  "description": "Hedgehog Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -3400,6 +3558,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -3407,7 +3568,7 @@
  {
   "id": "hobby_horse",
   "name": "Hobby Horse",
-  "description": "Hobby Horse.",
+  "description": "Hobby Horse. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -3420,11 +3581,11 @@
   "weight": 0.276,
   "maxDurability": 0,
   "icon": "HH",
-  "color": "#6E4A8E",
+  "color": "#8A5A3A",
   "art": {
    "shape": "hobby_horse",
    "colors": [
-    "#6E4A8E",
+    "#8A5A3A",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -3448,12 +3609,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "hominid_skull",
   "name": "Hominid Skull",
-  "description": "Hominid Skull.",
+  "description": "Hominid Skull. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -3494,12 +3658,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "hominid_skull_fragment",
   "name": "Hominid Skull Fragment",
-  "description": "Hominid Skull Fragment.",
+  "description": "Hominid Skull Fragment. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -3540,12 +3707,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "hominid_skull_partial",
   "name": "Hominid Skull Partial",
-  "description": "Hominid Skull Partial.",
+  "description": "Hominid Skull Partial. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -3586,7 +3756,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "insect_repellent",
@@ -3717,7 +3890,7 @@
  {
   "id": "large_meteorite",
   "name": "Large Meteorite",
-  "description": "Large Meteorite.",
+  "description": "Large Meteorite. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -3730,14 +3903,18 @@
   "weight": 0.271,
   "maxDurability": 0,
   "icon": "LM",
-  "color": "#2E5E9E",
+  "color": "#3A3634",
   "art": {
-   "shape": "large_meteorite",
+   "shape": "rock",
    "colors": [
-    "#2E5E9E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#3A3634",
+    "#5E5650",
+    "#8A7F74"
+   ],
+   "p": {
+    "count": 1,
+    "r": 0.09
+   }
   },
   "loot": [
    {
@@ -3758,7 +3935,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "lipstick",
@@ -3803,8 +3983,8 @@
  {
   "id": "magnesium_firestarter",
   "name": "Magnesium Fire Starter",
-  "description": "Magnesium Fire Starter.",
-  "category": "Salvaged",
+  "description": "Magnesium Fire Starter. Scrape shavings and strike sparks into them: many fires, less sure than a match.",
+  "category": "Tool",
   "family": "household",
   "subcategory": "consumable",
   "rarity": "common",
@@ -3813,27 +3993,34 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.263,
+  "weight": 0.08,
   "maxDurability": 0,
+  "tags": [
+   "fire"
+  ],
   "icon": "MF",
-  "color": "#6E4A8E",
+  "color": "#9EA3A8",
+  "fireStarter": {
+   "uses": 60,
+   "reliability": 0.7,
+   "refill": ""
+  },
   "art": {
-   "shape": "magnesium_firestarter",
+   "shape": "fire_steel",
    "colors": [
-    "#6E4A8E",
-    "#E8E6E0",
-    "#C9A227"
+    "#B8BCC2",
+    "#2B2B2B"
    ]
   },
   "loot": [
    {
     "in": "general",
-    "weight": 0.6,
+    "weight": 0.3,
     "min": 1,
     "max": 1
    },
    {
-    "in": "counter",
+    "in": "store",
     "weight": 0.3,
     "min": 1,
     "max": 1
@@ -3842,39 +4029,56 @@
  },
  {
   "id": "magnifying_glass",
-  "name": "Glass Magnifying",
-  "description": "Glass Magnifying.",
-  "category": "Salvaged",
+  "name": "Magnifying Glass",
+  "description": "Glass Magnifying. Shows fine work close up: setting stones and checking small parts.",
+  "category": "Tool",
   "family": "household",
   "subcategory": "misc",
   "rarity": "common",
   "reference": [
    "Base.MagnifyingGlass"
   ],
-  "handling": "light",
+  "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.306,
-  "maxDurability": 0,
+  "weight": 0.15,
+  "maxDurability": 202,
+  "tags": [
+   "tool"
+  ],
   "icon": "GM",
-  "color": "#9FC4C8",
+  "color": "#C9A227",
+  "tool": {
+   "type": "Weapon",
+   "damage": 2,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 4.9,
+   "wearPerUse": 1,
+   "actions": [
+    "inspect"
+   ]
+  },
   "art": {
-   "shape": "magnifying_glass",
+   "shape": "magnifier",
    "colors": [
-    "#9FC4C8",
-    "#E8E6E0",
-    "#C9A227"
+    "#C9A227",
+    "#5E3A24"
    ]
   },
   "loot": [
    {
-    "in": "general",
+    "in": "study",
     "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
-    "in": "counter",
-    "weight": 0.3,
+    "in": "office",
+    "weight": 0.5,
     "min": 1,
     "max": 1
    }
@@ -4539,7 +4743,7 @@
  {
   "id": "marker",
   "name": "Marker",
-  "description": "Marker.",
+  "description": "Marker. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "stationery",
@@ -4577,12 +4781,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "military_medal",
   "name": "Military Medal",
-  "description": "Military Medal.",
+  "description": "Military Medal. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -4623,7 +4830,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "mirror",
@@ -4668,7 +4878,7 @@
  {
   "id": "mole_plush",
   "name": "Mole Plush",
-  "description": "Mole Plush.",
+  "description": "Mole Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -4704,6 +4914,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -4794,7 +5007,7 @@
  {
   "id": "pen_fancy",
   "name": "Fancy Pen",
-  "description": "Fancy Pen.",
+  "description": "Fancy Pen. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -4835,7 +5048,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "pillow",
@@ -5087,8 +5303,8 @@
  },
  {
   "id": "plushabug",
-  "name": "Bug Plush",
-  "description": "Bug Plush.",
+  "name": "Plush Bug",
+  "description": "Plush Bug. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -5100,12 +5316,12 @@
   "maxStack": 1,
   "weight": 0.332,
   "maxDurability": 0,
-  "icon": "BP",
-  "color": "#E2B93B",
+  "icon": "PB",
+  "color": "#3E7B3A",
   "art": {
-   "shape": "plushabug",
+   "shape": "teddy",
    "colors": [
-    "#E2B93B",
+    "#3E7B3A",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -5129,6 +5345,12 @@
     "min": 1,
     "max": 1
    }
+  ],
+  "comfort": {
+   "kind": "toys"
+  },
+  "salvage": [
+   "cloth:1"
   ]
  },
  {
@@ -5174,7 +5396,7 @@
  {
   "id": "pool_ball",
   "name": "Pool Ball",
-  "description": "Pool Ball.",
+  "description": "Pool Ball. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -5209,7 +5431,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "premium_fishing_line",
@@ -5297,7 +5522,7 @@
  {
   "id": "rat_figurine",
   "name": "Rat Figurine",
-  "description": "Rat Figurine.",
+  "description": "Rat Figurine. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -5338,7 +5563,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "rat_poison",
@@ -5424,7 +5652,7 @@
  {
   "id": "revolver_cap_gun",
   "name": "Revolver Cap Gun",
-  "description": "Revolver Cap Gun.",
+  "description": "Revolver Cap Gun. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -5437,14 +5665,17 @@
   "weight": 0.345,
   "maxDurability": 0,
   "icon": "RC",
-  "color": "#B03A2E",
+  "color": "#D8D4CC",
   "art": {
-   "shape": "revolver_cap_gun",
+   "shape": "revolver",
    "colors": [
+    "#D8D4CC",
     "#B03A2E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#E07A1F"
+   ],
+   "p": {
+    "l": 0.1
+   }
   },
   "loot": [
    {
@@ -5459,12 +5690,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "rifle_cap_gun",
   "name": "Rifle Cap Gun",
-  "description": "Rifle Cap Gun.",
+  "description": "Rifle Cap Gun. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -5477,14 +5711,17 @@
   "weight": 0.307,
   "maxDurability": 0,
   "icon": "RC",
-  "color": "#6E4A8E",
+  "color": "#D8D4CC",
   "art": {
-   "shape": "rifle_cap_gun",
+   "shape": "long_gun",
    "colors": [
-    "#6E4A8E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#D8D4CC",
+    "#B03A2E",
+    "#E07A1F"
+   ],
+   "p": {
+    "l": 0.55
+   }
   },
   "loot": [
    {
@@ -5499,7 +5736,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "rubber_spider",
@@ -5547,7 +5787,7 @@
  {
   "id": "rubberducky",
   "name": "Rubber Duck",
-  "description": "Rubber Duck.",
+  "description": "Rubber Duck. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -5560,11 +5800,11 @@
   "weight": 0.284,
   "maxDurability": 0,
   "icon": "RD",
-  "color": "#2E5E9E",
+  "color": "#E8C02E",
   "art": {
-   "shape": "rubberducky",
+   "shape": "rubber_duck",
    "colors": [
-    "#2E5E9E",
+    "#E8C02E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -5582,7 +5822,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "ruby",
@@ -5725,7 +5968,7 @@
  {
   "id": "scissors_blunt",
   "name": "Scissors Blunt",
-  "description": "Scissors Blunt.",
+  "description": "Scissors Blunt. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "misc",
@@ -5760,7 +6003,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "sheep_electric_shears",
@@ -5897,7 +6143,7 @@
  {
   "id": "snow_globe",
   "name": "Snow Globe",
-  "description": "Snow Globe.",
+  "description": "Snow Globe. Kept in a settlement's storage, a decoration lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -5910,11 +6156,11 @@
   "weight": 0.341,
   "maxDurability": 0,
   "icon": "SG",
-  "color": "#B03A2E",
+  "color": "#7A4E2E",
   "art": {
    "shape": "snow_globe",
    "colors": [
-    "#B03A2E",
+    "#7A4E2E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -5938,7 +6184,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "decor"
+  }
  },
  {
   "id": "soap",
@@ -5983,7 +6232,7 @@
  {
   "id": "soccer_ball",
   "name": "Soccer Ball",
-  "description": "Soccer Ball.",
+  "description": "Soccer Ball. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -6018,12 +6267,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "sparklers",
   "name": "Sparklers",
-  "description": "Sparklers.",
+  "description": "Sparklers. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "misc",
@@ -6036,14 +6288,17 @@
   "weight": 0.293,
   "maxDurability": 0,
   "icon": "S",
-  "color": "#6E4A8E",
+  "color": "#7E7A74",
   "art": {
-   "shape": "sparklers",
+   "shape": "sparkler",
    "colors": [
-    "#6E4A8E",
+    "#7E7A74",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "count": 3
+   }
   },
   "loot": [
    {
@@ -6058,12 +6313,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "specimen_beetles",
   "name": "Beetles Specimen",
-  "description": "Beetles Specimen.",
+  "description": "Beetles Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6104,12 +6362,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_brain",
   "name": "Brain Specimen",
-  "description": "Brain Specimen.",
+  "description": "Brain Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6150,12 +6411,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_butterflies",
   "name": "Butterflies Specimen",
-  "description": "Butterflies Specimen.",
+  "description": "Butterflies Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6196,12 +6460,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_centipedes",
   "name": "Centipedes Specimen",
-  "description": "Centipedes Specimen.",
+  "description": "Centipedes Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6242,12 +6509,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_fetal_calf",
   "name": "Fetal Calf Specimen",
-  "description": "Fetal Calf Specimen.",
+  "description": "Fetal Calf Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6288,12 +6558,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_fetal_lamb",
   "name": "Fetal Lamb Specimen",
-  "description": "Fetal Lamb Specimen.",
+  "description": "Fetal Lamb Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6334,12 +6607,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_fetal_piglet",
   "name": "Fetal Piglet Specimen",
-  "description": "Fetal Piglet Specimen.",
+  "description": "Fetal Piglet Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6380,12 +6656,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_insects",
   "name": "Insects Specimen",
-  "description": "Insects Specimen.",
+  "description": "Insects Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6426,12 +6705,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_minerals",
   "name": "Minerals Specimen",
-  "description": "Minerals Specimen.",
+  "description": "Minerals Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6472,12 +6754,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_monkey_head",
   "name": "Monkey Head Specimen",
-  "description": "Monkey Head Specimen.",
+  "description": "Monkey Head Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6518,12 +6803,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_octopus",
   "name": "Octopus Specimen",
-  "description": "Octopus Specimen.",
+  "description": "Octopus Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6564,12 +6852,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "specimen_tapeworm",
   "name": "Tapeworm Specimen",
-  "description": "Tapeworm Specimen.",
+  "description": "Tapeworm Specimen. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6610,12 +6901,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "spirit_board",
   "name": "Spirit Board",
-  "description": "Spirit Board.",
+  "description": "Spirit Board. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6630,12 +6924,15 @@
   "icon": "SB",
   "color": "#E2B93B",
   "art": {
-   "shape": "spirit_board",
+   "shape": "board_game",
    "colors": [
     "#E2B93B",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -6656,12 +6953,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "sponge",
   "name": "Sponge",
-  "description": "Sponge.",
+  "description": "Sponge. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cleaning",
@@ -6696,12 +6996,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "squirrel_plush",
   "name": "Squirrel Plush",
-  "description": "Squirrel Plush.",
+  "description": "Squirrel Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -6737,6 +7040,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -6744,7 +7050,7 @@
  {
   "id": "staples",
   "name": "Staples",
-  "description": "Staples.",
+  "description": "Staples. Kept in a settlement's storage, something to write with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -6779,7 +7085,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "writing"
+  }
  },
  {
   "id": "steel_wool",
@@ -6827,7 +7136,7 @@
  {
   "id": "straight_razor",
   "name": "Straight Razor",
-  "description": "Straight Razor.",
+  "description": "Straight Razor. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "hygiene",
@@ -6856,12 +7165,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "suspicious_package",
   "name": "Suspicious Package",
-  "description": "Suspicious Package.",
+  "description": "Suspicious Package. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6876,7 +7188,7 @@
   "icon": "SP",
   "color": "#E2B93B",
   "art": {
-   "shape": "suspicious_package",
+   "shape": "box",
    "colors": [
     "#E2B93B",
     "#E8E6E0",
@@ -6902,12 +7214,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "tarot_card_deck",
   "name": "Tarot Card Deck",
-  "description": "Tarot Card Deck.",
+  "description": "Tarot Card Deck. Kept in a settlement's storage, a game for the evenings lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -6948,12 +7263,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "games"
+  }
  },
  {
   "id": "tennis_ball",
   "name": "Tennis Ball",
-  "description": "Tennis Ball.",
+  "description": "Tennis Ball. Kept in a settlement's storage, something to play sport with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "sports",
@@ -6988,12 +7306,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "sport"
+  }
  },
  {
   "id": "tentacle_plush",
   "name": "Tentacle Plush",
-  "description": "Tentacle Plush.",
+  "description": "Tentacle Plush. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -7029,6 +7350,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -7116,7 +7440,7 @@
  {
   "id": "toilet_brush",
   "name": "Toilet Brush",
-  "description": "Toilet Brush.",
+  "description": "Toilet Brush. Kept in a settlement's storage, something to wash or groom with lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "hygiene",
@@ -7145,7 +7469,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "hygiene"
+  }
  },
  {
   "id": "toilet_paper",
@@ -7190,7 +7517,7 @@
  {
   "id": "toy",
   "name": "Toy",
-  "description": "Toy.",
+  "description": "Toy. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -7226,6 +7553,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -7233,7 +7563,7 @@
  {
   "id": "toy_badge",
   "name": "Toy Badge",
-  "description": "Toy Badge.",
+  "description": "Toy Badge. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -7275,6 +7605,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "curios"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -7282,7 +7615,7 @@
  {
   "id": "toy_bear",
   "name": "Toy Bear",
-  "description": "Toy Bear.",
+  "description": "Toy Bear. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -7318,6 +7651,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -7325,7 +7661,7 @@
  {
   "id": "toy_bear_crafted_burlap",
   "name": "Crafted Toy Bear Burlap",
-  "description": "Crafted Toy Bear Burlap.",
+  "description": "Crafted Toy Bear Burlap. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -7361,6 +7697,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -7368,7 +7707,7 @@
  {
   "id": "toy_bear_crafted_cotton",
   "name": "Crafted Cotton Toy Bear",
-  "description": "Crafted Cotton Toy Bear.",
+  "description": "Crafted Cotton Toy Bear. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "toy",
@@ -7404,6 +7743,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "toys"
+  },
   "salvage": [
    "cloth:1"
   ]
@@ -7411,7 +7753,7 @@
  {
   "id": "toy_car",
   "name": "Toy Car",
-  "description": "Toy Car.",
+  "description": "Toy Car. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -7452,12 +7794,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "toy_plane",
   "name": "Toy Plane",
-  "description": "Toy Plane.",
+  "description": "Toy Plane. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -7470,11 +7815,11 @@
   "weight": 0.316,
   "maxDurability": 0,
   "icon": "TP",
-  "color": "#E2B93B",
+  "color": "#B03A2E",
   "art": {
    "shape": "toy_plane",
    "colors": [
-    "#E2B93B",
+    "#B03A2E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -7498,7 +7843,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  },
  {
   "id": "trophy",
@@ -7918,7 +8266,7 @@
  {
   "id": "yoyo",
   "name": "Yo-Yo",
-  "description": "Yo-Yo.",
+  "description": "Yo-Yo. Kept in a settlement's storage, a toy lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -7931,11 +8279,11 @@
   "weight": 0.338,
   "maxDurability": 0,
   "icon": "Y",
-  "color": "#E2B93B",
+  "color": "#B03A2E",
   "art": {
    "shape": "yoyo",
    "colors": [
-    "#E2B93B",
+    "#B03A2E",
     "#E8E6E0",
     "#C9A227"
    ]
@@ -7959,6 +8307,9 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "toys"
+  }
  }
 ]

@@ -221,6 +221,9 @@ namespace Afterfall.Domain.Items
         /// <summary>Fertiliser or a crop spray (<c>FarmingSystem.Treat</c>); null otherwise.</summary>
         public GardenStats Garden { get; set; }
 
+        /// <summary>A comfort that cheers colonists while it is in the settlement's storage (<c>MoraleRules</c>); null otherwise.</summary>
+        public ComfortStats Comfort { get; set; }
+
         public bool HasDurability => MaxDurability > 0;
         public bool IsStackable => MaxStack > 1 && !HasDurability;
         public bool IsFood => Food != null;
