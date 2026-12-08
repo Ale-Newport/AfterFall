@@ -12366,7 +12366,9 @@
       ],
       "usedBy": [
         "recipe:bloomery_iron",
-        "recipe:make_coke"
+        "recipe:make_coke",
+        "recipe:craft_rag_filter",
+        "recipe:craft_gasmask_filter"
       ],
       "errors": []
     },
@@ -14469,6 +14471,8 @@
         "recipe:craft_duct_tape",
         "recipe:craft_sponge",
         "recipe:craft_hobby_horse",
+        "recipe:craft_rag_filter",
+        "recipe:craft_gasmask_filter",
         "recipe:build_armchair",
         "recipe:build_curtains",
         "recipe:build_deck_chair",
@@ -22290,7 +22294,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "filter"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -22303,10 +22309,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "filter"
+      ],
       "sources": [
         "loot:counter",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_gasmask_filter"
       ],
       "usedBy": [],
       "errors": []
@@ -25808,7 +25817,8 @@
       "integrated": true,
       "capabilities": [
         "salvage",
-        "wear"
+        "wear",
+        "mask"
       ],
       "sources": [
         "loot:general",
@@ -26209,7 +26219,8 @@
       "integrated": true,
       "capabilities": [
         "salvage",
-        "wear"
+        "wear",
+        "mask"
       ],
       "sources": [
         "loot:general",
@@ -26226,7 +26237,8 @@
       "integrated": true,
       "capabilities": [
         "salvage",
-        "wear"
+        "wear",
+        "mask"
       ],
       "sources": [
         "loot:general",
@@ -28957,7 +28969,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "farming"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -41274,7 +41288,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -42776,11 +42792,13 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "filter"
       ],
       "sources": [
         "loot:counter",
-        "loot:general"
+        "loot:general",
+        "recipe:craft_rag_filter"
       ],
       "usedBy": [],
       "errors": []
@@ -42953,7 +42971,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "farming"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -43294,7 +43314,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "filter"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -53434,13 +53456,16 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "material"
       ],
       "sources": [
         "loot:counter",
         "loot:general"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:craft_gasmask_filter"
+      ],
       "errors": []
     },
     "tin_opener": {

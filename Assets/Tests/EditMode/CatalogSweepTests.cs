@@ -78,6 +78,7 @@ namespace Afterfall.Tests
             ZombieState dummy = null;
             Dictionary<string, ItemDefinition> gunFor = GunsByAmmo(db);
             Dictionary<string, List<ItemDefinition>> refilled = RefilledBy(db);
+            Dictionary<string, List<ItemDefinition>> masksFor = MasksByFilter(db);
             s.World.Tech.Unlocked.Add("agriculture");
             Structure bed = TestSupport.Build(s.World, "planter_bed", s.Player.Position + new Vec3(-6f, 0f, 0f));
             ItemDefinition grain = null;
@@ -165,6 +166,10 @@ namespace Afterfall.Tests
                 if (def.Extinguisher != null) Capability(e, "extinguish", () => ExtinguishWith(s, campfire, def));
                 if (def.Camera != null) Capability(e, "camera", () => Photograph(s, def));
                 if (UmbrellaRules.IsUmbrella(def)) Capability(e, "umbrella", () => UnderUmbrella(s, db, def));
+                if (MaskRules.IsMask(def)) Capability(e, "mask", () => BreatheIn(s, def));
+                if (masksFor.TryGetValue(def.Id, out List<ItemDefinition> masks))
+                    foreach (ItemDefinition mask in masks)
+                        if (!e.Capabilities.Contains("filter")) Capability(e, "filter", () => FitInto(s, def, mask));
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.PourAction)) Capability(e, FuelService.PourAction, () => bay.PourWith(def));
@@ -534,6 +539,90 @@ namespace Afterfall.Tests
             float bare = WearRules.FeltTemperature(5f, none, db.Items, 0.6f, 0f, false);
             float under = WearRules.FeltTemperature(5f, none, db.Items, 0.6f, 0f, false, UmbrellaRules.Held(s.Player.Inventory, db.Items, slot));
             return under > bare ? null : "it kept no rain off";
+        }
+
+        /// <summary>The smoke masks each filter fits, by filter id.</summary>
+        private static Dictionary<string, List<ItemDefinition>> MasksByFilter(ContentDatabase db)
+        {
+            var map = new Dictionary<string, List<ItemDefinition>>();
+            foreach (ItemDefinition d in db.Items.All)
+                if (MaskRules.IsMask(d))
+                    foreach (string f in d.Mask.Filters)
+                    {
+                        if (!map.TryGetValue(f, out List<ItemDefinition> list)) map[f] = list = new List<ItemDefinition>();
+                        list.Add(d);
+                    }
+            return map;
+        }
+
+        /// <summary>
+        /// Wears the mask by a smoke bomb gone off at the survivor's feet: with a fresh filter they breathe clean (no stamina
+        /// lost) and the filter is used; clogged, the smoke takes their stamina. The smoke and the mask are taken away after.
+        /// </summary>
+        private static string BreatheIn(GameSession s, ItemDefinition def)
+        {
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            s.Worn.ClearAll();
+            Structure smoke = null;
+            try
+            {
+                if (!bag.TryAdd(def.Id, 1)) return "could not hold it";
+                OpResult worn = s.Wear(SlotHolding(bag, def.Id));
+                if (!worn.Ok) return "it could not be worn: " + worn.Message;
+                if (!bag.TryAdd("smoke_bomb", 1)) return "could not hold a smoke bomb";
+                s.Player.NextActionTime = 0;
+                Vec3 at = s.Player.Position + new Vec3(1f, 0f, 0f);
+                OpResult thrown = s.ThrowItem(SlotHolding(bag, "smoke_bomb"), at, EntityId.None);
+                if (!thrown.Ok) return "a smoke bomb would not throw: " + thrown.Message;
+                foreach (Structure st in s.World.Structures.Values)
+                    if (st.DefId == DeviceRules.PlacedDevice && st.SourceItem == "smoke_bomb" && Vec3.DistanceXZ(st.Position, at) < 0.5f) smoke = st;
+                if (smoke == null) return "the smoke bomb did not land";
+                for (int i = 0; i < 40 && smoke.EndsAt < 0.0; i++) TestSupport.Run(s, 0.1, 0.1);
+                if (!s.Devices.SmokeAt(s.Player.Position)) return "the survivor is not in the smoke";
+                SurvivalState v = s.Player.Vitals;
+                v.Stamina = v.MaxStamina;
+                TestSupport.Run(s, 3.0, 0.1);
+                int mask = MaskRules.WornMask(s.Worn, s.Content.Items, out bool working);
+                if (mask < 0 || !working || !s.BreathingFiltered) return "with a fresh filter it did not keep the smoke out";
+                if (v.Stamina < v.MaxStamina - 0.5f) return $"masked, the smoke still took stamina ({v.Stamina:0.0} left)";
+                if (MaskRules.FilterLeft(s.Worn.GetSlot(mask)) >= 1f) return "its filter was not used";
+                // Clogged, it keeps nothing out.
+                ItemStack on = s.Worn.GetSlot(mask);
+                s.Worn.SetSlotRaw(mask, on.WithState((on.State ?? ItemState.Default).WithSpent(1f)));
+                TestSupport.Run(s, 3.0, 0.1);
+                if (s.BreathingFiltered || v.Stamina > v.MaxStamina - MaskRules.StaminaPerSecond * 2f)
+                    return $"clogged, it still kept the smoke out ({v.Stamina:0.0} stamina left)";
+                return null;
+            }
+            finally
+            {
+                if (smoke != null) s.World.RemoveStructure(smoke.Id);
+                s.Worn.ClearAll();
+                bag.ClearAll();
+                s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
+                s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
+            }
+        }
+
+        /// <summary>
+        /// Fits <paramref name="filter"/> into a clogged <paramref name="mask"/> in the backpack: refused with no filter
+        /// carried, then the mask's filter is fresh and the filter used up.
+        /// </summary>
+        private static string FitInto(GameSession s, ItemDefinition filter, ItemDefinition mask)
+        {
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            if (!bag.TryAdd(mask.Id, 1)) return "could not hold the mask";
+            int slot = SlotHolding(bag, mask.Id);
+            bag.SetSlotRaw(slot, bag.GetSlot(slot).WithState(ItemState.Default.WithSpent(1f)));
+            if (s.FitFilter(slot).Ok) return "a filter was fitted with none carried";
+            if (!bag.TryAdd(filter.Id, 1)) return "could not hold it";
+            OpResult r = s.FitFilter(slot);
+            if (!r.Ok) return $"it would not go in the {mask.Name}: " + r.Message;
+            if (bag.Count(filter.Id) != 0 || MaskRules.FilterLeft(bag.GetSlot(slot)) < 1f) return "the mask's filter is not fresh, or the filter was not used";
+            bag.ClearAll();
+            return null;
         }
 
         /// <summary>Sprays the burning campfire in front of the survivor: it goes out, and a burst is spent.</summary>

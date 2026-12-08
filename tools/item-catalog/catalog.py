@@ -251,6 +251,8 @@ NEED_EVIDENCE.update({"locks": "lock", "tool:cut_lock": "cut_lock"})
 NEED_EVIDENCE.update({"radio": "radio", "power": "battery_swap", "tool:siphon": "siphon"})
 # A funnel is proven by a jerrycan pouring faster through it.
 NEED_EVIDENCE.update({"tool:pour": "pour"})
+# A smoke mask by breathing clean in smoke while its filter lasts; a filter by being fitted into a clogged mask.
+NEED_EVIDENCE.update({"mask": "mask", "filter": "filter"})
 NEED_EVIDENCE.update({"whistle": "whistle", "purify": "purify", "device": "device", "extinguish": "extinguish"})
 NEED_EVIDENCE.update({"camera": "camera", "umbrella": "umbrella", "furniture": "furniture"})
 

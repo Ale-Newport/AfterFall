@@ -785,6 +785,10 @@ B.add(W, "rake_compost", n("compost_bag"), [("grass_tuft", 6), ("dirtbag", 1)], 
 # Batch 33: cut grass raked into a rubbish bag is mulch for a plot (the bag comes back when it is spread).
 B.add(W, "bag_grass_cuttings", n("grass_bag"), [("garbagebag", 1), ("grass_tuft", 8)], [("grass_bag", 1)], HAND, category="Farming", duration=4.0,
       tools=("rake",))
+# Batch 34: mask filters packed with charcoal (a rag pad for an improvised mask, a tin for a gas mask).
+B.add(W, "craft_rag_filter", n("rag_filter"), [("cloth", 2), ("charcoal", 1)], [("rag_filter", 1)], HAND, category="General", duration=4.0)
+B.add(W, "craft_gasmask_filter", n("gasmask_filter_crafted"), [("tin_can", 1), ("charcoal", 2), ("cloth", 1)], [("gasmask_filter_crafted", 1)], HAND,
+      category="General", duration=6.0, tools=("cut",))
 B.add(W, "decant_propane", "Decant Propane", [("propane_tank", 1)], [("propane_refill", 4)], HAND, category="General", duration=4.0,
       tools=("wrench",))
 

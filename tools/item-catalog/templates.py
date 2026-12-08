@@ -39,6 +39,8 @@ IMPLEMENTED_SYSTEMS |= {"locks"}
 LOCK_TOOL_ACTIONS = {"cut_lock"}
 # Radios (RadioRules) and the power you carry: a car battery swapped into a car or running a ham radio; a hose siphons.
 IMPLEMENTED_SYSTEMS |= {"radio", "power"}
+# Smoke masks and the filters fitted in them (MaskRules).
+IMPLEMENTED_SYSTEMS |= {"mask", "filter"}
 FUEL_TOOL_ACTIONS = {"siphon", "pour"}
 
 TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS
@@ -3506,7 +3508,7 @@ LEFTOVERS = {
                      "needs": ["extinguish"], "art_colors": ["#B5281E", "#E8E6E0", "#B8BCC2"],
                      "loot": [("counter", 0.25), ("workshop", 0.4), ("general", 0.15)],
                      "desc": "Fire Extinguisher. Six bursts of powder: each puts out a campfire, a stove or burning fuel up to 4 m in front of you."},
-    "pocketwatch": {"name": "Pocket Watch", "weight": 0.1, "art_colors": ["#C9A227", "#F1EDE2", "#B39021"],
+    "pocketwatch": {"name": "Pocket Watch", "weight": 0.1, "art_colors": ["#C9A227", "#F1EDE2", "#B39021"], "comfort": "curios",
                     "desc": "Pocket Watch. Gold plate on a fine chain, still ticking if it is wound."},
     "toilet_paper": {"weight": 0.12, "stack": 4, "art_colors": ["#F3F1EA", "#B08A5E"], "desc": "Toilet Paper. A soft roll, worth more now than it ever was."},
     "steel_wool": {"weight": 0.05, "stack": 10, "art_colors": ["#9CA2A8"], "desc": "Steel Wool. A pad of fine wire for scouring rust off a pan."},
@@ -3594,6 +3596,39 @@ UTILITY = {
     "smoking_pipe": {"comfort": "pipes"},
     "snow_shovel": {"desc": "Snow Shovel. A wide, light blade for snow; it shifts loose earth like a spade."},
     "propane_tank": {"needs": ["material"], "desc": "Propane Tank. A full tank of propane: decanted with a wrench, it fills small canisters."},
+    # Smoke masks and their filters (MaskRules): a mask worn on the face breathes clean in smoke while its filter lasts.
+    "hat_gas_mask": {"mask": {"filters": ["gasmask_filter", "gasmask_filter_crafted"], "seconds": 600},
+                     "desc": "Salvaged Gas Mask. A full rubber face mask with a screw-in filter: worn, it breathes clean in smoke for ten "
+                             "minutes a filter."},
+    "hat_gas_mask_improvised": {"mask": {"filters": ["rag_filter", "gasmask_filter_crafted"], "seconds": 240},
+                                "desc": "Salvaged Improvised Gas Mask. A cut-down bottle and tape over the face, packed with a filter: worn, it "
+                                        "breathes clean in smoke for four minutes a filter."},
+    "hat_builders_respirator": {"mask": {"filters": ["respirator_filters"], "seconds": 400},
+                                "desc": "Salvaged Builders Respirator. A half mask with two cartridge filters: worn, it breathes clean in smoke "
+                                        "for almost seven minutes a pair of filters."},
+    "gasmask_filter": {"name": "Gas Mask Filter", "weight": 0.25, "stack": 4, "needs": ["filter"], "art_shape": "mask_filter",
+                       "art_colors": ["#3A3E42", "#8A8F96", "#C9A227"], "art_p": {"kind": 0},
+                       "desc": "Gas Mask Filter. A sealed canister that screws into a gas mask: ten minutes of clean air in smoke."},
+    "gasmask_filter_crafted": {"name": "Crafted Gas Mask Filter", "weight": 0.3, "stack": 4, "needs": ["filter"], "art_shape": "mask_filter",
+                               "art_colors": ["#8A8F96", "#2B2B2B", "#E8E2D4"], "art_p": {"kind": 1},
+                               "desc": "Crafted Gas Mask Filter. A tin packed with crushed charcoal between rags: it fits a gas mask or an "
+                                       "improvised one."},
+    "rag_filter": {"name": "Rag Filter", "weight": 0.08, "stack": 6, "needs": ["filter"], "art_shape": "mask_filter",
+                   "art_colors": ["#D9D2C4", "#2B2B2B", "#8A7A64"], "art_p": {"kind": 2},
+                   "desc": "Rag Filter. A pad of rags round a layer of charcoal: it packs an improvised gas mask for four minutes of smoke."},
+    "respirator_filters": {"name": "Respirator Filters", "weight": 0.12, "stack": 4, "needs": ["filter"], "art_shape": "mask_filter",
+                           "art_colors": ["#D98CA0", "#3A3E42", "#E8E6E0"], "art_p": {"kind": 3},
+                           "desc": "Respirator Filters. A pair of cartridges for a builders respirator."},
+    # Pests (FarmingSystem.Treat, a crop spray's effect): one more crop at the harvest.
+    "insect_repellent": {"needs": ["farming"], "garden": {"effect": "protect", "uses": 4, "empty": ""},
+                         "desc": "Insect Repellent. A pump spray: misted over a growing crop it keeps the insects off, one more crop at the "
+                                 "harvest. Treats 4 plots."},
+    "rat_poison": {"needs": ["farming"], "garden": {"effect": "protect", "uses": 6, "empty": ""},
+                   "desc": "Rat Poison. Pellets laid round a growing crop: the rats and mice leave it, one more crop at the harvest. Treats "
+                           "6 plots. Not food."},
+    # A calculator is good for its parts now; a pocket watch is a curiosity a settlement keeps.
+    "calculator": {"needs": ["salvage"], "desc": "Calculator. A pocket calculator with a solar strip; nothing left to count, but it breaks "
+                                                 "down for a circuit board and wire."},
 }
 for _k, _v in UTILITY.items():
     ODDS.setdefault(_k, {}).update(_v)
@@ -3653,6 +3688,8 @@ def finish(c, it, needs):
         it["maxDurability"] = fix["durability"]
     if "garden" in fix:
         it["garden"] = dict(fix["garden"])
+    if "mask" in fix:
+        it["mask"] = {"filters": list(fix["mask"]["filters"]), "seconds": fix["mask"]["seconds"]}
     if "wall_finish" in fix:
         it["wallFinish"] = {k: v for k, v in fix["wall_finish"].items() if v not in ("", None, False)}
     if "tags" in fix:
@@ -3677,4 +3714,6 @@ def finish(c, it, needs):
         needs = as_comfort(it, fix["comfort"])
     if "needs" in fix:
         needs = list(fix["needs"])
+    if "mask" in fix and "mask" not in needs:
+        needs = list(needs) + ["mask"]
     return needs

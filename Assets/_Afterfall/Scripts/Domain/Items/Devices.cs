@@ -193,6 +193,20 @@ namespace Afterfall.Domain.Items
             return false;
         }
 
+        /// <summary>True when <paramref name="p"/> is inside the smoke of a device that has gone off and still smokes.</summary>
+        public bool SmokeAt(Vec3 p)
+        {
+            if (_ids.Count == 0) return false;
+            double now = Now;
+            foreach (Structure s in Live())
+            {
+                if (s.EndsAt < 0.0 || now >= s.EndsAt) continue;
+                DeviceStats d = DeviceRules.StatsOf(_content, s);
+                if (d.Effect == DeviceRules.Smoke && Vec3.DistanceXZ(s.Position, p) < d.Radius) return true;
+            }
+            return false;
+        }
+
         /// <summary>Fire devices burning in the strip a fire extinguisher's burst covers (<see cref="ExtinguisherRules.InSpray"/>).</summary>
         public int FiresInSpray(Vec3 from, float yawDeg, float range) => Fires(from, yawDeg, range, false);
 

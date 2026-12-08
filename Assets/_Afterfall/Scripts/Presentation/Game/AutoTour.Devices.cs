@@ -14,7 +14,8 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The scripted tour's devices scene: a smoke bomb thrown from the hand pours out a cloud, a pipe bomb thrown past an
+    /// The scripted tour's devices scene: a smoke bomb thrown from the hand pours out a cloud that chokes the survivor until a
+    /// gas mask goes on (<see cref="BreatheSmoke"/>), a pipe bomb thrown past an
     /// infected blasts it, a flame trap set down with a sensor burns the infected that comes to
     /// a noise over it, and a noise maker set down is set off by a radio trigger held out.
     /// </summary>
@@ -47,6 +48,7 @@ namespace Afterfall.Presentation
             yield return Seconds(0.4f);
             yield return Capture("20s_a_smoke_bomb");
             Check(thrown && hides, $"Threw a smoke bomb from the hand: it lay {Vector3.Distance(Flat(spot), Flat(smokeAt)):0} m away and then poured out smoke the infected cannot see through");
+            yield return BreatheSmoke(gc, smoke, smokeAt, forward);
             StandAndLook(gc, spot, spot + forward * 10f);
             RemoveDevices(s);
 

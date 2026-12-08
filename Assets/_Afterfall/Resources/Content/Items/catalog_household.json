@@ -693,7 +693,7 @@
  {
   "id": "calculator",
   "name": "Calculator",
-  "description": "Calculator.",
+  "description": "Calculator. A pocket calculator with a solar strip; nothing left to count, but it breaks down for a circuit board and wire.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "misc",
@@ -2789,7 +2789,7 @@
  {
   "id": "gasmask_filter",
   "name": "Gas Mask Filter",
-  "description": "Gas Mask Filter.",
+  "description": "Gas Mask Filter. A sealed canister that screws into a gas mask: ten minutes of clean air in smoke.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -2798,18 +2798,21 @@
    "Base.GasmaskFilter"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.274,
+  "maxStack": 4,
+  "weight": 0.25,
   "maxDurability": 0,
   "icon": "GM",
   "color": "#6E4A8E",
   "art": {
-   "shape": "box",
+   "shape": "mask_filter",
    "colors": [
-    "#6E4A8E",
-    "#E8E6E0",
+    "#3A3E42",
+    "#8A8F96",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -2829,7 +2832,7 @@
  {
   "id": "gasmask_filter_crafted",
   "name": "Crafted Gas Mask Filter",
-  "description": "Crafted Gas Mask Filter.",
+  "description": "Crafted Gas Mask Filter. A tin packed with crushed charcoal between rags: it fits a gas mask or an improvised one.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -2838,18 +2841,21 @@
    "Base.GasmaskFilterCrafted"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.286,
+  "maxStack": 4,
+  "weight": 0.3,
   "maxDurability": 0,
   "icon": "CG",
   "color": "#6E4A8E",
   "art": {
-   "shape": "box",
+   "shape": "mask_filter",
    "colors": [
-    "#6E4A8E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#8A8F96",
+    "#2B2B2B",
+    "#E8E2D4"
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -3862,7 +3868,7 @@
  {
   "id": "insect_repellent",
   "name": "Insect Repellent",
-  "description": "Insect Repellent.",
+  "description": "Insect Repellent. A pump spray: misted over a growing crop it keeps the insects off, one more crop at the harvest. Treats 4 plots.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -3897,7 +3903,12 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "protect",
+   "uses": 4,
+   "empty": ""
+  }
  },
  {
   "id": "katana_handle",
@@ -5513,7 +5524,7 @@
  {
   "id": "pocketwatch",
   "name": "Pocket Watch",
-  "description": "Pocket Watch. Gold plate on a fine chain, still ticking if it is wound.",
+  "description": "Pocket Watch. Gold plate on a fine chain, still ticking if it is wound. Kept in a settlement's storage, a curiosity lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "clock",
@@ -5548,7 +5559,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "curios"
+  }
  },
  {
   "id": "pool_ball",
@@ -5636,7 +5650,7 @@
  {
   "id": "rag_filter",
   "name": "Rag Filter",
-  "description": "Rag Filter.",
+  "description": "Rag Filter. A pad of rags round a layer of charcoal: it packs an improvised gas mask for four minutes of smoke.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -5645,18 +5659,21 @@
    "Base.RagFilter"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.315,
+  "maxStack": 6,
+  "weight": 0.08,
   "maxDurability": 0,
   "icon": "RF",
   "color": "#E2B93B",
   "art": {
-   "shape": "box",
+   "shape": "mask_filter",
    "colors": [
-    "#E2B93B",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#D9D2C4",
+    "#2B2B2B",
+    "#8A7A64"
+   ],
+   "p": {
+    "kind": 2
+   }
   },
   "loot": [
    {
@@ -5728,7 +5745,7 @@
  {
   "id": "rat_poison",
   "name": "Rat Poison",
-  "description": "Rat Poison.",
+  "description": "Rat Poison. Pellets laid round a growing crop: the rats and mice leave it, one more crop at the harvest. Treats 6 plots. Not food.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -5763,12 +5780,17 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "protect",
+   "uses": 6,
+   "empty": ""
+  }
  },
  {
   "id": "respirator_filters",
   "name": "Respirator Filters",
-  "description": "Respirator Filters.",
+  "description": "Respirator Filters. A pair of cartridges for a builders respirator.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -5778,18 +5800,21 @@
    "Base.RespiratorFiltersRecharged"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.262,
+  "maxStack": 4,
+  "weight": 0.12,
   "maxDurability": 0,
   "icon": "RF",
   "color": "#B03A2E",
   "art": {
-   "shape": "box",
+   "shape": "mask_filter",
    "colors": [
-    "#B03A2E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#D98CA0",
+    "#3A3E42",
+    "#E8E6E0"
+   ],
+   "p": {
+    "kind": 3
+   }
   },
   "loot": [
    {

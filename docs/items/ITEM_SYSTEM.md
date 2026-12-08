@@ -62,7 +62,7 @@ its id.
 | `light` | `LightStats` | a carried light: radius, hours of battery or fuel, power (battery, fuel, flame), refill item, needs a flame to light, burns away | `LightRules` (see "Lights and fire" below) |
 | `fireStarter` | `FireStarterStats` | matches, lighters, a blowtorch: uses, reliability, refill item | `FireStartRules`, `GameSession.LightFire` |
 | `seed` | `SeedStats` | sowing: the crop it grows, growing time, yield, seeds returned, whether it is reaped (grain), its growing form (leafy, grain, tall, vine, flower) | `FarmingSystem.Plan/Plant/Harvest` (see "Farming" below) |
-| `garden` | `GardenStats` | treating a plot: fertiliser (faster growth), mulch (the soil dries at half the pace) or a crop spray (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
+| `garden` | `GardenStats` | treating a plot: fertiliser (faster growth), mulch (the soil dries at half the pace) or a crop spray, insect repellent or rat poison (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
 | `comfort` | `ComfortStats` | a comfort for a settlement: games, hygiene, sport, decor, tableware, toys, curios or writing | `MoraleRules`: while one is in the settlement's storage, colonists' morale rises by its kind's points, each kind once (see "Comforts" below) |
 | `tackle` | `TackleStats` | fishing tackle: a rod or a net (cast from the water's edge), a hook or a lure (a rod's line), a float, bait; the chance each adds to a cast and how often a hook or lure is lost | `FishingRules` (see "The outdoors" below) |
 | `trap` | `TrapStats` | a trap: what it catches, the mean game hours to a catch when baited, the structure it becomes when set | `TrapRules`, `TrapSystem` |
@@ -497,6 +497,24 @@ The plain kind is **thrown** from the hand like a stone; it lands where it was a
 within 60 m sets it off. A device set down can be picked up again until it goes off. Devices are structures
 (`placed_device`) with `FuseAt`, `ArmedAt` and `EndsAt` saved with them; the view shows the device's own model, then a
 fireball, flames, a smoke cloud or sparks the size of its radius.
+
+**Smoke masks** (`MaskStats`, `MaskRules`, `GameSession.TickSmoke`). A survivor standing in a live smoke cloud
+(`DeviceSystem.SmokeAt`) without a working mask loses `MaskRules.StaminaPerSecond` (6) stamina a second and gets none
+back, coughs at once and every `CoughEvery` (3) s (a noise heard 12 m away), and after `GraceSeconds` (4) loses
+`HealthPerSecond` (0.5) health a second. A mask (`mask`: the filter items it takes and the seconds of smoke a filter
+lasts) worn on the face keeps all of that off while its filter works; the share used is the item's `ItemState.Spent`
+(0 fresh, 1 clogged). A clogged filter lets the smoke through and says so. A new filter is fitted from the backpack to
+a mask in the backpack ("Fit a filter", `GameSession.FitFilter`): refused while its filter is fresh or with no filter
+it takes. The validator requires a face slot, at least 30 s and filters that are catalogue items.
+
+| Mask | Takes | A filter lasts |
+|---|---|---:|
+| Gas Mask | Gas Mask Filter, Crafted Gas Mask Filter | 10 min |
+| Builders Respirator | Respirator Filters | 6.7 min |
+| Improvised Gas Mask | Rag Filter, Crafted Gas Mask Filter | 4 min |
+
+A rag filter is cloth packed round charcoal by hand (`craft_rag_filter`); a crafted gas mask filter is a tin can packed
+with charcoal and cloth, cut with a knife (`craft_gasmask_filter`).
 
 **Cameras** (`CameraStats`, `CameraRules`, `GameSession.TakePhoto`). A shot gives a photograph to keep and spends a
 share of the roll (`ItemState.Spent`). A film camera takes 24 (a good one 36) to a roll and is loaded with a new roll of

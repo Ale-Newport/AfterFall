@@ -296,6 +296,36 @@
   "category": "Farming"
  },
  {
+  "id": "craft_rag_filter",
+  "name": "Rag Filter",
+  "inputs": [
+   "cloth:2",
+   "charcoal:1"
+  ],
+  "outputs": [
+   "rag_filter:1"
+  ],
+  "duration": 4.0,
+  "category": "General"
+ },
+ {
+  "id": "craft_gasmask_filter",
+  "name": "Crafted Gas Mask Filter",
+  "inputs": [
+   "tin_can:1",
+   "charcoal:2",
+   "cloth:1"
+  ],
+  "outputs": [
+   "gasmask_filter_crafted:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 6.0,
+  "category": "General"
+ },
+ {
   "id": "decant_propane",
   "name": "Decant Propane",
   "inputs": [

@@ -95,6 +95,9 @@ namespace Afterfall.Services
             // Radios run down their batteries; the walkie-talkie listens for the settlement.
             _session.TickRadios(dt);
 
+            // Smoke chokes, unless a mask with a working filter is worn.
+            _session.TickSmoke(dt);
+
             RecordAcquisitions(p.Inventory);
 
             _sinceReveal += dt;

@@ -324,6 +324,15 @@ namespace Afterfall.Domain.Items
             }
             if (i.Purifier != null && (i.Purifier.Uses < 1 || i.Purifier.Ml < 100))
                 errors.Add($"{who}: water purification tablets need at least one tablet treating at least 100 ml.");
+            if (i.Mask != null)
+            {
+                if (i.Mask.Filters == null || i.Mask.Filters.Count == 0 || i.Mask.Seconds < 30f)
+                    errors.Add($"{who}: a smoke mask takes at least one filter, each lasting at least 30 s of smoke.");
+                else
+                    foreach (string f in i.Mask.Filters)
+                        if (!db.Items.Contains(f)) errors.Add($"{who}: its mask filter '{f}' is not an item.");
+                if (i.Wear == null || i.Wear.Slot != EquipSlot.Face) errors.Add($"{who}: a smoke mask is worn on the face.");
+            }
             if (i.Camera != null && (i.Camera.Shots < 1 || (!string.IsNullOrEmpty(i.Camera.Film) && !db.Items.Contains(i.Camera.Film))))
                 errors.Add($"{who}: a camera takes at least one photograph to a roll, and loads film that is an item.");
             if (i.Extinguisher != null && (i.Extinguisher.Bursts < 1 || i.Extinguisher.Range < ExtinguisherRules.MinRange || i.Extinguisher.Range > ExtinguisherRules.MaxRange || !i.HasDurability))

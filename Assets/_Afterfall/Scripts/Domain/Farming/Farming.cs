@@ -221,15 +221,15 @@ namespace Afterfall.Domain.Farming
             if (plot.Crop.Ready) return OpResult.Fail("ready", "The crop is ready: harvest it first.");
             if (effect == GardenStats.Fertilize && plot.Crop.Fertilized) return OpResult.Fail("fertilized", "The soil here is already fertilised.");
             if (effect == GardenStats.Mulch && plot.Crop.Mulched) return OpResult.Fail("mulched", "The soil here is already mulched.");
-            if (effect == GardenStats.Protect && !plot.Crop.Planted) return OpResult.Fail("empty", "Nothing is growing here to spray.");
-            if (effect == GardenStats.Protect && plot.Crop.Protected) return OpResult.Fail("protected", "This crop is already sprayed.");
+            if (effect == GardenStats.Protect && !plot.Crop.Planted) return OpResult.Fail("empty", "Nothing is growing here to protect from pests.");
+            if (effect == GardenStats.Protect && plot.Crop.Protected) return OpResult.Fail("protected", "This crop is already protected from pests.");
             int slot = SlotOf(from, itemId);
             if (slot < 0) return OpResult.Fail("missing", $"You have no {def.Name}.");
             if (!UseUp(from, slot, def)) return OpResult.Fail("inventory_full", $"Make room for the {_content.Items.NameOf(def.Garden.Empty)} first.");
             if (effect == GardenStats.Protect)
             {
                 plot.Crop.Protected = true;
-                return OpResult.Success($"Sprayed the crop with {def.Name}: pests will leave it alone.");
+                return OpResult.Success($"Treated the crop with {def.Name}: pests will leave it alone.");
             }
             if (effect == GardenStats.Mulch)
             {

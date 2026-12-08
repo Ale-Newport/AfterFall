@@ -541,6 +541,8 @@ namespace Afterfall.Presentation.UI
             }
             if (!string.IsNullOrEmpty(d.Light?.Refill ?? d.FireStarter?.Refill) && LightRules.Spent(st) > 0f)
                 _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            if (MaskRules.IsMask(d) && LightRules.Spent(st) > 0f)
+                _detailActions.Add(UiKit.Btn("Fit a filter", () => Report(Gc.Session.FitFilter(slot)), "btn--small"));
             if (d.Whistle != null)
                 _detailActions.Add(UiKit.Btn(d.Whistle.Voice ? "Shout through it" : "Blow it", () => Report(Gc.BlowWhistle(slot)), "btn--small"));
             if (d.Id == DeviceRules.RadioTrigger)
@@ -656,6 +658,7 @@ namespace Afterfall.Presentation.UI
             if (d.Furniture != null) lines.Add($"Furniture ({d.Furniture.Kind}): {FurnitureRules.Describe(d.Furniture)}");
             if (d.Camera != null)
                 lines.Add($"Camera: {CameraRules.Describe(d.Camera)}; {CameraRules.ShotsLeft(d, st)} left. Hold it and attack to take a photo.");
+            if (MaskRules.IsMask(d)) lines.Add(MaskRules.Describe(d, st, items));
             if (UmbrellaRules.IsUmbrella(d)) lines.Add("Umbrella: held in the hand, it keeps the rain's chill off like a waterproof coat; a storm's wind turns it.");
             if (d.Id == DeviceRules.RadioTrigger) lines.Add($"Radio trigger: sets off the remote devices you have set down within {DeviceRules.RemoteRange:0} m.");
             if (d.Purifier != null)
