@@ -200,6 +200,9 @@ Structures with power components form networks: union-find over cables, rebuilt 
   it warms those near it (the stove a room) and cooks like a campfire, and it comes up only once it is out. A toaster,
   a coffee maker, an espresso machine, a hot-dog roller or a popcorn machine at the settlement cheers the colonists
   while it has power.
+- **Washrooms and laundry**: sinks, wall basins, flushing toilets, a urinal, a shower set and a towel dispenser at the
+  settlement cheer the colonists only while it has running water: an electric water pump with power near its storage.
+  A dishwasher or a washer-dryer needs power as well; a camper's chemical toilet needs neither.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

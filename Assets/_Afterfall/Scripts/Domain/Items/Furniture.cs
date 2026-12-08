@@ -82,7 +82,19 @@ namespace Afterfall.Domain.Items
         /// <summary>A toaster, a coffee maker: a kitchen gadget that cheers a settlement with power.</summary>
         public const string Appliance = "appliance";
 
-        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance };
+        /// <summary>A sink, a flushing toilet, a shower: a washroom that cheers a settlement with running water.</summary>
+        public const string Washroom = "washroom";
+
+        /// <summary>A chemical toilet: a proper toilet that needs no water.</summary>
+        public const string Latrine = "latrine";
+
+        /// <summary>A dishwasher, a washing machine: it cheers a settlement with power and running water.</summary>
+        public const string Laundry = "laundry";
+
+        public static readonly string[] Kinds =
+        {
+            Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance, Washroom, Latrine, Laundry
+        };
 
         /// <summary>
         /// A lamp's kinds: a small lamp (a floor lamp, a garden globe, a bollard), a lamp post that also carries the grid's
@@ -185,6 +197,9 @@ namespace Afterfall.Domain.Items
                 case Fire:
                 case Fixture: return null;
                 case Appliance: return "appliances";
+                case Washroom: return "washroom";
+                case Latrine: return "latrine";
+                case Laundry: return "laundry";
                 case Memorial: return "memorials";
                 case Lamp: return "lamps";
                 case Seat: return "seating";
@@ -218,6 +233,28 @@ namespace Afterfall.Domain.Items
                 }
         }
 
+        /// <summary>
+        /// True while a water pump that has power stands within <see cref="Reach"/> of one of <paramref name="storages"/> (the
+        /// settlement's): it has running water for its sinks, showers and washing machines (<see cref="ComfortStats.RunningWater"/>).
+        /// <paramref name="pumpRuns"/> says whether a pump's grid has power.
+        /// </summary>
+        public static bool HasRunningWater(WorldState world, ContentDatabase content, IEnumerable<Structure> storages, System.Func<Structure, bool> pumpRuns)
+        {
+            if (pumpRuns == null) return false;
+            foreach (Structure store in storages)
+                foreach (Structure s in world.StructuresNear(store.Position, Reach))
+                {
+                    if (!s.IsComplete || !s.Enabled || Vec3.DistanceXZ(s.Position, store.Position) > Reach) continue;
+                    BuildingDefinition def = content.Building(s.DefId);
+                    if (def?.Machine == null || def.Machine.Station != WaterPumpStation || def.IsBroken(s.Health)) continue;
+                    if (pumpRuns(s)) return true;
+                }
+            return false;
+        }
+
+        /// <summary>The machine station of the electric water pump.</summary>
+        public const string WaterPumpStation = "water_pump";
+
         public static string Describe(FurnitureStats f)
         {
             string what;
@@ -249,6 +286,9 @@ namespace Afterfall.Domain.Items
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down, fed with logs or charcoal and lit, it " +
                            "warms those near it and cooks what a campfire cooks; it is packed up only when it is out.";
                 case Appliance: what = "a kitchen gadget that works with power at the settlement"; break;
+                case Washroom: what = "a washroom fitting, with running water at the settlement,"; break;
+                case Latrine: what = "a proper toilet"; break;
+                case Laundry: what = "a washing machine, with power and running water at the settlement,"; break;
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

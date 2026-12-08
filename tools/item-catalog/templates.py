@@ -2653,9 +2653,70 @@ COOKER_BUILDINGS = {"range": "placed_cooker", "small": "placed_small_cooker"}
 COOKER_POWER = {"range": 1200, "small": 700}
 FIRE_BUILDINGS = {"brazier": "placed_brazier", "grill": "placed_grill", "stove": "placed_wood_stove"}
 
+
+# Batch 28: washrooms and laundry. A sink, a flushing toilet, a urinal or a shower set down or hung at a settlement cheers
+# its people while it has running water (a water pump with power near its storage); a chemical toilet needs none; a
+# dishwasher or a washing machine needs power and running water. A water cooler is a powered kitchen gadget and a napkin
+# dispenser a fixture.
+def _wash(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), desc="", material="ceramic", wall=False):
+    w, d, h = size
+    args = (keys, fid, name, kind, size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material)
+    if wall:
+        _fur(*args, mount="wall")
+    else:
+        _fur(*args)
+
+
+_wash(["mov_sink"], "kitchen_sink", "Kitchen Sink Unit", "washroom", (0.8, 0.6, 0.9), 30.0, "sink_unit", ["#E8E4DA", "#C8CCD0"],
+      {"kind": 0}, [("kitchen", 0.004)], "A white cupboard with a steel basin and drainer set in its top and a swan-neck tap.",
+      material="wood")
+_wash(["mov_chrome_sink"], "steel_sink_unit", "Steel Sink Unit", "washroom", (1.0, 0.6, 0.9), 34.0, "sink_unit", ["#B8BCC0", "#D8DCE0"],
+      {"kind": 1}, [("kitchen", 0.003), ("store", 0.002)], "A stainless steel unit of two basins over a cupboard, a mixer tap between them.",
+      material="metal")
+_wash(["mov_dark_industrial_sink"], "utility_sink", "Utility Sink", "washroom", (0.6, 0.55, 0.9), 16.0, "utility_sink",
+      ["#3A3E42", "#B8BCC0"], {"kind": 0}, [("workshop", 0.004), ("barn", 0.003)],
+      "A deep dark basin on four steel legs, a long-necked tap over it, the kind a workshop scrubs up at.", material="plastic")
+_wash(["mov_industrial_sink", "mov_industrial_sink_large"], "catering_sink", "Catering Sink", "washroom", (1.2, 0.6, 0.9), 30.0, "utility_sink", ["#B8BCC0", "#D8DCE0"],
+      {"kind": 1}, [("store", 0.003)], "A long stainless double sink on legs with a splashback and a shelf beneath.", material="metal")
+_wash(["mov_hanging_sink"], "cloakroom_basin", "Cloakroom Basin", "washroom", (0.45, 0.25, 0.3), 9.0, "wall_basin", ["#F2F0EA", "#C8CCD0"],
+      {"kind": 0}, [("general", 0.002)], "A small white basin that hangs on the wall, a single tap over it.", wall=True)
+_wash(["mov_fancy_hanging_sink"], "porcelain_wall_basin", "Porcelain Wall Basin", "washroom", (0.6, 0.25, 0.35), 14.0, "wall_basin",
+      ["#F4F0E4", "#C8A048"], {"kind": 1}, [("general", 0.002)],
+      "A scalloped porcelain basin hung on the wall, with brass cross-head taps and a brass trap.", wall=True)
+_wash(["mov_fancy_toilet"], "porcelain_toilet", "Porcelain Toilet", "washroom", (0.4, 0.7, 0.8), 26.0, "toilet", ["#F4F2EC", "#C8CCD0"],
+      {"kind": 0}, [("bathroom", 0.004)], "A close-coupled white toilet with its cistern on the back and a chrome flush lever.")
+_wash(["mov_low_toilet"], "low_level_toilet", "Low-Level Toilet", "washroom", (0.4, 0.6, 0.85), 24.0, "toilet", ["#E8ECEE", "#D8DCE0"],
+      {"kind": 1}, [("bathroom", 0.004)], "A plain toilet with a slim cistern on a short pipe behind it, its lever at the side.")
+_wash(["mov_chemical_toilet"], "chemical_toilet", "Chemical Toilet", "latrine", (0.4, 0.45, 0.42), 5.0, "chemical_toilet",
+      ["#E8E4D8", "#3A6A9A"], {}, [("barn", 0.003), ("store", 0.002)],
+      "A camper's toilet: a plastic seat on a tank that lifts off to empty, a pump on its side.", material="plastic")
+_wash(["mov_urinal"], "wall_urinal", "Urinal", "washroom", (0.36, 0.25, 0.6), 12.0, "urinal", ["#F2F2EE", "#C8CCD0"], {},
+      [("general", 0.001)], "A white bowl that hangs on the wall with a chrome flush pipe over it.", wall=True)
+_wash(["mov_wall_shower"], "shower_set", "Shower Set", "washroom", (0.3, 0.2, 1.2), 4.0, "shower_set", ["#C8CCD0", "#E8E8E4"], {},
+      [("bathroom", 0.004)], "A chrome riser rail with a hand shower on it, a hose and a mixer valve, screwed to the wall.",
+      material="metal", wall=True)
+_wash(["mov_dishwasher", "mov_dishwasher_metal"], "dishwasher", "Dishwasher", "laundry", (0.6, 0.6, 0.85), 45.0, "dishwasher", ["#E8E6E0", "#2A2A2C"],
+      {"kind": 0}, [("kitchen", 0.004)], "A kitchen dishwasher with a drop-down door, a control strip along its top and a plinth below.",
+      material="metal")
+_wash(["mov_industrial_dishwasher"], "pass_through_dishwasher", "Pass-Through Dishwasher", "laundry", (0.7, 0.75, 1.5), 55.0, "dishwasher",
+      ["#B8BCC0", "#2A2A2C"], {"kind": 1}, [("store", 0.002)],
+      "A stainless catering dishwasher whose hood lifts on a handle to slide racks of plates through.", material="metal")
+_wash(["mov_combo_washer_dryer"], "washer_dryer", "Washer-Dryer", "laundry", (0.6, 0.6, 0.85), 52.0, "washing_machine",
+      ["#E8E8E4", "#3A6A9A"], {}, [("bathroom", 0.003), ("general", 0.002)],
+      "A front-loading washing machine that dries as well, with a round glass door and a dial.", material="metal")
+_gadget(["mov_water_dispenser"], "water_cooler", "Water Cooler", (0.32, 0.32, 1.1), 12.0, "water_cooler", ["#E8E8E4", "#7AB8E0"], {},
+        [("office", 0.006), ("medical", 0.003)], "A floor-standing cooler with a blue water bottle upside down on top and two taps.")
+_wash(["mov_towel_dispenser"], "towel_dispenser", "Paper Towel Dispenser", "washroom", (0.3, 0.12, 0.35), 2.0, "towel_dispenser",
+      ["#E8E8E4", "#8A9098"], {}, [("bathroom", 0.003), ("office", 0.002)],
+      "A white box for paper towels screwed to the wall by a basin, a slot along its foot.", material="plastic", wall=True)
+_fur(["mov_napkin_dispenser"], "napkin_dispenser", "Napkin Dispenser", "fixture", (0.15, 0.12, 0.16), 0.6, "napkin_dispenser",
+     ["#C8CCD0", "#F4F2EC"], {"w": 0.15, "d": 0.12, "h": 0.16}, [("store", 0.006)], "A chrome holder of paper napkins from a diner's table.",
+     material="metal")
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
-                     "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings"}
+                     "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings",
+                     "latrine": "a proper toilet"}
 
 # The building a lamp becomes by its kind (FurnitureRules.BuildingOf), and its watts and reach (buildings.json).
 LAMP_BUILDINGS = {"small": "placed_lamp", "post": "placed_post_lamp", "work": "placed_work_light"}
@@ -2726,10 +2787,19 @@ def furniture(c):
         it["description"] = lead + "Set down, fed with logs or charcoal and lit with a flame, it " + \
             {"brazier": "warms those about it, lights the night", "grill": "keeps the hands warm",
              "stove": "warms a room as well as a fireplace"}[spec["fire"]] + " and cooks what a campfire cooks. Put it out to pack it up."
+    elif spec["kind"] in ("washroom", "laundry"):
+        wall = spec["mount"] == "wall"
+        if wall:
+            it["furniture"]["mount"] = "wall"
+        it["deploys"] = "hung_decor" if wall else "placed_furniture"
+        what = "a washroom fitting" if spec["kind"] == "washroom" else "a machine that washes for them"
+        needs = "running water (a water pump with power near its storage)" if spec["kind"] == "washroom" else \
+            "power and running water (a water pump near its storage)"
+        it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} near a settlement's storage, {what} lifts colonists' " \
+            f"morale while the settlement has {needs}."
     elif spec["kind"] == "appliance":
         it["deploys"] = "placed_furniture"
-        it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: " \
-            "toast and hot coffee in the mornings."
+        it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power."
     elif spec["mount"] == "wall":
         it["furniture"]["mount"] = "wall"
         it["deploys"] = "hung_decor"

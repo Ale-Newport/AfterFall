@@ -579,6 +579,17 @@ machine, a hot-dog roller and a popcorn machine (`appliance`) are set down as `p
 `appliances` comfort (1 point, "toast and hot coffee in the mornings"), which counts only while the settlement has power.
 The brazier is made at the workbench from scrap metal and pipe.
 
+**Washrooms and laundry** (`washroom`, `latrine` and `laundry`). Sink units, utility and catering sinks, porcelain and
+low-level toilets (`washroom`) are set down as `placed_furniture`; wall basins, a urinal, a shower set and a paper towel
+dispenser hang on the wall (`hung_decor`). They give the `washroom` comfort (2 points, "a washroom with running water"),
+whose `Needs` is not another comfort but `ComfortStats.RunningWater`: the colony adds that token to the settlement's
+comforts while a complete, switched-on, unbroken electric water pump (machine station `water_pump`) stands within
+`FurnitureRules.Reach` of its storage on a grid with a running generator or stored charge
+(`FurnitureRules.HasRunningWater`, `ColonySystem.PumpRuns`, the same test as the pump's irrigation). A camper's chemical
+toilet (`latrine`) gives `latrine` (1 point, "a proper toilet") with no water. Dishwashers and a washer-dryer
+(`laundry`) give `laundry` (1 point, "dishes and clothes washed by machine"), which needs power and running water. A
+water cooler is a kitchen gadget (`appliance`) and a napkin dispenser a fixture.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

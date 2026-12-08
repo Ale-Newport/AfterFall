@@ -1359,16 +1359,26 @@ namespace Afterfall.Tests
                 if (lamp && (st.Power == null || _s.Content.Building(st.DefId).Light == null)) return "set down, it is no light on the grid";
                 CoolerSpec cooler = _s.Content.Building(st.DefId).Cooler;
                 if (!string.IsNullOrEmpty(def.Furniture.Cold) && (st.Power == null || cooler == null)) return "set down, it is no cold store on the grid";
-                if (kind != null && kind.Powered)
+                bool plumbed = kind != null && kind.Needs == ComfortStats.RunningWater;
+                if (kind != null && (kind.Powered || plumbed))
                 {
-                    // Lamplight is no comfort without power; a fuelled generator gives it.
+                    // Lamplight is no comfort without power, a washroom none without running water; a fuelled generator,
+                    // and a water pump on it, give them.
                     TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
-                    if (Cheered(kind)) return $"'{kind.Reason}' without power";
+                    if (Cheered(kind)) return $"'{kind.Reason}' without power or running water";
                     Power(true);
+                    if (plumbed)
+                    {
+                        TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                        if (Cheered(kind)) return $"'{kind.Reason}' without running water";
+                        string water = Water(true);
+                        if (water != null) return water;
+                    }
                 }
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 bool ok = fixture || Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                Water(false);
                 Power(false);
                 BuildingDefinition built = _s.Content.Building(st.DefId);
                 if (def.Furniture.Kind == FurnitureRules.Cooker)
@@ -1510,6 +1520,22 @@ namespace Afterfall.Tests
                     bag.TryRemove("potato", bag.Count("potato"));
                     bag.TryRemove("matches", bag.Count("matches"));
                 }
+            }
+
+            private Structure _pump;
+
+            /// <summary>Builds (once) a water pump by the settlement on its generator's grid and switches it on, or off.</summary>
+            private string Water(bool on)
+            {
+                if (_pump == null)
+                {
+                    if (!on) return null;
+                    _pump = TestSupport.Build(_s.World, "water_pump", _crate.Position + new Vec3(6f, 0f, 3f));
+                    OpResult wired = _s.ConnectPower(_pump.Id, _generator.Id);
+                    if (!wired.Ok && !_s.World.HasPowerLink(_pump.Id, _generator.Id)) return "the water pump could not be wired to the generator: " + wired.Message;
+                }
+                _pump.Enabled = on;
+                return null;
             }
 
             private Structure _generator;

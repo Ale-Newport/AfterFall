@@ -62,6 +62,7 @@ namespace Afterfall.Services
                 PowerNetworkInfo net = Power.NetworkOf(s.Id);
                 return net != null && (net.RunningGenerators > 0 || net.StoredJoules > 0);
             };
+            Colony.PumpRuns = Farming.PumpHasPower;
             if (Colony.Movement is DirectColonistMovement walk) walk.GroundHeight = p => World.Layout.HeightAt(p.X, p.Z);
             Weather = new WeatherSystem(World, Content, Events);
             Weather.EmitNoise = (p, r, src) => Zombies.Noise.Emit(p, r, Now, src);

@@ -705,5 +705,53 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(packed.Ok, packed.Message);
             Assert.AreEqual(1, bag.Count("coffee_maker"));
         }
+
+        [Test]
+        public void AWashroomAtTheSettlement_CheersItsPeople_OnlyWithRunningWater_AndAChemicalToiletWithout()
+        {
+            GameSession s = Quiet(7137);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Assert.AreEqual(ComfortStats.RunningWater, ComfortStats.KindOf("washroom").Needs);
+            Assert.AreEqual(FurnitureRules.Hung, s.Content.Items.Get("cloakroom_basin").Deploys, "a wall basin hangs on the wall");
+            foreach (string id in new[] { "porcelain_toilet", "kitchen_sink", "washer_dryer", "chemical_toilet" })
+            {
+                Assert.IsTrue(bag.TryAdd(id, 1), id);
+                Vec3 at = crate.Position + new Vec3(-3f + 2f * System.Array.IndexOf(new[] { "porcelain_toilet", "kitchen_sink", "washer_dryer", "chemical_toilet" }, id), 0f, 3f);
+                OpResult set = s.PlaceFromItem(Slot(s, id), at, 0f, new PlacementProbe(), out _);
+                Assert.IsTrue(set.Ok, id + ": " + set.Message);
+            }
+
+            // No water and no power: only the chemical toilet, which needs neither, cheers.
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "latrine"), "a chemical toilet needs no water");
+            Assert.IsFalse(Cheered(c, "washroom"));
+            Assert.IsFalse(Cheered(c, "laundry"));
+
+            // A fuelled generator gives power but no water: still no washroom.
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(0f, 0f, 8f));
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(Cheered(c, "washroom"), "power is not running water");
+
+            // A water pump on the generator's grid by the settlement: running water, a washroom and a washing machine.
+            Structure pump = TestSupport.Build(s.World, "water_pump", gen.Position + new Vec3(3f, 0f, 0f));
+            if (!s.World.HasPowerLink(pump.Id, gen.Id)) Assert.IsTrue(s.ConnectPower(pump.Id, gen.Id).Ok);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "washroom"), string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+            Assert.IsTrue(Cheered(c, "laundry"));
+
+            // The pump switched off, the taps run dry; the generator empty, so does the pump.
+            Assert.IsTrue(s.ToggleEnabled(pump.Id).Ok);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(Cheered(c, "washroom"), "a pump switched off gives no water");
+            Assert.IsTrue(s.ToggleEnabled(pump.Id).Ok);
+            gen.Generator.Fuel.ClearAll();
+            gen.Generator.BufferJoules = 0;
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(Cheered(c, "washroom"), "a pump without power gives no water");
+            Assert.IsTrue(Cheered(c, "latrine"));
+        }
     }
 }

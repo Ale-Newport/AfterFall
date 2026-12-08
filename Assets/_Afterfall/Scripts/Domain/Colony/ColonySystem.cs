@@ -105,6 +105,9 @@ namespace Afterfall.Domain.Colony
         /// <summary>Whether the settlement has power for its screens and players (set by the session from the power networks).</summary>
         public Func<bool> SettlementPowered { get; set; }
 
+        /// <summary>Whether a water pump's grid has power, so it gives the settlement running water (set by the session).</summary>
+        public Func<Structure, bool> PumpRuns { get; set; }
+
         /// <summary>Harvests a gatherer makes before carrying the load home.</summary>
         public const int GatherHarvestsPerTrip = 6;
 
@@ -297,6 +300,8 @@ namespace Afterfall.Domain.Colony
                 }
             // Furniture counts where it stands, near the settlement's storage: a chair in a crate is no seat.
             FurnitureRules.Gather(_world, _content, storages, comforts);
+            // A washroom needs running water: a water pump with power near the storage.
+            if (FurnitureRules.HasRunningWater(_world, _content, storages, PumpRuns)) comforts.Add(ComfortStats.RunningWater);
             bool powered = SettlementPowered != null && SettlementPowered();
             foreach (EntityId id in SortedColonists())
             {

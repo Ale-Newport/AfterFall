@@ -1099,6 +1099,57 @@
   ]
  },
  {
+  "id": "catering_sink",
+  "name": "Catering Sink",
+  "description": "A long stainless double sink on legs with a splashback and a shelf beneath. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_IndustrialSink",
+   "Base.Mov_LargeIndustrialSink"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "CS",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "utility_sink",
+   "colors": [
+    "#B8BCC0",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 1.2,
+    "d": 0.6,
+    "h": 0.9,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 1.2,
+   "depth": 0.6,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "ceramic_range",
   "name": "Ceramic-Top Range",
   "description": "A steel cooker with a smooth black glass hob and a fan oven below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
@@ -1144,6 +1195,61 @@
    {
     "in": "kitchen",
     "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chemical_toilet",
+  "name": "Chemical Toilet",
+  "description": "A camper's toilet: a plastic seat on a tank that lifts off to empty, a pump on its side. Set down near a settlement's storage, a proper toilet lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ChemicalToilet"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "latrine"
+  ],
+  "icon": "CT",
+  "color": "#E8E4D8",
+  "art": {
+   "shape": "chemical_toilet",
+   "colors": [
+    "#E8E4D8",
+    "#3A6A9A"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.45,
+    "h": 0.42
+   }
+  },
+  "furniture": {
+   "kind": "latrine",
+   "width": 0.4,
+   "depth": 0.45,
+   "height": 0.42
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -1313,6 +1419,57 @@
   ]
  },
  {
+  "id": "cloakroom_basin",
+  "name": "Cloakroom Basin",
+  "description": "A small white basin that hangs on the wall, a single tap over it. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WhiteHangingSink"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "CB",
+  "color": "#F2F0EA",
+  "art": {
+   "shape": "wall_basin",
+   "colors": [
+    "#F2F0EA",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.25,
+    "h": 0.3,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.45,
+   "depth": 0.25,
+   "height": 0.3,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "clothes_rack",
   "name": "Clothes Rack",
   "description": "A chrome rail on wheels with clothes on hangers. Set down where it is wanted, the infected must go round it.",
@@ -1364,7 +1521,7 @@
  {
   "id": "coffee_maker",
   "name": "Drip Coffee Maker",
-  "description": "A black filter coffee maker with a glass jug on its warming plate. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "description": "A black filter coffee maker with a glass jug on its warming plate. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -1937,6 +2094,57 @@
   ]
  },
  {
+  "id": "dishwasher",
+  "name": "Dishwasher",
+  "description": "A kitchen dishwasher with a drop-down door, a control strip along its top and a plinth below. Set down near a settlement's storage, a machine that washes for them lifts colonists' morale while the settlement has power and running water (a water pump near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BrownDishwasher",
+   "Base.Mov_MetalDishwasher"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "laundry"
+  ],
+  "icon": "D",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "dishwasher",
+   "colors": [
+    "#E8E6E0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.85,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "laundry",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 0.85
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "display_counter",
   "name": "Display Counter",
   "description": "A shop counter with a glass display case on top. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
@@ -2341,7 +2549,7 @@
  {
   "id": "espresso_machine",
   "name": "Espresso Machine",
-  "description": "A steel espresso machine with a pressure gauge, a steam wand and a group head. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "description": "A steel espresso machine with a pressure gauge, a steam wand and a group head. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3262,7 +3470,7 @@
  {
   "id": "hot_dog_roller",
   "name": "Hot Dog Roller",
-  "description": "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "description": "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -3571,6 +3779,56 @@
    "cooker": "range"
   },
   "deploys": "placed_cooker",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_sink",
+  "name": "Kitchen Sink Unit",
+  "description": "A white cupboard with a steel basin and drainer set in its top and a swan-neck tap. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WhiteSink"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "KS",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "sink_unit",
+   "colors": [
+    "#E8E4DA",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.6,
+    "h": 0.9,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.8,
+   "depth": 0.6,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
   "loot": [
    {
     "in": "kitchen",
@@ -4064,6 +4322,56 @@
    {
     "in": "barn",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "low_level_toilet",
+  "name": "Low-Level Toilet",
+  "description": "A plain toilet with a slim cistern on a short pipe behind it, its lever at the side. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_LowToilet"
+  ],
+  "maxStack": 1,
+  "weight": 24.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "LT",
+  "color": "#E8ECEE",
+  "art": {
+   "shape": "toilet",
+   "colors": [
+    "#E8ECEE",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.6,
+    "h": 0.85,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.4,
+   "depth": 0.6,
+   "height": 0.85
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -4877,6 +5185,55 @@
   ]
  },
  {
+  "id": "napkin_dispenser",
+  "name": "Napkin Dispenser",
+  "description": "A chrome holder of paper napkins from a diner's table. Set down where it is wanted.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_NapkinDispenser"
+  ],
+  "maxStack": 1,
+  "weight": 0.6,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "ND",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "napkin_dispenser",
+   "colors": [
+    "#C8CCD0",
+    "#F4F2EC"
+   ],
+   "p": {
+    "w": 0.15,
+    "d": 0.12,
+    "h": 0.16
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.15,
+   "depth": 0.12,
+   "height": 0.16
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.006,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "neon_sign",
   "name": "Neon Sign",
   "description": "Pink and blue glass tubes on a black board: a star and a wave. Dark without power. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -5331,6 +5688,56 @@
   "deploys": "placed_furniture"
  },
  {
+  "id": "pass_through_dishwasher",
+  "name": "Pass-Through Dishwasher",
+  "description": "A stainless catering dishwasher whose hood lifts on a handle to slide racks of plates through. Set down near a settlement's storage, a machine that washes for them lifts colonists' morale while the settlement has power and running water (a water pump near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_IndustrialDishwasher"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "laundry"
+  ],
+  "icon": "PD",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "dishwasher",
+   "colors": [
+    "#B8BCC0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.75,
+    "h": 1.5,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "laundry",
+   "width": 0.7,
+   "depth": 0.75,
+   "height": 1.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "patio_table",
   "name": "Patio Table",
   "description": "A low white plastic garden table. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
@@ -5710,7 +6117,7 @@
  {
   "id": "popcorn_machine",
   "name": "Popcorn Machine",
-  "description": "A red popcorn machine with a glass cabinet and a kettle hung in its top. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "description": "A red popcorn machine with a glass cabinet and a kettle hung in its top. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "other",
@@ -5751,6 +6158,107 @@
    {
     "in": "store",
     "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "porcelain_toilet",
+  "name": "Porcelain Toilet",
+  "description": "A close-coupled white toilet with its cistern on the back and a chrome flush lever. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FancyToilet"
+  ],
+  "maxStack": 1,
+  "weight": 26.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "PT",
+  "color": "#F4F2EC",
+  "art": {
+   "shape": "toilet",
+   "colors": [
+    "#F4F2EC",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.7,
+    "h": 0.8,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.4,
+   "depth": 0.7,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "porcelain_wall_basin",
+  "name": "Porcelain Wall Basin",
+  "description": "A scalloped porcelain basin hung on the wall, with brass cross-head taps and a brass trap. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FancyHangingSink"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "PW",
+  "color": "#F4F0E4",
+  "art": {
+   "shape": "wall_basin",
+   "colors": [
+    "#F4F0E4",
+    "#C8A048"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.25,
+    "h": 0.35,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.6,
+   "depth": 0.25,
+   "height": 0.35,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -7040,6 +7548,56 @@
   ]
  },
  {
+  "id": "shower_set",
+  "name": "Shower Set",
+  "description": "A chrome riser rail with a hand shower on it, a hose and a mixer valve, screwed to the wall. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WallShower"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "SS",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "shower_set",
+   "colors": [
+    "#C8CCD0",
+    "#E8E8E4"
+   ],
+   "p": {
+    "w": 0.3,
+    "d": 0.2,
+    "h": 1.2
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.3,
+   "depth": 0.2,
+   "height": 1.2,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "small_chest",
   "name": "Small Chest",
   "description": "A wooden chest with a rounded lid, iron straps and a hasp. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
@@ -7554,6 +8112,62 @@
   ]
  },
  {
+  "id": "steel_sink_unit",
+  "name": "Steel Sink Unit",
+  "description": "A stainless steel unit of two basins over a cupboard, a mixer tap between them. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ChromeSink"
+  ],
+  "maxStack": 1,
+  "weight": 34.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "SS",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "sink_unit",
+   "colors": [
+    "#B8BCC0",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.6,
+    "h": 0.9,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 1.0,
+   "depth": 0.6,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "still_life_painting",
   "name": "Still Life",
   "description": "A blue vase of bright flowers on a dark table. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -7860,7 +8474,7 @@
  {
   "id": "toaster",
   "name": "Toaster",
-  "description": "A chrome two-slot toaster with a lever down its side. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "description": "A chrome two-slot toaster with a lever down its side. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
   "category": "Construction",
   "family": "furniture",
   "subcategory": "appliance",
@@ -7963,6 +8577,62 @@
   ]
  },
  {
+  "id": "towel_dispenser",
+  "name": "Paper Towel Dispenser",
+  "description": "A white box for paper towels screwed to the wall by a basin, a slot along its foot. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_TowelDispenser"
+  ],
+  "maxStack": 1,
+  "weight": 2.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "PT",
+  "color": "#E8E8E4",
+  "art": {
+   "shape": "towel_dispenser",
+   "colors": [
+    "#E8E8E4",
+    "#8A9098"
+   ],
+   "p": {
+    "w": 0.3,
+    "d": 0.12,
+    "h": 0.35
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.3,
+   "depth": 0.12,
+   "height": 0.35,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "trophy_cup",
   "name": "Trophy Cup",
   "description": "A gold-painted cup on a wooden plinth, from some forgotten tournament. Set down near a settlement's storage, a decoration lifts colonists' morale.",
@@ -8048,6 +8718,62 @@
    "height": 2.0
   },
   "deploys": "placed_furniture"
+ },
+ {
+  "id": "utility_sink",
+  "name": "Utility Sink",
+  "description": "A deep dark basin on four steel legs, a long-necked tap over it, the kind a workshop scrubs up at. Set down near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DarkIndustrialSink"
+  ],
+  "maxStack": 1,
+  "weight": 16.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "US",
+  "color": "#3A3E42",
+  "art": {
+   "shape": "utility_sink",
+   "colors": [
+    "#3A3E42",
+    "#B8BCC0"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.55,
+    "h": 0.9,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.6,
+   "depth": 0.55,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
  },
  {
   "id": "wall_cabinet",
@@ -8265,6 +8991,56 @@
   ]
  },
  {
+  "id": "wall_urinal",
+  "name": "Urinal",
+  "description": "A white bowl that hangs on the wall with a chrome flush pipe over it. Hung on a wall near a settlement's storage, a washroom fitting lifts colonists' morale while the settlement has running water (a water pump with power near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Urinal"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "washroom"
+  ],
+  "icon": "U",
+  "color": "#F2F2EE",
+  "art": {
+   "shape": "urinal",
+   "colors": [
+    "#F2F2EE",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.36,
+    "d": 0.25,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "washroom",
+   "width": 0.36,
+   "depth": 0.25,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.001,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "warning_sign",
   "name": "Warning Sign",
   "description": "A yellow diamond with a black exclamation mark. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -8315,6 +9091,116 @@
    {
     "in": "workshop",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "washer_dryer",
+  "name": "Washer-Dryer",
+  "description": "A front-loading washing machine that dries as well, with a round glass door and a dial. Set down near a settlement's storage, a machine that washes for them lifts colonists' morale while the settlement has power and running water (a water pump near its storage).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlueComboWasherDryer"
+  ],
+  "maxStack": 1,
+  "weight": 52.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "laundry"
+  ],
+  "icon": "W",
+  "color": "#E8E8E4",
+  "art": {
+   "shape": "washing_machine",
+   "colors": [
+    "#E8E8E4",
+    "#3A6A9A"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.85
+   }
+  },
+  "furniture": {
+   "kind": "laundry",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 0.85
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "water_cooler",
+  "name": "Water Cooler",
+  "description": "A floor-standing cooler with a blue water bottle upside down on top and two taps. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WaterDispenser"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "appliance",
+   "furniture"
+  ],
+  "icon": "WC",
+  "color": "#E8E8E4",
+  "art": {
+   "shape": "water_cooler",
+   "colors": [
+    "#E8E8E4",
+    "#7AB8E0"
+   ],
+   "p": {
+    "w": 0.32,
+    "d": 0.32,
+    "h": 1.1
+   }
+  },
+  "furniture": {
+   "kind": "appliance",
+   "width": 0.32,
+   "depth": 0.32,
+   "height": 1.1
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.006,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "medical",
+    "weight": 0.003,
     "min": 1,
     "max": 1
    }

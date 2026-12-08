@@ -407,6 +407,12 @@ namespace Afterfall.Domain.Items
         /// <summary>One of the <see cref="Kinds"/>.</summary>
         public string Kind { get; set; } = "";
 
+        /// <summary>
+        /// Not a comfort but a condition some comforts need (<see cref="ComfortKind.Needs"/>): the settlement has running
+        /// water, a water pump with power near its storage (<see cref="FurnitureRules.HasRunningWater"/>).
+        /// </summary>
+        public const string RunningWater = "running_water";
+
         /// <summary>Every comfort kind: its id, the morale it adds and how colonists put it.</summary>
         public static readonly ComfortKind[] Kinds =
         {
@@ -438,6 +444,9 @@ namespace Afterfall.Domain.Items
             new ComfortKind("memorials", 1f, "a place to remember the dead"),
             new ComfortKind("lamps", 1f, "lamplight in the evenings", true),
             new ComfortKind("appliances", 1f, "toast and hot coffee in the mornings", true),
+            new ComfortKind("washroom", 2f, "a washroom with running water", false, RunningWater),
+            new ComfortKind("latrine", 1f, "a proper toilet"),
+            new ComfortKind("laundry", 1f, "dishes and clothes washed by machine", true, RunningWater),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

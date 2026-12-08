@@ -11609,6 +11609,20 @@
       "usedBy": [],
       "errors": []
     },
+    "catering_sink": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "cauliflower": {
       "registered": true,
       "inventory": true,
@@ -12306,6 +12320,21 @@
       ],
       "sources": [
         "loot:kitchen",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "chemical_toilet": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
         "loot:store"
       ],
       "usedBy": [],
@@ -14185,6 +14214,20 @@
       ],
       "sources": [
         "loot:counter",
+        "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "cloakroom_basin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
         "loot:general"
       ],
       "usedBy": [],
@@ -17637,6 +17680,20 @@
       "sources": [
         "loot:counter",
         "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "dishwasher": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -30761,6 +30818,20 @@
       "usedBy": [],
       "errors": []
     },
+    "kitchen_sink": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "kitchen_tongs": {
       "registered": true,
       "inventory": true,
@@ -32873,6 +32944,20 @@
         "loot:barn",
         "loot:toolbox",
         "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "low_level_toilet": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom"
       ],
       "usedBy": [],
       "errors": []
@@ -35747,6 +35832,20 @@
       ],
       "errors": []
     },
+    "napkin_dispenser": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "necklace": {
       "registered": true,
       "inventory": true,
@@ -38610,6 +38709,20 @@
       "usedBy": [],
       "errors": []
     },
+    "pass_through_dishwasher": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "passport": {
       "registered": true,
       "inventory": true,
@@ -40978,6 +41091,34 @@
         "loot:kitchen",
         "loot:office",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "porcelain_toilet": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "porcelain_wall_basin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general"
       ],
       "usedBy": [],
       "errors": []
@@ -47177,6 +47318,20 @@
       "usedBy": [],
       "errors": []
     },
+    "shower_set": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "shrimp": {
       "registered": true,
       "inventory": true,
@@ -50262,6 +50417,21 @@
         "recipe:crucible_steel",
         "recipe:crucible_small_steel"
       ],
+      "errors": []
+    },
+    "steel_sink_unit": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:store"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "steel_slug": {
@@ -53409,6 +53579,21 @@
       "usedBy": [],
       "errors": []
     },
+    "towel_dispenser": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom",
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "town_map": {
       "registered": true,
       "inventory": true,
@@ -55396,6 +55581,21 @@
       "usedBy": [],
       "errors": []
     },
+    "utility_sink": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "vambrace": {
       "registered": true,
       "inventory": true,
@@ -56427,6 +56627,20 @@
       "usedBy": [],
       "errors": []
     },
+    "wall_urinal": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "wallet": {
       "registered": true,
       "inventory": true,
@@ -56589,6 +56803,21 @@
       "usedBy": [],
       "errors": []
     },
+    "washer_dryer": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom",
+        "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "water_bottle": {
       "registered": true,
       "inventory": true,
@@ -56648,6 +56877,21 @@
         "recipe:mix_dough",
         "recipe:dye_tshirt_tiedye"
       ],
+      "errors": []
+    },
+    "water_cooler": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical",
+        "loot:office"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "water_dish": {

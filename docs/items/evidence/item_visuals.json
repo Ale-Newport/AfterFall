@@ -98,6 +98,7 @@
     "chair",
     "charcoal",
     "cheese",
+    "chemical_toilet",
     "chess_piece",
     "chest_freezer",
     "chisel",
@@ -146,6 +147,7 @@
     "dice",
     "diploma",
     "disc",
+    "dishwasher",
     "display_fridge",
     "display_skeleton",
     "doghouse",
@@ -335,6 +337,7 @@
     "mushroom",
     "nails",
     "nameplate",
+    "napkin_dispenser",
     "necklace",
     "needle",
     "net",
@@ -463,7 +466,9 @@
     "shopping_bag",
     "shorts",
     "shovel",
+    "shower_set",
     "sickle",
+    "sink_unit",
     "skewers",
     "skirt",
     "skull",
@@ -530,6 +535,7 @@
     "tire_piece",
     "tire_pump",
     "toaster",
+    "toilet",
     "tongs",
     "tongue_depressor",
     "tool_chest",
@@ -539,6 +545,7 @@
     "torch",
     "tote",
     "towel",
+    "towel_dispenser",
     "toy_block",
     "toy_car",
     "toy_plane",
@@ -557,13 +564,16 @@
     "umbrella",
     "umbrella_open",
     "underwear",
+    "urinal",
     "utensil",
+    "utility_sink",
     "vase",
     "vest",
     "vial",
     "video_tape",
     "violin",
     "walkie_talkie",
+    "wall_basin",
     "wall_cabinet",
     "wall_clock",
     "wall_flag",
@@ -574,7 +584,9 @@
     "wall_sign",
     "wallet",
     "wallpaper_roll",
+    "washing_machine",
     "watch",
+    "water_cooler",
     "watering_can",
     "wax",
     "whisk",
@@ -6746,6 +6758,15 @@
       "iconCoverage": 0.5,
       "problem": null
     },
+    "catering_sink": {
+      "shape": "utility_sink",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 552,
+      "iconCoverage": 0.404,
+      "problem": null
+    },
     "cauliflower": {
       "shape": "leafy",
       "standIn": false,
@@ -7113,6 +7134,15 @@
       "handDrawn": false,
       "triangles": 312,
       "iconCoverage": 0.352,
+      "problem": null
+    },
+    "chemical_toilet": {
+      "shape": "chemical_toilet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 976,
+      "iconCoverage": 0.503,
       "problem": null
     },
     "cherry": {
@@ -8076,6 +8106,15 @@
       "handDrawn": false,
       "triangles": 695,
       "iconCoverage": 0.201,
+      "problem": null
+    },
+    "cloakroom_basin": {
+      "shape": "wall_basin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 464,
+      "iconCoverage": 0.293,
       "problem": null
     },
     "closed_umbrella": {
@@ -9876,6 +9915,15 @@
       "handDrawn": false,
       "triangles": 591,
       "iconCoverage": 0.32,
+      "problem": null
+    },
+    "dishwasher": {
+      "shape": "dishwasher",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 120,
+      "iconCoverage": 0.434,
       "problem": null
     },
     "disinfectant": {
@@ -17033,6 +17081,15 @@
       "iconCoverage": 0.461,
       "problem": null
     },
+    "kitchen_sink": {
+      "shape": "sink_unit",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 408,
+      "iconCoverage": 0.381,
+      "problem": null
+    },
     "kitchen_tongs": {
       "shape": "tongs",
       "standIn": false,
@@ -18102,6 +18159,15 @@
       "handDrawn": false,
       "triangles": 464,
       "iconCoverage": 0.197,
+      "problem": null
+    },
+    "low_level_toilet": {
+      "shape": "toilet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1052,
+      "iconCoverage": 0.234,
       "problem": null
     },
     "lug_wrench": {
@@ -19650,6 +19716,15 @@
       "handDrawn": false,
       "triangles": 36,
       "iconCoverage": 0.368,
+      "problem": null
+    },
+    "napkin_dispenser": {
+      "shape": "napkin_dispenser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 60,
+      "iconCoverage": 0.453,
       "problem": null
     },
     "necklace": {
@@ -21209,6 +21284,15 @@
       "iconCoverage": 0.219,
       "problem": null
     },
+    "pass_through_dishwasher": {
+      "shape": "dishwasher",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 324,
+      "iconCoverage": 0.278,
+      "problem": null
+    },
     "passport": {
       "shape": "card",
       "standIn": false,
@@ -22449,6 +22533,24 @@
       "handDrawn": false,
       "triangles": 180,
       "iconCoverage": 0.202,
+      "problem": null
+    },
+    "porcelain_toilet": {
+      "shape": "toilet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1028,
+      "iconCoverage": 0.261,
+      "problem": null
+    },
+    "porcelain_wall_basin": {
+      "shape": "wall_basin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 580,
+      "iconCoverage": 0.271,
       "problem": null
     },
     "pork": {
@@ -25772,6 +25874,15 @@
       "iconCoverage": 0.092,
       "problem": null
     },
+    "shower_set": {
+      "shape": "shower_set",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 416,
+      "iconCoverage": 0.069,
+      "problem": null
+    },
     "shrimp": {
       "shape": "crab",
       "standIn": false,
@@ -27372,6 +27483,15 @@
       "handDrawn": false,
       "triangles": 688,
       "iconCoverage": 0.288,
+      "problem": null
+    },
+    "steel_sink_unit": {
+      "shape": "sink_unit",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 312,
+      "iconCoverage": 0.464,
       "problem": null
     },
     "steel_slug": {
@@ -28976,6 +29096,15 @@
       "iconCoverage": 0.261,
       "problem": null
     },
+    "towel_dispenser": {
+      "shape": "towel_dispenser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 300,
+      "iconCoverage": 0.433,
+      "problem": null
+    },
     "town_map": {
       "shape": "map",
       "standIn": false,
@@ -30065,6 +30194,15 @@
       "iconCoverage": 0.207,
       "problem": null
     },
+    "utility_sink": {
+      "shape": "utility_sink",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 368,
+      "iconCoverage": 0.226,
+      "problem": null
+    },
     "vambrace": {
       "shape": "pads",
       "standIn": false,
@@ -30623,6 +30761,15 @@
       "iconCoverage": 0.245,
       "problem": null
     },
+    "wall_urinal": {
+      "shape": "urinal",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 356,
+      "iconCoverage": 0.341,
+      "problem": null
+    },
     "wallet": {
       "shape": "wallet",
       "standIn": false,
@@ -30713,6 +30860,15 @@
       "iconCoverage": 0.208,
       "problem": null
     },
+    "washer_dryer": {
+      "shape": "washing_machine",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 792,
+      "iconCoverage": 0.425,
+      "problem": null
+    },
     "water_bottle": {
       "shape": "",
       "standIn": true,
@@ -30720,6 +30876,15 @@
       "handDrawn": true,
       "triangles": 120,
       "iconCoverage": 0.463,
+      "problem": null
+    },
+    "water_cooler": {
+      "shape": "water_cooler",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 600,
+      "iconCoverage": 0.21,
       "problem": null
     },
     "water_dish": {
