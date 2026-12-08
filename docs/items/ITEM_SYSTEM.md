@@ -537,6 +537,17 @@ in it, it can be designated, and a padlock fits it. It cheers nobody, and it is 
 unpadlocked ("Empty the filing cabinet first."). A small chest, a pine cabinet, a chest of drawers, a bookcase, wall
 shelves and a supply crate are made at the workbench.
 
+**Lamps** (`lamp`, `FurnitureStats.Lamp`). A floor lamp, a garden globe lamp and a bollard light (`small`) are set down
+as `placed_lamp` (40 W, lighting 8 m about it); a lantern post and a globe post lamp (`post`) as `placed_post_lamp`
+(60 W, 14 m), which also carries the grid's cable 8 m on; a builder's work light (`work`) as `placed_work_light`
+(150 W, 22 m). Set down, a lamp is a light on the grid like a built lamp: it is wired to the nearest electrical
+structure within a cable's reach (`PowerLinker.AutoConnect`), lights at night while there is power, and is switched on
+and off with E under its own name ("[E] Switch off Lantern Post"); by day it is "Off (daylight)". While it is lit its
+glass glows and a point light shines from near its top. A lit lamp at night draws the infected's attention like any
+other. Near the settlement's storage, lamps give the `lamps` comfort (1 point, "lamplight in the evenings"), which counts
+only while the settlement has power. Packed up, its cable comes away with it. A floor lamp and a work light are made at
+the workbench.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

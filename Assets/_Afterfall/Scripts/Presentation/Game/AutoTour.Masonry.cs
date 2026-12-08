@@ -95,7 +95,7 @@ namespace Afterfall.Presentation
                 int flour = bag.Count("flour");
                 OpResult milled = s.Craft("mill_flour_wheat");
                 RecipeDefinition r = s.Content.Recipe("mill_flour_wheat");
-                yield return Seconds((r != null ? r.Duration : 10f) + 1f);
+                yield return Until(() => bag.Count("flour") > flour, ((r != null ? r.Duration : 10f) + 1f) * 3f);
                 Check(milled.Ok && bag.Count("flour") == flour + 1, $"The quern milled ten wheat sheaves into flour ({milled.Message})");
             }
 

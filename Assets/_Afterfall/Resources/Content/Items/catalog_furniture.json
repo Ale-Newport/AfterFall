@@ -615,6 +615,57 @@
   ]
  },
  {
+  "id": "bollard_light",
+  "name": "Bollard Light",
+  "description": "A squat steel bollard with a band of light near its top, for lighting a path. Set down within a cable's reach of a settlement's grid, it lights 8 m about it at night while there is power, drawing 40 W. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "lighting",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ModernOutdoorLamp"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "lamp"
+  ],
+  "icon": "BL",
+  "color": "#4A4E54",
+  "art": {
+   "shape": "post_lamp",
+   "colors": [
+    "#4A4E54",
+    "#F0F2EE"
+   ],
+   "p": {
+    "w": 0.2,
+    "d": 0.2,
+    "h": 0.8,
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "lamp",
+   "width": 0.2,
+   "depth": 0.2,
+   "height": 0.8,
+   "lamp": "small"
+  },
+  "deploys": "placed_lamp",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "bonsai",
   "name": "Bonsai Tree",
   "description": "A tiny gnarled tree in a shallow tray. Set down near a settlement's storage, something green growing lifts colonists' morale.",
@@ -2062,6 +2113,67 @@
   ]
  },
  {
+  "id": "floor_lamp",
+  "name": "Floor Lamp",
+  "description": "A standing lamp with a cloth drum shade on a slim black stem. Set down within a cable's reach of a settlement's grid, it lights 8 m about it at night while there is power, drawing 40 W. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "lighting",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Lamp1",
+   "Base.Mov_Lamp2",
+   "Base.Mov_Lamp3",
+   "Base.Mov_Lamp4",
+   "Base.Mov_Lamp5",
+   "Base.Mov_Lamp6"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "lamp"
+  ],
+  "icon": "FL",
+  "color": "#E8DCC0",
+  "art": {
+   "shape": "floor_lamp",
+   "colors": [
+    "#E8DCC0",
+    "#3A3A3C"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.4,
+    "h": 1.6
+   }
+  },
+  "furniture": {
+   "kind": "lamp",
+   "width": 0.4,
+   "depth": 0.4,
+   "height": 1.6,
+   "lamp": "small"
+  },
+  "deploys": "placed_lamp",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "folding_chair",
   "name": "Folding Chair",
   "description": "A folding steel chair, the kind stacked in halls. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -2383,6 +2495,63 @@
   ]
  },
  {
+  "id": "garden_globe_lamp",
+  "name": "Garden Globe Lamp",
+  "description": "An oval glass globe on a short green garden post. Set down within a cable's reach of a settlement's grid, it lights 8 m about it at night while there is power, drawing 40 W. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "lighting",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_OvalOutdoorLamp"
+  ],
+  "maxStack": 1,
+  "weight": 7.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "lamp"
+  ],
+  "icon": "GG",
+  "color": "#3A4A3A",
+  "art": {
+   "shape": "post_lamp",
+   "colors": [
+    "#3A4A3A",
+    "#F4ECD0"
+   ],
+   "p": {
+    "w": 0.28,
+    "d": 0.28,
+    "h": 1.1,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "lamp",
+   "width": 0.28,
+   "depth": 0.28,
+   "height": 1.1,
+   "lamp": "small"
+  },
+  "deploys": "placed_lamp",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "garden_gnome",
   "name": "Garden Gnome",
   "description": "A bearded gnome in a red hat, smiling at nothing. Set down near a settlement's storage, a decoration lifts colonists' morale.",
@@ -2427,6 +2596,57 @@
    {
     "in": "store",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "globe_post_lamp",
+  "name": "Globe Post Lamp",
+  "description": "A white glass globe on a tall grey post. Set down within a cable's reach of a settlement's grid, it lights 14 m about it at night while there is power, drawing 60 W; a lamp post also carries the cable 8 m on. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "lighting",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_RoundOutdoorLamp"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "lamp"
+  ],
+  "icon": "GP",
+  "color": "#6A6E72",
+  "art": {
+   "shape": "post_lamp",
+   "colors": [
+    "#6A6E72",
+    "#F2F0E8"
+   ],
+   "p": {
+    "w": 0.3,
+    "d": 0.3,
+    "h": 2.4,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "lamp",
+   "width": 0.3,
+   "depth": 0.3,
+   "height": 2.4,
+   "lamp": "post"
+  },
+  "deploys": "placed_post_lamp",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -2729,6 +2949,57 @@
    {
     "in": "store",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lantern_post",
+  "name": "Lantern Post",
+  "description": "A black lantern of four glass sides on a fluted garden post. Set down within a cable's reach of a settlement's grid, it lights 14 m about it at night while there is power, drawing 60 W; a lamp post also carries the cable 8 m on. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "lighting",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FancyOutdoorLamp"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "lamp"
+  ],
+  "icon": "LP",
+  "color": "#2A2A2C",
+  "art": {
+   "shape": "post_lamp",
+   "colors": [
+    "#2A2A2C",
+    "#F4E8C0"
+   ],
+   "p": {
+    "w": 0.3,
+    "d": 0.3,
+    "h": 2.2,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "lamp",
+   "width": 0.3,
+   "depth": 0.3,
+   "height": 2.2,
+   "lamp": "post"
+  },
+  "deploys": "placed_post_lamp",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -7497,6 +7768,56 @@
    {
     "in": "workshop",
     "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "work_light",
+  "name": "Work Light",
+  "description": "Twin halogen heads on a yellow tripod, the kind builders light a site with. Set down within a cable's reach of a settlement's grid, it lights 22 m about it at night while there is power, drawing 150 W. With power at the settlement, lamplight in the evenings lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "lighting",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_LightConstruction"
+  ],
+  "maxStack": 1,
+  "weight": 10.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "lamp"
+  ],
+  "icon": "WL",
+  "color": "#E8B830",
+  "art": {
+   "shape": "work_light",
+   "colors": [
+    "#E8B830",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.7,
+    "h": 1.8
+   }
+  },
+  "furniture": {
+   "kind": "lamp",
+   "width": 0.7,
+   "depth": 0.7,
+   "height": 1.8,
+   "lamp": "work"
+  },
+  "deploys": "placed_work_light",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }

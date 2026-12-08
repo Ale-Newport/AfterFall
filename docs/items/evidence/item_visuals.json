@@ -192,6 +192,7 @@
     "flashlight",
     "flask",
     "fleshing_tool",
+    "floor_lamp",
     "flowers",
     "foam",
     "folding_barricade",
@@ -392,6 +393,7 @@
     "pocketwatch",
     "pole",
     "poncho",
+    "post_lamp",
     "poster",
     "pot",
     "potato",
@@ -567,6 +569,7 @@
     "whistle",
     "windshield",
     "wire_coil",
+    "work_light",
     "wrap",
     "wrench",
     "yarn",
@@ -3758,6 +3761,15 @@
       "handDrawn": false,
       "triangles": 2448,
       "iconCoverage": 0.231,
+      "problem": null
+    },
+    "bollard_light": {
+      "shape": "post_lamp",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 320,
+      "iconCoverage": 0.166,
       "problem": null
     },
     "bolt_cutters": {
@@ -11482,6 +11494,15 @@
       "iconCoverage": 0.114,
       "problem": null
     },
+    "floor_lamp": {
+      "shape": "floor_lamp",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 712,
+      "iconCoverage": 0.076,
+      "problem": null
+    },
     "flour": {
       "shape": "sack",
       "standIn": false,
@@ -11921,6 +11942,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.111,
+      "problem": null
+    },
+    "garden_globe_lamp": {
+      "shape": "post_lamp",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 600,
+      "iconCoverage": 0.108,
       "problem": null
     },
     "garden_gnome": {
@@ -12614,6 +12644,15 @@
       "handDrawn": false,
       "triangles": 96,
       "iconCoverage": 0.319,
+      "problem": null
+    },
+    "globe_post_lamp": {
+      "shape": "post_lamp",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 672,
+      "iconCoverage": 0.063,
       "problem": null
     },
     "glove_box": {
@@ -17132,6 +17171,15 @@
       "handDrawn": false,
       "triangles": 984,
       "iconCoverage": 0.287,
+      "problem": null
+    },
+    "lantern_post": {
+      "shape": "post_lamp",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 392,
+      "iconCoverage": 0.076,
       "problem": null
     },
     "lantern_propane": {
@@ -31172,6 +31220,15 @@
       "handDrawn": false,
       "triangles": 1040,
       "iconCoverage": 0.14,
+      "problem": null
+    },
+    "work_light": {
+      "shape": "work_light",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 768,
+      "iconCoverage": 0.085,
       "problem": null
     },
     "worm": {

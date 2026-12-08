@@ -5957,6 +5957,20 @@
       "usedBy": [],
       "errors": []
     },
+    "bollard_light": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "bolt_cutters": {
       "registered": true,
       "inventory": true,
@@ -14191,6 +14205,7 @@
         "recipe:build_curtains",
         "recipe:build_deck_chair",
         "recipe:build_dining_chair",
+        "recipe:build_floor_lamp",
         "recipe:build_futon",
         "recipe:build_long_curtains",
         "recipe:build_scarecrow",
@@ -15259,6 +15274,8 @@
       ],
       "usedBy": [
         "recipe:electric_motor",
+        "recipe:build_floor_lamp",
+        "recipe:build_work_light",
         "build:workshop",
         "build:generator",
         "build:power_pole",
@@ -20702,6 +20719,22 @@
       "usedBy": [],
       "errors": []
     },
+    "floor_lamp": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:study",
+        "recipe:build_floor_lamp"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "flour": {
       "registered": true,
       "inventory": true,
@@ -21520,6 +21553,21 @@
         "loot:barn",
         "loot:general",
         "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "garden_globe_lamp": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -22725,6 +22773,20 @@
         "loot:general",
         "loot:office",
         "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "globe_post_lamp": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -31013,6 +31075,20 @@
       "usedBy": [],
       "errors": []
     },
+    "lantern_post": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "lantern_propane": {
       "registered": true,
       "inventory": true,
@@ -31951,7 +32027,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "material"
       ],
       "sources": [
         "loot:electrical",
@@ -31959,7 +32036,10 @@
         "loot:office",
         "recipe:unpack_light_bulb_box"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:build_floor_lamp",
+        "recipe:build_work_light"
+      ],
       "errors": []
     },
     "light_bulb_box": {
@@ -34363,9 +34443,11 @@
         "recipe:metal_pipe"
       ],
       "usedBy": [
+        "recipe:build_floor_lamp",
         "recipe:build_folding_chair",
         "recipe:build_long_curtains",
         "recipe:build_steel_counter",
+        "recipe:build_work_light",
         "build:water_pump",
         "build:lightning_rod"
       ],
@@ -43954,6 +44036,7 @@
         "recipe:build_street_mailbox",
         "recipe:build_wall_shelves",
         "recipe:build_wooden_barrel",
+        "recipe:build_work_light",
         "build:generator",
         "build:lamp",
         "build:battery_bank",
@@ -57646,6 +57729,21 @@
       "usedBy": [
         "recipe:make_yarn_from_wool"
       ],
+      "errors": []
+    },
+    "work_light": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:workshop",
+        "recipe:build_work_light"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "worm": {

@@ -98,9 +98,11 @@ namespace Afterfall.Presentation
         public OpResult FromItemAt(BuildingDefinition def, int slot, Vector3 point, float yaw, out Structure structure)
         {
             structure = null;
+            Inventory bag = _gc.Session.Player.Inventory;
+            if (slot < 0 || slot >= bag.SlotCount || bag.GetSlot(slot).IsEmpty) return OpResult.Fail("no_item", "There is nothing in that slot to set down.");
             CreateGhost(def);
             _itemSlot = slot;
-            _itemId = _gc.Session.Player.Inventory.GetSlot(slot).ItemId;
+            _itemId = bag.GetSlot(slot).ItemId;
             GhostItemModel();
             _yaw = yaw;
             OpResult r;

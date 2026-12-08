@@ -2546,9 +2546,37 @@ _store(["mov_military_crate"], "army_supply_crate", "Army Supply Crate", (0.9, 0
        [], "An olive crate of planks with rope handles and a pale band stencilled across its face.",
        recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
 
+# Batch 25: lamps. Set down at a settlement, a lamp joins the grid at the nearest electrical structure and lights at
+# night while there is power, drawing its watts; it draws the infected's attention like any lit lamp. `lamp` picks the
+# building: small (40 W, 8 m), post (60 W, 14 m) or work (150 W, 22 m).
+def _lamp(keys, fid, name, size, weight, shape, colors, lamp, p=None, loot=(), desc="", material="metal", recipe=None):
+    w, d, h = size
+    _fur(keys, fid, name, "lamp", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material, recipe)
+    FURNITURE[fid]["lamp"] = lamp
+
+
+_lamp(["mov_lamp"], "floor_lamp", "Floor Lamp", (0.4, 0.4, 1.6), 6.0, "floor_lamp", ["#E8DCC0", "#3A3A3C"], "small", {},
+      [("store", 0.01), ("study", 0.01)], "A standing lamp with a cloth drum shade on a slim black stem.",
+      recipe=([("metal_pipe", 1), ("copper_wire", 2), ("light_bulb", 1), ("cloth", 1)], ("screw",)))
+_lamp(["mov_fancy_outdoor_lamp"], "lantern_post", "Lantern Post", (0.3, 0.3, 2.2), 14.0, "post_lamp", ["#2A2A2C", "#F4E8C0"], "post",
+      {"kind": 0}, [("store", 0.004)], "A black lantern of four glass sides on a fluted garden post.")
+_lamp(["mov_round_outdoor_lamp"], "globe_post_lamp", "Globe Post Lamp", (0.3, 0.3, 2.4), 12.0, "post_lamp", ["#6A6E72", "#F2F0E8"],
+      "post", {"kind": 1}, [("store", 0.004)], "A white glass globe on a tall grey post.")
+_lamp(["mov_oval_outdoor_lamp"], "garden_globe_lamp", "Garden Globe Lamp", (0.28, 0.28, 1.1), 7.0, "post_lamp", ["#3A4A3A", "#F4ECD0"],
+      "small", {"kind": 2}, [("store", 0.005), ("barn", 0.004)], "An oval glass globe on a short green garden post.")
+_lamp(["mov_modern_outdoor_lamp"], "bollard_light", "Bollard Light", (0.2, 0.2, 0.8), 6.0, "post_lamp", ["#4A4E54", "#F0F2EE"], "small",
+      {"kind": 3}, [("store", 0.005)], "A squat steel bollard with a band of light near its top, for lighting a path.")
+_lamp(["mov_light_construction"], "work_light", "Work Light", (0.7, 0.7, 1.8), 10.0, "work_light", ["#E8B830", "#2A2A2C"], "work", {},
+      [("workshop", 0.02)], "Twin halogen heads on a yellow tripod, the kind builders light a site with.",
+      recipe=([("metal_pipe", 3), ("copper_wire", 4), ("light_bulb", 2), ("scrap_metal", 2)], ("screw",)))
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
-                     "memorial": "a place to remember the dead"}
+                     "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings"}
+
+# The building a lamp becomes by its kind (FurnitureRules.BuildingOf), and its watts and reach (buildings.json).
+LAMP_BUILDINGS = {"small": "placed_lamp", "post": "placed_post_lamp", "work": "placed_work_light"}
+LAMP_POWER = {"small": (40, 8), "post": (60, 14), "work": (150, 22)}
 
 # What a piece is built from at the workbench, by its recipe kind: (inputs, tools by action).
 FURNITURE_RECIPES = {
@@ -2589,6 +2617,13 @@ def furniture(c):
         it["deploys"] = "hung_storage" if wall else "placed_storage"
         it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} at a settlement, it holds {spec['slots']} stacks of its " \
             "goods for your people; it is packed up only when empty."
+    elif spec["kind"] == "lamp":
+        watts, reach = LAMP_POWER[spec["lamp"]]
+        it["furniture"]["lamp"] = spec["lamp"]
+        it["deploys"] = LAMP_BUILDINGS[spec["lamp"]]
+        it["description"] = lead + f"Set down within a cable's reach of a settlement's grid, it lights {reach} m about it at night " \
+            f"while there is power, drawing {watts} W" + ("; a lamp post also carries the cable 8 m on" if spec["lamp"] == "post" else "") + \
+            ". With power at the settlement, lamplight in the evenings lifts colonists' morale."
     elif spec["mount"] == "wall":
         it["furniture"]["mount"] = "wall"
         it["deploys"] = "hung_decor"

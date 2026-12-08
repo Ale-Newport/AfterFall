@@ -266,8 +266,9 @@ namespace Afterfall.Presentation
             yield return FurnitureScene(gc, town);
             yield return WallDecorScene(gc, town);
             yield return YardScene(gc, town);
-                yield return StorageScene(gc, town);
+            yield return StorageScene(gc, town);
             yield return WeatherScene(gc, town);
+            yield return LampScene(gc, town);
             yield return GearScene(gc, town);
 
             SkipTo(gc, 22.0);
@@ -1440,6 +1441,16 @@ namespace Afterfall.Presentation
             float until = Time.realtimeSinceStartup + 3f;
             while (Time.realtimeSinceStartup < until && gc.Player.Vehicle == null) yield return null;
             yield return null;
+        }
+
+        /// <summary>
+        /// Waits until <paramref name="done"/> holds or <paramref name="s"/> seconds (times the patience) have gone by: for
+        /// work timed by the game clock, which falls behind the real one when frames are slow.
+        /// </summary>
+        private static IEnumerator Until(System.Func<bool> done, float s)
+        {
+            float end = Time.realtimeSinceStartup + P(s);
+            while (!done() && Time.realtimeSinceStartup < end) yield return null;
         }
 
         private static IEnumerator Seconds(float s)

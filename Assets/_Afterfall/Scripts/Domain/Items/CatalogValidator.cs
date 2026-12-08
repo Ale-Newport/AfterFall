@@ -257,6 +257,9 @@ namespace Afterfall.Domain.Items
                 if (f.Kind == FurnitureRules.Storage && (f.Slots < 1 || f.Slots > FurnitureRules.MaxSlots))
                     errors.Add($"{who}: a storage piece holds 1 to {FurnitureRules.MaxSlots} stacks.");
                 if (f.Kind != FurnitureRules.Storage && f.Slots != 0) errors.Add($"{who}: only a storage piece holds stacks.");
+                if (f.Kind == FurnitureRules.Lamp && (Array.IndexOf(FurnitureRules.LampKinds, f.Lamp ?? "") < 0 || FurnitureRules.OnWall(f)))
+                    errors.Add($"{who}: a lamp stands on the floor and is a {string.Join(", ", FurnitureRules.LampKinds)} lamp.");
+                if (f.Kind != FurnitureRules.Lamp && !string.IsNullOrEmpty(f.Lamp)) errors.Add($"{who}: only a lamp has a lamp kind.");
                 if (i.Weight > Afterfall.Domain.World.PlayerState.CarryMaxKg)
                     errors.Add($"{who}: furniture is carried to where it stands, so it weighs at most {Afterfall.Domain.World.PlayerState.CarryMaxKg:0} kg.");
             }

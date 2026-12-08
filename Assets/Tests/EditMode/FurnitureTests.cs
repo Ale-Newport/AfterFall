@@ -298,6 +298,92 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void AFloorLampSetDownByTheGenerator_LightsAtNightOnItsPower_AndCheersTheSettlement()
+        {
+            GameSession s = Quiet(7121);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            ItemDefinition def = s.Content.Items.Get("floor_lamp");
+            Assert.AreEqual(FurnitureRules.PlacedLamp, def.Deploys);
+            BuildingDefinition b = s.Content.Building(def.Deploys);
+            Assert.IsNotNull(b.Light, "a lamp set down is a light on the grid");
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(0f, 0f, 4f));
+            Assert.IsTrue(bag.TryAdd("floor_lamp", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "floor_lamp"), gen.Position + new Vec3(3f, 0f, 0f), 0f, new PlacementProbe(), out Structure lamp).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedLamp, lamp.DefId);
+            Assert.IsTrue(s.World.HasPowerLink(lamp.Id, gen.Id), "set down within a cable's reach, it is wired to the generator");
+
+            // By day it is off; at night, with no fuel in the generator, it is dark and cheers nobody.
+            while (s.World.Clock.IsNight) s.World.Clock.Advance(60);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(lamp.Power.Powered);
+            StringAssert.Contains("daylight", lamp.Power.Reason);
+            while (!s.World.Clock.IsNight) s.World.Clock.Advance(60);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(lamp.Power.Powered, "no fuel, no light");
+            Assert.IsFalse(Cheered(c, "lamps"), "lamplight needs power");
+
+            // Fuelled, the generator lights it: it draws its watts, and the colonist has lamplight in the evening.
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(lamp.Power.Powered, lamp.Power.Reason);
+            Assert.AreEqual(b.Light.PowerWatts, lamp.Power.DemandWatts, 1e-3);
+            Assert.IsTrue(Cheered(c, "lamps"));
+
+            // Switched off it goes dark; a save keeps it on the grid; packed up, its cable comes away with it.
+            Assert.IsTrue(s.ToggleEnabled(lamp.Id).Ok);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsFalse(lamp.Power.Powered);
+            StringAssert.Contains("Switched off", lamp.Power.Reason);
+            Assert.IsTrue(s.ToggleEnabled(lamp.Id).Ok);
+            s = RoundTrip(s);
+            lamp = s.World.Structures[lamp.Id];
+            bag = s.Player.Inventory;
+            Assert.IsTrue(s.World.HasPowerLink(lamp.Id, gen.Id));
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsTrue(lamp.Power.Powered, lamp.Power.Reason);
+            OpResult packed = s.Construction.PackUp(lamp, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("floor_lamp"));
+            Assert.IsFalse(s.World.PowerLinks.Any(l => l.Involves(lamp.Id)), "its cable comes away with it");
+        }
+
+        [Test]
+        public void ALampPost_CarriesTheCableFurtherThanAFloorLampReaches()
+        {
+            GameSession s = Quiet(7123);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Structure gen = TestSupport.Build(s.World, "generator", s.Player.Position + new Vec3(6f, 0f, 0f));
+            foreach (ItemDefinition d in s.Content.Items.All)
+            {
+                if (d.Furniture?.Kind != FurnitureRules.Lamp) continue;
+                BuildingDefinition b = s.Content.Building(d.Deploys);
+                Assert.IsNotNull(b?.Light, $"{d.Id} is a light set down");
+                Assert.IsTrue(b.FromItem && FurnitureRules.IsLamp(b.Id), d.Id);
+            }
+            float small = s.Content.Building(FurnitureRules.PlacedLamp).Light.PowerWatts;
+            Assert.Less(small, s.Content.Building(FurnitureRules.PlacedPostLamp).Light.PowerWatts);
+            Assert.Less(s.Content.Building(FurnitureRules.PlacedPostLamp).Light.PowerWatts, s.Content.Building(FurnitureRules.PlacedWorkLight).Light.PowerWatts);
+
+            // 7 m from the generator (whose cable reaches 6 m) a floor lamp is out of reach; a lantern post, which carries the cable 8 m, is not.
+            Vec3 at = gen.Position + new Vec3(0f, 0f, 7f);
+            Assert.IsTrue(bag.TryAdd("floor_lamp", 1) && bag.TryAdd("lantern_post", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "floor_lamp"), at, 0f, new PlacementProbe(), out Structure floor).Ok);
+            Assert.IsFalse(s.World.PowerLinks.Any(l => l.Involves(floor.Id)), "too far for its cable");
+            Assert.IsTrue(s.Construction.PackUp(floor, bag).Ok);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "lantern_post"), at, 0f, new PlacementProbe(), out Structure post).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedPostLamp, post.DefId);
+            Assert.IsTrue(s.World.HasPowerLink(post.Id, gen.Id), "the post reaches the generator");
+
+            // And the floor lamp set down 7.5 m beyond the post is wired to the post.
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "floor_lamp"), post.Position + new Vec3(0f, 0f, 7.5f), 0f, new PlacementProbe(), out Structure beyond).Ok);
+            Assert.IsTrue(s.World.HasPowerLink(beyond.Id, post.Id), "the floor lamp beyond is wired to the post");
+            Assert.IsNotNull(s.Content.Building(FurnitureRules.PlacedWorkLight));
+        }
+
+        [Test]
         public void AHeadstoneAtTheSettlement_IsAPlaceToRememberTheDead_ButABinCheersNobody()
         {
             GameSession s = Quiet(7109);

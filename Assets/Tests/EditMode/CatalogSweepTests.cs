@@ -1336,6 +1336,8 @@ namespace Afterfall.Tests
                 ComfortKind kind = ComfortStats.KindOf(FurnitureRules.ComfortOf(def.Furniture));
                 if (kind == null && !fixture) return $"no comfort kind for furniture '{def.Furniture.Kind}'";
                 bool store = def.Furniture.Kind == FurnitureRules.Storage;
+                bool lamp = def.Furniture.Kind == FurnitureRules.Lamp;
+                Power(false);
                 _crate.Storage.ClearAll();
                 if (!_crate.Storage.TryAdd(def.Id, 1)) return "does not fit in the crate";
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
@@ -1354,9 +1356,18 @@ namespace Afterfall.Tests
                 OpResult set = _s.PlaceFromItem(slot, at, 0f, new PlacementProbe { OnWall = hangs }, out Structure st);
                 if (!set.Ok || st == null) return "could not set it down: " + set.Message;
                 if (st.DefId != FurnitureRules.BuildingOf(def.Furniture)) return $"it became '{st.DefId}'";
+                if (lamp && (st.Power == null || _s.Content.Building(st.DefId).Light == null)) return "set down, it is no light on the grid";
+                if (kind != null && kind.Powered)
+                {
+                    // Lamplight is no comfort without power; a fuelled generator gives it.
+                    TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                    if (Cheered(kind)) return $"'{kind.Reason}' without power";
+                    Power(true);
+                }
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 bool ok = fixture || Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                Power(false);
                 if (store)
                 {
                     // A store holds what it says and is the settlement's; it will not come up with anything in it.

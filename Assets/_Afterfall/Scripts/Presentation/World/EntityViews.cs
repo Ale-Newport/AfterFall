@@ -417,8 +417,9 @@ namespace Afterfall.Presentation
             if (built != null)
             {
                 _furnitureModel.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
-                _furnitureModel.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
+                _furnitureModel.AddComponent<MeshRenderer>().sharedMaterials = Def.Light != null ? LampMaterials(built) : built.Materials;
             }
+            if (Def.Light != null) LightFurniture(f);
             Transform hit = transform.Find("Hitbox");
             if (hit != null && hit.TryGetComponent(out BoxCollider aim))
             {
@@ -435,6 +436,34 @@ namespace Afterfall.Presentation
             obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
             obstacle.center = box.center;
             obstacle.size = box.size;
+        }
+
+        /// <summary>A lamp's own materials: its glass (a bulb, a globe, panes, lenses) glows while it is lit (<c>_lampMat</c>).</summary>
+        private Material[] LampMaterials(ItemModelMeshes.Built built)
+        {
+            var materials = (Material[])built.Materials.Clone();
+            if (_lampMat == null) _lampMat = MaterialLibrary.EmissiveInstance(new Color(0.92f, 0.9f, 0.82f), Color.black);
+            int i = 0;
+            foreach (Art.Items.ItemSurface surface in built.Model.Mesh.Triangles.Keys)
+            {
+                if (surface == Art.Items.ItemSurface.Glass && i < materials.Length) materials[i] = _lampMat;
+                i++;
+            }
+            return materials;
+        }
+
+        /// <summary>A lamp set down shines from near its top (a work light from its heads, forward), as far as its building says.</summary>
+        private void LightFurniture(FurnitureStats f)
+        {
+            var lgo = new GameObject("Light");
+            lgo.transform.SetParent(_furnitureModel.transform, false);
+            lgo.transform.localPosition = new Vector3(0f, f.Height * 0.9f, f.Lamp == FurnitureRules.WorkLamp ? 0.2f : 0f);
+            _light = lgo.AddComponent<Light>();
+            _light.type = LightType.Point;
+            _light.range = Def.Light.Range;
+            _light.intensity = 0f;
+            _light.color = new Color(1f, 0.86f, 0.62f);
+            _light.shadows = LightShadows.None;
         }
 
         private string _deviceItem = "";
@@ -701,7 +730,9 @@ namespace Afterfall.Presentation
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
             if (!string.IsNullOrEmpty(Def.CraftingStation)) return $"[E] Use {Def.Name}{own}";
             if (Def.IsBed) return (gc.Session.Player.SpawnStructureId == s.Id ? $"{Def.Name} (your respawn point)" : $"[E] Rest — set respawn point") + own;
-            if (Def.Light != null) return $"[E] Switch {(s.Enabled ? "off" : "on")} {Def.Name} — {s.Power?.Reason}{own}";
+            // A lamp set down from the backpack is what it is (a floor lamp, a lantern post), not the building it became.
+            string lamp = string.IsNullOrEmpty(s.SourceItem) ? Def.Name : gc.Session.Content.Items.NameOf(s.SourceItem);
+            if (Def.Light != null) return $"[E] Switch {(s.Enabled ? "off" : "on")} {lamp} — {s.Power?.Reason}{own}";
             if (s.Battery != null) return $"[E] {Def.Name} — {s.Battery.StoredJoules / 1000:0}/{Def.Battery.CapacityKJ:0} kJ{own}";
             if (Def.PowerNode != null) return $"{Def.Name} — grid {s.Power?.NetworkId}{own}";
             if (Def.LightningRod != null) return $"{Def.Name} — guards structures within {Def.LightningRod.Radius:0} m from lightning{own}";

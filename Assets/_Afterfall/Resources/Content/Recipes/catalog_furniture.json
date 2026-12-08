@@ -198,6 +198,25 @@
   "category": "Furniture"
  },
  {
+  "id": "build_floor_lamp",
+  "name": "Floor Lamp",
+  "inputs": [
+   "metal_pipe:1",
+   "copper_wire:2",
+   "light_bulb:1",
+   "cloth:1"
+  ],
+  "outputs": [
+   "floor_lamp:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_folding_chair",
   "name": "Folding Chair",
   "inputs": [
@@ -831,6 +850,25 @@
   "tools": [
    "saw",
    "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_work_light",
+  "name": "Work Light",
+  "inputs": [
+   "metal_pipe:3",
+   "copper_wire:4",
+   "light_bulb:2",
+   "scrap_metal:2"
+  ],
+  "outputs": [
+   "work_light:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
   ],
   "duration": 8.0,
   "category": "Furniture"

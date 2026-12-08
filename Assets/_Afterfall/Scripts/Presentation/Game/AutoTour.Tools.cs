@@ -58,7 +58,7 @@ namespace Afterfall.Presentation
             int boards = bag.Count("cutting_board_wooden");
             OpResult crafted = s.Craft(board);
             RecipeDefinition r = s.Content.Recipe(board);
-            yield return Seconds((r != null ? r.Duration : 4f) + 1f);
+            yield return Until(() => bag.Count("cutting_board_wooden") > boards, ((r != null ? r.Duration : 4f) + 1f) * 3f);
             gc.Ui.CloseWindow();
             saw = SlotOf(bag, "saw");
             Check(!without.CanCraft && without.MissingTools.Contains("saw") && crafted.Ok && bag.Count("cutting_board_wooden") == boards + 1 &&

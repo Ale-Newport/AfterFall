@@ -1266,6 +1266,78 @@
     }
   },
   {
+    "id": "placed_lamp",
+    "name": "Lamp",
+    "description": "A floor lamp, a garden globe or a bollard set down from the backpack. Within a cable's reach of the grid it is wired in and lights at night while there is power (40 W). Hold X to pack it up again.",
+    "category": "Lighting",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 30,
+    "sizeX": 0.4,
+    "sizeY": 1.6,
+    "sizeZ": 0.4,
+    "visual": "furniture",
+    "color": "#E8DCC0",
+    "light": {
+      "powerWatts": 40,
+      "range": 8,
+      "powerPriority": 4
+    },
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true
+  },
+  {
+    "id": "placed_post_lamp",
+    "name": "Lamp Post",
+    "description": "A lamp post set down from the backpack. Within a cable's reach of the grid it is wired in, carries the cable 8 m on, and lights the ground about it at night while there is power (60 W). Hold X to pack it up again.",
+    "category": "Lighting",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 60,
+    "sizeX": 0.3,
+    "sizeY": 2.3,
+    "sizeZ": 0.3,
+    "visual": "furniture",
+    "color": "#2A2A2C",
+    "light": {
+      "powerWatts": 60,
+      "range": 14,
+      "powerPriority": 4
+    },
+    "powerNode": {
+      "range": 8
+    },
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true
+  },
+  {
+    "id": "placed_work_light",
+    "name": "Work Light",
+    "description": "A builder's work light set down from the backpack. Within a cable's reach of the grid it is wired in and floods the ground about it with light at night while there is power (150 W). Hold X to pack it up again.",
+    "category": "Lighting",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 40,
+    "sizeX": 0.7,
+    "sizeY": 1.8,
+    "sizeZ": 0.7,
+    "visual": "furniture",
+    "color": "#E8B830",
+    "light": {
+      "powerWatts": 150,
+      "range": 22,
+      "powerPriority": 4
+    },
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true
+  },
+  {
     "id": "hung_decor",
     "name": "Wall Decoration",
     "description": "A picture, mirror, clock or trophy hung on a wall. Near the settlement's storage it makes the place more of a home. Hold X to take it down again.",

@@ -12,11 +12,12 @@ namespace Afterfall.Domain.Items
     /// mirrors, clocks), and packed up whole again. Near a settlement's storage, it makes the place more of a home: each
     /// kind counts once for colonists' morale (<see cref="FurnitureRules.ComfortOf"/>). A storage piece (a chest of
     /// drawers, a locker, shelves) is set down as <see cref="FurnitureRules.PlacedStorage"/> or hung as
-    /// <see cref="FurnitureRules.HungStorage"/> and is the settlement's storage like a crate.
+    /// <see cref="FurnitureRules.HungStorage"/> and is the settlement's storage like a crate. A lamp is set down as one of
+    /// the lamp buildings (<see cref="FurnitureRules.BuildingOf"/>): a light on the settlement's grid.
     /// </summary>
     public sealed class FurnitureStats
     {
-        /// <summary>seat, table, counter, decor, plant, picture, memorial, fixture or storage (<see cref="FurnitureRules.Kinds"/>).</summary>
+        /// <summary>seat, table, counter, decor, plant, picture, memorial, fixture, storage or lamp (<see cref="FurnitureRules.Kinds"/>).</summary>
         public string Kind { get; set; } = FurnitureRules.Decor;
 
         /// <summary><see cref="FurnitureRules.Floor"/> (stands) or <see cref="FurnitureRules.Wall"/> (hangs on a wall).</summary>
@@ -30,6 +31,9 @@ namespace Afterfall.Domain.Items
 
         /// <summary>How many stacks a storage piece (<see cref="FurnitureRules.Storage"/>) holds; 0 for any other piece.</summary>
         public int Slots { get; set; }
+
+        /// <summary>A lamp's kind (<see cref="FurnitureRules.LampKinds"/>): small, post or work; empty for any other piece.</summary>
+        public string Lamp { get; set; } = "";
     }
 
     /// <summary>The kinds of furniture, the building they are set down as, and the comfort each gives a settlement.</summary>
@@ -46,7 +50,21 @@ namespace Afterfall.Domain.Items
         /// <summary>A chest of drawers, a cabinet, a locker, shelves: the settlement keeps its goods in it.</summary>
         public const string Storage = "storage";
 
-        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage };
+        /// <summary>A lamp: set down within a cable's reach of the grid, it lights at night while there is power.</summary>
+        public const string Lamp = "lamp";
+
+        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp };
+
+        /// <summary>
+        /// A lamp's kinds: a small lamp (a floor lamp, a garden globe, a bollard), a lamp post that also carries the grid's
+        /// cable on, and a builder's work light. Each becomes its own building, with its own watts and reach.
+        /// </summary>
+        public const string SmallLamp = "small", PostLamp = "post", WorkLamp = "work";
+
+        public static readonly string[] LampKinds = { SmallLamp, PostLamp, WorkLamp };
+
+        /// <summary>The buildings a lamp becomes, by its kind.</summary>
+        public const string PlacedLamp = "placed_lamp", PlacedPostLamp = "placed_post_lamp", PlacedWorkLight = "placed_work_light";
 
         public const string Floor = "floor", Wall = "wall";
 
@@ -69,11 +87,17 @@ namespace Afterfall.Domain.Items
         public static bool OnWall(FurnitureStats f) => f != null && f.Mount == Wall;
 
         /// <summary>The building a piece becomes, set down or hung.</summary>
-        public static string BuildingOf(FurnitureStats f) =>
-            f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
+        public static string BuildingOf(FurnitureStats f)
+        {
+            if (f != null && f.Kind == Lamp) return f.Lamp == PostLamp ? PlacedPostLamp : f.Lamp == WorkLamp ? PlacedWorkLight : PlacedLamp;
+            return f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
+        }
 
         /// <summary>True for the buildings a piece of furniture becomes.</summary>
-        public static bool IsFurniture(string defId) => defId == Placed || defId == Hung || IsStorage(defId);
+        public static bool IsFurniture(string defId) => defId == Placed || defId == Hung || IsStorage(defId) || IsLamp(defId);
+
+        /// <summary>True for the buildings a lamp becomes: lights on the settlement's grid.</summary>
+        public static bool IsLamp(string defId) => defId == PlacedLamp || defId == PlacedPostLamp || defId == PlacedWorkLight;
 
         /// <summary>True for the buildings a storage piece becomes: the settlement's storage, not the survivor's gear.</summary>
         public static bool IsStorage(string defId) => defId == PlacedStorage || defId == HungStorage;
@@ -96,6 +120,7 @@ namespace Afterfall.Domain.Items
                 case Storage:
                 case Fixture: return null;
                 case Memorial: return "memorials";
+                case Lamp: return "lamps";
                 case Seat: return "seating";
                 case Table: return "tables";
                 case Counter: return "counters";
@@ -144,6 +169,9 @@ namespace Afterfall.Domain.Items
                 case Storage:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. {(OnWall(f) ? "Hung on a wall" : "Set down")}, it holds " +
                            $"{f.Slots} stacks of the settlement's goods; it is packed up only when empty.";
+                case Lamp:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the settlement's " +
+                           "grid, it lights at night while there is power; with power at the settlement, lamplight in the evenings cheers your people.";
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

@@ -186,6 +186,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Storage furniture**: a chest of drawers, a cabinet, a locker, shelves or a safe set down at the settlement is its
   storage like a crate, holding as much as the piece does; colonists use it and a padlock fits it. It is packed up only
   when it is empty.
+- **Lamps**: a floor lamp, a lantern or globe post, a garden globe, a bollard or a builder's work light set down within a
+  cable's reach of the settlement's grid is wired in and lights at night while the grid has power, drawing its watts
+  and, like any lit lamp, the infected's attention; a lamp post carries the cable on. With power at the settlement,
+  lamplight in the evenings cheers the colonists.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 
