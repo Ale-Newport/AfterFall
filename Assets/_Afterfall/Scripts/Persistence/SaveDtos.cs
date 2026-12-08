@@ -324,6 +324,7 @@ namespace Afterfall.Persistence
         /// <summary>A survivor's hideout or a leaving colonist's destination; hours on strike; leaving (older saves: none).</summary>
         public Vec3 Anchor { get; set; }
         public bool Anchored { get; set; }
+        public bool HeardOnRadio { get; set; }
         public float MiserableHours { get; set; }
         public bool Leaving { get; set; }
     }

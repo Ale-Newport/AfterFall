@@ -154,13 +154,30 @@ namespace Afterfall.Domain.Weather
             Warn($"Thunder rumbles to the {dir}. A storm will break within two hours: lightning seeks out poles, lamps and generators in the open.");
         }
 
-        public WeatherForecast Forecast()
+        /// <summary>
+        /// What the survivor can tell: the sky and the warnings given. With <paramref name="radio"/> (the emergency broadcast
+        /// on a radio) the next front, a storm and a cold snap are known up to <see cref="Items.RadioRules.ForecastHours"/> ahead.
+        /// </summary>
+        public WeatherForecast Forecast(bool radio = false)
         {
             WeatherState s = _world.Weather;
             double now = Now;
-            var f = new WeatherForecast { Now = s.Kind, ColdSnapActive = s.ColdSnapActive(now), StormInHours = -1, ColdSnapInHours = -1 };
+            var f = new WeatherForecast
+            {
+                Now = s.Kind, ColdSnapActive = s.ColdSnapActive(now), StormInHours = -1, ColdSnapInHours = -1, NextKind = s.Kind, NextInHours = -1,
+                ByRadio = radio
+            };
             if (s.StormWarnedFor == s.EndsAt && s.NextKind == WeatherKind.Storm) f.StormInHours = Math.Max(0, (s.EndsAt - now) / Hour);
             if (!f.ColdSnapActive && s.ColdSnapWarnedFor == s.ColdSnapStartAt && s.ColdSnapStartAt > now) f.ColdSnapInHours = (s.ColdSnapStartAt - now) / Hour;
+            if (!radio) return f;
+            double ahead = Items.RadioRules.ForecastHours * Hour;
+            if (s.NextKind != s.Kind && s.EndsAt - now <= ahead)
+            {
+                f.NextKind = s.NextKind;
+                f.NextInHours = Math.Max(0, (s.EndsAt - now) / Hour);
+                if (s.NextKind == WeatherKind.Storm) f.StormInHours = f.NextInHours;
+            }
+            if (!f.ColdSnapActive && s.ColdSnapStartAt > now && s.ColdSnapStartAt - now <= ahead) f.ColdSnapInHours = (s.ColdSnapStartAt - now) / Hour;
             return f;
         }
 
@@ -372,6 +389,13 @@ namespace Afterfall.Domain.Weather
 
         /// <summary>Game hours until a foretold cold snap sets in; negative when none has been foretold.</summary>
         public double ColdSnapInHours;
+
+        /// <summary>The next front the broadcast reads out, and game hours until it comes (negative when none is known).</summary>
+        public WeatherKind NextKind;
+        public double NextInHours;
+
+        /// <summary>The forecast comes from the emergency broadcast on a radio: a day ahead.</summary>
+        public bool ByRadio;
     }
 
     /// <summary>

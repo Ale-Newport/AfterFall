@@ -1160,5 +1160,30 @@
     "maxSlopeDegrees": 30,
     "buildable": false,
     "fromItem": true
+  },
+  {
+    "id": "portable_generator",
+    "name": "Portable Generator",
+    "description": "A generator carried in and set up from the backpack: it burns fuel cans or charcoal for up to 1200 W and powers what is cabled to it. Loud. Hold X to pack it up again.",
+    "category": "Power",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 220,
+    "sizeX": 1.8,
+    "sizeY": 1.2,
+    "sizeZ": 1.0,
+    "visual": "generator",
+    "color": "#C9A227",
+    "generator": {
+      "capacityWatts": 1200,
+      "fuelSlots": 1,
+      "noiseRadius": 22
+    },
+    "powerNode": {
+      "range": 6
+    },
+    "maxSlopeDegrees": 20,
+    "buildable": false,
+    "fromItem": true
   }
 ]

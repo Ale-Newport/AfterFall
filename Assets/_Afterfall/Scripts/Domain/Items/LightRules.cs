@@ -51,12 +51,12 @@ namespace Afterfall.Domain.Items
             return OpResult.Success(def.Light.NeedsFlame ? $"You light the {def.Name} with the {with}." : $"You switch on the {def.Name}.");
         }
 
-        /// <summary>Refills a light or a fire starter with its refill item (one used up), back to full.</summary>
+        /// <summary>Refills a light, a fire starter or a radio with its refill item (one used up), back to full.</summary>
         public static OpResult Refill(Inventory inv, int slot, ItemCatalog items)
         {
             ItemStack st = slot >= 0 && slot < inv.SlotCount ? inv.GetSlot(slot) : ItemStack.Empty;
             if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition def)) return OpResult.Fail("empty", "Nothing there.");
-            string refill = def.Light?.Refill ?? def.FireStarter?.Refill;
+            string refill = def.Light?.Refill ?? def.FireStarter?.Refill ?? def.Radio?.Refill;
             if (string.IsNullOrEmpty(refill)) return OpResult.Fail("not_refillable", $"The {def.Name} cannot be refilled.");
             ItemState state = st.State ?? ItemState.Default;
             if (state.Spent <= 0f) return OpResult.Fail("full", $"The {def.Name} is full.");

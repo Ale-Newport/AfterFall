@@ -146,6 +146,12 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Getting past them.** Bolt cutters cut a padlock in seconds, a crowbar prises the hasp off loudly, and a credit card slips a cheap door latch if the survivor is patient.
 - **Keys.** Every key opens what its label says; a key blank and a file make a spare to hand a colonist. Car keys come with the car.
 
+## 11l. Radios and portable power
+- **The emergency broadcast.** A radio switched on reads the weather a day ahead: the storm tomorrow afternoon, the cold snap tonight. Batteries run down; fresh ones are loot worth carrying.
+- **Calling out.** A ham radio on a car battery reaches survivors kilometres away; whoever answers is marked on the map, so the next recruit is a journey, not a search.
+- **Walkie-talkies.** Leave one in the settlement's storage and carry the other: your people call you when the infected are on them.
+- **Power you carry.** A car battery swapped into a dead car starts it; a portable generator set up anywhere powers a lamp or a workbench; a hose siphons a stranger's tank.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

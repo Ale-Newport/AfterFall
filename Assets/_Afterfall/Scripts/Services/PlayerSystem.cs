@@ -91,6 +91,9 @@ namespace Afterfall.Services
             LightRules.Tick(p.Inventory, _session.Content.Items, dt / w.Clock.SecondsPerGameHour, _lightNotes);
             foreach (string note in _lightNotes) _session.Events.Publish(new Notification(note, Severity.Warning));
 
+            // Radios run down their batteries; the walkie-talkie listens for the settlement.
+            _session.TickRadios(dt);
+
             RecordAcquisitions(p.Inventory);
 
             _sinceReveal += dt;

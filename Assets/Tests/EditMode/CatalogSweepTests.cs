@@ -7,7 +7,9 @@ using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Power;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.Vehicles;
@@ -81,6 +83,8 @@ namespace Afterfall.Tests
             // One vehicle of each kind beside a fuelled generator, for parts, jacks, pumps and the charger.
             var bay = new VehicleBay(s, db, s.Player.Position + new Vec3(20f, 0f, -20f));
             var locks = new Locksmith(s, db);
+            // A survivor out in the world, a settlement with a colonist and a crate, for every radio.
+            var radios = new RadioRoom(s, db);
             // Wounds made on the survivor and treated with every supply and instrument.
             var clinic = new Clinic(s, db);
 
@@ -142,8 +146,11 @@ namespace Afterfall.Tests
                 if (def.Tool != null && def.Tool.Can("lift")) Capability(e, "lift", () => bay.LiftWith(def));
                 if (def.Tool != null && def.Tool.Can(VehicleFitRules.InflateAction)) Capability(e, VehicleFitRules.InflateAction, () => bay.PumpWith(def));
                 if (def.Id == VehicleFitRules.ChargerItem) Capability(e, "charge", () => bay.ChargeWith(def));
-            if (LockRules.IsPadlock(def) || def.Key != null || LockRules.IsLatchSlip(def)) Capability(e, "lock", () => locks.Use(def));
-            if (def.Tool != null && def.Tool.Can(LockRules.CutAction)) Capability(e, LockRules.CutAction, () => locks.CutWith(def));
+                if (LockRules.IsPadlock(def) || def.Key != null || LockRules.IsLatchSlip(def)) Capability(e, "lock", () => locks.Use(def));
+                if (def.Tool != null && def.Tool.Can(LockRules.CutAction)) Capability(e, LockRules.CutAction, () => locks.CutWith(def));
+                if (RadioRules.IsRadio(def)) Capability(e, "radio", () => radios.Use(def));
+                if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
+                if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
                 if (def.Tool != null)
                     foreach (string action in Clinic.Actions)
@@ -463,11 +470,23 @@ namespace Afterfall.Tests
             OpResult r = s.PlaceFromItem(slot, s.Player.Position + new Vec3(-2f, 0f, -3f), 0f, new PlacementProbe(), out Structure st);
             if (!r.Ok || st == null) return "could not set it up: " + r.Message;
             BuildingDefinition b = db.Building(st.DefId);
-            if (b == null || !b.IsDefensive || !b.BlocksMovement) return "it does not stand in the way of the infected";
             if (SlotHolding(bag, def.Id) >= 0) return "it was set up and still carried";
-            float health = st.Health;
-            s.Construction.Damage(st, 5f, "the infected");
-            if (st.Health >= health) return "it took no damage";
+            if (b?.Generator != null)
+            {
+                // A generator set up from the backpack joins a power network and gives its watts once it has fuel.
+                if (!st.Generator.Fuel.TryAdd("fuel_can", 1)) return "it takes no fuel";
+                st.Enabled = true;
+                TestSupport.Run(s, 1.0, 0.25);
+                PowerNetworkInfo net = s.Power.NetworkOf(st.Id);
+                if (net == null || net.CapacityWatts < b.Generator.CapacityWatts - 1f) return "it gives no power: " + st.Generator.Status;
+            }
+            else
+            {
+                if (b == null || !b.IsDefensive || !b.BlocksMovement) return "it does not stand in the way of the infected";
+                float health = st.Health;
+                s.Construction.Damage(st, 5f, "the infected");
+                if (st.Health >= health) return "it took no damage";
+            }
             OpResult packed = s.Construction.PackUp(st, bag);
             if (!packed.Ok) return "packing up was refused: " + packed.Message;
             if (SlotHolding(bag, def.Id) < 0) return "it did not come back";
@@ -951,6 +970,106 @@ namespace Afterfall.Tests
         /// Crafts, with a tool, a recipe that names the tool's action: refused without it (when nothing else given meets
         /// it), then made with it, the tool kept and worn. Heavy tools (anvils) wait in a crate by the bench.
         /// </summary>
+        /// <summary>
+        /// A settlement of one colonist and a crate in a session of its own, for every radio: a broadcast set must bring the
+        /// forecast, a ham radio must reach a survivor within its range, a walkie-talkie must bring the colonist's call.
+        /// </summary>
+        private sealed class RadioRoom
+        {
+            private readonly GameSession _s;
+            private readonly ContentDatabase _db;
+            private readonly Structure _crate;
+            private readonly ColonistState _c;
+            private readonly List<string> _calls = new List<string>();
+
+            public RadioRoom(GameSession unused, ContentDatabase db)
+            {
+                _db = db;
+                _s = TestSupport.NewSession(7171);
+                _s.Threats.SpawningEnabled = false;
+                foreach (EntityId id in new List<EntityId>(_s.World.Zombies.Keys)) _s.World.Zombies.Remove(id);
+                Vec3 p = _s.Player.Position;
+                TestSupport.Build(_s.World, "bed", new Vec3(p.X - 3, p.Y, p.Z));
+                _crate = TestSupport.Build(_s.World, "storage_crate", new Vec3(p.X + 3, p.Y, p.Z));
+                foreach (ColonistState c in _s.World.Colonists.Values)
+                    if (_c == null && !c.Recruited) _c = c;
+                _c.Position = new Vec3(p.X + 1, p.Y, p.Z + 1);
+                OpResult joined = _s.Recruit(_c.Id);
+                if (!joined.Ok) throw new InvalidOperationException("the sweep's colonist would not join: " + joined.Message);
+                _s.Events.Subscribe<Notification>(n => { if (n.Message.Contains("(walkie)")) _calls.Add(n.Message); });
+            }
+
+            /// <summary>Switches the radio on (with a car battery when it runs off one) and does its kind's work.</summary>
+            public string Use(ItemDefinition radio)
+            {
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                _crate.Storage.ClearAll();
+                _s.Player.NextActionTime = 0;
+                try
+                {
+                    if (!bag.TryAdd(radio.Id, 1, -1, NewItems.StateOf(radio))) return "could not hold it";
+                    int slot = SlotHolding(bag, radio.Id);
+                    if (radio.Radio.Power == RadioRules.CarBattery)
+                    {
+                        if (_s.ToggleRadio(slot).Ok) return "it came on without a car battery";
+                        if (!bag.TryAdd(RadioRules.CarBatteryItem, 1)) return "could not hold a car battery";
+                    }
+                    OpResult on = _s.ToggleRadio(slot);
+                    if (!on.Ok) return "it would not switch on: " + on.Message;
+                    switch (radio.Radio.Kind)
+                    {
+                        case RadioRules.Ham: return Call(radio, slot);
+                        case RadioRules.Walkie: return Walkie(radio);
+                        default: return _s.Forecast().ByRadio ? null : "the broadcast did not come through";
+                    }
+                }
+                finally
+                {
+                    bag.ClearAll();
+                    _crate.Storage.ClearAll();
+                }
+            }
+
+            private string Call(ItemDefinition radio, int slot)
+            {
+                if (!_s.Forecast().ByRadio) return "a ham radio did not hear the broadcast";
+                ColonistState far = _s.Colony.CreateSurvivor("Sweep Listener", _s.Player.Position + new Vec3(radio.Radio.Range * 0.8f, 0f, 0f), null);
+                try
+                {
+                    OpResult r = _s.CallOnRadio(slot);
+                    if (!r.Ok) return "the call was refused: " + r.Message;
+                    bool marked = _s.World.Navigation.Markers.Exists(m => m.Name == "Survivor: " + far.Name);
+                    if (!far.HeardOnRadio || !marked) return "the survivor within its range was not heard: " + r.Message;
+                    return null;
+                }
+                finally
+                {
+                    _s.World.Colonists.Remove(far.Id);
+                    foreach (Afterfall.Domain.World.MapMarker m in new List<Afterfall.Domain.World.MapMarker>(_s.World.Navigation.Markers))
+                        _s.World.Navigation.RemoveMarker(m.Id);
+                }
+            }
+
+            private string Walkie(ItemDefinition radio)
+            {
+                // A new game hour: the colonist may call again.
+                _s.World.Clock.Advance(2 * _s.World.Clock.SecondsPerGameHour);
+                _calls.Clear();
+                if (!_crate.Storage.TryAdd(radio.Id, 1, -1, NewItems.StateOf(radio))) return "the settlement's set does not fit in the crate";
+                ZombieState z = _s.Zombies.Spawn(_c.Position + new Vec3(5f, 0f, 0f), "wanderer", new DeterministicRandom(9));
+                try
+                {
+                    _s.TickRadios(1.1);
+                    return _calls.Count == 1 && _calls[0].Contains(_c.Name) ? null : "the colonist's call did not come through";
+                }
+                finally
+                {
+                    _s.World.Zombies.Remove(z.Id);
+                }
+            }
+        }
+
         private sealed class ComfortHome
         {
             private readonly GameSession _s;
@@ -1515,6 +1634,52 @@ namespace Afterfall.Tests
             }
 
             /// <summary>Clips <paramref name="charger"/> to a flat-ish battery by the generator, lets it charge a little, and unclips it.</summary>
+            /// <summary>Swaps the car battery <paramref name="battery"/> into a car under its open hood; the old one comes out.</summary>
+            public string SwapIn(ItemDefinition battery)
+            {
+                VehicleState v = null;
+                foreach (VehicleState c in _vehicles)
+                    if (v == null && _db.Vehicle(c.DefId).HasHood) v = c;
+                if (v == null) return "no vehicle has a hood";
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!bag.TryAdd(battery.Id, 1)) return "could not hold it";
+                Ready(v);
+                v.Battery = 10f;
+                v.HoodOpen = true;
+                OpResult r = _s.Vehicles.Repair(v.Id, VehicleComponent.Battery);
+                if (!r.Ok) return "the swap was refused: " + r.Message;
+                if (v.Battery < 99f) return "the car did not take the battery's charge";
+                int old = SlotHolding(bag, battery.Id);
+                if (old < 0 || RadioRules.Charge(bag.GetSlot(old)) > 10.5f) return "the old battery did not come out with its charge";
+                bag.ClearAll();
+                v.HoodOpen = false;
+                return null;
+            }
+
+            /// <summary>Siphons a car's tank into a jerrycan with <paramref name="hose"/>, and checks nothing flows without it.</summary>
+            public string SiphonWith(ItemDefinition hose)
+            {
+                VehicleState v = _vehicles[0];
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                Ready(v);
+                v.Fuel = 10f;
+                _s.Player.Position = VehicleRules.FillerPosition(v, _db.Vehicle(v.DefId));
+                if (!bag.TryAdd(FuelRules.JerrycanEmpty, 1)) return "could not hold a jerrycan";
+                int can = SlotHolding(bag, FuelRules.JerrycanEmpty);
+                if (_s.Fuel.Problem(FuelEnd.Vehicle(v.Id), FuelEnd.Can(can)).Length == 0) return "a tank could be siphoned without a hose";
+                if (!bag.TryAdd(hose.Id, 1, -1, NewItems.StateOf(hose))) return "could not hold it";
+                string problem = _s.Fuel.Problem(FuelEnd.Vehicle(v.Id), FuelEnd.Can(can));
+                if (problem.Length > 0) return "siphoning was refused: " + problem;
+                if (!_s.Fuel.Start(FuelEnd.Vehicle(v.Id), FuelEnd.Can(can)).Ok) return "siphoning would not start";
+                TestSupport.Run(_s, 3.0, 0.25);
+                _s.Fuel.Stop();
+                if (v.Fuel >= 10f || FuelRules.CanLitres(bag.GetSlot(can)) <= 0f) return "no fuel came out of the tank";
+                bag.ClearAll();
+                return null;
+            }
+
             public string ChargeWith(ItemDefinition charger)
             {
                 VehicleState v = _vehicles[0];

@@ -212,6 +212,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A hand-held light (<see cref="LightRules"/>); null otherwise.</summary>
         public LightStats Light { get; set; }
 
+        /// <summary>A radio: the emergency broadcast, a ham radio or a walkie-talkie (<see cref="RadioRules"/>); null otherwise.</summary>
+        public RadioStats Radio { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

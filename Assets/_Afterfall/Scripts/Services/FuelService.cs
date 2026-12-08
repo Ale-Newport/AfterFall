@@ -38,6 +38,9 @@ namespace Afterfall.Services
         /// <summary>Litres per second: a pump's hand crank (no mains power), pouring from a can, siphoning with a hose.</summary>
         public const float PumpRate = 1.2f, PourRate = 0.8f, SiphonRate = 0.4f;
 
+        /// <summary>The tool action that siphons a vehicle's tank (a rubber hose).</summary>
+        public const string SiphonAction = "siphon";
+
         /// <summary>How far the survivor may stand from the pump, and how far its hose reaches to a filler (m).</summary>
         public const float PumpReach = 2.6f, HoseReach = 5.5f, FillerReach = 2.6f;
 
@@ -147,6 +150,8 @@ namespace Afterfall.Services
             }
             Level(from, out float have, out _);
             if (from.Point == FuelPoint.Jerrycan && !FuelRules.IsJerrycan(SlotItem(from.Slot))) return "You need a jerrycan.";
+            if (from.Point == FuelPoint.Vehicle && !ToolActions.Find(SiphonAction, new[] { Bag }).Found)
+                return "You need a hose to siphon a tank: one end in the tank, a suck, and the other in the jerrycan.";
             if (have < 0.1f) return from.Point == FuelPoint.Vehicle ? "Its tank is empty." : from.Point == FuelPoint.Jerrycan ? "The jerrycan is empty." : "The pump is dry.";
             if (to.Point == FuelPoint.Jerrycan && !FuelRules.IsJerrycan(SlotItem(to.Slot))) return "You need an empty or part-full jerrycan.";
             Level(to, out float now, out float cap);

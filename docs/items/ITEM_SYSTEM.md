@@ -405,6 +405,25 @@ card. A **key blank** (`key`, blank) and a file cut a copy of a key in the backp
 label names: the plain key, a car key or a copy. **Car keys** come with cars, in the glovebox or with a spawned car
 (`VehicleRules.CarKeyItem`); they are not loot. A key found in a flat for a car parked outside is a plain key labelled for it. Padlocks, their codes and their lock names are saved with the structure.
 
+## Radios and portable power
+
+`RadioRules` (`Domain/Items/Radios.cs`), `GameSession.Radios.cs`. A **radio** (`radio`: kind, range, hours, power) is
+switched on and off from the backpack like a torch; it runs its own batteries down while on (fresh batteries put it back
+on, with the Fresh batteries button), or, for a base set, the fullest **car battery** carried with it (4 % a game hour).
+A radio that loses its power goes off and says so.
+
+| Kind | Items | While it is on |
+|---|---|---|
+| broadcast | Radio, Makeshift Radio | the emergency broadcast: the forecast (HUD, strategic view) knows the next front, a storm and a cold snap up to a day ahead, marked "(radio)", where without one a storm is known two hours out and a cold snap the same evening |
+| ham | Ham Radio and Makeshift Ham Radio (on a car battery), Field Radio Pack (batteries) | the broadcast, and **Call out**: the handset raised, up to three survivors not yet met within its range (2–4 km) answer, nearest first; each is marked on the map ("Survivor: name", saved) and answers once. A call takes 2 % of its power |
+| walkie | Walkie-Talkie (1 km), Makeshift Walkie-Talkie (500 m) | with another walkie-talkie in the settlement's storage, a colonist within its range calls the survivor when the infected come within 20 m of them, once a game hour: "Name (walkie): Infected on me, two of them! 340 m to the north-west." |
+
+A **car battery** (`car_battery`; its charge is the item's state) is swapped into a vehicle under its open hood with the
+battery repair: the vehicle takes its charge and its old battery comes out into the backpack with the old charge. A
+**rubber hose** (tool action `siphon`) is needed to siphon a vehicle's tank into a jerrycan. The **portable generator**
+(`generator`) is set up from the backpack as gear (`portable_generator`: 1200 W, one fuel slot, a 22 m noise) and
+powers what is cabled to it or within its node's reach; hold X to pack it up again.
+
 ## Comforts
 
 Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;

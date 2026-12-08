@@ -248,9 +248,12 @@ namespace Afterfall.Presentation.UI
             if (carried > PlayerState.CarryComfortKg) lines.Add("! Over-encumbered — moving slower");
             if (v.Warmth <= 0f && !v.IsDead) lines.Add("! Freezing — you are losing health. Get to a fire or under a roof.");
             else if (SurvivalRules.IsCold(v, _gc.Session.Content.Survival)) lines.Add("! Cold — food burns faster and you tire sooner");
-            WeatherForecast forecast = _gc.Session.Weather.Forecast();
-            if (forecast.StormInHours >= 0) lines.Add($"! A thunderstorm is coming (about {forecast.StormInHours:0.#} h): lightning hits exposed poles, lamps and generators");
-            if (forecast.ColdSnapInHours >= 0) lines.Add($"! A cold snap sets in within {forecast.ColdSnapInHours:0.#} h: build a fire, stock fuel, get under a roof");
+            WeatherForecast forecast = _gc.Session.Forecast();
+            string by = forecast.ByRadio ? " (radio)" : "";
+            if (forecast.StormInHours >= 0) lines.Add($"! A thunderstorm is coming (about {forecast.StormInHours:0.#} h){by}: lightning hits exposed poles, lamps and generators");
+            if (forecast.ColdSnapInHours >= 0) lines.Add($"! A cold snap sets in within {forecast.ColdSnapInHours:0.#} h{by}: build a fire, stock fuel, get under a roof");
+            if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != WeatherKind.Storm)
+                lines.Add($"Radio: {WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} in about {forecast.NextInHours:0.#} h");
             float heat = _gc.Session.World.Threat.Heat;
             if (heat > 25f) lines.Add($"! Your base is attracting attention (noise {heat:0}%)");
             if (_gc.Session.World.Threat.PendingRaidAt > _gc.Session.Now) lines.Add("!! A group of infected is approaching your base!");

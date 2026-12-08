@@ -201,7 +201,8 @@ namespace Afterfall.Tests
             Assert.AreEqual(partCan, FuelRules.CanLitres(stored), 0.01f);
             Assert.AreEqual(pump.FuelLitres, loaded.ResourceNodes[pump.Id].FuelLitres, 0.01f, "the station's tank is saved");
 
-            // Siphon the quad bike back into the can.
+            // Siphon the quad bike back into the can, with a hose.
+            Assert.IsTrue(bag.TryAdd("rubber_hose", 1, -1, NewItems.StateOf(TestSupport.Content.Items.Get("rubber_hose"))));
             int trunkSlot = Enumerable.Range(0, atv.Storage.SlotCount).First(i => atv.Storage.GetSlot(i).ItemId == FuelRules.Jerrycan);
             Assert.IsTrue(s.Transfer(atv.Storage.Id, trunkSlot, bag.Id, 1).Ok);
             int can2 = Enumerable.Range(0, bag.SlotCount).First(i => FuelRules.IsJerrycan(bag.GetSlot(i).ItemId));

@@ -34,12 +34,15 @@ IMPLEMENTED_SYSTEMS |= {"first_aid"}
 FIRST_AID_TOOL_ACTIONS = {"extract", "suture", "lance", "examine", "cut_dressing"}
 IMPLEMENTED_SYSTEMS |= {"locks"}
 LOCK_TOOL_ACTIONS = {"cut_lock"}
+# Radios (RadioRules) and the power you carry: a car battery swapped into a car or running a ham radio; a hose siphons.
+IMPLEMENTED_SYSTEMS |= {"radio", "power"}
+FUEL_TOOL_ACTIONS = {"siphon"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS
 
 # The kitchen's tools by item key and the actions they do.
 KITCHEN_TOOLS = {
@@ -2251,6 +2254,27 @@ ODDS = {
                     "desc": "Credit Card. Worthless now, but stiff and thin enough to slip a door's spring latch, now and then."},
     "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
                            "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch.", "latch": {"chance": 0.35}, "durability": 8, "stack": 1},
+    "radio": {"radio": {"kind": "broadcast", "hours": 48, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
+              "desc": "Radio. A battery set that still picks up the emergency broadcast: switched on, it reads the weather a day ahead."},
+    "radio_make_shift": {"name": "Makeshift Radio", "radio": {"kind": "broadcast", "hours": 24, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
+                         "desc": "Makeshift Radio. Wired together from scrap: it picks up the emergency broadcast, and eats its batteries."},
+    "man_pack_radio": {"name": "Field Radio Pack", "radio": {"kind": "ham", "range": 2000, "hours": 30, "refill": "battery_box"}, "needs": ["radio"],
+                       "weight": 5.0, "stack": 1,
+                       "desc": "Field Radio Pack. A set on a carrying frame: it hears the broadcast and calls out to survivors within two kilometres."},
+    "ham_radio": {"radio": {"kind": "ham", "range": 4000, "power": "car_battery"}, "needs": ["radio"], "weight": 8.0, "stack": 1,
+                  "desc": "Ham Radio. A base set run off a car battery carried with it: it hears the broadcast and calls out to survivors within four kilometres."},
+    "ham_radio_make_shift": {"name": "Makeshift Ham Radio", "radio": {"kind": "ham", "range": 2500, "power": "car_battery"}, "needs": ["radio"],
+                             "weight": 6.0, "stack": 1,
+                             "desc": "Makeshift Ham Radio. Salvaged boards on a car battery: it calls out to survivors within two and a half kilometres."},
+    "walkie_talkie": {"name": "Walkie-Talkie", "radio": {"kind": "walkie", "range": 1000, "hours": 20, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
+                      "desc": "Walkie-Talkie. Leave another in the settlement's storage and your people call you, within a kilometre, when the infected are on them."},
+    "walkie_talkie_make_shift": {"name": "Makeshift Walkie-Talkie", "radio": {"kind": "walkie", "range": 500, "hours": 10, "refill": "battery_box"},
+                                 "needs": ["radio"], "stack": 1,
+                                 "desc": "Makeshift Walkie-Talkie. Half a kilometre of crackle: with another in the settlement's storage, your people can call you."},
+    "car_battery": {"needs": ["power"], "stack": 1,
+                    "desc": "Car Battery. Swapped into a car under the hood it starts it again, and its old one comes out; carried, it runs a ham radio."},
+    "generator": {"name": "Portable Generator", "needs": ["deploy"], "deploys": "portable_generator", "stack": 1,
+                  "desc": "Portable Generator. Set up from the backpack, it burns fuel cans or charcoal for up to 1200 W; hold X to pack it up again."},
     "vhs_home": {"name": "Home Video Tape", "needs": ["electronics"], "desc": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player."},
     "vhs_retail": {"name": "Film on Video Tape", "needs": ["electronics"], "desc": "Film on Video Tape. A shop-bought film; it plays in a video player."},
     "disc_retail": {"name": "Film on Disc", "needs": ["electronics"], "desc": "Film on Disc. A shop-bought film; it plays in a disc player."},
@@ -2445,6 +2469,8 @@ def finish(c, it, needs):
         it["key"] = {k: v for k, v in fix["key"].items() if v not in ("", None, False)}
     if "latch" in fix:
         it["latch"] = dict(fix["latch"])
+    if "radio" in fix:
+        it["radio"] = dict(fix["radio"])
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:

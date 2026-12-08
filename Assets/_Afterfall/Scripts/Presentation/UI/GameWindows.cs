@@ -511,6 +511,14 @@ namespace Afterfall.Presentation.UI
             }
             if (!string.IsNullOrEmpty(d.Light?.Refill ?? d.FireStarter?.Refill) && LightRules.Spent(st) > 0f)
                 _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            if (d.Radio != null)
+            {
+                _detailActions.Add(UiKit.Btn(RadioRules.IsOn(st) ? "Switch off" : "Switch on", () => Report(Gc.Session.ToggleRadio(slot)), "btn--small"));
+                if (!string.IsNullOrEmpty(d.Radio.Refill) && LightRules.Spent(st) > 0f)
+                    _detailActions.Add(UiKit.Btn("Fresh batteries", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+                if (d.Radio.Kind == RadioRules.Ham)
+                    _detailActions.Add(UiKit.Btn("Call out", () => Report(Gc.CallOnRadio(slot)), "btn--small"));
+            }
             if (d.FireStarter != null && Gc.Session.UnlitFireNear(Gc.Session.Player.Position) is Structure fire)
             {
                 EntityId fireId = fire.Id;
@@ -597,6 +605,8 @@ namespace Afterfall.Presentation.UI
             if (d.Attachment != null)
                 lines.Add($"Firearm accessory ({d.Attachment.Slot})" + (d.Attachment.Fits != null && d.Attachment.Fits.Length > 0 ? " for " + string.Join(", ", d.Attachment.Fits) : ""));
             if (d.Light != null) lines.Add("Light: " + LightRules.Describe(d, st, items));
+            if (d.Radio != null) lines.Add("Radio: " + RadioRules.Describe(st, d));
+            if (st.ItemId == RadioRules.CarBatteryItem) lines.Add($"Charge: {RadioRules.Charge(st):0} %");
             if (d.FireStarter != null) lines.Add(FireStartRules.Describe(d, st, items));
             if (d.Seed != null)
                 lines.Add($"Seed: grows {items.NameOf(d.Seed.Crop)} in {d.Seed.GrowSeconds / 60f:0} min of watered growth ({d.Seed.YieldMin}–{d.Seed.YieldMax} a harvest)"

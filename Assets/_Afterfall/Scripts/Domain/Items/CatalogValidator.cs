@@ -262,15 +262,31 @@ namespace Afterfall.Domain.Items
             {
                 CheckSetUp(db, i, i.Deploys, who, errors);
                 BuildingDefinition b = db.Building(i.Deploys);
-                if (b != null && !b.IsDefensive) errors.Add($"{who}: a barricade's structure '{i.Deploys}' must be defensive.");
+                if (b != null && !b.IsDefensive && b.Generator == null) errors.Add($"{who}: a set-up structure '{i.Deploys}' must be a barricade or a generator.");
             }
             if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
             if (i.FirstAid != null) CheckFirstAid(i, who, errors);
+            if (i.Radio != null) CheckRadio(db, i, who, errors);
             if (i.Padlock != null && i.Padlock.Kind != LockRules.Keyed && i.Padlock.Kind != LockRules.Combination)
                 errors.Add($"{who}: unknown padlock kind '{i.Padlock.Kind}'.");
             if (i.Latch != null && (i.Latch.Chance <= 0f || i.Latch.Chance > 1f)) errors.Add($"{who}: a latch chance must be above 0 and at most 1.");
             if (i.Key != null && i.Padlock != null) errors.Add($"{who}: an item cannot be both a key and a padlock.");
+        }
+
+        private static void CheckRadio(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
+            RadioStats r = i.Radio;
+            if (r.Kind != RadioRules.Broadcast && r.Kind != RadioRules.Ham && r.Kind != RadioRules.Walkie) errors.Add($"{who}: unknown radio kind '{r.Kind}'.");
+            if ((r.Kind == RadioRules.Ham || r.Kind == RadioRules.Walkie) && r.Range <= 0f) errors.Add($"{who}: a ham radio or walkie-talkie needs a range.");
+            if (r.Power == RadioRules.OwnBatteries)
+            {
+                if (r.Hours <= 0f) errors.Add($"{who}: a battery radio needs hours of play.");
+                if (string.IsNullOrEmpty(r.Refill) || !db.Items.Contains(r.Refill)) errors.Add($"{who}: a battery radio needs its batteries as a refill item.");
+            }
+            else if (r.Power != RadioRules.CarBattery) errors.Add($"{who}: unknown radio power '{r.Power}'.");
+            else if (!db.Items.Contains(RadioRules.CarBatteryItem)) errors.Add($"{who}: runs off a car battery, but there is no '{RadioRules.CarBatteryItem}' item.");
+            if (i.MaxStack != 1) errors.Add($"{who}: a radio must have MaxStack 1.");
         }
 
         /// <summary>The first-aid acts a supply can have, and what it may be limited to.</summary>

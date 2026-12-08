@@ -375,7 +375,7 @@ namespace Afterfall.Domain.Vehicles
         public static string StartProblem(VehicleState v, VehicleDefinition def, Inventory keys)
         {
             if (!HasKey(keys, v) && !v.KeyInIgnition && !v.Hotwired) return "No key. Find its key, or hotwire it (screwdriver and copper wire).";
-            if (v.Battery < 5f) return "The battery is flat. Charge it with a battery charger, or replace it with a battery.";
+            if (v.Battery < 5f) return "The battery is flat. Charge it with a battery charger, or swap in a charged car battery.";
             if (v.Engine < 10f) return "The engine is wrecked. Repair it with mechanical parts and a hammer.";
             if (v.Fuel <= 0.01f) return "The tank is empty. Pour in a fuel can.";
             return "";
@@ -493,6 +493,8 @@ namespace Afterfall.Domain.Vehicles
             if (!hasHammer && c != VehicleComponent.Battery) return OpResult.Fail("tool", "Repairs need a hammer.");
             if ((c == VehicleComponent.Engine || c == VehicleComponent.Battery) && def != null && def.HasHood && !v.HoodOpen)
                 return OpResult.Fail("hood", $"Open the hood first to get at the {c.ToString().ToLowerInvariant()}.");
+            if (c == VehicleComponent.Battery && from != null && RadioRules.FullestCarBattery(from) is int swap && swap >= 0)
+                return SwapBattery(v, from, swap);
             ItemAmount[] cost = RepairCost(c);
             if (from == null || !from.TryConsume(cost))
             {
@@ -508,6 +510,21 @@ namespace Afterfall.Domain.Vehicles
                 default: v.Battery = 100f; break;
             }
             return OpResult.Success($"Repaired the {c.ToString().ToLowerInvariant()} ({Condition(v, c):0}%).");
+        }
+
+        /// <summary>
+        /// Swaps the car battery in <paramref name="slot"/> into the vehicle: it takes the battery's charge, and its old battery
+        /// comes out into <paramref name="bag"/> holding the vehicle's old charge.
+        /// </summary>
+        private static OpResult SwapBattery(VehicleState v, Inventory bag, int slot)
+        {
+            ItemStack fresh = bag.GetSlot(slot);
+            float charge = RadioRules.Charge(fresh);
+            float old = v.Battery;
+            ItemState was = (fresh.State ?? ItemState.Default).WithSpent(Math.Min(1f, Math.Max(0f, 1f - old / 100f)));
+            bag.SetSlotRaw(slot, fresh.WithState(was));
+            v.Battery = charge;
+            return OpResult.Success($"You swap the battery: the car takes one at {charge:0} %, and its old one ({old:0} %) is in your backpack.");
         }
 
         /// <summary>

@@ -102,10 +102,12 @@ namespace Afterfall.Presentation.UI
             int seen = _gc.Tactical.SeenZombies.Count;
             string raid = t.PendingRaidAt > _gc.Session.Now ? $"\n!! Group approaching — arrives in {t.PendingRaidAt - _gc.Session.Now:0}s" : "";
             Afterfall.Domain.Weather.WeatherReadout weather = _gc.Session.WeatherNow;
-            Afterfall.Domain.Weather.WeatherForecast forecast = _gc.Session.Weather.Forecast();
+            Afterfall.Domain.Weather.WeatherForecast forecast = _gc.Session.Forecast();
             string sky = $"\nWeather: {Afterfall.Domain.Weather.WeatherTuning.Describe(weather.Kind)}, {weather.OutdoorC:0} °C{(forecast.ColdSnapActive ? " (cold snap)" : "")}";
             if (forecast.StormInHours >= 0) sky += $"\n! Storm expected in about {forecast.StormInHours:0.#} h";
             if (forecast.ColdSnapInHours >= 0) sky += $"\n! Cold snap expected in about {forecast.ColdSnapInHours:0.#} h";
+            if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != Afterfall.Domain.Weather.WeatherKind.Storm)
+                sky += $"\nRadio: {Afterfall.Domain.Weather.WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} in about {forecast.NextInHours:0.#} h";
             _threat.text = $"Noise/attention: {t.Heat:0}%\nInfected recently seen: {seen}{raid}{sky}";
 
             RefreshZones();

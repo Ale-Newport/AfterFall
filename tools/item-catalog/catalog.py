@@ -226,6 +226,9 @@ NEED_EVIDENCE.update({"first_aid": "first_aid", "tool:extract": "extract", "tool
 # Padlocks are proven by going on a store and coming off; keys by opening a lock; blanks by being cut; cards by a latch;
 # bolt cutters by cutting a padlock off.
 NEED_EVIDENCE.update({"locks": "lock", "tool:cut_lock": "cut_lock"})
+# Radios are proven by being switched on and doing their kind's work (the forecast, a call, the settlement's set); a car
+# battery by being swapped into a car; a hose by siphoning a tank.
+NEED_EVIDENCE.update({"radio": "radio", "power": "battery_swap", "tool:siphon": "siphon"})
 
 
 def implemented(m, caps=None):

@@ -89,7 +89,7 @@
  {
   "id": "car_battery",
   "name": "Car Battery",
-  "description": "Car Battery.",
+  "description": "Car Battery. Swapped into a car under the hood it starts it again, and its old one comes out; carried, it runs a ham radio.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "consumable",
@@ -403,8 +403,8 @@
  },
  {
   "id": "generator",
-  "name": "Generator",
-  "description": "Generator. An electrical device; strip it for parts.",
+  "name": "Portable Generator",
+  "description": "Portable Generator. Set up from the backpack, it burns fuel cans or charcoal for up to 1200 W; hold X to pack it up again.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "motor",
@@ -419,7 +419,7 @@
   "maxStack": 1,
   "weight": 14.668,
   "maxDurability": 0,
-  "icon": "G",
+  "icon": "PG",
   "color": "#26262A",
   "art": {
    "shape": "generator",
@@ -448,6 +448,7 @@
     "max": 1
    }
   ],
+  "deploys": "portable_generator",
   "salvage": [
    "electric_motor:1",
    "mechanical_parts:2",
@@ -554,7 +555,7 @@
  {
   "id": "ham_radio",
   "name": "Ham Radio",
-  "description": "Ham Radio. An electrical device; strip it for parts.",
+  "description": "Ham Radio. A base set run off a car battery carried with it: it hears the broadcast and calls out to survivors within four kilometres.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -565,7 +566,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.54,
+  "weight": 8.0,
   "maxDurability": 0,
   "icon": "HR",
   "color": "#5E6166",
@@ -596,15 +597,21 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "ham",
+   "range": 4000,
+   "power": "car_battery"
+  },
   "salvage": [
    "copper_wire:1",
-   "circuit_board:1"
+   "circuit_board:1",
+   "scrap_metal:3"
   ]
  },
  {
   "id": "ham_radio_make_shift",
-  "name": "Ham Radio Make Shift",
-  "description": "Ham Radio Make Shift. An electrical device; strip it for parts.",
+  "name": "Makeshift Ham Radio",
+  "description": "Makeshift Ham Radio. Salvaged boards on a car battery: it calls out to survivors within two and a half kilometres.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -614,9 +621,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.621,
+  "weight": 6.0,
   "maxDurability": 0,
-  "icon": "HR",
+  "icon": "MH",
   "color": "#5E6166",
   "art": {
    "shape": "radio",
@@ -645,9 +652,15 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "ham",
+   "range": 2500,
+   "power": "car_battery"
+  },
   "salvage": [
    "copper_wire:1",
-   "circuit_board:1"
+   "circuit_board:1",
+   "scrap_metal:2"
   ]
  },
  {
@@ -854,8 +867,8 @@
  },
  {
   "id": "man_pack_radio",
-  "name": "Man Pack Radio",
-  "description": "Man Pack Radio. An electrical device; strip it for parts.",
+  "name": "Field Radio Pack",
+  "description": "Field Radio Pack. A set on a carrying frame: it hears the broadcast and calls out to survivors within two kilometres.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "radio",
@@ -865,9 +878,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.583,
+  "weight": 5.0,
   "maxDurability": 0,
-  "icon": "MP",
+  "icon": "FR",
   "color": "#E8E6E0",
   "art": {
    "shape": "radio",
@@ -896,9 +909,16 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "ham",
+   "range": 2000,
+   "hours": 30,
+   "refill": "battery_box"
+  },
   "salvage": [
    "copper_wire:1",
-   "circuit_board:1"
+   "circuit_board:1",
+   "scrap_metal:2"
   ]
  },
  {
@@ -1097,7 +1117,7 @@
  {
   "id": "radio",
   "name": "Radio",
-  "description": "Radio. An electrical device; strip it for parts.",
+  "description": "Radio. A battery set that still picks up the emergency broadcast: switched on, it reads the weather a day ahead.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "radio",
@@ -1139,6 +1159,11 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "broadcast",
+   "hours": 48,
+   "refill": "battery_box"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -1146,8 +1171,8 @@
  },
  {
   "id": "radio_make_shift",
-  "name": "Radio Make Shift",
-  "description": "Radio Make Shift. An electrical device; strip it for parts.",
+  "name": "Makeshift Radio",
+  "description": "Makeshift Radio. Wired together from scrap: it picks up the emergency broadcast, and eats its batteries.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "radio",
@@ -1159,7 +1184,7 @@
   "maxStack": 1,
   "weight": 0.632,
   "maxDurability": 0,
-  "icon": "RM",
+  "icon": "MR",
   "color": "#5E6166",
   "art": {
    "shape": "radio",
@@ -1188,6 +1213,11 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "broadcast",
+   "hours": 24,
+   "refill": "battery_box"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -1830,8 +1860,8 @@
  },
  {
   "id": "walkie_talkie",
-  "name": "Walkie Talkie",
-  "description": "Walkie Talkie. An electrical device; strip it for parts.",
+  "name": "Walkie-Talkie",
+  "description": "Walkie-Talkie. Leave another in the settlement's storage and your people call you, within a kilometre, when the infected are on them.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -1847,7 +1877,7 @@
   "maxStack": 1,
   "weight": 0.584,
   "maxDurability": 0,
-  "icon": "WT",
+  "icon": "W",
   "color": "#5E6166",
   "art": {
    "shape": "walkie_talkie",
@@ -1876,6 +1906,12 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "walkie",
+   "range": 1000,
+   "hours": 20,
+   "refill": "battery_box"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -1883,8 +1919,8 @@
  },
  {
   "id": "walkie_talkie_make_shift",
-  "name": "Walkie Talkie Make Shift",
-  "description": "Walkie Talkie Make Shift. An electrical device; strip it for parts.",
+  "name": "Makeshift Walkie-Talkie",
+  "description": "Makeshift Walkie-Talkie. Half a kilometre of crackle: with another in the settlement's storage, your people can call you.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "walkie_talkie",
@@ -1896,7 +1932,7 @@
   "maxStack": 1,
   "weight": 0.653,
   "maxDurability": 0,
-  "icon": "WT",
+  "icon": "MW",
   "color": "#E8E6E0",
   "art": {
    "shape": "walkie_talkie",
@@ -1925,6 +1961,12 @@
     "max": 1
    }
   ],
+  "radio": {
+   "kind": "walkie",
+   "range": 500,
+   "hours": 10,
+   "refill": "battery_box"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"

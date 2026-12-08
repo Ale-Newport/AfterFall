@@ -10883,7 +10883,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "battery_swap"
+      ],
       "sources": [
         "loot:electrical_minor",
         "loot:workshop"
@@ -21072,7 +21074,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "deploy"
       ],
       "sources": [
         "loot:electrical",
@@ -23624,7 +23627,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",
@@ -23640,7 +23644,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",
@@ -32708,7 +32713,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",
@@ -40122,7 +40128,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",
@@ -40155,7 +40162,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",
@@ -41408,7 +41416,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "siphon"
       ],
       "sources": [
         "loot:barn",
@@ -53757,7 +53766,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",
@@ -53773,7 +53783,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "radio"
       ],
       "sources": [
         "loot:electrical",

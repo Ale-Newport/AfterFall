@@ -189,6 +189,9 @@ namespace Afterfall.Domain.Colony
 
         public bool Anchored { get; set; }
 
+        /// <summary>The survivor has heard them answer a ham radio call: they are marked on the map (saved).</summary>
+        public bool HeardOnRadio { get; set; }
+
         /// <summary>Game hours a colonist has refused to work in a row; at <see cref="MoraleRules.LeaveAfterHours"/> they leave (saved).</summary>
         public float MiserableHours { get; set; }
 
