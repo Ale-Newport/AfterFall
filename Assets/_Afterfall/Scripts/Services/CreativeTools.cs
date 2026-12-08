@@ -293,6 +293,10 @@ namespace Afterfall.Services
             var stacks = new List<ItemStack>();
             for (int i = 0; i < v.Storage.SlotCount; i++)
                 if (!v.Storage.GetSlot(i).IsEmpty) stacks.Add(v.Storage.GetSlot(i));
+            // A tow chain on it, or on the vehicle it was towing, falls to the ground with the trunk.
+            Afterfall.Domain.Vehicles.VehicleState towed = v.TowedBy.IsValid ? v : _session.Vehicles.TowedBehind(v);
+            if (towed != null && !string.IsNullOrEmpty(towed.TowChain))
+                stacks.Add(new ItemStack(towed.TowChain, 1, towed.TowChainDurability));
             if (stacks.Count > 0) _session.Construction.CreateDrop(stacks, v.Position, "Trunk contents", false);
             World.RemoveVehicle(id);
             return OpResult.Success("Vehicle removed.");
@@ -316,6 +320,7 @@ namespace Afterfall.Services
             if (!Enabled) return OpResult.Fail("locked", Locked);
             if (!World.Vehicles.TryGetValue(id, out var v)) return OpResult.Fail("missing", "No such vehicle.");
             if (_session.Player.VehicleId == id) return OpResult.Fail("occupied", "Get out first.");
+            if (v.TowedBy.IsValid || v.Towing.IsValid) return OpResult.Fail("towed", "It is in a tow: unhitch the chain first.");
             v.Position = position;
             v.Yaw = yaw;
             World.MarkChanged();

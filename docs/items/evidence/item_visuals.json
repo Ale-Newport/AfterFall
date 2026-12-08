@@ -577,6 +577,8 @@
     "toothbrush",
     "torch",
     "tote",
+    "tow_chain",
+    "tow_link",
     "towel",
     "towel_dispenser",
     "toy_block",
@@ -15380,21 +15382,21 @@
       "problem": null
     },
     "heavy_chain": {
-      "shape": "hose",
+      "shape": "tow_chain",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 950,
-      "iconCoverage": 0.258,
+      "triangles": 4200,
+      "iconCoverage": 0.344,
       "problem": null
     },
     "heavy_chain_hook": {
-      "shape": "hose",
+      "shape": "tow_chain",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 950,
-      "iconCoverage": 0.258,
+      "triangles": 4688,
+      "iconCoverage": 0.356,
       "problem": null
     },
     "heavy_chain_link": {
@@ -17684,12 +17686,12 @@
       "problem": null
     },
     "large_hook": {
-      "shape": "hose",
+      "shape": "tow_chain",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 950,
-      "iconCoverage": 0.258,
+      "triangles": 488,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "large_knife": {

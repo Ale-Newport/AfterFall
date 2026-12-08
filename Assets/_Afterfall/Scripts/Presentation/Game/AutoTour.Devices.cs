@@ -56,17 +56,18 @@ namespace Afterfall.Presentation
             // cuts the fuse short so the blast finds it near where it stands: whether it would have stayed to look or turned to
             // a colonist working nearby is the infected's business (DeviceTests cover the lure), and a bomb at its feet still
             // kills it a step or two away (the blast falls off over its radius). Spawned, it would set off on a wander within
-            // seconds; it stands idle until the blast instead.
+            // seconds; it stands idle until the blast instead, unless it hears something and goes to see (a colonist at work),
+            // so the bomb is thrown at its feet where it is when the throw goes.
             Vector3 zAt = Ground(gc, spot + forward * 13f + side * 3f);
             ZombieState z = s.Zombies.Spawn(zAt.ToSim(), "wanderer", s.Rng);
             z.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             z.IdleTimer = 30f;
             yield return Seconds(0.5f);
-            Vector3 bombAt = Ground(gc, zAt + forward * 0.5f);
+            Vector3 bombAt = Ground(gc, z.Position.ToUnity() + forward * 0.5f);
             yield return ThrowFromHand(gc, "pipe_bomb", bombAt, hand, ok => thrown = ok);
             Structure bomb = LatestDevice(s, "pipe_bomb");
             bool lit = bomb != null && bomb.FuseAt >= 0.0;
-            if (lit) bomb.FuseAt = Math.Min(bomb.FuseAt, s.Now + 0.4);
+            if (lit) bomb.FuseAt = Math.Min(bomb.FuseAt, s.Now + 0.15);
             StandAndLook(gc, spot - side * 3f, bombAt + Vector3.up * 0.8f);
             start = Time.realtimeSinceStartup;
             while (bomb != null && bomb.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(4f)) yield return null;
@@ -80,27 +81,55 @@ namespace Afterfall.Presentation
             RemoveDevices(s);
 
             // A flame trap set down with a sensor: it arms, and the infected that comes to a noise over it walks into its flames.
-            // It starts a few steps short of the trap, facing it, with its back to the survivor.
+            // The trap goes on the open line ahead (OpenGround keeps it clear of trees: one set down 2 m off it, by a pine, left
+            // its infected stuck short of the sensor until it turned round, found the survivor and killed them). The infected
+            // starts a few steps short of the trap, facing it, with its back to the survivor, and the noise is made a few steps
+            // beyond the trap so its way there crosses the sensor. One that sees someone first (a colonist at work ahead) and
+            // turns on them is taken away before it kills, and another is sent, up to three; the check says how many turned.
             Grant(bag, "flame_trap_sensor", 1);
-            Vector3 trapAt = Ground(gc, spot + forward * 8f + side * 2f);
+            Vector3 trapAt = Ground(gc, spot + forward * 8f);
             OpResult set = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "flame_trap_sensor"), trapAt, 0f, out Structure trap);
             StandAndLook(gc, trapAt - forward * 13f - side * 2f, trapAt + Vector3.up * 0.8f);
             yield return Seconds(DeviceRules.ArmSeconds + 0.5f);
-            ZombieState walker = s.Zombies.Spawn(Ground(gc, trapAt - forward * (DeviceRules.SensorRange + 0.8f)).ToSim(), "wanderer", s.Rng);
-            walker.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
-            if (trap != null) s.EmitNoise(trap.Position, 20f, "tour");
-            start = Time.realtimeSinceStartup;
-            while (trap != null && trap.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(20f))
+            Vec3 trapLure = Ground(gc, trapAt + forward * 3f).ToSim(), walkerFrom = default;
+            ZombieState walker = null;
+            string turned = "", ended = "";
+            for (int attempt = 0; attempt < 3 && trap != null && trap.EndsAt < 0.0; attempt++)
             {
-                if (walker.Mode != ZombieMode.Investigate && walker.Mode != ZombieMode.Search && !walker.IsDead) s.EmitNoise(trap.Position, 20f, "tour");
-                yield return null;
+                if (attempt > 0) yield return Seconds(2f);
+                walker = s.Zombies.Spawn(Ground(gc, trapAt - forward * (DeviceRules.SensorRange + 0.8f)).ToSim(), "wanderer", s.Rng);
+                walker.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
+                walkerFrom = walker.Position;
+                bool tookAway = false;
+                double luredAt = double.MinValue;
+                start = Time.realtimeSinceStartup;
+                while (trap.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(20f))
+                {
+                    if (walker.Mode == ZombieMode.Chase || walker.Mode == ZombieMode.Attack)
+                    {
+                        turned += $"; one turned to {walker.Mode} {Vec3.DistanceXZ(walker.Position, trap.Position):0.0} m from the trap and was taken away";
+                        RemoveZombies(gc);
+                        tookAway = true;
+                        break;
+                    }
+                    // The noise keeps going, as a racket left running would: a heard noise lasts 1.5 s of game time.
+                    if (!walker.IsDead && s.Now - luredAt >= 1.0)
+                    {
+                        s.EmitNoise(trapLure, 20f, "tour");
+                        luredAt = s.Now;
+                    }
+                    yield return null;
+                }
+                if (!tookAway) break;
             }
+            if (trap != null && trap.EndsAt < 0.0)
+                ended = walker == null ? "" : $"; the last ended {walker.Mode}, {Vec3.DistanceXZ(walkerFrom, walker.Position):0.0} m from where it started and {Vec3.DistanceXZ(walker.Position, trap.Position):0.0} m from the trap, its agent on the NavMesh: {gc.Sync.ZombieViewOf(walker.Id)?.OnNavMesh}";
             yield return Seconds(1.5f);
             yield return Capture("20u_a_flame_trap_burning");
-            float burnt = walker.Health;
+            float burnt = walker?.Health ?? 0f;
             yield return Seconds(2f);
-            Check(set.Ok && trap != null && trap.EndsAt >= 0.0 && (walker.IsDead || walker.Health < burnt || walker.Health < 60f),
-                $"Set down a flame trap with a sensor: the infected that came to a noise over it set it off and burned ({(walker.IsDead ? "dead" : $"{walker.Health:0} health")}){(set.Ok ? "" : " (" + set.Message + ")")}");
+            Check(set.Ok && trap != null && trap.EndsAt >= 0.0 && walker != null && (walker.IsDead || walker.Health < burnt || walker.Health < 60f),
+                $"Set down a flame trap with a sensor: the infected that came to a noise over it set it off and burned ({(walker == null ? "none sent" : walker.IsDead ? "dead" : $"{walker.Health:0} health")}{turned}{ended}){(set.Ok ? "" : " (" + set.Message + ")")}; survivor health {s.Player.Vitals.Health:0}");
             RemoveZombies(gc);
 
             // The flames put out with a fire extinguisher: the survivor faces them, points it and squeezes.

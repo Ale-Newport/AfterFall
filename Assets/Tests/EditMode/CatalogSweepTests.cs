@@ -173,6 +173,7 @@ namespace Afterfall.Tests
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.PourAction)) Capability(e, FuelService.PourAction, () => bay.PourWith(def));
+                if (def.Tool != null && def.Tool.Can(TowRules.Action)) Capability(e, TowRules.Action, () => bay.TowWith(def));
                 if (def.Id == FuelRules.Jerrycan)
                 {
                     Capability(e, "fuel", () => bay.FillAndPour());
@@ -2562,6 +2563,55 @@ namespace Afterfall.Tests
             }
 
             /// <summary>Puts the vehicle back as found and stands the survivor beside it.</summary>
+            /// <summary>
+            /// Hitches the sedan behind the pickup with <paramref name="chain"/> (refused without it), drives the pickup 12 m and
+            /// checks the sedan followed on a taut chain, then unhitches it and gets the chain back, worn.
+            /// </summary>
+            public string TowWith(ItemDefinition chain)
+            {
+                VehicleState tower = _vehicles.Find(x => x.DefId == "pickup") ?? _vehicles[0];
+                VehicleState towed = _vehicles.Find(x => x.DefId == "sedan") ?? _vehicles[_vehicles.Count - 1];
+                VehicleDefinition td = _db.Vehicle(tower.DefId), dd = _db.Vehicle(towed.DefId);
+                Vec3 towerWas = tower.Position, towedWas = towed.Position;
+                float towerYaw = tower.Yaw, towedYaw = towed.Yaw;
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                try
+                {
+                    Ready(tower);
+                    Ready(towed);
+                    tower.Yaw = towed.Yaw = 0f;
+                    towed.Position = tower.Position - new Vec3(0f, 0f, td.SizeZ * 0.5f + 2f + dd.SizeZ * 0.5f);
+                    _s.Player.Position = towed.Position + new Vec3(1.8f, 0f, 0f);
+                    if (_s.Vehicles.Hitch(towed.Id).Code != "no_chain") return "a car was hitched with no chain";
+                    if (!bag.TryAdd(chain.Id, 1)) return "could not hold it";
+                    OpResult r = _s.Vehicles.Hitch(towed.Id);
+                    if (!r.Ok) return "it would not hitch: " + r.Message;
+                    if (bag.Count(chain.Id) != 0) return "the chain stayed in the backpack";
+                    Vec3 from = towed.Position;
+                    for (int i = 0; i < 24; i++)
+                        _s.Vehicles.ReportDriving(tower.Id, tower.Position + new Vec3(0f, 0f, 0.5f), 0f, 0.5f, 0.5f, 0.05, 6f);
+                    float gap = TowRules.Gap(towed, dd, tower, td), pulled = Vec3.DistanceXZ(from, towed.Position);
+                    if (Math.Abs(gap - TowRules.ChainLength) > 0.01f || pulled < 10f) return $"the towed car came {pulled:0.0} m of 11 behind 12 m of driving, its chain {gap:0.0} m";
+                    _s.Player.Position = towed.Position + new Vec3(1.8f, 0f, 0f);
+                    r = _s.Vehicles.Unhitch(towed.Id);
+                    if (!r.Ok) return "unhitching was refused: " + r.Message;
+                    int back = SlotHolding(bag, chain.Id);
+                    if (back < 0) return "the chain did not come back";
+                    if (chain.HasDurability && bag.GetSlot(back).Durability >= chain.MaxDurability) return "the chain did not wear";
+                    return null;
+                }
+                finally
+                {
+                    if (towed.TowedBy.IsValid) TowRules.Unhitch(towed, tower, bag);
+                    tower.Position = towerWas;
+                    towed.Position = towedWas;
+                    tower.Yaw = towerYaw;
+                    towed.Yaw = towedYaw;
+                    bag.ClearAll();
+                }
+            }
+
             private void Ready(VehicleState v)
             {
                 v.EngineOn = false;

@@ -178,6 +178,17 @@ namespace Afterfall.Domain.Vehicles
 
         public EntityId ChargingFrom { get; set; }
 
+        /// <summary>The vehicle this one is hitched behind with a tow chain (None: not towed; <see cref="TowRules"/>).</summary>
+        public EntityId TowedBy { get; set; }
+
+        /// <summary>The vehicle hitched behind this one (None: towing nothing). Not saved: rebuilt from <see cref="TowedBy"/> on load.</summary>
+        public EntityId Towing { get; set; }
+
+        /// <summary>The tow chain item hitching this vehicle ("" none) and its durability, given back when it is unhitched.</summary>
+        public string TowChain { get; set; } = "";
+
+        public int TowChainDurability { get; set; }
+
         public bool DoorOpen(int door) => (DoorsOpen & (1 << door)) != 0;
 
         /// <summary>A front door is open (the glovebox can be reached from outside).</summary>
@@ -433,13 +444,16 @@ namespace Afterfall.Domain.Vehicles
             return OpResult.Fail("failed", $"Sparks — and the horn blares. It did not take ({chance * 100f:0}% chance). Try again with another length of wire.");
         }
 
-        /// <summary>Burns fuel for <paramref name="metres"/> driven at <paramref name="throttle"/> (0–1) plus idling time. Stalls when empty.</summary>
-        public static float BurnFuel(VehicleState v, VehicleDefinition def, float metres, float throttle, double seconds)
+        /// <summary>
+        /// Burns fuel for <paramref name="metres"/> driven at <paramref name="throttle"/> (0–1), times <paramref name="haul"/> (towing), plus
+        /// idling time. Stalls when empty.
+        /// </summary>
+        public static float BurnFuel(VehicleState v, VehicleDefinition def, float metres, float throttle, double seconds, float haul = 1f)
         {
             if (!v.EngineOn) return 0f;
             float load = 0.6f + 0.4f * Math.Max(0f, Math.Min(1f, throttle));
             float wear = 1f + (100f - v.Engine) / 200f; // a worn engine drinks more
-            float litres = (float)(metres / 1000.0 * def.FuelPerKm * load * wear + seconds / 3600.0 * def.IdleFuelPerHour);
+            float litres = (float)(metres / 1000.0 * def.FuelPerKm * load * wear * haul + seconds / 3600.0 * def.IdleFuelPerHour);
             litres = Math.Min(litres, v.Fuel);
             v.Fuel -= litres;
             v.OdometerMetres += metres;

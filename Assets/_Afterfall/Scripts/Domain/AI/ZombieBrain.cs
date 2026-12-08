@@ -96,6 +96,13 @@ namespace Afterfall.Domain.AI
     /// </summary>
     public static class ZombieBrain
     {
+        /// <summary>
+        /// How near a heard noise an investigating infected must be before it counts as there (m). The navigation's
+        /// "reached" describes the last destination it was given, so one that has just heard a noise would otherwise stop
+        /// at once and search about it instead of walking to it.
+        /// </summary>
+        public const float InvestigateArrival = 2.5f;
+
         public static ZombieDecision Think(ZombieState z, ZombieArchetype a, ZombiePerception p, DeterministicRandom rng, float dt)
         {
             var d = new ZombieDecision();
@@ -143,7 +150,8 @@ namespace Afterfall.Domain.AI
 
                 case ZombieMode.Investigate:
                     if (p.HeardNoise) z.MoveTarget = p.NoisePosition;
-                    if (p.ReachedDestination || p.PathFailed || z.ModeTime > 20f)
+                    bool there = p.ReachedDestination && Vec3.DistanceXZ(z.Position, z.MoveTarget) <= InvestigateArrival;
+                    if (there || p.PathFailed || z.ModeTime > 20f)
                     {
                         Enter(z, ZombieMode.Search);
                         z.LastKnownTarget = z.MoveTarget;

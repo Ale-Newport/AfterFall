@@ -89,6 +89,29 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void ANoiseHeard_IsWalkedTo_ThoughTheNavigationStillReportsItsLastGoalReached()
+        {
+            // An infected standing idle has "reached" its last goal; a noise 10 m off is a new one, walked to, not searched about.
+            ZombieState z = Zombie();
+            z.IdleTimer = 30f;
+            var p = new ZombiePerception { TargetAlive = true, HeardNoise = true, NoisePosition = new Vec3(10, 0, 0), ReachedDestination = true };
+            for (int i = 0; i < 5; i++)
+            {
+                ZombieDecision d = ZombieBrain.Think(z, A, p, _rng, 0.1f);
+                Assert.AreEqual(ZombieMode.Investigate, z.Mode, $"tick {i}");
+                Assert.IsTrue(d.Move);
+                Assert.AreEqual(10f, d.Destination.X);
+                Assert.AreEqual(A.InvestigateSpeed, d.Speed);
+            }
+
+            // At the noise it is there, and searches about it.
+            z.Position = new Vec3(8.5f, 0, 0);
+            ZombieBrain.Think(z, A, p, _rng, 0.1f);
+            Assert.AreEqual(ZombieMode.Search, z.Mode);
+            Assert.AreEqual(10f, z.LastKnownTarget.X);
+        }
+
+        [Test]
         public void SeeingTarget_Chases_ThenAttacksInRangeWithCooldown()
         {
             ZombieState z = Zombie();

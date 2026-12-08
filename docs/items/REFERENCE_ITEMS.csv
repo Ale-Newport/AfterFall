@@ -3724,9 +3724,9 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.ClayCrudeBenchVisePartsMold,normal,Tool,,yes,tool,smithing,tool.clay_bench_vise_parts_mold,make=crude,condition,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,clay_bench_vise_parts_mold_crude,TESTED
 42.22.2,Base.WoodenCrudeBenchVisePartsMold,normal,Tool,,yes,tool,smithing,tool.wooden_bench_vise_parts_mold,make=crude,condition,item,0,0,1,0,0,,generated/items/normal.txt,local-scripts,wooden_bench_vise_parts_mold_crude,TESTED
 42.22.2,Base.BlowerFan,normal,Material,,yes,construction_material,component,construction_material.blower_fan,,,item,0,0,0,0,27,garage;store_food;workshop,generated/items/normal.txt,local-scripts,blower_fan,TESTED
-42.22.2,Base.HeavyChain,normal,Tool,,yes,tool,multi,tool.heavy_chain,,condition,item,0,0,0,0,30,garage;kitchen;store_food;workshop,generated/items/normal.txt,local-scripts,heavy_chain,VISUALIZED
+42.22.2,Base.HeavyChain,normal,Tool,,yes,tool,multi,tool.heavy_chain,,condition,item,0,0,0,0,30,garage;kitchen;store_food;workshop,generated/items/normal.txt,local-scripts,heavy_chain,TESTED
 42.22.2,Base.HeavyChainLink,normal,Material,,yes,industrial_material,metal,industrial_material.heavy_chain_link,,,item,3,0,0,0,0,,generated/items/normal.txt,local-scripts,heavy_chain_link,TESTED
-42.22.2,Base.HeavyChain_Hook,normal,Tool,,yes,tool,multi,tool.heavy_chain_hook,,condition,item,0,0,0,0,13,garage;store_food;workshop,generated/items/normal.txt,local-scripts,heavy_chain_hook,VISUALIZED
+42.22.2,Base.HeavyChain_Hook,normal,Tool,,yes,tool,multi,tool.heavy_chain_hook,,condition,item,0,0,0,0,13,garage;store_food;workshop,generated/items/normal.txt,local-scripts,heavy_chain_hook,TESTED
 42.22.2,Base.IronBarMold,normal,Material,,yes,industrial_material,metal,industrial_material.iron_bar_mold,,,item,0,2,0,0,4,garage;workshop,generated/items/normal.txt,local-scripts,iron_bar_mold,TESTED
 42.22.2,Base.IronIngotMold,normal,Material,,yes,industrial_material,metal,industrial_material.iron_ingot_mold,,,item,0,2,0,0,4,garage;workshop,generated/items/normal.txt,local-scripts,iron_ingot_mold,TESTED
 42.22.2,Base.SteelBarMold,normal,Material,,yes,industrial_material,metal,industrial_material.steel_bar_mold,,,item,0,3,0,0,3,workshop,generated/items/normal.txt,local-scripts,steel_bar_mold,TESTED
@@ -4755,7 +4755,7 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.LargeAnimalBone,weapon,AnimalPartWeapon,,yes,melee_weapon,improvised,melee_weapon.large_animal,material=bone,condition,item,8,7,0,0,3,,generated/items/weapon.txt,local-scripts,,OUT_OF_SCOPE
 42.22.2,Base.LargeBoneClub,weapon,AnimalPartWeapon,,yes,melee_weapon,club,melee_weapon.large_club,material=bone,condition,item,3,7,1,0,2,,generated/items/weapon.txt,local-scripts,large_club_bone,TESTED
 42.22.2,Base.LargeBoneClub_Spiked,weapon,AnimalPartWeapon,,yes,melee_weapon,club,melee_weapon.large_club,material=bone;make=spiked,condition,item,0,7,2,0,1,,generated/items/weapon.txt,local-scripts,large_club_bone_spiked,TESTED
-42.22.2,Base.LargeHook,weapon,ToolWeapon,,yes,tool,multi,tool.large_hook,,condition,item,3,0,1,0,17,garage;store_food;workshop,generated/items/weapon.txt,local-scripts,large_hook,VISUALIZED
+42.22.2,Base.LargeHook,weapon,ToolWeapon,,yes,tool,multi,tool.large_hook,,condition,item,3,0,1,0,17,garage;store_food;workshop,generated/items/weapon.txt,local-scripts,large_hook,TESTED
 42.22.2,Base.LeadPipe,weapon,MaterialWeapon,,yes,melee_weapon,pipe,melee_weapon.lead_pipe,,condition,item,0,0,0,0,13,bedroom;garage;kitchen;workshop,generated/items/weapon.txt,local-scripts,lead_pipe,TESTED
 42.22.2,Base.LongHandle_Broken,weapon,JunkWeapon,,yes,melee_weapon,broken,melee_weapon.long_handle,state=broken,condition,item,8,7,1,0,10,,generated/items/weapon.txt,local-scripts,long_handle,TESTED
 42.22.2,Base.LongStick_Broken,weapon,JunkWeapon,,yes,melee_weapon,broken,melee_weapon.long_stick,state=broken,condition,item,7,7,1,0,9,,generated/items/weapon.txt,local-scripts,long_stick,TESTED

@@ -54,6 +54,21 @@ namespace Afterfall.Presentation
                 BodyAction.Reach);
         }
 
+        /// <summary>
+        /// Hitches the vehicle behind the one parked with its back to its front, or unhitches the tow it is in: crouched at its
+        /// front (or, for the tower, its back), the chain goes on or comes off at the contact moment.
+        /// </summary>
+        public OpResult VehicleTow(EntityId vehicleId, bool hitch)
+        {
+            if (Busy()) return OpResult.Fail("busy", "");
+            VehicleState v = Session.Vehicles.Get(vehicleId);
+            VehicleDefinition def = Session.Vehicles.Def(v);
+            if (v == null || def == null) return OpResult.Fail("missing", "There is no vehicle there.");
+            if (Session.Player.InVehicle) return OpResult.Fail("inside", "Get out to reach the chain.");
+            bool tower = !hitch && v.Towing.IsValid;
+            return Work(vehicleId, WorkPoint(v, def, tower ? "lid" : "hood"), () => hitch ? Session.Vehicles.Hitch(vehicleId) : Session.Vehicles.Unhitch(vehicleId));
+        }
+
         private bool Busy() => _vehicleWorkPending || _finishPending || _treatPending || _strikePending || _callPending || _whistlePending || _vesselPending || _triggerPending || _sprayPending || _photoPending || Session.Now < Session.Player.NextActionTime;
 
         private OpResult Work(EntityId vehicleId, Vector3 at, System.Func<OpResult> effect, BodyAction action = BodyAction.Repair)

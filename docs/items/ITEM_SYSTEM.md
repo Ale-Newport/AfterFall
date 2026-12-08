@@ -429,6 +429,17 @@ plain pour (`FuelService.ThroughFunnel`; a pump's hose needs none). Jerrycans co
 (`generator`) is set up from the backpack as gear (`portable_generator`: 1200 W, one fuel slot, a 22 m noise) and
 powers what is cabled to it or within its node's reach; hold X to pack it up again.
 
+**Tow chains** (tool action `tow`: the heavy chain, the heavy chain with a hook and the large hook; `TowRules`,
+`VehicleService.Hitch/Unhitch`). From the vehicle window's parts page, a vehicle whose engine is off is hitched behind
+the vehicle whose back is within `TowRules.HitchReach` (4.5 m) of its front: the chain leaves the backpack, worn once
+(a chain worn through snaps and is lost), and is kept on the towed vehicle (`TowChain`, `TowChainDurability`, saved
+with `TowedBy`; the tower's `Towing` is rebuilt on load). As the tower drives, `TowRules.Follow` pulls the towed
+vehicle after it: its front comes to `ChainLength` (3 m) from the tower's back and it turns about its own back like a
+trailer, running up its odometer. Towing burns the tower's fuel at `FuelFactor` (1.6) times and caps its speed at
+`MaxKmh` (50 km/h). A towed vehicle cannot be got into, moved from the creative panel or joined to a third vehicle;
+unhitching from either end gives the chain back with its wear. In the scene the towed body is kinematic, put on the
+ground under its axles where the domain pulls it, and a chain of links hangs between the hitches.
+
 ## Comforts
 
 Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;

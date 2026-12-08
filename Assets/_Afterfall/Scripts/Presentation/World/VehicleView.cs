@@ -235,7 +235,9 @@ namespace Afterfall.Presentation
             float dt = Time.deltaTime;
             bool driven = Driven;
             float dist = Vector3.Distance(_gc.Player.transform.position, transform.position);
-            SetActivePhysics(driven || dist < ActiveRange);
+            UpdateTowState(v);
+            // A towed vehicle is pulled where the domain puts it (FixedUpdate), never by its own wheels.
+            SetActivePhysics(!Towed && (driven || dist < ActiveRange));
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
 
@@ -268,6 +270,7 @@ namespace Afterfall.Presentation
                 _wheels[i].GetWorldPose(out Vector3 p, out Quaternion q);
                 _wheelVisuals[i].SetPositionAndRotation(p, q);
             }
+            UpdateChain(v);
 
             if (driven)
             {
@@ -275,6 +278,12 @@ namespace Afterfall.Presentation
                 _gc.Session.Vehicles.ReportDriving(Id, transform.position.ToSim(), transform.eulerAngles.y, metres, Mathf.Abs(Throttle), dt, Speed);
                 _lastPos = transform.position;
                 _obstacle.enabled = false;
+            }
+            else if (Towed)
+            {
+                // Moving with its tower: no NavMesh carving, and the domain already knows where it is.
+                _obstacle.enabled = false;
+                _lastPos = transform.position;
             }
             else
             {
@@ -293,6 +302,11 @@ namespace Afterfall.Presentation
 
         private void FixedUpdate()
         {
+            if (Towed && _rb != null && _gc != null && _gc.Session != null && _gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState towed))
+            {
+                PullAlong(towed);
+                return;
+            }
             if (_rb == null || _rb.isKinematic || _gc == null || _gc.Player == null || _gc.Session == null || !_gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState v)) return;
             bool driven = Driven;
             float fwd = ForwardSpeed;
@@ -306,7 +320,7 @@ namespace Afterfall.Presentation
                 if (Throttle > 0.05f)
                 {
                     if (fwd < -0.6f) brake = brakeTorque * Throttle;
-                    else if (v.EngineOn && fwd * 3.6f < Def.MaxSpeedKmh) motor = Throttle * Def.MotorTorque * condition;
+                    else if (v.EngineOn && fwd * 3.6f < TopKmh(v)) motor = Throttle * Def.MotorTorque * condition;
                 }
                 else if (Throttle < -0.05f)
                 {

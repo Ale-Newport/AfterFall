@@ -322,6 +322,14 @@ namespace Afterfall.Domain.World
             if (!Vehicles.TryGetValue(id, out var v)) return;
             UnregisterInventory(v.Storage);
             if (v.Glovebox != null) UnregisterInventory(v.Glovebox);
+            // Whatever it was in a tow with is let go (the chain is the caller's to drop).
+            if (v.TowedBy.IsValid && Vehicles.TryGetValue(v.TowedBy, out var tower)) tower.Towing = EntityId.None;
+            if (v.Towing.IsValid && Vehicles.TryGetValue(v.Towing, out var towed))
+            {
+                towed.TowedBy = EntityId.None;
+                towed.TowChain = "";
+                towed.TowChainDurability = 0;
+            }
             Vehicles.Remove(id);
             if (Player != null && Player.VehicleId == id) Player.VehicleId = EntityId.None;
             MarkChanged();

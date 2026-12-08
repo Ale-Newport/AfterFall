@@ -24,7 +24,7 @@ namespace Afterfall.Presentation.UI
         private readonly Mode _mode;
         private readonly Label _summary, _starts, _status;
         private readonly ItemSlot[] _box, _bag;
-        private readonly Button _lock, _claim, _doors, _glove, _bar, _charger;
+        private readonly Button _lock, _claim, _doors, _glove, _bar, _charger, _tow;
         private readonly VisualElement _parts;
         private string _partsKey = "";
         private readonly Dictionary<VehicleComponent, Button> _repair = new Dictionary<VehicleComponent, Button>();
@@ -71,6 +71,7 @@ namespace Afterfall.Presentation.UI
                 actions.Add(UiKit.Btn("Pump the tyres", () => Report(Gc.PumpVehicleTyres(_id)), "btn--small"));
                 _bar = actions.Put(UiKit.Btn("", ToggleLightbar, "btn--small"));
                 _charger = actions.Put(UiKit.Btn("", ToggleCharger, "btn--small"));
+                _tow = actions.Put(UiKit.Btn("", ToggleTow, "btn--small"));
                 actions.Add(UiKit.Btn("Back", () => Switch(Mode.Overview), "btn--small"));
                 _parts = Root.Put(UiKit.Div("col"));
             }
@@ -230,6 +231,8 @@ namespace Afterfall.Presentation.UI
                     _bar.text = !hasBar ? "No light bar fitted" : v.LightbarOn ? "Switch the light bar off" : "Flash the light bar (a lure)";
                     _bar.SetEnabled(hasBar);
                     _charger.text = string.IsNullOrEmpty(v.Charger) ? "Clip on a battery charger" : "Unclip the charger";
+                    _tow.text = v.TowedBy.IsValid || v.Towing.IsValid ? "Unhitch the tow chain" : "Hitch behind the vehicle in front (tow chain)";
+                    _starts.text += TowLine(v);
                     Inventory bag = Gc.Session.Player.Inventory;
                     string key = $"{bag.Version}:{v.Tyres:0}:{v.Body:0}:{v.WindowBroken}:{v.EngineOn}:{v.Fuel:0}:{fitted}:{v.Storage?.TotalWeight:0}";
                     if (key != _partsKey)
@@ -289,6 +292,21 @@ namespace Afterfall.Presentation.UI
         {
             VehicleState v = Gc.Session.Vehicles.Get(_id);
             if (v != null) Report(Gc.Session.Vehicles.SetLightbar(_id, !v.LightbarOn));
+        }
+
+        private void ToggleTow()
+        {
+            VehicleState v = Gc.Session.Vehicles.Get(_id);
+            if (v != null) Report(Gc.VehicleTow(_id, !v.TowedBy.IsValid && !v.Towing.IsValid));
+        }
+
+        /// <summary>" On a tow chain behind the pickup." / " Towing the sedan.", or "".</summary>
+        private string TowLine(VehicleState v)
+        {
+            VehicleState other = Gc.Session.Vehicles.Get(v.TowedBy.IsValid ? v.TowedBy : v.Towing);
+            string name = other != null ? (Gc.Session.Vehicles.Def(other)?.Name ?? "vehicle").ToLowerInvariant() : "";
+            if (v.TowedBy.IsValid) return $" On a tow chain behind the {name}.";
+            return v.Towing.IsValid ? $" Towing the {name} (top speed {TowRules.MaxKmh:0} km/h, fuel ×{TowRules.FuelFactor:0.0})." : "";
         }
 
         private void ToggleCharger()

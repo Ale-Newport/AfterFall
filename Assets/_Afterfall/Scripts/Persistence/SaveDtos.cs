@@ -250,6 +250,11 @@ namespace Afterfall.Persistence
         public bool LightbarOn { get; set; }
         public string Charger { get; set; } = "";
         public long ChargingFrom { get; set; }
+
+        /// <summary>The vehicle this one is hitched behind (0: none), the tow chain item on the hitch and its durability.</summary>
+        public long TowedBy { get; set; }
+        public string TowChain { get; set; } = "";
+        public int TowChainDurability { get; set; }
     }
 
     public sealed class NodeDto

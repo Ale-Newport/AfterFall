@@ -74,6 +74,7 @@ namespace Afterfall.Services
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
             if (!r.Ok) return r.Message;
             if (Player.InVehicle) return "You are already in a vehicle.";
+            if (v.TowedBy.IsValid) return "It is on a tow chain: unhitch it first.";
             if (v.Locked && !VehicleRules.HasKey(Player.Inventory, v)) return $"Locked. It needs the key to {VehicleRules.Name(v, def)}, or a smashed window.";
             return "";
         }
@@ -83,6 +84,7 @@ namespace Afterfall.Services
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
             if (!r.Ok) return r;
             if (Player.InVehicle) return OpResult.Fail("busy", "You are already in a vehicle.");
+            if (v.TowedBy.IsValid) return OpResult.Fail("towed", "It is on a tow chain: unhitch it first.");
             r = VehicleRules.Enter(v, def, Player.Inventory);
             if (!r.Ok) return r;
             // Seated, the driver pulls the door shut behind them.
@@ -266,6 +268,49 @@ namespace Afterfall.Services
             return r;
         }
 
+        // ------------------------------------------------------------ towing
+
+        /// <summary>The vehicle whose back is nearest this one's front, within a tow chain's reach (null if none).</summary>
+        public VehicleState TowerFor(VehicleState v, VehicleDefinition def)
+        {
+            VehicleState best = null;
+            float bestGap = TowRules.HitchReach;
+            foreach (VehicleState o in World.Vehicles.Values)
+            {
+                VehicleDefinition od = Def(o);
+                if (o == v || od == null || Vec3.DistanceXZ(o.Position, v.Position) > TowRules.HitchReach + (od.SizeZ + def.SizeZ) * 0.5f) continue;
+                float gap = TowRules.Gap(v, def, o, od);
+                if (gap > bestGap) continue;
+                bestGap = gap;
+                best = o;
+            }
+            return best;
+        }
+
+        /// <summary>Hitches the vehicle <paramref name="id"/> behind the one parked with its back to its front, with a tow chain from the backpack.</summary>
+        public OpResult Hitch(EntityId id)
+        {
+            OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);
+            if (!r.Ok) return r;
+            if (Player.InVehicle) return OpResult.Fail("inside", "Get out to hitch a chain.");
+            VehicleState tower = TowerFor(v, def);
+            return TowRules.Hitch(v, def, tower, Def(tower), Player.Inventory);
+        }
+
+        /// <summary>Unhitches the tow that vehicle <paramref name="id"/> is in (towed or towing); the chain goes back in the backpack.</summary>
+        public OpResult Unhitch(EntityId id)
+        {
+            OpResult r = Check(id, out VehicleState v, out _);
+            if (!r.Ok) return r;
+            if (Player.InVehicle) return OpResult.Fail("inside", "Get out to reach the chain.");
+            VehicleState towed = v.TowedBy.IsValid ? v : Get(v.Towing);
+            if (towed == null) return OpResult.Fail("none", "It is not in a tow.");
+            return TowRules.Unhitch(towed, Get(towed.TowedBy), Player.Inventory);
+        }
+
+        /// <summary>The vehicle hitched behind <paramref name="v"/>, or null.</summary>
+        public VehicleState TowedBehind(VehicleState v) => v != null && v.Towing.IsValid ? Get(v.Towing) : null;
+
         /// <summary>The nearest complete structure within the charger's reach whose network has power to give (a running generator or stored charge).</summary>
         public Structure PowerNear(VehicleState v)
         {
@@ -358,7 +403,11 @@ namespace Afterfall.Services
             v.Position = position;
             v.Yaw = yaw;
             bool wasOn = v.EngineOn;
-            VehicleRules.BurnFuel(v, def, metres, throttle, seconds);
+            // Towing, the engine works harder for every metre, and the vehicle behind is pulled after it.
+            VehicleState towed = TowedBehind(v);
+            VehicleDefinition towedDef = Def(towed);
+            VehicleRules.BurnFuel(v, def, metres, throttle, seconds, towed != null ? TowRules.FuelFactor : 1f);
+            if (towedDef != null) TowRules.Follow(towed, towedDef, v, def);
             if (Player.VehicleId == id)
             {
                 CurrentSpeed = speed;

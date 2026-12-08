@@ -32,7 +32,8 @@ IMPLEMENTED_SYSTEMS |= {"furniture"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
-VEHICLE_TOOL_ACTIONS = {"lift", "inflate"}
+# A tow chain hitches a car behind another (TowRules).
+VEHICLE_TOOL_ACTIONS = {"lift", "inflate", "tow"}
 IMPLEMENTED_SYSTEMS |= {"first_aid"}
 FIRST_AID_TOOL_ACTIONS = {"extract", "suture", "lance", "examine", "cut_dressing"}
 IMPLEMENTED_SYSTEMS |= {"locks"}
@@ -864,7 +865,7 @@ TOOLS = [
     (("funnel",), "funnel", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("pour",)), 0.1),
     (("hose",), "hose", ToolDefaults("Weapon", 1, 0.8, "Bash", actions=("siphon",)), 1.0),
     (("paintbrush", "brush"), "paintbrush", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("paint",)), 0.1),
-    (("chain", "hook"), "hose", ToolDefaults("Weapon", 8, 0.9, "Bash", actions=("tow",)), 3.0),
+    (("chain", "hook"), "tow_chain", ToolDefaults("Weapon", 8, 0.9, "Bash", actions=("tow",)), 3.0),
     (("poker",), "crowbar", ToolDefaults("Weapon", 10, 0.8, "Bash"), 1.0),
     (("loupe",), "magnifier", ToolDefaults("Weapon", 1, 0.5, "Bash", actions=("inspect",)), 0.05),
 ]
@@ -888,6 +889,7 @@ TOOL_DESC = {
     "draw_plate": "{name}. A steel plate with holes from wide to fine; wire is pulled through it to make it thinner.",
     "stake": "{name}. A sharpened wooden stake.",
     "funnel": "{name}. A steel funnel with a long spout: carried, a jerrycan poured through it into a tank empties twice as fast.",
+    "tow_chain": "{name}. Heavy forged steel: hitched from the front of a car that will not drive to the back of one that does, it tows it home.",
 }
 
 
@@ -918,6 +920,9 @@ def tool(c):
     it["handling"] = "two_hand" if d.two else "one_hand"
     if shape == "stone_tool":
         it["art"]["p"]["kind"] = 0 if d.type == "Axe" else (2 if d.type == "Knife" else 1)
+    if shape == "tow_chain":
+        # A coiled heavy chain, the same with a hook on its end, or a large hook alone.
+        it["art"]["p"]["kind"] = 0 if not c.has("hook") else 1 if c.has("chain") else 2
     return it, needs
 
 

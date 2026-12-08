@@ -293,6 +293,7 @@ namespace Afterfall.Presentation
             Check(Vector3.Distance(a0, av.transform.position) > 12f, $"Rode the quad bike {Vector3.Distance(a0, av.transform.position):0} m (fuel {atv.Fuel:0.00} L left)");
             gc.ExitVehicle(true);
             yield return Seconds(0.5f);
+            yield return TowScene(gc);
         }
 
         /// <summary>

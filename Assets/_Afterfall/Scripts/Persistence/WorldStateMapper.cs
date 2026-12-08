@@ -111,7 +111,8 @@ namespace Afterfall.Persistence
                     DoorsOpen = v.DoorsOpen, TrunkOpen = v.TrunkOpen, HoodOpen = v.HoodOpen, GloveboxOpen = v.GloveboxOpen, Known = v.Known, Claimed = v.Claimed, OdometerMetres = v.OdometerMetres,
                     DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null,
                     Fitted = v.Fitted != null && v.Fitted.Count > 0 ? new Dictionary<string, string>(v.Fitted, StringComparer.Ordinal) : null,
-                    LightbarOn = v.LightbarOn, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value
+                    LightbarOn = v.LightbarOn, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value,
+                    TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability
                 });
             }
             MapNavigation nav = w.Navigation;
@@ -499,7 +500,8 @@ namespace Afterfall.Persistence
                     KeyInIgnition = vd.KeyInIgnition, Hotwired = vd.Hotwired, WindowBroken = vd.WindowBroken, EngineOn = vd.EngineOn,
                     DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
                     DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? "",
-                    LightbarOn = vd.LightbarOn, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom)
+                    LightbarOn = vd.LightbarOn, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom),
+                    TowedBy = new EntityId(vd.TowedBy), TowChain = vd.TowChain ?? "", TowChainDurability = vd.TowChainDurability
                 };
                 // Parts that are no longer in the catalogue drop out (the vehicle's own part is back).
                 foreach (KeyValuePair<string, string> kv in vd.Fitted ?? new Dictionary<string, string>())
@@ -518,6 +520,22 @@ namespace Afterfall.Persistence
                 w.AddVehicle(v);
             }
             if (w.Player != null && w.Player.InVehicle && !w.Vehicles.ContainsKey(w.Player.VehicleId)) w.Player.VehicleId = EntityId.None;
+            // The tower's side of each tow is rebuilt from the towed vehicle's; a tow to a vehicle that is gone is let go.
+            foreach (var v in w.Vehicles.Values)
+            {
+                if (!v.TowedBy.IsValid) continue;
+                if (w.Vehicles.TryGetValue(v.TowedBy, out var tower) && tower != v && !tower.Towing.IsValid && !tower.TowedBy.IsValid) tower.Towing = v.Id;
+                else
+                {
+                    // Its chain is put in its trunk.
+                    warnings?.Add("A towed vehicle's tower is missing: the tow is let go.");
+                    if (!string.IsNullOrEmpty(v.TowChain) && content.Items.TryGet(v.TowChain, out _))
+                        v.Storage.TryAdd(v.TowChain, 1, v.TowChainDurability > 0 ? v.TowChainDurability : -1);
+                    v.TowedBy = EntityId.None;
+                    v.TowChain = "";
+                    v.TowChainDurability = 0;
+                }
+            }
             if (dto.Navigation != null)
             {
                 var markers = new List<MapMarker>();

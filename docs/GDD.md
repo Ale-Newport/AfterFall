@@ -135,6 +135,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Choosing parts.** Vented brakes stop harder, heavy-duty suspension takes crashes better, a quiet muffler lets the engine be heard less far, a long-range tank and a deep cargo tub carry more; worn parts do less.
 - **A flat battery** charges from a running generator through a battery charger clipped on under the hood.
 - **A light bar** on the roof flashes and draws the infected from far off, a lure that eats the battery; a hood ornament marks the car as the settlement's.
+- **Towing it home.** A car that will not start (no fuel, a dead battery, no key) is hitched with a heavy chain or a hook behind one that does and pulled home on the chain, turning after it like a trailer; the tow drinks fuel and holds the speed down, and nobody can sit in the towed car until it is unhitched.
 
 ## 11j. Wounds and first aid
 - **Wounds that matter.** The infected's teeth and nails leave scratches, cuts and deep gashes; glass and crashes do their share. A wound bleeds, can go bad, and keeps the body from mending until it is seen to.
