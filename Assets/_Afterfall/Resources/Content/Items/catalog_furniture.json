@@ -834,6 +834,59 @@
   ]
  },
  {
+  "id": "camper_fridge",
+  "name": "Camper Fridge",
+  "description": "A small cream fridge that fits under a camper's counter. Set down within a cable's reach of a settlement's grid, it holds 6 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FridgeMini",
+   "Base.Mov_TrailerFridge"
+  ],
+  "maxStack": 1,
+  "weight": 22.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "CF",
+  "color": "#E4DED0",
+  "art": {
+   "shape": "fridge",
+   "colors": [
+    "#E4DED0",
+    "#6A6A6A"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.5,
+    "h": 0.85,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.5,
+   "depth": 0.5,
+   "height": 0.85,
+   "slots": 6,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "carved_dresser",
   "name": "Carved Dark Dresser",
   "description": "A dark carved dresser on bun feet, two small drawers over three, with brass knobs. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
@@ -989,6 +1042,64 @@
    {
     "in": "general",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chest_freezer",
+  "name": "Chest Freezer",
+  "description": "A long white chest freezer with a lid that lifts at the front. Set down within a cable's reach of a settlement's grid, it holds 12 stacks of its goods for your people and, while there is power (200 W, day and night), food in it does not spoil; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ChestFreezer"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "CF",
+  "color": "#F0EFEA",
+  "art": {
+   "shape": "chest_freezer",
+   "colors": [
+    "#F0EFEA",
+    "#8A9098"
+   ],
+   "p": {
+    "w": 1.2,
+    "d": 0.7,
+    "h": 0.85,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.2,
+   "depth": 0.7,
+   "height": 0.85,
+   "slots": 12,
+   "cold": "freezer"
+  },
+  "deploys": "placed_freezer",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -1661,6 +1772,58 @@
    {
     "in": "store",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "display_fridge",
+  "name": "Glass-Door Display Fridge",
+  "description": "A tall steel shop fridge with a glass door, lit shelves behind it and a sign panel across its top. Set down within a cable's reach of a settlement's grid, it holds 16 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_IndustrialFridge",
+   "Base.Mov_WhiteIndustrialFridge"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "GD",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "display_fridge",
+   "colors": [
+    "#C8CCD0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.75,
+    "h": 2.0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.7,
+   "depth": 0.75,
+   "height": 2.0,
+   "slots": 16,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.006,
     "min": 1,
     "max": 1
    }
@@ -2889,6 +3052,62 @@
   ]
  },
  {
+  "id": "kitchen_fridge",
+  "name": "Kitchen Fridge",
+  "description": "A tall fridge with a freezer door above the main one and long chrome handles. Set down within a cable's reach of a settlement's grid, it holds 12 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlueFridge",
+   "Base.Mov_GreenFridge",
+   "Base.Mov_RedFridge",
+   "Base.Mov_SteelFridge",
+   "Base.Mov_WhiteFridge"
+  ],
+  "maxStack": 1,
+  "weight": 52.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "KF",
+  "color": "#ECEBE6",
+  "art": {
+   "shape": "fridge",
+   "colors": [
+    "#ECEBE6",
+    "#A8ACB0"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.7,
+    "h": 1.8,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.7,
+   "depth": 0.7,
+   "height": 1.8,
+   "slots": 12,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.006,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "landscape_painting",
   "name": "Landscape Painting",
   "description": "Green hills, a lake and a lone tree, in oils in a gilt-brown frame. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -3000,6 +3219,58 @@
    {
     "in": "store",
     "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "larder_fridge",
+  "name": "Larder Fridge",
+  "description": "A plain white fridge of one door, shelves all the way up. Set down within a cable's reach of a settlement's grid, it holds 10 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PlainFridge"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "LF",
+  "color": "#F2F0EA",
+  "art": {
+   "shape": "fridge",
+   "colors": [
+    "#F2F0EA",
+    "#8A9098"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.65,
+    "h": 1.5,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.6,
+   "depth": 0.65,
+   "height": 1.5,
+   "slots": 10,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.006,
     "min": 1,
     "max": 1
    }
@@ -6015,6 +6286,58 @@
    {
     "in": "office",
     "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shop_freezer",
+  "name": "Shop Freezer",
+  "description": "A blue shop freezer with sliding glass lids, the kind ice creams are sold from. Set down within a cable's reach of a settlement's grid, it holds 10 stacks of its goods for your people and, while there is power (200 W, day and night), food in it does not spoil; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PopsicleFreezer"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SF",
+  "color": "#2E6AB0",
+  "art": {
+   "shape": "chest_freezer",
+   "colors": [
+    "#2E6AB0",
+    "#E8E8E2"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.65,
+    "h": 0.85,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.0,
+   "depth": 0.65,
+   "height": 0.85,
+   "slots": 10,
+   "cold": "freezer"
+  },
+  "deploys": "placed_freezer",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.006,
     "min": 1,
     "max": 1
    }

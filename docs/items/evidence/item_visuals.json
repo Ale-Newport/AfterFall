@@ -98,6 +98,7 @@
     "charcoal",
     "cheese",
     "chess_piece",
+    "chest_freezer",
     "chisel",
     "chopsticks",
     "cigar",
@@ -143,6 +144,7 @@
     "dice",
     "diploma",
     "disc",
+    "display_fridge",
     "display_skeleton",
     "doghouse",
     "doll",
@@ -197,6 +199,7 @@
     "foam",
     "folding_barricade",
     "fork",
+    "fridge",
     "fruit",
     "fuel_can",
     "funnel",
@@ -5932,6 +5935,15 @@
       "iconCoverage": 0.292,
       "problem": null
     },
+    "camper_fridge": {
+      "shape": "fridge",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 144,
+      "iconCoverage": 0.387,
+      "problem": null
+    },
     "camping_tent_kit": {
       "shape": "tent_bag",
       "standIn": false,
@@ -7091,6 +7103,15 @@
       "handDrawn": false,
       "triangles": 428,
       "iconCoverage": 0.324,
+      "problem": null
+    },
+    "chest_freezer": {
+      "shape": "chest_freezer",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 180,
+      "iconCoverage": 0.458,
       "problem": null
     },
     "chestnut_tallboy": {
@@ -9827,6 +9848,15 @@
       "handDrawn": false,
       "triangles": 132,
       "iconCoverage": 0.493,
+      "problem": null
+    },
+    "display_fridge": {
+      "shape": "display_fridge",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1288,
+      "iconCoverage": 0.273,
       "problem": null
     },
     "display_skeleton": {
@@ -16876,6 +16906,15 @@
       "iconCoverage": 0.469,
       "problem": null
     },
+    "kitchen_fridge": {
+      "shape": "fridge",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 240,
+      "iconCoverage": 0.294,
+      "problem": null
+    },
     "kitchen_knife": {
       "shape": "knife",
       "standIn": false,
@@ -17198,6 +17237,15 @@
       "handDrawn": false,
       "triangles": 428,
       "iconCoverage": 0.208,
+      "problem": null
+    },
+    "larder_fridge": {
+      "shape": "fridge",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 168,
+      "iconCoverage": 0.307,
       "problem": null
     },
     "large_bellows": {
@@ -25181,6 +25229,15 @@
       "handDrawn": false,
       "triangles": 1672,
       "iconCoverage": 0.252,
+      "problem": null
+    },
+    "shop_freezer": {
+      "shape": "chest_freezer",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 312,
+      "iconCoverage": 0.525,
       "problem": null
     },
     "shop_shelving": {

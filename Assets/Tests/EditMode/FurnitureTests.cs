@@ -3,6 +3,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
@@ -274,6 +275,153 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(packed.Ok, packed.Message);
             Assert.AreEqual(1, bag.Count("birch_drawers"));
             Assert.IsFalse(s.World.Structures.ContainsKey(chest.Id));
+        }
+
+        /// <summary>The freshness of the first stack of <paramref name="id"/> in <paramref name="inv"/>.</summary>
+        private static Freshness FreshnessIn(GameSession s, Inventory inv, string id, out double age)
+        {
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                ItemStack st = inv.GetSlot(i);
+                if (st.ItemId != id) continue;
+                age = FoodRules.AgeHours(st.State, s.World.Clock.GameHours);
+                return FoodRules.FreshnessOf(s.Content.Items.Get(id), st.State, s.World.Clock.GameHours);
+            }
+            age = -1.0;
+            return Freshness.Keeps;
+        }
+
+        /// <summary>Lets <paramref name="hours"/> game hours go by in two-hour steps, the world ticking a second after each.</summary>
+        private static void Hours(GameSession s, double hours)
+        {
+            for (double h = 0; h < hours; h += 2.0)
+            {
+                s.World.Clock.Advance(s.World.Clock.SecondsPerGameHour * 2.0);
+                TestSupport.Run(s, 1.0, 0.25);
+            }
+        }
+
+        [Test]
+        public void AFridgeAndAFreezerOnTheGenerator_KeepTheBreadThatGoesStaleInACrate_OnlyWhileTheyHavePower()
+        {
+            GameSession s = Quiet(7127);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Vec3 p = s.Player.Position;
+            Structure crate = TestSupport.Build(s.World, "storage_crate", new Vec3(p.X + 3, p.Y, p.Z));
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(0f, 0f, 4f));
+            ItemDefinition fridgeDef = s.Content.Items.Get("kitchen_fridge"), freezerDef = s.Content.Items.Get("chest_freezer");
+            Assert.AreEqual(FurnitureRules.PlacedFridge, fridgeDef.Deploys);
+            Assert.AreEqual(FurnitureRules.PlacedFreezer, freezerDef.Deploys);
+            StringAssert.Contains("spoils at a quarter of the pace", FurnitureRules.Describe(fridgeDef.Furniture));
+            StringAssert.Contains("does not spoil", FurnitureRules.Describe(freezerDef.Furniture));
+            // Each is carried over and set down in turn: they are too heavy to carry together.
+            Assert.IsTrue(bag.TryAdd("kitchen_fridge", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "kitchen_fridge"), gen.Position + new Vec3(3f, 0f, 0f), 0f, new PlacementProbe(), out Structure fridge).Ok);
+            Assert.IsTrue(bag.TryAdd("chest_freezer", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "chest_freezer"), gen.Position + new Vec3(-3f, 0f, 0f), 0f, new PlacementProbe(), out Structure freezer).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedFridge, fridge.DefId);
+            Assert.AreEqual(FurnitureRules.PlacedFreezer, freezer.DefId);
+            Assert.AreEqual(fridgeDef.Furniture.Slots, fridge.Storage.SlotCount);
+            Assert.AreEqual("Kitchen Fridge", fridge.Storage.Label);
+            Assert.IsFalse(fridge.IsGear, "it is the settlement's storage");
+            Assert.IsTrue(s.World.HasPowerLink(fridge.Id, gen.Id) && s.World.HasPowerLink(freezer.Id, gen.Id), "set down within a cable's reach, both are wired to the generator");
+
+            // Without fuel in the generator neither is cold.
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsFalse(ColdStorage.IsCold(s.Content, fridge));
+            StringAssert.Contains("No power", fridge.Power.Reason);
+
+            // Fuelled, both run day and night, drawing their watts.
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsTrue(ColdStorage.IsCold(s.Content, fridge), fridge.Power.Reason);
+            Assert.IsTrue(ColdStorage.IsCold(s.Content, freezer), freezer.Power.Reason);
+            Assert.AreEqual(s.Content.Building(FurnitureRules.PlacedFridge).Cooler.PowerWatts, fridge.Power.DemandWatts, 1e-3);
+            Assert.AreEqual(s.Content.Building(FurnitureRules.PlacedFreezer).Cooler.PowerWatts, freezer.Power.DemandWatts, 1e-3);
+
+            // Fresh bread in each, and in the crate: a hundred hours on, the crate's is stale, the fridge's has aged a quarter
+            // as much and is fresh, and the freezer's has not aged at all.
+            Assert.IsTrue(crate.Storage.TryAdd("bread", 2));
+            Assert.IsTrue(fridge.Storage.TryAdd("bread", 2));
+            Assert.IsTrue(freezer.Storage.TryAdd("bread", 2));
+            Hours(s, 100.0);
+            Assert.IsTrue(ColdStorage.IsCold(s.Content, fridge), fridge.Power.Reason);
+            Assert.AreEqual(Freshness.Stale, FreshnessIn(s, crate.Storage, "bread", out double crateAge));
+            Assert.AreEqual(Freshness.Fresh, FreshnessIn(s, fridge.Storage, "bread", out double fridgeAge));
+            Assert.AreEqual(Freshness.Fresh, FreshnessIn(s, freezer.Storage, "bread", out double freezerAge));
+            Assert.AreEqual(crateAge * 0.25, fridgeAge, 2.0, "a fridge takes three quarters of each hour off");
+            Assert.Less(freezerAge, 1.0, "a freezer stops it ageing");
+
+            // A save keeps the bread's age and the stores on the grid.
+            s = RoundTrip(s);
+            fridge = s.World.Structures[fridge.Id];
+            freezer = s.World.Structures[freezer.Id];
+            gen = s.World.Structures[gen.Id];
+            bag = s.Player.Inventory;
+            FreshnessIn(s, fridge.Storage, "bread", out double loadedAge);
+            Assert.AreEqual(fridgeAge, loadedAge, 1e-6);
+            Assert.IsTrue(s.World.HasPowerLink(fridge.Id, gen.Id));
+
+            // With the generator emptied they are cupboards: in another hundred hours the freezer's bread goes stale too.
+            gen.Generator.Fuel.ClearAll();
+            gen.Generator.BufferJoules = 0;
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsFalse(ColdStorage.IsCold(s.Content, freezer));
+            Hours(s, 100.0);
+            Assert.AreEqual(Freshness.Stale, FreshnessIn(s, freezer.Storage, "bread", out _));
+
+            // It will not come up with food in it; emptied, it is packed up with its cable.
+            OpResult full = s.Construction.PackUp(fridge, bag);
+            Assert.IsFalse(full.Ok);
+            StringAssert.Contains("Empty the", full.Message);
+            fridge.Storage.ClearAll();
+            OpResult packed = s.Construction.PackUp(fridge, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("kitchen_fridge"));
+            Assert.IsFalse(s.World.PowerLinks.Any(l => l.Involves(fridge.Id)));
+        }
+
+        [Test]
+        public void AFridgeTooHeavyToCarry_IsCaughtByTheCatalogueValidator()
+        {
+            // The validator looks at what every item is for, not only seeds' (it once ran these checks for seeds alone).
+            ItemDefinition fridge = TestSupport.Content.Items.Get("kitchen_fridge");
+            float weight = fridge.Weight;
+            try
+            {
+                fridge.Weight = PlayerState.CarryMaxKg + 10f;
+                List<string> errors = ContentValidator.Validate(TestSupport.Content);
+                Assert.IsTrue(errors.Any(e => e.StartsWith("Item kitchen_fridge:") && e.Contains("weighs at most")), string.Join("\n", errors));
+            }
+            finally
+            {
+                fridge.Weight = weight;
+            }
+            Assert.IsEmpty(ContentValidator.Validate(TestSupport.Content));
+        }
+
+        [Test]
+        public void Colonists_PutTheFoodThatSpoilsInAColdFridge_AndLeaveTheRestWhereItIs()
+        {
+            GameSession s = Quiet(7129);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(0f, 0f, 4f));
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            Assert.IsTrue(bag.TryAdd("larder_fridge", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "larder_fridge"), gen.Position + new Vec3(3f, 0f, 0f), 0f, new PlacementProbe(), out Structure fridge).Ok);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsTrue(ColdStorage.IsCold(s.Content, fridge), fridge.Power.Reason);
+
+            // Bread and planks left in the crate: the bread is carried to the cold fridge, the planks stay where they are.
+            Assert.IsTrue(crate.Storage.TryAdd("bread", 3));
+            Assert.IsTrue(crate.Storage.TryAdd("planks", 4));
+            TestSupport.Run(s, 120, 0.1);
+            Assert.AreEqual(3, fridge.Storage.Count("bread"), $"the colonist put the bread in the fridge ({c.Status})");
+            Assert.AreEqual(4, crate.Storage.Count("planks"));
+            Assert.AreEqual(0, fridge.Storage.Count("planks"));
         }
 
         [Test]

@@ -12,8 +12,10 @@ namespace Afterfall.Domain.Items
     /// mirrors, clocks), and packed up whole again. Near a settlement's storage, it makes the place more of a home: each
     /// kind counts once for colonists' morale (<see cref="FurnitureRules.ComfortOf"/>). A storage piece (a chest of
     /// drawers, a locker, shelves) is set down as <see cref="FurnitureRules.PlacedStorage"/> or hung as
-    /// <see cref="FurnitureRules.HungStorage"/> and is the settlement's storage like a crate. A lamp is set down as one of
-    /// the lamp buildings (<see cref="FurnitureRules.BuildingOf"/>): a light on the settlement's grid.
+    /// <see cref="FurnitureRules.HungStorage"/> and is the settlement's storage like a crate; a fridge or a freezer
+    /// (<see cref="FurnitureStats.Cold"/>) is set down as <see cref="FurnitureRules.PlacedFridge"/> or
+    /// <see cref="FurnitureRules.PlacedFreezer"/>, storage on the grid that keeps food while it has power (<see cref="ColdStorage"/>).
+    /// A lamp is set down as one of the lamp buildings (<see cref="FurnitureRules.BuildingOf"/>): a light on the settlement's grid.
     /// </summary>
     public sealed class FurnitureStats
     {
@@ -34,6 +36,12 @@ namespace Afterfall.Domain.Items
 
         /// <summary>A lamp's kind (<see cref="FurnitureRules.LampKinds"/>): small, post or work; empty for any other piece.</summary>
         public string Lamp { get; set; } = "";
+
+        /// <summary>
+        /// A storage piece that keeps food cold on the grid (<see cref="FurnitureRules.ColdKinds"/>): a fridge or a freezer;
+        /// empty for any other piece.
+        /// </summary>
+        public string Cold { get; set; } = "";
     }
 
     /// <summary>The kinds of furniture, the building they are set down as, and the comfort each gives a settlement.</summary>
@@ -66,6 +74,17 @@ namespace Afterfall.Domain.Items
         /// <summary>The buildings a lamp becomes, by its kind.</summary>
         public const string PlacedLamp = "placed_lamp", PlacedPostLamp = "placed_post_lamp", PlacedWorkLight = "placed_work_light";
 
+        /// <summary>
+        /// A cold store's kinds: a fridge slows food's spoiling, a freezer stops it, each while it has power. Each becomes its
+        /// own building, with its own watts (<see cref="ColdStorage"/>).
+        /// </summary>
+        public const string Fridge = "fridge", Freezer = "freezer";
+
+        public static readonly string[] ColdKinds = { Fridge, Freezer };
+
+        /// <summary>The buildings a fridge and a freezer become: the settlement's storage, on the grid.</summary>
+        public const string PlacedFridge = "placed_fridge", PlacedFreezer = "placed_freezer";
+
         public const string Floor = "floor", Wall = "wall";
 
         /// <summary>The building every standing piece is set down as; its model and size come from the item.</summary>
@@ -90,6 +109,7 @@ namespace Afterfall.Domain.Items
         public static string BuildingOf(FurnitureStats f)
         {
             if (f != null && f.Kind == Lamp) return f.Lamp == PostLamp ? PlacedPostLamp : f.Lamp == WorkLamp ? PlacedWorkLight : PlacedLamp;
+            if (f != null && f.Kind == Storage && !string.IsNullOrEmpty(f.Cold)) return f.Cold == Freezer ? PlacedFreezer : PlacedFridge;
             return f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
         }
 
@@ -100,7 +120,7 @@ namespace Afterfall.Domain.Items
         public static bool IsLamp(string defId) => defId == PlacedLamp || defId == PlacedPostLamp || defId == PlacedWorkLight;
 
         /// <summary>True for the buildings a storage piece becomes: the settlement's storage, not the survivor's gear.</summary>
-        public static bool IsStorage(string defId) => defId == PlacedStorage || defId == HungStorage;
+        public static bool IsStorage(string defId) => defId == PlacedStorage || defId == HungStorage || defId == PlacedFridge || defId == PlacedFreezer;
 
         /// <summary>Lower than this, or narrower than this both ways, a piece is not solid (a pot plant, a stool's worth).</summary>
         public const float SolidFrom = 0.35f;
@@ -167,6 +187,10 @@ namespace Afterfall.Domain.Items
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down where it is wanted; " +
                            (Solid(f) ? "the infected must go round it." : "it is small enough to step past.");
                 case Storage:
+                    if (!string.IsNullOrEmpty(f.Cold))
+                        return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the settlement's grid, " +
+                               $"it holds {f.Slots} stacks of the settlement's goods and, while there is power, " +
+                               (f.Cold == Freezer ? "food in it does not spoil" : "food in it spoils at a quarter of the pace") + "; it is packed up only when empty.";
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. {(OnWall(f) ? "Hung on a wall" : "Set down")}, it holds " +
                            $"{f.Slots} stacks of the settlement's goods; it is packed up only when empty.";
                 case Lamp:

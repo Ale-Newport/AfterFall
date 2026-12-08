@@ -103,6 +103,7 @@ namespace Afterfall.Services
             Scheduler.Register(Fuel, 10);
             Scheduler.Register(new ResourceRespawnSystem(World, Content), 0.2);
             Scheduler.Register(new TrapSystem(World, Content), 1.0);
+            Scheduler.Register(new ColdStorageSystem(World, Content), 1.0);
             Devices = new DeviceSystem(World, Content, Zombies, Events)
             {
                 DamagePlayer = (amount, source) => DamagePlayer(amount, source),

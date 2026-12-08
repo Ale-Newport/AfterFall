@@ -911,15 +911,18 @@ namespace Afterfall.Domain.Colony
         private const int MaxTidyJobs = 4;
 
         /// <summary>
-        /// Storage designation, low priority: items in storage that no longer takes them, and items in
-        /// general storage that a designated crate takes, are carried to where they belong.
+        /// Storage designation, low priority: items in storage that no longer takes them, items in general storage that a
+        /// designated crate takes, and food that spoils out of a fridge or a freezer with power, are carried to where they belong.
         /// </summary>
         private void PlanTidying(List<Structure> storages, double now)
         {
-            bool designated = false;
+            bool designated = false, coldStore = false;
             foreach (Structure s in storages)
+            {
                 if (s.StorageFilter != 0) designated = true;
-            if (!designated) return;
+                if (ColdStorage.IsCold(_content, s)) coldStore = true;
+            }
+            if (!designated && !coldStore) return;
             int open = 0;
             foreach (Job j in _world.Jobs.Values)
                 if (j.IsActive && j.Type == JobType.Haul && j.Priority == JobPriority.Optional) open++;
@@ -928,14 +931,18 @@ namespace Afterfall.Domain.Colony
                 foreach (KeyValuePair<string, int> kv in from.Storage.Totals())
                 {
                     if (open >= MaxTidyJobs) return;
-                    ItemCategory category = _content.Items.Get(kv.Key).Category;
-                    bool wrongPlace = !from.Accepts(category);
+                    ItemDefinition def = _content.Items.Get(kv.Key);
+                    bool wrongPlace = !from.Accepts(def.Category);
+                    // Food that spoils is where it belongs in the cold; elsewhere it goes into the cold if there is any.
+                    bool chill = coldStore && ColdStorage.Keeps(def);
+                    if (!wrongPlace && chill && ColdStorage.IsCold(_content, from)) continue;
                     // From general storage only into a crate designated for this kind of item.
-                    if (!wrongPlace && from.StorageFilter != 0) continue;
+                    if (!wrongPlace && !chill && from.StorageFilter != 0) continue;
                     int qty = Math.Min(from.Storage.Available(kv.Key) - PendingOutgoing(from.Storage.Id, kv.Key), MaxHaulQuantity);
                     if (qty <= 0) continue;
                     Structure dest = BestStorageFor(kv.Key, qty, storages, from.Position, from);
-                    if (dest == null || (!wrongPlace && dest.StorageFilter == 0)) continue;
+                    bool better = wrongPlace || (chill ? ColdStorage.IsCold(_content, dest) : dest?.StorageFilter != 0);
+                    if (dest == null || !better) continue;
                     AddJob(new Job
                     {
                         Type = JobType.Haul, Priority = JobPriority.Optional, TargetStructure = dest.Id, SourceInventory = from.Storage.Id,
@@ -1844,18 +1851,23 @@ namespace Afterfall.Domain.Colony
         }
 
         /// <summary>
-        /// The storage to put an item in: one that takes its category and has room, designated storage
-        /// (a crate set to take this kind of item) before general storage, then the nearest.
+        /// The storage to put an item in: one that takes its category and has room; for food that spoils, a fridge or a
+        /// freezer with power first; then designated storage (a crate set to take this kind of item) before general
+        /// storage; then the nearest.
         /// </summary>
         private Structure BestStorageFor(string itemId, int quantity, List<Structure> storages, Vec3 near, Structure except = null)
         {
             Structure best = null;
             float bestD = float.MaxValue;
-            ItemCategory category = _content.Items.Get(itemId).Category;
+            ItemDefinition def = _content.Items.Get(itemId);
+            ItemCategory category = def.Category;
+            bool keepCold = ColdStorage.Keeps(def);
             foreach (Structure s in storages)
             {
                 if (s == except || !s.Accepts(category) || s.Storage.SpaceFor(itemId) < Math.Min(quantity, 1)) continue;
-                float d = Vec3.Distance(s.Position, near) + (s.StorageFilter != 0 ? 0f : DesignatedPreference);
+                // Food that spoils goes in a fridge or a freezer that has power before anywhere else.
+                bool cold = keepCold && ColdStorage.IsCold(_content, s);
+                float d = Vec3.Distance(s.Position, near) + (cold ? -DesignatedPreference : s.StorageFilter != 0 ? 0f : DesignatedPreference);
                 if (d < bestD)
                 {
                     bestD = d;

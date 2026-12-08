@@ -10053,6 +10053,20 @@
       "usedBy": [],
       "errors": []
     },
+    "camper_fridge": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "camping_tent_kit": {
       "registered": true,
       "inventory": true,
@@ -12297,6 +12311,21 @@
         "loot:general",
         "loot:wardrobe",
         "recipe:craft_chess"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "chest_freezer": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -17572,6 +17601,20 @@
       "errors": []
     },
     "display_counter": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "display_fridge": {
       "registered": true,
       "inventory": true,
       "save": true,
@@ -30525,6 +30568,20 @@
       "usedBy": [],
       "errors": []
     },
+    "kitchen_fridge": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "kitchen_knife": {
       "registered": true,
       "inventory": true,
@@ -31118,6 +31175,20 @@
         "loot:counter",
         "loot:kitchen",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "larder_fridge": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -46153,6 +46224,20 @@
       "sources": [
         "loot:store",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "shop_freezer": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []

@@ -97,6 +97,7 @@ namespace Afterfall.Domain.Items
                 if (i.Firearm != null || i.Magazine != null || i.Attachment != null) CheckFirearm(db, i, who, errors);
                 if (i.Light != null || i.FireStarter != null) CheckLight(db, i, who, errors);
                 if (i.Seed != null || i.Garden != null) CheckGarden(db, i, who, errors);
+                CheckUses(db, i, who, errors);
                 if (i.Salvage != null)
                     foreach (ItemAmount a in i.Salvage)
                     {
@@ -242,6 +243,15 @@ namespace Afterfall.Domain.Items
                 if (g.Uses > 1 && i.MaxStack != 1) errors.Add($"{who}: a sprayer that empties keeps its own charge and must have MaxStack 1.");
                 if (!string.IsNullOrEmpty(g.Empty) && !db.Items.Contains(g.Empty)) errors.Add($"{who}: leaves unknown item '{g.Empty}'.");
             }
+        }
+
+        /// <summary>
+        /// What an item is for at the settlement and in the field: comfort, furniture, tackle, traps and what is set up from the
+        /// backpack, wall finishes, vehicle parts, first aid, radios, devices, purifiers, cameras, extinguishers, whistles and
+        /// locks. Run for every item.
+        /// </summary>
+        private static void CheckUses(ContentDatabase db, ItemDefinition i, string who, List<string> errors)
+        {
             if (i.Comfort != null && ComfortStats.KindOf(i.Comfort.Kind) == null) errors.Add($"{who}: unknown comfort kind '{i.Comfort.Kind}'.");
             if (i.Furniture != null)
             {
@@ -260,6 +270,8 @@ namespace Afterfall.Domain.Items
                 if (f.Kind == FurnitureRules.Lamp && (Array.IndexOf(FurnitureRules.LampKinds, f.Lamp ?? "") < 0 || FurnitureRules.OnWall(f)))
                     errors.Add($"{who}: a lamp stands on the floor and is a {string.Join(", ", FurnitureRules.LampKinds)} lamp.");
                 if (f.Kind != FurnitureRules.Lamp && !string.IsNullOrEmpty(f.Lamp)) errors.Add($"{who}: only a lamp has a lamp kind.");
+                if (!string.IsNullOrEmpty(f.Cold) && (f.Kind != FurnitureRules.Storage || Array.IndexOf(FurnitureRules.ColdKinds, f.Cold) < 0 || FurnitureRules.OnWall(f)))
+                    errors.Add($"{who}: only storage that stands on the floor keeps things cold, as a {string.Join(" or a ", FurnitureRules.ColdKinds)}.");
                 if (i.Weight > Afterfall.Domain.World.PlayerState.CarryMaxKg)
                     errors.Add($"{who}: furniture is carried to where it stands, so it weighs at most {Afterfall.Domain.World.PlayerState.CarryMaxKg:0} kg.");
             }
@@ -282,7 +294,8 @@ namespace Afterfall.Domain.Items
             {
                 CheckSetUp(db, i, i.Deploys, who, errors);
                 BuildingDefinition b = db.Building(i.Deploys);
-                if (b != null && !b.IsDefensive && b.Generator == null) errors.Add($"{who}: a set-up structure '{i.Deploys}' must be a barricade or a generator.");
+                bool known = b == null || b.IsDefensive || b.Generator != null || FurnitureRules.IsFurniture(b.Id) || b.Id == DeviceRules.PlacedDevice;
+                if (!known) errors.Add($"{who}: a set-up structure '{i.Deploys}' must be a barricade, a generator, a piece of furniture or a device.");
             }
             if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);

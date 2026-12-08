@@ -2570,6 +2570,32 @@ _lamp(["mov_light_construction"], "work_light", "Work Light", (0.7, 0.7, 1.8), 1
       [("workshop", 0.02)], "Twin halogen heads on a yellow tripod, the kind builders light a site with.",
       recipe=([("metal_pipe", 3), ("copper_wire", 4), ("light_bulb", 2), ("scrap_metal", 2)], ("screw",)))
 
+# Batch 26: fridges and freezers. Set down at a settlement, a cold store is storage like a chest of drawers that also joins
+# the grid at the nearest electrical structure; while it has power, day and night, food in it keeps (a fridge slows its
+# spoiling to a quarter, a freezer stops it) and colonists put food that spoils in it first.
+def _cold(keys, fid, name, size, weight, shape, colors, slots, cold, p=None, loot=(), desc="", material="metal"):
+    _store(keys, fid, name, size, weight, shape, colors, slots, p, loot, desc, material)
+    FURNITURE[fid]["cold"] = cold
+
+
+_cold(["mov_fridge", "mov_fridge_steel"], "kitchen_fridge", "Kitchen Fridge", (0.7, 0.7, 1.8), 52.0, "fridge", ["#ECEBE6", "#A8ACB0"], 12, "fridge",
+      {"kind": 0}, [("kitchen", 0.006)], "A tall fridge with a freezer door above the main one and long chrome handles.")
+_cold(["mov_plain_fridge"], "larder_fridge", "Larder Fridge", (0.6, 0.65, 1.5), 45.0, "fridge", ["#F2F0EA", "#8A9098"], 10, "fridge",
+      {"kind": 1}, [("kitchen", 0.006)], "A plain white fridge of one door, shelves all the way up.")
+_cold(["mov_trailer_fridge", "mov_fridge_mini"], "camper_fridge", "Camper Fridge", (0.5, 0.5, 0.85), 22.0, "fridge", ["#E4DED0", "#6A6A6A"], 6, "fridge",
+      {"kind": 2}, [("kitchen", 0.005)], "A small cream fridge that fits under a camper's counter.")
+_cold(["mov_industrial_fridge"], "display_fridge", "Glass-Door Display Fridge", (0.7, 0.75, 2.0), 55.0, "display_fridge",
+      ["#C8CCD0", "#2A2A2C"], 16, "fridge", {}, [("store", 0.006)],
+      "A tall steel shop fridge with a glass door, lit shelves behind it and a sign panel across its top.")
+_cold(["mov_chest_freezer"], "chest_freezer", "Chest Freezer", (1.2, 0.7, 0.85), 45.0, "chest_freezer", ["#F0EFEA", "#8A9098"], 12,
+      "freezer", {"kind": 0}, [("kitchen", 0.004), ("barn", 0.004)], "A long white chest freezer with a lid that lifts at the front.")
+_cold(["mov_popsicle_freezer"], "shop_freezer", "Shop Freezer", (1.0, 0.65, 0.85), 40.0, "chest_freezer", ["#2E6AB0", "#E8E8E2"], 10,
+      "freezer", {"kind": 1}, [("store", 0.006)], "A blue shop freezer with sliding glass lids, the kind ice creams are sold from.")
+
+# The building a cold store becomes by its kind (FurnitureRules.BuildingOf), and its watts (buildings.json).
+COLD_BUILDINGS = {"fridge": "placed_fridge", "freezer": "placed_freezer"}
+COLD_POWER = {"fridge": 150, "freezer": 200}
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings"}
@@ -2617,6 +2643,14 @@ def furniture(c):
         it["deploys"] = "hung_storage" if wall else "placed_storage"
         it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} at a settlement, it holds {spec['slots']} stacks of its " \
             "goods for your people; it is packed up only when empty."
+        cold = spec.get("cold", "")
+        if cold:
+            it["furniture"]["cold"] = cold
+            it["deploys"] = COLD_BUILDINGS[cold]
+            it["description"] = lead + f"Set down within a cable's reach of a settlement's grid, it holds {spec['slots']} stacks of its goods " \
+                f"for your people and, while there is power ({COLD_POWER[cold]} W, day and night), " + \
+                ("food in it does not spoil" if cold == "freezer" else "food in it spoils at a quarter of the pace") + \
+                "; your people put food that spoils in it first. It is packed up only when empty."
     elif spec["kind"] == "lamp":
         watts, reach = LAMP_POWER[spec["lamp"]]
         it["furniture"]["lamp"] = spec["lamp"]

@@ -204,9 +204,15 @@ namespace Afterfall.Domain.Power
                     demand = def.Light.PowerWatts;
                     priority = def.Light.PowerPriority;
                 }
+                else if (def.Cooler != null && operational)
+                {
+                    // A fridge or a freezer runs day and night.
+                    demand = def.Cooler.PowerWatts;
+                    priority = def.Cooler.PowerPriority;
+                }
                 s.Power.DemandWatts = demand;
                 if (demand > 0f) consumers.Add(new Consumer { S = s, Demand = demand, Priority = priority });
-                else if (def.Machine != null || def.Light != null)
+                else if (def.Machine != null || def.Light != null || def.Cooler != null)
                 {
                     s.Power.Powered = false;
                     s.Power.Reason = broken ? "Broken — repair it with a hammer" : !s.Enabled ? "Switched off" : def.Light != null ? "Off (daylight)" : "Not requested";

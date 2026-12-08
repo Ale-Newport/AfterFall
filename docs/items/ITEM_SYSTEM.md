@@ -548,6 +548,19 @@ other. Near the settlement's storage, lamps give the `lamps` comfort (1 point, "
 only while the settlement has power. Packed up, its cable comes away with it. A floor lamp and a work light are made at
 the workbench.
 
+**Fridges and freezers** (`storage` with `FurnitureStats.Cold`). A kitchen fridge, a larder fridge, a camper fridge and
+a glass-door display fridge (`fridge`) are set down as `placed_fridge` (150 W); a chest freezer and a shop freezer
+(`freezer`) as `placed_freezer` (200 W). Each is storage furniture like a chest of drawers (the settlement's, holding
+the stacks its item says, padlockable, packed up only when empty) and a consumer on the grid (`CoolerSpec`): wired to
+the nearest electrical structure within a cable's reach, it draws its watts day and night at power priority 2. Food's
+freshness is reckoned from the hour it was made (`ItemState.Created`), so cold moves that hour on:
+`ColdStorageSystem` goes by the game clock (time slept through counts) and, every 0.05 game hours, takes `keep` of the
+time gone by off the age of the perishable stacks in every cold store that has power (`ColdStorage.Chill`, never making
+food younger than now): a fridge 0.75, so food in it spoils at a quarter of the pace, a freezer 1, so it does not spoil.
+The age is saved with the food. Colonists put away food that spoils in a cold store before designated or general
+storage, and carry it there out of other storage; food already in the cold stays. Looked at, a cold store says whether
+it is keeping its food ("[E] Open Kitchen Fridge — cold", or "— not cold:" and why).
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

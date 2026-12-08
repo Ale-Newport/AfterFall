@@ -92,6 +92,19 @@ namespace Afterfall.Domain.Construction
         public int PowerPriority { get; set; } = 4;
     }
 
+    /// <summary>
+    /// A cold store on the grid (a fridge, a freezer): it draws its watts while it is switched on, day and night, and while
+    /// it is powered food in its storage spoils at (1 − <see cref="Keep"/>) of the pace (<see cref="Items.ColdStorage"/>).
+    /// </summary>
+    public sealed class CoolerSpec
+    {
+        public float PowerWatts { get; set; } = 150f;
+        public int PowerPriority { get; set; } = 2;
+
+        /// <summary>The share of each hour that powered cold takes off food's age: 0.75 for a fridge, 1 for a freezer.</summary>
+        public float Keep { get; set; } = 0.75f;
+    }
+
     /// <summary>A fire that burns fuel to keep people warm (campfire, stove).</summary>
     public sealed class HeaterSpec
     {
@@ -184,6 +197,7 @@ namespace Afterfall.Domain.Construction
         public BatterySpec Battery { get; set; }
         public PowerNodeSpec PowerNode { get; set; }
         public LightSpec Light { get; set; }
+        public CoolerSpec Cooler { get; set; }
         public FarmSpec Farm { get; set; }
         public HeaterSpec Heater { get; set; }
         public LightningRodSpec LightningRod { get; set; }
@@ -240,7 +254,8 @@ namespace Afterfall.Domain.Construction
         /// <summary>Tall conductors that draw lightning when they stand in the open.</summary>
         public bool AttractsLightning => PowerNode != null || Generator != null || Light != null || LightningRod != null;
 
-        public bool IsPowerComponent => Generator != null || Battery != null || PowerNode != null || Light != null || (Machine != null && Machine.PowerWatts > 0);
+        public bool IsPowerComponent => Generator != null || Battery != null || PowerNode != null || Light != null || Cooler != null ||
+                                        (Machine != null && Machine.PowerWatts > 0);
 
         public override string ToString() => Id;
     }

@@ -1338,6 +1338,58 @@
     "fromItem": true
   },
   {
+    "id": "placed_fridge",
+    "name": "Fridge",
+    "description": "A fridge set down from the backpack: the settlement's storage, holding as much as the piece does. Within a cable's reach of the grid it is wired in and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace. Hold X to pack it up again once it is empty.",
+    "category": "Storage",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 80,
+    "sizeX": 0.7,
+    "sizeY": 1.8,
+    "sizeZ": 0.7,
+    "visual": "furniture",
+    "color": "#E8E8E2",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true,
+    "storage": {
+      "slots": 10
+    },
+    "cooler": {
+      "powerWatts": 150,
+      "powerPriority": 2,
+      "keep": 0.75
+    }
+  },
+  {
+    "id": "placed_freezer",
+    "name": "Freezer",
+    "description": "A freezer set down from the backpack: the settlement's storage, holding as much as the piece does. Within a cable's reach of the grid it is wired in and, while there is power (200 W, day and night), food in it does not spoil. Hold X to pack it up again once it is empty.",
+    "category": "Storage",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 80,
+    "sizeX": 1.2,
+    "sizeY": 0.85,
+    "sizeZ": 0.7,
+    "visual": "furniture",
+    "color": "#E8E8E2",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true,
+    "storage": {
+      "slots": 12
+    },
+    "cooler": {
+      "powerWatts": 200,
+      "powerPriority": 2,
+      "keep": 1.0
+    }
+  },
+  {
     "id": "hung_decor",
     "name": "Wall Decoration",
     "description": "A picture, mirror, clock or trophy hung on a wall. Near the settlement's storage it makes the place more of a home. Hold X to take it down again.",

@@ -133,6 +133,7 @@ namespace Afterfall.Presentation.Art.Items
             RegisterYard();
             RegisterStorage();
             RegisterLamps();
+            RegisterFridges();
         }
 
         private static void Add(string group, string name, ItemPose pose, ShapeBuilder build, float iconRoll = 0f, float iconSpin = float.NaN)

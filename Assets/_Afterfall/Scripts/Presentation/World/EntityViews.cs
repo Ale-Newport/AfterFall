@@ -724,7 +724,7 @@ namespace Afterfall.Presentation
             }
             string padlocked = s.StorageLocked ? " (padlocked)" : "";
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
-            if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{own}";
+            if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{ColdText(s)}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
             if (s.Heater != null) return $"[E] Tend {Def.Name} — {s.Heater.Status}{own}";
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
@@ -739,6 +739,15 @@ namespace Afterfall.Presentation
             // Something set down from the backpack is what it is (an alarm clock, a painting), not the building it became.
             if (!string.IsNullOrEmpty(s.SourceItem)) return $"{gc.Session.Content.Items.NameOf(s.SourceItem)}{own}";
             return $"{Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){own}";
+        }
+
+        /// <summary>Whether a fridge or a freezer is keeping its food: " — cold", or why it is not; "" for any other store.</summary>
+        private string ColdText(Structure s)
+        {
+            if (Def.Cooler == null) return "";
+            if (s.Power != null && s.Power.Powered) return " — cold";
+            string why = s.Power != null && !string.IsNullOrEmpty(s.Power.Reason) ? s.Power.Reason : "no power";
+            return $" — not cold: {why}";
         }
 
         /// <summary>What a store is called: a storage piece of furniture by its own name ("Filing Cabinet"), the rest by their building.</summary>

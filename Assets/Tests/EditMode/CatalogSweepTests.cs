@@ -1357,6 +1357,8 @@ namespace Afterfall.Tests
                 if (!set.Ok || st == null) return "could not set it down: " + set.Message;
                 if (st.DefId != FurnitureRules.BuildingOf(def.Furniture)) return $"it became '{st.DefId}'";
                 if (lamp && (st.Power == null || _s.Content.Building(st.DefId).Light == null)) return "set down, it is no light on the grid";
+                CoolerSpec cooler = _s.Content.Building(st.DefId).Cooler;
+                if (!string.IsNullOrEmpty(def.Furniture.Cold) && (st.Power == null || cooler == null)) return "set down, it is no cold store on the grid";
                 if (kind != null && kind.Powered)
                 {
                     // Lamplight is no comfort without power; a fuelled generator gives it.
@@ -1373,6 +1375,11 @@ namespace Afterfall.Tests
                     // A store holds what it says and is the settlement's; it will not come up with anything in it.
                     if (st.Storage == null || st.Storage.SlotCount != def.Furniture.Slots) return $"it holds {st.Storage?.SlotCount ?? 0} stacks, not {def.Furniture.Slots}";
                     if (st.IsGear) return "it is the survivor's gear, not the settlement's storage";
+                    if (cooler != null)
+                    {
+                        string cold = Chills(st, cooler);
+                        if (cold != null) return cold;
+                    }
                     st.Storage.ClearAll();
                     if (!st.Storage.TryAdd("stone", 1)) return "nothing could be put in it";
                     if (_s.Construction.PackUp(st, bag).Ok) return "it was packed up with a stone in it";
@@ -1383,6 +1390,40 @@ namespace Afterfall.Tests
                 if (bag.Count(def.Id) != 1) return "it did not come back whole";
                 bag.ClearAll();
                 return ok ? null : $"set down by the crate, the colonist's reasons are {why}, not '{kind?.Reason}'";
+            }
+
+            /// <summary>
+            /// A cold store wired to a running generator of its own keeps bread: four hours on, the bread has aged only the
+            /// share the cold does not take off. The generator is taken away again, and the store is left empty.
+            /// </summary>
+            private string Chills(Structure st, CoolerSpec cooler)
+            {
+                Structure gen = TestSupport.Build(_s.World, "generator", st.Position + new Vec3(2.5f, 0f, 0f));
+                try
+                {
+                    gen.Generator.Fuel.TryAdd("fuel_can", 1);
+                    OpResult wired = _s.ConnectPower(st.Id, gen.Id);
+                    if (!wired.Ok && !_s.World.HasPowerLink(st.Id, gen.Id)) return "it could not be wired to a generator: " + wired.Message;
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    if (!ColdStorage.IsCold(_s.Content, st)) return "with a generator running it is not cold: " + st.Power.Reason;
+                    if (Math.Abs(st.Power.DemandWatts - cooler.PowerWatts) > 1e-3f) return $"it draws {st.Power.DemandWatts:0} W, not {cooler.PowerWatts:0} W";
+                    st.Storage.ClearAll();
+                    if (!st.Storage.TryAdd("bread", 1)) return "bread could not be put in it";
+                    SimulationClock clock = _s.World.Clock;
+                    clock.Advance(clock.SecondsPerGameHour * 4.0);
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    ItemState state = null;
+                    for (int i = 0; i < st.Storage.SlotCount; i++)
+                        if (st.Storage.GetSlot(i).ItemId == "bread") state = st.Storage.GetSlot(i).State;
+                    double age = FoodRules.AgeHours(state, clock.GameHours), most = 4.0 * (1.0 - cooler.Keep) + 0.2;
+                    if (state == null || age > most) return $"bread in it aged {age:0.00} h in four hours, more than {most:0.00} h";
+                    return null;
+                }
+                finally
+                {
+                    st.Storage.ClearAll();
+                    _s.World.RemoveStructure(gen.Id);
+                }
             }
 
             private Structure _generator;

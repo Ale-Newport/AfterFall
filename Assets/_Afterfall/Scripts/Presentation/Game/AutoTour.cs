@@ -269,6 +269,7 @@ namespace Afterfall.Presentation
             yield return StorageScene(gc, town);
             yield return WeatherScene(gc, town);
             yield return LampScene(gc, town);
+            yield return FridgeScene(gc, town);
             yield return GearScene(gc, town);
 
             SkipTo(gc, 22.0);

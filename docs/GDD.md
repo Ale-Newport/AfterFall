@@ -190,6 +190,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
   cable's reach of the settlement's grid is wired in and lights at night while the grid has power, drawing its watts
   and, like any lit lamp, the infected's attention; a lamp post carries the cable on. With power at the settlement,
   lamplight in the evenings cheers the colonists.
+- **Fridges and freezers**: a fridge or a freezer set down within a cable's reach of the grid is the settlement's
+  storage and runs day and night on its power: while it has power, food in a fridge spoils at a quarter of the pace
+  and food in a freezer not at all. Colonists put the food that spoils in a cold one before anywhere else. Without
+  power it is a cupboard.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 
