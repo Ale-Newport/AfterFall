@@ -1159,6 +1159,57 @@
   ]
  },
  {
+  "id": "cash_register",
+  "name": "Cash Register",
+  "description": "An electronic till with a sloping keyboard, a display on a stalk and a cash drawer that springs open. Set down at a settlement, it holds 2 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlackCashRegister",
+   "Base.Mov_CashRegister"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "CR",
+  "color": "#2A2A2E",
+  "art": {
+   "shape": "cash_register",
+   "colors": [
+    "#2A2A2E",
+    "#E8E2D0"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.45,
+    "h": 0.3
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.4,
+   "depth": 0.45,
+   "height": 0.3,
+   "slots": 2
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.006,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "cast_iron_plant",
   "name": "Cast Iron Plant",
   "description": "Broad dark leaves on long stalks; very hard to kill. Set down near a settlement's storage, something green growing lifts colonists' morale.",
@@ -2611,6 +2662,55 @@
   ]
  },
  {
+  "id": "drip_stand",
+  "name": "Drip Stand",
+  "description": "A chrome drip stand on five castors, a clear bag hanging from its hooks. Set down near a settlement's storage, a sickbay's equipment lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MobileBloodbag"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "infirmary"
+  ],
+  "icon": "DS",
+  "color": "#D8DCE0",
+  "art": {
+   "shape": "drip_stand",
+   "colors": [
+    "#D8DCE0",
+    "#E8F0F2"
+   ],
+   "p": {
+    "w": 0.55,
+    "d": 0.55,
+    "h": 1.9
+   }
+  },
+  "furniture": {
+   "kind": "infirmary",
+   "width": 0.55,
+   "depth": 0.55,
+   "height": 1.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "drum_stool",
   "name": "Drum Stool",
   "description": "A drummer's round padded stool on a tripod. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -3240,6 +3340,62 @@
    {
     "in": "workshop",
     "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "folding_cot",
+  "name": "Folding Camp Cot",
+  "description": "An olive canvas cot on folding aluminium legs, the kind kept for guests and camps. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Cot"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "bed",
+   "furniture"
+  ],
+  "icon": "FC",
+  "color": "#5E6A40",
+  "art": {
+   "shape": "folding_cot",
+   "colors": [
+    "#5E6A40",
+    "#B8BCC0"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 1.9,
+    "h": 0.45
+   }
+  },
+  "furniture": {
+   "kind": "bed",
+   "width": 0.7,
+   "depth": 1.9,
+   "height": 0.45,
+   "rest": 1
+  },
+  "deploys": "placed_bed",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.003,
     "min": 1,
     "max": 1
    }
@@ -3908,6 +4064,56 @@
   ]
  },
  {
+  "id": "hospital_gurney",
+  "name": "Hospital Gurney",
+  "description": "A wheeled hospital trolley with a padded top, its back rest raised and its side rails up. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Gurney"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "bed",
+   "furniture"
+  ],
+  "icon": "HG",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "gurney",
+   "colors": [
+    "#C8CCD0",
+    "#3E6A9A"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 2.0,
+    "h": 0.9
+   }
+  },
+  "furniture": {
+   "kind": "bed",
+   "width": 0.7,
+   "depth": 2.0,
+   "height": 0.9,
+   "rest": 1
+  },
+  "deploys": "placed_bed",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "hot_dog_roller",
   "name": "Hot Dog Roller",
   "description": "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
@@ -4322,6 +4528,61 @@
    {
     "in": "kitchen",
     "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lab_microscope",
+  "name": "Microscope",
+  "description": "A laboratory microscope with three objectives on a turret and a lamp in its foot. Set down near a settlement's storage, a sickbay's equipment lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Microscope"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "infirmary"
+  ],
+  "icon": "M",
+  "color": "#ECEAE2",
+  "art": {
+   "shape": "microscope",
+   "colors": [
+    "#ECEAE2",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.2,
+    "d": 0.3,
+    "h": 0.4
+   }
+  },
+  "furniture": {
+   "kind": "infirmary",
+   "width": 0.2,
+   "depth": 0.3,
+   "height": 0.4
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -4962,6 +5223,55 @@
    {
     "in": "wardrobe",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "medical_scale",
+  "name": "Medical Scale",
+  "description": "A doctor's beam scale: a platform, sliding weights on a beam and a height rod. Set down near a settlement's storage, a sickbay's equipment lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ScaleMedical"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "infirmary"
+  ],
+  "icon": "MS",
+  "color": "#ECEAE4",
+  "art": {
+   "shape": "medical_scale",
+   "colors": [
+    "#ECEAE4",
+    "#B8BCC0"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.5,
+    "h": 1.5
+   }
+  },
+  "furniture": {
+   "kind": "infirmary",
+   "width": 0.4,
+   "depth": 0.5,
+   "height": 1.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -7863,6 +8173,61 @@
   ]
  },
  {
+  "id": "satellite_dish",
+  "name": "Satellite Dish",
+  "description": "A grey dish on a ground mount tilted at the sky, its receiver on an arm at the focus. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SatelliteDish"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SD",
+  "color": "#E4E4E0",
+  "art": {
+   "shape": "satellite_dish",
+   "colors": [
+    "#E4E4E0",
+    "#3A3A3E"
+   ],
+   "p": {
+    "w": 0.85,
+    "d": 0.75,
+    "h": 1.05
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.85,
+   "depth": 0.75,
+   "height": 1.05
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "scarecrow",
   "name": "Scarecrow",
   "description": "An old shirt stuffed with straw on a crossed post, a sack for a head. Set down near a settlement's storage, a decoration lifts colonists' morale.",
@@ -8229,6 +8594,62 @@
    {
     "in": "bathroom",
     "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "single_mattress",
+  "name": "Single Mattress",
+  "description": "A single sprung mattress in striped ticking, piped round its edges and tufted with buttons. Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; sleeping in it lifts the sleeper's morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "bed",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mattress"
+  ],
+  "maxStack": 1,
+  "weight": 15.0,
+  "maxDurability": 0,
+  "tags": [
+   "bed",
+   "furniture"
+  ],
+  "icon": "SM",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "mattress",
+   "colors": [
+    "#E8E4DA",
+    "#6A88B0"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 1.9,
+    "h": 0.2
+   }
+  },
+  "furniture": {
+   "kind": "bed",
+   "width": 0.9,
+   "depth": 1.9,
+   "height": 0.2,
+   "rest": 2
+  },
+  "deploys": "placed_bed",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -9483,6 +9904,55 @@
    {
     "in": "office",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "turnstile",
+  "name": "Steel Turnstile",
+  "description": "A waist-high steel turnstile with three arms, one always barring the way. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MetalTurnstile"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "ST",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "turnstile",
+   "colors": [
+    "#B8BCC0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.7,
+    "h": 1.0
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.9,
+   "depth": 0.7,
+   "height": 1.0
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }

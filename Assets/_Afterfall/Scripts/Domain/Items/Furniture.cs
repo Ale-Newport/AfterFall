@@ -54,6 +54,12 @@ namespace Afterfall.Domain.Items
 
         /// <summary>A fire's kind (<see cref="FurnitureRules.FireKinds"/>): brazier, grill or stove; empty for any other piece.</summary>
         public string Fire { get; set; } = "";
+
+        /// <summary>
+        /// Morale a colonist who sleeps in it gets on top of having a bed (<see cref="FurnitureRules.Bed"/>, up to
+        /// <see cref="FurnitureRules.MaxRest"/>); 0 for any other piece.
+        /// </summary>
+        public float Rest { get; set; }
     }
 
     /// <summary>The kinds of furniture, the building they are set down as, and the comfort each gives a settlement.</summary>
@@ -106,10 +112,19 @@ namespace Afterfall.Domain.Items
         /// <summary>A multi-gym, a gym mat: somewhere to keep fit.</summary>
         public const string Fitness = "fitness";
 
+        /// <summary>
+        /// A mattress, a cot, a gurney: a bed set down (<see cref="PlacedBed"/>) that a colonist claims and the survivor rests
+        /// in to make it their respawn point; sleeping in it lifts morale (<see cref="FurnitureStats.Rest"/>).
+        /// </summary>
+        public const string Bed = "bed";
+
+        /// <summary>A microscope, a drip stand, a medical scale: a sickbay's equipment.</summary>
+        public const string Infirmary = "infirmary";
+
         public static readonly string[] Kinds =
         {
             Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance, Washroom, Latrine, Laundry,
-            Amusement, Instrument, Stage, Screen, Fitness
+            Amusement, Instrument, Stage, Screen, Fitness, Bed, Infirmary
         };
 
         /// <summary>
@@ -156,6 +171,15 @@ namespace Afterfall.Domain.Items
         /// <summary>The building every piece hung on a wall becomes.</summary>
         public const string Hung = "hung_decor";
 
+        /// <summary>The building a bed becomes: a bed a colonist claims and a respawn point.</summary>
+        public const string PlacedBed = "placed_bed";
+
+        /// <summary>The most a bed lifts its sleeper's morale.</summary>
+        public const float MaxRest = 3f;
+
+        /// <summary>The shortest a bed may be, any way, to lie on.</summary>
+        public const float BedLength = 1.7f;
+
         /// <summary>The buildings a storage piece becomes, set down or hung: the settlement's storage, holding what the item says.</summary>
         public const string PlacedStorage = "placed_storage", HungStorage = "hung_storage";
 
@@ -175,11 +199,13 @@ namespace Afterfall.Domain.Items
             if (f != null && f.Kind == Storage && !string.IsNullOrEmpty(f.Cold)) return f.Cold == Freezer ? PlacedFreezer : PlacedFridge;
             if (f != null && f.Kind == Cooker) return f.Cooker == SmallCooker ? PlacedSmallCooker : PlacedCooker;
             if (f != null && f.Kind == Fire) return f.Fire == Grill ? PlacedGrill : f.Fire == Stove ? PlacedWoodStove : PlacedBrazier;
+            if (f != null && f.Kind == Bed) return PlacedBed;
             return f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
         }
 
         /// <summary>True for the buildings a piece of furniture becomes.</summary>
-        public static bool IsFurniture(string defId) => defId == Placed || defId == Hung || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) || IsFire(defId);
+        public static bool IsFurniture(string defId) =>
+            defId == Placed || defId == Hung || defId == PlacedBed || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) || IsFire(defId);
 
         /// <summary>True for the buildings a cooker becomes: cooking stations on the settlement's grid.</summary>
         public static bool IsCooker(string defId) => defId == PlacedCooker || defId == PlacedSmallCooker;
@@ -211,6 +237,7 @@ namespace Afterfall.Domain.Items
                 case Storage:
                 case Cooker:
                 case Fire:
+                case Bed:
                 case Fixture: return null;
                 case Appliance: return "appliances";
                 case Washroom: return "washroom";
@@ -221,6 +248,7 @@ namespace Afterfall.Domain.Items
                 case Stage: return "stage";
                 case Screen: return "screens";
                 case Fitness: return "fitness";
+                case Infirmary: return "infirmary";
                 case Memorial: return "memorials";
                 case Lamp: return "lamps";
                 case Seat: return "seating";
@@ -315,6 +343,10 @@ namespace Afterfall.Domain.Items
                 case Stage: what = "stage gear, with power and an instrument to play at the settlement,"; break;
                 case Screen: what = "a screen to watch, with power at the settlement,"; break;
                 case Fitness: what = "somewhere to keep fit"; break;
+                case Infirmary: what = "a sickbay's equipment"; break;
+                case Bed:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down, it is a bed: a colonist claims it, and resting " +
+                           "in it makes it your respawn point" + (f.Rest > 0f ? "; sleeping in it lifts the sleeper's morale." : ".");
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

@@ -11547,6 +11547,20 @@
       "usedBy": [],
       "errors": []
     },
+    "cash_register": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "cashbox": {
       "registered": true,
       "inventory": true,
@@ -18639,6 +18653,20 @@
       "usedBy": [],
       "errors": []
     },
+    "drip_stand": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "drum_stool": {
       "registered": true,
       "inventory": true,
@@ -21071,6 +21099,21 @@
         "loot:store",
         "loot:workshop",
         "recipe:build_folding_chair"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "folding_cot": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -28199,6 +28242,20 @@
       "usedBy": [],
       "errors": []
     },
+    "hospital_gurney": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "hot_dog_roller": {
       "registered": true,
       "inventory": true,
@@ -31292,6 +31349,21 @@
       "sources": [
         "loot:general",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "lab_microscope": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical",
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -34717,6 +34789,20 @@
         "loot:bathroom",
         "loot:study",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "medical_scale": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical"
       ],
       "usedBy": [],
       "errors": []
@@ -44185,6 +44271,21 @@
       ],
       "errors": []
     },
+    "satellite_dish": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "saucepan": {
       "registered": true,
       "inventory": true,
@@ -47672,6 +47773,21 @@
         "loot:fridge",
         "loot:kitchen",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "single_mattress": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:wardrobe"
       ],
       "usedBy": [],
       "errors": []
@@ -55505,6 +55621,20 @@
         "loot:barn",
         "loot:store",
         "recipe:open_turnip_bag_seed"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "turnstile": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []

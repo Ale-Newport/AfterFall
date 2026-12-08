@@ -287,12 +287,20 @@ namespace Afterfall.Domain.Items
         /// <summary>Whether the item is a tent (it pitches a shelter) rather than a sleeping bag.</summary>
         public static bool IsTent(ItemDefinition item) => item?.Camp != null && (item.Camp.Pitches ?? "").Contains("tent");
 
-        /// <summary>Morale and its reason for a colonist whose bed is camping gear, or 0 and null.</summary>
+        /// <summary>
+        /// Morale and its reason for a colonist whose bed is camping gear or a bed set down from the backpack (a mattress, a
+        /// cot), or 0 and null.
+        /// </summary>
         public static float BedComfort(ContentDatabase content, Structure bed, out string reason)
         {
             reason = null;
-            if (bed == null || string.IsNullOrEmpty(bed.SourceItem) || !content.Items.TryGet(bed.SourceItem, out ItemDefinition d) || d.Camp == null || d.Camp.Comfort <= 0f)
-                return 0f;
+            if (bed == null || string.IsNullOrEmpty(bed.SourceItem) || !content.Items.TryGet(bed.SourceItem, out ItemDefinition d)) return 0f;
+            if (d.Furniture != null && d.Furniture.Kind == FurnitureRules.Bed && d.Furniture.Rest > 0f)
+            {
+                reason = "a proper bed to sleep in";
+                return d.Furniture.Rest;
+            }
+            if (d.Camp == null || d.Camp.Comfort <= 0f) return 0f;
             reason = IsTent(d) ? "a dry tent to sleep in" : "a warm sleeping bag";
             return d.Camp.Comfort;
         }

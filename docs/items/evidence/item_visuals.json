@@ -94,6 +94,7 @@
     "cardboard",
     "carton",
     "cartridge",
+    "cash_register",
     "cassette",
     "chain",
     "chair",
@@ -161,6 +162,7 @@
     "dresser",
     "drill",
     "drink_can",
+    "drip_stand",
     "drum",
     "drum_stick",
     "drumstick",
@@ -205,6 +207,7 @@
     "flowers",
     "foam",
     "folding_barricade",
+    "folding_cot",
     "fork",
     "fridge",
     "fruit",
@@ -237,6 +240,7 @@
     "guitar",
     "guitar_pick",
     "gun_part",
+    "gurney",
     "gym_mat",
     "hacksaw",
     "hair_dryer",
@@ -320,11 +324,14 @@
     "map",
     "marker",
     "matches",
+    "mattress",
     "meat",
     "medal",
+    "medical_scale",
     "melon",
     "mesh",
     "microphone",
+    "microscope",
     "microwave",
     "mirror",
     "money",
@@ -445,6 +452,7 @@
     "sandpaper",
     "sandwich",
     "satchel",
+    "satellite_dish",
     "saucepan",
     "sausage",
     "saw",
@@ -568,6 +576,7 @@
     "tube",
     "tuft",
     "tuning_fork",
+    "turnstile",
     "tv",
     "tweezers",
     "umbrella",
@@ -6732,6 +6741,15 @@
       "iconCoverage": 0.085,
       "problem": null
     },
+    "cash_register": {
+      "shape": "cash_register",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 468,
+      "iconCoverage": 0.349,
+      "problem": null
+    },
     "cashbox": {
       "shape": "box",
       "standIn": false,
@@ -10467,6 +10485,15 @@
       "iconCoverage": 0.335,
       "problem": null
     },
+    "drip_stand": {
+      "shape": "drip_stand",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 852,
+      "iconCoverage": 0.044,
+      "problem": null
+    },
     "drum_stool": {
       "shape": "stool",
       "standIn": false,
@@ -11734,6 +11761,15 @@
       "handDrawn": false,
       "triangles": 496,
       "iconCoverage": 0.189,
+      "problem": null
+    },
+    "folding_cot": {
+      "shape": "folding_cot",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 772,
+      "iconCoverage": 0.205,
       "problem": null
     },
     "football": {
@@ -15669,6 +15705,15 @@
       "iconCoverage": 0.282,
       "problem": null
     },
+    "hospital_gurney": {
+      "shape": "gurney",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1100,
+      "iconCoverage": 0.339,
+      "problem": null
+    },
     "hot_dog_roller": {
       "shape": "hot_dog_roller",
       "standIn": false,
@@ -17359,6 +17404,15 @@
       "handDrawn": false,
       "triangles": 40,
       "iconCoverage": 0.063,
+      "problem": null
+    },
+    "lab_microscope": {
+      "shape": "microscope",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 784,
+      "iconCoverage": 0.229,
       "problem": null
     },
     "ladle": {
@@ -19150,6 +19204,15 @@
       "handDrawn": false,
       "triangles": 520,
       "iconCoverage": 0.102,
+      "problem": null
+    },
+    "medical_scale": {
+      "shape": "medical_scale",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 120,
+      "iconCoverage": 0.099,
       "problem": null
     },
     "medicine_cabinet": {
@@ -24201,6 +24264,15 @@
       "iconCoverage": 0.286,
       "problem": null
     },
+    "satellite_dish": {
+      "shape": "satellite_dish",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1176,
+      "iconCoverage": 0.32,
+      "problem": null
+    },
     "saucepan": {
       "shape": "saucepan",
       "standIn": false,
@@ -26089,6 +26161,15 @@
       "handDrawn": false,
       "triangles": 388,
       "iconCoverage": 0.306,
+      "problem": null
+    },
+    "single_mattress": {
+      "shape": "mattress",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1004,
+      "iconCoverage": 0.21,
       "problem": null
     },
     "skewers_wooden": {
@@ -30193,6 +30274,15 @@
       "handDrawn": false,
       "triangles": 720,
       "iconCoverage": 0.22,
+      "problem": null
+    },
+    "turnstile": {
+      "shape": "turnstile",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 296,
+      "iconCoverage": 0.3,
       "problem": null
     },
     "tv": {

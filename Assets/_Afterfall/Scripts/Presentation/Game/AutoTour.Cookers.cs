@@ -106,12 +106,18 @@ namespace Afterfall.Presentation
             string prompt = view != null ? view.Prompt(gc) : "";
             Check(wired && range.Power.Powered && prompt.StartsWith("[E] Use Kitchen Range — powered"),
                 $"The range is wired to the grid and has power while the survivor stands at it: \"{prompt}\" ({range.Power.Reason}; drawing {range.Power.DemandWatts:0} W; generator {town.Gen.Generator.Status})");
+            // The queue works its head job only: anything still cooking from an earlier scene finishes first.
+            yield return Until(() => s.Player.Crafting.Jobs.Count == 0, 20f);
+            string before = string.Join(", ", s.Player.Crafting.Jobs.Select(j => j.RecipeId + (j.AwaitingSpace ? " (waiting for room)" : "")));
             Grant(bag, "potato", 1);
             int baked = bag.Count("baked_potato");
             RecipeDefinition r = s.Content.Recipe("bake_potato");
             OpResult crafted = s.Craft("bake_potato");
-            yield return Until(() => bag.Count("baked_potato") > baked, ((r != null ? r.Duration : 6f) + 1f) * 3f);
-            Check(crafted.Ok && bag.Count("baked_potato") == baked + 1, $"A potato bakes on the range ({crafted.Message})");
+            yield return Until(() => bag.Count("baked_potato") > baked, ((r != null ? r.Duration : 6f) + 1f) * 4f);
+            CraftJob job = s.Player.Crafting.Jobs.FirstOrDefault(j => j.RecipeId == "bake_potato");
+            Check(crafted.Ok && bag.Count("baked_potato") == baked + 1, $"A potato bakes on the range ({crafted.Message}"
+                + (job != null ? $"; still {job.Progress:0.0} of {job.Duration:0} s{(job.AwaitingSpace ? ", waiting for room in the bag" : "")}" : "")
+                + (before.Length > 0 ? $"; queued before it: {before}" : "") + ")");
 
             // The brazier, fed with logs and lit with matches, burns beside it and says so.
             brazier.Heater.Fuel.TryAdd("wood", 2);

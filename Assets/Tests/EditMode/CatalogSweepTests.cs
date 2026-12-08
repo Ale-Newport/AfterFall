@@ -1409,6 +1409,11 @@ namespace Afterfall.Tests
                     string burns = Burns(st, built);
                     if (burns != null) return burns;
                 }
+                if (def.Furniture.Kind == FurnitureRules.Bed)
+                {
+                    string sleeps = Sleeps(st, def);
+                    if (sleeps != null) return sleeps;
+                }
                 if (store)
                 {
                     // A store holds what it says and is the settlement's; it will not come up with anything in it.
@@ -1429,6 +1434,35 @@ namespace Afterfall.Tests
                 if (bag.Count(def.Id) != 1) return "it did not come back whole";
                 bag.ClearAll();
                 return ok ? null : $"set down by the crate, the colonist's reasons are {why}, not '{kind?.Reason}'";
+            }
+
+            /// <summary>
+            /// A bed set down is a bed: the survivor resting on it makes it their respawn point, and the colonist who sleeps in
+            /// it counts its rest. The respawn point and the colonist's own bed are put back.
+            /// </summary>
+            private string Sleeps(Structure st, ItemDefinition def)
+            {
+                if (_s.Content.Building(st.DefId)?.IsBed != true) return "set down, it is no bed";
+                Vec3 was = _s.Player.Position;
+                EntityId spawn = _s.Player.SpawnStructureId, home = _c.HomeBed;
+                try
+                {
+                    _s.Player.Position = st.Position + new Vec3(1f, 0f, 0f);
+                    OpResult rest = _s.SetSpawnPoint(st.Id);
+                    if (!rest.Ok || _s.Player.SpawnStructureId != st.Id) return "it is no respawn point: " + rest.Message;
+                    _c.HomeBed = st.Id;
+                    TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                    bool rested = _c.MoraleReasons.Exists(m => m.Reason == "a proper bed to sleep in" && Math.Abs(m.Points - def.Furniture.Rest) < 0.01f);
+                    if (def.Furniture.Rest > 0f && !rested)
+                        return "sleeping in it, the colonist's reasons are " + string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                    return null;
+                }
+                finally
+                {
+                    _s.Player.Position = was;
+                    _s.Player.SpawnStructureId = spawn;
+                    _c.HomeBed = home;
+                }
             }
 
             /// <summary>

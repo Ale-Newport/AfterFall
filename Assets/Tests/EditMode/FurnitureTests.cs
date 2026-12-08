@@ -61,9 +61,10 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
                 // Fixtures, stores, cookers and fires are useful, not comforts.
                 bool useful = d.Furniture.Kind == FurnitureRules.Fixture || d.Furniture.Kind == FurnitureRules.Storage
-                              || d.Furniture.Kind == FurnitureRules.Cooker || d.Furniture.Kind == FurnitureRules.Fire;
+                              || d.Furniture.Kind == FurnitureRules.Cooker || d.Furniture.Kind == FurnitureRules.Fire
+                              || d.Furniture.Kind == FurnitureRules.Bed;
                 if (!useful) Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
-                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker or a fire: no comfort");
+                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker, a fire or a bed: no comfort");
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 if (FurnitureRules.OnWall(d.Furniture))
@@ -800,6 +801,49 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(Cheered(c, "stage"));
             Assert.IsTrue(Cheered(c, "instruments"));
             Assert.IsTrue(Cheered(c, "fitness"));
+        }
+
+        [Test]
+        public void AMattressSetDown_IsAFreeBed_ARespawnPoint_AndAColonistSleepingInItCountsIt_AndAMicroscopeMakesASickbay()
+        {
+            GameSession s = Quiet(7141);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            const string rested = "a proper bed to sleep in";
+            Assert.IsTrue(bag.TryAdd("single_mattress", 1));
+            OpResult set = s.PlaceFromItem(Slot(s, "single_mattress"), crate.Position + new Vec3(0f, 0f, 4f), 0f, new PlacementProbe(), out Structure mattress);
+            Assert.IsTrue(set.Ok, set.Message);
+            Assert.AreEqual(FurnitureRules.PlacedBed, mattress.DefId);
+            Assert.IsTrue(s.Content.Building(mattress.DefId).IsBed);
+            Assert.AreEqual(mattress.Id, s.Colony.FreeBed()?.Id, "the colonist has the bedroll; the mattress is the free bed");
+
+            // On the bedroll the colonist has a bed but no proper one; moved to the mattress, they count it.
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(c.MoraleReasons.Any(m => m.Reason == rested));
+            EntityId bedroll = c.HomeBed;
+            c.HomeBed = mattress.Id;
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(c.MoraleReasons.Any(m => m.Reason == rested && System.Math.Abs(m.Points - 2f) < 0.01f),
+                string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+
+            // The survivor rests on it from close by: their respawn point.
+            s.Player.Position = mattress.Position + new Vec3(1f, 0f, 0f);
+            Assert.IsTrue(s.SetSpawnPoint(mattress.Id).Ok);
+            Assert.AreEqual(mattress.Id, s.Player.SpawnStructureId);
+
+            // A microscope set down by the crate makes a sickbay.
+            Assert.IsTrue(bag.TryAdd("lab_microscope", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "lab_microscope"), crate.Position + new Vec3(-3f, 0f, 3f), 0f, new PlacementProbe(), out _).Ok);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "infirmary"));
+
+            // Packed up, the mattress comes back whole; the colonist goes back to the bedroll.
+            c.HomeBed = bedroll;
+            OpResult packed = s.Construction.PackUp(mattress, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("single_mattress"));
+            Assert.IsFalse(s.World.Structures.ContainsKey(mattress.Id));
         }
     }
 }

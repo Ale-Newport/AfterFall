@@ -278,6 +278,9 @@ namespace Afterfall.Domain.Items
                 if (f.Kind == FurnitureRules.Fire && (Array.IndexOf(FurnitureRules.FireKinds, f.Fire ?? "") < 0 || FurnitureRules.OnWall(f)))
                     errors.Add($"{who}: a fire stands on the floor and is a {string.Join(", ", FurnitureRules.FireKinds)}.");
                 if (f.Kind != FurnitureRules.Fire && !string.IsNullOrEmpty(f.Fire)) errors.Add($"{who}: only a fire has a fire kind.");
+                if (f.Kind == FurnitureRules.Bed && (FurnitureRules.OnWall(f) || Math.Max(f.Width, f.Depth) < FurnitureRules.BedLength || f.Rest < 0f || f.Rest > FurnitureRules.MaxRest))
+                    errors.Add($"{who}: a bed stands on the floor, at least {FurnitureRules.BedLength:0.0} m long, and rests its sleeper 0 to {FurnitureRules.MaxRest:0}.");
+                if (f.Kind != FurnitureRules.Bed && f.Rest != 0f) errors.Add($"{who}: only a bed rests its sleeper.");
                 if (i.Weight > Afterfall.Domain.World.PlayerState.CarryMaxKg)
                     errors.Add($"{who}: furniture is carried to where it stands, so it weighs at most {Afterfall.Domain.World.PlayerState.CarryMaxKg:0} kg.");
             }

@@ -208,6 +208,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
   a guitar amplifier and a microphone stand make a stage that cheers only with power and an instrument to play. A
   multi-gym or a folding mat is somewhere to keep fit. Drinks machines keep food cold on the grid like a fridge, and a
   snack machine holds the settlement's goods.
+- **Beds and a sickbay**: a mattress, a folding cot or a hospital gurney set down is a bed: a new recruit can be given
+  it, the survivor rests on it to make it the respawn point, and a colonist who sleeps in it is happier for a proper
+  bed. A microscope, a drip stand or a medical scale makes a sickbay. A cash register is a small till for goods; a
+  turnstile and a satellite dish stand where they are put.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

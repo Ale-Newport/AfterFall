@@ -450,6 +450,7 @@ namespace Afterfall.Domain.Items
             new ComfortKind("amusements", 2f, "an arcade machine or a jukebox to play", true),
             new ComfortKind("stage", 1f, "a stage set up with amplifiers", true, "instruments"),
             new ComfortKind("fitness", 1f, "somewhere to keep fit"),
+            new ComfortKind("infirmary", 1f, "a sickbay with proper equipment"),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

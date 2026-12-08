@@ -2772,10 +2772,43 @@ _piece(["mov_fitness_contraption"], "multi_gym", "Multi-Gym", "fitness", (1.0, 1
 _piece(["mov_gymn_mat"], "gym_mat", "Folding Gym Mat", "fitness", (1.0, 2.0, 0.1), 8.0, "gym_mat", ["#2A6AB8", "#1E3A6A"], {"panels": 4},
        [("store", 0.003), ("barn", 0.002)], "A thick folding tumbling mat of four foam panels covered in blue vinyl.", material="plastic")
 
+# Batch 30: beds, a sickbay and shop fixtures. A mattress, a folding cot or a gurney set down is a bed (`placed_bed`): a
+# colonist claims it, the survivor rests in it to make it their respawn point, and sleeping in it lifts the sleeper's
+# morale by its `rest`. A microscope, a drip stand and a medical scale make a sickbay. A cash register is a till (storage);
+# a turnstile and a satellite dish stand where they are put.
+def _bed(keys, fid, name, size, weight, shape, colors, rest, p=None, loot=(), desc="", material="fabric"):
+    w, d, h = size
+    _fur(keys, fid, name, "bed", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material)
+    FURNITURE[fid]["rest"] = rest
+
+
+_bed(["mattress"], "single_mattress", "Single Mattress", (0.9, 1.9, 0.2), 15.0, "mattress", ["#E8E4DA", "#6A88B0"], 2, {},
+     [("wardrobe", 0.004), ("store", 0.002)], "A single sprung mattress in striped ticking, piped round its edges and tufted with buttons.")
+_bed(["mov_cot"], "folding_cot", "Folding Camp Cot", (0.7, 1.9, 0.45), 9.0, "folding_cot", ["#5E6A40", "#B8BCC0"], 1, {},
+     [("barn", 0.004), ("store", 0.003)], "An olive canvas cot on folding aluminium legs, the kind kept for guests and camps.", material="metal")
+_bed(["mov_gurney"], "hospital_gurney", "Hospital Gurney", (0.7, 2.0, 0.9), 40.0, "gurney", ["#C8CCD0", "#3E6A9A"], 1, {},
+     [("medical", 0.004)], "A wheeled hospital trolley with a padded top, its back rest raised and its side rails up.", material="metal")
+_piece(["mov_microscope"], "lab_microscope", "Microscope", "infirmary", (0.2, 0.3, 0.4), 4.0, "microscope", ["#ECEAE2", "#2A2A2C"], {},
+       [("medical", 0.004), ("study", 0.002)], "A laboratory microscope with three objectives on a turret and a lamp in its foot.")
+_piece(["mov_mobile_bloodbag"], "drip_stand", "Drip Stand", "infirmary", (0.55, 0.55, 1.9), 5.0, "drip_stand", ["#D8DCE0", "#E8F0F2"], {},
+       [("medical", 0.004)], "A chrome drip stand on five castors, a clear bag hanging from its hooks.")
+_piece(["mov_scale_medical"], "medical_scale", "Medical Scale", "infirmary", (0.4, 0.5, 1.5), 12.0, "medical_scale", ["#ECEAE4", "#B8BCC0"], {},
+       [("medical", 0.004)], "A doctor's beam scale: a platform, sliding weights on a beam and a height rod.")
+_store(["mov_cash_register"], "cash_register", "Cash Register", (0.4, 0.45, 0.3), 9.0, "cash_register", ["#2A2A2E", "#E8E2D0"], 2, {},
+       [("store", 0.006)], "An electronic till with a sloping keyboard, a display on a stalk and a cash drawer that springs open.",
+       material="metal")
+_fur(["mov_turnstile_metal"], "turnstile", "Steel Turnstile", "fixture", (0.9, 0.7, 1.0), 40.0, "turnstile", ["#B8BCC0", "#2A2A2C"],
+     {"w": 0.9, "d": 0.7, "h": 1.0}, [("store", 0.002)], "A waist-high steel turnstile with three arms, one always barring the way.",
+     material="metal")
+_fur(["mov_satellite_dish"], "satellite_dish", "Satellite Dish", "fixture", (0.85, 0.75, 1.05), 12.0, "satellite_dish",
+     ["#E4E4E0", "#3A3A3E"], {"w": 0.85, "d": 0.75, "h": 1.05}, [("workshop", 0.003), ("barn", 0.002)],
+     "A grey dish on a ground mount tilted at the sky, its receiver on an arm at the focus.", material="metal")
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings",
-                     "latrine": "a proper toilet", "instrument": "an instrument to play", "fitness": "somewhere to keep fit"}
+                     "latrine": "a proper toilet", "instrument": "an instrument to play", "fitness": "somewhere to keep fit",
+                     "infirmary": "a sickbay's equipment"}
 
 # The building a lamp becomes by its kind (FurnitureRules.BuildingOf), and its watts and reach (buildings.json).
 LAMP_BUILDINGS = {"small": "placed_lamp", "post": "placed_post_lamp", "work": "placed_work_light"}
@@ -2856,6 +2889,11 @@ def furniture(c):
             "power and running water (a water pump near its storage)"
         it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} near a settlement's storage, {what} lifts colonists' " \
             f"morale while the settlement has {needs}."
+    elif spec["kind"] == "bed":
+        it["furniture"]["rest"] = spec["rest"]
+        it["deploys"] = "placed_bed"
+        it["description"] = lead + "Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; " \
+            "sleeping in it lifts the sleeper's morale."
     elif spec["kind"] in ("appliance", "amusement", "screen"):
         it["deploys"] = "placed_furniture"
         it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power."

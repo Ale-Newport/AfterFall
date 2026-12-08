@@ -599,6 +599,14 @@ as a television in the crate does. A multi-gym and a folding gym mat (`fitness`)
 keep fit"). All are set down as `placed_furniture`. Two drinks machines and a bottle vending machine are cold stores
 (`placed_fridge`, 16 or 20 stacks) and a snack machine is plain storage (16 stacks).
 
+**Beds and a sickbay** (`bed`, `infirmary`). A single mattress, a folding camp cot and a hospital gurney (`bed`) are set
+down as `placed_bed` (`isBed`, `fromItem`): a bed the colony gives a new recruit (`ColonySystem.FreeBed`) and a respawn
+point once the survivor rests on it. `FurnitureStats.Rest` (0 to `FurnitureRules.MaxRest`, 3) is the morale a colonist
+sleeping in it gets, named "a proper bed to sleep in" (`CampRules.BedComfort`, which also gives camping gear's). A bed
+is at least `FurnitureRules.BedLength` (1.7 m) long and gives no settlement comfort of its own. A microscope, a drip
+stand and a medical scale (`infirmary`) give `infirmary` (1 point, "a sickbay with proper equipment"). A cash register
+is storage of 2 stacks; a turnstile and a satellite dish are fixtures.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an
