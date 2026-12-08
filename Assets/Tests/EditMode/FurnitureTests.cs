@@ -753,5 +753,53 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(Cheered(c, "washroom"), "a pump without power gives no water");
             Assert.IsTrue(Cheered(c, "latrine"));
         }
+
+        [Test]
+        public void AnArcadeCabinetAtTheSettlement_CheersItsPeople_OnlyWithPower_AndAnAmplifier_OnlyWithAnInstrumentToPlay()
+        {
+            GameSession s = Quiet(7139);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Assert.AreEqual("instruments", ComfortStats.KindOf("stage").Needs);
+            Assert.IsTrue(ComfortStats.KindOf("amusements").Powered);
+            string[] pieces = { "arcade_cabinet", "guitar_amplifier", "film_projector", "multi_gym" };
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                Assert.IsTrue(bag.TryAdd(pieces[i], 1), pieces[i]);
+                OpResult set = s.PlaceFromItem(Slot(s, pieces[i]), crate.Position + new Vec3(-4.5f + 3f * i, 0f, 3.5f), 0f, new PlacementProbe(), out _);
+                Assert.IsTrue(set.Ok, pieces[i] + ": " + set.Message);
+            }
+
+            // No power: only the multi-gym, which needs none, cheers.
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "fitness"), "a multi-gym needs no power");
+            Assert.IsFalse(Cheered(c, "amusements"));
+            Assert.IsFalse(Cheered(c, "screens"));
+
+            // A fuelled generator: the arcade and the projector cheer; the amplifier has nothing to play through it.
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(0f, 0f, 9f));
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "amusements"), string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+            Assert.IsTrue(Cheered(c, "screens"), "a projector is a screen to watch");
+            Assert.IsFalse(Cheered(c, "stage"), "an amplifier with nothing to play through it");
+
+            // A snare drum set down behind the crate: an instrument to play, and with the amplifier a stage.
+            Assert.IsTrue(bag.TryAdd("snare_drum", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "snare_drum"), crate.Position + new Vec3(0f, 0f, -3.5f), 0f, new PlacementProbe(), out _).Ok);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "instruments"));
+            Assert.IsTrue(Cheered(c, "stage"), string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+
+            // The generator empty, the arcade and the stage go dark; the drum and the gym still count.
+            gen.Generator.Fuel.ClearAll();
+            gen.Generator.BufferJoules = 0;
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(Cheered(c, "amusements"));
+            Assert.IsFalse(Cheered(c, "stage"));
+            Assert.IsTrue(Cheered(c, "instruments"));
+            Assert.IsTrue(Cheered(c, "fitness"));
+        }
     }
 }

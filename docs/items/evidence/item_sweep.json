@@ -1107,6 +1107,20 @@
       "usedBy": [],
       "errors": []
     },
+    "arcade_cabinet": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "arched_headstone": {
       "registered": true,
       "inventory": true,
@@ -4714,6 +4728,21 @@
       "usedBy": [],
       "errors": []
     },
+    "bass_drum": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "basting_brush": {
       "registered": true,
       "inventory": true,
@@ -7974,6 +8003,21 @@
       "sources": [
         "loot:counter",
         "loot:kitchen"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "bottle_vending_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -18581,6 +18625,20 @@
       "usedBy": [],
       "errors": []
     },
+    "drinks_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "drum_stool": {
       "registered": true,
       "inventory": true,
@@ -20029,6 +20087,21 @@
       "usedBy": [],
       "errors": []
     },
+    "film_projector": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "fire_axe_head": {
       "registered": true,
       "inventory": true,
@@ -20918,6 +20991,21 @@
         "loot:store",
         "loot:study",
         "recipe:build_floor_lamp"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "floor_tom": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -24271,6 +24359,21 @@
       "usedBy": [],
       "errors": []
     },
+    "guitar_amplifier": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:study",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "guitar_electric": {
       "registered": true,
       "inventory": true,
@@ -24451,6 +24554,21 @@
       "sources": [
         "loot:toolbox",
         "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "gym_mat": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -29974,6 +30092,20 @@
       "usedBy": [],
       "errors": []
     },
+    "jukebox": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "jumper_diamond": {
       "registered": true,
       "inventory": true,
@@ -34839,6 +34971,20 @@
       "usedBy": [],
       "errors": []
     },
+    "microphone_stand": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "microwave_oven": {
       "registered": true,
       "inventory": true,
@@ -35565,6 +35711,20 @@
         "loot:general",
         "loot:kitchen",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "multi_gym": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []
@@ -40070,6 +40230,20 @@
         "loot:general",
         "loot:study",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "pinball_table": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -48683,6 +48857,21 @@
       "usedBy": [],
       "errors": []
     },
+    "snack_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "snail": {
       "registered": true,
       "inventory": true,
@@ -48708,6 +48897,21 @@
       "sources": [
         "loot:office",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "snare_drum": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -50051,6 +50255,21 @@
       "sources": [
         "loot:general",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "stage_speaker": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []
@@ -57508,6 +57727,20 @@
       "usedBy": [],
       "errors": []
     },
+    "wide_drinks_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "wild_eggs": {
       "registered": true,
       "inventory": true,
@@ -58097,6 +58330,21 @@
       "usedBy": [
         "recipe:press_clay_shingle_unfired"
       ],
+      "errors": []
+    },
+    "wooden_speaker": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "wooden_spoon": {

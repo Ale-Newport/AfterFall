@@ -590,6 +590,15 @@ toilet (`latrine`) gives `latrine` (1 point, "a proper toilet") with no water. D
 (`laundry`) give `laundry` (1 point, "dishes and clothes washed by machine"), which needs power and running water. A
 water cooler is a kitchen gadget (`appliance`) and a napkin dispenser a fixture.
 
+**Amusements, instruments, a stage, a screen and a gym** (`amusement`, `instrument`, `stage`, `screen`, `fitness`). An
+arcade cabinet, a pinball table and a jukebox (`amusement`) give `amusements` (2 points, "an arcade machine or a jukebox
+to play", powered). A bass drum, a snare drum and a floor tom (`instrument`) give the `instruments` comfort a guitar in
+the crate gives. Two speaker cabinets, a guitar amplifier and a microphone stand (`stage`) give `stage` (1 point, "a
+stage set up with amplifiers"), which is powered and `Needs` `instruments`. A film projector (`screen`) gives `screens`,
+as a television in the crate does. A multi-gym and a folding gym mat (`fitness`) give `fitness` (1 point, "somewhere to
+keep fit"). All are set down as `placed_furniture`. Two drinks machines and a bottle vending machine are cold stores
+(`placed_fridge`, 16 or 20 stacks) and a snack machine is plain storage (16 stacks).
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

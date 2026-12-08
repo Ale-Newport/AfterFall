@@ -8,6 +8,7 @@
     "anvil",
     "appliance",
     "apron",
+    "arcade_cabinet",
     "armor_vest",
     "arrow",
     "awl",
@@ -160,6 +161,7 @@
     "dresser",
     "drill",
     "drink_can",
+    "drum",
     "drum_stick",
     "drumstick",
     "drywall",
@@ -184,6 +186,7 @@
     "file",
     "file_cabinet",
     "fillet",
+    "film_projector",
     "film_roll",
     "fire_bottle",
     "fire_hydrant",
@@ -234,6 +237,7 @@
     "guitar",
     "guitar_pick",
     "gun_part",
+    "gym_mat",
     "hacksaw",
     "hair_dryer",
     "hair_iron",
@@ -276,6 +280,7 @@
     "jerrycan",
     "jewelry_box",
     "jug",
+    "jukebox",
     "jumpsuit",
     "katana_handle",
     "kettle",
@@ -333,6 +338,7 @@
     "muffin_tray",
     "muffler",
     "mug",
+    "multi_gym",
     "multitool",
     "mushroom",
     "nails",
@@ -383,6 +389,7 @@
     "pill_bottle",
     "pill_box",
     "pillow",
+    "pinball_table",
     "pineapple",
     "pinecone",
     "pipe",
@@ -486,6 +493,7 @@
     "sparkler",
     "spatula",
     "speaker",
+    "speaker_cabinet",
     "spear",
     "spike_puller",
     "splint",
@@ -495,6 +503,7 @@
     "spray_bottle",
     "spray_can",
     "spring",
+    "stage_microphone",
     "stake",
     "standing_safe",
     "staple_gun",
@@ -568,6 +577,7 @@
     "utensil",
     "utility_sink",
     "vase",
+    "vending_machine",
     "vest",
     "vial",
     "video_tape",
@@ -1185,6 +1195,15 @@
       "handDrawn": false,
       "triangles": 1024,
       "iconCoverage": 0.243,
+      "problem": null
+    },
+    "arcade_cabinet": {
+      "shape": "arcade_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1056,
+      "iconCoverage": 0.279,
       "problem": null
     },
     "arched_headstone": {
@@ -3113,6 +3132,15 @@
       "iconCoverage": 0.497,
       "problem": null
     },
+    "bass_drum": {
+      "shape": "drum",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1480,
+      "iconCoverage": 0.412,
+      "problem": null
+    },
     "basting_brush": {
       "shape": "basting_brush",
       "standIn": false,
@@ -4866,6 +4894,15 @@
       "handDrawn": false,
       "triangles": 268,
       "iconCoverage": 0.13,
+      "problem": null
+    },
+    "bottle_vending_machine": {
+      "shape": "vending_machine",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 7348,
+      "iconCoverage": 0.348,
       "problem": null
     },
     "bouillon_cube": {
@@ -10421,6 +10458,15 @@
       "iconCoverage": 0.293,
       "problem": null
     },
+    "drinks_machine": {
+      "shape": "vending_machine",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 288,
+      "iconCoverage": 0.335,
+      "problem": null
+    },
     "drum_stool": {
       "shape": "stool",
       "standIn": false,
@@ -11186,6 +11232,15 @@
       "iconCoverage": 0.292,
       "problem": null
     },
+    "film_projector": {
+      "shape": "film_projector",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 776,
+      "iconCoverage": 0.118,
+      "problem": null
+    },
     "fire_axe_head": {
       "shape": "tool_head",
       "standIn": false,
@@ -11643,6 +11698,15 @@
       "handDrawn": false,
       "triangles": 712,
       "iconCoverage": 0.076,
+      "problem": null
+    },
+    "floor_tom": {
+      "shape": "drum",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1380,
+      "iconCoverage": 0.281,
       "problem": null
     },
     "flour": {
@@ -13490,6 +13554,15 @@
       "iconCoverage": 0.104,
       "problem": null
     },
+    "guitar_amplifier": {
+      "shape": "speaker_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 960,
+      "iconCoverage": 0.505,
+      "problem": null
+    },
     "guitar_electric": {
       "shape": "guitar",
       "standIn": false,
@@ -13596,6 +13669,15 @@
       "handDrawn": false,
       "triangles": 238,
       "iconCoverage": 0.57,
+      "problem": null
+    },
+    "gym_mat": {
+      "shape": "gym_mat",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 920,
+      "iconCoverage": 0.181,
       "problem": null
     },
     "habanero_bag_seed": {
@@ -16604,6 +16686,15 @@
       "iconCoverage": 0.352,
       "problem": null
     },
+    "jukebox": {
+      "shape": "jukebox",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1356,
+      "iconCoverage": 0.355,
+      "problem": null
+    },
     "jumper_diamond": {
       "shape": "sweater",
       "standIn": false,
@@ -19196,6 +19287,15 @@
       "iconCoverage": 0.223,
       "problem": null
     },
+    "microphone_stand": {
+      "shape": "stage_microphone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 908,
+      "iconCoverage": 0.048,
+      "problem": null
+    },
     "microwave_oven": {
       "shape": "microwave",
       "standIn": false,
@@ -19608,6 +19708,15 @@
       "handDrawn": false,
       "triangles": 366,
       "iconCoverage": 0.448,
+      "problem": null
+    },
+    "multi_gym": {
+      "shape": "multi_gym",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1156,
+      "iconCoverage": 0.196,
       "problem": null
     },
     "multitool": {
@@ -22002,6 +22111,15 @@
       "handDrawn": false,
       "triangles": 1528,
       "iconCoverage": 0.295,
+      "problem": null
+    },
+    "pinball_table": {
+      "shape": "pinball_table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 928,
+      "iconCoverage": 0.213,
       "problem": null
     },
     "pine_cabinet": {
@@ -26558,6 +26676,15 @@
       "iconCoverage": 0.363,
       "problem": null
     },
+    "snack_machine": {
+      "shape": "vending_machine",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 6648,
+      "iconCoverage": 0.348,
+      "problem": null
+    },
     "snail": {
       "shape": "grub",
       "standIn": false,
@@ -26574,6 +26701,15 @@
       "handDrawn": false,
       "triangles": 1030,
       "iconCoverage": 0.184,
+      "problem": null
+    },
+    "snare_drum": {
+      "shape": "drum",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1340,
+      "iconCoverage": 0.162,
       "problem": null
     },
     "sno_globes": {
@@ -27312,6 +27448,15 @@
       "handDrawn": false,
       "triangles": 1528,
       "iconCoverage": 0.312,
+      "problem": null
+    },
+    "stage_speaker": {
+      "shape": "speaker_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1212,
+      "iconCoverage": 0.36,
       "problem": null
     },
     "stake": {
@@ -31211,6 +31356,15 @@
       "iconCoverage": 0.444,
       "problem": null
     },
+    "wide_drinks_machine": {
+      "shape": "vending_machine",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 288,
+      "iconCoverage": 0.382,
+      "problem": null
+    },
     "wild_eggs": {
       "shape": "packet",
       "standIn": false,
@@ -31497,6 +31651,15 @@
       "handDrawn": false,
       "triangles": 156,
       "iconCoverage": 0.159,
+      "problem": null
+    },
+    "wooden_speaker": {
+      "shape": "speaker_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1064,
+      "iconCoverage": 0.362,
       "problem": null
     },
     "wooden_spoon": {

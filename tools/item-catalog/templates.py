@@ -2713,10 +2713,69 @@ _fur(["mov_napkin_dispenser"], "napkin_dispenser", "Napkin Dispenser", "fixture"
      ["#C8CCD0", "#F4F2EC"], {"w": 0.15, "d": 0.12, "h": 0.16}, [("store", 0.006)], "A chrome holder of paper napkins from a diner's table.",
      material="metal")
 
+# Batch 29: amusements, music, vending and a gym. An arcade cabinet, a pinball table or a jukebox set down at a settlement
+# cheers its people while it has power; drums are instruments to play; speakers, an amplifier and a microphone make a
+# stage that cheers with power and an instrument; a film projector is a screen to watch. Drinks machines keep the
+# settlement's food cold on the grid like a fridge and a snack machine holds its goods; a multi-gym and a mat are
+# somewhere to keep fit.
+def _piece(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), desc="", material="metal"):
+    w, d, h = size
+    _fur(keys, fid, name, kind, size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material)
+
+
+_piece(["mov_arcade_machine"], "arcade_cabinet", "Arcade Cabinet", "amusement", (0.66, 0.82, 1.8), 55.0, "arcade_cabinet",
+       ["#1E1E24", "#E8A020"], {}, [("store", 0.003)],
+       "An upright arcade game: a lit marquee over a screen set back at a slant, two joysticks and their buttons for two players.",
+       material="wood")
+_piece(["mov_pinball_machine"], "pinball_table", "Pinball Table", "amusement", (0.74, 1.4, 1.9), 55.0, "pinball_table",
+       ["#2A3A8A", "#C8CCD0", "#F0B030"], {}, [("store", 0.002)],
+       "A pinball table on chrome legs, its glass over a bright playfield of bumpers and flippers, a lit backbox at its back.",
+       material="wood")
+_piece(["mov_jukebox"], "jukebox", "Jukebox", "amusement", (0.85, 0.62, 1.5), 55.0, "jukebox", ["#7A2A1E", "#F0A030"], {},
+       [("store", 0.002)], "A wooden jukebox with a rounded top, lit tubes following its arch, a window onto its record and a "
+       "chrome grille below.", material="wood")
+_piece(["mov_kick_drum"], "bass_drum", "Bass Drum", "instrument", (0.6, 0.55, 0.6), 9.0, "drum", ["#8A1E2A", "#D8DCE0"], {"kind": 0},
+       [("study", 0.004), ("store", 0.002)], "A bass drum on its side on two spurs, its foot pedal and felt beater behind it.",
+       material="wood")
+_piece(["mov_snare_drum"], "snare_drum", "Snare Drum", "instrument", (0.45, 0.45, 0.7), 5.0, "drum", ["#8A1E2A", "#D8DCE0"], {"kind": 1},
+       [("study", 0.004), ("store", 0.002)], "A shallow snare drum on a three-legged stand, its throw-off lever at the side.",
+       material="wood")
+_piece(["mov_tom_drum"], "floor_tom", "Floor Tom", "instrument", (0.45, 0.45, 0.62), 7.0, "drum", ["#8A1E2A", "#D8DCE0"], {"kind": 2},
+       [("study", 0.004), ("store", 0.002)], "A deep tom drum standing on three chrome legs.", material="wood")
+_piece(["mov_speaker_cabinet"], "stage_speaker", "Stage Speaker", "stage", (0.6, 0.45, 1.0), 30.0, "speaker_cabinet",
+       ["#1E1E20", "#8A9098"], {"kind": 0}, [("workshop", 0.003), ("store", 0.002)],
+       "A black stage speaker: two woofers and a horn behind a steel mesh, steel corners and a handle on each side.")
+_piece(["mov_speaker_cabinet_wood"], "wooden_speaker", "Wooden Speaker Cabinet", "stage", (0.45, 0.35, 0.8), 18.0, "speaker_cabinet",
+       ["#8A5A32", "#3A3430"], {"kind": 1}, [("study", 0.003), ("store", 0.002)],
+       "A tall wooden speaker on rubber feet, a woofer and a tweeter under a dark cloth grille.", material="wood")
+_piece(["mov_guitar_amplifier"], "guitar_amplifier", "Guitar Amplifier", "stage", (0.55, 0.3, 0.5), 16.0, "speaker_cabinet",
+       ["#1E1E20", "#C8B890"], {"kind": 2}, [("study", 0.003), ("workshop", 0.002)],
+       "A combo amplifier for an electric guitar: a row of knobs and a red lamp over a wheat-coloured grille, a strap handle on top.")
+_piece(["mov_microphone"], "microphone_stand", "Microphone Stand", "stage", (0.32, 0.45, 1.6), 4.0, "stage_microphone",
+       ["#2A2A2C", "#B8BCC0"], {}, [("store", 0.003)], "A microphone in its clip on a boom stand with a round iron base, its cable coiled at the foot.")
+_piece(["mov_projector"], "film_projector", "Film Projector", "screen", (0.5, 0.6, 1.4), 14.0, "film_projector", ["#4A4E56", "#C8CCD0"], {},
+       [("study", 0.003), ("office", 0.002)], "A reel-to-reel film projector on a folding stand, a reel on each arm. Shone on a pale "
+       "wall, it shows a film to the room.")
+_cold(["mov_soda_machine"], "drinks_machine", "Drinks Machine", (0.9, 0.8, 1.83), 55.0, "vending_machine", ["#B82A2A", "#F2F2EE"], 16, "fridge",
+      {"kind": 0}, [("store", 0.003)], "A red can machine: a lit picture across its front, a column of selection buttons and a flap at the foot.")
+_cold(["mov_soda_machine_large"], "wide_drinks_machine", "Wide Drinks Machine", (1.2, 0.85, 1.9), 55.0, "vending_machine",
+      ["#2A5AA8", "#F2F2EE"], 20, "fridge", {"kind": 0}, [("store", 0.002)],
+      "A broad blue can machine with a lit picture across its front and two rows of selection buttons.")
+_cold(["mov_soda_vending_machine"], "bottle_vending_machine", "Bottle Vending Machine", (0.95, 0.85, 1.85), 55.0, "vending_machine",
+      ["#2A2A2E", "#C8CCD0"], 16, "fridge", {"kind": 1, "stock": 1}, [("store", 0.002), ("office", 0.002)],
+      "A glass-fronted machine of chilled bottles standing in spiral coils, a keypad beside them.")
+_store(["mov_snack_vending_machine"], "snack_machine", "Snack Machine", (0.95, 0.85, 1.85), 55.0, "vending_machine", ["#3A3A40", "#C8CCD0"],
+       16, {"kind": 1, "stock": 0}, [("store", 0.002), ("office", 0.002)],
+       "A glass-fronted machine of crisps and bars in spiral coils, a keypad and a coin slot beside them.", material="metal")
+_piece(["mov_fitness_contraption"], "multi_gym", "Multi-Gym", "fitness", (1.0, 1.6, 2.0), 55.0, "multi_gym", ["#2A2A2E", "#B82A2A"], {},
+       [("workshop", 0.002)], "A steel frame with a stack of weights on guide rods, a pulley and a bar overhead, a padded seat and leg rolls.")
+_piece(["mov_gymn_mat"], "gym_mat", "Folding Gym Mat", "fitness", (1.0, 2.0, 0.1), 8.0, "gym_mat", ["#2A6AB8", "#1E3A6A"], {"panels": 4},
+       [("store", 0.003), ("barn", 0.002)], "A thick folding tumbling mat of four foam panels covered in blue vinyl.", material="plastic")
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings",
-                     "latrine": "a proper toilet"}
+                     "latrine": "a proper toilet", "instrument": "an instrument to play", "fitness": "somewhere to keep fit"}
 
 # The building a lamp becomes by its kind (FurnitureRules.BuildingOf), and its watts and reach (buildings.json).
 LAMP_BUILDINGS = {"small": "placed_lamp", "post": "placed_post_lamp", "work": "placed_work_light"}
@@ -2797,9 +2856,13 @@ def furniture(c):
             "power and running water (a water pump near its storage)"
         it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} near a settlement's storage, {what} lifts colonists' " \
             f"morale while the settlement has {needs}."
-    elif spec["kind"] == "appliance":
+    elif spec["kind"] in ("appliance", "amusement", "screen"):
         it["deploys"] = "placed_furniture"
         it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power."
+    elif spec["kind"] == "stage":
+        it["deploys"] = "placed_furniture"
+        it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an " \
+            "instrument to play."
     elif spec["mount"] == "wall":
         it["furniture"]["mount"] = "wall"
         it["deploys"] = "hung_decor"

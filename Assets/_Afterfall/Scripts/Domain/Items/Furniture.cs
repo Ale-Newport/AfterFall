@@ -91,9 +91,25 @@ namespace Afterfall.Domain.Items
         /// <summary>A dishwasher, a washing machine: it cheers a settlement with power and running water.</summary>
         public const string Laundry = "laundry";
 
+        /// <summary>An arcade cabinet, a pinball table, a jukebox: it cheers a settlement with power.</summary>
+        public const string Amusement = "amusement";
+
+        /// <summary>A drum: an instrument to play, like a guitar kept in the settlement's storage.</summary>
+        public const string Instrument = "instrument";
+
+        /// <summary>A speaker cabinet, an amplifier, a microphone: it cheers a settlement with power and an instrument to play.</summary>
+        public const string Stage = "stage";
+
+        /// <summary>A film projector: a screen to watch, like a television, while the settlement has power.</summary>
+        public const string Screen = "screen";
+
+        /// <summary>A multi-gym, a gym mat: somewhere to keep fit.</summary>
+        public const string Fitness = "fitness";
+
         public static readonly string[] Kinds =
         {
-            Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance, Washroom, Latrine, Laundry
+            Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance, Washroom, Latrine, Laundry,
+            Amusement, Instrument, Stage, Screen, Fitness
         };
 
         /// <summary>
@@ -200,6 +216,11 @@ namespace Afterfall.Domain.Items
                 case Washroom: return "washroom";
                 case Latrine: return "latrine";
                 case Laundry: return "laundry";
+                case Amusement: return "amusements";
+                case Instrument: return "instruments";
+                case Stage: return "stage";
+                case Screen: return "screens";
+                case Fitness: return "fitness";
                 case Memorial: return "memorials";
                 case Lamp: return "lamps";
                 case Seat: return "seating";
@@ -289,6 +310,11 @@ namespace Afterfall.Domain.Items
                 case Washroom: what = "a washroom fitting, with running water at the settlement,"; break;
                 case Latrine: what = "a proper toilet"; break;
                 case Laundry: what = "a washing machine, with power and running water at the settlement,"; break;
+                case Amusement: what = "a game machine that works with power at the settlement"; break;
+                case Instrument: what = "an instrument to play"; break;
+                case Stage: what = "stage gear, with power and an instrument to play at the settlement,"; break;
+                case Screen: what = "a screen to watch, with power at the settlement,"; break;
+                case Fitness: what = "somewhere to keep fit"; break;
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

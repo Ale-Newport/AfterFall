@@ -118,6 +118,56 @@
   ]
  },
  {
+  "id": "arcade_cabinet",
+  "name": "Arcade Cabinet",
+  "description": "An upright arcade game: a lit marquee over a screen set back at a slant, two joysticks and their buttons for two players. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ArcadeMachine1",
+   "Base.Mov_ArcadeMachine2"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "amusement",
+   "furniture"
+  ],
+  "icon": "AC",
+  "color": "#1E1E24",
+  "art": {
+   "shape": "arcade_cabinet",
+   "colors": [
+    "#1E1E24",
+    "#E8A020"
+   ],
+   "p": {
+    "w": 0.66,
+    "d": 0.82,
+    "h": 1.8
+   }
+  },
+  "furniture": {
+   "kind": "amusement",
+   "width": 0.66,
+   "depth": 0.82,
+   "height": 1.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "arched_headstone",
   "name": "Arched Headstone",
   "description": "A tall arched headstone on a plinth. Set down near a settlement's storage, a place to remember the dead lifts colonists' morale.",
@@ -399,6 +449,62 @@
    {
     "in": "store",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bass_drum",
+  "name": "Bass Drum",
+  "description": "A bass drum on its side on two spurs, its foot pedal and felt beater behind it. Set down near a settlement's storage, an instrument to play lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_KickDrum"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "instrument"
+  ],
+  "icon": "BD",
+  "color": "#8A1E2A",
+  "art": {
+   "shape": "drum",
+   "colors": [
+    "#8A1E2A",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.55,
+    "h": 0.6,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "instrument",
+   "width": 0.6,
+   "depth": 0.55,
+   "height": 0.6
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -777,6 +883,65 @@
    {
     "in": "store",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bottle_vending_machine",
+  "name": "Bottle Vending Machine",
+  "description": "A glass-fronted machine of chilled bottles standing in spiral coils, a keypad beside them. Set down within a cable's reach of a settlement's grid, it holds 16 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SodaVendingMachine"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "BV",
+  "color": "#2A2A2E",
+  "art": {
+   "shape": "vending_machine",
+   "colors": [
+    "#2A2A2E",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.95,
+    "d": 0.85,
+    "h": 1.85,
+    "kind": 1,
+    "stock": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.95,
+   "depth": 0.85,
+   "height": 1.85,
+   "slots": 16,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -2394,6 +2559,58 @@
   ]
  },
  {
+  "id": "drinks_machine",
+  "name": "Drinks Machine",
+  "description": "A red can machine: a lit picture across its front, a column of selection buttons and a flap at the foot. Set down within a cable's reach of a settlement's grid, it holds 16 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SodaMachine"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "DM",
+  "color": "#B82A2A",
+  "art": {
+   "shape": "vending_machine",
+   "colors": [
+    "#B82A2A",
+    "#F2F2EE"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.8,
+    "h": 1.83,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.9,
+   "depth": 0.8,
+   "height": 1.83,
+   "slots": 16,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "drum_stool",
   "name": "Drum Stool",
   "description": "A drummer's round padded stool on a tripod. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -2653,6 +2870,61 @@
   ]
  },
  {
+  "id": "film_projector",
+  "name": "Film Projector",
+  "description": "A reel-to-reel film projector on a folding stand, a reel on each arm. Shone on a pale wall, it shows a film to the room. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Projector"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "screen"
+  ],
+  "icon": "FP",
+  "color": "#4A4E56",
+  "art": {
+   "shape": "film_projector",
+   "colors": [
+    "#4A4E56",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.6,
+    "h": 1.4
+   }
+  },
+  "furniture": {
+   "kind": "screen",
+   "width": 0.5,
+   "depth": 0.6,
+   "height": 1.4
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "fire_brazier",
   "name": "Brazier",
   "description": "A steel fire basket of welded bars on three legs. Set down, fed with logs or charcoal and lit with a flame, it warms those about it, lights the night and cooks what a campfire cooks. Put it out to pack it up.",
@@ -2853,6 +3125,62 @@
    {
     "in": "study",
     "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "floor_tom",
+  "name": "Floor Tom",
+  "description": "A deep tom drum standing on three chrome legs. Set down near a settlement's storage, an instrument to play lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_TomDrum"
+  ],
+  "maxStack": 1,
+  "weight": 7.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "instrument"
+  ],
+  "icon": "FT",
+  "color": "#8A1E2A",
+  "art": {
+   "shape": "drum",
+   "colors": [
+    "#8A1E2A",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.45,
+    "h": 0.62,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "instrument",
+   "width": 0.45,
+   "depth": 0.45,
+   "height": 0.62
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -3376,6 +3704,118 @@
   "deploys": "placed_furniture"
  },
  {
+  "id": "guitar_amplifier",
+  "name": "Guitar Amplifier",
+  "description": "A combo amplifier for an electric guitar: a row of knobs and a red lamp over a wheat-coloured grille, a strap handle on top. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an instrument to play.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GuitarAmplifier"
+  ],
+  "maxStack": 1,
+  "weight": 16.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "stage"
+  ],
+  "icon": "GA",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "speaker_cabinet",
+   "colors": [
+    "#1E1E20",
+    "#C8B890"
+   ],
+   "p": {
+    "w": 0.55,
+    "d": 0.3,
+    "h": 0.5,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "stage",
+   "width": 0.55,
+   "depth": 0.3,
+   "height": 0.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "gym_mat",
+  "name": "Folding Gym Mat",
+  "description": "A thick folding tumbling mat of four foam panels covered in blue vinyl. Set down near a settlement's storage, somewhere to keep fit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GymnMat"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "fitness",
+   "furniture"
+  ],
+  "icon": "FG",
+  "color": "#2A6AB8",
+  "art": {
+   "shape": "gym_mat",
+   "colors": [
+    "#2A6AB8",
+    "#1E3A6A"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 2.0,
+    "h": 0.1,
+    "panels": 4
+   }
+  },
+  "furniture": {
+   "kind": "fitness",
+   "width": 1.0,
+   "depth": 2.0,
+   "height": 0.1
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "hay_bale",
   "name": "Hay Bale",
   "description": "A bale of hay bound with twine. Set down where it is wanted, the infected must go round it.",
@@ -3511,6 +3951,55 @@
    {
     "in": "store",
     "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "jukebox",
+  "name": "Jukebox",
+  "description": "A wooden jukebox with a rounded top, lit tubes following its arch, a window onto its record and a chrome grille below. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Jukebox"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "amusement",
+   "furniture"
+  ],
+  "icon": "J",
+  "color": "#7A2A1E",
+  "art": {
+   "shape": "jukebox",
+   "colors": [
+    "#7A2A1E",
+    "#F0A030"
+   ],
+   "p": {
+    "w": 0.85,
+    "d": 0.62,
+    "h": 1.5
+   }
+  },
+  "furniture": {
+   "kind": "amusement",
+   "width": 0.85,
+   "depth": 0.62,
+   "height": 1.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -4530,6 +5019,55 @@
   ]
  },
  {
+  "id": "microphone_stand",
+  "name": "Microphone Stand",
+  "description": "A microphone in its clip on a boom stand with a round iron base, its cable coiled at the foot. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an instrument to play.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Microphone"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "stage"
+  ],
+  "icon": "MS",
+  "color": "#2A2A2C",
+  "art": {
+   "shape": "stage_microphone",
+   "colors": [
+    "#2A2A2C",
+    "#B8BCC0"
+   ],
+   "p": {
+    "w": 0.32,
+    "d": 0.45,
+    "h": 1.6
+   }
+  },
+  "furniture": {
+   "kind": "stage",
+   "width": 0.32,
+   "depth": 0.45,
+   "height": 1.6
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "microwave_oven",
   "name": "Microwave Oven",
   "description": "A countertop microwave with a dark glass door and a keypad beside it. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 700 W only while someone stands at it to cook.",
@@ -5179,6 +5717,55 @@
    {
     "in": "store",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "multi_gym",
+  "name": "Multi-Gym",
+  "description": "A steel frame with a stack of weights on guide rods, a pulley and a bar overhead, a padded seat and leg rolls. Set down near a settlement's storage, somewhere to keep fit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FitnessContraption"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "fitness",
+   "furniture"
+  ],
+  "icon": "M",
+  "color": "#2A2A2E",
+  "art": {
+   "shape": "multi_gym",
+   "colors": [
+    "#2A2A2E",
+    "#B82A2A"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 1.6,
+    "h": 2.0
+   }
+  },
+  "furniture": {
+   "kind": "fitness",
+   "width": 1.0,
+   "depth": 1.6,
+   "height": 2.0
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -5958,6 +6545,56 @@
    {
     "in": "store",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pinball_table",
+  "name": "Pinball Table",
+  "description": "A pinball table on chrome legs, its glass over a bright playfield of bumpers and flippers, a lit backbox at its back. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PinballMachine"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "amusement",
+   "furniture"
+  ],
+  "icon": "PT",
+  "color": "#2A3A8A",
+  "art": {
+   "shape": "pinball_table",
+   "colors": [
+    "#2A3A8A",
+    "#C8CCD0",
+    "#F0B030"
+   ],
+   "p": {
+    "w": 0.74,
+    "d": 1.4,
+    "h": 1.9
+   }
+  },
+  "furniture": {
+   "kind": "amusement",
+   "width": 0.74,
+   "depth": 1.4,
+   "height": 1.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -7705,6 +8342,64 @@
   ]
  },
  {
+  "id": "snack_machine",
+  "name": "Snack Machine",
+  "description": "A glass-fronted machine of crisps and bars in spiral coils, a keypad and a coin slot beside them. Set down at a settlement, it holds 16 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SnackVendingMachine"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SM",
+  "color": "#3A3A40",
+  "art": {
+   "shape": "vending_machine",
+   "colors": [
+    "#3A3A40",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.95,
+    "d": 0.85,
+    "h": 1.85,
+    "kind": 1,
+    "stock": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.95,
+   "depth": 0.85,
+   "height": 1.85,
+   "slots": 16
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "snake_plant",
   "name": "Snake Plant",
   "description": "Stiff banded leaves standing straight up out of the pot. Set down near a settlement's storage, something green growing lifts colonists' morale.",
@@ -7753,6 +8448,62 @@
    {
     "in": "office",
     "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "snare_drum",
+  "name": "Snare Drum",
+  "description": "A shallow snare drum on a three-legged stand, its throw-off lever at the side. Set down near a settlement's storage, an instrument to play lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SnareDrum"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "instrument"
+  ],
+  "icon": "SD",
+  "color": "#8A1E2A",
+  "art": {
+   "shape": "drum",
+   "colors": [
+    "#8A1E2A",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.45,
+    "h": 0.7,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "instrument",
+   "width": 0.45,
+   "depth": 0.45,
+   "height": 0.7
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -7848,6 +8599,62 @@
    {
     "in": "study",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stage_speaker",
+  "name": "Stage Speaker",
+  "description": "A black stage speaker: two woofers and a horn behind a steel mesh, steel corners and a handle on each side. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an instrument to play.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlackSpeakerCabinet"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "stage"
+  ],
+  "icon": "SS",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "speaker_cabinet",
+   "colors": [
+    "#1E1E20",
+    "#8A9098"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.45,
+    "h": 1.0,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "stage",
+   "width": 0.6,
+   "depth": 0.45,
+   "height": 1.0
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -9363,6 +10170,58 @@
   ]
  },
  {
+  "id": "wide_drinks_machine",
+  "name": "Wide Drinks Machine",
+  "description": "A broad blue can machine with a lit picture across its front and two rows of selection buttons. Set down within a cable's reach of a settlement's grid, it holds 20 stacks of its goods for your people and, while there is power (150 W, day and night), food in it spoils at a quarter of the pace; your people put food that spoils in it first. It is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SodaMachineLarge"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "WD",
+  "color": "#2A5AA8",
+  "art": {
+   "shape": "vending_machine",
+   "colors": [
+    "#2A5AA8",
+    "#F2F2EE"
+   ],
+   "p": {
+    "w": 1.2,
+    "d": 0.85,
+    "h": 1.9,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.2,
+   "depth": 0.85,
+   "height": 1.9,
+   "slots": 20,
+   "cold": "fridge"
+  },
+  "deploys": "placed_fridge",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "wood_stove",
   "name": "Wood Stove",
   "description": "An old cast-iron stove on bowed legs, with a door to its firebox, a hob on top and a flue collar at the back. Set down, fed with logs or charcoal and lit with a flame, it warms a room as well as a fireplace and cooks what a campfire cooks. Put it out to pack it up.",
@@ -9614,6 +10473,62 @@
    {
     "in": "barn",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_speaker",
+  "name": "Wooden Speaker Cabinet",
+  "description": "A tall wooden speaker on rubber feet, a woofer and a tweeter under a dark cloth grille. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an instrument to play.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WoodSpeakerCabinet"
+  ],
+  "maxStack": 1,
+  "weight": 18.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "stage"
+  ],
+  "icon": "WS",
+  "color": "#8A5A32",
+  "art": {
+   "shape": "speaker_cabinet",
+   "colors": [
+    "#8A5A32",
+    "#3A3430"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.35,
+    "h": 0.8,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "stage",
+   "width": 0.45,
+   "depth": 0.35,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }

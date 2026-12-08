@@ -203,6 +203,11 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Washrooms and laundry**: sinks, wall basins, flushing toilets, a urinal, a shower set and a towel dispenser at the
   settlement cheer the colonists only while it has running water: an electric water pump with power near its storage.
   A dishwasher or a washer-dryer needs power as well; a camper's chemical toilet needs neither.
+- **Amusements, a stage and a gym**: an arcade cabinet, a pinball table or a jukebox set down at the settlement cheers
+  the colonists while it has power, and a film projector is a screen to watch. Drums are instruments to play; speakers,
+  a guitar amplifier and a microphone stand make a stage that cheers only with power and an instrument to play. A
+  multi-gym or a folding mat is somewhere to keep fit. Drinks machines keep food cold on the grid like a fridge, and a
+  snack machine holds the settlement's goods.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

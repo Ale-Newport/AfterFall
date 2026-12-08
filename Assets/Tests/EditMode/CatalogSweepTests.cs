@@ -1360,6 +1360,17 @@ namespace Afterfall.Tests
                 CoolerSpec cooler = _s.Content.Building(st.DefId).Cooler;
                 if (!string.IsNullOrEmpty(def.Furniture.Cold) && (st.Power == null || cooler == null)) return "set down, it is no cold store on the grid";
                 bool plumbed = kind != null && kind.Needs == ComfortStats.RunningWater;
+                // A comfort that needs another (a stage needs an instrument to play) is tried without it, then with a thing that
+                // gives it in the crate.
+                ItemDefinition partner = null;
+                if (kind != null && !plumbed && !string.IsNullOrEmpty(kind.Needs))
+                    foreach (ItemDefinition other in _s.Content.Items.All)
+                        if (other.Comfort != null && other.Comfort.Kind == kind.Needs)
+                        {
+                            partner = other;
+                            break;
+                        }
+                if (kind != null && !plumbed && !string.IsNullOrEmpty(kind.Needs) && partner == null) return $"nothing gives '{kind.Needs}', which it needs";
                 if (kind != null && (kind.Powered || plumbed))
                 {
                     // Lamplight is no comfort without power, a washroom none without running water; a fuelled generator,
@@ -1375,9 +1386,16 @@ namespace Afterfall.Tests
                         if (water != null) return water;
                     }
                 }
+                if (partner != null)
+                {
+                    TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                    if (Cheered(kind)) return $"'{kind.Reason}' without '{kind.Needs}'";
+                    if (!_crate.Storage.TryAdd(partner.Id, 1)) return $"{partner.Id} does not fit in the crate";
+                }
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 bool ok = fixture || Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                _crate.Storage.ClearAll();
                 Water(false);
                 Power(false);
                 BuildingDefinition built = _s.Content.Building(st.DefId);
