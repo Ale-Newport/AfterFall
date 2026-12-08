@@ -1,0 +1,155 @@
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Colony;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Crafting;
+using Afterfall.Domain.Items;
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    /// <summary>Furniture: set down from the backpack and packed up whole, and a settlement furnished with it cheers its people.</summary>
+    public sealed class FurnitureTests
+    {
+        private static GameSession Quiet(int seed)
+        {
+            GameSession s = TestSupport.NewSession(seed);
+            s.Threats.SpawningEnabled = false;
+            foreach (EntityId id in new List<EntityId>(s.World.Zombies.Keys)) s.World.Zombies.Remove(id);
+            return s;
+        }
+
+        private static int Slot(GameSession s, string id)
+        {
+            for (int i = 0; i < s.Player.Inventory.SlotCount; i++)
+                if (s.Player.Inventory.GetSlot(i).ItemId == id) return i;
+            return -1;
+        }
+
+        /// <summary>A settlement of one recruited colonist, a bed and a crate beside the survivor.</summary>
+        private static ColonistState Settle(GameSession s, out Structure crate)
+        {
+            Vec3 p = s.Player.Position;
+            TestSupport.Build(s.World, "bed", new Vec3(p.X - 3, p.Y, p.Z));
+            crate = TestSupport.Build(s.World, "storage_crate", new Vec3(p.X + 3, p.Y, p.Z));
+            ColonistState c = s.World.Colonists.Values.First();
+            c.Position = new Vec3(p.X + 1, p.Y, p.Z + 1);
+            Assert.IsTrue(s.Recruit(c.Id).Ok);
+            return c;
+        }
+
+        private static bool Cheered(ColonistState c, string kind) =>
+            c.MoraleReasons.Any(m => m.Reason == ComfortStats.KindOf(kind).Reason);
+
+        [Test]
+        public void EveryPiece_IsAFurnitureKind_SetDownAsPlacedFurniture_WithARealSize()
+        {
+            GameSession s = Quiet(7101);
+            int n = 0;
+            foreach (ItemDefinition d in s.Content.Items.All)
+            {
+                if (d.Furniture == null) continue;
+                n++;
+                CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
+                Assert.AreEqual(FurnitureRules.Placed, d.Deploys, d.Id);
+                Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
+                Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
+                Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
+                Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
+                Assert.AreEqual("Set down", CampRules.Verb(d), d.Id);
+            }
+            Assert.Greater(n, 30, "the catalogue has furniture");
+            Assert.IsNotNull(s.Content.Building(FurnitureRules.Placed));
+        }
+
+        [Test]
+        public void AChair_IsSetDownWhole_AndPackedUpWhole()
+        {
+            GameSession s = Quiet(7102);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Assert.IsTrue(bag.TryAdd("wooden_chair", 1));
+            OpResult set = s.PlaceFromItem(Slot(s, "wooden_chair"), s.Player.Position + new Vec3(2f, 0f, 0f), 90f, new PlacementProbe(), out Structure chair);
+            Assert.IsTrue(set.Ok, set.Message);
+            StringAssert.StartsWith("Set down", set.Message);
+            Assert.AreEqual(FurnitureRules.Placed, chair.DefId);
+            Assert.AreEqual("wooden_chair", chair.SourceItem);
+            Assert.AreEqual(0, bag.Count("wooden_chair"), "it is no longer carried");
+            Assert.IsTrue(FurnitureRules.Solid(FurnitureRules.StatsOf(s.Content, chair)), "a chair is walked round");
+            OpResult packed = s.Construction.PackUp(chair, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("wooden_chair"));
+            Assert.IsFalse(s.World.Structures.ContainsKey(chair.Id));
+        }
+
+        [Test]
+        public void FurnitureSetDownAtTheSettlement_CheersTheColonists_OnlyWhileItStandsThere()
+        {
+            GameSession s = Quiet(7103);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsFalse(Cheered(c, "seating"));
+            // In the crate it is only something stored: nobody sits on it there.
+            Assert.IsTrue(crate.Storage.TryAdd("armchair", 1));
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsFalse(Cheered(c, "seating"), "an armchair in a crate is no seat");
+            crate.Storage.ClearAll();
+            Assert.IsTrue(bag.TryAdd("armchair", 1));
+            Assert.IsTrue(bag.TryAdd("round_table", 1));
+            Assert.IsTrue(bag.TryAdd("potted_fern", 1));
+            Vec3 at = crate.Position + new Vec3(0f, 0f, 4f);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "armchair"), at, 0f, new PlacementProbe(), out Structure seat).Ok);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "round_table"), at + new Vec3(1.5f, 0f, 0f), 0f, new PlacementProbe(), out _).Ok);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "potted_fern"), at + new Vec3(-1.5f, 0f, 0f), 0f, new PlacementProbe(), out _).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            foreach (string kind in new[] { "seating", "tables", "plants" })
+                Assert.IsTrue(Cheered(c, kind), $"'{ComfortStats.KindOf(kind).Reason}' among {string.Join(", ", c.MoraleReasons.Select(m => m.Reason))}");
+            Assert.IsTrue(s.Construction.PackUp(seat, bag).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsFalse(Cheered(c, "seating"), "the armchair was taken away");
+            Assert.IsTrue(Cheered(c, "tables"));
+        }
+
+        [Test]
+        public void FurnitureFarFromTheSettlement_CheersNobody_AndEachKindCountsOnce()
+        {
+            GameSession s = Quiet(7104);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Assert.IsTrue(bag.TryAdd("kitchen_chair", 1));
+            Vec3 far = crate.Position + new Vec3(FurnitureRules.Reach + 10f, 0f, 0f);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "kitchen_chair"), far, 0f, new PlacementProbe(), out Structure lone).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsFalse(Cheered(c, "seating"), "a chair out in the fields is not at the settlement");
+            Assert.IsTrue(s.Construction.PackUp(lone, bag).Ok);
+            Assert.IsTrue(bag.TryAdd("wooden_chair", 1));
+            for (int i = 0; i < 2; i++)
+            {
+                string id = i == 0 ? "kitchen_chair" : "wooden_chair";
+                Assert.IsTrue(s.PlaceFromItem(Slot(s, id), crate.Position + new Vec3(i * 1.2f, 0f, 3f), 0f, new PlacementProbe(), out _).Ok, id);
+            }
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            float points = c.MoraleReasons.Where(m => m.Reason == ComfortStats.KindOf("seating").Reason).Sum(m => m.Points);
+            Assert.AreEqual(ComfortStats.KindOf("seating").Points, points, 0.01f, "two chairs are one kind of comfort");
+        }
+
+        [Test]
+        public void FurnitureIsBuiltAtTheWorkbench_AndSmallPotsAreNotInTheWay()
+        {
+            GameSession s = Quiet(7105);
+            bool built = false;
+            foreach (RecipeDefinition r in s.Content.Recipes.Values)
+                foreach (ItemAmount o in r.Outputs)
+                    if (o.ItemId == "wooden_chair") built = true;
+            Assert.IsTrue(built, "a wooden chair is made from planks and nails");
+            Assert.IsFalse(FurnitureRules.Solid(s.Content.Items.Get("potted_cactus").Furniture), "a small pot is stepped round, not walked into");
+            Assert.IsTrue(FurnitureRules.Solid(s.Content.Items.Get("long_table").Furniture));
+            StringAssert.Contains("somewhere to sit", FurnitureRules.Describe(s.Content.Items.Get("armchair").Furniture));
+        }
+    }
+}

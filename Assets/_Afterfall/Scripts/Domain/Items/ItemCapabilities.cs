@@ -429,6 +429,11 @@ namespace Afterfall.Domain.Items
             new ComfortKind("instrument_kit", 1f, "picks, sticks and a tuning fork for the instruments", false, "instruments"),
             new ComfortKind("tobacco", 2f, "tobacco for the smokers"),
             new ComfortKind("pipes", 1f, "a pipe to smoke, with tobacco for it", false, "tobacco"),
+            // Furniture set down at the settlement (FurnitureRules), not kept in store.
+            new ComfortKind("seating", 2f, "somewhere to sit down"),
+            new ComfortKind("tables", 2f, "a table to eat at"),
+            new ComfortKind("counters", 1f, "a counter to prepare food on"),
+            new ComfortKind("plants", 1f, "green things growing about the place"),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

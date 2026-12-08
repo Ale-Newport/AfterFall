@@ -27,6 +27,8 @@ IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "d
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
 IMPLEMENTED_SYSTEMS |= {"whistle", "purify", "device", "extinguish", "camera", "umbrella"}
+# Furniture (FurnitureRules): set down from the backpack, packed up whole, and a comfort where it stands at a settlement.
+IMPLEMENTED_SYSTEMS |= {"furniture"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
@@ -2126,8 +2128,162 @@ def household(c):
     return it, needs
 
 
+# ----------------------------------------------------------------------------------------------- furniture
+
+# Placeable furniture (`furniture`: FurnitureStats): carried whole, set down from the backpack as a `placed_furniture`
+# building and packed up whole again; set down near a settlement's storage it cheers colonists (each kind once).
+# The reference's moveable keys are grouped into AFTERFALL's own pieces: colour variants of one piece are one item with
+# its own colours. Names and descriptions are AFTERFALL's own. A key not listed here stays deferred to a later batch.
+FURNITURE_IDS = {}  # reference key -> AFTERFALL id
+FURNITURE = {}      # AFTERFALL id -> spec
+
+
+def _fur(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), desc="", material="wood", recipe=None):
+    for k in keys:
+        assert k not in FURNITURE_IDS, k
+        FURNITURE_IDS[k] = fid
+    FURNITURE[fid] = {"name": name, "kind": kind, "size": size, "weight": weight, "shape": shape, "colors": colors, "p": p or {},
+                      "loot": list(loot), "desc": desc, "material": material, "recipe": recipe}
+
+
+# Seats.
+_fur(["mov_chair", "mov_dark_chair", "mov_simple_chair"], "kitchen_chair", "Kitchen Chair", "seat", (0.44, 0.44, 0.9), 5.0, "chair",
+     ["#5E7A56", "#5E7A56"], {"kind": 9}, [("store", 0.2)], "A plain painted chair from someone's kitchen.", recipe="wooden")
+_fur(["mov_chair_wooden", "mov_dark_chair_wooden"], "wooden_chair", "Wooden Chair", "seat", (0.44, 0.44, 0.9), 5.5, "chair",
+     ["#7A5634", "#7A5634"], {"kind": 0}, [("store", 0.2), ("barn", 0.1)], "A sturdy wooden chair with a slatted back.", recipe="wooden")
+_fur(["mov_fancy_chair"], "dining_chair", "Dining Chair", "seat", (0.44, 0.44, 0.92), 7.0, "chair",
+     ["#3A2A22", "#D8D2C4"], {"kind": 6}, [("store", 0.1)], "A dark dining chair with a carved back and a padded seat.", recipe="upholstered")
+_fur(["mov_chair_plastic"], "plastic_chair", "Plastic Garden Chair", "seat", (0.56, 0.54, 0.84), 2.5, "chair",
+     ["#E8E6E0"], {"kind": 1}, [("store", 0.3), ("barn", 0.2)], "A one-piece moulded garden chair, light enough to carry anywhere.",
+     material="plastic")
+_fur(["mov_comfy_chair"], "armchair", "Armchair", "seat", (0.84, 0.82, 0.94), 26.0, "chair",
+     ["#3A2A22", "#6E5A48", "#4A3424"], {"kind": 2}, [("store", 0.05)], "A deep upholstered armchair: the best seat in the house.",
+     material="fabric", recipe="upholstered")
+_fur(["mov_office_chair"], "office_chair", "Office Chair", "seat", (0.62, 0.62, 1.05), 13.0, "chair",
+     ["#2E2E30", "#3A3E48", "#1E1E20"], {"kind": 3}, [("office", 0.15)], "A swivel chair on castors from an office.", material="plastic")
+_fur(["mov_folding_chair"], "folding_chair", "Folding Chair", "seat", (0.44, 0.5, 0.85), 4.0, "chair",
+     ["#9AA0A6", "#4A4E54"], {"kind": 4}, [("store", 0.2), ("barn", 0.2), ("workshop", 0.15)], "A folding steel chair, the kind stacked in halls.",
+     material="metal", recipe="metal")
+_fur(["mov_rattan_chair"], "rattan_chair", "Rattan Chair", "seat", (0.75, 0.75, 0.8), 8.0, "chair",
+     ["#C8A46A", "#5A6E9A"], {"kind": 5}, [("store", 0.08)], "A round rattan tub chair with a cushion.")
+_fur(["mov_modern_chair"], "shell_chair", "Shell Chair", "seat", (0.48, 0.5, 0.8), 5.0, "chair",
+     ["#C9CDD2", "#E89A2A"], {"kind": 7}, [("store", 0.1), ("office", 0.08)], "A moulded shell chair on thin steel legs.", material="plastic")
+_fur(["mov_beach_chair"], "deck_chair", "Deck Chair", "seat", (0.62, 0.86, 0.9), 6.0, "chair",
+     ["#B08A5A", "#3A6EA8"], {"kind": 8}, [("store", 0.15), ("barn", 0.1)], "A wooden deck chair with a striped canvas sling.",
+     recipe="sling")
+_fur(["mov_stool_wooden"], "wooden_stool", "Wooden Stool", "seat", (0.36, 0.36, 0.46), 3.0, "stool",
+     ["#8A6A44", "#9A7A54"], {"kind": 0}, [("barn", 0.2), ("workshop", 0.15)], "A three-legged wooden stool.", recipe="stool")
+_fur(["mov_stool_metal"], "bar_stool", "Bar Stool", "seat", (0.4, 0.4, 0.78), 6.0, "stool",
+     ["#9AA0A6", "#7A2A24"], {"kind": 1}, [("store", 0.1)], "A tall steel bar stool with a padded seat and a foot ring.", material="metal")
+_fur(["mov_drum_stool"], "drum_stool", "Drum Stool", "seat", (0.52, 0.52, 0.6), 5.5, "stool",
+     ["#9AA0A6", "#1E1E20"], {"kind": 2}, [("store", 0.08)], "A drummer's round padded stool on a tripod.", material="metal")
+_fur(["mov_backless_bench_wooden"], "plank_bench", "Plank Bench", "seat", (1.2, 0.34, 0.45), 12.0, "bench",
+     ["#9A7048"], {"kind": 0, "w": 1.2}, [("barn", 0.1)], "A long backless bench of planks on two trestles.", recipe="bench")
+_fur(["mov_oak_bench"], "park_bench", "Park Bench", "seat", (1.5, 0.62, 0.86), 35.0, "bench",
+     ["#9A7048", "#2E3236"], {"kind": 1, "w": 1.5}, [], "An oak-slatted bench on cast iron ends, for two or three.", recipe="park_bench")
+_fur(["mov_futon"], "futon", "Futon", "seat", (1.9, 0.9, 0.95), 40.0, "futon",
+     ["#A07A4E", "#D07A3A"], {}, [("store", 0.03)], "A wooden futon with a thick orange mattress: a sofa by day.", material="fabric",
+     recipe="futon")
+
+# Tables.
+_fur(["mov_table_long"], "long_table", "Long Table", "table", (1.8, 0.8, 0.75), 30.0, "table",
+     ["#8A6240", "#6E4A2E"], {"kind": 0, "w": 1.8, "d": 0.8, "h": 0.75}, [("barn", 0.05)], "A long plank table that seats six.", recipe="table")
+_fur(["mov_table_small"], "small_table", "Small Table", "table", (0.8, 0.6, 0.74), 12.0, "table",
+     ["#9A7048", "#7A5634"], {"kind": 0, "w": 0.8, "d": 0.6, "h": 0.74}, [("store", 0.08)], "A small square kitchen table for two.", recipe="table")
+_fur(["mov_round_table", "mov_oak_round_table", "mov_light_round_table"], "round_table", "Round Table", "table", (1.0, 1.0, 0.75), 22.0, "table",
+     ["#A07A4E", "#7A5634"], {"kind": 1, "w": 1.0, "h": 0.75}, [("store", 0.05)], "A round table on a turned pedestal.")
+_fur(["mov_fancy_table", "mov_fancy_dark_table"], "dining_table", "Dining Table", "table", (1.6, 0.9, 0.76), 38.0, "table",
+     ["#4A2E22", "#3A2418"], {"kind": 3, "w": 1.6, "d": 0.9, "h": 0.76}, [("store", 0.03)], "A heavy dark dining table with turned legs.")
+_fur(["mov_low_table", "mov_fancy_low_table"], "coffee_table", "Coffee Table", "table", (1.0, 0.55, 0.45), 15.0, "table",
+     ["#7A5634", "#6E4A2E"], {"kind": 2, "w": 1.0, "d": 0.55, "h": 0.45}, [("store", 0.08)], "A low table with a shelf under it.", recipe="table")
+_fur(["mov_low_table_plastic"], "patio_table", "Patio Table", "table", (0.9, 0.6, 0.45), 4.0, "table",
+     ["#E8E6E0", "#D8D6D0"], {"kind": 4, "w": 0.9, "d": 0.6, "h": 0.45}, [("store", 0.15), ("barn", 0.1)], "A low white plastic garden table.",
+     material="plastic")
+_fur(["mov_low_modern_table"], "modern_coffee_table", "Modern Coffee Table", "table", (1.1, 0.6, 0.4), 18.0, "table",
+     ["#1E1E20", "#2A2A2C"], {"kind": 5, "w": 1.1, "d": 0.6, "h": 0.4}, [("store", 0.05)], "A low black slab table.")
+
+# Counters (a cupboard under a worktop: somewhere to prepare food).
+_fur(["mov_counter", "mov_modern_counter", "mov_trailer_counter", "mov_floating_trailer_counter", "mov_mobile_counter"], "kitchen_counter",
+     "Kitchen Counter", "counter", (0.8, 0.62, 0.9), 40.0, "counter", ["#E8E4DA", "#6E6A64", "#B8BCC2"], {"w": 0.8}, [("store", 0.03)],
+     "A painted kitchen cupboard with a stone worktop.", recipe="counter")
+_fur(["mov_counter_wooden", "mov_birch_counter", "mov_dark_counter", "mov_oak_counter", "mov_pine_counter"], "wooden_counter",
+     "Wooden Counter", "counter", (0.8, 0.62, 0.9), 42.0, "counter", ["#A88458", "#4A4642", "#2E2A26"], {"w": 0.8}, [("store", 0.03)],
+     "A wooden kitchen cupboard with a dark worktop.", recipe="counter")
+_fur(["mov_corner_counter", "mov_modern_corner_counter", "mov_corner_counter_wooden", "mov_birch_corner_counter", "mov_dark_corner_counter",
+      "mov_oak_corner_counter", "mov_pine_corner_counter"], "corner_counter", "Corner Counter", "counter", (0.9, 0.9, 0.9), 48.0, "counter",
+     ["#E8E4DA", "#6E6A64", "#B8BCC2"], {"w": 0.9, "corner": 1}, [("store", 0.02)], "An L-shaped kitchen cupboard that fits into a corner.",
+     recipe="counter")
+_fur(["mov_counter_steel", "mov_corner_counter_steel"], "steel_counter", "Steel Counter", "counter", (0.8, 0.6, 0.9), 30.0, "counter",
+     ["#B8BCC2", "#C9CDD2"], {"w": 0.8, "steel": 1}, [("workshop", 0.05)], "An open stainless worktable from a restaurant kitchen.",
+     material="metal", recipe="metal_counter")
+_fur(["mov_shop_display_counter"], "display_counter", "Display Counter", "counter", (1.2, 0.62, 0.97), 50.0, "counter",
+     ["#5A4A3A", "#3A3028", "#C9CDD2"], {"w": 1.2, "glass": 1}, [("store", 0.02)], "A shop counter with a glass display case on top.")
+
+# Plants.
+_fur(["mov_fern"], "potted_fern", "Potted Fern", "plant", (0.6, 0.6, 0.6), 4.0, "potted_plant",
+     ["#B5603C", "#4F8A3A"], {"kind": 0, "h": 0.6}, [("store", 0.15), ("general", 0.05)], "A fern in a terracotta pot.", material="ceramic")
+_fur(["mov_ficus"], "weeping_fig", "Weeping Fig", "plant", (0.8, 0.8, 1.4), 12.0, "potted_plant",
+     ["#8A8A82", "#3E7A34", "#6E5A44"], {"kind": 1, "h": 1.4}, [("store", 0.08), ("office", 0.08)], "A small indoor tree in a big pot.",
+     material="ceramic")
+_fur(["mov_cactus"], "potted_cactus", "Potted Cactus", "plant", (0.3, 0.3, 0.5), 3.0, "potted_plant",
+     ["#C8703C", "#4E7A3A", "#D84A6A"], {"kind": 2, "h": 0.5}, [("store", 0.15), ("general", 0.05)], "A ribbed cactus with two arms and a pink flower.",
+     material="ceramic")
+_fur(["mov_snake_plant"], "snake_plant", "Snake Plant", "plant", (0.35, 0.35, 0.7), 5.0, "potted_plant",
+     ["#3A3A3E", "#3E6A3A"], {"kind": 3, "h": 0.7}, [("store", 0.1), ("office", 0.1)], "Stiff banded leaves standing straight up out of the pot.",
+     material="ceramic")
+_fur(["mov_bonsai_tree"], "bonsai", "Bonsai Tree", "plant", (0.3, 0.22, 0.35), 3.5, "potted_plant",
+     ["#3A4A6A", "#3E6A34", "#5A4434"], {"kind": 4, "h": 0.35}, [("store", 0.05), ("study", 0.05)], "A tiny gnarled tree in a shallow tray.",
+     material="ceramic")
+_fur(["mov_dragon_tree"], "dragon_tree", "Dragon Tree", "plant", (0.6, 0.6, 1.5), 14.0, "potted_plant",
+     ["#E8E4DA", "#4E8A3A", "#8A7A5A"], {"kind": 5, "h": 1.5}, [("store", 0.05), ("office", 0.05)], "Bare canes topped with sprays of spiky leaves.",
+     material="ceramic")
+_fur(["mov_flowers"], "potted_violets", "Potted Violets", "plant", (0.25, 0.25, 0.22), 1.2, "potted_plant",
+     ["#E8E4DA", "#3E6A34", "#7A4AA8"], {"kind": 6, "h": 0.22}, [("store", 0.15), ("general", 0.08), ("kitchen", 0.05)],
+     "A pot of violets in flower.", material="ceramic")
+_fur(["mov_cast_plant_iron"], "cast_iron_plant", "Cast Iron Plant", "plant", (0.75, 0.75, 0.7), 6.0, "potted_plant",
+     ["#6E7A8A", "#2E5A2E"], {"kind": 7, "h": 0.7}, [("store", 0.08), ("general", 0.04)], "Broad dark leaves on long stalks; very hard to kill.",
+     material="ceramic")
+_fur(["mov_chinese_evergreen"], "chinese_evergreen", "Chinese Evergreen", "plant", (0.5, 0.5, 0.5), 5.0, "potted_plant",
+     ["#C9B08A", "#7A9A5A"], {"kind": 7, "h": 0.5}, [("store", 0.08), ("office", 0.06)], "A leafy pot plant with pale, silvered leaves.",
+     material="ceramic")
+
+FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
+                     "plant": "something green growing", "decor": "a decoration"}
+
+# What a piece is built from at the workbench, by its recipe kind: (inputs, tools by action).
+FURNITURE_RECIPES = {
+    "wooden": ([("planks", 4), ("nails", 8)], ("saw", "hammer")),
+    "upholstered": ([("planks", 4), ("nails", 8), ("cloth", 3)], ("saw", "hammer")),
+    "metal": ([("metal_pipe", 3), ("scrap_metal", 2)], ("hammer",)),
+    "sling": ([("planks", 4), ("nails", 4), ("cloth", 2)], ("saw",)),
+    "stool": ([("planks", 2), ("nails", 4)], ("saw", "hammer")),
+    "bench": ([("planks", 5), ("nails", 10)], ("saw", "hammer")),
+    "park_bench": ([("planks", 6), ("scrap_metal", 6), ("nails", 12)], ("saw", "hammer")),
+    "futon": ([("planks", 8), ("nails", 12), ("cloth", 8)], ("saw", "hammer")),
+    "table": ([("planks", 6), ("nails", 12)], ("saw", "hammer")),
+    "counter": ([("planks", 8), ("nails", 16), ("stone", 2)], ("saw", "hammer")),
+    "metal_counter": ([("metal_pipe", 4), ("scrap_metal", 6)], ("hammer",)),
+}
+
+
 def furniture(c):
-    return None
+    """A placeable piece of furniture (FURNITURE); None leaves the reference deferred to a later batch."""
+    spec = FURNITURE.get(c.key)
+    if spec is None:
+        return None
+    w, d, h = spec["size"]
+    it = item(c, "Construction", spec["weight"], rarity="uncommon", tags=("furniture", spec["kind"]), color=spec["colors"][0],
+              material=spec["material"], desc=spec["desc"])
+    it["name"] = spec["name"]
+    it["icon"] = "".join(x[0] for x in spec["name"].split()[:2]).upper()
+    it["art"] = {"shape": spec["shape"], "colors": list(spec["colors"]), "p": dict(spec["p"])}
+    it["furniture"] = {"kind": spec["kind"], "width": w, "depth": d, "height": h}
+    it["deploys"] = "placed_furniture"
+    it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
+        f"Set down near a settlement's storage, {FURNITURE_COMFORT[spec['kind']]} lifts colonists' morale."
+    if spec["loot"]:
+        it["loot"] = loot(*spec["loot"])
+    return it, ["furniture"]
 
 
 FAMILY_BUILDERS = {

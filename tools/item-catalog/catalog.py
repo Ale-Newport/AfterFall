@@ -52,7 +52,7 @@ SYSTEM_NOTES = {
     "animals": "animal husbandry", "fishing": "fishing", "trapping": "trapping", "sleep": "sleeping gear", "camp": "tents", "deploy": "set up from the backpack",
     "light": "hand-held lights", "fire_start": "lighting fires with tools", "radio": "radios", "power": "portable power",
     "electronics": "electrical devices", "vehicle_parts": "fitting vehicle parts", "locks": "padlocks and spare keys",
-    "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action", "extinguish": "putting out fires", "camera": "taking photographs", "umbrella": "keeping the rain off",
+    "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action", "extinguish": "putting out fires", "camera": "taking photographs", "umbrella": "keeping the rain off", "furniture": "furniture set down at a settlement",
     "paint": "painting", "finish": "wall finishes", "charge": "battery charging", "first_aid": "first aid", "gas": "gas bottles", "navigation": "compasses",
 }
 
@@ -82,23 +82,35 @@ def build(write=True):
     existing = existing_items()
     groups = collections.OrderedDict()
     outside = {}  # ref id -> (status note, reason)
+    furniture_keys = set()
     for r in rows:
         ref = r["ref_id"]
         if r["in_scope"] == "internal":
             outside[ref] = "internal: engine-internal (wound, damage overlay, body part or placeholder)"
             continue
-        if r["in_scope"] == "placeable" or r["family"] == "furniture":
-            outside[ref] = "deferred: placeable furniture (a later batch)"
-            continue
         tail = r["concept"].split(".", 1)[1]
+        if r["in_scope"] == "placeable" or r["family"] == "furniture":
+            # Furniture: the reference's moveable keys are grouped into AFTERFALL's own pieces (templates.FURNITURE_IDS);
+            # a key not yet listed stays deferred to a later batch.
+            fid = templates.FURNITURE_IDS.get(clean_tail(key_tail(tail, r["variant_tokens"])))
+            if fid is None:
+                outside[ref] = "deferred: placeable furniture (a later batch)"
+                continue
+            furniture_keys.add(fid)
+            groups.setdefault(fid, []).append(dict(r, family="furniture"))
+            continue
         if tail in EXCLUDE:
             outside[ref] = "internal: " + EXCLUDE[tail]
             continue
         key = clean_tail(key_tail(tail, r["variant_tokens"]))
         if not key:
             key = r["subfamily"]
+        assert key not in furniture_keys, f"{key} is both a furniture piece and another item"
         groups.setdefault(key, []).append(r)
 
+    # Every furniture piece is its own group: no other item shares its id.
+    for fid in furniture_keys:
+        assert fid not in existing and all(m["family"] == "furniture" for m in groups[fid]), fid
     packs = collections.defaultdict(list)
     meta = {}          # afterfall id -> {family, needs, refs}
     ref_to_id = {}
@@ -230,7 +242,7 @@ NEED_EVIDENCE.update({"locks": "lock", "tool:cut_lock": "cut_lock"})
 # battery by being swapped into a car; a hose by siphoning a tank.
 NEED_EVIDENCE.update({"radio": "radio", "power": "battery_swap", "tool:siphon": "siphon"})
 NEED_EVIDENCE.update({"whistle": "whistle", "purify": "purify", "device": "device", "extinguish": "extinguish"})
-NEED_EVIDENCE.update({"camera": "camera", "umbrella": "umbrella"})
+NEED_EVIDENCE.update({"camera": "camera", "umbrella": "umbrella", "furniture": "furniture"})
 
 
 def implemented(m, caps=None):

@@ -104,6 +104,9 @@ namespace Afterfall.Presentation
         private float _crouch;
         private float _air;
         private string _heldItem = "";
+
+        /// <summary>The held item is an umbrella, open and held up over the head.</summary>
+        private bool _umbrellaUp;
         private float _hitFlash;
         private bool _visible = true;
         private float _lastSpeed;
@@ -116,6 +119,9 @@ namespace Afterfall.Presentation
 
         /// <summary>Where held items go: the skinned model's right palm, or the procedural fist.</summary>
         public Transform Hand => _skin != null ? _skin.Grip : _hand;
+
+        /// <summary>An umbrella is in the hand, open and held up over the head.</summary>
+        public bool HoldsUmbrellaUp => _umbrellaUp && _held != null;
 
         /// <summary>The skinned MPFB model this rig drives, if any ("" when procedural).</summary>
         public string ModelName { get; private set; } = "";
@@ -252,13 +258,22 @@ namespace Afterfall.Presentation
             _heldItem = id;
             if (_held != null) Destroy(_held.gameObject);
             _held = null;
+            _umbrellaUp = false;
             _heldRenderers.Clear();
-            if (item == null) return;
+            // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
+            if (item == null || item.Furniture != null) return;
             _held = new GameObject("Held_" + id).transform;
             _held.SetParent(Hand, false);
             // Models are built with the handle along +X and the edge towards −Y; the fist holds along its +Z.
             _held.localRotation = Quaternion.Euler(8f, 0f, 0f) * Quaternion.Euler(0f, -90f, 0f);
             ItemModelMeshes.Built kit = ItemModelMeshes.For(item);
+            if (UmbrellaRules.IsUmbrella(item))
+            {
+                // An umbrella in the hand is open, held up over the head (see Animate).
+                ItemModelMeshes.Built open = ItemModelMeshes.As(item, "umbrella_open");
+                if (open != null) kit = open;
+                _umbrellaUp = open != null;
+            }
             if (kit != null)
             {
                 // Catalogue items with an art description: the item model kit, built to the same convention.
@@ -398,6 +413,9 @@ namespace Afterfall.Presentation
             transform.localPosition = root;
             Apply(pose);
             SolveHands(dt); // syncs the skinned model too
+            // Whatever the fist does, an open umbrella stands upright over the head, tipped back a little (its shaft is +X).
+            if (_umbrellaUp && _held != null)
+                _held.rotation = Quaternion.Euler(0f, transform.eulerAngles.y, 0f) * Quaternion.Euler(-12f, 0f, 0f) * Quaternion.Euler(0f, 0f, 90f);
             _face?.Update(dt, false, _swing >= 0f);
         }
 
@@ -480,7 +498,13 @@ namespace Afterfall.Presentation
                 if (kt > 0f) pose = Blend(pose, StandPose(GaitClips.At(turn, _turnPhase), spread, breath), kt);
             }
             if (speed > 0.05f && Mathf.Abs(_moveYaw) > 4f) pose = Strafe(pose, spread);
-            if (holding)
+            if (holding && _umbrellaUp)
+            {
+                // An open umbrella held up before the chest, the elbow bent and the canopy over the head.
+                pose.ArmR = new Vector3(-38f - armAmp * s * 0.1f - _crouch * 10f, -6f, 14f);
+                pose.ForeR = -98f;
+            }
+            else if (holding)
             {
                 // Carry the tool ready at the hip.
                 pose.ArmR = new Vector3(-12f - armAmp * s * 0.35f - _crouch * 12f, -4f, 8f);

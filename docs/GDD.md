@@ -173,6 +173,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Found, not made.** AFTERFALL has no recipes for devices.
 - **An alarm clock** set down rings half a minute later, a lure for the infected that can be picked up and set again.
 - **A camera** takes photographs to keep, a roll of film at a time; **an umbrella** held in the rain keeps its chill off.
+- **Furniture** set down at the settlement makes it a home: somewhere to sit, a table to eat at, a counter to prepare
+  food on and something green growing each cheer the colonists once; a chair left in a crate cheers nobody. Wooden
+  chairs, armchairs, stools, benches, tables and counters are built at the workbench; plastic and office chairs and pot
+  plants are found.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

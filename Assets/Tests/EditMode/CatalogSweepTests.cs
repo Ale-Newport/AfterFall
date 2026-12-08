@@ -137,7 +137,8 @@ namespace Afterfall.Tests
                 if (def.Trap != null) Capability(e, "trapping", () => TrapWith(s, db, def));
                 if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
                 if (def.HasTag(CompassRules.Tag)) Capability(e, "navigation", () => CompassWith(s, db, def));
-                if (!string.IsNullOrEmpty(def.Deploys) && def.Device == null) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (!string.IsNullOrEmpty(def.Deploys) && def.Device == null && def.Furniture == null) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (def.Furniture != null) Capability(e, "furniture", () => home.Furnish(def));
                 if (def.Device != null || def.Id == DeviceRules.RadioTrigger) Capability(e, "device", () => DeviceWith(s, def));
                 if (WallFinishRules.IsFinish(def)) Capability(e, "finish", () => walls.FinishWith(def));
                 if (def.Tool != null)
@@ -1323,6 +1324,37 @@ namespace Afterfall.Tests
                 _crate.Storage.ClearAll();
                 Power(false);
                 return ok ? null : $"kept in the crate, the colonist's reasons are {why}, not '{kind.Reason}'";
+            }
+
+            /// <summary>
+            /// Sets the piece down beside the settlement's crate: the colonist must name its kind among their reasons while it
+            /// stands there, and not while it is only stored in the crate; then it packs up whole again.
+            /// </summary>
+            public string Furnish(ItemDefinition def)
+            {
+                ComfortKind kind = ComfortStats.KindOf(FurnitureRules.ComfortOf(def.Furniture));
+                if (kind == null) return $"no comfort kind for furniture '{def.Furniture.Kind}'";
+                _crate.Storage.ClearAll();
+                if (!_crate.Storage.TryAdd(def.Id, 1)) return "does not fit in the crate";
+                TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                if (Cheered(kind)) return $"'{kind.Reason}' with it only stored in the crate";
+                _crate.Storage.ClearAll();
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                if (!bag.TryAdd(def.Id, 1)) return "could not carry it";
+                int slot = -1;
+                for (int i = 0; i < bag.SlotCount && slot < 0; i++)
+                    if (bag.GetSlot(i).ItemId == def.Id) slot = i;
+                OpResult set = _s.PlaceFromItem(slot, _crate.Position + new Vec3(0f, 0f, 4f), 0f, new PlacementProbe(), out Structure st);
+                if (!set.Ok || st == null) return "could not set it down: " + set.Message;
+                TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                bool ok = Cheered(kind);
+                string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                OpResult packed = _s.Construction.PackUp(st, bag);
+                if (!packed.Ok) return "packing up was refused: " + packed.Message;
+                if (bag.Count(def.Id) != 1) return "it did not come back whole";
+                bag.ClearAll();
+                return ok ? null : $"set down by the crate, the colonist's reasons are {why}, not '{kind.Reason}'";
             }
 
             private Structure _generator;

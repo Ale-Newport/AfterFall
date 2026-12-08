@@ -243,6 +243,16 @@ namespace Afterfall.Domain.Items
                 if (!string.IsNullOrEmpty(g.Empty) && !db.Items.Contains(g.Empty)) errors.Add($"{who}: leaves unknown item '{g.Empty}'.");
             }
             if (i.Comfort != null && ComfortStats.KindOf(i.Comfort.Kind) == null) errors.Add($"{who}: unknown comfort kind '{i.Comfort.Kind}'.");
+            if (i.Furniture != null)
+            {
+                FurnitureStats f = i.Furniture;
+                if (Array.IndexOf(FurnitureRules.Kinds, f.Kind) < 0) errors.Add($"{who}: unknown furniture kind '{f.Kind}'.");
+                if (f.Width <= 0f || f.Depth <= 0f || f.Height <= 0f || f.Width > FurnitureRules.MaxSize || f.Depth > FurnitureRules.MaxSize || f.Height > FurnitureRules.MaxSize)
+                    errors.Add($"{who}: a piece of furniture needs a real size (up to {FurnitureRules.MaxSize:0} m).");
+                if (i.Deploys != FurnitureRules.Placed) errors.Add($"{who}: furniture is set down as '{FurnitureRules.Placed}'.");
+                if (i.Comfort != null) errors.Add($"{who}: furniture cheers a settlement where it stands, so it has no comfort in store.");
+                if (i.MaxStack != 1) errors.Add($"{who}: furniture is carried one piece at a time.");
+            }
             if (i.Tackle != null)
             {
                 if (Array.IndexOf(TackleStats.Roles, i.Tackle.Role) < 0) errors.Add($"{who}: unknown tackle role '{i.Tackle.Role}'.");

@@ -774,6 +774,17 @@ B.add(W, "rake_compost", n("compost_bag"), [("grass_tuft", 6), ("dirtbag", 1)], 
 B.add(W, "decant_propane", "Decant Propane", [("propane_tank", 1)], [("propane_refill", 4)], HAND, category="General", duration=4.0,
       tools=("wrench",))
 
+# Batch 21: furniture built at the workbench from planks, nails, cloth and metal (templates.FURNITURE_RECIPES).
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import templates as _templates  # noqa: E402
+
+for _fid, _spec in sorted(_templates.FURNITURE.items()):
+    if not _spec["recipe"]:
+        continue
+    _ins, _tools = _templates.FURNITURE_RECIPES[_spec["recipe"]]
+    B.add("catalog_furniture", "build_" + _fid, n(_fid), _ins, [(_fid, 1)], BENCH, category="Furniture",
+          duration=8.0 if _spec["weight"] < 15 else 14.0, tools=_tools)
+
 
 # ------------------------------------------------------------------------------------------------- write
 

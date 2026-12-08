@@ -48,7 +48,7 @@ namespace Afterfall.Tests
             float with = MoraleRules.Target(c, cheered, 0, reasons);
             Assert.AreEqual(without + 3f + 3f + 1f, with, 0.01f);
             Assert.AreEqual(1, reasons.Count(r => r.Reason == "games for the evenings"));
-            Assert.AreEqual(19, ComfortStats.Kinds.Length);
+            Assert.AreEqual(23, ComfortStats.Kinds.Length);
             Assert.IsNull(ComfortStats.KindOf("jewellery"));
         }
 
@@ -83,11 +83,13 @@ namespace Afterfall.Tests
             ContentDatabase db = TestSupport.Content;
             var kinds = new Dictionary<string, int>();
             foreach (ItemDefinition d in db.Items.All)
-                if (d.Comfort != null)
-                {
-                    Assert.IsNotNull(ComfortStats.KindOf(d.Comfort.Kind), d.Id);
-                    kinds[d.Comfort.Kind] = kinds.TryGetValue(d.Comfort.Kind, out int n) ? n + 1 : 1;
-                }
+            {
+                // Furniture cheers set down rather than stored: its kind comes from what the piece is.
+                string kind = d.Comfort?.Kind ?? (d.Furniture != null ? FurnitureRules.ComfortOf(d.Furniture) : null);
+                if (kind == null) continue;
+                Assert.IsNotNull(ComfortStats.KindOf(kind), d.Id);
+                kinds[kind] = kinds.TryGetValue(kind, out int n) ? n + 1 : 1;
+            }
             foreach (ComfortKind k in ComfortStats.Kinds) Assert.Greater(kinds.TryGetValue(k.Id, out int n) ? n : 0, 0, k.Id);
             Assert.Greater(kinds.Values.Sum(), 100, "the household odds and ends are comforts");
             Assert.IsEmpty(ContentValidator.Validate(db));

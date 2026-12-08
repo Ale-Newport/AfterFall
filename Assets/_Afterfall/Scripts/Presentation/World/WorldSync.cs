@@ -84,6 +84,7 @@ namespace Afterfall.Presentation
                     kv.Value.RefreshVisualState(s, dt, s.Crop != null ? _gc.Session.Farming.PlanOf(s).Form : null);
                     kv.Value.RefreshPadlock(s, _gc.Session.Content.Items);
                     kv.Value.RefreshDevice(s, _gc.Session.Content, dt);
+                    kv.Value.RefreshFurniture(s, _gc.Session.Content);
                 }
 
             if (_streamNodes)

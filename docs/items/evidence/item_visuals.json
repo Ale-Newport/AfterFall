@@ -32,6 +32,7 @@
     "bell",
     "bellows",
     "belt",
+    "bench",
     "binoculars",
     "blade_blank",
     "blister_pack",
@@ -88,6 +89,7 @@
     "cartridge",
     "cassette",
     "chain",
+    "chair",
     "charcoal",
     "cheese",
     "chess_piece",
@@ -117,6 +119,7 @@
     "corkscrew",
     "corn",
     "cosmetic_jar",
+    "counter",
     "crab",
     "crate",
     "crossbow",
@@ -181,6 +184,7 @@
     "fuel_can",
     "funnel",
     "fuse",
+    "futon",
     "garbage_bag",
     "gas_bottle",
     "gas_mask",
@@ -349,6 +353,7 @@
     "plank",
     "plank_weapon",
     "plant_pot",
+    "planter",
     "plaster_strip",
     "plate",
     "playing_cards",
@@ -361,6 +366,7 @@
     "poster",
     "pot",
     "potato",
+    "potted_plant",
     "pouch",
     "power_bank",
     "pumpkin",
@@ -443,6 +449,7 @@
     "sticks",
     "sticky_notes",
     "stone_tool",
+    "stool",
     "strainer",
     "straw",
     "suitcase",
@@ -452,6 +459,7 @@
     "sword",
     "syringe",
     "t_square",
+    "table",
     "tail",
     "tank_top",
     "tape_measure",
@@ -492,6 +500,7 @@
     "tv",
     "tweezers",
     "umbrella",
+    "umbrella_open",
     "underwear",
     "utensil",
     "vase",
@@ -1081,6 +1090,15 @@
       "handDrawn": false,
       "triangles": 1024,
       "iconCoverage": 0.243,
+      "problem": null
+    },
+    "armchair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1448,
+      "iconCoverage": 0.425,
       "problem": null
     },
     "armor_mag": {
@@ -2739,6 +2757,15 @@
       "iconCoverage": 0.09,
       "problem": null
     },
+    "bar_stool": {
+      "shape": "stool",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 672,
+      "iconCoverage": 0.194,
+      "problem": null
+    },
     "barbed_wire": {
       "shape": "wire_coil",
       "standIn": false,
@@ -3637,6 +3664,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.109,
+      "problem": null
+    },
+    "bonsai": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 648,
+      "iconCoverage": 0.308,
       "problem": null
     },
     "boob_tube": {
@@ -6447,6 +6483,15 @@
       "iconCoverage": 0.368,
       "problem": null
     },
+    "cast_iron_plant": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1570,
+      "iconCoverage": 0.246,
+      "problem": null
+    },
     "cat_food_bag": {
       "shape": "sack",
       "standIn": false,
@@ -6994,6 +7039,15 @@
       "handDrawn": false,
       "triangles": 346,
       "iconCoverage": 0.362,
+      "problem": null
+    },
+    "chinese_evergreen": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1570,
+      "iconCoverage": 0.276,
       "problem": null
     },
     "chives": {
@@ -7887,6 +7941,15 @@
       "iconCoverage": 0.163,
       "problem": null
     },
+    "coffee_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 72,
+      "iconCoverage": 0.274,
+      "problem": null
+    },
     "coke": {
       "shape": "charcoal",
       "standIn": false,
@@ -8389,6 +8452,15 @@
       "handDrawn": false,
       "triangles": 600,
       "iconCoverage": 0.163,
+      "problem": null
+    },
+    "corner_counter": {
+      "shape": "counter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 184,
+      "iconCoverage": 0.513,
       "problem": null
     },
     "cornflour": {
@@ -9219,6 +9291,15 @@
       "iconCoverage": 0.458,
       "problem": null
     },
+    "deck_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 296,
+      "iconCoverage": 0.253,
+      "problem": null
+    },
     "deer_buck_head": {
       "shape": "animal_head",
       "standIn": false,
@@ -9417,6 +9498,24 @@
       "iconCoverage": 0.333,
       "problem": null
     },
+    "dining_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 536,
+      "iconCoverage": 0.226,
+      "problem": null
+    },
+    "dining_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 932,
+      "iconCoverage": 0.204,
+      "problem": null
+    },
     "dip_nacho_cheese": {
       "shape": "jar",
       "standIn": false,
@@ -9478,6 +9577,15 @@
       "handDrawn": false,
       "triangles": 376,
       "iconCoverage": 0.167,
+      "problem": null
+    },
+    "display_counter": {
+      "shape": "counter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 132,
+      "iconCoverage": 0.493,
       "problem": null
     },
     "dog_chew": {
@@ -9658,6 +9766,15 @@
       "handDrawn": false,
       "triangles": 1164,
       "iconCoverage": 0.442,
+      "problem": null
+    },
+    "dragon_tree": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2422,
+      "iconCoverage": 0.124,
       "problem": null
     },
     "draw_plate": {
@@ -9919,6 +10036,15 @@
       "handDrawn": false,
       "triangles": 60,
       "iconCoverage": 0.293,
+      "problem": null
+    },
+    "drum_stool": {
+      "shape": "stool",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 612,
+      "iconCoverage": 0.168,
       "problem": null
     },
     "drumstick": {
@@ -11082,6 +11208,15 @@
       "iconCoverage": 0.133,
       "problem": null
     },
+    "folding_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 496,
+      "iconCoverage": 0.189,
+      "problem": null
+    },
     "football": {
       "shape": "ball",
       "standIn": false,
@@ -11368,6 +11503,15 @@
       "handDrawn": false,
       "triangles": 410,
       "iconCoverage": 0.309,
+      "problem": null
+    },
+    "futon": {
+      "shape": "futon",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 928,
+      "iconCoverage": 0.305,
       "problem": null
     },
     "gaffhook": {
@@ -16311,6 +16455,24 @@
       "iconCoverage": 0.194,
       "problem": null
     },
+    "kitchen_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 248,
+      "iconCoverage": 0.212,
+      "problem": null
+    },
+    "kitchen_counter": {
+      "shape": "counter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 148,
+      "iconCoverage": 0.469,
+      "problem": null
+    },
     "kitchen_knife": {
       "shape": "knife",
       "standIn": false,
@@ -17317,6 +17479,15 @@
       "handDrawn": false,
       "triangles": 140,
       "iconCoverage": 0.104,
+      "problem": null
+    },
+    "long_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 108,
+      "iconCoverage": 0.193,
       "problem": null
     },
     "loupe": {
@@ -18471,6 +18642,15 @@
       "iconCoverage": 0.123,
       "problem": null
     },
+    "modern_coffee_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 36,
+      "iconCoverage": 0.21,
+      "problem": null
+    },
     "modern_suspension": {
       "shape": "spring",
       "standIn": false,
@@ -19243,6 +19423,15 @@
       "handDrawn": false,
       "triangles": 36,
       "iconCoverage": 0.368,
+      "problem": null
+    },
+    "office_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1420,
+      "iconCoverage": 0.22,
       "problem": null
     },
     "official_document": {
@@ -20181,6 +20370,15 @@
       "iconCoverage": 0.448,
       "problem": null
     },
+    "park_bench": {
+      "shape": "bench",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 244,
+      "iconCoverage": 0.271,
+      "problem": null
+    },
     "parking_ticket": {
       "shape": "card",
       "standIn": false,
@@ -20278,6 +20476,15 @@
       "handDrawn": false,
       "triangles": 360,
       "iconCoverage": 0.442,
+      "problem": null
+    },
+    "patio_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 444,
+      "iconCoverage": 0.214,
       "problem": null
     },
     "peach": {
@@ -21018,6 +21225,15 @@
       "iconCoverage": 0.421,
       "problem": null
     },
+    "plank_bench": {
+      "shape": "bench",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 132,
+      "iconCoverage": 0.202,
+      "problem": null
+    },
     "plank_brake": {
       "shape": "plank_weapon",
       "standIn": false,
@@ -21097,6 +21313,15 @@
       "handDrawn": false,
       "triangles": 160,
       "iconCoverage": 0.107,
+      "problem": null
+    },
+    "plastic_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 704,
+      "iconCoverage": 0.238,
       "problem": null
     },
     "plastic_cup": {
@@ -21511,6 +21736,33 @@
       "handDrawn": false,
       "triangles": 288,
       "iconCoverage": 0.363,
+      "problem": null
+    },
+    "potted_cactus": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1094,
+      "iconCoverage": 0.22,
+      "problem": null
+    },
+    "potted_fern": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5458,
+      "iconCoverage": 0.248,
+      "problem": null
+    },
+    "potted_violets": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2446,
+      "iconCoverage": 0.333,
       "problem": null
     },
     "powdered_garlic": {
@@ -22024,6 +22276,15 @@
       "handDrawn": false,
       "triangles": 316,
       "iconCoverage": 0.137,
+      "problem": null
+    },
+    "rattan_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2800,
+      "iconCoverage": 0.383,
       "problem": null
     },
     "razor": {
@@ -22564,6 +22825,15 @@
       "handDrawn": false,
       "triangles": 700,
       "iconCoverage": 0.179,
+      "problem": null
+    },
+    "round_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 536,
+      "iconCoverage": 0.309,
       "problem": null
     },
     "rubber_band": {
@@ -23437,6 +23707,15 @@
       "handDrawn": false,
       "triangles": 200,
       "iconCoverage": 0.144,
+      "problem": null
+    },
+    "shell_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 392,
+      "iconCoverage": 0.242,
       "problem": null
     },
     "shemagh_scarf": {
@@ -24996,6 +25275,15 @@
       "iconCoverage": 0.268,
       "problem": null
     },
+    "small_table": {
+      "shape": "table",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 108,
+      "iconCoverage": 0.324,
+      "problem": null
+    },
     "small_trunk": {
       "shape": "trunk_lid",
       "standIn": false,
@@ -25156,6 +25444,15 @@
       "handDrawn": false,
       "triangles": 160,
       "iconCoverage": 0.211,
+      "problem": null
+    },
+    "snake_plant": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1030,
+      "iconCoverage": 0.184,
       "problem": null
     },
     "sno_globes": {
@@ -25957,6 +26254,15 @@
       "handDrawn": false,
       "triangles": 688,
       "iconCoverage": 0.289,
+      "problem": null
+    },
+    "steel_counter": {
+      "shape": "counter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 228,
+      "iconCoverage": 0.312,
       "problem": null
     },
     "steel_ingot": {
@@ -29388,6 +29694,15 @@
       "iconCoverage": 0.365,
       "problem": null
     },
+    "weeping_fig": {
+      "shape": "potted_plant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1622,
+      "iconCoverage": 0.192,
+      "problem": null
+    },
     "welding_mask": {
       "shape": "face_mask",
       "standIn": false,
@@ -29721,6 +30036,24 @@
       "iconCoverage": 0.159,
       "problem": null
     },
+    "wooden_chair": {
+      "shape": "chair",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 272,
+      "iconCoverage": 0.229,
+      "problem": null
+    },
+    "wooden_counter": {
+      "shape": "counter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 148,
+      "iconCoverage": 0.469,
+      "problem": null
+    },
     "wooden_fork": {
       "shape": "fork",
       "standIn": false,
@@ -29791,6 +30124,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.112,
+      "problem": null
+    },
+    "wooden_stool": {
+      "shape": "stool",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 280,
+      "iconCoverage": 0.218,
       "problem": null
     },
     "wooden_tile_mold": {

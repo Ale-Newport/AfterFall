@@ -1,0 +1,1920 @@
+[
+ {
+  "id": "armchair",
+  "name": "Armchair",
+  "description": "A deep upholstered armchair: the best seat in the house. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlueComfyChair",
+   "Base.Mov_BrownComfyChair",
+   "Base.Mov_GreenComfyChair",
+   "Base.Mov_GreyComfyChair",
+   "Base.Mov_WhiteComfyChair"
+  ],
+  "maxStack": 1,
+  "weight": 26.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "A",
+  "color": "#3A2A22",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#3A2A22",
+    "#6E5A48",
+    "#4A3424"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.84,
+   "depth": 0.82,
+   "height": 0.94
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bar_stool",
+  "name": "Bar Stool",
+  "description": "A tall steel bar stool with a padded seat and a foot ring. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MetalStool"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "BS",
+  "color": "#9AA0A6",
+  "art": {
+   "shape": "stool",
+   "colors": [
+    "#9AA0A6",
+    "#7A2A24"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.4,
+   "depth": 0.4,
+   "height": 0.78
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "bonsai",
+  "name": "Bonsai Tree",
+  "description": "A tiny gnarled tree in a shallow tray. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BonsaiTree"
+  ],
+  "maxStack": 1,
+  "weight": 3.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "BT",
+  "color": "#3A4A6A",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#3A4A6A",
+    "#3E6A34",
+    "#5A4434"
+   ],
+   "p": {
+    "kind": 4,
+    "h": 0.35
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.3,
+   "depth": 0.22,
+   "height": 0.35
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cast_iron_plant",
+  "name": "Cast Iron Plant",
+  "description": "Broad dark leaves on long stalks; very hard to kill. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_CastIronPlant"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "CI",
+  "color": "#6E7A8A",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#6E7A8A",
+    "#2E5A2E"
+   ],
+   "p": {
+    "kind": 7,
+    "h": 0.7
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.75,
+   "depth": 0.75,
+   "height": 0.7
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chinese_evergreen",
+  "name": "Chinese Evergreen",
+  "description": "A leafy pot plant with pale, silvered leaves. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ChineseEvergreen"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "CE",
+  "color": "#C9B08A",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#C9B08A",
+    "#7A9A5A"
+   ],
+   "p": {
+    "kind": 7,
+    "h": 0.5
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.5,
+   "depth": 0.5,
+   "height": 0.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "coffee_table",
+  "name": "Coffee Table",
+  "description": "A low table with a shelf under it. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BrownLowTable",
+   "Base.Mov_FancyLowTable"
+  ],
+  "maxStack": 1,
+  "weight": 15.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "CT",
+  "color": "#7A5634",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#7A5634",
+    "#6E4A2E"
+   ],
+   "p": {
+    "kind": 2,
+    "w": 1.0,
+    "d": 0.55,
+    "h": 0.45
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 1.0,
+   "depth": 0.55,
+   "height": 0.45
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "corner_counter",
+  "name": "Corner Counter",
+  "description": "An L-shaped kitchen cupboard that fits into a corner. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BirchCornerCounter",
+   "Base.Mov_DarkCornerCounter",
+   "Base.Mov_GreenCornerCounter",
+   "Base.Mov_ModernCornerCounter",
+   "Base.Mov_OakCornerCounter",
+   "Base.Mov_PineCornerCounter",
+   "Base.Mov_WhiteCornerCounter",
+   "Base.Mov_WoodenCornerCounter"
+  ],
+  "maxStack": 1,
+  "weight": 48.0,
+  "maxDurability": 0,
+  "tags": [
+   "counter",
+   "furniture"
+  ],
+  "icon": "CC",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "counter",
+   "colors": [
+    "#E8E4DA",
+    "#6E6A64",
+    "#B8BCC2"
+   ],
+   "p": {
+    "w": 0.9,
+    "corner": 1
+   }
+  },
+  "furniture": {
+   "kind": "counter",
+   "width": 0.9,
+   "depth": 0.9,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deck_chair",
+  "name": "Deck Chair",
+  "description": "A wooden deck chair with a striped canvas sling. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BeachChair"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "DC",
+  "color": "#B08A5A",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#B08A5A",
+    "#3A6EA8"
+   ],
+   "p": {
+    "kind": 8
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.62,
+   "depth": 0.86,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dining_chair",
+  "name": "Dining Chair",
+  "description": "A dark dining chair with a carved back and a padded seat. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FancyBlackChair",
+   "Base.Mov_FancyWhiteChair"
+  ],
+  "maxStack": 1,
+  "weight": 7.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "DC",
+  "color": "#3A2A22",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#3A2A22",
+    "#D8D2C4"
+   ],
+   "p": {
+    "kind": 6
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.44,
+   "depth": 0.44,
+   "height": 0.92
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dining_table",
+  "name": "Dining Table",
+  "description": "A heavy dark dining table with turned legs. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FancyDarkTable",
+   "Base.Mov_FancyTable"
+  ],
+  "maxStack": 1,
+  "weight": 38.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "DT",
+  "color": "#4A2E22",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#4A2E22",
+    "#3A2418"
+   ],
+   "p": {
+    "kind": 3,
+    "w": 1.6,
+    "d": 0.9,
+    "h": 0.76
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 1.6,
+   "depth": 0.9,
+   "height": 0.76
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "display_counter",
+  "name": "Display Counter",
+  "description": "A shop counter with a glass display case on top. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ShopDisplayCounter"
+  ],
+  "maxStack": 1,
+  "weight": 50.0,
+  "maxDurability": 0,
+  "tags": [
+   "counter",
+   "furniture"
+  ],
+  "icon": "DC",
+  "color": "#5A4A3A",
+  "art": {
+   "shape": "counter",
+   "colors": [
+    "#5A4A3A",
+    "#3A3028",
+    "#C9CDD2"
+   ],
+   "p": {
+    "w": 1.2,
+    "glass": 1
+   }
+  },
+  "furniture": {
+   "kind": "counter",
+   "width": 1.2,
+   "depth": 0.62,
+   "height": 0.97
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "dragon_tree",
+  "name": "Dragon Tree",
+  "description": "Bare canes topped with sprays of spiky leaves. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DragonTree"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "DT",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#E8E4DA",
+    "#4E8A3A",
+    "#8A7A5A"
+   ],
+   "p": {
+    "kind": 5,
+    "h": 1.5
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 1.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "drum_stool",
+  "name": "Drum Stool",
+  "description": "A drummer's round padded stool on a tripod. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DrumStool"
+  ],
+  "maxStack": 1,
+  "weight": 5.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "DS",
+  "color": "#9AA0A6",
+  "art": {
+   "shape": "stool",
+   "colors": [
+    "#9AA0A6",
+    "#1E1E20"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.52,
+   "depth": 0.52,
+   "height": 0.6
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "folding_chair",
+  "name": "Folding Chair",
+  "description": "A folding steel chair, the kind stacked in halls. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FoldingChair"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "FC",
+  "color": "#9AA0A6",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#9AA0A6",
+    "#4A4E54"
+   ],
+   "p": {
+    "kind": 4
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.44,
+   "depth": 0.5,
+   "height": 0.85
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "futon",
+  "name": "Futon",
+  "description": "A wooden futon with a thick orange mattress: a sofa by day. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_OrangeFuton"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "F",
+  "color": "#A07A4E",
+  "art": {
+   "shape": "futon",
+   "colors": [
+    "#A07A4E",
+    "#D07A3A"
+   ]
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 1.9,
+   "depth": 0.9,
+   "height": 0.95
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_chair",
+  "name": "Kitchen Chair",
+  "description": "A plain painted chair from someone's kitchen. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DarkBlueChair",
+   "Base.Mov_GreenChair",
+   "Base.Mov_GreyChair",
+   "Base.Mov_PileOCrepeChair",
+   "Base.Mov_RedChair",
+   "Base.Mov_WhiteSimpleChair"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "KC",
+  "color": "#5E7A56",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#5E7A56",
+    "#5E7A56"
+   ],
+   "p": {
+    "kind": 9
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.44,
+   "depth": 0.44,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_counter",
+  "name": "Kitchen Counter",
+  "description": "A painted kitchen cupboard with a stone worktop. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FloatingTrailerCounter",
+   "Base.Mov_GreenCounter",
+   "Base.Mov_MobileCounter",
+   "Base.Mov_ModernCounter",
+   "Base.Mov_TrailerCounter",
+   "Base.Mov_WhiteCounter",
+   "Base.Mov_WhiteHalfCounter"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "counter",
+   "furniture"
+  ],
+  "icon": "KC",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "counter",
+   "colors": [
+    "#E8E4DA",
+    "#6E6A64",
+    "#B8BCC2"
+   ],
+   "p": {
+    "w": 0.8
+   }
+  },
+  "furniture": {
+   "kind": "counter",
+   "width": 0.8,
+   "depth": 0.62,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_table",
+  "name": "Long Table",
+  "description": "A long plank table that seats six. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_LongTable"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "LT",
+  "color": "#8A6240",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#8A6240",
+    "#6E4A2E"
+   ],
+   "p": {
+    "kind": 0,
+    "w": 1.8,
+    "d": 0.8,
+    "h": 0.75
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 1.8,
+   "depth": 0.8,
+   "height": 0.75
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "modern_coffee_table",
+  "name": "Modern Coffee Table",
+  "description": "A low black slab table. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlackLowModernTable"
+  ],
+  "maxStack": 1,
+  "weight": 18.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "MC",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#1E1E20",
+    "#2A2A2C"
+   ],
+   "p": {
+    "kind": 5,
+    "w": 1.1,
+    "d": 0.6,
+    "h": 0.4
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 1.1,
+   "depth": 0.6,
+   "height": 0.4
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "office_chair",
+  "name": "Office Chair",
+  "description": "A swivel chair on castors from an office. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_OfficeChair"
+  ],
+  "maxStack": 1,
+  "weight": 13.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "OC",
+  "color": "#2E2E30",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#2E2E30",
+    "#3A3E48",
+    "#1E1E20"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.62,
+   "depth": 0.62,
+   "height": 1.05
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "park_bench",
+  "name": "Park Bench",
+  "description": "An oak-slatted bench on cast iron ends, for two or three. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_OakBench"
+  ],
+  "maxStack": 1,
+  "weight": 35.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "PB",
+  "color": "#9A7048",
+  "art": {
+   "shape": "bench",
+   "colors": [
+    "#9A7048",
+    "#2E3236"
+   ],
+   "p": {
+    "kind": 1,
+    "w": 1.5
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 1.5,
+   "depth": 0.62,
+   "height": 0.86
+  },
+  "deploys": "placed_furniture"
+ },
+ {
+  "id": "patio_table",
+  "name": "Patio Table",
+  "description": "A low white plastic garden table. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PlasticLowTable"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "PT",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#E8E6E0",
+    "#D8D6D0"
+   ],
+   "p": {
+    "kind": 4,
+    "w": 0.9,
+    "d": 0.6,
+    "h": 0.45
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 0.9,
+   "depth": 0.6,
+   "height": 0.45
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plank_bench",
+  "name": "Plank Bench",
+  "description": "A long backless bench of planks on two trestles. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BacklessWoodenBench"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "PB",
+  "color": "#9A7048",
+  "art": {
+   "shape": "bench",
+   "colors": [
+    "#9A7048"
+   ],
+   "p": {
+    "kind": 0,
+    "w": 1.2
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 1.2,
+   "depth": 0.34,
+   "height": 0.45
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "plastic_chair",
+  "name": "Plastic Garden Chair",
+  "description": "A one-piece moulded garden chair, light enough to carry anywhere. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BluePlasticChair",
+   "Base.Mov_PlasticChair"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "PG",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#E8E6E0"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.56,
+   "depth": 0.54,
+   "height": 0.84
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.3,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "potted_cactus",
+  "name": "Potted Cactus",
+  "description": "A ribbed cactus with two arms and a pink flower. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Cactus"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "PC",
+  "color": "#C8703C",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#C8703C",
+    "#4E7A3A",
+    "#D84A6A"
+   ],
+   "p": {
+    "kind": 2,
+    "h": 0.5
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.3,
+   "depth": 0.3,
+   "height": 0.5
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "potted_fern",
+  "name": "Potted Fern",
+  "description": "A fern in a terracotta pot. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Fern"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "PF",
+  "color": "#B5603C",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#B5603C",
+    "#4F8A3A"
+   ],
+   "p": {
+    "kind": 0,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 0.6
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "potted_violets",
+  "name": "Potted Violets",
+  "description": "A pot of violets in flower. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_VioletFlowers"
+  ],
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "PV",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#E8E4DA",
+    "#3E6A34",
+    "#7A4AA8"
+   ],
+   "p": {
+    "kind": 6,
+    "h": 0.22
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.25,
+   "depth": 0.25,
+   "height": 0.22
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rattan_chair",
+  "name": "Rattan Chair",
+  "description": "A round rattan tub chair with a cushion. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlueRattanChair",
+   "Base.Mov_PurpleRattanChair"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "RC",
+  "color": "#C8A46A",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#C8A46A",
+    "#5A6E9A"
+   ],
+   "p": {
+    "kind": 5
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.75,
+   "depth": 0.75,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "round_table",
+  "name": "Round Table",
+  "description": "A round table on a turned pedestal. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_LightRoundTable",
+   "Base.Mov_OakRoundTable",
+   "Base.Mov_RoundTable"
+  ],
+  "maxStack": 1,
+  "weight": 22.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "RT",
+  "color": "#A07A4E",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#A07A4E",
+    "#7A5634"
+   ],
+   "p": {
+    "kind": 1,
+    "w": 1.0,
+    "h": 0.75
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 1.0,
+   "depth": 1.0,
+   "height": 0.75
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "shell_chair",
+  "name": "Shell Chair",
+  "description": "A moulded shell chair on thin steel legs. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_OrangeModernChair",
+   "Base.Mov_YellowModernChair"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "SC",
+  "color": "#C9CDD2",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#C9CDD2",
+    "#E89A2A"
+   ],
+   "p": {
+    "kind": 7
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.48,
+   "depth": 0.5,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_table",
+  "name": "Small Table",
+  "description": "A small square kitchen table for two. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SmallTable"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "table"
+  ],
+  "icon": "ST",
+  "color": "#9A7048",
+  "art": {
+   "shape": "table",
+   "colors": [
+    "#9A7048",
+    "#7A5634"
+   ],
+   "p": {
+    "kind": 0,
+    "w": 0.8,
+    "d": 0.6,
+    "h": 0.74
+   }
+  },
+  "furniture": {
+   "kind": "table",
+   "width": 0.8,
+   "depth": 0.6,
+   "height": 0.74
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "snake_plant",
+  "name": "Snake Plant",
+  "description": "Stiff banded leaves standing straight up out of the pot. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SnakePlant"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "SP",
+  "color": "#3A3A3E",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#3A3A3E",
+    "#3E6A3A"
+   ],
+   "p": {
+    "kind": 3,
+    "h": 0.7
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.35,
+   "depth": 0.35,
+   "height": 0.7
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_counter",
+  "name": "Steel Counter",
+  "description": "An open stainless worktable from a restaurant kitchen. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SteelCornerCounter",
+   "Base.Mov_SteelCounter"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "counter",
+   "furniture"
+  ],
+  "icon": "SC",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "counter",
+   "colors": [
+    "#B8BCC2",
+    "#C9CDD2"
+   ],
+   "p": {
+    "w": 0.8,
+    "steel": 1
+   }
+  },
+  "furniture": {
+   "kind": "counter",
+   "width": 0.8,
+   "depth": 0.6,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "weeping_fig",
+  "name": "Weeping Fig",
+  "description": "A small indoor tree in a big pot. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Ficus"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "WF",
+  "color": "#8A8A82",
+  "art": {
+   "shape": "potted_plant",
+   "colors": [
+    "#8A8A82",
+    "#3E7A34",
+    "#6E5A44"
+   ],
+   "p": {
+    "kind": 1,
+    "h": 1.4
+   }
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 0.8,
+   "depth": 0.8,
+   "height": 1.4
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_chair",
+  "name": "Wooden Chair",
+  "description": "A sturdy wooden chair with a slatted back. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DarkWoodenChair",
+   "Base.Mov_PurpleWoodenChair",
+   "Base.Mov_RedWoodenChair",
+   "Base.Mov_WhiteWoodenChair",
+   "Base.Mov_WoodenChair"
+  ],
+  "maxStack": 1,
+  "weight": 5.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "WC",
+  "color": "#7A5634",
+  "art": {
+   "shape": "chair",
+   "colors": [
+    "#7A5634",
+    "#7A5634"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.44,
+   "depth": 0.44,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_counter",
+  "name": "Wooden Counter",
+  "description": "A wooden kitchen cupboard with a dark worktop. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BirchCounter",
+   "Base.Mov_DarkCounter",
+   "Base.Mov_OakCounter",
+   "Base.Mov_PineCounter",
+   "Base.Mov_WoodenCounter"
+  ],
+  "maxStack": 1,
+  "weight": 42.0,
+  "maxDurability": 0,
+  "tags": [
+   "counter",
+   "furniture"
+  ],
+  "icon": "WC",
+  "color": "#A88458",
+  "art": {
+   "shape": "counter",
+   "colors": [
+    "#A88458",
+    "#4A4642",
+    "#2E2A26"
+   ],
+   "p": {
+    "w": 0.8
+   }
+  },
+  "furniture": {
+   "kind": "counter",
+   "width": 0.8,
+   "depth": 0.62,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_stool",
+  "name": "Wooden Stool",
+  "description": "A three-legged wooden stool. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WoodenStool"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "seat"
+  ],
+  "icon": "WS",
+  "color": "#8A6A44",
+  "art": {
+   "shape": "stool",
+   "colors": [
+    "#8A6A44",
+    "#9A7A54"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "seat",
+   "width": 0.36,
+   "depth": 0.36,
+   "height": 0.46
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.2,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ }
+]

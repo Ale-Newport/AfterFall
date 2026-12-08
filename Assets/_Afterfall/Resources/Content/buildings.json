@@ -1203,5 +1203,23 @@
     "maxSlopeDegrees": 35,
     "buildable": false,
     "fromItem": true
+  },
+  {
+    "id": "placed_furniture",
+    "name": "Furniture",
+    "description": "A piece of furniture set down from the backpack. Near the settlement's storage it makes the place more of a home. Hold X to pack it up again.",
+    "category": "Furniture",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 40,
+    "sizeX": 0.6,
+    "sizeY": 0.9,
+    "sizeZ": 0.6,
+    "visual": "furniture",
+    "color": "#8A6240",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true
   }
 ]

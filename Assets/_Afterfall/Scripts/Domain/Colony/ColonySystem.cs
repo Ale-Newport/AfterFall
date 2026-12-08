@@ -287,13 +287,16 @@ namespace Afterfall.Domain.Colony
                 if (o.Recruited && !o.Leaving && o.Activity != ColonistActivity.Down) living++;
             if (living == 0) return;
             var comforts = new HashSet<string>(StringComparer.Ordinal);
-            foreach (Structure st in PlayerStorages())
+            List<Structure> storages = PlayerStorages();
+            foreach (Structure st in storages)
                 foreach (KeyValuePair<string, int> kv in st.Storage.Totals())
                 {
                     ItemDefinition d = _content.Items.Get(kv.Key);
                     if (d?.Consumable?.Hunger > 0f || d?.Food?.EffectiveHunger > 0f) food += kv.Value;
                     if (d?.Comfort != null) comforts.Add(d.Comfort.Kind);
                 }
+            // Furniture counts where it stands, near the settlement's storage: a chair in a crate is no seat.
+            FurnitureRules.Gather(_world, _content, storages, comforts);
             bool powered = SettlementPowered != null && SettlementPowered();
             foreach (EntityId id in SortedColonists())
             {

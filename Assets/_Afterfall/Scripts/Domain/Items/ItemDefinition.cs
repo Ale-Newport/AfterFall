@@ -230,6 +230,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A camera: photographs to a roll, and the film it is loaded with (<see cref="CameraRules"/>); null otherwise.</summary>
         public CameraStats Camera { get; set; }
 
+        /// <summary>A piece of furniture, set down whole at a settlement (<see cref="FurnitureRules"/>); null otherwise.</summary>
+        public FurnitureStats Furniture { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

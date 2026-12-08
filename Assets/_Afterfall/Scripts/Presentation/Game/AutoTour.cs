@@ -263,6 +263,7 @@ namespace Afterfall.Presentation
             yield return LocksScene(gc, town);
             yield return RadiosScene(gc, town);
             yield return DevicesScene(gc, town);
+            yield return FurnitureScene(gc, town);
             yield return WeatherScene(gc, town);
             yield return GearScene(gc, town);
 
@@ -1187,8 +1188,10 @@ namespace Afterfall.Presentation
             StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
             yield return Seconds(0.3f);
             yield return Capture("21a2_an_umbrella_in_the_rain");
-            Check(!s.Player.Sheltered && under > bare,
-                $"An umbrella held up in the rain keeps its chill off: {bare:0.0} °C felt without it, {under:0.0} °C under it");
+            bool overhead = gc.Player.Rig.HoldsUmbrellaUp && gc.Player.Rig.Hand.position.y > gc.Player.transform.position.y + 1.1f;
+            Check(!s.Player.Sheltered && under > bare && overhead,
+                $"An umbrella held up in the rain keeps its chill off: {bare:0.0} °C felt without it, {under:0.0} °C under it" +
+                (overhead ? ", held open over the head" : $" (not held open overhead: the hand {gc.Player.Rig.Hand.position.y - gc.Player.transform.position.y:0.00} m up)"));
             bag.TryRemove("umbrella", 1);
             s.Player.SelectedHotbar = handBefore;
 

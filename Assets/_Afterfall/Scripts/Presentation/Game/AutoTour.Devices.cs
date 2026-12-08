@@ -153,7 +153,9 @@ namespace Afterfall.Presentation
             OpResult clockSet = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "alarm_clock"), clockAt, 0f, out Structure clock);
             bool wound = clock != null && clock.FuseAt >= 0.0;
             if (wound) clock.FuseAt = s.Now + 0.5;
-            StandAndLook(gc, spot - forward * 0.4f, clockAt + Vector3.up * 0.1f);
+            // Stood back and to one side, the camera looking down on it: the survivor is not in the way.
+            StandAndLook(gc, clockAt - forward * 2.2f - side * 0.8f, clockAt);
+            AimAt(gc, clockAt);
             start = Time.realtimeSinceStartup;
             while (clock != null && clock.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(4f)) yield return null;
             bool rang = clock != null && clock.EndsAt >= 0.0;

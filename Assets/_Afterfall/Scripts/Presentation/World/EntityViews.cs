@@ -394,6 +394,49 @@ namespace Afterfall.Presentation
             _padlockGo.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
         }
 
+        private string _furnitureItem = "";
+        private GameObject _furnitureModel;
+
+        /// <summary>
+        /// A piece of furniture set down (<c>FurnitureRules</c>): its own item model at its real size, standing as it was set
+        /// down; the hitbox fitted to it; and, when it is big enough to walk round, a box collider of its size that the
+        /// infected's paths are carved round too.
+        /// </summary>
+        public void RefreshFurniture(Structure s, ContentDatabase content)
+        {
+            if (Def.Id != FurnitureRules.Placed || s == null || _furnitureItem == (s.SourceItem ?? "")) return;
+            _furnitureItem = s.SourceItem ?? "";
+            if (_furnitureModel != null) Destroy(_furnitureModel);
+            _furnitureModel = null;
+            if (!content.Items.TryGet(_furnitureItem, out ItemDefinition item) || item.Furniture == null) return;
+            FurnitureStats f = item.Furniture;
+            _furnitureModel = new GameObject("Furniture");
+            _furnitureModel.layer = Layers.Structure;
+            _furnitureModel.transform.SetParent(transform, false);
+            ItemModelMeshes.Built built = ItemModelMeshes.For(item);
+            if (built != null)
+            {
+                _furnitureModel.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
+                _furnitureModel.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
+            }
+            Transform hit = transform.Find("Hitbox");
+            if (hit != null && hit.TryGetComponent(out BoxCollider aim))
+            {
+                aim.center = new Vector3(0f, Mathf.Max(0.3f, f.Height * 0.5f), 0f);
+                aim.size = new Vector3(Mathf.Max(0.6f, f.Width), Mathf.Max(0.6f, f.Height), Mathf.Max(0.6f, f.Depth));
+            }
+            if (!FurnitureRules.Solid(f)) return;
+            var box = _furnitureModel.AddComponent<BoxCollider>();
+            box.center = new Vector3(0f, f.Height * 0.5f, 0f);
+            box.size = new Vector3(f.Width, f.Height, f.Depth);
+            var obstacle = _furnitureModel.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            obstacle.carving = true;
+            obstacle.carveOnlyStationary = true;
+            obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            obstacle.center = box.center;
+            obstacle.size = box.size;
+        }
+
         private string _deviceItem = "";
         private GameObject _deviceModel;
         private Transform _deviceFx;

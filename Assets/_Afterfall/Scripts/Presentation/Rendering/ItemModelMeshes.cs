@@ -39,6 +39,23 @@ namespace Afterfall.Presentation
             return b;
         }
 
+        /// <summary>
+        /// The item drawn as another shape of the kit with its own colours and sizes (an umbrella opened in the hand), cached
+        /// per item and shape; null when the item has no art or the shape is unknown or failed.
+        /// </summary>
+        public static Built As(ItemDefinition item, string shape)
+        {
+            if (item?.Art == null || !ItemShapes.Has(shape)) return null;
+            string key = item.Id + "|" + shape;
+            if (Cache.TryGetValue(key, out Built b) && b.Mesh != null) return b;
+            var art = new ItemArt { Shape = shape, Colors = item.Art.Colors, P = item.Art.P, Mark = item.Art.Mark };
+            ItemModel model = ItemShapes.Build(art);
+            if (model.Fallback) return null;
+            b = ToUnity(model, "item " + key);
+            Cache[key] = b;
+            return b;
+        }
+
         /// <summary>A model from an art description alone (gallery), not cached.</summary>
         public static Built For(ItemArt art, string name) => ToUnity(ItemShapes.Build(art), name);
 

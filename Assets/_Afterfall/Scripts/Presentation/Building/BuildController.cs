@@ -63,6 +63,7 @@ namespace Afterfall.Presentation
             CreateGhost(def);
             _itemSlot = slot;
             _itemId = itemId;
+            GhostItemModel();
             _gc.Toast($"{verb} the {Names.Common(_gc.Session.Content.Items.NameOf(itemId))}: LMB place · R rotate · RMB/Esc cancel", Severity.Info);
         }
 
@@ -76,6 +77,7 @@ namespace Afterfall.Presentation
             CreateGhost(def);
             _itemSlot = slot;
             _itemId = _gc.Session.Player.Inventory.GetSlot(slot).ItemId;
+            GhostItemModel();
             _yaw = yaw;
             OpResult r;
             if (!Physics.Raycast(point + Vector3.up * 80f, Vector3.down, out RaycastHit hit, 160f, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore))
@@ -87,6 +89,41 @@ namespace Afterfall.Presentation
             }
             Cancel();
             return r;
+        }
+
+        /// <summary>The furniture being set down, or null: its model shows in the ghost and its size is the footprint.</summary>
+        private FurnitureStats GhostFurniture =>
+            _itemId != null && _gc.Session.Content.Items.TryGet(_itemId, out ItemDefinition item) ? item.Furniture : null;
+
+        /// <summary>A piece of furniture is aimed as itself: its own model, in the ghost's colours.</summary>
+        private void GhostItemModel()
+        {
+            if (_ghost == null || GhostFurniture == null) return;
+            ItemModelMeshes.Built built = ItemModelMeshes.For(_gc.Session.Content.Items.Get(_itemId));
+            if (built == null) return;
+            var go = new GameObject("Model");
+            go.transform.SetParent(_ghost.transform, false);
+            go.layer = Layers.Ghost;
+            go.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
+            var r = go.AddComponent<MeshRenderer>();
+            var mats = new Material[built.Materials.Length];
+            for (int i = 0; i < mats.Length; i++) mats[i] = _validMat;
+            r.sharedMaterials = mats;
+        }
+
+        /// <summary>Paints every material slot of a ghost renderer valid or invalid.</summary>
+        private void Tint(Renderer r, bool valid)
+        {
+            Material m = valid ? _validMat : _invalidMat;
+            Material[] now = r.sharedMaterials;
+            if (now.Length <= 1)
+            {
+                r.sharedMaterial = m;
+                return;
+            }
+            if (now[0] == m) return;
+            for (int i = 0; i < now.Length; i++) now[i] = m;
+            r.sharedMaterials = now;
         }
 
         public void Cancel()
@@ -179,7 +216,7 @@ namespace Afterfall.Presentation
             LastResult = _gc.Session.EvaluatePlacement(_def.Id, _probe);
             if (LastResult.Valid && DuplicateAt(pos)) LastResult.Reasons.Add("Something is already planned here.");
             bool valid = LastResult.Valid;
-            foreach (Renderer r in _ghost.GetComponentsInChildren<Renderer>()) r.sharedMaterial = valid ? _validMat : _invalidMat;
+            foreach (Renderer r in _ghost.GetComponentsInChildren<Renderer>()) Tint(r, valid);
         }
 
         private float _yawApplied;
@@ -260,7 +297,8 @@ namespace Afterfall.Presentation
                 MaxDistance = 12f
             };
 
-            Vector3 half = new Vector3(_def.SizeX, Mathf.Max(0.2f, _def.SizeY), _def.SizeZ) * 0.5f;
+            FurnitureStats piece = GhostFurniture;
+            Vector3 half = (piece != null ? new Vector3(piece.Width, Mathf.Max(0.2f, piece.Height), piece.Depth) : new Vector3(_def.SizeX, Mathf.Max(0.2f, _def.SizeY), _def.SizeZ)) * 0.5f;
             half = new Vector3(Mathf.Max(0.05f, half.x - 0.12f), Mathf.Max(0.05f, half.y - 0.08f), Mathf.Max(0.05f, half.z - 0.12f));
             Vector3 center = pos + Vector3.up * (half.y + 0.1f);
             int n = Physics.OverlapBoxNonAlloc(center, half, _overlaps, Quaternion.Euler(0, yaw, 0), Layers.PlacementBlockerMask, QueryTriggerInteraction.Ignore);

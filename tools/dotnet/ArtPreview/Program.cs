@@ -4,7 +4,7 @@
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- icons <outdir> [filter]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- all <outdir>
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- map <outdir> [seed]
-//   dotnet run -c Release --project tools/dotnet/ArtPreview -- items <outdir> [filter]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- items <outdir> [filter: parts of shape or item ids, comma-separated, or family:<name>]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- catalog <outdir>
 //
 // textures: for every Surface declared in the Art sources, <key>_lit.png (2x2 tiles, lit, mid-grey tint: check
@@ -196,7 +196,7 @@ internal static class Program
             var list = new List<(string id, IconCanvas icon)>();
             foreach (ShapeInfo shape in group.OrderBy(s => s.Name))
             {
-                if (filter != null && !shape.Name.Contains(filter)) continue;
+                if (!Matches(filter, shape.Name)) continue;
                 ItemModel model = ItemShapes.Build(new ItemArt { Shape = shape.Name });
                 list.Add((shape.Name, ItemIconRenderer.Render(model)));
                 Console.WriteLine($"shape {group.Key,-12} {shape.Name,-18} {model.Mesh.TriangleCount,6} tris{(model.Fallback ? "  BUILD FAILED" : "")}");
@@ -209,7 +209,7 @@ internal static class Program
             var list = new List<(string id, IconCanvas icon)>();
             foreach (ItemDefinition item in family.OrderBy(i => i.Id))
             {
-                if (filter != null && !item.Id.Contains(filter)) continue;
+                if (!Matches(filter, item.Id) && !Matches(filter, "family:" + item.Family)) continue;
                 ItemModel model = ItemShapes.Build(item);
                 IconCanvas icon = ItemIconRenderer.Render(model);
                 list.Add((item.Id, icon));
@@ -218,6 +218,18 @@ internal static class Program
             for (int page = 0; page * 64 < list.Count; page++)
                 Sheet(Path.Combine(outDir, $"catalog_{family.Key}{(page > 0 ? "_" + page : "")}.png"), list.Skip(page * 64).Take(64).ToList());
         }
+    }
+
+    /// <summary>
+    /// True when there is no filter or <paramref name="name"/> contains one of its comma-separated parts
+    /// ("chair,table", or "family:furniture" for a whole family).
+    /// </summary>
+    private static bool Matches(string filter, string name)
+    {
+        if (string.IsNullOrEmpty(filter)) return true;
+        foreach (string part in filter.Split(','))
+            if (part.Length > 0 && name.Contains(part)) return true;
+        return false;
     }
 
     /// <summary>Checks every catalogue item's model and writes item_visuals.json; returns 1 when any is broken.</summary>
@@ -237,6 +249,15 @@ internal static class Program
             ItemModel model = ItemShapes.Build(item);
             if (problem == null && hasArt && model.Fallback) problem = "model failed to build";
             if (problem == null && !model.Mesh.IsWellFormed(out string why)) problem = why;
+            if (problem == null && hasArt && item.Furniture != null)
+            {
+                // A piece of furniture stands at its own size: the model must fill the box the survivor walks round.
+                model.Mesh.Bounds(out P3 lo, out P3 hi);
+                FurnitureStats f = item.Furniture;
+                float mw = hi.X - lo.X, md = hi.Z - lo.Z, mh = hi.Y - lo.Y;
+                if (Math.Abs(mh - f.Height) > 0.25f * f.Height + 0.05f || mw > f.Width * 1.3f + 0.05f || md > f.Depth * 1.3f + 0.05f || mw < f.Width * 0.6f || md < f.Depth * 0.6f)
+                    problem = $"the model is {mw:0.00} × {md:0.00} × {mh:0.00} m, the piece {f.Width:0.00} × {f.Depth:0.00} × {f.Height:0.00} m";
+            }
             IconCanvas icon = ItemIconRenderer.Render(model, 64);
             float coverage = 0f;
             for (int i = 3; i < icon.Px.Length; i += 4) coverage += icon.Px[i];

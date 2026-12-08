@@ -505,6 +505,17 @@ rain's chill off like a waterproof coat (`WearRules.FeltTemperature`); a storm's
 later, a racket heard 35 m away for 15 s that lures the infected, then stops and stays where it is, to be picked up
 (packed up, even while ticking or ringing) and set again.
 
+**Furniture** (`FurnitureStats`, `FurnitureRules`, building `placed_furniture`). A chair, stool, bench or futon (`seat`),
+a table (`table`), a kitchen counter (`counter`) or a potted plant (`plant`) is carried whole, one piece at a time, set
+down from the backpack where it is aimed ("Set down"; the ghost is the piece itself, its footprint the piece's size) and
+packed up whole again (hold X). Set down within 30 m of a storage the colonists use, it makes the settlement more of a
+home: each kind cheers them once (`seating` and `tables` 2 points, `counters` and `plants` 1); kept in a crate it cheers
+nobody. The view shows the item's own model at its real size; a piece at least 0.35 m high and across is solid, so the
+survivor walks round it and the infected's paths are carved round it. Wooden, upholstered and metal pieces are built
+at the workbench from planks, nails, cloth and steel; the rest are found in shops, offices, barns and workshops. The
+reference's colour variants of one piece are one AFTERFALL item with its own colours; pieces not yet modelled
+(storage, appliances, lamps, beds, wall decorations, signs and the rest) stay deferred to later batches.
+
 **Fire extinguishers** (`ExtinguisherStats`, `ExtinguisherRules`, `GameSession.Extinguish`). A burst of powder puts out
 everything burning in a strip in front of the survivor, 4 m long and 1.5 m either side: a campfire or stove (its fuel
 stays; it must be lit again) and the burning fuel of a fire device. Smoke and blasts are untouched. A full extinguisher

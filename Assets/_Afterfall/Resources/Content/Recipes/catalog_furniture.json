@@ -1,0 +1,313 @@
+[
+ {
+  "id": "build_armchair",
+  "name": "Armchair",
+  "inputs": [
+   "planks:4",
+   "nails:8",
+   "cloth:3"
+  ],
+  "outputs": [
+   "armchair:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_coffee_table",
+  "name": "Coffee Table",
+  "inputs": [
+   "planks:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "coffee_table:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_corner_counter",
+  "name": "Corner Counter",
+  "inputs": [
+   "planks:8",
+   "nails:16",
+   "stone:2"
+  ],
+  "outputs": [
+   "corner_counter:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_deck_chair",
+  "name": "Deck Chair",
+  "inputs": [
+   "planks:4",
+   "nails:4",
+   "cloth:2"
+  ],
+  "outputs": [
+   "deck_chair:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_dining_chair",
+  "name": "Dining Chair",
+  "inputs": [
+   "planks:4",
+   "nails:8",
+   "cloth:3"
+  ],
+  "outputs": [
+   "dining_chair:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_folding_chair",
+  "name": "Folding Chair",
+  "inputs": [
+   "metal_pipe:3",
+   "scrap_metal:2"
+  ],
+  "outputs": [
+   "folding_chair:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_futon",
+  "name": "Futon",
+  "inputs": [
+   "planks:8",
+   "nails:12",
+   "cloth:8"
+  ],
+  "outputs": [
+   "futon:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_kitchen_chair",
+  "name": "Kitchen Chair",
+  "inputs": [
+   "planks:4",
+   "nails:8"
+  ],
+  "outputs": [
+   "kitchen_chair:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_kitchen_counter",
+  "name": "Kitchen Counter",
+  "inputs": [
+   "planks:8",
+   "nails:16",
+   "stone:2"
+  ],
+  "outputs": [
+   "kitchen_counter:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_long_table",
+  "name": "Long Table",
+  "inputs": [
+   "planks:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "long_table:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_park_bench",
+  "name": "Park Bench",
+  "inputs": [
+   "planks:6",
+   "scrap_metal:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "park_bench:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_plank_bench",
+  "name": "Plank Bench",
+  "inputs": [
+   "planks:5",
+   "nails:10"
+  ],
+  "outputs": [
+   "plank_bench:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_small_table",
+  "name": "Small Table",
+  "inputs": [
+   "planks:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "small_table:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_steel_counter",
+  "name": "Steel Counter",
+  "inputs": [
+   "metal_pipe:4",
+   "scrap_metal:6"
+  ],
+  "outputs": [
+   "steel_counter:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_wooden_chair",
+  "name": "Wooden Chair",
+  "inputs": [
+   "planks:4",
+   "nails:8"
+  ],
+  "outputs": [
+   "wooden_chair:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_wooden_counter",
+  "name": "Wooden Counter",
+  "inputs": [
+   "planks:8",
+   "nails:16",
+   "stone:2"
+  ],
+  "outputs": [
+   "wooden_counter:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_wooden_stool",
+  "name": "Wooden Stool",
+  "inputs": [
+   "planks:2",
+   "nails:4"
+  ],
+  "outputs": [
+   "wooden_stool:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ }
+]

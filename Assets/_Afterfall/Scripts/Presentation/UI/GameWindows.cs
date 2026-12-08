@@ -653,6 +653,7 @@ namespace Afterfall.Presentation.UI
             if (d.Device != null) lines.Add("Device: " + DeviceRules.Describe(d.Device) + (DeviceRules.IsThrown(d.Device) ? " Hold it and attack to throw." : ""));
             if (d.Extinguisher != null)
                 lines.Add($"Fire extinguisher: {ExtinguisherRules.Describe(d.Extinguisher)}; {ExtinguisherRules.BurstsLeft(st, d)} left. Hold it and attack to spray.");
+            if (d.Furniture != null) lines.Add($"Furniture ({d.Furniture.Kind}): {FurnitureRules.Describe(d.Furniture)}");
             if (d.Camera != null)
                 lines.Add($"Camera: {CameraRules.Describe(d.Camera)}; {CameraRules.ShotsLeft(d, st)} left. Hold it and attack to take a photo.");
             if (UmbrellaRules.IsUmbrella(d)) lines.Add("Umbrella: held in the hand, it keeps the rain's chill off like a waterproof coat; a storm's wind turns it.");

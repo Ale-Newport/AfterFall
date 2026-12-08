@@ -26,6 +26,7 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "candle", ItemPose.Upright, MatGrounded(MiscCandle));
             Add(g, "lighter", ItemPose.Upright, MatGrounded(MiscLighter));
             Add(g, "umbrella", ItemPose.Handled, MiscUmbrella);
+            Add(g, "umbrella_open", ItemPose.Handled, (m, a) => MiscUmbrella(m, a, true));
             Add(g, "comb", ItemPose.Flat, MatGrounded(MiscComb));
             Add(g, "toothbrush", ItemPose.Flat, MatGrounded(MiscToothbrush));
             Add(g, "soap", ItemPose.Flat, MatGrounded(MiscSoap));
@@ -578,8 +579,13 @@ namespace Afterfall.Presentation.Art.Items
             Prim.RoundBox(m, at * Xf.Move(-w * 0.3f, h * 0.81f, 0f), w * 0.38f, h * 0.09f, d * 0.75f, 0.4f, button, 10);
         }
 
-        /// <summary>A furled umbrella held by its crook: P l (0.85 m). Colours: canopy, handle, tip and shaft metal.</summary>
-        private static void MiscUmbrella(ItemMesh m, ShapeArgs a)
+        /// <summary>
+        /// An umbrella held by its crook: P l (0.85 m), open (0 furled, 1 open: the canopy spread on its ribs, as held in the
+        /// rain; the shape "umbrella_open" is the same umbrella opened). Colours: canopy, handle, tip and shaft metal.
+        /// </summary>
+        private static void MiscUmbrella(ItemMesh m, ShapeArgs a) => MiscUmbrella(m, a, a.P("open", 0f) > 0.5f);
+
+        private static void MiscUmbrella(ItemMesh m, ShapeArgs a, bool open)
         {
             float l = MatSize(a, "l", 0.85f, 0.2f, 2f);
             Rgba canopy = a.C(0, "#3C5C9C"), handle = a.C(1, "#5A3520"), tip = a.C(2, "#C9CDD2");
@@ -592,6 +598,11 @@ namespace Afterfall.Presentation.Art.Items
                 hook[i] = new P3(-0.01f - R * MathF.Sin(t), -R + R * MathF.Cos(t), 0f);
             }
             Prim.Tube(m, Xf.Identity, hook, new[] { hr }, 10, handle);
+            if (open)
+            {
+                UmbrellaOpen(m, l, canopy, tip);
+                return;
+            }
             m.Surface = ItemSurface.Metal;
             Prim.Rod(m, Xf.Identity, new P3(l * 0.12f, 0f, 0f), new P3(l * 0.25f, 0f, 0f), l * 0.006f, 8, tip);
             Prim.Cylinder(m, Xf.Move(l * 0.23f, 0f, 0f) * Xf.RotZ(-90f), l * 0.011f, l * 0.03f, 10, tip);
@@ -609,6 +620,72 @@ namespace Afterfall.Presentation.Art.Items
             Prim.Torus(m, Xf.Move(x0 + (x1 - x0) * 0.5f, 0f, 0f) * Xf.RotZ(90f), rmax * 0.78f, l * 0.004f, 18, 4, canopy.Darker(0.25f));
             m.Surface = ItemSurface.Metal;
             Prim.Cone(m, Xf.Move(x1 - 0.005f, 0f, 0f) * Xf.RotZ(-90f), l * 0.006f, l * 0.002f, l * 0.08f + 0.005f, 8, tip);
+        }
+
+        /// <summary>
+        /// The open umbrella above its handle: a shaft along +X, a canopy of eight panels spread as a shallow dome on its ribs
+        /// (wider than the umbrella is long), the stretchers down to the runner, a ferrule on top. The canopy has an
+        /// underside of its own, as it is mostly seen from below.
+        /// </summary>
+        private static void UmbrellaOpen(ItemMesh m, float l, Rgba canopy, Rgba tip)
+        {
+            float rOpen = l * 0.58f, cap = l * 0.2f, top = l * 0.95f, runner = l * 0.62f;
+            float rs = (rOpen * rOpen + cap * cap) / (2f * cap), phiMax = MathF.Asin(rOpen / rs);
+            m.Surface = ItemSurface.Metal;
+            Prim.Rod(m, Xf.Identity, new P3(l * 0.12f, 0f, 0f), new P3(top, 0f, 0f), l * 0.0065f, 8, tip);
+            Prim.Cylinder(m, Xf.Move(runner, 0f, 0f) * Xf.RotZ(-90f), l * 0.012f, l * 0.035f, 10, tip);
+            Prim.Cone(m, Xf.Move(top, 0f, 0f) * Xf.RotZ(-90f), l * 0.008f, l * 0.003f, l * 0.06f, 8, tip);
+            // The point on the dome at polar angle phi (from the top) and azimuth ang, the panels sagging between the ribs.
+            Func<float, float, float, P3> dome = (phi, ang, drop) =>
+            {
+                float sag = 1f - 0.07f * (1f - MathF.Abs(MathF.Cos(ang * 4f))) * (phi / phiMax);
+                float r = rs * MathF.Sin(phi) * sag;
+                return new P3(top - rs * (1f - MathF.Cos(phi)) - drop, r * MathF.Cos(ang), r * MathF.Sin(ang));
+            };
+            const int rings = 10, around = 48;
+            m.Surface = ItemSurface.Fabric;
+            for (int side = 0; side < 2; side++)
+            {
+                // The top faces up and out; the underside, a hair below it, faces down and in.
+                float drop = side == 0 ? 0f : l * 0.004f, sign = side == 0 ? 1f : -1f;
+                Rgba c = side == 0 ? canopy : canopy.Darker(0.18f);
+                int first = m.VertexCount;
+                for (int i = 0; i < rings; i++)
+                {
+                    float phi = phiMax * (0.04f + 0.96f * i / (rings - 1f));
+                    for (int j = 0; j <= around; j++)
+                    {
+                        float ang = 2f * MathF.PI * j / around;
+                        P3 p = dome(phi, ang, drop);
+                        P3 n = new P3(MathF.Cos(phi), MathF.Sin(phi) * MathF.Cos(ang), MathF.Sin(phi) * MathF.Sin(ang)) * sign;
+                        m.Vertex(p, n, c);
+                    }
+                }
+                for (int i = 0; i < rings - 1; i++)
+                    for (int j = 0; j < around; j++)
+                    {
+                        int q = first + i * (around + 1) + j;
+                        m.Quad(q, q + 1, q + around + 2, q + around + 1);
+                    }
+                // The crown, closing the dome round the top of the shaft.
+                int centre = m.Vertex(new P3(top - drop, 0f, 0f), new P3(sign, 0f, 0f), c);
+                for (int j = 0; j < around; j++) m.Tri(centre, first + j, first + j + 1);
+            }
+            m.Surface = ItemSurface.Metal;
+            for (int k = 0; k < 8; k++)
+            {
+                float ang = k * MathF.PI / 4f;
+                // A rib under the canopy from the crown to the rim, its tip capped; a stretcher from the runner to mid-rib.
+                P3 prev = dome(0f, ang, l * 0.008f);
+                for (int i = 1; i <= 6; i++)
+                {
+                    P3 next = dome(phiMax * i / 6f, ang, l * 0.008f);
+                    Prim.Rod(m, Xf.Identity, prev, next, l * 0.0028f, 5, tip, false);
+                    prev = next;
+                }
+                Prim.Sphere(m, Xf.Move(prev.X, prev.Y, prev.Z), l * 0.006f, tip, 6);
+                Prim.Rod(m, Xf.Identity, new P3(runner, 0f, 0f), dome(phiMax * 0.55f, ang, l * 0.01f), l * 0.0024f, 5, tip, false);
+            }
         }
 
         /// <summary>A comb with coarse and fine teeth: P l (0.18 m), w (0.035), teeth (20, 8..60). Colours: plastic (tortoiseshell brown), unused, unused.</summary>

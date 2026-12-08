@@ -277,7 +277,7 @@ namespace Afterfall.Domain.Items
         public static string Verb(ItemDefinition item, bool past = false)
         {
             if (item?.Trap != null) return "Set";
-            if (item?.Device != null) return "Set down";
+            if (item?.Device != null || item?.Furniture != null) return "Set down";
             if (!string.IsNullOrEmpty(item?.Deploys)) return "Set up";
             if (IsTent(item)) return past ? "Pitched" : "Pitch";
             return past ? "Laid out" : "Lay out";
