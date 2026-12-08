@@ -35,6 +35,42 @@
   "category": "Furniture"
  },
  {
+  "id": "build_army_supply_crate",
+  "name": "Army Supply Crate",
+  "inputs": [
+   "planks:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "army_supply_crate:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_birch_drawers",
+  "name": "Birch Chest of Drawers",
+  "inputs": [
+   "planks:8",
+   "nails:16"
+  ],
+  "outputs": [
+   "birch_drawers:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_coffee_table",
   "name": "Coffee Table",
   "inputs": [
@@ -414,6 +450,24 @@
   "category": "Furniture"
  },
  {
+  "id": "build_oak_bookcase",
+  "name": "Oak Bookcase",
+  "inputs": [
+   "planks:10",
+   "nails:20"
+  ],
+  "outputs": [
+   "oak_bookcase:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_pallet_of_bricks",
   "name": "Pallet with Bricks",
   "inputs": [
@@ -462,6 +516,24 @@
    "hammer"
   ],
   "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_pine_cabinet",
+  "name": "Small Pine Cabinet",
+  "inputs": [
+   "planks:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "pine_cabinet:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
   "category": "Furniture"
  },
  {
@@ -530,6 +602,25 @@
   "station": "workbench",
   "tools": [
    "saw"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_small_chest",
+  "name": "Small Chest",
+  "inputs": [
+   "planks:4",
+   "nails:8",
+   "scrap_metal:1"
+  ],
+  "outputs": [
+   "small_chest:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
   ],
   "duration": 8.0,
   "category": "Furniture"
@@ -634,6 +725,23 @@
    "hammer"
   ],
   "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_wall_shelves",
+  "name": "Steel Wall Shelves",
+  "inputs": [
+   "scrap_metal:4",
+   "nails:6"
+  ],
+  "outputs": [
+   "wall_shelves:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 8.0,
   "category": "Furniture"
  },
  {

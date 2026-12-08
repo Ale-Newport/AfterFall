@@ -183,6 +183,9 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Yard and street pieces**: garden ornaments cheer the settlement as decorations, and a headstone gives it a place to
   remember the dead; bins, barrels, hay bales, road blocks, cones and pallets cheer nobody but can be set down where
   they are wanted, and the big ones block the infected's way.
+- **Storage furniture**: a chest of drawers, a cabinet, a locker, shelves or a safe set down at the settlement is its
+  storage like a crate, holding as much as the piece does; colonists use it and a padlock fits it. It is packed up only
+  when it is empty.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

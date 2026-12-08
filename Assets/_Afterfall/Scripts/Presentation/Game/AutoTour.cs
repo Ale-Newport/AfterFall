@@ -266,6 +266,7 @@ namespace Afterfall.Presentation
             yield return FurnitureScene(gc, town);
             yield return WallDecorScene(gc, town);
             yield return YardScene(gc, town);
+                yield return StorageScene(gc, town);
             yield return WeatherScene(gc, town);
             yield return GearScene(gc, town);
 

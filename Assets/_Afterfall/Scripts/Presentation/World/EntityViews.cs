@@ -404,7 +404,7 @@ namespace Afterfall.Presentation
         /// </summary>
         public void RefreshFurniture(Structure s, ContentDatabase content)
         {
-            if ((Def.Id != FurnitureRules.Placed && Def.Id != FurnitureRules.Hung) || s == null || _furnitureItem == (s.SourceItem ?? "")) return;
+            if (!FurnitureRules.IsFurniture(Def.Id) || s == null || _furnitureItem == (s.SourceItem ?? "")) return;
             _furnitureItem = s.SourceItem ?? "";
             if (_furnitureModel != null) Destroy(_furnitureModel);
             _furnitureModel = null;
@@ -663,8 +663,8 @@ namespace Afterfall.Presentation
                 return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}";
             }
             if (Def.IsDoor) return DoorPrompt(gc, s);
-            string own = !string.IsNullOrEmpty(s.SourceItem) ? (Def.Id == FurnitureRules.Hung ? "  · [Hold X] Take down" : "  · [Hold X] Pack up") : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
-            if (!string.IsNullOrEmpty(s.SourceItem) && s.Storage != null)
+            string own = !string.IsNullOrEmpty(s.SourceItem) ? (Def.Id == FurnitureRules.Hung || Def.Id == FurnitureRules.HungStorage ? "  · [Hold X] Take down" : "  · [Hold X] Pack up") : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
+            if (!string.IsNullOrEmpty(s.SourceItem) && s.Storage != null && !FurnitureRules.IsStorage(Def.Id))
             {
                 // A trap: what it holds, and whether it is baited.
                 TrapStats trap = TrapRules.StatsOf(gc.Session.Content, s);
@@ -695,7 +695,7 @@ namespace Afterfall.Presentation
             }
             string padlocked = s.StorageLocked ? " (padlocked)" : "";
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
-            if (s.Storage != null) return $"[E] Open {Def.Name}{padlocked}{own}";
+            if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
             if (s.Heater != null) return $"[E] Tend {Def.Name} — {s.Heater.Status}{own}";
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
@@ -709,6 +709,9 @@ namespace Afterfall.Presentation
             if (!string.IsNullOrEmpty(s.SourceItem)) return $"{gc.Session.Content.Items.NameOf(s.SourceItem)}{own}";
             return $"{Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){own}";
         }
+
+        /// <summary>What a store is called: a storage piece of furniture by its own name ("Filing Cabinet"), the rest by their building.</summary>
+        private string StorageName(Structure s) => FurnitureRules.IsStorage(Def.Id) && s.Storage != null ? s.Storage.Label : Def.Name;
 
         public void Interact(GameController gc)
         {
@@ -762,7 +765,7 @@ namespace Afterfall.Presentation
                 // Step up to it and put a hand on the shelf or the top, then search there; each thing
                 // taken out is reached for again.
                 gc.Player.TakeFrom(TakePoint(gc.Player.transform.position), true);
-                gc.Ui.OpenContainer(s.Storage.Id, Def.Name, () =>
+                gc.Ui.OpenContainer(s.Storage.Id, StorageName(s), () =>
                 {
                     if (this != null) gc.Player.TakeFrom(TakePoint(gc.Player.transform.position), true);
                 });

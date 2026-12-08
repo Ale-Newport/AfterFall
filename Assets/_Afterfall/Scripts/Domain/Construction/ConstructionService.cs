@@ -126,7 +126,13 @@ namespace Afterfall.Domain.Construction
             ItemCatalog catalog = content.Items;
 
             if (def.Storage != null && s.Storage == null)
-                s.Storage = new Inventory(idForRole("storage"), catalog, def.Storage.Slots, def.Storage.MaxWeight, null, def.Name);
+            {
+                // A storage piece of furniture holds what its item says, under the item's own name.
+                FurnitureStats piece = FurnitureRules.StatsOf(content, s);
+                int slots = piece != null && piece.Slots > 0 ? piece.Slots : def.Storage.Slots;
+                string label = piece != null ? catalog.NameOf(s.SourceItem) : def.Name;
+                s.Storage = new Inventory(idForRole("storage"), catalog, slots, def.Storage.MaxWeight, null, label);
+            }
 
             if (def.Machine != null && s.Machine == null)
             {
@@ -340,6 +346,12 @@ namespace Afterfall.Domain.Construction
             bool clock = DeviceRules.StatsOf(_content, s)?.Trigger == DeviceRules.Clock;
             if (!clock && (s.FuseAt >= 0.0 || s.EndsAt >= 0.0)) return OpResult.Fail("going_off", "Too late: it is going off!");
             string name = Names.Common(_content.Items.NameOf(s.SourceItem));
+            // A chest of drawers or a locker comes up only empty and unlocked: what it keeps is the settlement's.
+            if (FurnitureRules.IsStorage(s.DefId))
+            {
+                if (LockRules.Padlocked(s)) return OpResult.Fail("padlocked", $"Take the padlock off the {name} first.");
+                if (s.Storage != null && !s.Storage.IsEmpty) return OpResult.Fail("not_empty", $"Empty the {name} first.");
+            }
             if (s.Storage != null && to != null) InventoryTransfers.TransferAll(s.Storage, to);
             SpillContents(s);
             bool durable = _content.Items.TryGet(s.SourceItem, out ItemDefinition item) && item.HasDurability;

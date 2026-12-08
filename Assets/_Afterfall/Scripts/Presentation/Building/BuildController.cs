@@ -324,7 +324,7 @@ namespace Afterfall.Presentation
             Vector3 n = hit.normal;
             if (Mathf.Abs(n.y) > 0.42f) return false;
             if (hit.collider.GetComponentInParent<StructureView>() is StructureView sv && sv.Def != null
-                && (sv.Def.Id == FurnitureRules.Placed || sv.Def.Id == FurnitureRules.Hung || sv.Def.Id == DeviceRules.PlacedDevice)) return false;
+                && (FurnitureRules.IsFurniture(sv.Def.Id) || sv.Def.Id == DeviceRules.PlacedDevice)) return false;
             n.y = 0f;
             n.Normalize();
             yaw = Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg;

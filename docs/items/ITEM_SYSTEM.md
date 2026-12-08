@@ -527,6 +527,16 @@ street bin and a street mailbox are made at the workbench. Every piece of furnit
 the validator refuses one heavier than the survivor can carry (`PlayerState.CarryMaxKg`, 55 kg): the road block is the
 hollow plastic kind and the dumpster a plastic four-wheeled bin.
 
+**Storage furniture** (`storage`, `FurnitureStats.Slots`). Chests of drawers and a dresser with its mirror, cabinets, a
+tool chest, a small chest, an army footlocker and a supply crate, a filing cabinet, a steel locker, shelves, a magazine
+rack, shop shelving, a standing safe and a stack of shopping baskets are set down as `placed_storage`; a first-aid box,
+a wall cabinet and wall shelves hang on a wall as `hung_storage`. Set down, a piece holds as many stacks as its item
+says (`StructureFactory.InitializeComponents` sizes the store from the item, under the item's name, and a save keeps
+both) and is the settlement's storage like a crate, not the survivor's gear (`Structure.IsGear`): colonists keep goods
+in it, it can be designated, and a padlock fits it. It cheers nobody, and it is packed up only when empty and
+unpadlocked ("Empty the filing cabinet first."). A small chest, a pine cabinet, a chest of drawers, a bookcase, wall
+shelves and a supply crate are made at the workbench.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

@@ -1223,6 +1223,49 @@
     "fromItem": true
   },
   {
+    "id": "placed_storage",
+    "name": "Storage Furniture",
+    "description": "A chest of drawers, a cabinet, a locker or shelves set down from the backpack: the settlement's storage, holding as much as the piece does. Hold X to pack it up again once it is empty.",
+    "category": "Storage",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 60,
+    "sizeX": 0.8,
+    "sizeY": 1.0,
+    "sizeZ": 0.5,
+    "visual": "furniture",
+    "color": "#8A6240",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true,
+    "storage": {
+      "slots": 8
+    }
+  },
+  {
+    "id": "hung_storage",
+    "name": "Wall Storage",
+    "description": "A wall cabinet, a first-aid box or shelves hung on a wall: the settlement's storage, holding as much as the piece does. Hold X to take it down again once it is empty.",
+    "category": "Storage",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 40,
+    "sizeX": 0.6,
+    "sizeY": 0.6,
+    "sizeZ": 0.25,
+    "visual": "furniture",
+    "color": "#8A6240",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 90,
+    "buildable": false,
+    "fromItem": true,
+    "mount": "wall",
+    "storage": {
+      "slots": 4
+    }
+  },
+  {
     "id": "hung_decor",
     "name": "Wall Decoration",
     "description": "A picture, mirror, clock or trophy hung on a wall. Near the settlement's storage it makes the place more of a home. Hold X to take it down again.",

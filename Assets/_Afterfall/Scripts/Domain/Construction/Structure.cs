@@ -85,8 +85,11 @@ namespace Afterfall.Domain.Construction
         /// <summary>A device that has gone off: when its fire, smoke or noise is over and it is gone (-1: not gone off).</summary>
         public double EndsAt { get; set; } = -1.0;
 
-        /// <summary>Set up from an item rather than built: gear, never settlement storage.</summary>
-        public bool IsGear => !string.IsNullOrEmpty(SourceItem);
+        /// <summary>
+        /// Set up from an item rather than built: gear, never settlement storage. A storage piece of furniture (a chest of
+        /// drawers, a locker) is the exception: set down, it is the settlement's storage like a crate.
+        /// </summary>
+        public bool IsGear => !string.IsNullOrEmpty(SourceItem) && !Items.FurnitureRules.IsStorage(DefId);
 
         /// <summary>
         /// A seeded fitting whose contents have changed since it was generated (a world that streams in

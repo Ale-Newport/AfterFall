@@ -5,6 +5,8 @@ using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
+using Afterfall.Persistence;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -55,8 +57,9 @@ namespace Afterfall.Tests.EditMode
                 CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
                 Assert.AreEqual(FurnitureRules.BuildingOf(d.Furniture), d.Deploys, d.Id);
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
-                if (d.Furniture.Kind != FurnitureRules.Fixture) Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
-                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture: no comfort");
+                if (d.Furniture.Kind != FurnitureRules.Fixture && d.Furniture.Kind != FurnitureRules.Storage)
+                    Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
+                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture or a store: no comfort");
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 if (FurnitureRules.OnWall(d.Furniture))
@@ -211,6 +214,87 @@ namespace Afterfall.Tests.EditMode
             Assert.IsNotNull(mount, "a cow skull is mounted on a shield");
             Assert.IsTrue(mount.Inputs.Any(i => i.ItemId == "cow_skull"), "from the cow skull");
             Assert.IsFalse(s.Content.Recipes.Values.Any(r => r.Inputs.Any(i => i.ItemId == "mounted_cow_skull")), "a mounted trophy is not broken up for bone");
+        }
+
+        private static GameSession RoundTrip(GameSession s)
+        {
+            string text = SaveSerializer.Serialize(s.World, "furniture", 0);
+            WorldState w = SaveSerializer.Deserialize(text, TestSupport.Content, new List<string>());
+            return new GameSession(TestSupport.Content, w);
+        }
+
+        [Test]
+        public void AChestOfDrawersSetDown_KeepsTheSettlementsGoods_AndComesUpOnlyEmptyAndUnlocked()
+        {
+            GameSession s = Quiet(7113);
+            Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            ItemDefinition def = s.Content.Items.Get("birch_drawers");
+            Assert.AreEqual(FurnitureRules.PlacedStorage, def.Deploys);
+            Assert.IsTrue(bag.TryAdd("birch_drawers", 1));
+            Vec3 at = crate.Position + new Vec3(0f, 0f, 3f);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "birch_drawers"), at, 0f, new PlacementProbe(), out Structure chest).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedStorage, chest.DefId);
+            Assert.IsNotNull(chest.Storage, "set down, it holds things");
+            Assert.AreEqual(def.Furniture.Slots, chest.Storage.SlotCount);
+            Assert.AreEqual("Birch Chest of Drawers", chest.Storage.Label);
+            Assert.IsFalse(chest.IsGear, "it is the settlement's storage, not the survivor's gear");
+            Assert.IsTrue(s.SetStorageAccepts(chest.Id, ItemCategory.FoodMedicine, false).Ok, "it can be designated like a crate");
+
+            // What is put in it stays, through a save, and it will not come up while it holds anything.
+            Assert.IsTrue(bag.TryAdd("planks", 6));
+            Assert.IsTrue(InventoryTransfers.TryTransfer(bag, chest.Storage, "planks", 6).Ok);
+            OpResult full = s.Construction.PackUp(chest, bag);
+            Assert.IsFalse(full.Ok);
+            StringAssert.Contains("Empty the", full.Message);
+            Assert.AreEqual(6, chest.Storage.Count("planks"));
+            s = RoundTrip(s);
+            chest = s.World.Structures[chest.Id];
+            bag = s.Player.Inventory;
+            Assert.AreEqual(def.Furniture.Slots, chest.Storage.SlotCount);
+            Assert.AreEqual(6, chest.Storage.Count("planks"));
+            Assert.AreEqual("Birch Chest of Drawers", chest.Storage.Label);
+
+            // Emptied, a padlock fits it like a crate's and holds it down until it is taken off.
+            Assert.IsTrue(InventoryTransfers.TryTransfer(chest.Storage, bag, "planks", 6).Ok);
+            s.Player.Position = chest.Position + new Vec3(0f, 0f, 1f);
+            Assert.IsTrue(bag.TryAdd("combination_padlock", 1));
+            OpResult fit = s.FitPadlock(chest.Id, Slot(s, "combination_padlock"));
+            Assert.IsTrue(fit.Ok, fit.Message);
+            OpResult locked = s.Construction.PackUp(chest, bag);
+            Assert.IsFalse(locked.Ok);
+            StringAssert.Contains("padlock", locked.Message);
+            s.Player.NextActionTime = 0;
+            Assert.IsTrue(s.SetPadlock(chest.Id, false).Ok);
+            s.Player.NextActionTime = 0;
+            OpResult off = s.TakeOffPadlock(chest.Id);
+            Assert.IsTrue(off.Ok, off.Message);
+            OpResult packed = s.Construction.PackUp(chest, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("birch_drawers"));
+            Assert.IsFalse(s.World.Structures.ContainsKey(chest.Id));
+        }
+
+        [Test]
+        public void AWallCabinet_HangsOnAWall_AndHoldsWhatItSays()
+        {
+            GameSession s = Quiet(7117);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            ItemDefinition def = s.Content.Items.Get("wall_cabinet");
+            Assert.AreEqual(FurnitureRules.HungStorage, def.Deploys);
+            Assert.IsTrue(bag.TryAdd("wall_cabinet", 1));
+            Vec3 at = s.Player.Position + new Vec3(2f, 1.4f, 0f);
+            Assert.IsFalse(s.PlaceFromItem(Slot(s, "wall_cabinet"), at, 0f, new PlacementProbe(), out _).Ok, "not on thin air");
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "wall_cabinet"), at, 0f, new PlacementProbe { OnWall = true }, out Structure cab).Ok);
+            Assert.AreEqual(FurnitureRules.HungStorage, cab.DefId);
+            Assert.AreEqual(def.Furniture.Slots, cab.Storage.SlotCount);
+            Assert.IsFalse(FurnitureRules.Solid(def.Furniture));
+            StringAssert.Contains($"holds {def.Furniture.Slots} stacks", FurnitureRules.Describe(def.Furniture));
+            OpResult down = s.Construction.PackUp(cab, bag);
+            Assert.IsTrue(down.Ok, down.Message);
+            StringAssert.StartsWith("Took down", down.Message);
         }
 
         [Test]

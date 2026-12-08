@@ -2486,6 +2486,66 @@ _fur(["mov_trophy"], "trophy_cup", "Trophy Cup", "decor", (0.24, 0.16, 0.4), 1.5
 _fur(["mov_clothes_stand"], "clothes_rack", "Clothes Rack", "fixture", (1.2, 0.5, 1.46), 12.0, "clothes_rack", ["#3A4A6A"], {},
      [("store", 0.03), ("wardrobe", 0.02)], "A chrome rail on wheels with clothes on hangers.", material="metal")
 
+# Batch 24: storage furniture. Set down (or hung) at a settlement, a piece holds `slots` stacks and is the settlement's
+# storage like a crate: colonists keep goods in it and a padlock fits it. It packs up only when empty.
+def _store(keys, fid, name, size, weight, shape, colors, slots, p=None, loot=(), desc="", material="wood", recipe=None, mount="floor"):
+    w, d, h = size
+    _fur(keys, fid, name, "storage", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material, recipe,
+         mount)
+    FURNITURE[fid]["slots"] = slots
+
+
+_store(["mov_birch_drawers"], "birch_drawers", "Birch Chest of Drawers", (0.9, 0.48, 0.85), 32.0, "dresser", ["#D8B888", "#B8A070"], 8,
+       {"kind": 0}, [("wardrobe", 0.02)], "A pale birch chest of four drawers with bar pulls.",
+       recipe=([("planks", 8), ("nails", 16)], ("saw", "hammer")))
+_store(["mov_birch_drawers_mirror"], "birch_dresser", "Birch Dresser with Mirror", (1.0, 0.48, 1.75), 40.0, "dresser",
+       ["#D8B888", "#B8A070"], 8, {"kind": 1}, [("wardrobe", 0.015)],
+       "A birch dresser of four drawers, a framed mirror standing at the back of its top.")
+_store(["mov_dark_fancy_drawers"], "carved_dresser", "Carved Dark Dresser", (1.1, 0.52, 0.95), 45.0, "dresser", ["#4A2E20", "#C8A048"], 10,
+       {"kind": 2}, [("wardrobe", 0.008)], "A dark carved dresser on bun feet, two small drawers over three, with brass knobs.")
+_store(["mov_fancy_chestnut_drawers"], "chestnut_tallboy", "Chestnut Tallboy", (0.8, 0.5, 1.4), 45.0, "dresser", ["#8A4E2A", "#C8A048"], 12,
+       {"kind": 3}, [("wardrobe", 0.008)], "A tall chestnut chest of six drawers with brass pulls.")
+_store(["mov_fancy_drawers"], "white_dresser", "White Painted Dresser", (1.0, 0.48, 0.95), 36.0, "dresser", ["#ECE8DE", "#C8A048"], 6,
+       {"kind": 4}, [("wardrobe", 0.015)], "A white painted chest of three drawers on turned legs, with brass knobs.")
+_store(["mov_cabinet_medical"], "medicine_cabinet", "Medicine Cabinet", (0.8, 0.4, 1.8), 45.0, "tall_cabinet", ["#E8E8E2", "#9AA0A6"], 10,
+       {"kind": 0}, [("medical", 0.02)], "A white steel cabinet with glazed doors over shelves of bottles, a drawer below.", material="metal")
+_store(["mov_pine_cabinet_small"], "pine_cabinet", "Small Pine Cabinet", (0.6, 0.35, 0.9), 18.0, "tall_cabinet", ["#D8B070", "#8A6A40"], 6,
+       {"kind": 1}, [("general", 0.02)], "A small pine cabinet of two panelled doors.",
+       recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
+_store(["mov_cabinet_tool"], "tool_chest", "Tool Chest", (0.7, 0.45, 1.0), 50.0, "tool_chest", ["#B8302A", "#C8CCD0"], 10, {},
+       [("workshop", 0.02)], "A red mechanic's chest of shallow drawers on castors, a lidded box on top.", material="metal")
+_store(["mov_chest_small"], "small_chest", "Small Chest", (0.7, 0.4, 0.45), 12.0, "small_chest", ["#8A5E3A", "#3A3A3C"], 6, {"kind": 0},
+       [("general", 0.02), ("barn", 0.02)], "A wooden chest with a rounded lid, iron straps and a hasp.",
+       recipe=([("planks", 4), ("nails", 8), ("scrap_metal", 1)], ("saw", "hammer")))
+_store(["mov_military_locker"], "army_footlocker", "Army Footlocker", (0.8, 0.45, 0.4), 15.0, "small_chest", ["#4E5A3A", "#B8A060"], 8,
+       {"kind": 1}, [("wardrobe", 0.005), ("barn", 0.005)], "An olive footlocker with brass corners, for the foot of a barracks bed.")
+_store(["mov_file_cabinet"], "filing_cabinet", "Filing Cabinet", (0.47, 0.62, 1.32), 35.0, "file_cabinet", ["#E4E2DA", "#A8ACB0"], 8, {},
+       [("office", 0.03)], "A steel filing cabinet of four drawers, each with a label holder.", material="metal")
+_store(["mov_first_aid_cabinet"], "first_aid_box", "First Aid Box", (0.4, 0.15, 0.5), 5.0, "first_aid_box", ["#F2F2EE", "#C8302A"], 4, {},
+       [("medical", 0.02)], "A white steel box with a red cross on its door, for fixing to a wall.", material="metal", mount="wall")
+_store(["mov_locker_metal"], "steel_locker", "Steel Locker", (0.4, 0.5, 1.8), 30.0, "locker", ["#6A7A8A", "#B8BCC0"], 6, {"kind": 0},
+       [("workshop", 0.02)], "A tall grey steel locker, its door louvred at the top and the foot.", material="metal")
+_store(["mov_wall_locker"], "wall_cabinet", "Steel Wall Cabinet", (0.6, 0.25, 0.6), 12.0, "wall_cabinet", ["#3E6AA8", "#B8BCC0"], 4, {},
+       [("workshop", 0.02)], "A steel cabinet of two doors for hanging on a workshop wall.", material="metal", mount="wall")
+_store(["mov_oak_shelves"], "oak_bookcase", "Oak Bookcase", (0.9, 0.35, 1.8), 35.0, "shelf_unit", ["#A87A48", "#3A3A3C"], 10, {"kind": 0},
+       [("study", 0.02)], "Open oak shelves, a few books and a box left on them.",
+       recipe=([("planks", 10), ("nails", 20)], ("saw", "hammer")))
+_store(["mov_comics_shop_shelves"], "magazine_rack", "Magazine Rack", (0.9, 0.4, 1.6), 25.0, "shelf_unit", ["#E8E4DA", "#3A3A3C"], 8,
+       {"kind": 1}, [("store", 0.006)], "A shop's rack of sloped shelves, magazines and comics still on it face out.", material="metal")
+_store(["mov_trapezoid_shop_shelves"], "shop_shelving", "Shop Shelving", (1.0, 0.6, 1.5), 35.0, "shelf_unit", ["#D8D8D2", "#3A3A3C"], 12,
+       {"kind": 2}, [("store", 0.006)], "A run of stepped shop shelves between trapezoid ends.", material="metal")
+_store(["mov_wall_shelves_metal"], "wall_shelves", "Steel Wall Shelves", (0.9, 0.25, 0.6), 8.0, "wall_shelf", ["#8A9098"], 4, {},
+       [("workshop", 0.02)], "Two steel shelves on brackets, for a garage wall.", material="metal", mount="wall",
+       recipe=([("scrap_metal", 4), ("nails", 6)], ("hammer",)))
+_store(["mov_standing_vault"], "standing_safe", "Standing Safe", (0.6, 0.6, 1.2), 55.0, "standing_safe", ["#3A4A3E", "#C8A048"], 6, {}, [("office", 0.004)],
+       "A green steel safe on squat feet, a dial and a spoked handle on its door. Its combination went with its owner; it "
+       "stands open.", material="metal")
+_store(["mov_shopping_baskets"], "basket_stack", "Stack of Shopping Baskets", (0.46, 0.34, 0.5), 4.0, "basket_stack",
+       ["#C8302A", "#3A3A3C"], 4, {"n": 5}, [("store", 0.02)], "Five red plastic shopping baskets nested in a stack.", material="plastic")
+_store(["mov_military_crate"], "army_supply_crate", "Army Supply Crate", (0.9, 0.55, 0.5), 20.0, "supply_crate", ["#4E5A3A", "#E8DCA0"], 10, {},
+       [], "An olive crate of planks with rope handles and a pale band stencilled across its face.",
+       recipe=([("planks", 6), ("nails", 12)], ("saw", "hammer")))
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead"}
@@ -2520,7 +2580,16 @@ def furniture(c):
     it["icon"] = "".join(x[0] for x in spec["name"].split()[:2]).upper()
     it["art"] = {"shape": spec["shape"], "colors": list(spec["colors"]), "p": dict(spec["p"])}
     it["furniture"] = {"kind": spec["kind"], "width": w, "depth": d, "height": h}
-    if spec["mount"] == "wall":
+    lead = spec["desc"].rstrip(".") + ". " if spec["desc"] else ""
+    if spec["kind"] == "storage":
+        wall = spec["mount"] == "wall"
+        it["furniture"]["slots"] = spec["slots"]
+        if wall:
+            it["furniture"]["mount"] = "wall"
+        it["deploys"] = "hung_storage" if wall else "placed_storage"
+        it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} at a settlement, it holds {spec['slots']} stacks of its " \
+            "goods for your people; it is packed up only when empty."
+    elif spec["mount"] == "wall":
         it["furniture"]["mount"] = "wall"
         it["deploys"] = "hung_decor"
         it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \

@@ -1332,9 +1332,10 @@ namespace Afterfall.Tests
             /// </summary>
             public string Furnish(ItemDefinition def)
             {
-                bool fixture = def.Furniture.Kind == FurnitureRules.Fixture;
+                bool fixture = FurnitureRules.ComfortOf(def.Furniture) == null;
                 ComfortKind kind = ComfortStats.KindOf(FurnitureRules.ComfortOf(def.Furniture));
                 if (kind == null && !fixture) return $"no comfort kind for furniture '{def.Furniture.Kind}'";
+                bool store = def.Furniture.Kind == FurnitureRules.Storage;
                 _crate.Storage.ClearAll();
                 if (!_crate.Storage.TryAdd(def.Id, 1)) return "does not fit in the crate";
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
@@ -1356,6 +1357,16 @@ namespace Afterfall.Tests
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 bool ok = fixture || Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
+                if (store)
+                {
+                    // A store holds what it says and is the settlement's; it will not come up with anything in it.
+                    if (st.Storage == null || st.Storage.SlotCount != def.Furniture.Slots) return $"it holds {st.Storage?.SlotCount ?? 0} stacks, not {def.Furniture.Slots}";
+                    if (st.IsGear) return "it is the survivor's gear, not the settlement's storage";
+                    st.Storage.ClearAll();
+                    if (!st.Storage.TryAdd("stone", 1)) return "nothing could be put in it";
+                    if (_s.Construction.PackUp(st, bag).Ok) return "it was packed up with a stone in it";
+                    st.Storage.ClearAll();
+                }
                 OpResult packed = _s.Construction.PackUp(st, bag);
                 if (!packed.Ok) return "packing up was refused: " + packed.Message;
                 if (bag.Count(def.Id) != 1) return "it did not come back whole";

@@ -22,6 +22,7 @@
     "bar",
     "barrel",
     "basket",
+    "basket_stack",
     "basting_brush",
     "bat",
     "baton",
@@ -150,6 +151,7 @@
     "draw_plate",
     "drawer",
     "dress",
+    "dresser",
     "drill",
     "drink_can",
     "drum_stick",
@@ -174,11 +176,13 @@
     "fiber",
     "figurine",
     "file",
+    "file_cabinet",
     "fillet",
     "film_roll",
     "fire_bottle",
     "fire_hydrant",
     "fire_steel",
+    "first_aid_box",
     "first_aid_kit",
     "fish",
     "fishing_lure",
@@ -283,6 +287,7 @@
     "lightbulb",
     "lighter",
     "lipstick",
+    "locker",
     "log",
     "lollipop",
     "long_gun",
@@ -436,6 +441,7 @@
     "shears",
     "sheet",
     "sheet_metal",
+    "shelf_unit",
     "shell",
     "shield",
     "shingles",
@@ -451,6 +457,7 @@
     "sledgehammer",
     "sleeping_bag",
     "slice",
+    "small_chest",
     "smoke_detector",
     "smoking_pipe",
     "snow_globe",
@@ -471,6 +478,7 @@
     "spray_can",
     "spring",
     "stake",
+    "standing_safe",
     "staple_gun",
     "stapler",
     "steel_wool",
@@ -483,6 +491,7 @@
     "straw",
     "suitcase",
     "sunflower_head",
+    "supply_crate",
     "suture_kit",
     "sweater",
     "sword",
@@ -490,6 +499,7 @@
     "t_square",
     "table",
     "tail",
+    "tall_cabinet",
     "tank_top",
     "tape_measure",
     "tape_roll",
@@ -508,6 +518,7 @@
     "tire_pump",
     "tongs",
     "tongue_depressor",
+    "tool_chest",
     "tool_head",
     "toolbox",
     "toothbrush",
@@ -539,11 +550,13 @@
     "video_tape",
     "violin",
     "walkie_talkie",
+    "wall_cabinet",
     "wall_clock",
     "wall_flag",
     "wall_map",
     "wall_mirror",
     "wall_poster",
+    "wall_shelf",
     "wall_sign",
     "wallet",
     "wallpaper_roll",
@@ -1180,6 +1193,24 @@
       "handDrawn": false,
       "triangles": 864,
       "iconCoverage": 0.308,
+      "problem": null
+    },
+    "army_footlocker": {
+      "shape": "small_chest",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 420,
+      "iconCoverage": 0.368,
+      "problem": null
+    },
+    "army_supply_crate": {
+      "shape": "supply_crate",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 444,
+      "iconCoverage": 0.389,
       "problem": null
     },
     "assault_rifle": {
@@ -3036,6 +3067,15 @@
       "iconCoverage": 0.219,
       "problem": null
     },
+    "basket_stack": {
+      "shape": "basket_stack",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1644,
+      "iconCoverage": 0.407,
+      "problem": null
+    },
     "basketball": {
       "shape": "ball",
       "standIn": false,
@@ -3448,6 +3488,24 @@
       "handDrawn": false,
       "triangles": 617,
       "iconCoverage": 0.437,
+      "problem": null
+    },
+    "birch_drawers": {
+      "shape": "dresser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 440,
+      "iconCoverage": 0.478,
+      "problem": null
+    },
+    "birch_dresser": {
+      "shape": "dresser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 808,
+      "iconCoverage": 0.284,
       "problem": null
     },
     "birdbath": {
@@ -6564,6 +6622,15 @@
       "iconCoverage": 0.108,
       "problem": null
     },
+    "carved_dresser": {
+      "shape": "dresser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1056,
+      "iconCoverage": 0.495,
+      "problem": null
+    },
     "carved_mirror": {
       "shape": "wall_mirror",
       "standIn": false,
@@ -7012,6 +7079,15 @@
       "handDrawn": false,
       "triangles": 428,
       "iconCoverage": 0.324,
+      "problem": null
+    },
+    "chestnut_tallboy": {
+      "shape": "dresser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 624,
+      "iconCoverage": 0.335,
       "problem": null
     },
     "chicken": {
@@ -10956,6 +11032,15 @@
       "iconCoverage": 0.097,
       "problem": null
     },
+    "filing_cabinet": {
+      "shape": "file_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 204,
+      "iconCoverage": 0.292,
+      "problem": null
+    },
     "fire_axe_head": {
       "shape": "tool_head",
       "standIn": false,
@@ -11017,6 +11102,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.111,
+      "problem": null
+    },
+    "first_aid_box": {
+      "shape": "first_aid_box",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 60,
+      "iconCoverage": 0.407,
       "problem": null
     },
     "first_aid_kit_camping": {
@@ -18147,6 +18241,15 @@
       "iconCoverage": 0.319,
       "problem": null
     },
+    "magazine_rack": {
+      "shape": "shelf_unit",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 564,
+      "iconCoverage": 0.329,
+      "problem": null
+    },
     "magazine_rich": {
       "shape": "periodical",
       "standIn": false,
@@ -18703,6 +18806,15 @@
       "handDrawn": false,
       "triangles": 520,
       "iconCoverage": 0.102,
+      "problem": null
+    },
+    "medicine_cabinet": {
+      "shape": "tall_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1416,
+      "iconCoverage": 0.28,
       "problem": null
     },
     "medkit": {
@@ -19846,6 +19958,15 @@
       "handDrawn": false,
       "triangles": 886,
       "iconCoverage": 0.177,
+      "problem": null
+    },
+    "oak_bookcase": {
+      "shape": "shelf_unit",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 288,
+      "iconCoverage": 0.295,
       "problem": null
     },
     "oatmeal": {
@@ -21601,6 +21722,15 @@
       "handDrawn": false,
       "triangles": 1528,
       "iconCoverage": 0.295,
+      "problem": null
+    },
+    "pine_cabinet": {
+      "shape": "tall_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 244,
+      "iconCoverage": 0.37,
       "problem": null
     },
     "pineapple": {
@@ -25005,6 +25135,15 @@
       "iconCoverage": 0.252,
       "problem": null
     },
+    "shop_shelving": {
+      "shape": "shelf_unit",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 140,
+      "iconCoverage": 0.348,
+      "problem": null
+    },
     "short_bat": {
       "shape": "bat",
       "standIn": false,
@@ -25840,6 +25979,15 @@
       "handDrawn": false,
       "triangles": 36,
       "iconCoverage": 0.177,
+      "problem": null
+    },
+    "small_chest": {
+      "shape": "small_chest",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 440,
+      "iconCoverage": 0.403,
       "problem": null
     },
     "small_file_set": {
@@ -26850,6 +26998,15 @@
       "iconCoverage": 0.098,
       "problem": null
     },
+    "standing_safe": {
+      "shape": "standing_safe",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 608,
+      "iconCoverage": 0.32,
+      "problem": null
+    },
     "stapler": {
       "shape": "stapler",
       "standIn": false,
@@ -26965,6 +27122,15 @@
       "handDrawn": false,
       "triangles": 14,
       "iconCoverage": 0.209,
+      "problem": null
+    },
+    "steel_locker": {
+      "shape": "locker",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 208,
+      "iconCoverage": 0.208,
       "problem": null
     },
     "steel_piece": {
@@ -28414,6 +28580,15 @@
       "handDrawn": false,
       "triangles": 560,
       "iconCoverage": 0.244,
+      "problem": null
+    },
+    "tool_chest": {
+      "shape": "tool_chest",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1244,
+      "iconCoverage": 0.392,
       "problem": null
     },
     "tool_roll_fabric": {
@@ -30189,6 +30364,15 @@
       "iconCoverage": 0.228,
       "problem": null
     },
+    "wall_cabinet": {
+      "shape": "wall_cabinet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 120,
+      "iconCoverage": 0.468,
+      "problem": null
+    },
     "wall_map": {
       "shape": "wall_map",
       "standIn": false,
@@ -30205,6 +30389,15 @@
       "handDrawn": false,
       "triangles": 348,
       "iconCoverage": 0.479,
+      "problem": null
+    },
+    "wall_shelves": {
+      "shape": "wall_shelf",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 104,
+      "iconCoverage": 0.245,
       "problem": null
     },
     "wallet": {
@@ -30619,6 +30812,15 @@
       "handDrawn": false,
       "triangles": 360,
       "iconCoverage": 0.159,
+      "problem": null
+    },
+    "white_dresser": {
+      "shape": "dresser",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 952,
+      "iconCoverage": 0.444,
       "problem": null
     },
     "wild_eggs": {

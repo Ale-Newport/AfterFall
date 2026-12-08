@@ -10,11 +10,13 @@ namespace Afterfall.Domain.Items
     /// A piece of furniture (<see cref="ItemDefinition.Furniture"/>): carried whole, set down from the backpack as a
     /// <see cref="FurnitureRules.Placed"/> building, or hung on a wall as a <see cref="FurnitureRules.Hung"/> one (pictures,
     /// mirrors, clocks), and packed up whole again. Near a settlement's storage, it makes the place more of a home: each
-    /// kind counts once for colonists' morale (<see cref="FurnitureRules.ComfortOf"/>).
+    /// kind counts once for colonists' morale (<see cref="FurnitureRules.ComfortOf"/>). A storage piece (a chest of
+    /// drawers, a locker, shelves) is set down as <see cref="FurnitureRules.PlacedStorage"/> or hung as
+    /// <see cref="FurnitureRules.HungStorage"/> and is the settlement's storage like a crate.
     /// </summary>
     public sealed class FurnitureStats
     {
-        /// <summary>seat, table, counter, decor, plant, picture, memorial or fixture (<see cref="FurnitureRules.Kinds"/>).</summary>
+        /// <summary>seat, table, counter, decor, plant, picture, memorial, fixture or storage (<see cref="FurnitureRules.Kinds"/>).</summary>
         public string Kind { get; set; } = FurnitureRules.Decor;
 
         /// <summary><see cref="FurnitureRules.Floor"/> (stands) or <see cref="FurnitureRules.Wall"/> (hangs on a wall).</summary>
@@ -25,6 +27,9 @@ namespace Afterfall.Domain.Items
 
         public float Depth { get; set; } = 0.5f;
         public float Height { get; set; } = 0.9f;
+
+        /// <summary>How many stacks a storage piece (<see cref="FurnitureRules.Storage"/>) holds; 0 for any other piece.</summary>
+        public int Slots { get; set; }
     }
 
     /// <summary>The kinds of furniture, the building they are set down as, and the comfort each gives a settlement.</summary>
@@ -38,7 +43,10 @@ namespace Afterfall.Domain.Items
         /// <summary>A bin, a barrel, a road block: useful or in the way, but no comfort.</summary>
         public const string Fixture = "fixture";
 
-        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture };
+        /// <summary>A chest of drawers, a cabinet, a locker, shelves: the settlement keeps its goods in it.</summary>
+        public const string Storage = "storage";
+
+        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage };
 
         public const string Floor = "floor", Wall = "wall";
 
@@ -48,6 +56,12 @@ namespace Afterfall.Domain.Items
         /// <summary>The building every piece hung on a wall becomes.</summary>
         public const string Hung = "hung_decor";
 
+        /// <summary>The buildings a storage piece becomes, set down or hung: the settlement's storage, holding what the item says.</summary>
+        public const string PlacedStorage = "placed_storage", HungStorage = "hung_storage";
+
+        /// <summary>The most stacks a storage piece may hold.</summary>
+        public const int MaxSlots = 20;
+
         /// <summary>The deepest a piece hung on a wall may be, in metres.</summary>
         public const float WallDepthMax = 0.25f;
 
@@ -55,7 +69,14 @@ namespace Afterfall.Domain.Items
         public static bool OnWall(FurnitureStats f) => f != null && f.Mount == Wall;
 
         /// <summary>The building a piece becomes, set down or hung.</summary>
-        public static string BuildingOf(FurnitureStats f) => OnWall(f) ? Hung : Placed;
+        public static string BuildingOf(FurnitureStats f) =>
+            f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
+
+        /// <summary>True for the buildings a piece of furniture becomes.</summary>
+        public static bool IsFurniture(string defId) => defId == Placed || defId == Hung || IsStorage(defId);
+
+        /// <summary>True for the buildings a storage piece becomes: the settlement's storage, not the survivor's gear.</summary>
+        public static bool IsStorage(string defId) => defId == PlacedStorage || defId == HungStorage;
 
         /// <summary>Lower than this, or narrower than this both ways, a piece is not solid (a pot plant, a stool's worth).</summary>
         public const float SolidFrom = 0.35f;
@@ -72,6 +93,7 @@ namespace Afterfall.Domain.Items
             switch (f?.Kind)
             {
                 case null:
+                case Storage:
                 case Fixture: return null;
                 case Memorial: return "memorials";
                 case Seat: return "seating";
@@ -85,7 +107,7 @@ namespace Afterfall.Domain.Items
 
         /// <summary>The furniture stats of a piece set down as <paramref name="s"/>, or null.</summary>
         public static FurnitureStats StatsOf(ContentDatabase content, Structure s) =>
-            s == null || (s.DefId != Placed && s.DefId != Hung) || string.IsNullOrEmpty(s.SourceItem) || !content.Items.TryGet(s.SourceItem, out ItemDefinition d) ? null : d.Furniture;
+            s == null || !IsFurniture(s.DefId) || string.IsNullOrEmpty(s.SourceItem) || !content.Items.TryGet(s.SourceItem, out ItemDefinition d) ? null : d.Furniture;
 
         /// <summary>Whether the survivor and the infected walk round it (never a piece on a wall).</summary>
         public static bool Solid(FurnitureStats f) => f != null && !OnWall(f) && f.Height >= SolidFrom && (f.Width >= SolidFrom || f.Depth >= SolidFrom);
@@ -119,6 +141,9 @@ namespace Afterfall.Domain.Items
                 case Fixture:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down where it is wanted; " +
                            (Solid(f) ? "the infected must go round it." : "it is small enough to step past.");
+                case Storage:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. {(OnWall(f) ? "Hung on a wall" : "Set down")}, it holds " +
+                           $"{f.Slots} stacks of the settlement's goods; it is packed up only when empty.";
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

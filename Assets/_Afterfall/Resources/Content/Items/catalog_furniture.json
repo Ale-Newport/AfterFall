@@ -208,6 +208,105 @@
   ]
  },
  {
+  "id": "army_footlocker",
+  "name": "Army Footlocker",
+  "description": "An olive footlocker with brass corners, for the foot of a barracks bed. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MilitaryLocker"
+  ],
+  "maxStack": 1,
+  "weight": 15.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "AF",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "small_chest",
+   "colors": [
+    "#4E5A3A",
+    "#B8A060"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.45,
+    "h": 0.4,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.8,
+   "depth": 0.45,
+   "height": 0.4,
+   "slots": 8
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "army_supply_crate",
+  "name": "Army Supply Crate",
+  "description": "An olive crate of planks with rope handles and a pale band stencilled across its face. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MilitaryCrate"
+  ],
+  "maxStack": 1,
+  "weight": 20.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "AS",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "supply_crate",
+   "colors": [
+    "#4E5A3A",
+    "#E8DCA0"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.55,
+    "h": 0.5
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.9,
+   "depth": 0.55,
+   "height": 0.5,
+   "slots": 10
+  },
+  "deploys": "placed_storage"
+ },
+ {
   "id": "bar_stool",
   "name": "Bar Stool",
   "description": "A tall steel bar stool with a padded seat and a foot ring. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -249,6 +348,57 @@
    {
     "in": "store",
     "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "basket_stack",
+  "name": "Stack of Shopping Baskets",
+  "description": "Five red plastic shopping baskets nested in a stack. Set down at a settlement, it holds 4 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ShoppingBaskets"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SO",
+  "color": "#C8302A",
+  "art": {
+   "shape": "basket_stack",
+   "colors": [
+    "#C8302A",
+    "#3A3A3C"
+   ],
+   "p": {
+    "w": 0.46,
+    "d": 0.34,
+    "h": 0.5,
+    "n": 5
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.46,
+   "depth": 0.34,
+   "height": 0.5,
+   "slots": 4
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -308,6 +458,108 @@
    {
     "in": "store",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "birch_drawers",
+  "name": "Birch Chest of Drawers",
+  "description": "A pale birch chest of four drawers with bar pulls. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BirchDrawers"
+  ],
+  "maxStack": 1,
+  "weight": 32.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "BC",
+  "color": "#D8B888",
+  "art": {
+   "shape": "dresser",
+   "colors": [
+    "#D8B888",
+    "#B8A070"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.48,
+    "h": 0.85,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.9,
+   "depth": 0.48,
+   "height": 0.85,
+   "slots": 8
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "birch_dresser",
+  "name": "Birch Dresser with Mirror",
+  "description": "A birch dresser of four drawers, a framed mirror standing at the back of its top. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BirchDrawersMirror"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "BD",
+  "color": "#D8B888",
+  "art": {
+   "shape": "dresser",
+   "colors": [
+    "#D8B888",
+    "#B8A070"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.48,
+    "h": 1.75,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.0,
+   "depth": 0.48,
+   "height": 1.75,
+   "slots": 8
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.015,
     "min": 1,
     "max": 1
    }
@@ -531,6 +783,57 @@
   ]
  },
  {
+  "id": "carved_dresser",
+  "name": "Carved Dark Dresser",
+  "description": "A dark carved dresser on bun feet, two small drawers over three, with brass knobs. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DarkFancyDrawers"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "CD",
+  "color": "#4A2E20",
+  "art": {
+   "shape": "dresser",
+   "colors": [
+    "#4A2E20",
+    "#C8A048"
+   ],
+   "p": {
+    "w": 1.1,
+    "d": 0.52,
+    "h": 0.95,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.1,
+   "depth": 0.52,
+   "height": 0.95,
+   "slots": 10
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.008,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "carved_mirror",
   "name": "Carved Mirror",
   "description": "A mirror in a heavy wooden frame with a carved crest. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -635,6 +938,57 @@
    {
     "in": "general",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "chestnut_tallboy",
+  "name": "Chestnut Tallboy",
+  "description": "A tall chestnut chest of six drawers with brass pulls. Set down at a settlement, it holds 12 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FancyChestnutDrawers"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "CT",
+  "color": "#8A4E2A",
+  "art": {
+   "shape": "dresser",
+   "colors": [
+    "#8A4E2A",
+    "#C8A048"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.5,
+    "h": 1.4,
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.8,
+   "depth": 0.5,
+   "height": 1.4,
+   "slots": 12
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.008,
     "min": 1,
     "max": 1
    }
@@ -1563,6 +1917,56 @@
   ]
  },
  {
+  "id": "filing_cabinet",
+  "name": "Filing Cabinet",
+  "description": "A steel filing cabinet of four drawers, each with a label holder. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WhiteFileCabinet"
+  ],
+  "maxStack": 1,
+  "weight": 35.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "FC",
+  "color": "#E4E2DA",
+  "art": {
+   "shape": "file_cabinet",
+   "colors": [
+    "#E4E2DA",
+    "#A8ACB0"
+   ],
+   "p": {
+    "w": 0.47,
+    "d": 0.62,
+    "h": 1.32
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.47,
+   "depth": 0.62,
+   "height": 1.32,
+   "slots": 8
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "fire_hydrant",
   "name": "Fire Hydrant",
   "description": "A red cast-iron hydrant pulled from the pavement. It gives no water now. Set down where it is wanted, the infected must go round it.",
@@ -1601,6 +2005,57 @@
    {
     "in": "workshop",
     "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "first_aid_box",
+  "name": "First Aid Box",
+  "description": "A white steel box with a red cross on its door, for fixing to a wall. Hung on a wall at a settlement, it holds 4 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FirstAidCabinet"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "FA",
+  "color": "#F2F2EE",
+  "art": {
+   "shape": "first_aid_box",
+   "colors": [
+    "#F2F2EE",
+    "#C8302A"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.15,
+    "h": 0.5
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.4,
+   "depth": 0.15,
+   "height": 0.5,
+   "slots": 4,
+   "mount": "wall"
+  },
+  "deploys": "hung_storage",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -2600,6 +3055,57 @@
   ]
  },
  {
+  "id": "magazine_rack",
+  "name": "Magazine Rack",
+  "description": "A shop's rack of sloped shelves, magazines and comics still on it face out. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ComicsShopShelves"
+  ],
+  "maxStack": 1,
+  "weight": 25.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "MR",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "shelf_unit",
+   "colors": [
+    "#E8E4DA",
+    "#3A3A3C"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.4,
+    "h": 1.6,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.9,
+   "depth": 0.4,
+   "height": 1.6,
+   "slots": 8
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.006,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "mannequin",
   "name": "Mannequin",
   "description": "A dressmaker's dummy on a stand. Set down near a settlement's storage, a decoration lifts colonists' morale.",
@@ -2643,6 +3149,57 @@
    },
    {
     "in": "wardrobe",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "medicine_cabinet",
+  "name": "Medicine Cabinet",
+  "description": "A white steel cabinet with glazed doors over shelves of bottles, a drawer below. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_CabinetMedical"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "MC",
+  "color": "#E8E8E2",
+  "art": {
+   "shape": "tall_cabinet",
+   "colors": [
+    "#E8E8E2",
+    "#9AA0A6"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.4,
+    "h": 1.8,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.8,
+   "depth": 0.4,
+   "height": 1.8,
+   "slots": 10
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "medical",
     "weight": 0.02,
     "min": 1,
     "max": 1
@@ -3354,6 +3911,57 @@
   ]
  },
  {
+  "id": "oak_bookcase",
+  "name": "Oak Bookcase",
+  "description": "Open oak shelves, a few books and a box left on them. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_OakShelves"
+  ],
+  "maxStack": 1,
+  "weight": 35.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "OB",
+  "color": "#A87A48",
+  "art": {
+   "shape": "shelf_unit",
+   "colors": [
+    "#A87A48",
+    "#3A3A3C"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.35,
+    "h": 1.8,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.9,
+   "depth": 0.35,
+   "height": 1.8,
+   "slots": 10
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "office_chair",
   "name": "Office Chair",
   "description": "A swivel chair on castors from an office. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -3865,6 +4473,57 @@
    {
     "in": "store",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pine_cabinet",
+  "name": "Small Pine Cabinet",
+  "description": "A small pine cabinet of two panelled doors. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SmallPineCabinet"
+  ],
+  "maxStack": 1,
+  "weight": 18.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SP",
+  "color": "#D8B070",
+  "art": {
+   "shape": "tall_cabinet",
+   "colors": [
+    "#D8B070",
+    "#8A6A40"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.35,
+    "h": 0.9,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.6,
+   "depth": 0.35,
+   "height": 0.9,
+   "slots": 6
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -5091,6 +5750,57 @@
   ]
  },
  {
+  "id": "shop_shelving",
+  "name": "Shop Shelving",
+  "description": "A run of stepped shop shelves between trapezoid ends. Set down at a settlement, it holds 12 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_TrapezoidShopShelves"
+  ],
+  "maxStack": 1,
+  "weight": 35.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SS",
+  "color": "#D8D8D2",
+  "art": {
+   "shape": "shelf_unit",
+   "colors": [
+    "#D8D8D2",
+    "#3A3A3C"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.6,
+    "h": 1.5,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.0,
+   "depth": 0.6,
+   "height": 1.5,
+   "slots": 12
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.006,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "short_curtains",
   "name": "Short Curtains",
   "description": "Short kitchen curtains under a gathered wine-red valance. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -5145,6 +5855,63 @@
    {
     "in": "general",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "small_chest",
+  "name": "Small Chest",
+  "description": "A wooden chest with a rounded lid, iron straps and a hasp. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SmallChest"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SC",
+  "color": "#8A5E3A",
+  "art": {
+   "shape": "small_chest",
+   "colors": [
+    "#8A5E3A",
+    "#3A3A3C"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.4,
+    "h": 0.45,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.7,
+   "depth": 0.4,
+   "height": 0.45,
+   "slots": 6
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -5350,6 +6117,56 @@
   ]
  },
  {
+  "id": "standing_safe",
+  "name": "Standing Safe",
+  "description": "A green steel safe on squat feet, a dial and a spoked handle on its door. Its combination went with its owner; it stands open. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_StandingVault"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SS",
+  "color": "#3A4A3E",
+  "art": {
+   "shape": "standing_safe",
+   "colors": [
+    "#3A4A3E",
+    "#C8A048"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 1.2
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 1.2,
+   "slots": 6
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "statesman_portrait",
   "name": "Statesman's Portrait",
   "description": "A formal oval portrait of some long-dead statesman in a heavy gilt frame. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -5501,6 +6318,57 @@
    {
     "in": "workshop",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "steel_locker",
+  "name": "Steel Locker",
+  "description": "A tall grey steel locker, its door louvred at the top and the foot. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MetalLocker"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SL",
+  "color": "#6A7A8A",
+  "art": {
+   "shape": "locker",
+   "colors": [
+    "#6A7A8A",
+    "#B8BCC0"
+   ],
+   "p": {
+    "w": 0.4,
+    "d": 0.5,
+    "h": 1.8,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.4,
+   "depth": 0.5,
+   "height": 1.8,
+   "slots": 6
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -5811,6 +6679,56 @@
   ]
  },
  {
+  "id": "tool_chest",
+  "name": "Tool Chest",
+  "description": "A red mechanic's chest of shallow drawers on castors, a lidded box on top. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_CabinetTool"
+  ],
+  "maxStack": 1,
+  "weight": 50.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "TC",
+  "color": "#B8302A",
+  "art": {
+   "shape": "tool_chest",
+   "colors": [
+    "#B8302A",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.45,
+    "h": 1.0
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.7,
+   "depth": 0.45,
+   "height": 1.0,
+   "slots": 10
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "trophy_cup",
   "name": "Trophy Cup",
   "description": "A gold-painted cup on a wooden plinth, from some forgotten tournament. Set down near a settlement's storage, a decoration lifts colonists' morale.",
@@ -5896,6 +6814,59 @@
    "height": 2.0
   },
   "deploys": "placed_furniture"
+ },
+ {
+  "id": "wall_cabinet",
+  "name": "Steel Wall Cabinet",
+  "description": "A steel cabinet of two doors for hanging on a workshop wall. Hung on a wall at a settlement, it holds 4 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlueWallLocker",
+   "Base.Mov_GreenWallLocker",
+   "Base.Mov_YellowWallLocker"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SW",
+  "color": "#3E6AA8",
+  "art": {
+   "shape": "wall_cabinet",
+   "colors": [
+    "#3E6AA8",
+    "#B8BCC0"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.25,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.6,
+   "depth": 0.25,
+   "height": 0.6,
+   "slots": 4,
+   "mount": "wall"
+  },
+  "deploys": "hung_storage",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
  },
  {
   "id": "wall_map",
@@ -6004,6 +6975,56 @@
    {
     "in": "general",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wall_shelves",
+  "name": "Steel Wall Shelves",
+  "description": "Two steel shelves on brackets, for a garage wall. Hung on a wall at a settlement, it holds 4 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MetalWallShelves"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "SW",
+  "color": "#8A9098",
+  "art": {
+   "shape": "wall_shelf",
+   "colors": [
+    "#8A9098"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.25,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 0.9,
+   "depth": 0.25,
+   "height": 0.6,
+   "slots": 4,
+   "mount": "wall"
+  },
+  "deploys": "hung_storage",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -6165,6 +7186,57 @@
    {
     "in": "general",
     "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "white_dresser",
+  "name": "White Painted Dresser",
+  "description": "A white painted chest of three drawers on turned legs, with brass knobs. Set down at a settlement, it holds 6 stacks of its goods for your people; it is packed up only when empty.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WhiteFancyDrawers"
+  ],
+  "maxStack": 1,
+  "weight": 36.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "storage"
+  ],
+  "icon": "WP",
+  "color": "#ECE8DE",
+  "art": {
+   "shape": "dresser",
+   "colors": [
+    "#ECE8DE",
+    "#C8A048"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.48,
+    "h": 0.95,
+    "kind": 4
+   }
+  },
+  "furniture": {
+   "kind": "storage",
+   "width": 1.0,
+   "depth": 0.48,
+   "height": 0.95,
+   "slots": 6
+  },
+  "deploys": "placed_storage",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.015,
     "min": 1,
     "max": 1
    }

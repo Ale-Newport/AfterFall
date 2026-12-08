@@ -972,7 +972,7 @@ namespace Afterfall.Services
             if (mask == 0) return OpResult.Fail("empty", "A storage must take at least one kind of item.");
             s.StorageFilter = mask == all ? 0 : mask;
             World.MarkChanged();
-            string name = Content.Building(s.DefId)?.Name ?? "Storage";
+            string name = s.Storage.Label ?? Content.Building(s.DefId)?.Name ?? "Storage";
             return OpResult.Success(s.StorageFilter == 0 ? $"{name} takes everything." : $"{name} {(accept ? "now takes" : "no longer takes")} {CategoryName(category)}.");
         }
 
