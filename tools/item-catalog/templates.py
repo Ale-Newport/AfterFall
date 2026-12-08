@@ -1542,6 +1542,18 @@ def construction(c):
                      1.0, 4, f"{c.name}. Paint.", [("workshop", 0.6), ("store", 0.2)], needs=("paint",))
     if c.sub == "plant_fiber" or c.has("flax", "hemp", "dogbane"):
         return plain(c, "Natural", ["fiber"], ["#B9A65A"], 0.1, 20, f"{c.name}. Plant fibre.", [("barn", 0.6)])
+    if c.key in WINDOWS:
+        kind, colors, weight, desc = WINDOWS[c.key]
+        return plain(c, "Construction", ["salvaged_window"], colors, weight, 1,
+                     desc + " Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+                     [("workshop", 0.02), ("barn", 0.02), ("general", 0.005)], tags=("window",), rarity="uncommon", handling="carried",
+                     art_p={"kind": kind})
+    if c.key == "broken_glass":
+        it, needs = plain(c, "Construction", ["glass_shards"], ["#B8D4D0", "#7FA8A4"], 0.1, 20,
+                          "Shards of broken glass, gathered up with care. Six melted down in a crucible at a furnace are glass again.",
+                          [("kitchen", 0.1), ("general", 0.08), ("bathroom", 0.05), ("store", 0.04)])
+        it["name"], it["icon"] = "Broken Glass", "BG"
+        return it, needs
     if c.has("glass", "lantern"):
         return plain(c, "Construction", ["glass_pane"], ["#9FC4C8"], 2.0, 4, f"{c.name}. Glass.", [("workshop", 0.4)])
     if c.has("propane"):
@@ -2864,6 +2876,30 @@ _fur(["mov_modern_phone"], "office_phone", "Office Telephone", "decor", (0.2, 0.
      ["#2A2A2E", "#4A4A4E", "#8AC8E0"], {"w": 0.2}, [("office", 0.005)],
      "A push-button office telephone with a small display; the line is long dead.", material="plastic")
 
+# Batch 32: a raised plant bed set down is a crop plot (`placed_planter`), packed up only with nothing growing in it.
+_fur(["mov_raised_plantbed"], "raised_plant_bed", "Raised Plant Bed", "planter", (1.5, 0.75, 0.7), 24.0, "raised_plant_bed",
+     ["#8A6A44", "#5E4630"], {"w": 1.5, "d": 0.75, "h": 0.7}, [("barn", 0.004), ("store", 0.002)],
+     "A waist-high plank trough on four legs, lined and drained, for growing vegetables without kneeling.", recipe="raised_bed")
+
+# Furniture keys of the reference that are not pieces set down here. A salvaged window is carried whole and taken apart at a
+# workbench for its glass; broken glass is cullet for a crucible at the furnace (both `construction`). The reference's
+# generic moveable is the engine's carrier for any picked-up piece; here every piece is its own item.
+FURNITURE_MATERIALS = {"mov_window": "sash_window", "mov_window_wooden": "sash_window", "mov_window_tiled": "bathroom_window",
+                       "mov_window_chrome": "aluminium_window", "mov_window_slider": "sliding_window", "broken_glass": "broken_glass"}
+FURNITURE_INTERNAL = {"moveable": "the engine's generic carrier for a picked-up piece of furniture (every piece is its own item here)"}
+
+# Salvaged windows: id -> (model kind, colours, weight kg, description). Taken apart (recipes.py) they give their glass and frame.
+WINDOWS = {
+    "sash_window": (0, ["#E8E4DA", "#9FC4C8", "#7A5634"], 14.0,
+                    "A wooden sash window lifted out whole, frame, sashes and all: two panes over two, the paint flaking."),
+    "bathroom_window": (1, ["#F2F2EE", "#C8D8DA", "#5E8A9A"], 8.0,
+                        "A small bathroom window of frosted glass in a white frame, a row of glazed tiles still on its sill."),
+    "aluminium_window": (2, ["#C8CCD0", "#9FC4C8", "#5E6166"], 12.0,
+                         "A casement window in a bright aluminium frame, its pane whole and its handle still on."),
+    "sliding_window": (3, ["#D8DCE0", "#9FC4C8", "#3A3A3E"], 16.0,
+                       "A wide window of two panes that slide past each other on an aluminium track."),
+}
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings",
@@ -2889,6 +2925,7 @@ FURNITURE_RECIPES = {
     "metal_counter": ([("metal_pipe", 4), ("scrap_metal", 6)], ("hammer",)),
     "curtain": ([("cloth", 4), ("planks", 1)], ("saw",)),
     "long_curtain": ([("cloth", 6), ("metal_pipe", 1)], ()),
+    "raised_bed": ([("planks", 6), ("nails", 12)], ("saw", "hammer")),
 }
 
 
@@ -2954,6 +2991,10 @@ def furniture(c):
         it["deploys"] = "placed_bed"
         it["description"] = lead + "Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; " \
             "sleeping in it lifts the sleeper's morale."
+    elif spec["kind"] == "planter":
+        it["deploys"] = "placed_planter"
+        it["description"] = lead + "Set down, it is a bed to grow a crop in: plant any seed you have and keep it watered, by hand or " \
+            "from a running electric water pump within 10 m. It is packed up only when nothing grows in it."
     elif spec["kind"] == "machine":
         it["furniture"]["station"] = spec["station"]
         it["deploys"] = MACHINE_BUILDINGS[spec["station"]]

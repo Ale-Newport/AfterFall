@@ -218,6 +218,11 @@ Structures with power components form networks: union-find over cables, rebuilt 
   has power and someone works at it. A desktop computer, a security console and a bank of security monitors are
   screens; an extractor hood and an air conditioner are fans that freshen the air while there is power. Telephones are
   decorations now the lines are dead; a studio camera on its tripod stands where it is put.
+- **A raised plant bed** set down is a plot like a built planter bed: plant any seed in it and keep it watered, by hand
+  or from a running pump within 10 m. It is packed up only when nothing grows in it.
+- **Salvaged windows** (a sash window, a bathroom window, an aluminium casement, a sliding window) are carried whole and
+  taken apart at a workbench with a screwdriver for their glass and frame: the quick way to glaze a window wall without
+  a furnace. **Broken glass** melts down in a crucible at a furnace like bottles.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

@@ -44,6 +44,58 @@
   ]
  },
  {
+  "id": "aluminium_window",
+  "name": "Aluminium Window",
+  "description": "A casement window in a bright aluminium frame, its pane whole and its handle still on. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WindowChrome"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 12.276,
+  "maxDurability": 0,
+  "tags": [
+   "window"
+  ],
+  "icon": "AW",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "salvaged_window",
+   "colors": [
+    "#C8CCD0",
+    "#9FC4C8",
+    "#5E6166"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "barricade_cube_folded",
   "name": "Folding Barricade",
   "description": "Folding Barricade. Two hinged frames of planks that fold flat: set up from the backpack, a barrier across a gap that holds the infected back; Hold X folds it up again.",
@@ -83,6 +135,59 @@
    }
   ],
   "deploys": "unfolded_barricade"
+ },
+ {
+  "id": "bathroom_window",
+  "name": "Bathroom Window",
+  "description": "A small bathroom window of frosted glass in a white frame, a row of glazed tiles still on its sill. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WindowTiled",
+   "Base.Mov_WindowWhiteTiled"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 6.912,
+  "maxDurability": 0,
+  "tags": [
+   "window"
+  ],
+  "icon": "BW",
+  "color": "#F2F2EE",
+  "art": {
+   "shape": "salvaged_window",
+   "colors": [
+    "#F2F2EE",
+    "#C8D8DA",
+    "#5E8A9A"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
  },
  {
   "id": "blower_fan",
@@ -194,6 +299,57 @@
    {
     "in": "barn",
     "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "broken_glass",
+  "name": "Broken Glass",
+  "description": "Shards of broken glass, gathered up with care. Six melted down in a crucible at a furnace are glass again.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "common",
+  "reference": [
+   "Base.BrokenGlass"
+  ],
+  "handling": "light",
+  "maxStack": 20,
+  "weight": 0.101,
+  "maxDurability": 0,
+  "icon": "BG",
+  "color": "#B8D4D0",
+  "art": {
+   "shape": "glass_shards",
+   "colors": [
+    "#B8D4D0",
+    "#7FA8A4"
+   ]
+  },
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
     "min": 1,
     "max": 1
    }
@@ -5326,6 +5482,59 @@
   ]
  },
  {
+  "id": "sash_window",
+  "name": "Sash Window",
+  "description": "A wooden sash window lifted out whole, frame, sashes and all: two panes over two, the paint flaking. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WindowWhite",
+   "Base.Mov_WindowWooden"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 12.24,
+  "maxDurability": 0,
+  "tags": [
+   "window"
+  ],
+  "icon": "SW",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "salvaged_window",
+   "colors": [
+    "#E8E4DA",
+    "#9FC4C8",
+    "#7A5634"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "scotchtape",
   "name": "Clear Tape",
   "description": "Clear Tape. Light tape: it holds the bowl of a plastic spoon over a hook as a lure.",
@@ -5836,6 +6045,58 @@
    {
     "in": "barn",
     "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "sliding_window",
+  "name": "Sliding Window",
+  "description": "A wide window of two panes that slide past each other on an aluminium track. Taken apart at a workbench with a screwdriver, it gives its glass for a window wall and its frame.",
+  "category": "Construction",
+  "family": "construction_material",
+  "subcategory": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WindowSlider"
+  ],
+  "handling": "carried",
+  "maxStack": 1,
+  "weight": 17.167,
+  "maxDurability": 0,
+  "tags": [
+   "window"
+  ],
+  "icon": "SW",
+  "color": "#D8DCE0",
+  "art": {
+   "shape": "salvaged_window",
+   "colors": [
+    "#D8DCE0",
+    "#9FC4C8",
+    "#3A3A3E"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.005,
     "min": 1,
     "max": 1
    }

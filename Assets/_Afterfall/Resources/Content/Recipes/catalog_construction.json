@@ -227,6 +227,89 @@
   "category": "Glass"
  },
  {
+  "id": "glass_from_shards",
+  "name": "Crucible of Glass from Broken Glass",
+  "inputs": [
+   "ceramic_crucible:1",
+   "broken_glass:6"
+  ],
+  "outputs": [
+   "ceramic_crucible_with_glass:1"
+  ],
+  "station": "furnace",
+  "duration": 20.0,
+  "category": "Glass"
+ },
+ {
+  "id": "take_apart_sash_window",
+  "name": "Take Apart a Sash Window",
+  "inputs": [
+   "sash_window:1"
+  ],
+  "outputs": [
+   "glass_panel:1",
+   "planks:2",
+   "nails:4"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
+  ],
+  "duration": 6.0,
+  "category": "Glass"
+ },
+ {
+  "id": "take_apart_bathroom_window",
+  "name": "Take Apart a Bathroom Window",
+  "inputs": [
+   "bathroom_window:1"
+  ],
+  "outputs": [
+   "glass_panel:1",
+   "planks:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
+  ],
+  "duration": 6.0,
+  "category": "Glass"
+ },
+ {
+  "id": "take_apart_aluminium_window",
+  "name": "Take Apart a Aluminium Window",
+  "inputs": [
+   "aluminium_window:1"
+  ],
+  "outputs": [
+   "glass_panel:1",
+   "scrap_metal:2"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
+  ],
+  "duration": 6.0,
+  "category": "Glass"
+ },
+ {
+  "id": "take_apart_sliding_window",
+  "name": "Take Apart a Sliding Window",
+  "inputs": [
+   "sliding_window:1"
+  ],
+  "outputs": [
+   "glass_panel:2",
+   "scrap_metal:3"
+  ],
+  "station": "workbench",
+  "tools": [
+   "screw"
+  ],
+  "duration": 6.0,
+  "category": "Glass"
+ },
+ {
   "id": "blow_glass_panel",
   "name": "Glass Panel",
   "inputs": [

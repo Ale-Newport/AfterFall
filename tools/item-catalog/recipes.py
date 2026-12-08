@@ -366,6 +366,14 @@ B.add("catalog_construction", "split_splinters", n("splinters"), [("wood", 1)], 
 B.add("catalog_construction", "stack_logs", n("log_stacks"), [("wood", 6), ("rope", 1)], [("log_stacks", 1)], HAND, category="Construction", duration=4.0)
 B.add("catalog_construction", "glass_in_crucible", n("ceramic_crucible_with_glass"), [("ceramic_crucible", 1), ("empty_bottle", 3)], [("ceramic_crucible_with_glass", 1)],
       FURNACE, category="Glass", duration=20.0)
+# Batch 32: broken glass melts down in a crucible like bottles; a salvaged window taken apart at the workbench gives its
+# glass, the quick way to glaze a window wall, and its frame.
+B.add("catalog_construction", "glass_from_shards", "Crucible of Glass from Broken Glass", [("ceramic_crucible", 1), ("broken_glass", 6)],
+      [("ceramic_crucible_with_glass", 1)], FURNACE, category="Glass", duration=20.0)
+for _win, _glass, _frame in (("sash_window", 1, [("planks", 2), ("nails", 4)]), ("bathroom_window", 1, [("planks", 1)]),
+                             ("aluminium_window", 1, [("scrap_metal", 2)]), ("sliding_window", 2, [("scrap_metal", 3)])):
+    B.add("catalog_construction", f"take_apart_{_win}", f"Take Apart a {n(_win)}", [(_win, 1)], [("glass_panel", _glass)] + _frame, BENCH,
+          category="Glass", duration=6.0, tools=("screw",))
 B.add("catalog_construction", "blow_glass_panel", n("glass_panel"), [("ceramic_crucible_with_glass", 1), ("glass_blowing_pipe", 1)],
       [("glass_panel", 1), ("ceramic_crucible", 1), ("glass_blowing_pipe", 1)], BENCH, category="Glass", duration=10.0)
 B.add("catalog_construction", "blow_lantern_glass", n("lantern_glass"), [("ceramic_crucible_with_glass", 1), ("glass_blowing_pipe", 1)],

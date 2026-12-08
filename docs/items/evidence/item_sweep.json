@@ -647,6 +647,24 @@
       "usedBy": [],
       "errors": []
     },
+    "aluminium_window": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "material"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:general",
+        "loot:workshop"
+      ],
+      "usedBy": [
+        "recipe:take_apart_aluminium_window"
+      ],
+      "errors": []
+    },
     "aluminum": {
       "registered": true,
       "inventory": true,
@@ -4790,6 +4808,24 @@
       "usedBy": [],
       "errors": []
     },
+    "bathroom_window": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "material"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:general",
+        "loot:workshop"
+      ],
+      "usedBy": [
+        "recipe:take_apart_bathroom_window"
+      ],
+      "errors": []
+    },
     "battery": {
       "registered": true,
       "inventory": true,
@@ -8901,6 +8937,25 @@
       ],
       "errors": []
     },
+    "broken_glass": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "material"
+      ],
+      "sources": [
+        "loot:bathroom",
+        "loot:general",
+        "loot:kitchen",
+        "loot:store"
+      ],
+      "usedBy": [
+        "recipe:glass_from_shards"
+      ],
+      "errors": []
+    },
     "broom": {
       "registered": true,
       "inventory": true,
@@ -11843,6 +11898,7 @@
       ],
       "usedBy": [
         "recipe:glass_in_crucible",
+        "recipe:glass_from_shards",
         "recipe:crucible_iron",
         "recipe:crucible_steel"
       ],
@@ -11981,6 +12037,7 @@
       ],
       "sources": [
         "loot:workshop",
+        "recipe:glass_from_shards",
         "recipe:glass_in_crucible"
       ],
       "usedBy": [
@@ -22501,7 +22558,11 @@
       ],
       "sources": [
         "loot:workshop",
-        "recipe:blow_glass_panel"
+        "recipe:blow_glass_panel",
+        "recipe:take_apart_aluminium_window",
+        "recipe:take_apart_bathroom_window",
+        "recipe:take_apart_sash_window",
+        "recipe:take_apart_sliding_window"
       ],
       "usedBy": [
         "build:glazed_window_wall"
@@ -36095,6 +36156,7 @@
         "recipe:forge_nails",
         "recipe:nails",
         "recipe:pry_apart_drawer",
+        "recipe:take_apart_sash_window",
         "recipe:unpack_nails_box"
       ],
       "usedBy": [
@@ -36126,6 +36188,7 @@
         "recipe:build_pegboard",
         "recipe:build_pine_cabinet",
         "recipe:build_plank_bench",
+        "recipe:build_raised_plant_bed",
         "recipe:build_scarecrow",
         "recipe:build_small_chest",
         "recipe:build_small_table",
@@ -40795,7 +40858,9 @@
       "sources": [
         "recipe:pry_apart_drawer",
         "recipe:saw_planks",
-        "recipe:split_planks"
+        "recipe:split_planks",
+        "recipe:take_apart_bathroom_window",
+        "recipe:take_apart_sash_window"
       ],
       "usedBy": [
         "recipe:carve_wooden_brick_mold",
@@ -40855,6 +40920,7 @@
         "recipe:build_pegboard",
         "recipe:build_pine_cabinet",
         "recipe:build_plank_bench",
+        "recipe:build_raised_plant_bed",
         "recipe:build_scarecrow",
         "recipe:build_short_curtains",
         "recipe:build_small_chest",
@@ -42743,6 +42809,22 @@
       "usedBy": [],
       "errors": []
     },
+    "raised_plant_bed": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store",
+        "recipe:build_raised_plant_bed"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "rake": {
       "registered": true,
       "inventory": true,
@@ -44423,6 +44505,24 @@
       ],
       "errors": []
     },
+    "sash_window": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "material"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:general",
+        "loot:workshop"
+      ],
+      "usedBy": [
+        "recipe:take_apart_sash_window"
+      ],
+      "errors": []
+    },
     "satellite_dish": {
       "registered": true,
       "inventory": true,
@@ -44814,7 +44914,9 @@
         "table:workshop",
         "node:scrap_pile",
         "node:wreck_car",
-        "node:transformer_wreck"
+        "node:transformer_wreck",
+        "recipe:take_apart_aluminium_window",
+        "recipe:take_apart_sliding_window"
       ],
       "usedBy": [
         "recipe:hammer",
@@ -48515,6 +48617,24 @@
         "loot:medical"
       ],
       "usedBy": [],
+      "errors": []
+    },
+    "sliding_window": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "material"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:general",
+        "loot:workshop"
+      ],
+      "usedBy": [
+        "recipe:take_apart_sliding_window"
+      ],
       "errors": []
     },
     "slug": {

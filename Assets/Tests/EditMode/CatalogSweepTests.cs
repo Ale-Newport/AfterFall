@@ -1330,6 +1330,39 @@ namespace Afterfall.Tests
             /// Sets the piece down beside the settlement's crate: the colonist must name its kind among their reasons while it
             /// stands there, and not while it is only stored in the crate; then it packs up whole again.
             /// </summary>
+            /// <summary>
+            /// A raised bed set down is a plot: a seed potato planted and watered grows, the bed will not be packed up while it
+            /// does, and ripe, it is harvested for its potatoes.
+            /// </summary>
+            private string Grows(Structure st, Inventory bag)
+            {
+                if (st.Crop == null || _s.Content.Building(st.DefId).Farm == null) return "set down, it is no plot to grow a crop in";
+                Vec3 was = _s.Player.Position;
+                _s.Player.Position = st.Position + new Vec3(0f, 0f, 1.2f);
+                try
+                {
+                    bag.ClearAll();
+                    bag.TryAdd("seed_potato", 1);
+                    bag.TryAdd("water_bottle", 1);
+                    OpResult plant = _s.PlantCrop(st.Id);
+                    if (!plant.Ok) return "a seed would not go in: " + plant.Message;
+                    OpResult water = _s.WaterCrop(st.Id);
+                    if (!water.Ok) return "it could not be watered: " + water.Message;
+                    if (_s.Construction.PackUp(st, bag).Ok) return "it was packed up with a crop growing in it";
+                    _s.Farming.Tick(60.0);
+                    if (st.Crop.Growth <= 0f) return "watered, nothing grew in it";
+                    st.Crop.Growth = 1f;
+                    OpResult harvest = _s.HarvestCrop(st.Id);
+                    if (!harvest.Ok || bag.Count("potato") == 0) return "the harvest gave nothing: " + harvest.Message;
+                    bag.ClearAll();
+                    return null;
+                }
+                finally
+                {
+                    _s.Player.Position = was;
+                }
+            }
+
             public string Furnish(ItemDefinition def)
             {
                 bool fixture = FurnitureRules.ComfortOf(def.Furniture) == null;
@@ -1418,6 +1451,11 @@ namespace Afterfall.Tests
                 {
                     string works = Works(st, built);
                     if (works != null) return works;
+                }
+                if (def.Furniture.Kind == FurnitureRules.Planter)
+                {
+                    string grows = Grows(st, bag);
+                    if (grows != null) return grows;
                 }
                 if (store)
                 {

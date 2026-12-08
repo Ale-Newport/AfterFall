@@ -59,12 +59,13 @@ namespace Afterfall.Tests.EditMode
                 CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
                 Assert.AreEqual(FurnitureRules.BuildingOf(d.Furniture), d.Deploys, d.Id);
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
-                // Fixtures, stores, cookers, fires, beds and machines are useful, not comforts.
+                // Fixtures, stores, cookers, fires, beds, machines and planters are useful, not comforts.
                 bool useful = d.Furniture.Kind == FurnitureRules.Fixture || d.Furniture.Kind == FurnitureRules.Storage
                               || d.Furniture.Kind == FurnitureRules.Cooker || d.Furniture.Kind == FurnitureRules.Fire
-                              || d.Furniture.Kind == FurnitureRules.Bed || d.Furniture.Kind == FurnitureRules.Machine;
+                              || d.Furniture.Kind == FurnitureRules.Bed || d.Furniture.Kind == FurnitureRules.Machine
+                              || d.Furniture.Kind == FurnitureRules.Planter;
                 if (!useful) Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
-                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker, a fire, a bed or a machine: no comfort");
+                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker, a fire, a bed, a machine or a planter: no comfort");
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 if (FurnitureRules.OnWall(d.Furniture))
@@ -930,6 +931,69 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(1, bag.Count(id), id);
                 bag.TryRemove(id, 1);
             }
+        }
+
+        [Test]
+        public void ARaisedBedSetDown_GrowsACrop_ComesUpOnlyEmpty_AndSalvagedWindowsGiveGlass_AndBrokenGlassMelts()
+        {
+            GameSession s = Quiet(7151);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Vec3 p = s.Player.Position;
+
+            // Set down, the raised bed is a plot, no comfort.
+            Assert.IsTrue(bag.TryAdd("raised_plant_bed", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "raised_plant_bed"), p + new Vec3(2f, 0f, 0f), 0f, new PlacementProbe(), out Structure bed).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedPlanter, bed.DefId);
+            Assert.IsNotNull(bed.Crop, "a raised bed is a plot");
+            Assert.IsNotNull(s.Content.Building(bed.DefId).Farm);
+            Assert.IsNull(FurnitureRules.ComfortOf(s.Content.Items.Get("raised_plant_bed").Furniture));
+
+            // Planted and watered, it grows and will not come up; harvested, it is packed up whole.
+            Assert.IsTrue(bag.TryAdd("seed_potato", 1));
+            Assert.IsTrue(bag.TryAdd("water_bottle", 1));
+            Assert.IsTrue(s.PlantCrop(bed.Id).Ok);
+            Assert.IsTrue(s.WaterCrop(bed.Id).Ok);
+            OpResult early = s.Construction.PackUp(bed, bag);
+            Assert.IsFalse(early.Ok);
+            StringAssert.Contains("harvest it first", early.Message);
+            Assert.IsTrue(s.World.Structures.ContainsKey(bed.Id));
+            s.Farming.Tick(60.0);
+            Assert.Greater(bed.Crop.Growth, 0f, "watered, the crop grows");
+            bed.Crop.Growth = 1f;
+            Assert.IsTrue(s.HarvestCrop(bed.Id).Ok);
+            Assert.Greater(bag.Count("potato"), 0);
+            Assert.IsTrue(s.Construction.PackUp(bed, bag).Ok);
+            Assert.AreEqual(1, bag.Count("raised_plant_bed"));
+
+            // A salvaged window taken apart at a workbench gives its glass and its frame, with a screwdriver only.
+            bag.ClearAll();
+            TestSupport.Build(s.World, "workbench", p + new Vec3(-2f, 0f, 0f));
+            Assert.IsTrue(bag.TryAdd("sash_window", 1));
+            Assert.IsFalse(s.Craft("take_apart_sash_window").Ok, "no screwdriver");
+            Assert.IsTrue(bag.TryAdd("screwdriver", 1));
+            RecipeDefinition apart = s.Content.Recipe("take_apart_sash_window");
+            OpResult craft = s.Craft(apart.Id);
+            Assert.IsTrue(craft.Ok, craft.Message);
+            TestSupport.Run(s, apart.Duration + 1.0, 0.25);
+            Assert.AreEqual(1, bag.Count("glass_panel"));
+            Assert.AreEqual(2, bag.Count("planks"));
+            Assert.AreEqual(0, bag.Count("sash_window"));
+            Assert.AreEqual(1, bag.Count("screwdriver"), "the screwdriver is kept");
+            Assert.IsTrue(bag.TryAdd("sliding_window", 1));
+            Assert.IsTrue(s.Craft("take_apart_sliding_window").Ok);
+            TestSupport.Run(s, s.Content.Recipe("take_apart_sliding_window").Duration + 1.0, 0.25);
+            Assert.AreEqual(3, bag.Count("glass_panel"), "a sliding window has two panes");
+
+            // Broken glass melts down in a crucible at the furnace, as bottles do.
+            Structure furnace = TestSupport.Build(s.World, "furnace", p + new Vec3(0f, 0f, 5f));
+            RecipeDefinition shards = s.Content.Recipe("glass_from_shards");
+            s.Player.Position = furnace.Position + new Vec3(0f, 0f, 1.5f);
+            Assert.IsTrue(s.SetMachineRecipe(furnace.Id, shards.Id).Ok);
+            foreach (ItemAmount a in shards.Inputs) Assert.IsTrue(furnace.Machine.Input.TryAdd(a.ItemId, a.Quantity));
+            Assert.IsTrue(furnace.Machine.Fuel.TryAdd("charcoal", 2));
+            TestSupport.Run(s, shards.Duration + 5.0, 0.25);
+            Assert.AreEqual(1, furnace.Machine.Output.Count("ceramic_crucible_with_glass"), furnace.Machine.StatusDetail);
         }
     }
 }

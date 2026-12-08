@@ -1632,6 +1632,34 @@
     }
   },
   {
+    "id": "placed_planter",
+    "name": "Raised Bed",
+    "description": "A raised plant bed set down from the backpack: plant any seed you have in it and keep it watered, by hand or from a running electric water pump within 10 m. Hold X to pack it up again once nothing grows in it.",
+    "category": "Farming",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 80,
+    "sizeX": 1.5,
+    "sizeY": 0.7,
+    "sizeZ": 0.75,
+    "visual": "planter_soil",
+    "color": "#6E5135",
+    "farm": {
+      "seedItem": "seed_potato",
+      "cropItem": "potato",
+      "yieldMin": 3,
+      "yieldMax": 5,
+      "seedReturnMin": 1,
+      "seedReturnMax": 2,
+      "growSeconds": 900,
+      "waterPerSecond": 0.08
+    },
+    "blocksMovement": false,
+    "maxSlopeDegrees": 15,
+    "buildable": false,
+    "fromItem": true
+  },
+  {
     "id": "hung_decor",
     "name": "Wall Decoration",
     "description": "A picture, mirror, clock or trophy hung on a wall. Near the settlement's storage it makes the place more of a home. Hold X to take it down again.",

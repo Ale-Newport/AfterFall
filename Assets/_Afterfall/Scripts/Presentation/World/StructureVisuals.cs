@@ -127,6 +127,14 @@ namespace Afterfall.Presentation
                 case "furniture":
                     // The piece's own item model and collider are added by the view (StructureView.RefreshFurniture).
                     break;
+                case "planter_soil":
+                    // A raised bed set down from an item: its own model is the frame (StructureView.RefreshFurniture); the
+                    // soil fills it to the brim and the crop grows in it.
+                    k.Group("Soil", Vector3.zero);
+                    PlanterSoil(k, sx, sz, sy - 0.05f);
+                    k.EndGroup();
+                    if (k.Detail) CropForms(k, sx, new Vector3(0f, sy - 0.01f, 0f));
+                    break;
                 case "spring_trap":
                     SpringTrap(k, sx, sz);
                     break;
@@ -350,6 +358,7 @@ namespace Afterfall.Presentation
                 case "spring_trap":
                 case "device":
                 case "furniture":
+                case "planter_soil":
                 case "planter":
                 case "field":
                 case "campfire":

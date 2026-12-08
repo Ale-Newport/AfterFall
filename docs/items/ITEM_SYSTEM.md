@@ -622,6 +622,21 @@ A machine gives no comfort. A desktop computer, a security console and wall-hung
 "fresh air from a fan that runs", powered). Two telephones (`decor`) and a wall pay phone are decorations; a studio
 camera is a fixture.
 
+**A raised plant bed** (`planter`). Set down, it becomes `placed_planter`, a building with a `farm` block like the built
+planter bed (`FurnitureRules.PlacedPlanter`): seeds are planted, watered, fertilised and harvested in it as in any plot,
+by the survivor or a colonist, and a running electric pump within 10 m irrigates it. Its own model is the frame; the
+building's `planter_soil` visual draws the soil and the growing crop inside it. `ConstructionService.PackUp` refuses it
+while a crop is planted ("Something grows in the raised plant bed: harvest it first."). It gives no comfort, and is
+built at a workbench from planks and nails.
+
+**Windows and broken glass are materials, not pieces set down.** The reference's moveable window keys and its broken
+glass are grouped as construction materials (`templates.FURNITURE_MATERIALS`): four salvaged windows (`sash_window`,
+`bathroom_window`, `aluminium_window`, `sliding_window`, carried whole) are taken apart at a workbench with a
+screwdriver (`take_apart_*`) into glass panels (two from the sliding window) and planks or scrap metal, and
+`broken_glass` melts in a crucible at a furnace (`glass_from_shards`: six shards for one crucible of glass, where
+bottles take three). The reference's generic moveable (`Base.Moveable`) is the engine's carrier for any picked-up
+piece; every piece is its own item here, so that id is out of scope (`templates.FURNITURE_INTERNAL`).
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

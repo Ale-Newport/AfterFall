@@ -8003,6 +8003,61 @@
   ]
  },
  {
+  "id": "raised_plant_bed",
+  "name": "Raised Plant Bed",
+  "description": "A waist-high plank trough on four legs, lined and drained, for growing vegetables without kneeling. Set down, it is a bed to grow a crop in: plant any seed you have and keep it watered, by hand or from a running electric water pump within 10 m. It is packed up only when nothing grows in it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_RaisedPlantbed"
+  ],
+  "maxStack": 1,
+  "weight": 24.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "planter"
+  ],
+  "icon": "RP",
+  "color": "#8A6A44",
+  "art": {
+   "shape": "raised_plant_bed",
+   "colors": [
+    "#8A6A44",
+    "#5E4630"
+   ],
+   "p": {
+    "w": 1.5,
+    "d": 0.75,
+    "h": 0.7
+   }
+  },
+  "furniture": {
+   "kind": "planter",
+   "width": 1.5,
+   "depth": 0.75,
+   "height": 0.7
+  },
+  "deploys": "placed_planter",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "rattan_chair",
   "name": "Rattan Chair",
   "description": "A round rattan tub chair with a cushion. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",

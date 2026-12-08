@@ -3227,7 +3227,7 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.TentBlue,moveable,Camping,,yes,camping,tent,camping.tent,color=blue,placement,item,1,0,1,0,0,,generated/items/moveable.txt,local-scripts,tent,TESTED
 42.22.2,Base.TentBrown,moveable,Camping,,yes,camping,tent,camping.tent,color=brown,placement,item,1,0,1,0,0,,generated/items/moveable.txt,local-scripts,tent,TESTED
 42.22.2,Base.TentGreen,moveable,Camping,,yes,camping,tent,camping.tent,color=green,placement,item,1,0,1,0,0,,generated/items/moveable.txt,local-scripts,tent,TESTED
-42.22.2,Base.Moveable,moveable,Furniture,,,furniture,other,furniture.moveable,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,,DISCOVERED
+42.22.2,Base.Moveable,moveable,Furniture,,,furniture,other,furniture.moveable,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,,OUT_OF_SCOPE
 42.22.2,Base.Mov_BacklessWoodenBench,moveable,Furniture,,yes,furniture,seating,furniture.mov_backless_bench,material=wooden,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,plank_bench,TESTED
 42.22.2,Base.Mov_BeachChair,moveable,Furniture,,yes,furniture,seating,furniture.mov_beach_chair,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,deck_chair,TESTED
 42.22.2,Base.Mov_BlueComfyChair,moveable,Furniture,,yes,furniture,seating,furniture.mov_comfy_chair,color=blue,placement,placeable,0,0,0,0,1,workshop,generated/items/moveable.txt,local-scripts,armchair,TESTED
@@ -3448,7 +3448,7 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.Mov_GymnMat,moveable,Furniture,,yes,furniture,other,furniture.mov_gymn_mat,,placement,placeable,0,0,0,0,1,camping,generated/items/moveable.txt,local-scripts,gym_mat,TESTED
 42.22.2,Base.Mov_Scarecrow,moveable,Furniture,,yes,furniture,other,furniture.mov_scarecrow,,placement,placeable,0,0,1,0,0,,generated/items/moveable.txt,local-scripts,scarecrow,TESTED
 42.22.2,Base.Mov_SkeletonDisplay,moveable,Furniture,,yes,furniture,other,furniture.mov_skeleton_display,,placement,placeable,0,0,0,0,1,workshop,generated/items/moveable.txt,local-scripts,display_skeleton,TESTED
-42.22.2,Base.BrokenGlass,moveable,Junk,,yes,furniture,other,furniture.broken,material=glass,placement,placeable,5,0,1,0,17,camping;kitchen;medical;store_food,generated/items/moveable.txt,local-scripts,,DISCOVERED
+42.22.2,Base.BrokenGlass,moveable,Junk,,yes,furniture,other,furniture.broken,material=glass,placement,placeable,5,0,1,0,17,camping;kitchen;medical;store_food,generated/items/moveable.txt,local-scripts,broken_glass,TESTED
 42.22.2,Base.Mov_Birdbath,moveable,Furniture,,yes,furniture,other,furniture.mov_birdbath,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,birdbath,TESTED
 42.22.2,Base.Mov_Doghouse,moveable,Furniture,,yes,furniture,other,furniture.mov_doghouse,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,doghouse,TESTED
 42.22.2,Base.Mov_GardenGnome,moveable,Furniture,,yes,furniture,other,furniture.mov_garden_gnome,,placement,placeable,0,0,0,0,2,farm;garage,generated/items/moveable.txt,local-scripts,garden_gnome,TESTED
@@ -3495,7 +3495,7 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.Mov_DragonTree,moveable,Gardening,,yes,furniture,plant,furniture.mov_dragon_tree,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,dragon_tree,TESTED
 42.22.2,Base.Mov_Fern,moveable,Gardening,,yes,furniture,other,furniture.mov_fern,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,potted_fern,TESTED
 42.22.2,Base.Mov_Ficus,moveable,Gardening,,yes,furniture,other,furniture.mov_ficus,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,weeping_fig,TESTED
-42.22.2,Base.Mov_RaisedPlantbed,moveable,Gardening,,yes,furniture,plant,furniture.mov_raised_plantbed,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,,DISCOVERED
+42.22.2,Base.Mov_RaisedPlantbed,moveable,Gardening,,yes,furniture,plant,furniture.mov_raised_plantbed,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,raised_plant_bed,TESTED
 42.22.2,Base.Mov_SnakePlant,moveable,Gardening,,yes,furniture,plant,furniture.mov_snake_plant,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,snake_plant,TESTED
 42.22.2,Base.Mov_VioletFlowers,moveable,Gardening,,yes,furniture,plant,furniture.mov_flowers,color=violet,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,potted_violets,TESTED
 42.22.2,Base.Mov_BlueComboWasherDryer,moveable,Furniture,,yes,furniture,appliance,furniture.mov_combo_washer_dryer,color=blue,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,washer_dryer,TESTED
@@ -3548,12 +3548,12 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.Mov_MapUSA,moveable,Furniture,,yes,furniture,other,furniture.mov_map_usa,,placement,placeable,0,0,0,0,1,workshop,generated/items/moveable.txt,local-scripts,wall_map,TESTED
 42.22.2,Base.Mov_WallClock,moveable,Furniture,,yes,furniture,decor,furniture.mov_wall_clock,,placement,placeable,0,0,0,0,1,store_food,generated/items/moveable.txt,local-scripts,round_wall_clock,TESTED
 42.22.2,Base.Mov_SquareWallClock,moveable,Furniture,,yes,furniture,decor,furniture.mov_square_wall_clock,,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,square_wall_clock,TESTED
-42.22.2,Base.Mov_WindowWooden,moveable,Furniture,,yes,furniture,other,furniture.mov_window,material=wooden,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,,DISCOVERED
-42.22.2,Base.Mov_WindowWhiteTiled,moveable,Furniture,,yes,furniture,other,furniture.mov_window_tiled,color=white,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,,DISCOVERED
-42.22.2,Base.Mov_WindowTiled,moveable,Furniture,,yes,furniture,other,furniture.mov_window_tiled,,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,,DISCOVERED
-42.22.2,Base.Mov_WindowWhite,moveable,Furniture,,yes,furniture,other,furniture.mov_window,color=white,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,,DISCOVERED
-42.22.2,Base.Mov_WindowChrome,moveable,Furniture,,yes,furniture,other,furniture.mov_window_chrome,,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,,DISCOVERED
-42.22.2,Base.Mov_WindowSlider,moveable,Furniture,,yes,furniture,other,furniture.mov_window_slider,,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,,DISCOVERED
+42.22.2,Base.Mov_WindowWooden,moveable,Furniture,,yes,furniture,other,furniture.mov_window,material=wooden,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,sash_window,TESTED
+42.22.2,Base.Mov_WindowWhiteTiled,moveable,Furniture,,yes,furniture,other,furniture.mov_window_tiled,color=white,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,bathroom_window,TESTED
+42.22.2,Base.Mov_WindowTiled,moveable,Furniture,,yes,furniture,other,furniture.mov_window_tiled,,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,bathroom_window,TESTED
+42.22.2,Base.Mov_WindowWhite,moveable,Furniture,,yes,furniture,other,furniture.mov_window,color=white,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,sash_window,TESTED
+42.22.2,Base.Mov_WindowChrome,moveable,Furniture,,yes,furniture,other,furniture.mov_window_chrome,,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,aluminium_window,TESTED
+42.22.2,Base.Mov_WindowSlider,moveable,Furniture,,yes,furniture,other,furniture.mov_window_slider,,placement,placeable,0,0,0,0,1,garage,generated/items/moveable.txt,local-scripts,sliding_window,TESTED
 42.22.2,Base.Mov_BrownDishwasher,moveable,Furniture,,yes,furniture,appliance,furniture.mov_dishwasher,color=brown,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,dishwasher,TESTED
 42.22.2,Base.Mov_MetalDishwasher,moveable,Furniture,,yes,furniture,appliance,furniture.mov_dishwasher,material=metal,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,dishwasher,TESTED
 42.22.2,Base.Hat_SantaHatDebug,normal,Accessory,,yes,internal,accessory,internal.hat_santa_hat_debug,,,internal,0,0,0,0,0,,generated/items/normal.txt,local-scripts,,OUT_OF_SCOPE

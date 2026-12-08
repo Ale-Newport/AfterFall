@@ -591,6 +591,24 @@
   "category": "Furniture"
  },
  {
+  "id": "build_raised_plant_bed",
+  "name": "Raised Plant Bed",
+  "inputs": [
+   "planks:6",
+   "nails:12"
+  ],
+  "outputs": [
+   "raised_plant_bed:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_round_headstone",
   "name": "Round Headstone",
   "inputs": [

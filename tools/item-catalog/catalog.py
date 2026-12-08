@@ -92,7 +92,15 @@ def build(write=True):
         if r["in_scope"] == "placeable" or r["family"] == "furniture":
             # Furniture: the reference's moveable keys are grouped into AFTERFALL's own pieces (templates.FURNITURE_IDS);
             # a key not yet listed stays deferred to a later batch.
-            fid = templates.FURNITURE_IDS.get(clean_tail(key_tail(tail, r["variant_tokens"])))
+            fkey = clean_tail(key_tail(tail, r["variant_tokens"]))
+            if fkey in templates.FURNITURE_INTERNAL:
+                outside[ref] = "internal: " + templates.FURNITURE_INTERNAL[fkey]
+                continue
+            if fkey in templates.FURNITURE_MATERIALS:
+                # A salvaged window or broken glass is a material, not a piece set down: grouped under its own key.
+                groups.setdefault(templates.FURNITURE_MATERIALS[fkey], []).append(dict(r, family="construction_material", subfamily="glass"))
+                continue
+            fid = templates.FURNITURE_IDS.get(fkey)
             if fid is None:
                 outside[ref] = "deferred: placeable furniture (a later batch)"
                 continue

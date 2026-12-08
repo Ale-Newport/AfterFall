@@ -136,10 +136,16 @@ namespace Afterfall.Domain.Items
         /// <summary>An air conditioner, an extractor hood: a fan that keeps the air fresh while the settlement has power.</summary>
         public const string Ventilation = "ventilation";
 
+        /// <summary>
+        /// A raised plant bed: set down, a plot to grow a crop in (<see cref="PlacedPlanter"/>), watered by hand or from a
+        /// running pump; it is packed up only when nothing grows in it.
+        /// </summary>
+        public const string Planter = "planter";
+
         public static readonly string[] Kinds =
         {
             Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance, Washroom, Latrine, Laundry,
-            Amusement, Instrument, Stage, Screen, Fitness, Bed, Infirmary, Machine, Ventilation
+            Amusement, Instrument, Stage, Screen, Fitness, Bed, Infirmary, Machine, Ventilation, Planter
         };
 
         /// <summary>
@@ -188,6 +194,9 @@ namespace Afterfall.Domain.Items
 
         /// <summary>The building a bed becomes: a bed a colonist claims and a respawn point.</summary>
         public const string PlacedBed = "placed_bed";
+
+        /// <summary>The building a raised plant bed becomes: a crop plot set up from an item.</summary>
+        public const string PlacedPlanter = "placed_planter";
 
         /// <summary>The most a bed lifts its sleeper's morale.</summary>
         public const float MaxRest = 3f;
@@ -244,14 +253,15 @@ namespace Afterfall.Domain.Items
             if (f != null && f.Kind == Cooker) return f.Cooker == SmallCooker ? PlacedSmallCooker : PlacedCooker;
             if (f != null && f.Kind == Fire) return f.Fire == Grill ? PlacedGrill : f.Fire == Stove ? PlacedWoodStove : PlacedBrazier;
             if (f != null && f.Kind == Bed) return PlacedBed;
+            if (f != null && f.Kind == Planter) return PlacedPlanter;
             if (f != null && f.Kind == Machine) return MachineBuildingOf(f.Station) ?? Placed;
             return f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
         }
 
         /// <summary>True for the buildings a piece of furniture becomes.</summary>
         public static bool IsFurniture(string defId) =>
-            defId == Placed || defId == Hung || defId == PlacedBed || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) || IsFire(defId) ||
-            IsMachine(defId);
+            defId == Placed || defId == Hung || defId == PlacedBed || defId == PlacedPlanter || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) ||
+            IsFire(defId) || IsMachine(defId);
 
         /// <summary>True for the buildings a cooker becomes: cooking stations on the settlement's grid.</summary>
         public static bool IsCooker(string defId) => defId == PlacedCooker || defId == PlacedSmallCooker;
@@ -285,6 +295,7 @@ namespace Afterfall.Domain.Items
                 case Fire:
                 case Bed:
                 case Machine:
+                case Planter:
                 case Fixture: return null;
                 case Appliance: return "appliances";
                 case Washroom: return "washroom";
@@ -408,6 +419,9 @@ namespace Afterfall.Domain.Items
                 case Ventilation: what = "a fan that runs, with power at the settlement,"; break;
                 case Machine:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the grid, " + MachineUse(f.Station);
+                case Planter:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down, it is a bed to grow a crop in, watered by " +
+                           "hand or from a running water pump near it; it is packed up only when nothing grows in it.";
                 case Bed:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down, it is a bed: a colonist claims it, and resting " +
                            "in it makes it your respawn point" + (f.Rest > 0f ? "; sleeping in it lifts the sleeper's morale." : ".");

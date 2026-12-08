@@ -233,6 +233,7 @@
     "generator",
     "glass",
     "glass_pane",
+    "glass_shards",
     "glasses",
     "glove_box",
     "gloves",
@@ -438,6 +439,7 @@
     "pumpkin",
     "quiver",
     "radio",
+    "raised_plant_bed",
     "rake",
     "range",
     "razor",
@@ -457,6 +459,7 @@
     "rubber_duck",
     "sack",
     "salt_lick",
+    "salvaged_window",
     "sandals",
     "sandpaper",
     "sandwich",
@@ -982,6 +985,15 @@
       "handDrawn": false,
       "triangles": 312,
       "iconCoverage": 0.352,
+      "problem": null
+    },
+    "aluminium_window": {
+      "shape": "salvaged_window",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 180,
+      "iconCoverage": 0.347,
       "problem": null
     },
     "aluminum": {
@@ -3187,6 +3199,15 @@
       "handDrawn": false,
       "triangles": 1084,
       "iconCoverage": 0.315,
+      "problem": null
+    },
+    "bathroom_window": {
+      "shape": "salvaged_window",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 192,
+      "iconCoverage": 0.391,
       "problem": null
     },
     "battery": {
@@ -5401,6 +5422,15 @@
       "handDrawn": false,
       "triangles": 976,
       "iconCoverage": 0.183,
+      "problem": null
+    },
+    "broken_glass": {
+      "shape": "glass_shards",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 80,
+      "iconCoverage": 0.288,
       "problem": null
     },
     "broom": {
@@ -23439,6 +23469,15 @@
       "iconCoverage": 0.064,
       "problem": null
     },
+    "raised_plant_bed": {
+      "shape": "raised_plant_bed",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 360,
+      "iconCoverage": 0.3,
+      "problem": null
+    },
     "rake": {
       "shape": "rake",
       "standIn": false,
@@ -24364,6 +24403,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.286,
+      "problem": null
+    },
+    "sash_window": {
+      "shape": "salvaged_window",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 288,
+      "iconCoverage": 0.343,
       "problem": null
     },
     "satellite_dish": {
@@ -26587,6 +26635,15 @@
       "handDrawn": false,
       "triangles": 752,
       "iconCoverage": 0.302,
+      "problem": null
+    },
+    "sliding_window": {
+      "shape": "salvaged_window",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 204,
+      "iconCoverage": 0.473,
       "problem": null
     },
     "slug": {
