@@ -18,6 +18,7 @@
     "banana",
     "bandage_roll",
     "bandana",
+    "banjo",
     "bar",
     "basting_brush",
     "bat",
@@ -49,6 +50,7 @@
     "box",
     "bracelet",
     "brake_disc",
+    "brass_instrument",
     "bread",
     "brick",
     "briefcase",
@@ -129,6 +131,7 @@
     "dress",
     "drill",
     "drink_can",
+    "drum_stick",
     "drumstick",
     "drywall",
     "duffel",
@@ -189,6 +192,7 @@
     "grill_brush",
     "grub",
     "guitar",
+    "guitar_pick",
     "gun_part",
     "hacksaw",
     "hair_dryer",
@@ -460,6 +464,7 @@
     "trunk_lid",
     "tshirt",
     "tube",
+    "tuning_fork",
     "tv",
     "tweezers",
     "umbrella",
@@ -469,6 +474,7 @@
     "vest",
     "vial",
     "video_tape",
+    "violin",
     "walkie_talkie",
     "wallet",
     "watch",
@@ -2673,12 +2679,12 @@
       "problem": null
     },
     "banjo": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "banjo",
+      "shape": "banjo",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1614,
+      "iconCoverage": 0.164,
       "problem": null
     },
     "banjo_neck": {
@@ -9891,12 +9897,12 @@
       "problem": null
     },
     "drumstick": {
-      "shape": "drumstick",
+      "shape": "drum_stick",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 352,
-      "iconCoverage": 0.208,
+      "triangles": 224,
+      "iconCoverage": 0.085,
       "problem": null
     },
     "dry_firestarter_block": {
@@ -12825,12 +12831,12 @@
       "problem": null
     },
     "guitar_pick": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "guitar_pick",
+      "shape": "guitar_pick",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 260,
+      "iconCoverage": 0.4,
       "problem": null
     },
     "guitarcase": {
@@ -17829,12 +17835,12 @@
       "problem": null
     },
     "makeup_football": {
-      "shape": "ball",
+      "shape": "cosmetic_jar",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 888,
-      "iconCoverage": 0.497,
+      "triangles": 664,
+      "iconCoverage": 0.349,
       "problem": null
     },
     "makeup_foundation": {
@@ -22779,12 +22785,12 @@
       "problem": null
     },
     "saxophone": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "brass_instrument",
+      "shape": "brass_instrument",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1110,
+      "iconCoverage": 0.12,
       "problem": null
     },
     "scalpel": {
@@ -28017,12 +28023,12 @@
       "problem": null
     },
     "trumpet": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "brass_instrument",
+      "shape": "brass_instrument",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1788,
+      "iconCoverage": 0.107,
       "problem": null
     },
     "trunk_door": {
@@ -28305,12 +28311,12 @@
       "problem": null
     },
     "tuning_fork": {
-      "shape": "drumstick",
+      "shape": "tuning_fork",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 352,
-      "iconCoverage": 0.208,
+      "triangles": 272,
+      "iconCoverage": 0.14,
       "problem": null
     },
     "turkey_egg": {
@@ -29034,12 +29040,12 @@
       "problem": null
     },
     "violin": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "violin",
+      "shape": "violin",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1184,
+      "iconCoverage": 0.237,
       "problem": null
     },
     "vise_grips": {

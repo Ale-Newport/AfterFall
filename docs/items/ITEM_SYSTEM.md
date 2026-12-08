@@ -446,11 +446,20 @@ the kind's points and the colonist names it among their reasons (`ComfortStats.K
 | music | 2 | music to listen to | a CD player, a speaker; **with power** |
 | headphones | 1 | headphones for a quiet hour | headphones, earbuds; **with a player in store and power** |
 | grooming | 1 | a hair dryer that works | a hair dryer, a hair iron; **with power** |
+| cosmetics | 1 | make-up and a mirror to look their best | lipstick, eyeshadow, foundation, face paints, hair dye, a mirror |
+| instruments | 2 | an instrument to play in the evenings | acoustic guitar, banjo, violin, flute, harmonica, saxophone, trumpet |
+| band | 2 | an electric guitar and power to plug it in | electric and bass guitars, a keytar; **with power** |
+| instrument_kit | 1 | picks, sticks and a tuning fork for the instruments | a guitar pick, a drum stick, a tuning fork; **with an instrument in store** |
 
 The settlement **has power** while any of its power networks has a fuelled generator running or charged batteries
 (`ColonySystem.SettlementPowered`); a powered comfort in store without it is not named, and goes again when the fuel runs
 out. Devices whose network is gone (a pager, a cordless phone, remotes, a microphone, a power strip, a home alarm,
 electronics scrap) are what they are now: boards and wire to break down for parts.
+
+**Whistles** are not instruments for the evenings: a blast is a noise at the survivor that the infected within its
+radius come to look at (45 m for a metal whistle, 30 m for a bone one, less in rain), to draw them off a door, a
+colonist or a field, or onto a defended line, and then get away (`WhistleStats`, `WhistleRules`, `GameSession.BlowWhistle`;
+the backpack's "Blow it" raises it to the lips and the blast comes at the contact moment). It costs a little breath.
 
 Each kind counts once however many there are, so variety matters more than quantity; a comfort in the survivor's own
 backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:

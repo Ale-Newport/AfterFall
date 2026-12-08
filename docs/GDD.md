@@ -156,6 +156,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Evenings with power.** A television, a film, a CD player: the settlement's people cheer up while the generator runs, and notice when the fuel runs out. Films need a screen and headphones a player.
 - **The dead networks.** Pagers, phones and alarms have nobody on the other end: they are parts.
 
+## 11n. Make-up, instruments and whistles
+- **A settlement that feels like home.** Make-up and a mirror, a guitar or a fiddle in the store cheer the settlement's people; an electric guitar needs the generator running, and picks and drum sticks need something to play.
+- **A whistle is a lure.** A blast draws the infected within earshot to where it was blown: use it to pull them off something, then move.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

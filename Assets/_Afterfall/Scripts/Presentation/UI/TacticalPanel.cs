@@ -107,7 +107,7 @@ namespace Afterfall.Presentation.UI
             if (forecast.StormInHours >= 0) sky += $"\n! Storm expected in about {forecast.StormInHours:0.#} h";
             if (forecast.ColdSnapInHours >= 0) sky += $"\n! Cold snap expected in about {forecast.ColdSnapInHours:0.#} h";
             if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != Afterfall.Domain.Weather.WeatherKind.Storm)
-                sky += $"\nRadio: {Afterfall.Domain.Weather.WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} in about {forecast.NextInHours:0.#} h";
+                sky += $"\nRadio: {Afterfall.Domain.Weather.WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} {forecast.NextWhen}";
             _threat.text = $"Noise/attention: {t.Heat:0}%\nInfected recently seen: {seen}{raid}{sky}";
 
             RefreshZones();

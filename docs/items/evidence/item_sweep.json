@@ -4145,7 +4145,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -17861,7 +17863,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -20089,7 +20093,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -23219,7 +23225,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -23248,7 +23256,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -23261,7 +23271,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -23306,7 +23318,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -23511,7 +23525,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -23524,7 +23540,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -23537,7 +23555,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -24001,7 +24021,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -29600,7 +29622,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -31183,7 +31207,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -32458,7 +32484,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32471,7 +32499,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32501,7 +32531,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32514,7 +32546,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32527,7 +32561,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32540,7 +32576,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32553,7 +32591,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32566,7 +32606,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -32579,7 +32621,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32592,7 +32636,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32605,7 +32651,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -32618,7 +32666,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32631,7 +32681,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32644,7 +32696,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -32657,7 +32711,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -33634,7 +33690,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:bathroom",
         "loot:wardrobe"
@@ -41861,7 +41919,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -51817,7 +51877,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -52333,7 +52395,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -53704,7 +53768,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -54526,7 +54592,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "whistle"
+      ],
       "sources": [
         "loot:general",
         "loot:study"
@@ -54539,7 +54607,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "whistle"
+      ],
       "sources": [
         "loot:general",
         "loot:study"

@@ -149,6 +149,7 @@ namespace Afterfall.Tests
                 if (LockRules.IsPadlock(def) || def.Key != null || LockRules.IsLatchSlip(def)) Capability(e, "lock", () => locks.Use(def));
                 if (def.Tool != null && def.Tool.Can(LockRules.CutAction)) Capability(e, LockRules.CutAction, () => locks.CutWith(def));
                 if (RadioRules.IsRadio(def)) Capability(e, "radio", () => radios.Use(def));
+                if (def.Whistle != null) Capability(e, "whistle", () => BlowWith(s, def));
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
@@ -462,6 +463,22 @@ namespace Afterfall.Tests
         }
 
         /// <summary>A barricade carried in the backpack is set up as a defensive structure that takes blows, and folds up again.</summary>
+        /// <summary>Blows the whistle: a noise at the survivor, as far as the item says, that the infected go to.</summary>
+        private static string BlowWith(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            s.Player.NextActionTime = 0;
+            s.Player.Vitals.Stamina = 100f;
+            s.Zombies.Noise.Expire(double.MaxValue);
+            OpResult r = s.BlowWhistle(slot);
+            if (!r.Ok) return "it would not blow: " + r.Message;
+            foreach (NoiseEvent n in s.Zombies.Noise.Events)
+                if (n.Source == WhistleRules.NoiseSource && Math.Abs(n.Radius - def.Whistle.Radius) < 0.01f && Vec3.DistanceXZ(n.Position, s.Player.Position) < 0.1f)
+                    return null;
+            return "no blast the infected could hear";
+        }
+
         private static string DeployWith(GameSession s, ContentDatabase db, ItemDefinition def)
         {
             int slot = Give(s, def);

@@ -312,6 +312,16 @@ namespace Afterfall.Presentation
                 yield break;
             }
             var D = Afterfall.Domain.Vehicles.VehiclePart.Door;
+            // Empty hands first: whatever was last held (a baked potato, a tool) changes the grip, and this checks the bare
+            // hand on the handle. The held stack goes to a free slot and comes back after.
+            Afterfall.Domain.Items.Inventory bag = s.Player.Inventory;
+            int handSlot = s.Player.SelectedHotbar, parked = -1;
+            if (!bag.GetSlot(handSlot).IsEmpty)
+            {
+                for (int i = 0; i < bag.SlotCount && parked < 0; i++)
+                    if (i != handSlot && bag.GetSlot(i).IsEmpty) parked = i;
+                if (parked >= 0) bag.MoveSlot(handSlot, parked);
+            }
             // The driver's door: open it (its handle under the crosshair), and it swings out.
             Vector3 left = view.transform.position - view.transform.right * 2.0f + view.transform.forward * 0.3f;
             StandAndLook(gc, Ground(gc, left), view.DoorHandle(0));
@@ -332,6 +342,7 @@ namespace Afterfall.Presentation
             Check(car.DoorOpen(0) && atContact < 0.08f && riding < 0.15f && doorPalm < 50f && ridingPalm < 40f,
                 $"Opened the cream sedan's driver door: stepped from {stood:0.0} m to {walked:0.0} m of the handle, the hand on it at the contact moment ({atContact * 100f:0} cm, the palm toward the door within {doorPalm:0}°) and riding it as the door swings ({riding * 100f:0} cm, palm within {ridingPalm:0}°)");
             yield return Capture("66_sedan_driver_door_open");
+            if (parked >= 0 && bag.GetSlot(handSlot).IsEmpty) bag.MoveSlot(parked, handSlot);
 
             // The glovebox, through the open door: the car's key is inside.
             Check(s.Vehicles.SetGlovebox(car.Id, true).Ok && car.GloveboxOpen, "Opened the glovebox through the open front door");

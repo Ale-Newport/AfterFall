@@ -190,7 +190,7 @@
  {
   "id": "banjo",
   "name": "Banjo",
-  "description": "Banjo.",
+  "description": "Banjo. A drum with a neck and five bright strings. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -207,9 +207,9 @@
   "art": {
    "shape": "banjo",
    "colors": [
-    "#E8E6E0",
-    "#E8E6E0",
-    "#C9A227"
+    "#7A4A28",
+    "#EDE6D6",
+    "#C8CDD2"
    ]
   },
   "loot": [
@@ -225,7 +225,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "baseball",
@@ -2189,8 +2192,8 @@
  },
  {
   "id": "drumstick",
-  "name": "Drumstick",
-  "description": "Drumstick.",
+  "name": "Drum Stick",
+  "description": "Drum Stick. Keeps the beat on anything. Kept in a settlement's storage, something for the instruments, with one to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -2200,16 +2203,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.304,
+  "weight": 0.05,
   "maxDurability": 0,
-  "icon": "D",
+  "icon": "DS",
   "color": "#E8E6E0",
   "art": {
-   "shape": "drumstick",
+   "shape": "drum_stick",
    "colors": [
-    "#E8E6E0",
-    "#E8E6E0",
-    "#C9A227"
+    "#D9B98A",
+    "#E3C89A"
    ]
   },
   "loot": [
@@ -2225,7 +2227,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instrument_kit"
+  }
  },
  {
   "id": "emerald",
@@ -2470,7 +2475,7 @@
  {
   "id": "flute",
   "name": "Flute",
-  "description": "Flute.",
+  "description": "Flute. A simple pipe with finger holes. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -2480,7 +2485,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.339,
+  "weight": 0.4,
   "maxDurability": 0,
   "icon": "F",
   "color": "#7A5634",
@@ -2505,7 +2510,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "football",
@@ -3113,8 +3121,8 @@
  },
  {
   "id": "guitar_acoustic",
-  "name": "Guitar Acoustic",
-  "description": "Guitar Acoustic.",
+  "name": "Acoustic Guitar",
+  "description": "Acoustic Guitar. Six strings for the evenings by the fire. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3126,7 +3134,7 @@
   "maxStack": 1,
   "weight": 2.861,
   "maxDurability": 0,
-  "icon": "GA",
+  "icon": "AG",
   "color": "#3E7B3A",
   "art": {
    "shape": "guitar",
@@ -3149,12 +3157,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "guitar_electric",
-  "name": "Guitar Electric",
-  "description": "Guitar Electric.",
+  "name": "Electric Guitar",
+  "description": "Electric Guitar. Needs an amplifier and the power to run it. Kept in a settlement's storage, an electric instrument with power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3166,7 +3177,7 @@
   "maxStack": 1,
   "weight": 2.682,
   "maxDurability": 0,
-  "icon": "GE",
+  "icon": "EG",
   "color": "#6E4A8E",
   "art": {
    "shape": "guitar",
@@ -3189,12 +3200,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "band"
+  }
  },
  {
   "id": "guitar_electric_bass",
-  "name": "Guitar Electric Bass",
-  "description": "Guitar Electric Bass.",
+  "name": "Electric Bass Guitar",
+  "description": "Electric Bass Guitar. Needs an amplifier and the power to run it. Kept in a settlement's storage, an electric instrument with power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3206,7 +3220,7 @@
   "maxStack": 1,
   "weight": 2.995,
   "maxDurability": 0,
-  "icon": "GE",
+  "icon": "EB",
   "color": "#2E5E9E",
   "art": {
    "shape": "guitar",
@@ -3229,12 +3243,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "band"
+  }
  },
  {
   "id": "guitar_pick",
   "name": "Guitar Pick",
-  "description": "Guitar Pick.",
+  "description": "Guitar Pick. For strumming a guitar or a banjo. Kept in a settlement's storage, something for the instruments, with one to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3244,16 +3261,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 3.444,
+  "weight": 0.01,
   "maxDurability": 0,
   "icon": "GP",
   "color": "#E2B93B",
   "art": {
    "shape": "guitar_pick",
    "colors": [
-    "#E2B93B",
-    "#E8E6E0",
-    "#C9A227"
+    "#B03A2E",
+    "#9A3328"
    ]
   },
   "loot": [
@@ -3269,12 +3285,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instrument_kit"
+  }
  },
  {
   "id": "hairdye_common",
   "name": "Common Hair Dye",
-  "description": "Common Hair Dye.",
+  "description": "Common Hair Dye. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -3312,12 +3331,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "hairdye_rare",
   "name": "Rare Hair Dye",
-  "description": "Rare Hair Dye.",
+  "description": "Rare Hair Dye. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -3355,12 +3377,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "hairdye_uncommon",
   "name": "Uncommon Hair Dye",
-  "description": "Uncommon Hair Dye.",
+  "description": "Uncommon Hair Dye. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -3398,7 +3423,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "hairgel",
@@ -3492,7 +3520,7 @@
  {
   "id": "harmonica",
   "name": "Harmonica",
-  "description": "Harmonica.",
+  "description": "Harmonica. Fits in a pocket; anyone can get a tune out of it. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3527,7 +3555,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "hedgehog_plush",
@@ -3860,7 +3891,7 @@
  {
   "id": "keytar",
   "name": "Keytar",
-  "description": "Keytar.",
+  "description": "Keytar. A keyboard worn like a guitar; it needs power. Kept in a settlement's storage, an electric instrument with power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -3895,7 +3926,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "band"
+  }
  },
  {
   "id": "large_meteorite",
@@ -3953,7 +3987,7 @@
  {
   "id": "lipstick",
   "name": "Lipstick",
-  "description": "Lipstick.",
+  "description": "Lipstick. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -3988,7 +4022,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "magnesium_firestarter",
@@ -4097,7 +4134,7 @@
  {
   "id": "makeup",
   "name": "Makeup",
-  "description": "Makeup.",
+  "description": "Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4135,12 +4172,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_brave_heart",
   "name": "Brave Heart Makeup",
-  "description": "Brave Heart Makeup.",
+  "description": "Brave Heart Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4178,12 +4218,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_clown_face",
   "name": "Clown Face Makeup",
-  "description": "Clown Face Makeup.",
+  "description": "Clown Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4222,12 +4265,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_crow",
   "name": "Crow Makeup",
-  "description": "Crow Makeup.",
+  "description": "Crow Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4265,12 +4311,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_eyes",
   "name": "Eyes Makeup",
-  "description": "Eyes Makeup.",
+  "description": "Eyes Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4309,12 +4358,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_eyes_shadow",
   "name": "Eyes Shadow Makeup",
-  "description": "Eyes Shadow Makeup.",
+  "description": "Eyes Shadow Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4357,12 +4409,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_eyes_shadow_light",
   "name": "Light Eyes Shadow Makeup",
-  "description": "Light Eyes Shadow Makeup.",
+  "description": "Light Eyes Shadow Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4400,12 +4455,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_eyeshadow",
   "name": "Eyeshadow Makeup",
-  "description": "Eyeshadow Makeup.",
+  "description": "Eyeshadow Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -4443,12 +4501,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_face",
   "name": "Face Makeup",
-  "description": "Face Makeup.",
+  "description": "Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4487,12 +4548,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_football",
   "name": "Football Makeup",
-  "description": "Football Makeup.",
+  "description": "Football Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4507,12 +4571,15 @@
   "icon": "FM",
   "color": "#2E5E9E",
   "art": {
-   "shape": "ball",
+   "shape": "cosmetic_jar",
    "colors": [
     "#2E5E9E",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -4527,12 +4594,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_foundation",
   "name": "Foundation Makeup",
-  "description": "Foundation Makeup.",
+  "description": "Foundation Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -4570,12 +4640,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_lips",
   "name": "Lips Makeup",
-  "description": "Lips Makeup.",
+  "description": "Lips Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4617,12 +4690,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_lips_light",
   "name": "Light Lips Makeup",
-  "description": "Light Lips Makeup.",
+  "description": "Light Lips Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4660,12 +4736,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_skull_face",
   "name": "Skull Face Makeup",
-  "description": "Skull Face Makeup.",
+  "description": "Skull Face Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4704,12 +4783,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "makeup_stripes",
   "name": "Stripes Makeup",
-  "description": "Stripes Makeup.",
+  "description": "Stripes Makeup. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4748,7 +4830,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "marker",
@@ -4848,7 +4933,7 @@
  {
   "id": "mirror",
   "name": "Mirror",
-  "description": "Mirror.",
+  "description": "Mirror. Kept in a settlement's storage, make-up or a mirror lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "cosmetic",
@@ -4883,7 +4968,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "cosmetics"
+  }
  },
  {
   "id": "mole_plush",
@@ -5940,7 +6028,7 @@
  {
   "id": "saxophone",
   "name": "Saxophone",
-  "description": "Saxophone.",
+  "description": "Saxophone. Loud and warm. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -5950,17 +6038,20 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.311,
+  "weight": 2.6,
   "maxDurability": 0,
   "icon": "S",
   "color": "#E2B93B",
   "art": {
    "shape": "brass_instrument",
    "colors": [
-    "#E2B93B",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#C9A227",
+    "#1E1A18",
+    "#F2ECDD"
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -5975,7 +6066,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "scissors_blunt",
@@ -7953,7 +8047,7 @@
  {
   "id": "trumpet",
   "name": "Trumpet",
-  "description": "Trumpet.",
+  "description": "Trumpet. Brass that carries across a camp. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -7963,17 +8057,20 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.278,
+  "weight": 1.1,
   "maxDurability": 0,
   "icon": "T",
   "color": "#2E5E9E",
   "art": {
    "shape": "brass_instrument",
    "colors": [
-    "#2E5E9E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#C9A227",
+    "#D8D4CC",
+    "#F2ECDD"
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -7988,12 +8085,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "tuning_fork",
   "name": "Tuning Fork",
-  "description": "Tuning Fork.",
+  "description": "Tuning Fork. Keeps the settlement's instruments in tune. Kept in a settlement's storage, something for the instruments, with one to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -8003,16 +8103,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.273,
+  "weight": 0.06,
   "maxDurability": 0,
   "icon": "TF",
   "color": "#B03A2E",
   "art": {
-   "shape": "drumstick",
+   "shape": "tuning_fork",
    "colors": [
-    "#B03A2E",
-    "#E8E6E0",
-    "#C9A227"
+    "#C8CDD2",
+    "#AEB4BA"
    ]
   },
   "loot": [
@@ -8028,7 +8127,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instrument_kit"
+  }
  },
  {
   "id": "umbrella",
@@ -8163,7 +8265,7 @@
  {
   "id": "violin",
   "name": "Violin",
-  "description": "Violin.",
+  "description": "Violin. Hard to play well, lovely when someone can. Kept in a settlement's storage, an instrument to play lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -8173,16 +8275,16 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.269,
+  "weight": 0.5,
   "maxDurability": 0,
   "icon": "V",
   "color": "#7A5634",
   "art": {
    "shape": "violin",
    "colors": [
-    "#7A5634",
-    "#E8E6E0",
-    "#C9A227"
+    "#8A3E1A",
+    "#1E1612",
+    "#D8D4CC"
    ]
   },
   "loot": [
@@ -8198,7 +8300,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "instruments"
+  }
  },
  {
   "id": "water_purification_tablets",
@@ -8243,7 +8348,7 @@
  {
   "id": "whistle",
   "name": "Whistle",
-  "description": "Whistle.",
+  "description": "Whistle. A shrill blast the infected hear from far off: blow it to draw them away, then go.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -8253,7 +8358,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.261,
+  "weight": 0.03,
   "maxDurability": 0,
   "icon": "W",
   "color": "#7A5634",
@@ -8278,12 +8383,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "whistle": {
+   "radius": 45
+  }
  },
  {
   "id": "whistle_bone",
-  "name": "Whistle Bone",
-  "description": "Whistle Bone.",
+  "name": "Bone Whistle",
+  "description": "Bone Whistle. A carved whistle; its blast carries less far than a metal one's.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "musical_instrument",
@@ -8293,9 +8401,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.306,
+  "weight": 0.03,
   "maxDurability": 0,
-  "icon": "WB",
+  "icon": "BW",
   "color": "#E3D9C1",
   "art": {
    "shape": "whistle",
@@ -8318,7 +8426,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "whistle": {
+   "radius": 30
+  }
  },
  {
   "id": "yoyo",

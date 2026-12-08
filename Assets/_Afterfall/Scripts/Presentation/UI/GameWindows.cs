@@ -511,6 +511,8 @@ namespace Afterfall.Presentation.UI
             }
             if (!string.IsNullOrEmpty(d.Light?.Refill ?? d.FireStarter?.Refill) && LightRules.Spent(st) > 0f)
                 _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            if (d.Whistle != null)
+                _detailActions.Add(UiKit.Btn("Blow it", () => Report(Gc.BlowWhistle(slot)), "btn--small"));
             if (d.Radio != null)
             {
                 _detailActions.Add(UiKit.Btn(RadioRules.IsOn(st) ? "Switch off" : "Switch on", () => Report(Gc.Session.ToggleRadio(slot)), "btn--small"));
@@ -606,6 +608,7 @@ namespace Afterfall.Presentation.UI
                 lines.Add($"Firearm accessory ({d.Attachment.Slot})" + (d.Attachment.Fits != null && d.Attachment.Fits.Length > 0 ? " for " + string.Join(", ", d.Attachment.Fits) : ""));
             if (d.Light != null) lines.Add("Light: " + LightRules.Describe(d, st, items));
             if (d.Radio != null) lines.Add("Radio: " + RadioRules.Describe(st, d));
+            if (d.Whistle != null) lines.Add("Whistle: " + WhistleRules.Describe(d.Whistle));
             if (st.ItemId == RadioRules.CarBatteryItem) lines.Add($"Charge: {RadioRules.Charge(st):0} %");
             if (d.FireStarter != null) lines.Add(FireStartRules.Describe(d, st, items));
             if (d.Seed != null)

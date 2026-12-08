@@ -215,6 +215,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A radio: the emergency broadcast, a ham radio or a walkie-talkie (<see cref="RadioRules"/>); null otherwise.</summary>
         public RadioStats Radio { get; set; }
 
+        /// <summary>A whistle: a blast the infected come to (<see cref="WhistleRules"/>); null otherwise.</summary>
+        public WhistleStats Whistle { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

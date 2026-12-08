@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
@@ -12,8 +13,8 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The scripted tour's radio scene: the survivor switches on a radio for the emergency broadcast's forecast, calls out
-    /// on a ham radio run off a car battery (whoever answers within its range is marked on the map), and sets up a
-    /// portable generator from the backpack by the settlement, then packs it away.
+    /// on a ham radio run off a car battery (whoever answers within its range is marked on the map), blows a whistle the
+    /// infected hear, and sets up a portable generator from the backpack by the settlement, then packs it away.
     /// </summary>
     public sealed partial class AutoTour
     {
@@ -30,7 +31,7 @@ namespace Afterfall.Presentation
 
             OpResult on = s.ToggleRadio(SlotOf(bag, "radio"));
             WeatherForecast f = s.Forecast();
-            Check(on.Ok && f.ByRadio, "The radio picks up the emergency broadcast" + (f.NextInHours >= 0 ? $": {f.NextKind} in about {f.NextInHours:0.#} h" : ": the sky holds for the day"));
+            Check(on.Ok && f.ByRadio, "The radio picks up the emergency broadcast" + (f.NextInHours >= 0 ? $": {f.NextKind} {f.NextWhen}" : ": the sky holds for the day"));
 
             int ham = SlotOf(bag, "ham_radio");
             OpResult hamOn = s.ToggleRadio(ham);
@@ -50,6 +51,22 @@ namespace Afterfall.Presentation
                 $"Called out on the ham radio with the handset raised: {(heard.Count > 0 ? string.Join(", ", heard) + " answered and are marked on the map" : "only static")} " +
                 $"(car battery at {RadioRules.Charge(bag.GetSlot(SlotOf(bag, RadioRules.CarBatteryItem))):0} %)");
 
+            // A whistle raised to the lips: the blast at the contact moment is a noise the infected come to.
+            Grant(bag, "whistle", 1);
+            s.Player.NextActionTime = 0;
+            OpResult blow = gc.BlowWhistle(SlotOf(bag, "whistle"));
+            yield return null;
+            bool lips = gc.Player.Rig.Action == BodyAction.Reach;
+            bool blast = false;
+            for (float waited = 0f; waited < 2f && !blast; waited += 0.1f)
+            {
+                yield return Seconds(0.1f);
+                foreach (NoiseEvent n in s.Zombies.Noise.Events)
+                    if (n.Source == WhistleRules.NoiseSource) blast = true;
+            }
+            Check(blow.Ok && lips && blast,
+                $"Blew the whistle with it raised to the lips: a blast the infected hear {s.Content.Items.Get("whistle").Whistle.Radius:0} m away{(blow.Ok ? "" : " (" + blow.Message + ")")}");
+
             // The portable generator, set up from the backpack on a clear spot by the settlement.
             Structure gen = null;
             OpResult set = OpResult.Fail("none", "no clear spot");
@@ -64,8 +81,9 @@ namespace Afterfall.Presentation
             Check(set.Ok && gen != null && gen.IsGear && bag.Count("generator") == 0, $"A portable generator set up from the backpack ({set.Message})");
             if (gen != null)
             {
+                // From the side with no trees between the camera and the generator.
                 Vector3 g = gen.Position.ToUnity();
-                StandAndLook(gc, Ground(gc, g + new Vector3(2.6f, 0f, -3.2f)), g + Vector3.up * 0.5f);
+                StandAndLook(gc, Ground(gc, g + ClearSide(s, g) * 4f), g + Vector3.up * 0.5f);
                 yield return Seconds(0.8f);
                 yield return Capture("20r_a_generator_set_up");
                 OpResult packed = s.Demolish(gen.Id);

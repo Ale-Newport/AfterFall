@@ -423,6 +423,10 @@ namespace Afterfall.Domain.Items
             new ComfortKind("music", 2f, "music to listen to", true),
             new ComfortKind("headphones", 1f, "headphones for a quiet hour", true, "music"),
             new ComfortKind("grooming", 1f, "a hair dryer that works", true),
+            new ComfortKind("cosmetics", 1f, "make-up and a mirror to look their best"),
+            new ComfortKind("instruments", 2f, "an instrument to play in the evenings"),
+            new ComfortKind("band", 2f, "an electric guitar and power to plug it in", true),
+            new ComfortKind("instrument_kit", 1f, "picks, sticks and a tuning fork for the instruments", false, "instruments"),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

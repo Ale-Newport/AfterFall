@@ -253,7 +253,7 @@ namespace Afterfall.Presentation.UI
             if (forecast.StormInHours >= 0) lines.Add($"! A thunderstorm is coming (about {forecast.StormInHours:0.#} h){by}: lightning hits exposed poles, lamps and generators");
             if (forecast.ColdSnapInHours >= 0) lines.Add($"! A cold snap sets in within {forecast.ColdSnapInHours:0.#} h{by}: build a fire, stock fuel, get under a roof");
             if (forecast.ByRadio && forecast.NextInHours >= 0 && forecast.NextKind != WeatherKind.Storm)
-                lines.Add($"Radio: {WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} in about {forecast.NextInHours:0.#} h");
+                lines.Add($"Radio: {WeatherTuning.Describe(forecast.NextKind).ToLowerInvariant()} {forecast.NextWhen}");
             float heat = _gc.Session.World.Threat.Heat;
             if (heat > 25f) lines.Add($"! Your base is attracting attention (noise {heat:0}%)");
             if (_gc.Session.World.Threat.PendingRaidAt > _gc.Session.Now) lines.Add("!! A group of infected is approaching your base!");

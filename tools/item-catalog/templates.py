@@ -26,6 +26,7 @@ FOOD_TOOL_ACTIONS = {"open_can"}
 IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
+IMPLEMENTED_SYSTEMS |= {"whistle"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
@@ -1921,6 +1922,8 @@ def comfort_kind(c):
 COMFORT_WORDS = {"games": "a game for the evenings", "hygiene": "something to wash or groom with", "sport": "something to play sport with",
                  "decor": "a decoration", "tableware": "tableware", "toys": "a toy", "curios": "a curiosity", "writing": "something to write with",
                  "screens": "a screen with power to run it", "films": "a film with a screen and power to play it",
+                 "cosmetics": "make-up or a mirror", "instruments": "an instrument to play", "band": "an electric instrument with power to play it",
+                 "instrument_kit": "something for the instruments, with one to play",
                  "music": "music with power to play it", "headphones": "a pair of headphones with a player and power", "grooming": "a luxury with power to run it"}
 
 
@@ -1934,7 +1937,9 @@ def as_comfort(it, kind):
 
 # Odd household things whose model is not found by their words.
 KEY_SHAPES = {"big": (["teddy"], None), "plushabug": (["teddy"], None), "rubberducky": (["rubber_duck"], None), "hobby_horse": (["hobby_horse"], None),
-              "large_meteorite": (["rock"], {"count": 1, "r": 0.09}), "magnifying_glass": (["magnifier"], None), "tsquare": (["t_square"], None),
+              "large_meteorite": (["rock"], {"count": 1, "r": 0.09}), "makeup_football": (["cosmetic_jar"], {"kind": 1}),
+              "saxophone": (["brass_instrument"], {"kind": 1}), "trumpet": (["brass_instrument"], {"kind": 0}),
+              "drumstick": (["drum_stick"], None), "tuning_fork": (["tuning_fork"], None), "magnifying_glass": (["magnifier"], None), "tsquare": (["t_square"], None),
               "revolver_cap_gun": (["revolver"], {"l": 0.1}), "rifle_cap_gun": (["long_gun"], {"l": 0.55}), "cap_gun_cap": (["cap_roll"], None),
               "cap_gun_cap_box": (["box"], None), "suspicious_package": (["box"], None), "spirit_board": (["board_game"], {"kind": 1}),
               "backgammon_board": (["board_game"], {"kind": 0}), "book_prop": (["book"], None), "book_fancy_prop": (["book"], None),
@@ -2050,6 +2055,9 @@ def household(c):
     kind = comfort_kind(c) if needs == ["material"] else None
     if kind:
         needs = as_comfort(it, kind)
+    elif list(needs) == ["cosmetics"]:
+        # Make-up, hair dye and a mirror: a settlement with them in store feels more like home.
+        needs = as_comfort(it, "cosmetics")
     return it, needs
 
 
@@ -2285,6 +2293,23 @@ ODDS = {
     "power_bar": {"name": "Power Strip", "needs": [], "desc": "Power Strip. A length of good copper wire, once stripped."},
     "electronics_scrap": {"needs": [], "desc": "Electronics Scrap. Boards and wire to break down for parts."},
     "home_alarm": {"needs": [], "desc": "Home Alarm. No company answers it now: its use is the board and wire inside."},
+    "guitar_acoustic": {"name": "Acoustic Guitar", "comfort": "instruments", "desc": "Acoustic Guitar. Six strings for the evenings by the fire."},
+    "banjo": {"comfort": "instruments", "art_colors": ["#7A4A28", "#EDE6D6", "#C8CDD2"], "desc": "Banjo. A drum with a neck and five bright strings."},
+    "violin": {"comfort": "instruments", "weight": 0.5, "art_colors": ["#8A3E1A", "#1E1612", "#D8D4CC"], "desc": "Violin. Hard to play well, lovely when someone can."},
+    "flute": {"comfort": "instruments", "weight": 0.4, "desc": "Flute. A simple pipe with finger holes."},
+    "harmonica": {"comfort": "instruments", "desc": "Harmonica. Fits in a pocket; anyone can get a tune out of it."},
+    "saxophone": {"comfort": "instruments", "weight": 2.6, "art_colors": ["#C9A227", "#1E1A18", "#F2ECDD"], "desc": "Saxophone. Loud and warm."},
+    "trumpet": {"comfort": "instruments", "weight": 1.1, "art_colors": ["#C9A227", "#D8D4CC", "#F2ECDD"], "desc": "Trumpet. Brass that carries across a camp."},
+    "guitar_electric": {"name": "Electric Guitar", "comfort": "band", "desc": "Electric Guitar. Needs an amplifier and the power to run it."},
+    "guitar_electric_bass": {"name": "Electric Bass Guitar", "comfort": "band", "desc": "Electric Bass Guitar. Needs an amplifier and the power to run it."},
+    "keytar": {"comfort": "band", "desc": "Keytar. A keyboard worn like a guitar; it needs power."},
+    "guitar_pick": {"comfort": "instrument_kit", "weight": 0.01, "art_colors": ["#B03A2E", "#9A3328"], "desc": "Guitar Pick. For strumming a guitar or a banjo."},
+    "drumstick": {"name": "Drum Stick", "comfort": "instrument_kit", "weight": 0.05, "art_colors": ["#D9B98A", "#E3C89A"], "desc": "Drum Stick. Keeps the beat on anything."},
+    "tuning_fork": {"comfort": "instrument_kit", "weight": 0.06, "art_colors": ["#C8CDD2", "#AEB4BA"], "desc": "Tuning Fork. Keeps the settlement's instruments in tune."},
+    "whistle": {"whistle": {"radius": 45}, "needs": ["whistle"], "weight": 0.03,
+                "desc": "Whistle. A shrill blast the infected hear from far off: blow it to draw them away, then go."},
+    "whistle_bone": {"name": "Bone Whistle", "whistle": {"radius": 30}, "needs": ["whistle"], "weight": 0.03,
+                     "desc": "Bone Whistle. A carved whistle; its blast carries less far than a metal one's."},
     "radio": {"radio": {"kind": "broadcast", "hours": 48, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
               "desc": "Radio. A battery set that still picks up the emergency broadcast: switched on, it reads the weather a day ahead."},
     "radio_make_shift": {"name": "Makeshift Radio", "radio": {"kind": "broadcast", "hours": 24, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
@@ -2499,6 +2524,8 @@ def finish(c, it, needs):
         it["latch"] = dict(fix["latch"])
     if "radio" in fix:
         it["radio"] = dict(fix["radio"])
+    if "whistle" in fix:
+        it["whistle"] = dict(fix["whistle"])
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:

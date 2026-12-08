@@ -48,7 +48,7 @@ namespace Afterfall.Tests
             float with = MoraleRules.Target(c, cheered, 0, reasons);
             Assert.AreEqual(without + 3f + 3f + 1f, with, 0.01f);
             Assert.AreEqual(1, reasons.Count(r => r.Reason == "games for the evenings"));
-            Assert.AreEqual(13, ComfortStats.Kinds.Length);
+            Assert.AreEqual(17, ComfortStats.Kinds.Length);
             Assert.IsNull(ComfortStats.KindOf("jewellery"));
         }
 
@@ -117,6 +117,29 @@ namespace Afterfall.Tests
             ItemDefinition pager = s.Content.Items.Get("pager");
             Assert.IsNull(pager.Comfort, "a pager is no comfort");
             Assert.IsTrue(pager.IsSalvageable, "its use is its parts");
+        }
+
+        [Test]
+        public void MakeupAndInstruments_Cheer_AndElectricGuitarsNeedPower()
+        {
+            GameSession s = Home(out ColonistState c, out Structure crate);
+            ComfortKind looks = ComfortStats.KindOf("cosmetics"), instruments = ComfortStats.KindOf("instruments");
+            ComfortKind band = ComfortStats.KindOf("band"), kit = ComfortStats.KindOf("instrument_kit");
+            Assert.IsTrue(band.Powered && kit.Needs == "instruments" && !instruments.Powered);
+            crate.Storage.TryAdd("guitar_pick", 1);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(0f, Points(c, kit.Reason), "a pick with nothing to play is no comfort");
+            foreach (string id in new[] { "lipstick", "violin", "guitar_electric" }) Assert.IsTrue(crate.Storage.TryAdd(id, 1), id);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(looks.Points, Points(c, looks.Reason), 0.01f, "make-up cheers them");
+            Assert.AreEqual(instruments.Points, Points(c, instruments.Reason), 0.01f, "so does a violin to play");
+            Assert.AreEqual(kit.Points, Points(c, kit.Reason), 0.01f, "and the pick, now there is something to play");
+            Assert.AreEqual(0f, Points(c, band.Reason), "an electric guitar with no power is quiet");
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(6f, 0f, 0f));
+            gen.Generator.Fuel.TryAdd("fuel_can", 2);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(band.Points, Points(c, band.Reason), 0.01f, "plugged in with the generator running, it cheers them");
+            Assert.IsNull(s.Content.Items.Get("whistle").Comfort, "a whistle is no instrument for the evenings");
         }
 
         [Test]

@@ -118,6 +118,7 @@ namespace Afterfall.Presentation.Art.Items
             RegisterElectronics();
             RegisterMaterials();
             RegisterMisc();
+            RegisterInstruments();
             RegisterWorkshop();
             RegisterGarden();
             RegisterCrafts();

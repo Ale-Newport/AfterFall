@@ -394,6 +394,9 @@ namespace Afterfall.Domain.Weather
         public WeatherKind NextKind;
         public double NextInHours;
 
+        /// <summary>When the next front comes, said as a person would: "within the hour" or "in about 5 h".</summary>
+        public string NextWhen => NextInHours < 1.0 ? "within the hour" : $"in about {NextInHours:0.#} h";
+
         /// <summary>The forecast comes from the emergency broadcast on a radio: a day ahead.</summary>
         public bool ByRadio;
     }

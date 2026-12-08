@@ -72,6 +72,8 @@ namespace Afterfall.Tests
             Assert.AreEqual(10.0, heard.StormInHours, 0.05, "the broadcast forecasts the storm");
             Assert.AreEqual(20.0, heard.ColdSnapInHours, 0.05, "and the cold snap");
             Assert.AreEqual(WeatherKind.Storm, heard.NextKind);
+            Assert.AreEqual("in about 10 h", heard.NextWhen);
+            Assert.AreEqual("within the hour", new WeatherForecast { NextInHours = 0.3 }.NextWhen, "not \"in about 0 h\"");
 
             w.ColdSnapStartAt = s.Now + 30 * hour;
             Assert.Less(s.Forecast().ColdSnapInHours, 0, "a day ahead, no further");

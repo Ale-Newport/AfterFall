@@ -268,6 +268,8 @@ namespace Afterfall.Domain.Items
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
             if (i.FirstAid != null) CheckFirstAid(i, who, errors);
             if (i.Radio != null) CheckRadio(db, i, who, errors);
+            if (i.Whistle != null && (i.Whistle.Radius < WhistleRules.MinRadius || i.Whistle.Radius > WhistleRules.MaxRadius))
+                errors.Add($"{who}: a whistle's blast must carry {WhistleRules.MinRadius:0}–{WhistleRules.MaxRadius:0} m, not {i.Whistle.Radius:0}.");
             if (i.Padlock != null && i.Padlock.Kind != LockRules.Keyed && i.Padlock.Kind != LockRules.Combination)
                 errors.Add($"{who}: unknown padlock kind '{i.Padlock.Kind}'.");
             if (i.Latch != null && (i.Latch.Chance <= 0f || i.Latch.Chance > 1f)) errors.Add($"{who}: a latch chance must be above 0 and at most 1.");
