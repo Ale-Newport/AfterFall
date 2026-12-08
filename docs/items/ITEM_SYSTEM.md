@@ -493,6 +493,12 @@ within 60 m sets it off. A device set down can be picked up again until it goes 
 (`placed_device`) with `FuseAt`, `ArmedAt` and `EndsAt` saved with them; the view shows the device's own model, then a
 fireball, flames, a smoke cloud or sparks the size of its radius.
 
+**Fire extinguishers** (`ExtinguisherStats`, `ExtinguisherRules`, `GameSession.Extinguish`). A burst of powder puts out
+everything burning in a strip in front of the survivor, 4 m long and 1.5 m either side: a campfire or stove (its fuel
+stays; it must be lit again) and the burning fuel of a fire device. Smoke and blasts are untouched. A full extinguisher
+holds 6 bursts, each spending a sixth of its condition; the last empties it. A burst with nothing burning in reach is
+refused and costs nothing. Held, it sprays on an attack; the item window has a "Spray it" button.
+
 Each kind counts once however many there are, so variety matters more than quantity; a comfort in the survivor's own
 backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:
 paper money and pinecones burn (fuel), a dry fire-starter block is tinder, a magnesium block lights fires (a fire starter

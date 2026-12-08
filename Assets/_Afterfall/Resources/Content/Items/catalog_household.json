@@ -1935,7 +1935,7 @@
  {
   "id": "dish_cloth",
   "name": "Dish Cloth",
-  "description": "Dish Cloth.",
+  "description": "Dish Cloth. A square of striped cotton.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -1945,18 +1945,24 @@
    "Base.DishClothWet"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.259,
+  "maxStack": 5,
+  "weight": 0.05,
   "maxDurability": 0,
   "icon": "DC",
   "color": "#6E4A8E",
   "art": {
-   "shape": "dish_cloth",
+   "shape": "cloth",
    "colors": [
     "#6E4A8E",
     "#E8E6E0",
     "#C9A227"
-   ]
+   ],
+   "p": {
+    "l": 0.3,
+    "w": 0.3,
+    "layers": 2,
+    "stripes": 1
+   }
   },
   "loot": [
    {
@@ -2348,8 +2354,8 @@
  },
  {
   "id": "extinguisher",
-  "name": "Extinguisher",
-  "description": "Extinguisher.",
+  "name": "Fire Extinguisher",
+  "description": "Fire Extinguisher. Six bursts of powder: each puts out a campfire, a stove or burning fuel up to 4 m in front of you.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -2359,32 +2365,42 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 2.611,
-  "maxDurability": 0,
-  "icon": "E",
+  "weight": 3.5,
+  "maxDurability": 60,
+  "icon": "FE",
   "color": "#E8E6E0",
   "art": {
    "shape": "extinguisher",
    "colors": [
+    "#B5281E",
     "#E8E6E0",
-    "#E8E6E0",
-    "#C9A227"
+    "#B8BCC2"
    ]
   },
   "loot": [
    {
-    "in": "general",
-    "weight": 0.6,
+    "in": "counter",
+    "weight": 0.25,
     "min": 1,
     "max": 1
    },
    {
-    "in": "counter",
-    "weight": 0.3,
+    "in": "workshop",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.15,
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "extinguisher": {
+   "bursts": 6,
+   "range": 4
+  }
  },
  {
   "id": "fishing_line",
@@ -2725,17 +2741,23 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.308,
+  "weight": 0.3,
   "maxDurability": 0,
   "icon": "BO",
   "color": "#7A5634",
   "art": {
-   "shape": "garbagebag_box",
+   "shape": "box",
    "colors": [
-    "#7A5634",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#2B2B2B",
+    "#E2B93B",
+    "#2B2B2B",
+    "#E8E6E0"
+   ],
+   "p": {
+    "w": 0.14,
+    "h": 0.12,
+    "d": 0.07
+   }
   },
   "loot": [
    {
@@ -3690,16 +3712,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.342,
+  "weight": 0.9,
   "maxDurability": 0,
   "icon": "HS",
   "color": "#E3D9C1",
   "art": {
    "shape": "human_skull",
    "colors": [
-    "#E3D9C1",
-    "#E8E6E0",
-    "#C9A227"
+    "#C9B48E",
+    "#7A6448"
    ]
   },
   "loot": [
@@ -3788,17 +3809,19 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.266,
+  "weight": 0.6,
   "maxDurability": 0,
   "icon": "HS",
   "color": "#E3D9C1",
   "art": {
    "shape": "human_skull",
    "colors": [
-    "#E3D9C1",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#C9B48E",
+    "#7A6448"
+   ],
+   "p": {
+    "partial": 1
+   }
   },
   "loot": [
    {
@@ -3866,8 +3889,8 @@
  },
  {
   "id": "katana_handle",
-  "name": "Katana Handle",
-  "description": "Katana Handle.",
+  "name": "Sword Grip",
+  "description": "Sword Grip. A cord-wrapped handle with its round guard, the blade long gone.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -3877,16 +3900,16 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.293,
+  "weight": 0.3,
   "maxDurability": 0,
-  "icon": "KH",
+  "icon": "SG",
   "color": "#2E5E9E",
   "art": {
    "shape": "katana_handle",
    "colors": [
-    "#2E5E9E",
+    "#2E2E3A",
     "#E8E6E0",
-    "#C9A227"
+    "#8C7A4A"
    ]
   },
   "loot": [
@@ -5477,8 +5500,8 @@
  },
  {
   "id": "pocketwatch",
-  "name": "Pocketwatch",
-  "description": "Pocketwatch.",
+  "name": "Pocket Watch",
+  "description": "Pocket Watch. Gold plate on a fine chain, still ticking if it is wound.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "clock",
@@ -5488,16 +5511,16 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.277,
+  "weight": 0.1,
   "maxDurability": 0,
-  "icon": "P",
+  "icon": "PW",
   "color": "#3E7B3A",
   "art": {
    "shape": "pocketwatch",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#C9A227"
+    "#C9A227",
+    "#F1EDE2",
+    "#B39021"
    ]
   },
   "loot": [
@@ -6138,8 +6161,8 @@
  },
  {
   "id": "sheep_electric_shears",
-  "name": "Sheep Electric Shears",
-  "description": "Sheep Electric Shears.",
+  "name": "Electric Sheep Shears",
+  "description": "Electric Sheep Shears. Clippers for a fleece, with nowhere left to plug them in.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -6149,16 +6172,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.279,
+  "weight": 1.2,
   "maxDurability": 0,
-  "icon": "SE",
+  "icon": "ES",
   "color": "#D9CFB8",
   "art": {
-   "shape": "sheep_electric_shears",
+   "shape": "electric_shears",
    "colors": [
     "#D9CFB8",
-    "#E8E6E0",
-    "#C9A227"
+    "#C8CDD2"
    ]
   },
   "loot": [
@@ -7263,7 +7285,7 @@
  {
   "id": "steel_wool",
   "name": "Steel Wool",
-  "description": "Steel Wool.",
+  "description": "Steel Wool. A pad of fine wire for scouring rust off a pan.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -7272,17 +7294,15 @@
    "Base.SteelWool"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.308,
+  "maxStack": 10,
+  "weight": 0.05,
   "maxDurability": 0,
   "icon": "SW",
   "color": "#8A8F96",
   "art": {
    "shape": "steel_wool",
    "colors": [
-    "#8A8F96",
-    "#E8E6E0",
-    "#C9A227"
+    "#9CA2A8"
    ]
   },
   "loot": [
@@ -7653,7 +7673,7 @@
  {
   "id": "toilet_paper",
   "name": "Toilet Paper",
-  "description": "Toilet Paper.",
+  "description": "Toilet Paper. A soft roll, worth more now than it ever was.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -7662,17 +7682,16 @@
    "Base.ToiletPaper"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.333,
+  "maxStack": 4,
+  "weight": 0.12,
   "maxDurability": 0,
   "icon": "TP",
   "color": "#E2B93B",
   "art": {
    "shape": "paper_roll",
    "colors": [
-    "#E2B93B",
-    "#E8E6E0",
-    "#C9A227"
+    "#F3F1EA",
+    "#B08A5E"
    ]
   },
   "loot": [

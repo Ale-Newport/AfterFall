@@ -702,6 +702,12 @@ namespace Afterfall.Presentation
         {
             if (Session.Now < Session.Player.NextActionTime || _strikePending) return;
             ItemDefinition held = Session.EquippedItem;
+            if (held?.Extinguisher != null)
+            {
+                OpResult spray = Extinguish(Session.Player.SelectedHotbar);
+                if (!spray.Ok && !string.IsNullOrEmpty(spray.Message)) ToastThrottled(spray.Message, Severity.Warning);
+                return;
+            }
             if (held != null && GameSession.IsThrowable(held))
             {
                 ThrowHeld();

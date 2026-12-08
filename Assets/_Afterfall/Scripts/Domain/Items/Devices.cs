@@ -188,6 +188,29 @@ namespace Afterfall.Domain.Items
             return false;
         }
 
+        /// <summary>Fire devices burning in the strip a fire extinguisher's burst covers (<see cref="ExtinguisherRules.InSpray"/>).</summary>
+        public int FiresInSpray(Vec3 from, float yawDeg, float range) => Fires(from, yawDeg, range, false);
+
+        /// <summary>Puts out the fire devices burning in the strip a burst covers: they are spent at once.</summary>
+        public int PutOutFires(Vec3 from, float yawDeg, float range) => Fires(from, yawDeg, range, true);
+
+        private int Fires(Vec3 from, float yawDeg, float range, bool putOut)
+        {
+            if (_ids.Count == 0) return 0;
+            double now = Now;
+            int n = 0;
+            foreach (Structure s in Live())
+            {
+                if (s.EndsAt < 0.0 || now >= s.EndsAt) continue;
+                DeviceStats d = DeviceRules.StatsOf(_content, s);
+                if (d.Effect != DeviceRules.Fire || !ExtinguisherRules.InSpray(from, yawDeg, range, s.Position, Math.Min(d.Radius, 2f))) continue;
+                if (putOut) s.EndsAt = now;
+                n++;
+            }
+            if (putOut && n > 0) _world.MarkChanged();
+            return n;
+        }
+
         public void Tick(double dt)
         {
             if (_ids.Count == 0) return;

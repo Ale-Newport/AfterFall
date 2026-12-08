@@ -52,7 +52,7 @@ SYSTEM_NOTES = {
     "animals": "animal husbandry", "fishing": "fishing", "trapping": "trapping", "sleep": "sleeping gear", "camp": "tents", "deploy": "set up from the backpack",
     "light": "hand-held lights", "fire_start": "lighting fires with tools", "radio": "radios", "power": "portable power",
     "electronics": "electrical devices", "vehicle_parts": "fitting vehicle parts", "locks": "padlocks and spare keys",
-    "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action",
+    "music": "playing instruments", "smoking": "smoking", "cosmetics": "cosmetics", "utility": "the item's own action", "extinguish": "putting out fires",
     "paint": "painting", "finish": "wall finishes", "charge": "battery charging", "first_aid": "first aid", "gas": "gas bottles", "navigation": "compasses",
 }
 
@@ -229,7 +229,7 @@ NEED_EVIDENCE.update({"locks": "lock", "tool:cut_lock": "cut_lock"})
 # Radios are proven by being switched on and doing their kind's work (the forecast, a call, the settlement's set); a car
 # battery by being swapped into a car; a hose by siphoning a tank.
 NEED_EVIDENCE.update({"radio": "radio", "power": "battery_swap", "tool:siphon": "siphon"})
-NEED_EVIDENCE.update({"whistle": "whistle", "purify": "purify", "device": "device"})
+NEED_EVIDENCE.update({"whistle": "whistle", "purify": "purify", "device": "device", "extinguish": "extinguish"})
 
 
 def implemented(m, caps=None):

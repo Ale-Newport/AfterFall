@@ -526,7 +526,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.687,
+  "weight": 0.4,
   "maxDurability": 0,
   "icon": "HI",
   "color": "#26262A",
@@ -949,15 +949,15 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.515,
+  "weight": 0.3,
   "maxDurability": 0,
   "icon": "M",
   "color": "#5E6166",
   "art": {
    "shape": "microphone",
    "colors": [
-    "#5E6166",
-    "#C9A227"
+    "#2B2B2E",
+    "#9CA2A8"
    ]
   },
   "loot": [
@@ -1002,11 +1002,15 @@
   "icon": "MS",
   "color": "#3E7B3A",
   "art": {
-   "shape": "component",
+   "shape": "smoke_detector",
    "colors": [
-    "#3E7B3A",
-    "#C9A227"
-   ]
+    "#E8E6E0",
+    "#B8BCC2",
+    "#C0392B"
+   ],
+   "p": {
+    "r": 0.04
+   }
   },
   "loot": [
    {
@@ -1648,11 +1652,15 @@
   "icon": "CT",
   "color": "#3E7B3A",
   "art": {
-   "shape": "component",
+   "shape": "circuit_board",
    "colors": [
     "#3E7B3A",
-    "#C9A227"
-   ]
+    "#C9A227",
+    "#2B2B2B"
+   ],
+   "p": {
+    "w": 0.06
+   }
   },
   "loot": [
    {

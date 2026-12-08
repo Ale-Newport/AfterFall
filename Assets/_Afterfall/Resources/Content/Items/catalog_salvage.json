@@ -1012,12 +1012,14 @@
   "icon": "DL",
   "color": "#7A5634",
   "art": {
-   "shape": "dryer_lint",
+   "shape": "tuft",
    "colors": [
-    "#7A5634",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#A8A6A0",
+    "#8C8A86"
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -1099,12 +1101,14 @@
   "icon": "FT",
   "color": "#B03A2E",
   "art": {
-   "shape": "fur_tuft",
+   "shape": "tuft",
    "colors": [
-    "#B03A2E",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#8A6A4A",
+    "#C9B49A"
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -1124,7 +1128,7 @@
  {
   "id": "game_piece",
   "name": "Game Piece",
-  "description": "Game Piece.",
+  "description": "Game Piece. A wooden pawn from a board game nobody finished.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -1135,18 +1139,21 @@
    "Base.GamePieceWhite"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.289,
+  "maxStack": 20,
+  "weight": 0.01,
   "maxDurability": 0,
   "icon": "GP",
   "color": "#E8E6E0",
   "art": {
-   "shape": "game_piece",
+   "shape": "chess_piece",
    "colors": [
-    "#E8E6E0",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#E8E2D0",
+    "#3E7B3A"
+   ],
+   "p": {
+    "piece": 0,
+    "r": 0.012
+   }
   },
   "loot": [
    {
@@ -1610,12 +1617,18 @@
   "icon": "S",
   "color": "#3E7B3A",
   "art": {
-   "shape": "splinters",
+   "shape": "sticks",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#C9A26B",
+    "#E3CFA4",
+    "#8A6E2A"
+   ],
+   "p": {
+    "count": 7,
+    "l": 0.12,
+    "r": 0.003,
+    "tied": 0
+   }
   },
   "loot": [
    {
@@ -1724,7 +1737,7 @@
  {
   "id": "tin_can",
   "name": "Tin Can",
-  "description": "Tin Can.",
+  "description": "Tin Can. Empty and rinsed, the label soaked off: broken down, a little scrap metal.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "scrap",
@@ -1733,18 +1746,22 @@
    "Base.TinCanEmpty"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.284,
+  "maxStack": 10,
+  "weight": 0.06,
   "maxDurability": 0,
   "icon": "TC",
   "color": "#3E7B3A",
   "art": {
-   "shape": "tin_can",
+   "shape": "can",
    "colors": [
-    "#3E7B3A",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#B8BCC2",
+    "#B8BCC2",
+    "#9CA2A8"
+   ],
+   "p": {
+    "h": 0.11,
+    "r": 0.037
+   }
   },
   "loot": [
    {

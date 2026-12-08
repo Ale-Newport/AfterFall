@@ -18995,10 +18995,13 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "extinguish"
+      ],
       "sources": [
         "loot:counter",
-        "loot:general"
+        "loot:general",
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []

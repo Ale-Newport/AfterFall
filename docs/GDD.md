@@ -171,6 +171,8 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Smoke** covers a retreat, **noise** draws a crowd somewhere else, **fire** and **blasts** thin it, and hurt the
   survivor who stands too close.
 - **Found, not made.** AFTERFALL has no recipes for devices.
+- **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
+  of the survivor: six bursts, then it is empty.
 
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").

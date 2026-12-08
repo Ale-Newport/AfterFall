@@ -1847,15 +1847,20 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.929,
+  "weight": 0.9,
   "maxDurability": 0,
   "icon": "RB",
   "color": "#7A7068",
   "art": {
-   "shape": "raccoon_head",
+   "shape": "animal_head",
    "colors": [
-    "#7A7068"
-   ]
+    "#7E7A74",
+    "#1E1A18"
+   ],
+   "p": {
+    "kind": 6,
+    "size": 1.0
+   }
   },
   "loot": [
    {
@@ -1879,15 +1884,20 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.058,
+  "weight": 0.25,
   "maxDurability": 0,
   "icon": "RK",
   "color": "#7A7068",
   "art": {
-   "shape": "raccoon_head",
+   "shape": "animal_head",
    "colors": [
-    "#7A7068"
-   ]
+    "#8E8A84",
+    "#1E1A18"
+   ],
+   "p": {
+    "kind": 6,
+    "size": 0.6
+   }
   },
   "loot": [
    {
@@ -1946,15 +1956,20 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 1.133,
+  "weight": 0.8,
   "maxDurability": 0,
   "icon": "RS",
   "color": "#7A7068",
   "art": {
-   "shape": "raccoon_head",
+   "shape": "animal_head",
    "colors": [
-    "#7A7068"
-   ]
+    "#86817A",
+    "#1E1A18"
+   ],
+   "p": {
+    "kind": 6,
+    "size": 0.92
+   }
   },
   "loot": [
    {

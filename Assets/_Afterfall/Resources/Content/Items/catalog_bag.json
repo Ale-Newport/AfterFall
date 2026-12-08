@@ -448,7 +448,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 0.283,
+  "weight": 0.3,
   "maxDurability": 0,
   "tags": [
    "container"
@@ -464,12 +464,13 @@
   "art": {
    "shape": "basket",
    "colors": [
-    "#26262A",
-    "#2B2B2B",
-    "#B8BCC2"
+    "#E3CFA4",
+    "#C9A26B",
+    "#D9468A"
    ],
    "p": {
-    "size": 0.95
+    "kind": 3,
+    "size": 1.0
    }
   },
   "loot": [
@@ -1608,7 +1609,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 0.294,
+  "weight": 0.8,
   "maxDurability": 0,
   "tags": [
    "container"
@@ -1624,11 +1625,12 @@
   "art": {
    "shape": "basket",
    "colors": [
-    "#7A5634",
-    "#2B2B2B",
-    "#B8BCC2"
+    "#A88A5A",
+    "#6E5234",
+    "#5A3A22"
    ],
    "p": {
+    "kind": 1,
     "size": 0.95
    }
   },
@@ -2160,7 +2162,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 0.282,
+  "weight": 0.9,
   "maxDurability": 0,
   "tags": [
    "container"
@@ -2176,11 +2178,12 @@
   "art": {
    "shape": "basket",
    "colors": [
-    "#26262A",
-    "#2B2B2B",
-    "#B8BCC2"
+    "#B08A52",
+    "#7A5634",
+    "#3E7B3A"
    ],
    "p": {
+    "kind": 2,
     "size": 0.95
    }
   },
@@ -3198,7 +3201,7 @@
   ],
   "handling": "carried",
   "maxStack": 1,
-  "weight": 0.277,
+  "weight": 0.9,
   "maxDurability": 0,
   "tags": [
    "container"
@@ -3214,11 +3217,12 @@
   "art": {
    "shape": "basket",
    "colors": [
-    "#2E5E9E",
-    "#2B2B2B",
-    "#B8BCC2"
+    "#B08A52",
+    "#7A5634",
+    "#C0392B"
    ],
    "p": {
+    "kind": 0,
     "size": 0.95
    }
   },

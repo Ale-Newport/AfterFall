@@ -26,7 +26,7 @@ FOOD_TOOL_ACTIONS = {"open_can"}
 IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
-IMPLEMENTED_SYSTEMS |= {"whistle", "purify", "device"}
+IMPLEMENTED_SYSTEMS |= {"whistle", "purify", "device", "extinguish"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
@@ -2565,6 +2565,82 @@ ODDS = {
 }
 
 
+# The last stand-ins (batch 19): each gets its own model (ItemShapes.Leftovers, ItemShapes.Remains) or a fitting one
+# already drawn, an honest weight and a line saying what it is. Merged into ODDS, keeping what an entry already says.
+GENERIC = ["#E8E6E0", "#E8E6E0", "#C9A227"]
+LEFTOVERS = {
+    "extinguisher": {"name": "Fire Extinguisher", "weight": 3.5, "stack": 1, "durability": 60, "extinguisher": {"bursts": 6, "range": 4},
+                     "needs": ["extinguish"], "art_colors": ["#B5281E", "#E8E6E0", "#B8BCC2"],
+                     "loot": [("counter", 0.25), ("workshop", 0.4), ("general", 0.15)],
+                     "desc": "Fire Extinguisher. Six bursts of powder: each puts out a campfire, a stove or burning fuel up to 4 m in front of you."},
+    "pocketwatch": {"name": "Pocket Watch", "weight": 0.1, "art_colors": ["#C9A227", "#F1EDE2", "#B39021"],
+                    "desc": "Pocket Watch. Gold plate on a fine chain, still ticking if it is wound."},
+    "toilet_paper": {"weight": 0.12, "stack": 4, "art_colors": ["#F3F1EA", "#B08A5E"], "desc": "Toilet Paper. A soft roll, worth more now than it ever was."},
+    "steel_wool": {"weight": 0.05, "stack": 10, "art_colors": ["#9CA2A8"], "desc": "Steel Wool. A pad of fine wire for scouring rust off a pan."},
+    "sheep_electric_shears": {"name": "Electric Sheep Shears", "weight": 1.2, "art_shape": "electric_shears", "art_colors": ["#D9CFB8", "#C8CDD2"],
+                              "desc": "Electric Sheep Shears. Clippers for a fleece, with nowhere left to plug them in."},
+    "hair_iron": {"weight": 0.4, "art_colors": ["#26262A", "#C9A227"]},
+    "microphone": {"weight": 0.3, "art_colors": ["#2B2B2E", "#9CA2A8"]},
+    "calipers": {"weight": 0.15, "art_colors": ["#C8CDD2", "#2B2B2B"]},
+    "button": {"weight": 0.002, "stack": 100, "art_colors": ["#E8E2D4"], "desc": "Button. A shirt button with four holes."},
+    "latch": {"art_colors": ["#8A8F96"]},
+    "paperclip": {"art_colors": ["#B8BCC2"]},
+    "tire_piece": {"art_colors": ["#2A2A2C"]},
+    "katana_handle": {"name": "Sword Grip", "weight": 0.3, "art_colors": ["#2E2E3A", "#E8E6E0", "#8C7A4A"],
+                      "desc": "Sword Grip. A cord-wrapped handle with its round guard, the blade long gone."},
+    "pack_frame": {"weight": 1.1, "stack": 2, "art_colors": ["#8A8F96", "#3E5A3A", "#2B2B2B"],
+                   "desc": "Pack Frame. A light alloy frame with a back band and the stubs of a hip belt: the bones of a big pack."},
+    "pack_frame_large": {"weight": 1.5, "stack": 2, "art_shape": "pack_frame", "art_colors": ["#8A8F96", "#3E5A3A", "#2B2B2B"], "art_p": {"size": 1.25},
+                         "desc": "Large Pack Frame. A long alloy frame with a back band and the stubs of a hip belt: the bones of an expedition pack."},
+    "dish_cloth": {"weight": 0.05, "stack": 5, "art_shape": "cloth", "art_colors": ["#6E4A8E", "#E8E6E0", "#C9A227"], "art_p": {"l": 0.3, "w": 0.3, "layers": 2, "stripes": 1},
+                   "desc": "Dish Cloth. A square of striped cotton."},
+    "game_piece": {"weight": 0.01, "stack": 20, "art_shape": "chess_piece", "art_colors": ["#E8E2D0", "#3E7B3A"], "art_p": {"piece": 0, "r": 0.012},
+                   "desc": "Game Piece. A wooden pawn from a board game nobody finished."},
+    "tin_can": {"weight": 0.06, "stack": 10, "art_shape": "can", "art_colors": ["#B8BCC2", "#B8BCC2", "#9CA2A8"], "art_p": {"h": 0.11, "r": 0.037},
+                "salvage": [("scrap_metal", 1)], "needs": ["salvage"], "desc": "Tin Can. Empty and rinsed, the label soaked off: broken down, a little scrap metal."},
+    "garbagebag_box": {"name": "Box of Garbage Bags", "weight": 0.3, "art_shape": "box", "art_colors": ["#2B2B2B", "#E2B93B", "#2B2B2B", "#E8E6E0"],
+                       "art_p": {"w": 0.14, "h": 0.12, "d": 0.07}},
+    "paperclip_box": {"weight": 0.1, "art_shape": "box", "art_colors": ["#2E5E9E", "#E8E6E0", "#2E5E9E", "#B8BCC2"], "art_p": {"w": 0.07, "h": 0.03, "d": 0.045},
+                      "desc": "Box of Paper Clips. A hundred of them, rattling."},
+    "dental_floss": {"weight": 0.03, "art_shape": "box", "art_colors": ["#E8E6E0", "#4A8AB5", "#E8E6E0", "#4A8AB5"], "art_p": {"w": 0.045, "h": 0.05, "d": 0.018},
+                     "desc": "Dental Floss. Fifty metres of strong waxed thread in a small dispenser."},
+    "wire": {"art_shape": "wire_coil", "art_colors": ["#A8ADB3", "#D8DCE0", "#6E4A2E"], "art_p": {"r": 0.08, "gauge": 0.0016, "loops": 8}},
+    "welding_rods": {"art_shape": "rod", "art_colors": ["#6E7378", "#C8CDD2", "#8A8F96"], "art_p": {"count": 6, "l": 0.35, "r": 0.0025}},
+    "gun_powder": {"art_shape": "tin", "art_colors": ["#2B2B2B", "#5E6166", "#C9A227"], "art_p": {"r": 0.05, "h": 0.07}},
+    "splinters": {"art_shape": "sticks", "art_colors": ["#C9A26B", "#E3CFA4", "#8A6E2A"], "art_p": {"count": 7, "l": 0.12, "r": 0.003, "tied": 0}},
+    "motion_sensor": {"art_shape": "smoke_detector", "art_colors": ["#E8E6E0", "#B8BCC2", "#C0392B"], "art_p": {"r": 0.04}},
+    "trigger_crafted": {"art_shape": "circuit_board", "art_colors": ["#3E7B3A", "#C9A227", "#2B2B2B"], "art_p": {"w": 0.06}},
+    "water_dish": {"weight": 0.3, "art_shape": "bowl", "art_colors": ["#B8BCC2", "#7FA8C9"], "art_p": {"r": 0.1, "h": 0.05, "fill": 0.6},
+                   "desc": "Water Dish. A steel bowl for an animal's water."},
+    "leash": {"weight": 0.2, "art_shape": "rope_coil", "art_colors": ["#B03A2E", "#8E2B22", "#B8BCC2"], "art_p": {"r": 0.07, "thick": 0.005, "loops": 3},
+              "desc": "Leash. A nylon lead with a clip at one end."},
+    "animal_bowtie": {"weight": 0.02, "art_shape": "bowtie", "art_colors": ["#8E2B3A", "#6E1E2A"], "desc": "Animal Bow Tie. For a prize animal at a fair."},
+    "brain": {"art_shape": "brain", "art_colors": ["#D9A6A0"]},
+    "animal_brain": {"weight": 0.4, "art_shape": "brain", "art_colors": ["#D9A6A0"]},
+    "animal_brain_small": {"weight": 0.1, "art_shape": "brain", "art_colors": ["#D9A6A0"], "art_p": {"size": 0.55}},
+    "bunny_tail": {"weight": 0.01, "art_shape": "tail", "art_colors": ["#EDE8DE", "#D9D2C4"], "art_p": {"kind": 0}},
+    "costume_tail": {"weight": 0.15, "art_shape": "tail", "art_colors": ["#7A5634", "#E8E2D4", "#2B2B2B"], "art_p": {"kind": 1}},
+    "fur_tuft": {"art_shape": "tuft", "art_colors": ["#8A6A4A", "#C9B49A"], "art_p": {"kind": 0}},
+    "dryer_lint": {"art_shape": "tuft", "art_colors": ["#A8A6A0", "#8C8A86"], "art_p": {"kind": 1}},
+    "bone_bead_large": {"weight": 0.01, "stack": 50, "art_shape": "bead", "art_colors": ["#E3D8BE", "#8E7A5A"]},
+    "hominid_skull": {"weight": 0.9, "art_colors": ["#C9B48E", "#7A6448"]},
+    "hominid_skull_partial": {"weight": 0.6, "art_colors": ["#C9B48E", "#7A6448"], "art_p": {"partial": 1}},
+    "raccoon_boar_head": {"weight": 0.9, "art_shape": "animal_head", "art_colors": ["#7E7A74", "#1E1A18"], "art_p": {"kind": 6, "size": 1.0}},
+    "raccoon_sow_head": {"weight": 0.8, "art_shape": "animal_head", "art_colors": ["#86817A", "#1E1A18"], "art_p": {"kind": 6, "size": 0.92}},
+    "raccoon_kit_head": {"weight": 0.25, "art_shape": "animal_head", "art_colors": ["#8E8A84", "#1E1A18"], "art_p": {"kind": 6, "size": 0.6}},
+    "wallpaper": {"art_shape": "wallpaper_roll", "art_colors": ["#E3D5B8", "#8E3B46", "#3E7B3A"], "art_p": {"kind": 0}},
+    "wallpaper_stripe": {"art_shape": "wallpaper_roll", "art_colors": ["#C9D6C0", "#7E9A74", "#E8E2D0"], "art_p": {"kind": 1}},
+    "wallpaper_chevron": {"art_shape": "wallpaper_roll", "art_colors": ["#D6C3AA", "#8A6A4A", "#E8DFC8"], "art_p": {"kind": 2}},
+    "wallpaper_diamond": {"art_shape": "wallpaper_roll", "art_colors": ["#BCC8D6", "#5E7088", "#E8E6E0"], "art_p": {"kind": 3}},
+    "bag_picnic_basket": {"weight": 0.9, "art_colors": ["#B08A52", "#7A5634", "#C0392B"], "art_p": {"kind": 0, "size": 0.95}},
+    "bag_fishing_basket": {"weight": 0.8, "art_colors": ["#A88A5A", "#6E5234", "#5A3A22"], "art_p": {"kind": 1, "size": 0.95}},
+    "bag_garden_basket": {"weight": 0.9, "art_colors": ["#B08A52", "#7A5634", "#3E7B3A"], "art_p": {"kind": 2, "size": 0.95}},
+    "bag_birthday_basket": {"weight": 0.3, "art_colors": ["#E3CFA4", "#C9A26B", "#D9468A"], "art_p": {"kind": 3, "size": 1.0}},
+}
+for _k, _v in LEFTOVERS.items():
+    ODDS.setdefault(_k, {}).update(_v)
+
+
 def finish(c, it, needs):
     """Applies ODDS to a freshly built item; returns the item's needs."""
     fix = ODDS.get(c.key)
@@ -2609,6 +2685,8 @@ def finish(c, it, needs):
         it["purifier"] = dict(fix["purifier"])
     if "device" in fix:
         it["device"] = dict(fix["device"])
+    if "extinguisher" in fix:
+        it["extinguisher"] = dict(fix["extinguisher"])
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:

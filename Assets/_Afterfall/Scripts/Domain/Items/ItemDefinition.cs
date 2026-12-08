@@ -224,6 +224,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A found device: thrown, or set down with a sensor or for a radio trigger (<see cref="DeviceRules"/>); null otherwise.</summary>
         public DeviceStats Device { get; set; }
 
+        /// <summary>A fire extinguisher: bursts that put out fires in front of the survivor (<see cref="ExtinguisherRules"/>); null otherwise.</summary>
+        public ExtinguisherStats Extinguisher { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

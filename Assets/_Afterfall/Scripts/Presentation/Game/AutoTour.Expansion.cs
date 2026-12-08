@@ -3,6 +3,7 @@ using System.Collections;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Presentation.UI;
@@ -582,14 +583,17 @@ namespace Afterfall.Presentation
             gc.CameraRig.Look(Facing(0f, 1f), 10f);
             yield return Seconds(0.4f);
             yield return Capture("51_apartment_stair_hall");
-            // Bare hands, so the right hand is free for the rail.
+            // Bare hands, so the right hand is free for the rail: an empty hotbar slot, or, with the hotbar full, the
+            // selected slot's item put away in the backpack.
             int hotbarBefore = s.Player.SelectedHotbar;
-            for (int i = 0; i < PlayerState.HotbarSize; i++)
-                if (s.Player.Inventory.GetSlot(i).IsEmpty)
-                {
-                    s.SelectHotbar(i);
-                    break;
-                }
+            Inventory pack = s.Player.Inventory;
+            int bare = -1;
+            for (int i = 0; i < PlayerState.HotbarSize && bare < 0; i++)
+                if (pack.GetSlot(i).IsEmpty) bare = i;
+            for (int j = PlayerState.HotbarSize; j < pack.SlotCount && bare < 0; j++)
+                if (pack.GetSlot(j).IsEmpty && pack.MoveSlot(hotbarBefore, j)) bare = hotbarBefore;
+            if (bare >= 0) s.SelectHotbar(bare);
+            string inHand = s.EquippedItem?.Name;
             gc.Player.SetScriptedMove(Vector2.up, false);
             float climb = Time.realtimeSinceStartup + P(5f);
             float railHeld = 0f, railGap = 0f, railPalm = 0f;
@@ -626,7 +630,8 @@ namespace Afterfall.Presentation
             Check(Mathf.Abs(y1 - plan.FloorY(1)) < 0.3f, $"Walked up the first flight to the first floor (height {y1:0.00} m, floor at {plan.FloorY(1):0.00} m)");
             // The flight's only rail is on its inner side (the outer wall has none): the hand on that side takes it.
             Check(railFrames > 10 && railGap < 0.08f && railPalm < 40f,
-                $"Held the handrail going up ({(railRight ? "right" : "left")} hand, held for {railFrames} frames, at worst {railGap * 100f:0} cm from the rail and the palm {railPalm:0}° from down)");
+                $"Held the handrail going up ({(railRight ? "right" : "left")} hand, held for {railFrames} frames, at worst {railGap * 100f:0} cm from the rail and the palm {railPalm:0}° from down)" +
+                (inHand != null ? $" (the hand held the {inHand})" : ""));
             StandAndLook(gc, At(-5.4f, 2.1f, 1), At(-5.4f, -4f, 2));
             gc.CameraRig.Look(Facing(0f, -1f), 10f);
             yield return Seconds(0.3f);

@@ -975,7 +975,7 @@
   ],
   "handling": "one_hand",
   "maxStack": 1,
-  "weight": 0.093,
+  "weight": 0.15,
   "maxDurability": 402,
   "tags": [
    "tool",
@@ -999,7 +999,11 @@
    ]
   },
   "art": {
-   "shape": "calipers"
+   "shape": "calipers",
+   "colors": [
+    "#C8CDD2",
+    "#2B2B2B"
+   ]
   },
   "loot": [
    {

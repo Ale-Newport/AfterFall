@@ -43,41 +43,56 @@ namespace Afterfall.Presentation
             Vector3 across = side * 3f;
             bool hides = smoke != null && smoke.EndsAt >= 0.0 &&
                          s.Devices.Obscures((smokeAt + across).ToSim(), (smokeAt - across).ToSim());
-            StandAndLook(gc, spot - forward * 2f + side * 4f, smokeAt + Vector3.up * 1.2f);
+            StandAndLook(gc, spot - forward * 2f - side * 4f, smokeAt + Vector3.up * 1.2f);
             yield return Seconds(0.4f);
             yield return Capture("20s_a_smoke_bomb");
             Check(thrown && hides, $"Threw a smoke bomb from the hand: it lay {Vector3.Distance(Flat(spot), Flat(smokeAt)):0} m away and then poured out smoke the infected cannot see through");
             StandAndLook(gc, spot, spot + forward * 10f);
             RemoveDevices(s);
 
-            // A pipe bomb thrown by an infected that has its back turned: it goes to look where it landed, and the blast kills it.
+            // A pipe bomb thrown past an infected that has its back turned: it goes to look where it landed, and the blast kills
+            // it. The bomb lands in front of it, so it keeps facing away from the survivor and the settlement's people.
             Vector3 zAt = Ground(gc, spot + forward * 13f + side * 3f);
             ZombieState z = s.Zombies.Spawn(zAt.ToSim(), "wanderer", s.Rng);
             z.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             yield return Seconds(0.5f);
-            Vector3 bombAt = Ground(gc, zAt - forward * 1.2f);
+            Vector3 bombAt = Ground(gc, zAt + forward * 1.2f);
             yield return ThrowFromHand(gc, "pipe_bomb", bombAt, hand, ok => thrown = ok);
             Structure bomb = LatestDevice(s, "pipe_bomb");
             StandAndLook(gc, spot - side * 3f, bombAt + Vector3.up * 0.8f);
             start = Time.realtimeSinceStartup;
-            while (bomb != null && bomb.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(8f)) yield return null;
+            float nudge = 0f;
+            while (bomb != null && bomb.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(8f))
+            {
+                // It stays to look where the bomb landed (a tour aid, as for the flame trap below): searching about, it
+                // could wander out of the blast before the fuse burns down.
+                nudge -= Time.deltaTime;
+                if (nudge <= 0f && !z.IsDead && Vec3.Distance(z.Position, bomb.Position) > 1.5f)
+                {
+                    nudge = 0.5f;
+                    s.EmitNoise(bomb.Position, 15f, "tour");
+                }
+                yield return null;
+            }
+            float blastDistance = bomb != null ? Vec3.Distance(z.Position, bomb.Position) : -1f;
             yield return Seconds(0.12f);
             yield return Capture("20t_a_pipe_bomb_goes_off");
             yield return Seconds(1f);
             Check(thrown && bomb != null && bomb.EndsAt >= 0.0 && z.IsDead,
-                $"Threw a pipe bomb by an infected with its back turned: it went to look and the blast {(z.IsDead ? "killed it" : $"left it at {z.Health:0} health")}, survivor health {s.Player.Vitals.Health:0}");
+                $"Threw a pipe bomb by an infected with its back turned: it went to look and the blast {(z.IsDead ? "killed it" : $"left it at {z.Health:0} health")} {blastDistance:0.0} m away, survivor health {s.Player.Vitals.Health:0}");
             RemoveZombies(gc);
             RemoveDevices(s);
 
             // A flame trap set down with a sensor: it arms, and the infected that comes to a noise over it walks into its flames.
+            // It starts between the survivor and the trap and walks away from them, its back to the survivor and the settlement.
             Grant(bag, "flame_trap_sensor", 1);
             Vector3 trapAt = Ground(gc, spot + forward * 8f + side * 2f);
             OpResult set = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "flame_trap_sensor"), trapAt, 0f, out Structure trap);
+            StandAndLook(gc, trapAt - forward * 13f - side * 2f, trapAt + Vector3.up * 0.8f);
             yield return Seconds(DeviceRules.ArmSeconds + 0.5f);
-            ZombieState walker = s.Zombies.Spawn(Ground(gc, trapAt + forward * 9f).ToSim(), "wanderer", s.Rng);
+            ZombieState walker = s.Zombies.Spawn(Ground(gc, trapAt - forward * 7f).ToSim(), "wanderer", s.Rng);
             walker.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             if (trap != null) s.EmitNoise(trap.Position, 20f, "tour");
-            StandAndLook(gc, spot - forward * 3f - side * 3f, trapAt + Vector3.up * 0.8f);
             start = Time.realtimeSinceStartup;
             while (trap != null && trap.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(20f))
             {
@@ -91,12 +106,38 @@ namespace Afterfall.Presentation
             Check(set.Ok && trap != null && trap.EndsAt >= 0.0 && (walker.IsDead || walker.Health < burnt || walker.Health < 60f),
                 $"Set down a flame trap with a sensor: the infected that came to a noise over it set it off and burned ({(walker.IsDead ? "dead" : $"{walker.Health:0} health")}){(set.Ok ? "" : " (" + set.Message + ")")}");
             RemoveZombies(gc);
+
+            // The flames put out with a fire extinguisher: the survivor faces them, points it and squeezes.
+            Grant(bag, "extinguisher", 1);
+            bool pointed = false, putOut = false;
+            OpResult spray = OpResult.Fail("none", "the flame trap was not burning");
+            if (trap != null && trap.EndsAt > s.Now)
+            {
+                Vector3 flames = trap.Position.ToUnity();
+                StandAndLook(gc, flames - forward * 2.6f - side * 1.2f, flames + Vector3.up * 0.2f);
+                yield return Seconds(0.4f);
+                s.Player.NextActionTime = 0;
+                spray = gc.Extinguish(SlotOf(bag, "extinguisher"));
+                yield return null;
+                pointed = gc.Player.Rig.Action == BodyAction.Reach;
+                start = Time.realtimeSinceStartup;
+                while (trap.EndsAt > s.Now && Time.realtimeSinceStartup - start < P(3f)) yield return null;
+                yield return Seconds(0.35f);
+                yield return Capture("20v_flames_put_out_with_an_extinguisher");
+                putOut = trap.EndsAt <= s.Now;
+            }
+            Check(spray.Ok && pointed && putOut,
+                $"Put out the flame trap's fire with a fire extinguisher pointed at it{(spray.Ok ? "" : " (" + spray.Message + ")")}");
+            bag.TryRemove("extinguisher", 1);
             RemoveDevices(s);
 
-            // A noise maker set down, set off from 20 m with a radio trigger held out.
+            // A noise maker set down (within arm's reach of where it goes), then set off from 20 m with a radio trigger held out.
             Grant(bag, "noise_trap_remote", 1);
             Vector3 lureAt = Ground(gc, spot + forward * 20f);
+            StandAndLook(gc, lureAt - forward * 2f, lureAt);
+            yield return Seconds(0.3f);
             OpResult lureSet = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "noise_trap_remote"), lureAt, 0f, out Structure lure);
+            StandAndLook(gc, spot, lureAt);
             Grant(bag, DeviceRules.RadioTrigger, 1);
             yield return Seconds(0.5f);
             s.Player.NextActionTime = 0;
@@ -108,7 +149,8 @@ namespace Afterfall.Presentation
             bool heard = false;
             foreach (NoiseEvent n in s.Zombies.Noise.Events) heard |= n.Source == "device";
             Check(lureSet.Ok && click.Ok && held && lure != null && lure.EndsAt >= 0.0 && heard,
-                $"Set off a noise maker {Vector3.Distance(Flat(spot), Flat(lureAt)):0} m away with a radio trigger held out: a racket the infected hear {s.Content.Items.Get("noise_trap_remote").Device.Radius:0} m away");
+                $"Set off a noise maker {Vector3.Distance(Flat(spot), Flat(lureAt)):0} m away with a radio trigger held out: a racket the infected hear {s.Content.Items.Get("noise_trap_remote").Device.Radius:0} m away" +
+                (lureSet.Ok ? "" : " (setting it down: " + lureSet.Message + ")") + (click.Ok ? "" : " (the trigger: " + click.Message + ")") + (held ? "" : " (the arm was not held out)"));
             yield return Seconds(0.5f);
             RemoveDevices(s);
             bag.TryRemove(DeviceRules.RadioTrigger, 1);

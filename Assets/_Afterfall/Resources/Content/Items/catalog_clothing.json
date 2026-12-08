@@ -2803,7 +2803,7 @@
   ],
   "handling": "worn",
   "maxStack": 1,
-  "weight": 0.092,
+  "weight": 0.01,
   "maxDurability": 0,
   "tags": [
    "clothing",
@@ -2825,10 +2825,12 @@
   "art": {
    "shape": "tail",
    "colors": [
-    "#3E7B3A",
-    "#C9A227",
-    "#C9A227"
-   ]
+    "#EDE8DE",
+    "#D9D2C4"
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -2992,7 +2994,7 @@
   ],
   "handling": "worn",
   "maxStack": 1,
-  "weight": 0.107,
+  "weight": 0.15,
   "maxDurability": 0,
   "tags": [
    "clothing",
@@ -3014,10 +3016,13 @@
   "art": {
    "shape": "tail",
    "colors": [
-    "#7D7F82",
-    "#E8E6E0",
-    "#C9A227"
-   ]
+    "#7A5634",
+    "#E8E2D4",
+    "#2B2B2B"
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {

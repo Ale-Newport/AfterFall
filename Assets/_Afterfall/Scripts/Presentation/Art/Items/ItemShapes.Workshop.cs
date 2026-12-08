@@ -1288,13 +1288,13 @@ namespace Afterfall.Presentation.Art.Items
 
         /// <summary>
         /// A stylised animal head lying on its side, the neck closed with smooth hide: P kind (0 cow or bull, 1 deer, 2 pig,
-        /// 3 sheep, 4 rabbit, 5 chicken or other fowl), horns (1; 0 hides horns, antlers or tusks). Colours: hide, nose or
-        /// beak, horn or antler.
+        /// 3 sheep, 4 rabbit, 5 chicken or other fowl, 6 raccoon), horns (1; 0 hides horns, antlers or tusks), size (a raccoon's,
+        /// 1 = an adult). Colours: hide, nose or beak, horn or antler.
         /// </summary>
         private static void WsAnimalHead(ItemMesh m, ShapeArgs a)
         {
-            int kind = WsKind(a, "kind", 5);
-            Rgba hide = a.C(0, kind == 3 ? "#D9CFB8" : kind == 5 ? "#E8C08E" : kind == 2 ? "#E3B5A4" : "#8A6A4A");
+            int kind = WsKind(a, "kind", 6);
+            Rgba hide = a.C(0, kind == 6 ? "#7E7A74" : kind == 3 ? "#D9CFB8" : kind == 5 ? "#E8C08E" : kind == 2 ? "#E3B5A4" : "#8A6A4A");
             Rgba nose = a.C(1, kind == 5 ? "#E0A030" : kind == 2 ? "#D98C86" : "#3A2A24"), horn = a.C(2, kind == 1 ? "#B9A27E" : "#D9CBB0");
             bool horns = a.P("horns", 1f) > 0.5f;
             Rgba eye = new Rgba(0.05f, 0.04f, 0.04f), neck = hide.Darker(0.08f);
@@ -1408,6 +1408,27 @@ namespace Afterfall.Presentation.Art.Items
                         Prim.Ellipsoid(m, Xf.Move(0.02f - i * 0.011f, 0.03f + 0.006f * MathF.Sin(i * 0.9f + 0.5f), 0f), 0.009f, 0.012f - 0.001f * Math.Abs(i - 2), 0.004f, comb, 10);
                     foreach (float s in new[] { -1f, 1f }) Prim.Ellipsoid(m, Xf.Move(0.022f, -0.03f, s * 0.005f), 0.008f, 0.014f, 0.005f, comb, 10);
                     Eyes(0.01f, 0.008f, 0.024f, 0.0055f);
+                    break;
+                }
+                case 6:
+                {
+                    // A raccoon: a grey head with a pointed, pale muzzle, the black mask across the eyes under white brows,
+                    // round ears rimmed white.
+                    Rgba white = new Rgba(0.88f, 0.86f, 0.82f), mask = new Rgba(0.08f, 0.07f, 0.07f);
+                    Prim.Ellipsoid(m, Xf.Move(0f, 0.01f, 0f), 0.06f, 0.05f, 0.055f, hide, 16);
+                    Prim.Ellipsoid(m, Xf.Move(0.065f, -0.015f, 0f) * Xf.RotZ(-10f), 0.05f, 0.026f, 0.027f, hide.Lighter(0.1f), 14, u => u.X > 0.45f ? white : hide.Lighter(0.1f));
+                    Prim.Ellipsoid(m, Xf.Move(-0.05f, -0.02f, 0f), 0.045f, 0.05f, 0.05f, neck, 12);
+                    foreach (float s in new[] { -1f, 1f })
+                    {
+                        Prim.Ellipsoid(m, Xf.Move(0.038f, 0.012f, s * 0.034f) * Xf.RotY(s * 25f), 0.028f, 0.014f, 0.02f, mask, 12);
+                        Prim.Ellipsoid(m, Xf.Move(0.03f, 0.031f, s * 0.03f), 0.022f, 0.008f, 0.017f, white, 10);
+                        Prim.Ellipsoid(m, Xf.Move(-0.025f, 0.055f, s * 0.035f) * Xf.RotX(-s * 20f), 0.018f, 0.022f, 0.008f, hide.Darker(0.15f), 10);
+                        Prim.Ellipsoid(m, Xf.Move(-0.024f, 0.058f, s * 0.04f) * Xf.RotX(-s * 20f), 0.014f, 0.018f, 0.004f, white, 8);
+                    }
+                    m.Surface = ItemSurface.Leather;
+                    Prim.Ellipsoid(m, Xf.Move(0.114f, -0.022f, 0f), 0.008f, 0.007f, 0.009f, nose, 10);
+                    Eyes(0.045f, 0.016f, 0.05f, 0.0075f);
+                    m.Transform(Xf.Scale(Math.Clamp(a.P("size", 1f), 0.4f, 1.4f)));
                     break;
                 }
                 default:

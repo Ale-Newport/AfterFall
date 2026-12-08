@@ -140,15 +140,16 @@
    "Base.BoneBead_Large"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.513,
+  "maxStack": 50,
+  "weight": 0.01,
   "maxDurability": 0,
   "icon": "LB",
   "color": "#E3D9C1",
   "art": {
-   "shape": "bone_bead_large",
+   "shape": "bead",
    "colors": [
-    "#E3D9C1"
+    "#E3D8BE",
+    "#8E7A5A"
    ]
   },
   "loot": [
@@ -184,7 +185,7 @@
   "icon": "B",
   "color": "#D9A6A0",
   "art": {
-   "shape": "animal_brain",
+   "shape": "brain",
    "colors": [
     "#D9A6A0"
    ]
@@ -284,7 +285,7 @@
  {
   "id": "button",
   "name": "Button",
-  "description": "Button. A component.",
+  "description": "Button. A shirt button with four holes.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -293,15 +294,15 @@
    "Base.Button"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.446,
+  "maxStack": 100,
+  "weight": 0.002,
   "maxDurability": 0,
   "icon": "B",
   "color": "#8A8F96",
   "art": {
    "shape": "button",
    "colors": [
-    "#8A8F96"
+    "#E8E2D4"
    ]
   },
   "loot": [
@@ -2528,7 +2529,7 @@
  {
   "id": "dental_floss",
   "name": "Dental Floss",
-  "description": "Dental Floss. A component.",
+  "description": "Dental Floss. Fifty metres of strong waxed thread in a small dispenser.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",
@@ -2538,15 +2539,23 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.492,
+  "weight": 0.03,
   "maxDurability": 0,
   "icon": "DF",
   "color": "#8A8F96",
   "art": {
-   "shape": "dental_floss",
+   "shape": "box",
    "colors": [
-    "#8A8F96"
-   ]
+    "#E8E6E0",
+    "#4A8AB5",
+    "#E8E6E0",
+    "#4A8AB5"
+   ],
+   "p": {
+    "w": 0.045,
+    "h": 0.05,
+    "d": 0.018
+   }
   },
   "loot": [
    {
@@ -3398,10 +3407,16 @@
   "icon": "G",
   "color": "#8A8F96",
   "art": {
-   "shape": "gun_powder",
+   "shape": "tin",
    "colors": [
-    "#8A8F96"
-   ]
+    "#2B2B2B",
+    "#5E6166",
+    "#C9A227"
+   ],
+   "p": {
+    "r": 0.05,
+    "h": 0.07
+   }
   },
   "loot": [
    {
@@ -4161,7 +4176,7 @@
  {
   "id": "pack_frame",
   "name": "Pack Frame",
-  "description": "Pack Frame. A component.",
+  "description": "Pack Frame. A light alloy frame with a back band and the stubs of a hip belt: the bones of a big pack.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -4170,15 +4185,17 @@
    "Base.PackFrame"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.453,
+  "maxStack": 2,
+  "weight": 1.1,
   "maxDurability": 0,
   "icon": "PF",
   "color": "#8A8F96",
   "art": {
    "shape": "pack_frame",
    "colors": [
-    "#8A8F96"
+    "#8A8F96",
+    "#3E5A3A",
+    "#2B2B2B"
    ]
   },
   "loot": [
@@ -4199,7 +4216,7 @@
  {
   "id": "pack_frame_large",
   "name": "Large Pack Frame",
-  "description": "Large Pack Frame. A component.",
+  "description": "Large Pack Frame. A long alloy frame with a back band and the stubs of a hip belt: the bones of an expedition pack.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -4208,16 +4225,21 @@
    "Base.PackFrameLarge"
   ],
   "handling": "light",
-  "maxStack": 10,
-  "weight": 0.502,
+  "maxStack": 2,
+  "weight": 1.5,
   "maxDurability": 0,
   "icon": "LP",
   "color": "#8A8F96",
   "art": {
-   "shape": "pack_frame_large",
+   "shape": "pack_frame",
    "colors": [
-    "#8A8F96"
-   ]
+    "#8A8F96",
+    "#3E5A3A",
+    "#2B2B2B"
+   ],
+   "p": {
+    "size": 1.25
+   }
   },
   "loot": [
    {
@@ -4353,7 +4375,7 @@
   "art": {
    "shape": "paperclip",
    "colors": [
-    "#8A8F96"
+    "#B8BCC2"
    ]
   },
   "loot": [
@@ -4374,7 +4396,7 @@
  {
   "id": "paperclip_box",
   "name": "Box of Paper Clips",
-  "description": "Box of Paper Clips. A component.",
+  "description": "Box of Paper Clips. A hundred of them, rattling.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "component",
@@ -4384,15 +4406,23 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.432,
+  "weight": 0.1,
   "maxDurability": 0,
   "icon": "BO",
   "color": "#8A8F96",
   "art": {
-   "shape": "paperclip_box",
+   "shape": "box",
    "colors": [
-    "#8A8F96"
-   ]
+    "#2E5E9E",
+    "#E8E6E0",
+    "#2E5E9E",
+    "#B8BCC2"
+   ],
+   "p": {
+    "w": 0.07,
+    "h": 0.03,
+    "d": 0.045
+   }
   },
   "loot": [
    {
@@ -6329,7 +6359,7 @@
   "art": {
    "shape": "tire_piece",
    "colors": [
-    "#8A8F96"
+    "#2A2A2C"
    ]
   },
   "loot": [
@@ -6453,10 +6483,15 @@
   "icon": "FW",
   "color": "#8A8F96",
   "art": {
-   "shape": "wallpaper",
+   "shape": "wallpaper_roll",
    "colors": [
-    "#8A8F96"
-   ]
+    "#E3D5B8",
+    "#8E3B46",
+    "#3E7B3A"
+   ],
+   "p": {
+    "kind": 0
+   }
   },
   "loot": [
    {
@@ -6496,10 +6531,15 @@
   "icon": "CW",
   "color": "#8A8F96",
   "art": {
-   "shape": "wallpaper_chevron",
+   "shape": "wallpaper_roll",
    "colors": [
-    "#8A8F96"
-   ]
+    "#D6C3AA",
+    "#8A6A4A",
+    "#E8DFC8"
+   ],
+   "p": {
+    "kind": 2
+   }
   },
   "loot": [
    {
@@ -6539,10 +6579,15 @@
   "icon": "DW",
   "color": "#DDEEF5",
   "art": {
-   "shape": "wallpaper_diamond",
+   "shape": "wallpaper_roll",
    "colors": [
-    "#DDEEF5"
-   ]
+    "#BCC8D6",
+    "#5E7088",
+    "#E8E6E0"
+   ],
+   "p": {
+    "kind": 3
+   }
   },
   "loot": [
    {
@@ -6583,10 +6628,15 @@
   "icon": "SW",
   "color": "#8A8F96",
   "art": {
-   "shape": "wallpaper_stripe",
+   "shape": "wallpaper_roll",
    "colors": [
-    "#8A8F96"
-   ]
+    "#C9D6C0",
+    "#7E9A74",
+    "#E8E2D0"
+   ],
+   "p": {
+    "kind": 1
+   }
   },
   "loot": [
    {
@@ -6626,10 +6676,17 @@
   "icon": "WR",
   "color": "#8A8F96",
   "art": {
-   "shape": "welding_rods",
+   "shape": "rod",
    "colors": [
+    "#6E7378",
+    "#C8CDD2",
     "#8A8F96"
-   ]
+   ],
+   "p": {
+    "count": 6,
+    "l": 0.35,
+    "r": 0.0025
+   }
   },
   "loot": [
    {
@@ -6664,10 +6721,17 @@
   "icon": "W",
   "color": "#8A8F96",
   "art": {
-   "shape": "wire",
+   "shape": "wire_coil",
    "colors": [
-    "#8A8F96"
-   ]
+    "#A8ADB3",
+    "#D8DCE0",
+    "#6E4A2E"
+   ],
+   "p": {
+    "r": 0.08,
+    "gauge": 0.0016,
+    "loops": 8
+   }
   },
   "loot": [
    {

@@ -152,6 +152,7 @@ namespace Afterfall.Tests
                 if (RadioRules.IsRadio(def)) Capability(e, "radio", () => radios.Use(def));
                 if (def.Whistle != null) Capability(e, "whistle", () => BlowWith(s, def));
                 if (def.Purifier != null) Capability(e, "purify", () => PurifyWith(s, db, def));
+                if (def.Extinguisher != null) Capability(e, "extinguish", () => ExtinguishWith(s, campfire, def));
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
@@ -464,7 +465,6 @@ namespace Afterfall.Tests
             return null;
         }
 
-        /// <summary>A barricade carried in the backpack is set up as a defensive structure that takes blows, and folds up again.</summary>
         /// <summary>Blows the whistle: a noise at the survivor, as far as the item says, that the infected go to.</summary>
         private static string BlowWith(GameSession s, ItemDefinition def)
         {
@@ -479,6 +479,28 @@ namespace Afterfall.Tests
                 if (n.Source == WhistleRules.NoiseSource && Math.Abs(n.Radius - def.Whistle.Radius) < 0.01f && Vec3.DistanceXZ(n.Position, s.Player.Position) < 0.1f)
                     return null;
             return "no blast the infected could hear";
+        }
+
+        /// <summary>Sprays the burning campfire in front of the survivor: it goes out, and a burst is spent.</summary>
+        private static string ExtinguishWith(GameSession s, Structure campfire, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            campfire.Heater.Fuel.ClearAll();
+            campfire.Heater.Fuel.TryAdd("wood", 2);
+            campfire.Enabled = true;
+            s.Player.Position = campfire.Position + new Vec3(-2f, 0f, 0f);
+            s.Player.Yaw = 90f;
+            int before = s.Player.Inventory.GetSlot(slot).Durability;
+            s.Player.NextActionTime = 0;
+            OpResult r = s.Extinguish(slot);
+            bool burning = campfire.Enabled;
+            campfire.Enabled = false;
+            if (!r.Ok) return "it put nothing out: " + r.Message;
+            if (burning) return "the campfire is still burning";
+            ItemStack st = s.Player.Inventory.GetSlot(slot);
+            if (st.ItemId == def.Id && st.Durability >= before) return "the burst used nothing";
+            return null;
         }
 
         /// <summary>Treats a bottle of lake water with the tablets: it becomes safe water and a tablet is used.</summary>

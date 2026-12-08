@@ -33,7 +33,7 @@
  },
  {
   "id": "carve_katana_handle",
-  "name": "Katana Handle",
+  "name": "Sword Grip",
   "inputs": [
    "small_handle:1",
    "leather_strips:2"
