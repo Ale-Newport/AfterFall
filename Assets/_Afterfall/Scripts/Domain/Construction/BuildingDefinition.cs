@@ -205,6 +205,11 @@ namespace Afterfall.Domain.Construction
         /// </summary>
         public bool FromItem { get; set; }
 
+        /// <summary>"" to stand on the ground or a floor, <see cref="WallMount"/> to hang on a wall (pictures, mirrors, clocks).</summary>
+        public string Mount { get; set; } = "";
+
+        public const string WallMount = "wall";
+
         /// <summary>What is under it is out of the weather, as under a roof (a tent).</summary>
         public bool Shelter { get; set; }
 

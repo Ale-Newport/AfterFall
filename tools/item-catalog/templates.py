@@ -2138,12 +2138,18 @@ FURNITURE_IDS = {}  # reference key -> AFTERFALL id
 FURNITURE = {}      # AFTERFALL id -> spec
 
 
-def _fur(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), desc="", material="wood", recipe=None):
+def _fur(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), desc="", material="wood", recipe=None, mount="floor"):
     for k in keys:
         assert k not in FURNITURE_IDS, k
         FURNITURE_IDS[k] = fid
     FURNITURE[fid] = {"name": name, "kind": kind, "size": size, "weight": weight, "shape": shape, "colors": colors, "p": p or {},
-                      "loot": list(loot), "desc": desc, "material": material, "recipe": recipe}
+                      "loot": list(loot), "desc": desc, "material": material, "recipe": recipe, "mount": mount}
+
+
+def _wall(keys, fid, name, kind, size, weight, shape, colors, p=None, loot=(), desc="", material="wood", recipe=None):
+    """A piece hung on a wall: its model is drawn at its size (w, d, h), the back on the wall."""
+    w, d, h = size
+    _fur(keys, fid, name, kind, size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material, recipe, "wall")
 
 
 # Seats.
@@ -2247,8 +2253,145 @@ _fur(["mov_chinese_evergreen"], "chinese_evergreen", "Chinese Evergreen", "plant
      ["#C9B08A", "#7A9A5A"], {"kind": 7, "h": 0.5}, [("store", 0.08), ("office", 0.06)], "A leafy pot plant with pale, silvered leaves.",
      material="ceramic")
 
+# Batch 22: pieces hung on a wall (`mount: wall`, deployed as `hung_decor`): aimed at a wall, the back flat on it.
+# The reference's named paintings are grouped by subject; no title is copied.
+_HOME = [("general", 0.04), ("study", 0.06), ("store", 0.04)]
+_wall(["mov_painting", "mov_painting_landscape", "mov_painting_lakeside", "mov_painting_lillys_waterpond"], "landscape_painting",
+      "Landscape Painting", "picture", (1.0, 0.05, 0.7), 3.5, "painting", ["#8A6A3A"], {"subject": 0}, _HOME,
+      "Green hills, a lake and a lone tree, in oils in a gilt-brown frame.")
+_wall(["mov_painting_island_beach"], "seascape_painting", "Seascape", "picture", (0.9, 0.05, 0.6), 3.0, "painting", ["#3A2A22"],
+      {"subject": 1}, _HOME, "Waves rolling in to a beach, a small sail on the horizon.")
+_wall(["mov_painting_mount_never_rest", "mov_painting_nomad_above_the_gloom"], "mountain_painting", "Mountain Painting", "picture",
+      (1.1, 0.05, 0.7), 4.0, "painting", ["#5A4A3A"], {"subject": 2}, _HOME, "Snow-capped peaks above dark forest and morning mist.")
+_wall(["mov_painting_flowers_table", "mov_painting_helianthus"], "still_life_painting", "Still Life", "picture", (0.6, 0.05, 0.75), 2.5,
+      "painting", ["#B08A4A"], {"subject": 3}, _HOME, "A blue vase of bright flowers on a dark table.")
+_wall(["mov_painting_elisa", "mov_painting_betty", "mov_painting_shes_got_it", "mov_painting_violetta", "mov_painting_margarite"],
+      "portrait_of_a_woman", "Portrait of a Woman", "picture", (0.55, 0.05, 0.7), 2.5, "painting", ["#6E4A2E", "#5A2A3A"], {"subject": 4},
+      _HOME, "A dark-haired woman in a wine-red dress, painted head and shoulders. Nobody knows who she was.")
+_wall(["mov_painting_man_with_one_ear", "mov_painting_apple_faced_man", "mov_painting_calvinist", "mov_painting_sir_brakefire",
+       "mov_painting_aaaaah"], "portrait_of_a_man", "Portrait of a Man", "picture", (0.55, 0.05, 0.7), 2.5, "painting",
+      ["#3A2A22", "#1E2026"], {"subject": 5}, _HOME, "A grey-haired man in a black coat and white collar, looking stern.")
+_wall(["mov_painting_abe_lincoln", "mov_painting_bejamin_franklin", "mov_painting_george_washington", "mov_painting_john_adams",
+       "mov_painting_thomas_jefferson"], "statesman_portrait", "Statesman's Portrait", "picture", (0.6, 0.06, 0.78), 3.5, "painting",
+      ["#B8903A", "#1E2026"], {"subject": 6}, [("office", 0.08), ("study", 0.05)],
+      "A formal oval portrait of some long-dead statesman in a heavy gilt frame.")
+_wall(["mov_painting_chromatic_accident"], "abstract_painting", "Abstract Painting", "picture", (0.9, 0.04, 0.9), 3.0, "painting",
+      ["#E8E4DA"], {"subject": 7}, _HOME, "Blocks of red, blue and yellow and one black stroke. Opinions differ.")
+_wall(["mov_painting_night_with_stars"], "night_sky_painting", "Night Sky Painting", "picture", (0.9, 0.05, 0.6), 3.0, "painting",
+      ["#2E2A26"], {"subject": 8}, _HOME, "Stars and a full moon over a dark ridge with one lit window.")
+_wall(["mov_painting_library"], "library_painting", "Library Painting", "picture", (0.7, 0.05, 0.9), 3.0, "painting", ["#5A3A24"],
+      {"subject": 9}, _HOME, "Shelves of old books in lamplight.")
+_wall(["mov_painting_two_frame"], "botanical_prints", "Botanical Prints", "picture", (0.8, 0.03, 0.42), 2.0, "painting", ["#2E2A26"],
+      {"subject": 10}, _HOME, "A pair of small framed prints of plants, one in leaf and one in flower.")
+
+# Posters (paper, taped up).
+_POSTER = [("general", 0.05), ("store", 0.05)]
+_wall(["mov_poster_droids"], "robot_poster", "Robot Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#1E2A4A"], {"graphic": 0},
+      _POSTER, "A boxy tin robot among the stars, from some film nobody remembers.", material="paper")
+_wall(["mov_poster_element"], "elements_poster", "Table of Elements", "picture", (0.9, 0.01, 0.6), 0.2, "wall_poster", ["#EEEDE6"],
+      {"graphic": 1}, [("study", 0.08), ("office", 0.04)], "A school chart of the chemical elements in coloured blocks.", material="paper")
+_wall(["mov_poster_omega"], "concert_poster", "Concert Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#141414"],
+      {"graphic": 2}, _POSTER, "A bill for a band's last tour: bold orange rings on black.", material="paper")
+_wall(["mov_poster_medical"], "anatomy_chart", "Anatomy Chart", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#EEE6D0"],
+      {"graphic": 3}, [("medical", 0.1), ("office", 0.03)], "A doctor's-office chart of the body, its bones and organs labelled.",
+      material="paper")
+_wall(["mov_poster_paws"], "paw_print_poster", "Paw Print Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#A8D0C8"],
+      {"graphic": 4}, _POSTER, "A big dark paw print on pale green, from a pet shop.", material="paper")
+_wall(["mov_poster_pie"], "pie_poster", "Pie Poster", "picture", (0.6, 0.01, 0.9), 0.2, "wall_poster", ["#B8302E"], {"graphic": 5},
+      [("kitchen", 0.06), ("store", 0.05)], "A diner's poster of a lattice pie with a slice cut out.", material="paper")
+
+# Mirrors.
+_wall(["mov_mirror_large", "mov_mirror_small_wide"], "wall_mirror", "Wall Mirror", "decor", (0.9, 0.04, 0.7), 8.0, "wall_mirror",
+      ["#B8BCC2"], {"kind": 0}, [("bathroom", 0.1), ("general", 0.03)], "A wide mirror in a plain silver frame.", material="glass")
+_wall(["mov_mirror_small"], "oval_mirror", "Oval Mirror", "decor", (0.36, 0.03, 0.5), 2.0, "wall_mirror", ["#C8A866"], {"kind": 1},
+      [("bathroom", 0.15), ("wardrobe", 0.05)], "A small oval mirror in a thin gilt ring.", material="glass")
+_wall(["mov_mirror_tall"], "tall_mirror", "Tall Mirror", "decor", (0.45, 0.04, 1.4), 9.0, "wall_mirror", ["#1E1E20"], {"kind": 2},
+      [("wardrobe", 0.06), ("general", 0.02)], "A full-length mirror in a narrow black frame.", material="glass")
+_wall(["mov_mirror_wood"], "carved_mirror", "Carved Mirror", "decor", (0.62, 0.05, 0.9), 9.0, "wall_mirror", ["#6E4A2E"], {"kind": 3},
+      [("general", 0.03), ("study", 0.03)], "A mirror in a heavy wooden frame with a carved crest.", material="glass")
+
+# Curtains (colour variants folded into one item each).
+_wall(["mov_curtain"], "curtains", "Curtains", "decor", (1.4, 0.12, 1.6), 3.0, "curtains", ["#7A2A34", "#6E5A44"], {"kind": 0},
+      [("general", 0.06), ("store", 0.04)], "A pair of heavy pleated curtains on a wooden rod.", material="fabric", recipe="curtain")
+_wall(["mov_curtain_long"], "long_curtains", "Long Curtains", "decor", (1.6, 0.12, 2.2), 4.5, "curtains", ["#3A4A6A", "#2E2E30"],
+      {"kind": 0}, [("general", 0.04), ("store", 0.03)], "Floor-length blue drapes on an iron rod.", material="fabric", recipe="long_curtain")
+_wall(["mov_curtain_small", "mov_bordeaux_curtain_small"], "short_curtains", "Short Curtains", "decor", (1.2, 0.1, 1.0), 2.0, "curtains",
+      ["#E8D8B8", "#8A8E94", "#6A2A34"], {"kind": 2}, [("kitchen", 0.06), ("general", 0.04)],
+      "Short kitchen curtains under a gathered wine-red valance.", material="fabric", recipe="curtain")
+_wall(["mov_pearl_curtain_small"], "bead_curtain", "Bead Curtain", "decor", (0.9, 0.04, 1.9), 2.5, "curtains",
+      ["#E8E0D0", "#C8A866", "#8AB0C8", "#D8B0C0"], {"kind": 3}, [("general", 0.03), ("store", 0.03)], "Strings of pearly beads that click as you pass.",
+      material="plastic")
+
+# Clocks.
+_wall(["mov_wall_clock"], "round_wall_clock", "Round Wall Clock", "decor", (0.34, 0.06, 0.34), 1.2, "wall_clock", ["#2E2E30", "#1E1E20"],
+      {}, [("kitchen", 0.06), ("office", 0.06), ("general", 0.03)], "A round kitchen clock, stopped at ten past ten.", material="plastic")
+_wall(["mov_square_wall_clock"], "square_wall_clock", "Square Wall Clock", "decor", (0.3, 0.06, 0.3), 1.5, "wall_clock",
+      ["#7A5634", "#1E1E20"], {"square": 1}, [("kitchen", 0.04), ("study", 0.04)], "A square clock in a wooden case, its hands stopped.")
+
+# Skulls mounted on wooden shields, hung nose down; each made from the skull at the workbench.
+_wall(["cow_skull_wall"], "mounted_cow_skull", "Mounted Cow Skull", "decor", (0.48, 0.2, 0.58), 3.0, "mounted_skull",
+      ["#E6DCC4", "#6E4A2E", "#8A7A5A"], {"kind": 0}, [("barn", 0.04)], "A bleached cow skull with its horns, on a wooden shield.",
+      material="bone", recipe=([("cow_skull", 1), ("planks", 1), ("nails", 2)], ("saw", "hammer")))
+_wall(["bull_skull_wall"], "mounted_bull_skull", "Mounted Bull Skull", "decor", (0.88, 0.22, 0.58), 5.0, "mounted_skull",
+      ["#E6DCC4", "#5A3A24", "#3A3028"], {"kind": 1}, [("barn", 0.03)], "A bull's skull with a wide sweep of dark horns.", material="bone",
+      recipe=([("bull_skull", 1), ("planks", 1), ("nails", 2)], ("saw", "hammer")))
+_wall(["sheep_skull_wall"], "mounted_ram_skull", "Mounted Ram Skull", "decor", (0.46, 0.2, 0.4), 2.5, "mounted_skull",
+      ["#E6DCC4", "#6E4A2E", "#A89A7A"], {"kind": 2}, [("barn", 0.03)], "A ram's skull, its horns curled round on either side.",
+      material="bone", recipe=([("sheep_skull", 1), ("planks", 1), ("nails", 2)], ("saw", "hammer")))
+_wall(["pig_skull_wall"], "mounted_pig_skull", "Mounted Pig Skull", "decor", (0.2, 0.18, 0.3), 1.8, "mounted_skull",
+      ["#E6DCC4", "#7A5634"], {"kind": 3}, [("barn", 0.03)], "A pig's skull with its blunt snout and little tusks.", material="bone",
+      recipe=([("pig_skull", 1), ("planks", 1), ("nails", 2)], ("saw", "hammer")))
+_wall(["deer_stag_skull_wall"], "mounted_stag_skull", "Mounted Stag Skull", "decor", (0.6, 0.2, 0.72), 3.0, "mounted_skull",
+      ["#E6DCC4", "#4A3424", "#8A7458"], {"kind": 4}, [("barn", 0.02), ("study", 0.02)], "A stag's skull with a full branching set of antlers.",
+      material="bone", recipe=([("deer_stag_skull", 1), ("planks", 1), ("nails", 2)], ("saw", "hammer")))
+_wall(["deer_doe_skull_wall"], "mounted_doe_skull", "Mounted Doe Skull", "decor", (0.18, 0.16, 0.34), 1.2, "mounted_skull",
+      ["#E6DCC4", "#6E4A2E"], {"kind": 5}, [("barn", 0.02)], "The slender skull of a doe on a small shield.", material="bone",
+      recipe=([("deer_doe_skull", 1), ("planks", 1), ("nails", 2)], ("saw", "hammer")))
+_wall(["antlers_wall"], "mounted_antlers", "Mounted Antlers", "decor", (0.58, 0.14, 0.48), 1.5, "mounted_skull",
+      ["#E6DCC4", "#5A3A24", "#8A7458"], {"kind": 6}, [("barn", 0.03), ("study", 0.02)], "A pair of antlers on a round wooden plaque.",
+      material="bone")
+
+# Boards, a map and papers.
+_wall(["mov_cork_board"], "cork_board", "Cork Board", "decor", (0.9, 0.03, 0.6), 2.5, "cork_board", ["#A88458"], {},
+      [("office", 0.08), ("study", 0.05)], "A cork board with a few notes still pinned to it.")
+_wall(["mov_map_usa"], "wall_map", "Wall Map", "picture", (1.2, 0.02, 0.8), 2.0, "wall_map", ["#1E1E20"], {},
+      [("office", 0.05), ("study", 0.05)], "A framed map of the country, its states in pastel colours.", material="paper")
+_wall(["mov_degree_doctor", "mov_degree_surgeon"], "framed_diploma", "Framed Diploma", "picture", (0.32, 0.03, 0.42), 1.0, "diploma",
+      ["#1E1E20"], {}, [("medical", 0.08), ("office", 0.05)], "Someone's medical degree, framed with a red seal.", material="paper")
+_wall(["mov_pegboard_wood"], "pegboard", "Pegboard", "decor", (1.0, 0.06, 0.6), 4.0, "pegboard", ["#C8A878"], {},
+      [("workshop", 0.06), ("barn", 0.04)], "A perforated board with hooks, a coil of cord and a mallet hung on it.",
+      recipe=([("planks", 2), ("nails", 6)], ("saw", "hammer")))
+
+# Signs.
+_SIGN = [("store", 0.04), ("workshop", 0.03)]
+_wall(["mov_sign_warning"], "warning_sign", "Warning Sign", "decor", (0.45, 0.02, 0.45), 1.0, "wall_sign", ["#E8C02E"], {"kind": 0},
+      _SIGN, "A yellow diamond with a black exclamation mark.", material="metal")
+_wall(["mov_sign_restricted"], "restricted_sign", "Restricted Area Sign", "decor", (0.6, 0.02, 0.4), 1.2, "wall_sign", ["#F2F0EA"],
+      {"kind": 1}, _SIGN, "A white notice under a red band: keep out.", material="metal")
+_wall(["mov_sign_army"], "military_notice", "Military Notice", "decor", (0.6, 0.02, 0.45), 1.2, "wall_sign", ["#4E5A3A"], {"kind": 2},
+      [("workshop", 0.03), ("barn", 0.02)], "An olive-drab notice stencilled with a white star.", material="metal")
+_wall(["mov_sign_out_of_gas"], "out_of_fuel_sign", "Out of Fuel Sign", "decor", (0.7, 0.02, 0.45), 1.3, "wall_sign", ["#F2F0EA"],
+      {"kind": 3}, _SIGN, "A filling station's sign with a pump crossed out in red.", material="metal")
+_wall(["mov_sale_sign"], "for_sale_sign", "For Sale Sign", "decor", (0.6, 0.02, 0.4), 1.0, "wall_sign", ["#C8302E"], {"kind": 4},
+      _SIGN, "A red sign with white panels, once nailed to a fence.", material="metal")
+_wall(["mov_sign_citrus"], "fruit_stand_sign", "Fruit Stand Sign", "decor", (0.7, 0.02, 0.4), 1.5, "wall_sign", ["#A07A4E"],
+      {"kind": 5}, [("store", 0.04), ("barn", 0.03)], "A plank board painted with an orange and a lemon.",
+      recipe=([("planks", 1), ("nails", 2)], ("saw",)))
+_wall(["mov_stop_sign"], "stop_sign", "Stop Sign", "decor", (0.6, 0.02, 0.6), 2.0, "wall_sign", ["#C8302E"], {"kind": 6},
+      [("workshop", 0.02)], "A red octagon pulled off its post.", material="metal")
+_wall(["mov_neon_sign"], "neon_sign", "Neon Sign", "decor", (0.8, 0.08, 0.4), 4.0, "wall_sign", ["#141416"], {"kind": 7},
+      [("store", 0.02)], "Pink and blue glass tubes on a black board: a star and a wave. Dark without power.", material="glass")
+
+# Flags.
+_wall(["mov_flag_usa"], "striped_flag", "Flag", "decor", (1.5, 0.02, 0.9), 1.0, "wall_flag", ["#B8302E"], {"kind": 0},
+      [("office", 0.04), ("general", 0.02)], "A striped flag with a starred corner, hung on the wall from a rod.", material="fabric")
+_wall(["mov_flag_usa_large"], "large_striped_flag", "Large Flag", "decor", (2.4, 0.02, 1.4), 1.8, "wall_flag", ["#B8302E"], {"kind": 0},
+      [("office", 0.02)], "A big striped flag with a starred corner, the kind hung in halls.", material="fabric")
+_wall(["mov_flag_admin"], "office_flag", "Office Flag", "decor", (1.2, 0.02, 0.8), 0.9, "wall_flag", ["#2A3A6E"], {"kind": 1},
+      [("office", 0.04)], "A blue flag with a gold ring, from some county office.", material="fabric")
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
-                     "plant": "something green growing", "decor": "a decoration"}
+                     "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall"}
 
 # What a piece is built from at the workbench, by its recipe kind: (inputs, tools by action).
 FURNITURE_RECIPES = {
@@ -2263,6 +2406,8 @@ FURNITURE_RECIPES = {
     "table": ([("planks", 6), ("nails", 12)], ("saw", "hammer")),
     "counter": ([("planks", 8), ("nails", 16), ("stone", 2)], ("saw", "hammer")),
     "metal_counter": ([("metal_pipe", 4), ("scrap_metal", 6)], ("hammer",)),
+    "curtain": ([("cloth", 4), ("planks", 1)], ("saw",)),
+    "long_curtain": ([("cloth", 6), ("metal_pipe", 1)], ()),
 }
 
 
@@ -2278,9 +2423,15 @@ def furniture(c):
     it["icon"] = "".join(x[0] for x in spec["name"].split()[:2]).upper()
     it["art"] = {"shape": spec["shape"], "colors": list(spec["colors"]), "p": dict(spec["p"])}
     it["furniture"] = {"kind": spec["kind"], "width": w, "depth": d, "height": h}
-    it["deploys"] = "placed_furniture"
-    it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
-        f"Set down near a settlement's storage, {FURNITURE_COMFORT[spec['kind']]} lifts colonists' morale."
+    if spec["mount"] == "wall":
+        it["furniture"]["mount"] = "wall"
+        it["deploys"] = "hung_decor"
+        it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
+            f"Hung on a wall near a settlement's storage, {FURNITURE_COMFORT[spec['kind']]} lifts colonists' morale."
+    else:
+        it["deploys"] = "placed_furniture"
+        it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
+            f"Set down near a settlement's storage, {FURNITURE_COMFORT[spec['kind']]} lifts colonists' morale."
     if spec["loot"]:
         it["loot"] = loot(*spec["loot"])
     return it, ["furniture"]

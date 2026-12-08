@@ -434,6 +434,7 @@ namespace Afterfall.Domain.Items
             new ComfortKind("tables", 2f, "a table to eat at"),
             new ComfortKind("counters", 1f, "a counter to prepare food on"),
             new ComfortKind("plants", 1f, "green things growing about the place"),
+            new ComfortKind("pictures", 2f, "pictures on the walls"),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

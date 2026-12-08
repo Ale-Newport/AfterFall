@@ -44,24 +44,33 @@ namespace Afterfall.Tests.EditMode
             c.MoraleReasons.Any(m => m.Reason == ComfortStats.KindOf(kind).Reason);
 
         [Test]
-        public void EveryPiece_IsAFurnitureKind_SetDownAsPlacedFurniture_WithARealSize()
+        public void EveryPiece_IsAFurnitureKind_SetDownOrHung_WithARealSize()
         {
             GameSession s = Quiet(7101);
-            int n = 0;
+            int n = 0, hung = 0;
             foreach (ItemDefinition d in s.Content.Items.All)
             {
                 if (d.Furniture == null) continue;
                 n++;
                 CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
-                Assert.AreEqual(FurnitureRules.Placed, d.Deploys, d.Id);
+                Assert.AreEqual(FurnitureRules.BuildingOf(d.Furniture), d.Deploys, d.Id);
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
                 Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
-                Assert.AreEqual("Set down", CampRules.Verb(d), d.Id);
+                if (FurnitureRules.OnWall(d.Furniture))
+                {
+                    hung++;
+                    Assert.AreEqual("Hang", CampRules.Verb(d), d.Id);
+                    Assert.LessOrEqual(d.Furniture.Depth, FurnitureRules.WallDepthMax, $"{d.Id} lies flat on the wall");
+                    Assert.IsFalse(FurnitureRules.Solid(d.Furniture), $"{d.Id} is in nobody's way");
+                }
+                else Assert.AreEqual("Set down", CampRules.Verb(d), d.Id);
             }
             Assert.Greater(n, 30, "the catalogue has furniture");
+            Assert.Greater(hung, 40, "and pieces to hang on the walls");
             Assert.IsNotNull(s.Content.Building(FurnitureRules.Placed));
+            Assert.AreEqual(BuildingDefinition.WallMount, s.Content.Building(FurnitureRules.Hung).Mount);
         }
 
         [Test]
@@ -136,6 +145,71 @@ namespace Afterfall.Tests.EditMode
             TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
             float points = c.MoraleReasons.Where(m => m.Reason == ComfortStats.KindOf("seating").Reason).Sum(m => m.Points);
             Assert.AreEqual(ComfortStats.KindOf("seating").Points, points, 0.01f, "two chairs are one kind of comfort");
+        }
+
+        [Test]
+        public void APainting_HangsOnlyOnAWall_AtTheHeightItWasHung_AndComesDownWhole()
+        {
+            GameSession s = Quiet(7106);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Assert.IsTrue(bag.TryAdd("landscape_painting", 1));
+            Vec3 at = s.Player.Position + new Vec3(2f, 1.3f, 0f);
+            OpResult nowhere = s.PlaceFromItem(Slot(s, "landscape_painting"), at, 90f, new PlacementProbe(), out _);
+            Assert.IsFalse(nowhere.Ok, "there is nothing to hang it on");
+            StringAssert.Contains("hangs on a wall", nowhere.Message);
+            Assert.AreEqual(1, bag.Count("landscape_painting"), "a refused painting stays in the backpack");
+            // On a wall the ground under it does not matter: it hangs, it does not stand.
+            var wall = new PlacementProbe { OnWall = true, HasGround = false, SlopeDegrees = 60f };
+            OpResult hung = s.PlaceFromItem(Slot(s, "landscape_painting"), at, 90f, wall, out Structure p);
+            Assert.IsTrue(hung.Ok, hung.Message);
+            StringAssert.StartsWith("Hung", hung.Message);
+            Assert.AreEqual(FurnitureRules.Hung, p.DefId);
+            Assert.AreEqual("landscape_painting", p.SourceItem);
+            Assert.AreEqual(at.Y, p.Position.Y, 1e-4f, "it stays at the height it was hung");
+            Assert.AreEqual(0, bag.Count("landscape_painting"));
+            OpResult down = s.Construction.PackUp(p, bag);
+            Assert.IsTrue(down.Ok, down.Message);
+            StringAssert.StartsWith("Took down", down.Message);
+            Assert.AreEqual(1, bag.Count("landscape_painting"));
+            // A chair is not hung: aiming at a wall does not make it one.
+            Assert.IsTrue(bag.TryAdd("wooden_chair", 1));
+            OpResult chairSet = s.PlaceFromItem(Slot(s, "wooden_chair"), s.Player.Position + new Vec3(2f, 0f, 0f), 0f, new PlacementProbe { OnWall = true }, out Structure chair);
+            Assert.IsTrue(chairSet.Ok, chairSet.Message);
+            Assert.AreEqual(FurnitureRules.Placed, chair.DefId);
+        }
+
+        [Test]
+        public void PicturesAndAMirrorHungAtTheSettlement_CheerTheColonists()
+        {
+            GameSession s = Quiet(7107);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsFalse(Cheered(c, "pictures"));
+            Assert.IsTrue(bag.TryAdd("seascape_painting", 1));
+            Assert.IsTrue(bag.TryAdd("wall_mirror", 1));
+            var wall = new PlacementProbe { OnWall = true };
+            Vec3 at = crate.Position + new Vec3(0f, 1.4f, 3f);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "seascape_painting"), at, 180f, wall, out Structure painting).Ok);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "wall_mirror"), at + new Vec3(1.4f, 0f, 0f), 180f, wall, out _).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsTrue(Cheered(c, "pictures"), string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+            Assert.IsTrue(Cheered(c, "decor"), "a mirror is a decoration");
+            Assert.IsTrue(s.Construction.PackUp(painting, bag).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsFalse(Cheered(c, "pictures"), "the picture was taken down");
+        }
+
+        [Test]
+        public void ASkullIsMountedAtTheWorkbench_FromTheSkullItself()
+        {
+            GameSession s = Quiet(7108);
+            RecipeDefinition mount = s.Content.Recipes.Values.FirstOrDefault(r => r.Outputs.Any(o => o.ItemId == "mounted_cow_skull"));
+            Assert.IsNotNull(mount, "a cow skull is mounted on a shield");
+            Assert.IsTrue(mount.Inputs.Any(i => i.ItemId == "cow_skull"), "from the cow skull");
+            Assert.IsFalse(s.Content.Recipes.Values.Any(r => r.Inputs.Any(i => i.ItemId == "mounted_cow_skull")), "a mounted trophy is not broken up for bone");
         }
 
         [Test]

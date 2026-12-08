@@ -514,7 +514,21 @@ nobody. The view shows the item's own model at its real size; a piece at least 0
 survivor walks round it and the infected's paths are carved round it. Wooden, upholstered and metal pieces are built
 at the workbench from planks, nails, cloth and steel; the rest are found in shops, offices, barns and workshops. The
 reference's colour variants of one piece are one AFTERFALL item with its own colours; pieces not yet modelled
-(storage, appliances, lamps, beds, wall decorations, signs and the rest) stay deferred to later batches.
+(storage, appliances, lamps, beds and the rest) stay deferred to later batches.
+
+**Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
+posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
+cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an
+upright face (a wall, built or found, or a prop; within 25° of plumb and not another piece) within 4 m of the survivor,
+and the piece hangs flush on it, its back on the face and facing out, centred where it was aimed; it keeps that height.
+Aimed at anything else, or from further off, it is refused with the reason ("It hangs on a wall: aim at one within
+reach."; `PlacementProbe.OnWall`); the ground under it does not matter. A hung piece is never solid and is taken down
+whole (hold X, "Take down"). Within 30 m of a storage the colonists use, pictures on the walls cheer them (2 points,
+the `pictures` comfort) and the rest count as decorations (2). A wall piece is at most 0.25 m deep. Each named
+painting of the reference is grouped by subject into one of AFTERFALL's own paintings (hills and a lake, the sea, peaks,
+flowers in a vase, a woman, a man, a statesman in an oval, colour blocks, a night sky, a library, a pair of botanical
+prints); no title is copied. Skulls are mounted at the workbench from the skull itself, a plank and nails; curtains are
+sewn from cloth, and a pegboard and a fruit-stand sign are made from planks.
 
 **Fire extinguishers** (`ExtinguisherStats`, `ExtinguisherRules`, `GameSession.Extinguish`). A burst of powder puts out
 everything burning in a strip in front of the survivor, 4 m long and 1.5 m either side: a campfire or stove (its fuel

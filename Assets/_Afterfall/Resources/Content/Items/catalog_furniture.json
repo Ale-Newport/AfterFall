@@ -1,5 +1,123 @@
 [
  {
+  "id": "abstract_painting",
+  "name": "Abstract Painting",
+  "description": "Blocks of red, blue and yellow and one black stroke. Opinions differ. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingChromaticAccident"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "AP",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#E8E4DA"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.04,
+    "h": 0.9,
+    "subject": 7
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.9,
+   "depth": 0.04,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "anatomy_chart",
+  "name": "Anatomy Chart",
+  "description": "A doctor's-office chart of the body, its bones and organs labelled. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PosterMedical"
+  ],
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "AC",
+  "color": "#EEE6D0",
+  "art": {
+   "shape": "wall_poster",
+   "colors": [
+    "#EEE6D0"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.01,
+    "h": 0.9,
+    "graphic": 3
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.01,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "armchair",
   "name": "Armchair",
   "description": "A deep upholstered armchair: the best seat in the house. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -99,6 +217,65 @@
   ]
  },
  {
+  "id": "bead_curtain",
+  "name": "Bead Curtain",
+  "description": "Strings of pearly beads that click as you pass. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SmallPearlCurtain"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "BC",
+  "color": "#E8E0D0",
+  "art": {
+   "shape": "curtains",
+   "colors": [
+    "#E8E0D0",
+    "#C8A866",
+    "#8AB0C8",
+    "#D8B0C0"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.04,
+    "h": 1.9,
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.9,
+   "depth": 0.04,
+   "height": 1.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "bonsai",
   "name": "Bonsai Tree",
   "description": "A tiny gnarled tree in a shallow tray. Set down near a settlement's storage, something green growing lifts colonists' morale.",
@@ -148,6 +325,124 @@
    {
     "in": "study",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "botanical_prints",
+  "name": "Botanical Prints",
+  "description": "A pair of small framed prints of plants, one in leaf and one in flower. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingTwoFrame"
+  ],
+  "maxStack": 1,
+  "weight": 2.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "BP",
+  "color": "#2E2A26",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#2E2A26"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.03,
+    "h": 0.42,
+    "subject": 10
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.8,
+   "depth": 0.03,
+   "height": 0.42,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "carved_mirror",
+  "name": "Carved Mirror",
+  "description": "A mirror in a heavy wooden frame with a carved crest. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MirrorWood"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "CM",
+  "color": "#6E4A2E",
+  "art": {
+   "shape": "wall_mirror",
+   "colors": [
+    "#6E4A2E"
+   ],
+   "p": {
+    "w": 0.62,
+    "d": 0.05,
+    "h": 0.9,
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.62,
+   "depth": 0.05,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.03,
     "min": 1,
     "max": 1
    }
@@ -313,6 +608,117 @@
   ]
  },
  {
+  "id": "concert_poster",
+  "name": "Concert Poster",
+  "description": "A bill for a band's last tour: bold orange rings on black. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PosterOmega"
+  ],
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "CP",
+  "color": "#141414",
+  "art": {
+   "shape": "wall_poster",
+   "colors": [
+    "#141414"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.01,
+    "h": 0.9,
+    "graphic": 2
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.01,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "cork_board",
+  "name": "Cork Board",
+  "description": "A cork board with a few notes still pinned to it. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_CorkBoard"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "CB",
+  "color": "#A88458",
+  "art": {
+   "shape": "cork_board",
+   "colors": [
+    "#A88458"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.03,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.9,
+   "depth": 0.03,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "corner_counter",
   "name": "Corner Counter",
   "description": "An L-shaped kitchen cupboard that fits into a corner. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
@@ -363,6 +769,70 @@
    {
     "in": "store",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "curtains",
+  "name": "Curtains",
+  "description": "A pair of heavy pleated curtains on a wooden rod. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BeigeCurtain",
+   "Base.Mov_BlackCurtain",
+   "Base.Mov_BlueCurtain",
+   "Base.Mov_BrownCurtain",
+   "Base.Mov_GrayCurtain",
+   "Base.Mov_GreenCurtain",
+   "Base.Mov_PinkCurtain",
+   "Base.Mov_WhiteCurtain"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "C",
+  "color": "#7A2A34",
+  "art": {
+   "shape": "curtains",
+   "colors": [
+    "#7A2A34",
+    "#6E5A44"
+   ],
+   "p": {
+    "w": 1.4,
+    "d": 0.12,
+    "h": 1.6,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.4,
+   "depth": 0.12,
+   "height": 1.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
     "min": 1,
     "max": 1
    }
@@ -672,6 +1142,62 @@
   ]
  },
  {
+  "id": "elements_poster",
+  "name": "Table of Elements",
+  "description": "A school chart of the chemical elements in coloured blocks. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PosterElement"
+  ],
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "TO",
+  "color": "#EEEDE6",
+  "art": {
+   "shape": "wall_poster",
+   "colors": [
+    "#EEEDE6"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.01,
+    "h": 0.6,
+    "graphic": 1
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.9,
+   "depth": 0.01,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "folding_chair",
   "name": "Folding Chair",
   "description": "A folding steel chair, the kind stacked in halls. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -725,6 +1251,174 @@
    {
     "in": "workshop",
     "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "for_sale_sign",
+  "name": "For Sale Sign",
+  "description": "A red sign with white panels, once nailed to a fence. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SaleSign"
+  ],
+  "maxStack": 1,
+  "weight": 1.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "FS",
+  "color": "#C8302E",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#C8302E"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.02,
+    "h": 0.4,
+    "kind": 4
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.6,
+   "depth": 0.02,
+   "height": 0.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "framed_diploma",
+  "name": "Framed Diploma",
+  "description": "Someone's medical degree, framed with a red seal. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DegreeDoctor",
+   "Base.Mov_DegreeSurgeon"
+  ],
+  "maxStack": 1,
+  "weight": 1.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "FD",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "diploma",
+   "colors": [
+    "#1E1E20"
+   ],
+   "p": {
+    "w": 0.32,
+    "d": 0.03,
+    "h": 0.42
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.32,
+   "depth": 0.03,
+   "height": 0.42,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fruit_stand_sign",
+  "name": "Fruit Stand Sign",
+  "description": "A plank board painted with an orange and a lemon. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SignCitrus"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "FS",
+  "color": "#A07A4E",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#A07A4E"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.02,
+    "h": 0.4,
+    "kind": 5
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.7,
+   "depth": 0.02,
+   "height": 0.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.03,
     "min": 1,
     "max": 1
    }
@@ -881,6 +1575,243 @@
   ]
  },
  {
+  "id": "landscape_painting",
+  "name": "Landscape Painting",
+  "description": "Green hills, a lake and a lone tree, in oils in a gilt-brown frame. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingDesertLandscape",
+   "Base.Mov_PaintingGreen",
+   "Base.Mov_PaintingLakeside",
+   "Base.Mov_PaintingLillysWaterpond",
+   "Base.Mov_PaintingRiverside"
+  ],
+  "maxStack": 1,
+  "weight": 3.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "LP",
+  "color": "#8A6A3A",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#8A6A3A"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.05,
+    "h": 0.7,
+    "subject": 0
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 1.0,
+   "depth": 0.05,
+   "height": 0.7,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "large_striped_flag",
+  "name": "Large Flag",
+  "description": "A big striped flag with a starred corner, the kind hung in halls. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FlagUSALarge"
+  ],
+  "maxStack": 1,
+  "weight": 1.8,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "LF",
+  "color": "#B8302E",
+  "art": {
+   "shape": "wall_flag",
+   "colors": [
+    "#B8302E"
+   ],
+   "p": {
+    "w": 2.4,
+    "d": 0.02,
+    "h": 1.4,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 2.4,
+   "depth": 0.02,
+   "height": 1.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "library_painting",
+  "name": "Library Painting",
+  "description": "Shelves of old books in lamplight. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingLibrary"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "LP",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#5A3A24"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.05,
+    "h": 0.9,
+    "subject": 9
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.7,
+   "depth": 0.05,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "long_curtains",
+  "name": "Long Curtains",
+  "description": "Floor-length blue drapes on an iron rod. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GrayLongCurtain",
+   "Base.Mov_LongBeigeCurtain",
+   "Base.Mov_LongWhiteCurtain"
+  ],
+  "maxStack": 1,
+  "weight": 4.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "LC",
+  "color": "#3A4A6A",
+  "art": {
+   "shape": "curtains",
+   "colors": [
+    "#3A4A6A",
+    "#2E2E30"
+   ],
+   "p": {
+    "w": 1.6,
+    "d": 0.12,
+    "h": 2.2,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.6,
+   "depth": 0.12,
+   "height": 2.2,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "long_table",
   "name": "Long Table",
   "description": "A long plank table that seats six. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
@@ -925,6 +1856,62 @@
    {
     "in": "barn",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "military_notice",
+  "name": "Military Notice",
+  "description": "An olive-drab notice stencilled with a white star. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SignArmy"
+  ],
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MN",
+  "color": "#4E5A3A",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#4E5A3A"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.02,
+    "h": 0.45,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.6,
+   "depth": 0.02,
+   "height": 0.45,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -981,6 +1968,555 @@
   ]
  },
  {
+  "id": "mountain_painting",
+  "name": "Mountain Painting",
+  "description": "Snow-capped peaks above dark forest and morning mist. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingMountNeverRest",
+   "Base.Mov_PaintingNomadAboveTheGloom"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "MP",
+  "color": "#5A4A3A",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#5A4A3A"
+   ],
+   "p": {
+    "w": 1.1,
+    "d": 0.05,
+    "h": 0.7,
+    "subject": 2
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 1.1,
+   "depth": 0.05,
+   "height": 0.7,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_antlers",
+  "name": "Mounted Antlers",
+  "description": "A pair of antlers on a round wooden plaque. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Antlers_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MA",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#5A3A24",
+    "#8A7458"
+   ],
+   "p": {
+    "w": 0.58,
+    "d": 0.14,
+    "h": 0.48,
+    "kind": 6
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.58,
+   "depth": 0.14,
+   "height": 0.48,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_bull_skull",
+  "name": "Mounted Bull Skull",
+  "description": "A bull's skull with a wide sweep of dark horns. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Bull_Skull_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 5.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MB",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#5A3A24",
+    "#3A3028"
+   ],
+   "p": {
+    "w": 0.88,
+    "d": 0.22,
+    "h": 0.58,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.88,
+   "depth": 0.22,
+   "height": 0.58,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_cow_skull",
+  "name": "Mounted Cow Skull",
+  "description": "A bleached cow skull with its horns, on a wooden shield. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Cow_Skull_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MC",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#6E4A2E",
+    "#8A7A5A"
+   ],
+   "p": {
+    "w": 0.48,
+    "d": 0.2,
+    "h": 0.58,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.48,
+   "depth": 0.2,
+   "height": 0.58,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_doe_skull",
+  "name": "Mounted Doe Skull",
+  "description": "The slender skull of a doe on a small shield. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.DeerDoe_Skull_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MD",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#6E4A2E"
+   ],
+   "p": {
+    "w": 0.18,
+    "d": 0.16,
+    "h": 0.34,
+    "kind": 5
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.18,
+   "depth": 0.16,
+   "height": 0.34,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_pig_skull",
+  "name": "Mounted Pig Skull",
+  "description": "A pig's skull with its blunt snout and little tusks. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Pig_Skull_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 1.8,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MP",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#7A5634"
+   ],
+   "p": {
+    "w": 0.2,
+    "d": 0.18,
+    "h": 0.3,
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.2,
+   "depth": 0.18,
+   "height": 0.3,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_ram_skull",
+  "name": "Mounted Ram Skull",
+  "description": "A ram's skull, its horns curled round on either side. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Sheep_Skull_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MR",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#6E4A2E",
+    "#A89A7A"
+   ],
+   "p": {
+    "w": 0.46,
+    "d": 0.2,
+    "h": 0.4,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.46,
+   "depth": 0.2,
+   "height": 0.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mounted_stag_skull",
+  "name": "Mounted Stag Skull",
+  "description": "A stag's skull with a full branching set of antlers. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "bone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.DeerStag_Skull_Wall"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "MS",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "mounted_skull",
+   "colors": [
+    "#E6DCC4",
+    "#4A3424",
+    "#8A7458"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.2,
+    "h": 0.72,
+    "kind": 4
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.6,
+   "depth": 0.2,
+   "height": 0.72,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "neon_sign",
+  "name": "Neon Sign",
+  "description": "Pink and blue glass tubes on a black board: a star and a wave. Dark without power. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_NeonOpenSign"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "NS",
+  "color": "#141416",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#141416"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.08,
+    "h": 0.4,
+    "kind": 7
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.8,
+   "depth": 0.08,
+   "height": 0.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "night_sky_painting",
+  "name": "Night Sky Painting",
+  "description": "Stars and a full moon over a dark ridge with one lit window. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingNightWithStars"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "NS",
+  "color": "#2E2A26",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#2E2A26"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.05,
+    "h": 0.6,
+    "subject": 8
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.9,
+   "depth": 0.05,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "office_chair",
   "name": "Office Chair",
   "description": "A swivel chair on castors from an office. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -1023,6 +2559,170 @@
    {
     "in": "office",
     "weight": 0.15,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "office_flag",
+  "name": "Office Flag",
+  "description": "A blue flag with a gold ring, from some county office. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FlagAdmin"
+  ],
+  "maxStack": 1,
+  "weight": 0.9,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "OF",
+  "color": "#2A3A6E",
+  "art": {
+   "shape": "wall_flag",
+   "colors": [
+    "#2A3A6E"
+   ],
+   "p": {
+    "w": 1.2,
+    "d": 0.02,
+    "h": 0.8,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.2,
+   "depth": 0.02,
+   "height": 0.8,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "out_of_fuel_sign",
+  "name": "Out of Fuel Sign",
+  "description": "A filling station's sign with a pump crossed out in red. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SignOutOfGas",
+   "Base.Mov_SignOutOfGas_Fossoil",
+   "Base.Mov_SignOutOfGas_Gas2Go"
+  ],
+  "maxStack": 1,
+  "weight": 1.3,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "OO",
+  "color": "#F2F0EA",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#F2F0EA"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.02,
+    "h": 0.45,
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.7,
+   "depth": 0.02,
+   "height": 0.45,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "oval_mirror",
+  "name": "Oval Mirror",
+  "description": "A small oval mirror in a thin gilt ring. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MirrorSmall"
+  ],
+  "maxStack": 1,
+  "weight": 2.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "OM",
+  "color": "#C8A866",
+  "art": {
+   "shape": "wall_mirror",
+   "colors": [
+    "#C8A866"
+   ],
+   "p": {
+    "w": 0.36,
+    "d": 0.03,
+    "h": 0.5,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.36,
+   "depth": 0.03,
+   "height": 0.5,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.15,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.05,
     "min": 1,
     "max": 1
    }
@@ -1125,6 +2825,176 @@
   ]
  },
  {
+  "id": "paw_print_poster",
+  "name": "Paw Print Poster",
+  "description": "A big dark paw print on pale green, from a pet shop. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PosterPaws"
+  ],
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "PP",
+  "color": "#A8D0C8",
+  "art": {
+   "shape": "wall_poster",
+   "colors": [
+    "#A8D0C8"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.01,
+    "h": 0.9,
+    "graphic": 4
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.01,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pegboard",
+  "name": "Pegboard",
+  "description": "A perforated board with hooks, a coil of cord and a mallet hung on it. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WoodPegboard"
+  ],
+  "maxStack": 1,
+  "weight": 4.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "P",
+  "color": "#C8A878",
+  "art": {
+   "shape": "pegboard",
+   "colors": [
+    "#C8A878"
+   ],
+   "p": {
+    "w": 1.0,
+    "d": 0.06,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.0,
+   "depth": 0.06,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pie_poster",
+  "name": "Pie Poster",
+  "description": "A diner's poster of a lattice pie with a slice cut out. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PosterPieBlue",
+   "Base.Mov_PosterPieGreen",
+   "Base.Mov_PosterPiePink",
+   "Base.Mov_PosterPieRed"
+  ],
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "PP",
+  "color": "#B8302E",
+  "art": {
+   "shape": "wall_poster",
+   "colors": [
+    "#B8302E"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.01,
+    "h": 0.9,
+    "graphic": 5
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.01,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "plank_bench",
   "name": "Plank Bench",
   "description": "A long backless bench of planks on two trestles. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -1219,6 +3089,140 @@
    {
     "in": "barn",
     "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "portrait_of_a_man",
+  "name": "Portrait of a Man",
+  "description": "A grey-haired man in a black coat and white collar, looking stern. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingAaaaah",
+   "Base.Mov_PaintingAppleFacedMan",
+   "Base.Mov_PaintingCalvinist",
+   "Base.Mov_PaintingManWithOneEar",
+   "Base.Mov_PaintingSirBrakefire"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "PO",
+  "color": "#3A2A22",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#3A2A22",
+    "#1E2026"
+   ],
+   "p": {
+    "w": 0.55,
+    "d": 0.05,
+    "h": 0.7,
+    "subject": 5
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.55,
+   "depth": 0.05,
+   "height": 0.7,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "portrait_of_a_woman",
+  "name": "Portrait of a Woman",
+  "description": "A dark-haired woman in a wine-red dress, painted head and shoulders. Nobody knows who she was. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingBetty",
+   "Base.Mov_PaintingElisa",
+   "Base.Mov_PaintingMargarite",
+   "Base.Mov_PaintingShesGotIt",
+   "Base.Mov_PaintingVioletta"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "PO",
+  "color": "#6E4A2E",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#6E4A2E",
+    "#5A2A3A"
+   ],
+   "p": {
+    "w": 0.55,
+    "d": 0.05,
+    "h": 0.7,
+    "subject": 4
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.55,
+   "depth": 0.05,
+   "height": 0.7,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
     "min": 1,
     "max": 1
    }
@@ -1443,6 +3447,118 @@
   ]
  },
  {
+  "id": "restricted_sign",
+  "name": "Restricted Area Sign",
+  "description": "A white notice under a red band: keep out. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SignRestricted"
+  ],
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "RA",
+  "color": "#F2F0EA",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#F2F0EA"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.02,
+    "h": 0.4,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.6,
+   "depth": 0.02,
+   "height": 0.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "robot_poster",
+  "name": "Robot Poster",
+  "description": "A boxy tin robot among the stars, from some film nobody remembers. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PosterDroids"
+  ],
+  "maxStack": 1,
+  "weight": 0.2,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "RP",
+  "color": "#1E2A4A",
+  "art": {
+   "shape": "wall_poster",
+   "colors": [
+    "#1E2A4A"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.01,
+    "h": 0.9,
+    "graphic": 0
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.01,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "round_table",
   "name": "Round Table",
   "description": "A round table on a turned pedestal. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
@@ -1488,6 +3604,130 @@
    {
     "in": "store",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "round_wall_clock",
+  "name": "Round Wall Clock",
+  "description": "A round kitchen clock, stopped at ten past ten. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WallClock"
+  ],
+  "maxStack": 1,
+  "weight": 1.2,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "RW",
+  "color": "#2E2E30",
+  "art": {
+   "shape": "wall_clock",
+   "colors": [
+    "#2E2E30",
+    "#1E1E20"
+   ],
+   "p": {
+    "w": 0.34,
+    "d": 0.06,
+    "h": 0.34
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.34,
+   "depth": 0.06,
+   "height": 0.34,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "seascape_painting",
+  "name": "Seascape",
+  "description": "Waves rolling in to a beach, a small sail on the horizon. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingIslandBeach"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "S",
+  "color": "#3A2A22",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#3A2A22"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.05,
+    "h": 0.6,
+    "subject": 1
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.9,
+   "depth": 0.05,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
     "min": 1,
     "max": 1
    }
@@ -1542,6 +3782,66 @@
    {
     "in": "office",
     "weight": 0.08,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "short_curtains",
+  "name": "Short Curtains",
+  "description": "Short kitchen curtains under a gathered wine-red valance. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SmallBordeauxCurtain",
+   "Base.Mov_SmallGreenCurtain",
+   "Base.Mov_SmallWhiteCurtain"
+  ],
+  "maxStack": 1,
+  "weight": 2.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "SC",
+  "color": "#E8D8B8",
+  "art": {
+   "shape": "curtains",
+   "colors": [
+    "#E8D8B8",
+    "#8A8E94",
+    "#6A2A34"
+   ],
+   "p": {
+    "w": 1.2,
+    "d": 0.1,
+    "h": 1.0,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.2,
+   "depth": 0.1,
+   "height": 1.0,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.04,
     "min": 1,
     "max": 1
    }
@@ -1652,6 +3952,124 @@
   ]
  },
  {
+  "id": "square_wall_clock",
+  "name": "Square Wall Clock",
+  "description": "A square clock in a wooden case, its hands stopped. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SquareWallClock"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "SW",
+  "color": "#7A5634",
+  "art": {
+   "shape": "wall_clock",
+   "colors": [
+    "#7A5634",
+    "#1E1E20"
+   ],
+   "p": {
+    "w": 0.3,
+    "d": 0.06,
+    "h": 0.3,
+    "square": 1
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.3,
+   "depth": 0.06,
+   "height": 0.3,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "statesman_portrait",
+  "name": "Statesman's Portrait",
+  "description": "A formal oval portrait of some long-dead statesman in a heavy gilt frame. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingAbeLincoln",
+   "Base.Mov_PaintingBejaminFranklin",
+   "Base.Mov_PaintingGeorgeWashington",
+   "Base.Mov_PaintingJohnAdams",
+   "Base.Mov_PaintingThomasJefferson"
+  ],
+  "maxStack": 1,
+  "weight": 3.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "SP",
+  "color": "#B8903A",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#B8903A",
+    "#1E2026"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.06,
+    "h": 0.78,
+    "subject": 6
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.06,
+   "height": 0.78,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.08,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "steel_counter",
   "name": "Steel Counter",
   "description": "An open stainless worktable from a restaurant kitchen. Set down near a settlement's storage, a counter to prepare food on lifts colonists' morale.",
@@ -1695,6 +4113,399 @@
    {
     "in": "workshop",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "still_life_painting",
+  "name": "Still Life",
+  "description": "A blue vase of bright flowers on a dark table. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "table",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PaintingFlowersOnTable",
+   "Base.Mov_PaintingHelianthus"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "SL",
+  "color": "#B08A4A",
+  "art": {
+   "shape": "painting",
+   "colors": [
+    "#B08A4A"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.05,
+    "h": 0.75,
+    "subject": 3
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 0.6,
+   "depth": 0.05,
+   "height": 0.75,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "stop_sign",
+  "name": "Stop Sign",
+  "description": "A red octagon pulled off its post. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_StopSign"
+  ],
+  "maxStack": 1,
+  "weight": 2.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "SS",
+  "color": "#C8302E",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#C8302E"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.02,
+    "h": 0.6,
+    "kind": 6
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.6,
+   "depth": 0.02,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "striped_flag",
+  "name": "Flag",
+  "description": "A striped flag with a starred corner, hung on the wall from a rod. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FlagUSA"
+  ],
+  "maxStack": 1,
+  "weight": 1.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "F",
+  "color": "#B8302E",
+  "art": {
+   "shape": "wall_flag",
+   "colors": [
+    "#B8302E"
+   ],
+   "p": {
+    "w": 1.5,
+    "d": 0.02,
+    "h": 0.9,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.5,
+   "depth": 0.02,
+   "height": 0.9,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "tall_mirror",
+  "name": "Tall Mirror",
+  "description": "A full-length mirror in a narrow black frame. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MirrorTall"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "TM",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "wall_mirror",
+   "colors": [
+    "#1E1E20"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.04,
+    "h": 1.4,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.45,
+   "depth": 0.04,
+   "height": 1.4,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wall_map",
+  "name": "Wall Map",
+  "description": "A framed map of the country, its states in pastel colours. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MapUSA"
+  ],
+  "maxStack": 1,
+  "weight": 2.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "picture"
+  ],
+  "icon": "WM",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "wall_map",
+   "colors": [
+    "#1E1E20"
+   ],
+   "p": {
+    "w": 1.2,
+    "d": 0.02,
+    "h": 0.8
+   }
+  },
+  "furniture": {
+   "kind": "picture",
+   "width": 1.2,
+   "depth": 0.02,
+   "height": 0.8,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wall_mirror",
+  "name": "Wall Mirror",
+  "description": "A wide mirror in a plain silver frame. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "glass",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MirrorLarge",
+   "Base.Mov_MirrorSmallWide"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "WM",
+  "color": "#B8BCC2",
+  "art": {
+   "shape": "wall_mirror",
+   "colors": [
+    "#B8BCC2"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.04,
+    "h": 0.7,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.9,
+   "depth": 0.04,
+   "height": 0.7,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "bathroom",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "warning_sign",
+  "name": "Warning Sign",
+  "description": "A yellow diamond with a black exclamation mark. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "decor",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SignWarning"
+  ],
+  "maxStack": 1,
+  "weight": 1.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "WS",
+  "color": "#E8C02E",
+  "art": {
+   "shape": "wall_sign",
+   "colors": [
+    "#E8C02E"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.02,
+    "h": 0.45,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.45,
+   "depth": 0.02,
+   "height": 0.45,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.03,
     "min": 1,
     "max": 1
    }

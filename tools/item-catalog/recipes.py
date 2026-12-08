@@ -406,7 +406,7 @@ for i in sorted(NAMES):
             B.add("catalog_butchering", f"butcher_{i}", f"Butcher {n(i)}", [(i, 1)], outs, BENCH, category="Butchering", duration=8.0, tools=("cut",))
             break
 for i in sorted(NAMES):
-    if i.endswith("_skull") or i in ("hominid_skull", "hominid_skull_partial"):
+    if (i.endswith("_skull") and not i.startswith("mounted_")) or i in ("hominid_skull", "hominid_skull_partial"):
         q = 4 if i.startswith(("bull", "cow", "calf", "pig", "sheep", "ram", "lamb", "deer", "hominid")) else 1
         B.add("catalog_butchering", f"crush_{i}", f"Break up {n(i)}", [(i, 1)], [("small_animal_bone", q)], BENCH, category="Butchering", duration=4.0,
               tools=("hammer",))
@@ -781,7 +781,7 @@ import templates as _templates  # noqa: E402
 for _fid, _spec in sorted(_templates.FURNITURE.items()):
     if not _spec["recipe"]:
         continue
-    _ins, _tools = _templates.FURNITURE_RECIPES[_spec["recipe"]]
+    _ins, _tools = _templates.FURNITURE_RECIPES[_spec["recipe"]] if isinstance(_spec["recipe"], str) else _spec["recipe"]
     B.add("catalog_furniture", "build_" + _fid, n(_fid), _ins, [(_fid, 1)], BENCH, category="Furniture",
           duration=8.0 if _spec["weight"] < 15 else 14.0, tools=_tools)
 

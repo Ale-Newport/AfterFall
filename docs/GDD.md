@@ -177,6 +177,9 @@ Structures with power components form networks: union-find over cables, rebuilt 
   food on and something green growing each cheer the colonists once; a chair left in a crate cheers nobody. Wooden
   chairs, armchairs, stools, benches, tables and counters are built at the workbench; plastic and office chairs and pot
   plants are found.
+- **Pictures, mirrors, curtains, clocks, trophies, signs and flags** are hung on a wall where they are aimed, flush on
+  it; paintings, posters and maps cheer the colonists as pictures on the walls, the rest as decorations. A skull found
+  in a barn is mounted on a shield at the workbench.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

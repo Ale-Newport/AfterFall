@@ -116,6 +116,7 @@
     "cookie",
     "cooler",
     "cork",
+    "cork_board",
     "corkscrew",
     "corn",
     "cosmetic_jar",
@@ -128,10 +129,12 @@
     "crutch",
     "cue",
     "cup",
+    "curtains",
     "dart",
     "desk_phone",
     "device",
     "dice",
+    "diploma",
     "disc",
     "doll",
     "donut",
@@ -291,6 +294,7 @@
     "mortar",
     "motor_small",
     "mould",
+    "mounted_skull",
     "mousetrap",
     "muffin_tray",
     "muffler",
@@ -320,6 +324,7 @@
     "pads",
     "paint_roller",
     "paintbrush",
+    "painting",
     "pan",
     "pan_meal",
     "pants",
@@ -328,6 +333,7 @@
     "paperback",
     "paperclip",
     "peeler",
+    "pegboard",
     "pen",
     "pencil",
     "pepper",
@@ -509,6 +515,12 @@
     "video_tape",
     "violin",
     "walkie_talkie",
+    "wall_clock",
+    "wall_flag",
+    "wall_map",
+    "wall_mirror",
+    "wall_poster",
+    "wall_sign",
     "wallet",
     "wallpaper_roll",
     "watch",
@@ -741,6 +753,15 @@
       "iconCoverage": 0.369,
       "problem": null
     },
+    "abstract_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2286,
+      "iconCoverage": 0.416,
+      "problem": null
+    },
     "acorn": {
       "shape": "nuts",
       "standIn": false,
@@ -937,6 +958,15 @@
       "handDrawn": false,
       "triangles": 956,
       "iconCoverage": 0.269,
+      "problem": null
+    },
+    "anatomy_chart": {
+      "shape": "wall_poster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5564,
+      "iconCoverage": 0.304,
       "problem": null
     },
     "animal_bowtie": {
@@ -3045,6 +3075,15 @@
       "iconCoverage": 0.167,
       "problem": null
     },
+    "bead_curtain": {
+      "shape": "curtains",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 12560,
+      "iconCoverage": 0.223,
+      "problem": null
+    },
     "bean_bowl": {
       "shape": "bowl",
       "standIn": false,
@@ -4654,6 +4693,15 @@
       "handDrawn": false,
       "triangles": 346,
       "iconCoverage": 0.362,
+      "problem": null
+    },
+    "botanical_prints": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2516,
+      "iconCoverage": 0.383,
       "problem": null
     },
     "bottle_crafted": {
@@ -6465,6 +6513,15 @@
       "iconCoverage": 0.108,
       "problem": null
     },
+    "carved_mirror": {
+      "shape": "wall_mirror",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 404,
+      "iconCoverage": 0.35,
+      "problem": null
+    },
     "carving_fork": {
       "shape": "fork",
       "standIn": false,
@@ -8112,6 +8169,15 @@
       "iconCoverage": 0.376,
       "problem": null
     },
+    "concert_poster": {
+      "shape": "wall_poster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5564,
+      "iconCoverage": 0.304,
+      "problem": null
+    },
     "concrete_powder": {
       "shape": "sack",
       "standIn": false,
@@ -8398,6 +8464,15 @@
       "handDrawn": false,
       "triangles": 488,
       "iconCoverage": 0.296,
+      "problem": null
+    },
+    "cork_board": {
+      "shape": "cork_board",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1356,
+      "iconCoverage": 0.475,
       "problem": null
     },
     "corkscrew": {
@@ -9127,6 +9202,15 @@
       "handDrawn": false,
       "triangles": 484,
       "iconCoverage": 0.163,
+      "problem": null
+    },
+    "curtains": {
+      "shape": "curtains",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 392,
+      "iconCoverage": 0.275,
       "problem": null
     },
     "cutting_board_plastic": {
@@ -10524,6 +10608,15 @@
       "iconCoverage": 0.269,
       "problem": null
     },
+    "elements_poster": {
+      "shape": "wall_poster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5564,
+      "iconCoverage": 0.456,
+      "problem": null
+    },
     "emerald": {
       "shape": "gem",
       "standIn": false,
@@ -11235,6 +11328,15 @@
       "iconCoverage": 0.398,
       "problem": null
     },
+    "for_sale_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 72,
+      "iconCoverage": 0.475,
+      "problem": null
+    },
     "forceps_forged": {
       "shape": "tweezers",
       "standIn": false,
@@ -11314,6 +11416,15 @@
       "handDrawn": false,
       "triangles": 138,
       "iconCoverage": 0.457,
+      "problem": null
+    },
+    "framed_diploma": {
+      "shape": "diploma",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2140,
+      "iconCoverage": 0.354,
       "problem": null
     },
     "french_fries": {
@@ -11467,6 +11578,15 @@
       "handDrawn": false,
       "triangles": 466,
       "iconCoverage": 0.285,
+      "problem": null
+    },
+    "fruit_stand_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 112,
+      "iconCoverage": 0.406,
       "problem": null
     },
     "fudge_ice_pop": {
@@ -16725,6 +16845,15 @@
       "iconCoverage": 0.287,
       "problem": null
     },
+    "landscape_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2136,
+      "iconCoverage": 0.497,
+      "problem": null
+    },
     "lantern_electric_crafted": {
       "shape": "lantern",
       "standIn": false,
@@ -16867,6 +16996,15 @@
       "handDrawn": false,
       "triangles": 120,
       "iconCoverage": 0.357,
+      "problem": null
+    },
+    "large_striped_flag": {
+      "shape": "wall_flag",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 7084,
+      "iconCoverage": 0.414,
       "problem": null
     },
     "largemouth_bass": {
@@ -17148,6 +17286,15 @@
       "iconCoverage": 0.077,
       "problem": null
     },
+    "library_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1928,
+      "iconCoverage": 0.36,
+      "problem": null
+    },
     "licorice": {
       "shape": "sack",
       "standIn": false,
@@ -17326,6 +17473,15 @@
       "handDrawn": false,
       "triangles": 2448,
       "iconCoverage": 0.231,
+      "problem": null
+    },
+    "long_curtains": {
+      "shape": "curtains",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 416,
+      "iconCoverage": 0.26,
       "problem": null
     },
     "long_handle": {
@@ -18507,6 +18663,15 @@
       "iconCoverage": 0.269,
       "problem": null
     },
+    "military_notice": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 72,
+      "iconCoverage": 0.486,
+      "problem": null
+    },
     "milk": {
       "shape": "carton",
       "standIn": false,
@@ -18757,6 +18922,78 @@
       "handDrawn": false,
       "triangles": 910,
       "iconCoverage": 0.433,
+      "problem": null
+    },
+    "mountain_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2344,
+      "iconCoverage": 0.456,
+      "problem": null
+    },
+    "mounted_antlers": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 520,
+      "iconCoverage": 0.17,
+      "problem": null
+    },
+    "mounted_bull_skull": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1144,
+      "iconCoverage": 0.176,
+      "problem": null
+    },
+    "mounted_cow_skull": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1144,
+      "iconCoverage": 0.21,
+      "problem": null
+    },
+    "mounted_doe_skull": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 984,
+      "iconCoverage": 0.247,
+      "problem": null
+    },
+    "mounted_pig_skull": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1048,
+      "iconCoverage": 0.306,
+      "problem": null
+    },
+    "mounted_ram_skull": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1544,
+      "iconCoverage": 0.35,
+      "problem": null
+    },
+    "mounted_stag_skull": {
+      "shape": "mounted_skull",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1288,
+      "iconCoverage": 0.143,
       "problem": null
     },
     "muffin": {
@@ -19227,6 +19464,15 @@
       "iconCoverage": 0.04,
       "problem": null
     },
+    "neon_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 396,
+      "iconCoverage": 0.366,
+      "problem": null
+    },
     "nettles": {
       "shape": "herb",
       "standIn": false,
@@ -19243,6 +19489,15 @@
       "handDrawn": false,
       "triangles": 132,
       "iconCoverage": 0.285,
+      "problem": null
+    },
+    "night_sky_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1648,
+      "iconCoverage": 0.475,
       "problem": null
     },
     "nightstick": {
@@ -19434,6 +19689,15 @@
       "iconCoverage": 0.22,
       "problem": null
     },
+    "office_flag": {
+      "shape": "wall_flag",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 3020,
+      "iconCoverage": 0.465,
+      "problem": null
+    },
     "official_document": {
       "shape": "sheet",
       "standIn": false,
@@ -19612,6 +19876,24 @@
       "handDrawn": false,
       "triangles": 720,
       "iconCoverage": 0.22,
+      "problem": null
+    },
+    "out_of_fuel_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 120,
+      "iconCoverage": 0.459,
+      "problem": null
+    },
+    "oval_mirror": {
+      "shape": "wall_mirror",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 592,
+      "iconCoverage": 0.334,
       "problem": null
     },
     "oven_mitt": {
@@ -20487,6 +20769,15 @@
       "iconCoverage": 0.214,
       "problem": null
     },
+    "paw_print_poster": {
+      "shape": "wall_poster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5564,
+      "iconCoverage": 0.304,
+      "problem": null
+    },
     "peach": {
       "shape": "fruit",
       "standIn": false,
@@ -20530,6 +20821,15 @@
       "handDrawn": false,
       "triangles": 720,
       "iconCoverage": 0.219,
+      "problem": null
+    },
+    "pegboard": {
+      "shape": "pegboard",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 906,
+      "iconCoverage": 0.43,
       "problem": null
     },
     "pen": {
@@ -20800,6 +21100,15 @@
       "handDrawn": false,
       "triangles": 560,
       "iconCoverage": 0.238,
+      "problem": null
+    },
+    "pie_poster": {
+      "shape": "wall_poster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5564,
+      "iconCoverage": 0.304,
       "problem": null
     },
     "pie_prep": {
@@ -21648,6 +21957,24 @@
       "iconCoverage": 0.163,
       "problem": null
     },
+    "portrait_of_a_man": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1188,
+      "iconCoverage": 0.36,
+      "problem": null
+    },
+    "portrait_of_a_woman": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1188,
+      "iconCoverage": 0.36,
+      "problem": null
+    },
     "postcard": {
       "shape": "card",
       "standIn": false,
@@ -22458,6 +22785,15 @@
       "iconCoverage": 0.368,
       "problem": null
     },
+    "restricted_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 60,
+      "iconCoverage": 0.475,
+      "problem": null
+    },
     "revolver": {
       "shape": "revolver",
       "standIn": false,
@@ -22701,6 +23037,15 @@
       "iconCoverage": 0.33,
       "problem": null
     },
+    "robot_poster": {
+      "shape": "wall_poster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5564,
+      "iconCoverage": 0.304,
+      "problem": null
+    },
     "rock_candy": {
       "shape": "lollipop",
       "standIn": false,
@@ -22834,6 +23179,15 @@
       "handDrawn": false,
       "triangles": 536,
       "iconCoverage": 0.309,
+      "problem": null
+    },
+    "round_wall_clock": {
+      "shape": "wall_clock",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 388,
+      "iconCoverage": 0.462,
       "problem": null
     },
     "rubber_band": {
@@ -23365,6 +23719,15 @@
       "handDrawn": false,
       "triangles": 176,
       "iconCoverage": 0.072,
+      "problem": null
+    },
+    "seascape_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1648,
+      "iconCoverage": 0.475,
       "problem": null
     },
     "seasoning_basil": {
@@ -24418,6 +24781,15 @@
       "handDrawn": false,
       "triangles": 500,
       "iconCoverage": 0.116,
+      "problem": null
+    },
+    "short_curtains": {
+      "shape": "curtains",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 656,
+      "iconCoverage": 0.422,
       "problem": null
     },
     "short_sword": {
@@ -26139,6 +26511,15 @@
       "iconCoverage": 0.363,
       "problem": null
     },
+    "square_wall_clock": {
+      "shape": "wall_clock",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 232,
+      "iconCoverage": 0.444,
+      "problem": null
+    },
     "squash": {
       "shape": "pumpkin",
       "standIn": false,
@@ -26200,6 +26581,15 @@
       "handDrawn": false,
       "triangles": 36,
       "iconCoverage": 0.368,
+      "problem": null
+    },
+    "statesman_portrait": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1428,
+      "iconCoverage": 0.361,
       "problem": null
     },
     "steak": {
@@ -26353,6 +26743,15 @@
       "handDrawn": false,
       "triangles": 466,
       "iconCoverage": 0.285,
+      "problem": null
+    },
+    "still_life_painting": {
+      "shape": "painting",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1384,
+      "iconCoverage": 0.366,
       "problem": null
     },
     "stock_certificate": {
@@ -26544,6 +26943,15 @@
       "iconCoverage": 0.45,
       "problem": null
     },
+    "stop_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 104,
+      "iconCoverage": 0.417,
+      "problem": null
+    },
     "straight_razor": {
       "shape": "razor",
       "standIn": false,
@@ -26614,6 +27022,15 @@
       "handDrawn": false,
       "triangles": 360,
       "iconCoverage": 0.159,
+      "problem": null
+    },
+    "striped_flag": {
+      "shape": "wall_flag",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 4244,
+      "iconCoverage": 0.423,
       "problem": null
     },
     "sugar": {
@@ -27028,6 +27445,15 @@
       "handDrawn": false,
       "triangles": 36,
       "iconCoverage": 0.368,
+      "problem": null
+    },
+    "tall_mirror": {
+      "shape": "wall_mirror",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 348,
+      "iconCoverage": 0.192,
       "problem": null
     },
     "tarot_card_deck": {
@@ -29433,6 +29859,24 @@
       "iconCoverage": 0.228,
       "problem": null
     },
+    "wall_map": {
+      "shape": "wall_map",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 5868,
+      "iconCoverage": 0.475,
+      "problem": null
+    },
+    "wall_mirror": {
+      "shape": "wall_mirror",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 348,
+      "iconCoverage": 0.479,
+      "problem": null
+    },
     "wallet": {
       "shape": "wallet",
       "standIn": false,
@@ -29503,6 +29947,15 @@
       "handDrawn": false,
       "triangles": 1156,
       "iconCoverage": 0.294,
+      "problem": null
+    },
+    "warning_sign": {
+      "shape": "wall_sign",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 48,
+      "iconCoverage": 0.308,
       "problem": null
     },
     "wasabi": {

@@ -409,6 +409,22 @@
       ],
       "errors": []
     },
+    "abstract_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "acorn": {
       "registered": true,
       "inventory": true,
@@ -760,6 +776,21 @@
       "sources": [
         "loot:electrical",
         "loot:electrical_minor",
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "anatomy_chart": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical",
         "loot:office"
       ],
       "usedBy": [],
@@ -4745,6 +4776,21 @@
       "usedBy": [],
       "errors": []
     },
+    "bead_curtain": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "bean_bowl": {
       "registered": true,
       "inventory": true,
@@ -7755,6 +7801,22 @@
       "usedBy": [],
       "errors": []
     },
+    "botanical_prints": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "bottle_crafted": {
       "registered": true,
       "inventory": true,
@@ -9099,7 +9161,8 @@
         "recipe:butcher_bull_head_simmental"
       ],
       "usedBy": [
-        "recipe:crush_bull_skull"
+        "recipe:crush_bull_skull",
+        "recipe:build_mounted_bull_skull"
       ],
       "errors": []
     },
@@ -11247,6 +11310,21 @@
         "recipe:soup_vegetable_pot_forged",
         "recipe:soup_vegetable_bucket"
       ],
+      "errors": []
+    },
+    "carved_mirror": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:study"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "carving_fork": {
@@ -13965,9 +14043,12 @@
         "recipe:craft_sponge",
         "recipe:craft_hobby_horse",
         "recipe:build_armchair",
+        "recipe:build_curtains",
         "recipe:build_deck_chair",
         "recipe:build_dining_chair",
         "recipe:build_futon",
+        "recipe:build_long_curtains",
+        "recipe:build_short_curtains",
         "build:bed"
       ],
       "errors": []
@@ -14448,6 +14529,21 @@
         "loot:barn",
         "loot:store",
         "recipe:rake_compost"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "concert_poster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -15031,6 +15127,21 @@
       ],
       "errors": []
     },
+    "cork_board": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "corkscrew": {
       "registered": true,
       "inventory": true,
@@ -15532,7 +15643,8 @@
         "recipe:butcher_cow_head_simmental"
       ],
       "usedBy": [
-        "recipe:crush_cow_skull"
+        "recipe:crush_cow_skull",
+        "recipe:build_mounted_cow_skull"
       ],
       "errors": []
     },
@@ -16406,6 +16518,22 @@
       "usedBy": [],
       "errors": []
     },
+    "curtains": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "recipe:build_curtains"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "cutting_board_plastic": {
       "registered": true,
       "inventory": true,
@@ -16745,7 +16873,8 @@
         "recipe:butcher_deer_doe_head"
       ],
       "usedBy": [
-        "recipe:crush_deer_doe_skull"
+        "recipe:crush_deer_doe_skull",
+        "recipe:build_mounted_doe_skull"
       ],
       "errors": []
     },
@@ -16868,7 +16997,8 @@
         "recipe:butcher_deer_buck_head"
       ],
       "usedBy": [
-        "recipe:crush_deer_stag_skull"
+        "recipe:crush_deer_stag_skull",
+        "recipe:build_mounted_stag_skull"
       ],
       "errors": []
     },
@@ -18962,6 +19092,21 @@
       "usedBy": [],
       "errors": []
     },
+    "elements_poster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "emerald": {
       "registered": true,
       "inventory": true,
@@ -20392,6 +20537,21 @@
       "usedBy": [],
       "errors": []
     },
+    "for_sale_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "forceps_forged": {
       "registered": true,
       "inventory": true,
@@ -20531,6 +20691,21 @@
         "loot:counter",
         "loot:general",
         "recipe:craft_frame"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "framed_diploma": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical",
+        "loot:office"
       ],
       "usedBy": [],
       "errors": []
@@ -20795,6 +20970,22 @@
         "loot:fridge",
         "loot:kitchen",
         "recipe:make_fruit_salad_clay"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "fruit_stand_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store",
+        "recipe:build_fruit_stand_sign"
       ],
       "usedBy": [],
       "errors": []
@@ -30405,6 +30596,22 @@
       ],
       "errors": []
     },
+    "landscape_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "lantern_electric_crafted": {
       "registered": true,
       "inventory": true,
@@ -30671,6 +30878,20 @@
         "recipe:stone_stone_block",
         "recipe:stone_stone_mace_head"
       ],
+      "errors": []
+    },
+    "large_striped_flag": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "largemouth_bass": {
@@ -31331,6 +31552,22 @@
       "usedBy": [],
       "errors": []
     },
+    "library_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "licorice": {
       "registered": true,
       "inventory": true,
@@ -31656,6 +31893,22 @@
         "loot:store",
         "loot:wardrobe",
         "recipe:sew_long_coat_hide"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "long_curtains": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "recipe:build_long_curtains"
       ],
       "usedBy": [],
       "errors": []
@@ -33706,6 +33959,7 @@
       ],
       "usedBy": [
         "recipe:build_folding_chair",
+        "recipe:build_long_curtains",
         "recipe:build_steel_counter",
         "build:water_pump",
         "build:lightning_rod"
@@ -33823,6 +34077,21 @@
         "loot:general",
         "loot:study",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "military_notice": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []
@@ -34268,6 +34537,128 @@
       "usedBy": [],
       "errors": []
     },
+    "mountain_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_antlers": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_bull_skull": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_mounted_bull_skull"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_cow_skull": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_mounted_cow_skull"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_doe_skull": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_mounted_doe_skull"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_pig_skull": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_mounted_pig_skull"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_ram_skull": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_mounted_ram_skull"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "mounted_stag_skull": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:study",
+        "recipe:build_mounted_stag_skull"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "muffin": {
       "registered": true,
       "inventory": true,
@@ -34556,11 +34947,19 @@
         "recipe:build_corner_counter",
         "recipe:build_deck_chair",
         "recipe:build_dining_chair",
+        "recipe:build_fruit_stand_sign",
         "recipe:build_futon",
         "recipe:build_kitchen_chair",
         "recipe:build_kitchen_counter",
         "recipe:build_long_table",
+        "recipe:build_mounted_bull_skull",
+        "recipe:build_mounted_cow_skull",
+        "recipe:build_mounted_doe_skull",
+        "recipe:build_mounted_pig_skull",
+        "recipe:build_mounted_ram_skull",
+        "recipe:build_mounted_stag_skull",
         "recipe:build_park_bench",
+        "recipe:build_pegboard",
         "recipe:build_plank_bench",
         "recipe:build_small_table",
         "recipe:build_wooden_chair",
@@ -35165,6 +35564,20 @@
       "usedBy": [],
       "errors": []
     },
+    "neon_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "nettles": {
       "registered": true,
       "inventory": true,
@@ -35192,6 +35605,22 @@
         "loot:counter",
         "loot:general",
         "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "night_sky_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
         "loot:study"
       ],
       "usedBy": [],
@@ -35508,6 +35937,20 @@
       "errors": []
     },
     "office_chair": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "office_flag": {
       "registered": true,
       "inventory": true,
       "save": true,
@@ -35871,6 +36314,36 @@
         "loot:barn",
         "loot:store",
         "recipe:open_oregano_bag_seed"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "out_of_fuel_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "oval_mirror": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom",
+        "loot:wardrobe"
       ],
       "usedBy": [],
       "errors": []
@@ -37519,6 +37992,21 @@
       "usedBy": [],
       "errors": []
     },
+    "paw_print_poster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "peach": {
       "registered": true,
       "inventory": true,
@@ -37594,6 +38082,22 @@
       "sources": [
         "loot:kitchen",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "pegboard": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop",
+        "recipe:build_pegboard"
       ],
       "usedBy": [],
       "errors": []
@@ -38098,6 +38602,21 @@
       "usedBy": [],
       "errors": []
     },
+    "pie_poster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "pie_prep": {
       "registered": true,
       "inventory": true,
@@ -38459,7 +38978,8 @@
         "recipe:butcher_pig_sow_head"
       ],
       "usedBy": [
-        "recipe:crush_pig_skull"
+        "recipe:crush_pig_skull",
+        "recipe:build_mounted_pig_skull"
       ],
       "errors": []
     },
@@ -39027,14 +39547,24 @@
         "recipe:build_armchair",
         "recipe:build_coffee_table",
         "recipe:build_corner_counter",
+        "recipe:build_curtains",
         "recipe:build_deck_chair",
         "recipe:build_dining_chair",
+        "recipe:build_fruit_stand_sign",
         "recipe:build_futon",
         "recipe:build_kitchen_chair",
         "recipe:build_kitchen_counter",
         "recipe:build_long_table",
+        "recipe:build_mounted_bull_skull",
+        "recipe:build_mounted_cow_skull",
+        "recipe:build_mounted_doe_skull",
+        "recipe:build_mounted_pig_skull",
+        "recipe:build_mounted_ram_skull",
+        "recipe:build_mounted_stag_skull",
         "recipe:build_park_bench",
+        "recipe:build_pegboard",
         "recipe:build_plank_bench",
+        "recipe:build_short_curtains",
         "recipe:build_small_table",
         "recipe:build_wooden_chair",
         "recipe:build_wooden_counter",
@@ -39706,6 +40236,38 @@
       ],
       "sources": [
         "loot:kitchen",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "portrait_of_a_man": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "portrait_of_a_woman": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
         "loot:store",
         "loot:study"
       ],
@@ -41282,6 +41844,21 @@
       "usedBy": [],
       "errors": []
     },
+    "restricted_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "revolver": {
       "registered": true,
       "inventory": true,
@@ -41744,6 +42321,21 @@
       "usedBy": [],
       "errors": []
     },
+    "robot_poster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "rock_candy": {
       "registered": true,
       "inventory": true,
@@ -41996,6 +42588,22 @@
       ],
       "sources": [
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "round_wall_clock": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:kitchen",
+        "loot:office"
       ],
       "usedBy": [],
       "errors": []
@@ -43004,6 +43612,22 @@
       "usedBy": [],
       "errors": []
     },
+    "seascape_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "seasoning_basil": {
       "registered": true,
       "inventory": true,
@@ -43532,7 +44156,8 @@
         "recipe:butcher_sheep_ewe_head"
       ],
       "usedBy": [
-        "recipe:crush_sheep_skull"
+        "recipe:crush_sheep_skull",
+        "recipe:build_mounted_ram_skull"
       ],
       "errors": []
     },
@@ -44918,6 +45543,22 @@
         "loot:general",
         "loot:store",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "short_curtains": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:kitchen",
+        "recipe:build_short_curtains"
       ],
       "usedBy": [],
       "errors": []
@@ -48180,6 +48821,21 @@
       "usedBy": [],
       "errors": []
     },
+    "square_wall_clock": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "squash": {
       "registered": true,
       "inventory": true,
@@ -48290,6 +48946,21 @@
         "loot:counter",
         "loot:general",
         "recipe:craft_staples"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "statesman_portrait": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -48635,6 +49306,22 @@
         "recipe:serve_bucket_of_stew_clay_bowl",
         "recipe:serve_pot_of_stew_clay_bowl",
         "recipe:serve_pot_stew_forged_clay_bowl"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "still_life_painting": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store",
+        "loot:study"
       ],
       "usedBy": [],
       "errors": []
@@ -49010,6 +49697,20 @@
       "usedBy": [],
       "errors": []
     },
+    "stop_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "straight_razor": {
       "registered": true,
       "inventory": true,
@@ -49146,6 +49847,21 @@
       "usedBy": [
         "recipe:clean_striped_bass"
       ],
+      "errors": []
+    },
+    "striped_flag": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:office"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "sugar": {
@@ -49913,6 +50629,21 @@
       "sources": [
         "loot:general",
         "loot:store",
+        "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "tall_mirror": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
         "loot:wardrobe"
       ],
       "usedBy": [],
@@ -54508,6 +55239,36 @@
       "usedBy": [],
       "errors": []
     },
+    "wall_map": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "wall_mirror": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom",
+        "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "wallet": {
       "registered": true,
       "inventory": true,
@@ -54634,6 +55395,21 @@
       ],
       "sources": [
         "loot:toolbox",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "warning_sign": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
         "loot:workshop"
       ],
       "usedBy": [],

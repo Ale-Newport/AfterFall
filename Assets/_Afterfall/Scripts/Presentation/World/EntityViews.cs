@@ -398,13 +398,13 @@ namespace Afterfall.Presentation
         private GameObject _furnitureModel;
 
         /// <summary>
-        /// A piece of furniture set down (<c>FurnitureRules</c>): its own item model at its real size, standing as it was set
-        /// down; the hitbox fitted to it; and, when it is big enough to walk round, a box collider of its size that the
-        /// infected's paths are carved round too.
+        /// A piece of furniture set down or hung on a wall (<c>FurnitureRules</c>): its own item model at its real size, as it
+        /// was set down (a hung piece's back on the wall); the hitbox fitted to it; and, when it stands and is big enough to
+        /// walk round, a box collider of its size that the infected's paths are carved round too.
         /// </summary>
         public void RefreshFurniture(Structure s, ContentDatabase content)
         {
-            if (Def.Id != FurnitureRules.Placed || s == null || _furnitureItem == (s.SourceItem ?? "")) return;
+            if ((Def.Id != FurnitureRules.Placed && Def.Id != FurnitureRules.Hung) || s == null || _furnitureItem == (s.SourceItem ?? "")) return;
             _furnitureItem = s.SourceItem ?? "";
             if (_furnitureModel != null) Destroy(_furnitureModel);
             _furnitureModel = null;
@@ -663,7 +663,7 @@ namespace Afterfall.Presentation
                 return $"[Hold E] Deliver & build {Def.Name} — needs {string.Join(", ", parts)}";
             }
             if (Def.IsDoor) return DoorPrompt(gc, s);
-            string own = !string.IsNullOrEmpty(s.SourceItem) ? "  · [Hold X] Pack up" : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
+            string own = !string.IsNullOrEmpty(s.SourceItem) ? (Def.Id == FurnitureRules.Hung ? "  · [Hold X] Take down" : "  · [Hold X] Pack up") : s.PlayerBuilt ? "  · [Hold X] Demolish" : "";
             if (!string.IsNullOrEmpty(s.SourceItem) && s.Storage != null)
             {
                 // A trap: what it holds, and whether it is baited.
@@ -705,6 +705,8 @@ namespace Afterfall.Presentation
             if (s.Battery != null) return $"[E] {Def.Name} — {s.Battery.StoredJoules / 1000:0}/{Def.Battery.CapacityKJ:0} kJ{own}";
             if (Def.PowerNode != null) return $"{Def.Name} — grid {s.Power?.NetworkId}{own}";
             if (Def.LightningRod != null) return $"{Def.Name} — guards structures within {Def.LightningRod.Radius:0} m from lightning{own}";
+            // Something set down from the backpack is what it is (an alarm clock, a painting), not the building it became.
+            if (!string.IsNullOrEmpty(s.SourceItem)) return $"{gc.Session.Content.Items.NameOf(s.SourceItem)}{own}";
             return $"{Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){own}";
         }
 

@@ -25,6 +25,9 @@ namespace Afterfall.Domain.Construction
         /// <summary>The piece rests on a foundation/floor (or snapped to a socket of one).</summary>
         public bool OnSupport { get; set; }
 
+        /// <summary>The aim found a wall to hang the piece on (a near-upright face within reach).</summary>
+        public bool OnWall { get; set; }
+
         public bool Blocked { get; set; }
         public string BlockedBy { get; set; } = "";
         public float Distance { get; set; }
@@ -58,7 +61,9 @@ namespace Afterfall.Domain.Construction
             if (probe.InWater) r.Reasons.Add("Cannot build in water.");
             if (def.RequiresWater && !probe.WaterNearby) r.Reasons.Add("Must be placed at the edge of open water.");
             if (def.RequiresSupport && !probe.OnSupport) r.Reasons.Add("Must be placed on a foundation or floor.");
-            if (!probe.OnSupport)
+            bool hangs = def.Mount == BuildingDefinition.WallMount;
+            if (hangs && !probe.OnWall) r.Reasons.Add("It hangs on a wall: aim at one within reach.");
+            if (!probe.OnSupport && !hangs)
             {
                 if (!probe.HasGround) r.Reasons.Add("Needs solid ground.");
                 else if (probe.SlopeDegrees > def.MaxSlopeDegrees) r.Reasons.Add($"Ground too steep ({probe.SlopeDegrees:0}° > {def.MaxSlopeDegrees:0}°).");
@@ -342,7 +347,8 @@ namespace Afterfall.Domain.Construction
             if (!kept) CreateDrop(new List<ItemStack> { new ItemStack(s.SourceItem, 1, durable ? s.SourceDurability : 0) }, s.Position, "The " + name, false);
             _world.RemoveStructure(s.Id);
             _bus?.Publish(new BuildingRemoved(s.Id, s.DefId, "packed up"));
-            return OpResult.Success(kept ? $"Packed up the {name}." : $"Packed up the {name}; there was no room for it, so it is on the ground.");
+            string done = item != null && FurnitureRules.OnWall(item.Furniture) ? "Took down" : "Packed up";
+            return OpResult.Success(kept ? $"{done} the {name}." : $"{done} the {name}; there was no room for it, so it is on the ground.");
         }
 
         /// <summary>Cancels a blueprint, returning delivered materials (overflow is dropped on the ground, never lost).</summary>

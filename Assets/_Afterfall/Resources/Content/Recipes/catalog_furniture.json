@@ -56,6 +56,23 @@
   "category": "Furniture"
  },
  {
+  "id": "build_curtains",
+  "name": "Curtains",
+  "inputs": [
+   "cloth:4",
+   "planks:1"
+  ],
+  "outputs": [
+   "curtains:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_deck_chair",
   "name": "Deck Chair",
   "inputs": [
@@ -105,6 +122,23 @@
   "station": "workbench",
   "tools": [
    "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_fruit_stand_sign",
+  "name": "Fruit Stand Sign",
+  "inputs": [
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "fruit_stand_sign:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
   ],
   "duration": 8.0,
   "category": "Furniture"
@@ -166,6 +200,20 @@
   "category": "Furniture"
  },
  {
+  "id": "build_long_curtains",
+  "name": "Long Curtains",
+  "inputs": [
+   "cloth:6",
+   "metal_pipe:1"
+  ],
+  "outputs": [
+   "long_curtains:1"
+  ],
+  "station": "workbench",
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_long_table",
   "name": "Long Table",
   "inputs": [
@@ -181,6 +229,120 @@
    "hammer"
   ],
   "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_mounted_bull_skull",
+  "name": "Mounted Bull Skull",
+  "inputs": [
+   "bull_skull:1",
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "mounted_bull_skull:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_mounted_cow_skull",
+  "name": "Mounted Cow Skull",
+  "inputs": [
+   "cow_skull:1",
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "mounted_cow_skull:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_mounted_doe_skull",
+  "name": "Mounted Doe Skull",
+  "inputs": [
+   "deer_doe_skull:1",
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "mounted_doe_skull:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_mounted_pig_skull",
+  "name": "Mounted Pig Skull",
+  "inputs": [
+   "pig_skull:1",
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "mounted_pig_skull:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_mounted_ram_skull",
+  "name": "Mounted Ram Skull",
+  "inputs": [
+   "sheep_skull:1",
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "mounted_ram_skull:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_mounted_stag_skull",
+  "name": "Mounted Stag Skull",
+  "inputs": [
+   "deer_stag_skull:1",
+   "planks:1",
+   "nails:2"
+  ],
+  "outputs": [
+   "mounted_stag_skull:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
   "category": "Furniture"
  },
  {
@@ -203,6 +365,24 @@
   "category": "Furniture"
  },
  {
+  "id": "build_pegboard",
+  "name": "Pegboard",
+  "inputs": [
+   "planks:2",
+   "nails:6"
+  ],
+  "outputs": [
+   "pegboard:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_plank_bench",
   "name": "Plank Bench",
   "inputs": [
@@ -216,6 +396,23 @@
   "tools": [
    "saw",
    "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_short_curtains",
+  "name": "Short Curtains",
+  "inputs": [
+   "cloth:4",
+   "planks:1"
+  ],
+  "outputs": [
+   "short_curtains:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw"
   ],
   "duration": 8.0,
   "category": "Furniture"

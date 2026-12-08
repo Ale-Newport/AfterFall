@@ -153,15 +153,19 @@ namespace Afterfall.Presentation
             OpResult clockSet = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "alarm_clock"), clockAt, 0f, out Structure clock);
             bool wound = clock != null && clock.FuseAt >= 0.0;
             if (wound) clock.FuseAt = s.Now + 0.5;
-            // Stood back and to one side, the camera looking down on it: the survivor is not in the way.
-            StandAndLook(gc, clockAt - forward * 2.2f - side * 0.8f, clockAt);
-            AimAt(gc, clockAt);
+            // Stood back and aiming just to its left once the camera has followed: the clock sits right of the crosshair,
+            // above the prompt and clear of the survivor, who is drawn left of it.
+            StandAndLook(gc, clockAt - forward * 2.6f, clockAt);
+            yield return null;
+            AimAt(gc, clockAt - side * 0.5f);
             start = Time.realtimeSinceStartup;
             while (clock != null && clock.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(4f)) yield return null;
             bool rang = clock != null && clock.EndsAt >= 0.0;
             bool lured = false;
             foreach (NoiseEvent n in s.Zombies.Noise.Events) lured |= n.Source == "device";
             yield return Seconds(0.3f);
+            Vector3 onScreen = gc.CameraRig.Camera.WorldToViewportPoint(clockAt + Vector3.up * 0.06f);
+            Line($"The alarm clock is drawn at {onScreen.x * 100f:0} % across and {onScreen.y * 100f:0} % up the capture, {onScreen.z:0.0} m off");
             yield return Capture("20w_an_alarm_clock_ringing");
             if (rang) clock.EndsAt = s.Now + 0.3;
             start = Time.realtimeSinceStartup;

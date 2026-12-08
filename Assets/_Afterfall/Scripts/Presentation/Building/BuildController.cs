@@ -68,6 +68,30 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
+        /// Hangs the item in <paramref name="slot"/> on the wall that a look from <paramref name="eye"/> toward
+        /// <paramref name="target"/> meets, with the same probe and rules as aiming it. Used by the scripted tour.
+        /// </summary>
+        public OpResult HangAt(BuildingDefinition def, int slot, Vector3 eye, Vector3 target, out Structure structure)
+        {
+            structure = null;
+            CreateGhost(def);
+            _itemSlot = slot;
+            _itemId = _gc.Session.Player.Inventory.GetSlot(slot).ItemId;
+            GhostItemModel();
+            OpResult r;
+            Vector3 d = target - eye;
+            if (!Physics.Raycast(eye, d.normalized, out RaycastHit hit, d.magnitude + 1f, WallMask, QueryTriggerInteraction.Ignore))
+                r = OpResult.Fail("no_wall", "No wall there.");
+            else
+            {
+                Evaluate(hit, false);
+                r = Place(out structure);
+            }
+            Cancel();
+            return r;
+        }
+
+        /// <summary>
         /// Sets up the item in <paramref name="slot"/> on the surface under <paramref name="point"/> with the same probe and
         /// rules as aiming it. Used by the scripted tour.
         /// </summary>
@@ -160,9 +184,11 @@ namespace Afterfall.Presentation
         {
             Ray ray = _gc.CameraRig.AimRay(tactical);
             float range = tactical ? 600f : 40f;
-            HasPosition = Physics.Raycast(ray, out RaycastHit hit, range, Layers.PlacementSurfaceMask, QueryTriggerInteraction.Ignore);
+            int surfaces = FurnitureRules.OnWall(GhostFurniture) ? WallMask : Layers.PlacementSurfaceMask;
+            HasPosition = Physics.Raycast(ray, out RaycastHit hit, range, surfaces, QueryTriggerInteraction.Ignore);
             // Planned (blueprint) foundations only have trigger hitboxes: detect them so pieces can be placed on top.
-            if (Physics.Raycast(ray, out RaycastHit trig, range, Layers.Mask(Layers.Interactable), QueryTriggerInteraction.Collide)
+            if (surfaces == Layers.PlacementSurfaceMask
+                && Physics.Raycast(ray, out RaycastHit trig, range, Layers.Mask(Layers.Interactable), QueryTriggerInteraction.Collide)
                 && trig.collider.GetComponentInParent<StructureView>() is StructureView planned && planned.Def.ProvidesSupport
                 && (!HasPosition || trig.distance < hit.distance))
             {
@@ -185,9 +211,11 @@ namespace Afterfall.Presentation
             Structure support = SupportFromHit(hit);
             Vector3 pos = hit.point;
             float yaw = _yaw;
-            bool onSupport = false;
+            bool onSupport = false, onWall = false;
+            FurnitureStats piece = GhostFurniture;
 
-            switch (_def.Snap)
+            if (FurnitureRules.OnWall(piece)) onWall = HangOnWall(hit, piece, ref pos, ref yaw);
+            else switch (_def.Snap)
             {
                 case SnapMode.Foundation:
                     pos = SnapFoundation(pos, ref yaw);
@@ -212,7 +240,7 @@ namespace Afterfall.Presentation
             _position = pos;
             _ghost.transform.SetPositionAndRotation(pos, Quaternion.Euler(0, yaw, 0));
             _yawApplied = yaw;
-            BuildProbe(pos, yaw, onSupport, tactical);
+            BuildProbe(pos, yaw, onSupport, tactical, onWall);
             LastResult = _gc.Session.EvaluatePlacement(_def.Id, _probe);
             if (LastResult.Valid && DuplicateAt(pos)) LastResult.Reasons.Add("Something is already planned here.");
             bool valid = LastResult.Valid;
@@ -232,8 +260,10 @@ namespace Afterfall.Presentation
             }
             if (fromItem)
             {
-                // One item, one placement: the hands lay it down where it was aimed.
-                _gc.Player.Act(BodyAction.PickUp, _position + Vector3.up * 0.2f);
+                // One item, one placement: the hands lay it down where it was aimed, or reach out and hang it on the wall.
+                FurnitureStats piece = GhostFurniture;
+                if (FurnitureRules.OnWall(piece)) _gc.Player.Act(BodyAction.Reach, _position + Vector3.up * (piece.Height * 0.5f));
+                else _gc.Player.Act(BodyAction.PickUp, _position + Vector3.up * 0.2f);
                 _gc.Toast(r.Message, Severity.Success);
                 Cancel();
                 return;
@@ -282,9 +312,44 @@ namespace Afterfall.Presentation
             return r;
         }
 
-        private void BuildProbe(Vector3 pos, float yaw, bool onSupport, bool tactical)
+        /// <summary>What a piece hangs on: walls of buildings, built and found, and the props of towns.</summary>
+        private static int WallMask => Layers.Mask(Layers.Structure, Layers.Prop) | 1;
+
+        /// <summary>
+        /// Hangs a wall piece where the aim meets an upright face (within 25° of plumb, and not another piece of furniture):
+        /// its back on the face, facing out, centred on the aim. False, with the piece where the aim is, when there is none.
+        /// </summary>
+        private bool HangOnWall(RaycastHit hit, FurnitureStats piece, ref Vector3 pos, ref float yaw)
+        {
+            Vector3 n = hit.normal;
+            if (Mathf.Abs(n.y) > 0.42f) return false;
+            if (hit.collider.GetComponentInParent<StructureView>() is StructureView sv && sv.Def != null
+                && (sv.Def.Id == FurnitureRules.Placed || sv.Def.Id == FurnitureRules.Hung || sv.Def.Id == DeviceRules.PlacedDevice)) return false;
+            n.y = 0f;
+            n.Normalize();
+            yaw = Mathf.Atan2(n.x, n.z) * Mathf.Rad2Deg;
+            pos = hit.point + n * (piece.Depth * 0.5f + 0.01f) - Vector3.up * (piece.Height * 0.5f);
+            return true;
+        }
+
+        /// <summary>How far from the survivor a piece can be hung: an arm's length and a step.</summary>
+        private const float WallReach = 4f;
+
+        private void BuildProbe(Vector3 pos, float yaw, bool onSupport, bool tactical, bool onWall = false)
         {
             WorldLayout layout = _gc.Session.World.Layout;
+            if (FurnitureRules.OnWall(GhostFurniture))
+            {
+                // A piece on a wall does not stand on the ground, and the wall it hangs on is not in its way.
+                _probe = new PlacementProbe
+                {
+                    InsideMap = layout.IsInsideMap(pos.x + Conversions.Origin.x, pos.z + Conversions.Origin.z, 3f),
+                    OnWall = onWall,
+                    Distance = tactical ? 0f : Vector3.Distance(_gc.Player.transform.position + Vector3.up, pos + Vector3.up * (GhostFurniture.Height * 0.5f)),
+                    MaxDistance = WallReach
+                };
+                return;
+            }
             _probe = new PlacementProbe
             {
                 InsideMap = layout.IsInsideMap(pos.x + Conversions.Origin.x, pos.z + Conversions.Origin.z, 3f),

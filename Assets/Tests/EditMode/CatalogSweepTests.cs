@@ -1345,8 +1345,13 @@ namespace Afterfall.Tests
                 int slot = -1;
                 for (int i = 0; i < bag.SlotCount && slot < 0; i++)
                     if (bag.GetSlot(i).ItemId == def.Id) slot = i;
-                OpResult set = _s.PlaceFromItem(slot, _crate.Position + new Vec3(0f, 0f, 4f), 0f, new PlacementProbe(), out Structure st);
+                bool hangs = FurnitureRules.OnWall(def.Furniture);
+                Vec3 at = _crate.Position + new Vec3(0f, hangs ? 1.2f : 0f, 4f);
+                // A piece that hangs needs a wall: aimed at open air it is refused, and nothing leaves the backpack.
+                if (hangs && (_s.PlaceFromItem(slot, at, 0f, new PlacementProbe(), out _).Ok || bag.Count(def.Id) != 1)) return "it was hung on thin air";
+                OpResult set = _s.PlaceFromItem(slot, at, 0f, new PlacementProbe { OnWall = hangs }, out Structure st);
                 if (!set.Ok || st == null) return "could not set it down: " + set.Message;
+                if (st.DefId != FurnitureRules.BuildingOf(def.Furniture)) return $"it became '{st.DefId}'";
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 bool ok = Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));

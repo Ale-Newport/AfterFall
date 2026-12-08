@@ -249,7 +249,9 @@ namespace Afterfall.Domain.Items
                 if (Array.IndexOf(FurnitureRules.Kinds, f.Kind) < 0) errors.Add($"{who}: unknown furniture kind '{f.Kind}'.");
                 if (f.Width <= 0f || f.Depth <= 0f || f.Height <= 0f || f.Width > FurnitureRules.MaxSize || f.Depth > FurnitureRules.MaxSize || f.Height > FurnitureRules.MaxSize)
                     errors.Add($"{who}: a piece of furniture needs a real size (up to {FurnitureRules.MaxSize:0} m).");
-                if (i.Deploys != FurnitureRules.Placed) errors.Add($"{who}: furniture is set down as '{FurnitureRules.Placed}'.");
+                if (f.Mount != FurnitureRules.Floor && f.Mount != FurnitureRules.Wall) errors.Add($"{who}: furniture stands on the floor or hangs on a wall, not '{f.Mount}'.");
+                if (i.Deploys != FurnitureRules.BuildingOf(f)) errors.Add($"{who}: this piece of furniture becomes '{FurnitureRules.BuildingOf(f)}'.");
+                if (FurnitureRules.OnWall(f) && f.Depth > FurnitureRules.WallDepthMax) errors.Add($"{who}: a piece hung on a wall is at most {FurnitureRules.WallDepthMax:0.00} m deep.");
                 if (i.Comfort != null) errors.Add($"{who}: furniture cheers a settlement where it stands, so it has no comfort in store.");
                 if (i.MaxStack != 1) errors.Add($"{who}: furniture is carried one piece at a time.");
             }

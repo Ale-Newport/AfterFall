@@ -1221,5 +1221,24 @@
     "maxSlopeDegrees": 15,
     "buildable": false,
     "fromItem": true
+  },
+  {
+    "id": "hung_decor",
+    "name": "Wall Decoration",
+    "description": "A picture, mirror, clock or trophy hung on a wall. Near the settlement's storage it makes the place more of a home. Hold X to take it down again.",
+    "category": "Furniture",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 20,
+    "sizeX": 0.6,
+    "sizeY": 0.5,
+    "sizeZ": 0.05,
+    "visual": "furniture",
+    "color": "#8A6240",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 90,
+    "buildable": false,
+    "fromItem": true,
+    "mount": "wall"
   }
 ]
