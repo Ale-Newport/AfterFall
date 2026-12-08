@@ -533,6 +533,10 @@ for out, ins, q, st in HOUSE:
 B.add("catalog_household", "tie_twigs_bundle", n("twigs_bundle") + " (zip ties)", [("twigs", 8), ("zipties", 1)], [("twigs_bundle", 1)], HAND, category="Household", duration=1.0)
 B.add("catalog_household", "tie_firewood_bundle", n("firewood_bundle") + " (zip ties)", [("wood", 4), ("zipties", 1)], [("firewood_bundle", 1)], HAND,
       category="Household", duration=1.0)
+# Tobacco: leaves from the field cut and cured into loose tobacco, rolled into cigarettes with papers.
+B.add("catalog_household", "cure_tobacco", "Cut and cure tobacco", [("tobacco", 2)], [("tobacco_loose", 1)], HAND, category="Household", duration=6.0, tools=("cut",))
+B.add("catalog_household", "roll_cigarettes", "Roll cigarettes", [("tobacco_loose", 1), ("cigarette_rolling_papers", 1)], [("cigarette_rolled", 5)], HAND,
+      category="Household", duration=6.0)
 # Salvage parts from things that are only parts: what they break into is what makes them.
 for gem in ("amethyst", "diamond", "emerald", "ruby", "sapphire", "crystal", "crystal_large"):
     B.add("catalog_household", f"set_ring_{gem}", f"Set {n(gem)} in a ring", [(gem, 1), ("gold_sheet", 1)], [("ring_finger_diamond" if gem == "diamond" else "ring_finger_ruby" if gem == "ruby" else "ring_finger", 1)], BENCH, category="Jewellery", duration=8.0,

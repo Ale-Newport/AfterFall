@@ -57,6 +57,7 @@
     "broom",
     "bucket",
     "buckle",
+    "bullhorn",
     "bun",
     "bunch",
     "burger",
@@ -5316,12 +5317,12 @@
       "problem": null
     },
     "bullhorn": {
-      "shape": "",
-      "standIn": true,
-      "awaiting": "bullhorn",
+      "shape": "bullhorn",
+      "standIn": false,
+      "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 1256,
+      "iconCoverage": 0.299,
       "problem": null
     },
     "bunny_plush": {

@@ -71,6 +71,11 @@ namespace Afterfall.Tests.EditMode
             OpResult r = s.BlowWhistle(slot);
             Assert.IsFalse(r.Ok);
             StringAssert.Contains("out of breath", r.Message);
+            ItemDefinition horn = s.Content.Items.Get("bullhorn");
+            Assert.IsTrue(horn.Whistle.Voice && horn.Whistle.Radius > s.Content.Items.Get("whistle").Whistle.Radius, "a bullhorn carries further");
+            s.Player.Vitals.Stamina = 100f;
+            s.Player.NextActionTime = 0;
+            StringAssert.StartsWith("You shout through the bullhorn", s.BlowWhistle(Hold(s, "bullhorn")).Message);
             int stone = Hold(s, "stone");
             StringAssert.Contains("not a whistle", s.BlowWhistle(stone).Message);
         }

@@ -268,6 +268,8 @@ namespace Afterfall.Domain.Items
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
             if (i.FirstAid != null) CheckFirstAid(i, who, errors);
             if (i.Radio != null) CheckRadio(db, i, who, errors);
+            if (i.Purifier != null && (i.Purifier.Uses < 1 || i.Purifier.Ml < 100))
+                errors.Add($"{who}: water purification tablets need at least one tablet treating at least 100 ml.");
             if (i.Whistle != null && (i.Whistle.Radius < WhistleRules.MinRadius || i.Whistle.Radius > WhistleRules.MaxRadius))
                 errors.Add($"{who}: a whistle's blast must carry {WhistleRules.MinRadius:0}–{WhistleRules.MaxRadius:0} m, not {i.Whistle.Radius:0}.");
             if (i.Padlock != null && i.Padlock.Kind != LockRules.Keyed && i.Padlock.Kind != LockRules.Combination)

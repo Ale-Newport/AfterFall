@@ -26,7 +26,7 @@ FOOD_TOOL_ACTIONS = {"open_can"}
 IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
-IMPLEMENTED_SYSTEMS |= {"whistle"}
+IMPLEMENTED_SYSTEMS |= {"whistle", "purify"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
@@ -1924,6 +1924,7 @@ COMFORT_WORDS = {"games": "a game for the evenings", "hygiene": "something to wa
                  "screens": "a screen with power to run it", "films": "a film with a screen and power to play it",
                  "cosmetics": "make-up or a mirror", "instruments": "an instrument to play", "band": "an electric instrument with power to play it",
                  "instrument_kit": "something for the instruments, with one to play",
+                 "tobacco": "tobacco for the smokers", "pipes": "a pipe, with tobacco to smoke in it",
                  "music": "music with power to play it", "headphones": "a pair of headphones with a player and power", "grooming": "a luxury with power to run it"}
 
 
@@ -2058,6 +2059,9 @@ def household(c):
     elif list(needs) == ["cosmetics"]:
         # Make-up, hair dye and a mirror: a settlement with them in store feels more like home.
         needs = as_comfort(it, "cosmetics")
+    elif list(needs) == ["smoking"] and c.key != "cigarette_rolling_papers":
+        # Tobacco for the settlement's smokers; a pipe is only a comfort with tobacco to put in it.
+        needs = as_comfort(it, "pipes" if c.key in ("pipe", "can_pipe", "smoking_pipe") else "tobacco")
     return it, needs
 
 
@@ -2306,6 +2310,21 @@ ODDS = {
     "guitar_pick": {"comfort": "instrument_kit", "weight": 0.01, "art_colors": ["#B03A2E", "#9A3328"], "desc": "Guitar Pick. For strumming a guitar or a banjo."},
     "drumstick": {"name": "Drum Stick", "comfort": "instrument_kit", "weight": 0.05, "art_colors": ["#D9B98A", "#E3C89A"], "desc": "Drum Stick. Keeps the beat on anything."},
     "tuning_fork": {"comfort": "instrument_kit", "weight": 0.06, "art_colors": ["#C8CDD2", "#AEB4BA"], "desc": "Tuning Fork. Keeps the settlement's instruments in tune."},
+    "tobacco": {"name": "Tobacco Leaves", "comfort": "tobacco", "desc": "Tobacco Leaves. Picked from the field: cut and cure them into loose tobacco."},
+    "tobacco_loose": {"name": "Loose Tobacco", "comfort": "tobacco", "weight": 0.05, "desc": "Loose Tobacco. A pouch of cut leaf for rolling or a pipe."},
+    "tobacco_chewing": {"name": "Chewing Tobacco", "comfort": "tobacco", "weight": 0.05, "desc": "Chewing Tobacco. A tin of it."},
+    "cigarette_rolled": {"name": "Rolled Cigarette", "comfort": "tobacco", "desc": "Rolled Cigarette. Rolled by hand from loose tobacco."},
+    "cigarette_pack": {"comfort": "tobacco", "weight": 0.03, "desc": "Pack of Cigarettes. Twenty in a pack."},
+    "cigarette_carton": {"comfort": "tobacco", "weight": 0.3, "stack": 5, "desc": "Carton of Cigarettes. Ten packs."},
+    "can_pipe": {"name": "Tin-Can Pipe", "comfort": "pipes", "desc": "Tin-Can Pipe. A pipe bent from a can."},
+    "can_pipe_tobacco": {"name": "Tin of Pipe Tobacco", "comfort": "tobacco", "desc": "Tin of Pipe Tobacco. Sweet-smelling leaf for a pipe."},
+    "smoking_pipe_tobacco": {"name": "Pipe Tobacco", "comfort": "tobacco", "desc": "Pipe Tobacco. A pouch of leaf for a pipe."},
+    "cigarette_rolling_papers": {"name": "Rolling Papers", "needs": ["material"], "weight": 0.01,
+                                 "desc": "Rolling Papers. With loose tobacco they roll cigarettes."},
+    "water_purification_tablets": {"purifier": {"uses": 10, "ml": 1000}, "needs": ["purify"], "weight": 0.05,
+                                   "desc": "Water Purification Tablets. One makes a litre of lake water safe to drink, without a fire."},
+    "bullhorn": {"whistle": {"radius": 60, "voice": True}, "needs": ["whistle"], "weight": 0.9, "art_colors": ["#E8E6E0", "#2A2A2E", "#3A3A3E"],
+                 "desc": "Bullhorn. A voice the infected hear 60 m away: call them off, then get away."},
     "whistle": {"whistle": {"radius": 45}, "needs": ["whistle"], "weight": 0.03,
                 "desc": "Whistle. A shrill blast the infected hear from far off: blow it to draw them away, then go."},
     "whistle_bone": {"name": "Bone Whistle", "whistle": {"radius": 30}, "needs": ["whistle"], "weight": 0.03,
@@ -2526,6 +2545,8 @@ def finish(c, it, needs):
         it["radio"] = dict(fix["radio"])
     if "whistle" in fix:
         it["whistle"] = dict(fix["whistle"])
+    if "purifier" in fix:
+        it["purifier"] = dict(fix["purifier"])
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:

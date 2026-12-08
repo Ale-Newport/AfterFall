@@ -475,6 +475,36 @@ namespace Afterfall.Presentation.UI
             return sb.ToString();
         }
 
+        /// <summary>
+        /// A vessel: fill it at the water, boil it at a fire, empty it or pour it into another; raw food: cook it at a fire;
+        /// purification tablets: treat the water carried. The controller says why when the water or fire is not near.
+        /// </summary>
+        private void VesselActions(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items, int slot)
+        {
+            if (d.Purifier != null)
+                _detailActions.Add(UiKit.Btn("Treat water", () => Report(Gc.Session.ItemUse.Purify(slot)), "btn--small"));
+            if (d.Food != null && d.Food.Cookable && FoodRules.CanCook(d, st.State))
+                _detailActions.Add(UiKit.Btn("Cook at the fire", () => Report(Gc.AtFire(slot, true)), "btn--small"));
+            if (d.Fluid == null) return;
+            string fluid = FluidRules.FluidOf(st);
+            int ml = FluidRules.Contents(st);
+            if (ml < d.Fluid.CapacityMl && d.Fluid.AcceptsGroup("water"))
+                _detailActions.Add(UiKit.Btn("Fill at the water", () => Report(Gc.FillAtWater(slot)), "btn--small"));
+            if (ml <= 0 || fluid == null) return;
+            if (d.Fluid.Heatproof && Gc.Session.Content.Fluids.TryGetValue(fluid, out FluidDefinition fd) && !string.IsNullOrEmpty(fd.BoilsTo))
+                _detailActions.Add(UiKit.Btn("Boil at the fire", () => Report(Gc.AtFire(slot, false)), "btn--small"));
+            for (int i = 0; i < inv.SlotCount; i++)
+            {
+                ItemStack o = inv.GetSlot(i);
+                if (i == slot || o.IsEmpty || !items.TryGet(o.ItemId, out ItemDefinition od) || od.Fluid == null || FluidRules.Contents(o) >= od.Fluid.CapacityMl) continue;
+                if ((FluidRules.FluidOf(o) ?? fluid) != fluid || !Gc.Session.Content.Fluids.TryGetValue(fluid, out FluidDefinition pf) || !FluidRules.CanHold(od, pf)) continue;
+                int into = i;
+                _detailActions.Add(UiKit.Btn($"Pour into the {Names.Common(od.Name)}", () => Report(Gc.PourOut(slot, into)), "btn--small"));
+                break;
+            }
+            _detailActions.Add(UiKit.Btn("Empty it", () => Report(Gc.PourOut(slot)), "btn--small"));
+        }
+
         /// <summary>Reload, unload, fit and remove accessories; switch a light; refill; light a fire nearby.</summary>
         private void GearActions(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items, int slot)
         {
@@ -512,7 +542,8 @@ namespace Afterfall.Presentation.UI
             if (!string.IsNullOrEmpty(d.Light?.Refill ?? d.FireStarter?.Refill) && LightRules.Spent(st) > 0f)
                 _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
             if (d.Whistle != null)
-                _detailActions.Add(UiKit.Btn("Blow it", () => Report(Gc.BlowWhistle(slot)), "btn--small"));
+                _detailActions.Add(UiKit.Btn(d.Whistle.Voice ? "Shout through it" : "Blow it", () => Report(Gc.BlowWhistle(slot)), "btn--small"));
+            VesselActions(inv, st, d, items, slot);
             if (d.Radio != null)
             {
                 _detailActions.Add(UiKit.Btn(RadioRules.IsOn(st) ? "Switch off" : "Switch on", () => Report(Gc.Session.ToggleRadio(slot)), "btn--small"));
@@ -608,7 +639,9 @@ namespace Afterfall.Presentation.UI
                 lines.Add($"Firearm accessory ({d.Attachment.Slot})" + (d.Attachment.Fits != null && d.Attachment.Fits.Length > 0 ? " for " + string.Join(", ", d.Attachment.Fits) : ""));
             if (d.Light != null) lines.Add("Light: " + LightRules.Describe(d, st, items));
             if (d.Radio != null) lines.Add("Radio: " + RadioRules.Describe(st, d));
-            if (d.Whistle != null) lines.Add("Whistle: " + WhistleRules.Describe(d.Whistle));
+            if (d.Whistle != null) lines.Add((d.Whistle.Voice ? "Bullhorn: " : "Whistle: ") + WhistleRules.Describe(d.Whistle));
+            if (d.Purifier != null)
+                lines.Add($"Water purification: {PurifyRules.UsesLeft(st, d)}/{d.Purifier.Uses} tablets, one treats {d.Purifier.Ml} ml of untreated water without a fire");
             if (st.ItemId == RadioRules.CarBatteryItem) lines.Add($"Charge: {RadioRules.Charge(st):0} %");
             if (d.FireStarter != null) lines.Add(FireStartRules.Describe(d, st, items));
             if (d.Seed != null)

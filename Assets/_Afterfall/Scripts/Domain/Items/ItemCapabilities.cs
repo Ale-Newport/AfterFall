@@ -427,6 +427,8 @@ namespace Afterfall.Domain.Items
             new ComfortKind("instruments", 2f, "an instrument to play in the evenings"),
             new ComfortKind("band", 2f, "an electric guitar and power to plug it in", true),
             new ComfortKind("instrument_kit", 1f, "picks, sticks and a tuning fork for the instruments", false, "instruments"),
+            new ComfortKind("tobacco", 2f, "tobacco for the smokers"),
+            new ComfortKind("pipes", 1f, "a pipe to smoke, with tobacco for it", false, "tobacco"),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

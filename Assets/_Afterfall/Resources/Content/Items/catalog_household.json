@@ -591,7 +591,7 @@
  {
   "id": "bullhorn",
   "name": "Bullhorn",
-  "description": "Bullhorn.",
+  "description": "Bullhorn. A voice the infected hear 60 m away: call them off, then get away.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -601,16 +601,16 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.291,
+  "weight": 0.9,
   "maxDurability": 0,
   "icon": "B",
   "color": "#B03A2E",
   "art": {
    "shape": "bullhorn",
    "colors": [
-    "#B03A2E",
     "#E8E6E0",
-    "#C9A227"
+    "#2A2A2E",
+    "#3A3A3E"
    ]
   },
   "loot": [
@@ -627,6 +627,10 @@
     "max": 1
    }
   ],
+  "whistle": {
+   "radius": 60,
+   "voice": true
+  },
   "salvage": [
    "copper_wire:1",
    "scrap_metal:1"
@@ -774,8 +778,8 @@
  },
  {
   "id": "can_pipe_tobacco",
-  "name": "Can Pipe Tobacco",
-  "description": "Can Pipe Tobacco.",
+  "name": "Tin of Pipe Tobacco",
+  "description": "Tin of Pipe Tobacco. Sweet-smelling leaf for a pipe. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -787,7 +791,7 @@
   "maxStack": 1,
   "weight": 0.302,
   "maxDurability": 0,
-  "icon": "CP",
+  "icon": "TO",
   "color": "#B03A2E",
   "art": {
    "shape": "cigarette_pack",
@@ -816,7 +820,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "cap_gun_cap",
@@ -1225,7 +1232,7 @@
  {
   "id": "cigar",
   "name": "Cigar",
-  "description": "Cigar.",
+  "description": "Cigar. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -1266,12 +1273,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "cigarette",
   "name": "Cigarette",
-  "description": "Cigarette.",
+  "description": "Cigarette. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -1312,12 +1322,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "cigarette_pack",
   "name": "Pack of Cigarettes",
-  "description": "Pack of Cigarettes.",
+  "description": "Pack of Cigarettes. Twenty in a pack. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -1327,7 +1340,7 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.018,
+  "weight": 0.03,
   "maxDurability": 0,
   "icon": "PO",
   "color": "#7A5634",
@@ -1352,12 +1365,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "cigarette_rolled",
-  "name": "Cigarette Rolled",
-  "description": "Cigarette Rolled.",
+  "name": "Rolled Cigarette",
+  "description": "Rolled Cigarette. Rolled by hand from loose tobacco. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -1369,7 +1385,7 @@
   "maxStack": 10,
   "weight": 0.017,
   "maxDurability": 0,
-  "icon": "CR",
+  "icon": "RC",
   "color": "#B03A2E",
   "art": {
    "shape": "cigarette_pack",
@@ -1398,12 +1414,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "cigarette_rolling_papers",
-  "name": "Cigarette Rolling Papers",
-  "description": "Cigarette Rolling Papers.",
+  "name": "Rolling Papers",
+  "description": "Rolling Papers. With loose tobacco they roll cigarettes.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -1413,9 +1432,9 @@
   ],
   "handling": "light",
   "maxStack": 10,
-  "weight": 0.019,
+  "weight": 0.01,
   "maxDurability": 0,
-  "icon": "CR",
+  "icon": "RP",
   "color": "#B03A2E",
   "art": {
    "shape": "cigarette_pack",
@@ -1443,7 +1462,7 @@
  {
   "id": "cigarillo",
   "name": "Cigarillo",
-  "description": "Cigarillo.",
+  "description": "Cigarillo. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -1484,7 +1503,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "clipboard",
@@ -6241,8 +6263,8 @@
  },
  {
   "id": "smoking_pipe_tobacco",
-  "name": "Smoking Pipe Tobacco",
-  "description": "Smoking Pipe Tobacco.",
+  "name": "Pipe Tobacco",
+  "description": "Pipe Tobacco. A pouch of leaf for a pipe. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -6254,7 +6276,7 @@
   "maxStack": 1,
   "weight": 0.329,
   "maxDurability": 0,
-  "icon": "SP",
+  "icon": "PT",
   "color": "#3E7B3A",
   "art": {
    "shape": "cigarette_pack",
@@ -6283,7 +6305,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "snow_globe",
@@ -7504,8 +7529,8 @@
  },
  {
   "id": "tobacco_chewing",
-  "name": "Tobacco Chewing",
-  "description": "Tobacco Chewing.",
+  "name": "Chewing Tobacco",
+  "description": "Chewing Tobacco. A tin of it. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -7515,9 +7540,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.33,
+  "weight": 0.05,
   "maxDurability": 0,
-  "icon": "TC",
+  "icon": "CT",
   "color": "#3E7B3A",
   "art": {
    "shape": "cigarette_pack",
@@ -7540,12 +7565,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "tobacco_loose",
-  "name": "Tobacco Loose",
-  "description": "Tobacco Loose.",
+  "name": "Loose Tobacco",
+  "description": "Loose Tobacco. A pouch of cut leaf for rolling or a pipe. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -7555,9 +7583,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.304,
+  "weight": 0.05,
   "maxDurability": 0,
-  "icon": "TL",
+  "icon": "LT",
   "color": "#B03A2E",
   "art": {
    "shape": "cigarette_pack",
@@ -7580,7 +7608,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "toilet_brush",
@@ -8308,7 +8339,7 @@
  {
   "id": "water_purification_tablets",
   "name": "Water Purification Tablets",
-  "description": "Water Purification Tablets.",
+  "description": "Water Purification Tablets. One makes a litre of lake water safe to drink, without a fire.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "consumable",
@@ -8318,7 +8349,7 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.336,
+  "weight": 0.05,
   "maxDurability": 0,
   "icon": "WP",
   "color": "#E2B93B",
@@ -8343,7 +8374,11 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "purifier": {
+   "uses": 10,
+   "ml": 1000
+  }
  },
  {
   "id": "whistle",

@@ -5,6 +5,9 @@ namespace Afterfall.Domain.Items
     {
         /// <summary>Metres within which the infected hear a blast (less in rain and storms).</summary>
         public float Radius { get; set; } = 40f;
+
+        /// <summary>A bullhorn: the survivor shouts through it rather than blowing.</summary>
+        public bool Voice { get; set; }
     }
 
     /// <summary>
@@ -20,7 +23,8 @@ namespace Afterfall.Domain.Items
         public const float BlowStamina = 2f;
         public const string NoiseSource = "whistle";
 
-        public static string Describe(WhistleStats w) =>
-            $"a blast the infected hear from about {w.Radius:0} m away: blow it to draw them off, then get away";
+        public static string Describe(WhistleStats w) => w.Voice
+            ? $"a shout the infected hear from about {w.Radius:0} m away: call them off, then get away"
+            : $"a blast the infected hear from about {w.Radius:0} m away: blow it to draw them off, then get away";
     }
 }

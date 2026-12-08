@@ -7259,8 +7259,8 @@
  },
  {
   "id": "tobacco",
-  "name": "Tobacco",
-  "description": "Tobacco.",
+  "name": "Tobacco Leaves",
+  "description": "Tobacco Leaves. Picked from the field: cut and cure them into loose tobacco. Kept in a settlement's storage, tobacco for the smokers lifts colonists' morale.",
   "category": "Salvaged",
   "family": "tool",
   "subcategory": "multi",
@@ -7273,7 +7273,7 @@
   "maxStack": 1,
   "weight": 0.262,
   "maxDurability": 0,
-  "icon": "T",
+  "icon": "TL",
   "color": "#E8E6E0",
   "art": {
    "shape": "cigarette_pack",
@@ -7296,7 +7296,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "tobacco"
+  }
  },
  {
   "id": "tongs",

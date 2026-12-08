@@ -52,7 +52,10 @@ The scripted tour measures the visible palm against its target: both hands withi
 | Shoot | A loaded firearm (left click) | 0.55 s · 30 % | The shot: the infected along the crosshair then, nearest first (`GameSession.Fire`); the arms kick up after it |
 | Reload | R with a firearm; the Reload and Load buttons | 1.1 s · 72 % (only when it would do something: `GameSession.CanReload`) | The magazine seated or the rounds loaded, or the jam cleared (`GameSession.Reload`) |
 | Reach (radio) | Call out on a ham radio: the hand raised to the mouth with the handset | 0.7 s · 45 % | The call goes out (`GameSession.CallOnRadio`) |
-| Reach (whistle) | Blow a whistle: the hand raised to the lips | 0.7 s · 45 % | The blast (`GameSession.BlowWhistle`) |
+| Reach (whistle) | Blow a whistle or shout through a bullhorn: the hand raised to the lips | 0.7 s · 45 % | The blast (`GameSession.BlowWhistle`) |
+| Harvest (fill) | Fill a vessel from the backpack at the water's edge | 1.1 s | The vessel fills (`ItemUseService.Fill`) |
+| Reach (fire) | Boil a vessel or cook raw food from the backpack at a lit fire | 0.7 s · 45 % | It boils or cooks (`ItemUseService.Boil`, `Cook`) |
+| Reach (vessel) | Empty a vessel or pour it into another from the backpack: the vessel held out | 0.7 s · 45 % | It empties or pours (`ItemUseService.Empty`, `Pour`) |
 | Treat | First aid from the backpack (a supply used, or a wound's button) | 2.2 s · 70 %, head bowed, crouched for a leg | The treatment is applied (`GameSession.TreatWound`) |
 | Kindle | Lighting a campfire (its Light button, a fire starter's "Light the fire") | 1.6 s · 60 %, crouched | The flame struck: it catches or goes out (`GameSession.LightFire`) |
 

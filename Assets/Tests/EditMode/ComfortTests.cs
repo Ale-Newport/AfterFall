@@ -48,7 +48,7 @@ namespace Afterfall.Tests
             float with = MoraleRules.Target(c, cheered, 0, reasons);
             Assert.AreEqual(without + 3f + 3f + 1f, with, 0.01f);
             Assert.AreEqual(1, reasons.Count(r => r.Reason == "games for the evenings"));
-            Assert.AreEqual(17, ComfortStats.Kinds.Length);
+            Assert.AreEqual(19, ComfortStats.Kinds.Length);
             Assert.IsNull(ComfortStats.KindOf("jewellery"));
         }
 
@@ -140,6 +140,22 @@ namespace Afterfall.Tests
             TestSupport.Run(s, 2.0, 0.25);
             Assert.AreEqual(band.Points, Points(c, band.Reason), 0.01f, "plugged in with the generator running, it cheers them");
             Assert.IsNull(s.Content.Items.Get("whistle").Comfort, "a whistle is no instrument for the evenings");
+        }
+
+        [Test]
+        public void Tobacco_CheersTheSmokers_AndAPipeNeedsIt()
+        {
+            GameSession s = Home(out ColonistState c, out Structure crate);
+            ComfortKind tobacco = ComfortStats.KindOf("tobacco"), pipes = ComfortStats.KindOf("pipes");
+            crate.Storage.TryAdd("pipe", 1);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(0f, Points(c, pipes.Reason), "an empty pipe is no comfort");
+            crate.Storage.TryAdd("cigarette_pack", 1);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(tobacco.Points, Points(c, tobacco.Reason), 0.01f, "the smokers have their tobacco");
+            Assert.AreEqual(pipes.Points, Points(c, pipes.Reason), 0.01f, "and the pipe has something to smoke");
+            Assert.IsNull(s.Content.Items.Get("cigarette_rolling_papers").Comfort, "papers are for rolling");
+            Assert.IsNotNull(s.Content.Recipe("roll_cigarettes"), "loose tobacco and papers roll cigarettes");
         }
 
         [Test]

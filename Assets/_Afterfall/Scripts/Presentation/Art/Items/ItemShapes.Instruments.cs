@@ -16,6 +16,7 @@ namespace Afterfall.Presentation.Art.Items
             Add(g, "guitar_pick", ItemPose.Flat, MatGrounded(InstPick));
             Add(g, "drum_stick", ItemPose.Flat, MatGrounded(InstDrumStick));
             Add(g, "tuning_fork", ItemPose.Flat, MatGrounded(InstTuningFork));
+            Add(g, "bullhorn", ItemPose.Flat, MatGrounded(InstBullhorn));
         }
 
         /// <summary>A banjo lying on its back: P l (0.95 m). Colours: rim and neck wood, the drum head, the metal hardware.</summary>
@@ -262,6 +263,32 @@ namespace Afterfall.Presentation.Art.Items
             new Profile().At(0.0001f, 0f, wood).At(r * 0.95f, 0f, wood).At(r, l * 0.02f, wood).At(r, l * 0.62f, wood).At(r * 0.5f, l * 0.9f, wood)
                 .At(r * 0.42f, l * 0.92f, wood).Crease(tip).At(r * 0.62f, l * 0.955f, tip).At(r * 0.5f, l * 0.985f, tip).At(0.0001f, l, tip)
                 .Lathe(m, at, 14, false, false);
+        }
+
+        /// <summary>A bullhorn lying on its side: P l (0.38 m). Colours: the horn and body, the grip, the mouth's grille.</summary>
+        private static void InstBullhorn(ItemMesh m, ShapeArgs a)
+        {
+            float s = MatSize(a, "l", 0.38f, 0.2f, 0.7f) / 0.38f;
+            Rgba shell = a.C(0, "#E8E6E0"), grip = a.C(1, "#2A2A2E"), grille = a.C(2, "#3A3A3E");
+            // Lying on its side, the grip toward the viewer.
+            Xf at = MatDiag * Xf.Scale(s) * Xf.Move(-0.12f, 0.11f, 0f) * Xf.RotX(-90f);
+            m.Surface = ItemSurface.Plain;
+            // The flared horn, open at the front with a dark mouth, on the round driver housing.
+            var horn = new Profile();
+            for (int i = 0; i <= 10; i++)
+            {
+                float t = i / 10f;
+                horn.At(0.045f + 0.06f * t * t, 0.24f * t, shell);
+            }
+            horn.Lathe(m, at * Xf.Move(0.02f, 0f, 0f) * Xf.RotZ(-90f), 28, false, false);
+            Prim.Torus(m, at * Xf.Move(0.26f, 0f, 0f) * Xf.RotZ(-90f), 0.104f, 0.006f, 28, 6, shell.Darker(0.1f));
+            Prim.Disc(m, at * Xf.Move(0.14f, 0f, 0f) * Xf.RotZ(-90f), 0.075f, 0f, 24, P3.Up, grille);
+            new Profile().At(0.0001f, 0f, shell).At(0.05f, 0f, shell).At(0.055f, 0.02f, shell).At(0.055f, 0.1f, shell).At(0.045f, 0.12f, shell)
+                .Lathe(m, at * Xf.Move(-0.1f, 0f, 0f) * Xf.RotZ(-90f), 24, true, false);
+            // Pistol grip and trigger under the body, a strap ring on top.
+            Prim.Box(m, at * Xf.Move(-0.04f, -0.085f, 0f) * Xf.RotZ(12f), 0.032f, 0.09f, 0.03f, grip);
+            Prim.Box(m, at * Xf.Move(-0.012f, -0.06f, 0f), 0.012f, 0.022f, 0.012f, grip.Lighter(0.3f));
+            Prim.Torus(m, at * Xf.Move(-0.05f, 0.06f, 0f) * Xf.RotX(90f), 0.012f, 0.003f, 12, 4, grip);
         }
 
         /// <summary>A tuning fork lying down: P l (0.12 m). Colours: steel, the ball on the stem.</summary>

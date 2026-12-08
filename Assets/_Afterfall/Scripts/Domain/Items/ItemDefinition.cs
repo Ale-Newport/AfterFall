@@ -218,6 +218,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A whistle: a blast the infected come to (<see cref="WhistleRules"/>); null otherwise.</summary>
         public WhistleStats Whistle { get; set; }
 
+        /// <summary>Water purification tablets (<see cref="PurifyRules"/>); null otherwise.</summary>
+        public PurifierStats Purifier { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

@@ -915,6 +915,34 @@
   "category": "Household"
  },
  {
+  "id": "cure_tobacco",
+  "name": "Cut and cure tobacco",
+  "inputs": [
+   "tobacco:2"
+  ],
+  "outputs": [
+   "tobacco_loose:1"
+  ],
+  "tools": [
+   "cut"
+  ],
+  "duration": 6.0,
+  "category": "Household"
+ },
+ {
+  "id": "roll_cigarettes",
+  "name": "Roll cigarettes",
+  "inputs": [
+   "tobacco_loose:1",
+   "cigarette_rolling_papers:1"
+  ],
+  "outputs": [
+   "cigarette_rolled:5"
+  ],
+  "duration": 6.0,
+  "category": "Household"
+ },
+ {
   "id": "set_ring_amethyst",
   "name": "Set Amethyst in a ring",
   "inputs": [

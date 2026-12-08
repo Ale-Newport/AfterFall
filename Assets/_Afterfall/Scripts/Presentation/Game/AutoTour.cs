@@ -983,6 +983,44 @@ namespace Afterfall.Presentation
             StandAndLook(gc, pump.Position.ToUnity() + Flat(pump.Position.ToUnity() - lake).normalized * 8f + new Vector3(2f, 0f, 2f), pump.Position.ToUnity());
             yield return Seconds(1f);
             yield return Capture("19_pump_outpost");
+
+            // A bottle filled at the lake from the backpack (crouched to the water), then treated with a tablet: safe
+            // water without a fire.
+            // An empty canteen (or, without one, the first empty vessel of its size).
+            string vessel = s.Content.Items.Contains("canteen") ? "canteen" : null;
+            if (vessel == null)
+                foreach (ItemDefinition d in s.Content.Items.All)
+                    if (d.Fluid != null && d.Tool == null && string.IsNullOrEmpty(d.Fluid.StartsWith) && d.Fluid.AcceptsGroup("water")
+                        && d.Fluid.CapacityMl >= 500 && d.Fluid.CapacityMl <= 1000 && (vessel == null || string.CompareOrdinal(d.Id, vessel) < 0)) vessel = d.Id;
+            // The water's edge on that bearing: the shore shelves, so the water ends inside the lake's nominal radius.
+            Vector3 side = Quaternion.Euler(0f, 25f, 0f) * toTown;
+            float waterEnds = layout.LakeRadius;
+            for (float r = 0f; r <= layout.LakeRadius + 2f; r += 0.25f)
+                if (!layout.IsWater(layout.LakeCenter.X + side.x * r, layout.LakeCenter.Z + side.z * r))
+                {
+                    waterEnds = r;
+                    break;
+                }
+            Vector3 edge = Ground(gc, lake + side * (waterEnds + 0.8f));
+            StandAndLook(gc, edge, lake);
+            yield return Seconds(0.5f);
+            Grant(bag, vessel, 1);
+            Grant(bag, "water_purification_tablets", 1);
+            int bottle = SlotOf(bag, vessel);
+            s.Player.NextActionTime = 0;
+            OpResult fill = gc.FillAtWater(bottle);
+            yield return null;
+            bool crouched = gc.Player.Rig.Action == BodyAction.Harvest;
+            yield return Seconds(0.5f);
+            yield return Capture("19b_a_bottle_filled_at_the_lake");
+            yield return Seconds(1f);
+            Check(fill.Ok && crouched && FluidRules.FluidOf(bag.GetSlot(bottle)) == "water_untreated",
+                $"Filled a {s.Content.Items.NameOf(vessel)} at the lake from the backpack, crouched to the water{(fill.Ok ? "" : " (" + fill.Message + ")")}");
+            s.Player.NextActionTime = 0;
+            OpResult treat = s.ItemUse.Purify(SlotOf(bag, "water_purification_tablets"));
+            Check(treat.Ok && FluidRules.FluidOf(bag.GetSlot(bottle)) == "water", $"Tablets made the lake water safe without a fire: {treat.Message}");
+            bag.TryRemove(vessel, 1);
+            bag.TryRemove("water_purification_tablets", 1);
         }
 
         /// <summary>Poles and cables, a battery bank, three workshops and a lamp shed at night on battery power.</summary>

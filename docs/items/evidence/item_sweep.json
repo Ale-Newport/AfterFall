@@ -9058,7 +9058,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "whistle"
       ],
       "sources": [
         "loot:counter",
@@ -9826,7 +9827,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -9840,7 +9843,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -12684,7 +12689,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -12767,6 +12774,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -12785,6 +12793,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
+        "comfort",
         "material"
       ],
       "sources": [
@@ -12802,7 +12811,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -12816,11 +12827,14 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
-        "loot:study"
+        "loot:study",
+        "recipe:roll_cigarettes"
       ],
       "usedBy": [],
       "errors": []
@@ -12830,12 +12844,16 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:roll_cigarettes"
+      ],
       "errors": []
     },
     "cigarillo": {
@@ -12843,7 +12861,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -38310,7 +38330,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -46243,7 +46265,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general",
@@ -50379,12 +50403,17 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort",
+        "material"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:cure_tobacco"
+      ],
       "errors": []
     },
     "tobacco_bag_seed": {
@@ -50409,7 +50438,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -50422,12 +50453,18 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort",
+        "material"
+      ],
       "sources": [
         "loot:counter",
-        "loot:general"
+        "loot:general",
+        "recipe:cure_tobacco"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:roll_cigarettes"
+      ],
       "errors": []
     },
     "tobacco_seed": {
@@ -54201,7 +54238,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "purify"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"

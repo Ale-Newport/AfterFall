@@ -1,0 +1,59 @@
+using System;
+using System.Collections;
+using Afterfall.Core;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    // Vessels and raw food from the backpack: filled at the water's edge, boiled or cooked at a lit fire, emptied and
+    // poured. The survivor crouches to the water, reaches to the fire or holds the vessel out, and the change happens at the
+    // contact moment.
+    public sealed partial class GameController
+    {
+        private bool _vesselPending;
+
+        /// <summary>Fills the vessel in <paramref name="slot"/> at open water (untreated until boiled or treated).</summary>
+        public OpResult FillAtWater(int slot)
+        {
+            if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
+            if (!NearWater()) return OpResult.Fail("no_water", "Move closer to the water's edge to fill it.");
+            Transform t = Player.transform;
+            float contact = Player.Act(BodyAction.Harvest, t.position + t.forward);
+            StartCoroutine(VesselAt(slot, contact, () => Session.ItemUse.Fill(slot)));
+            return OpResult.Success("");
+        }
+
+        /// <summary>Boils what the vessel in <paramref name="slot"/> holds, or cooks the raw food there, at a lit fire nearby.</summary>
+        public OpResult AtFire(int slot, bool cook)
+        {
+            if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
+            Structure fire = Session.ItemUse.LitFireNear(Session.Player.Position);
+            if (fire == null) return OpResult.Fail("no_fire", "You need a lit campfire or stove close by.");
+            float contact = Player.Act(BodyAction.Reach, fire.Position.ToUnity() + Vector3.up * 0.5f);
+            StartCoroutine(VesselAt(slot, contact, () => cook ? Session.ItemUse.Cook(slot) : Session.ItemUse.Boil(slot)));
+            return OpResult.Success("");
+        }
+
+        /// <summary>Empties the vessel in <paramref name="slot"/> onto the ground, or pours it into the one in <paramref name="into"/>.</summary>
+        public OpResult PourOut(int slot, int into = -1)
+        {
+            if (Busy() || _vesselPending) return OpResult.Fail("busy", "");
+            Transform t = Player.transform;
+            float contact = Player.Act(BodyAction.Reach, t.position + t.forward * 0.55f + Vector3.up * 0.7f);
+            StartCoroutine(VesselAt(slot, contact, () => into < 0 ? Session.ItemUse.Empty(slot) : Session.ItemUse.Pour(slot, into)));
+            return OpResult.Success("");
+        }
+
+        private IEnumerator VesselAt(int slot, float delay, Func<OpResult> effect)
+        {
+            string itemId = Session.Player.Inventory.GetSlot(slot).ItemId;
+            _vesselPending = true;
+            if (delay > 0f) yield return new WaitForSeconds(delay);
+            _vesselPending = false;
+            OpResult r = Session.Player.Inventory.GetSlot(slot).ItemId != itemId ? OpResult.Fail("moved", "It is no longer in that slot.") : effect();
+            if (!string.IsNullOrEmpty(r.Message)) Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
+        }
+    }
+}

@@ -71,6 +71,15 @@ namespace Afterfall.Services
             return Report(FluidRules.Empty(Inv, slot, out _));
         }
 
+        /// <summary>Drops water purification tablets into the first vessel of untreated water carried.</summary>
+        public OpResult Purify(int slot)
+        {
+            if (!Ready(out OpResult fail)) return fail;
+            OpResult r = PurifyRules.Purify(Inv, slot, _s.Content.Items, _s.Content.Fluids);
+            if (r.Ok) Busy(1.5f);
+            return Report(r);
+        }
+
         /// <summary>Boils what a heatproof vessel holds at a lit fire nearby.</summary>
         public OpResult Boil(int slot)
         {

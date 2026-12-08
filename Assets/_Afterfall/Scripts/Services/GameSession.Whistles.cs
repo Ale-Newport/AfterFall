@@ -31,7 +31,8 @@ namespace Afterfall.Services
             SurvivalRules.TrySpendStamina(Player.Vitals, WhistleRules.BlowStamina);
             Player.NextActionTime = Now + WhistleRules.BlowSeconds;
             EmitNoise(Player.Position, def.Whistle.Radius, WhistleRules.NoiseSource);
-            string message = $"A shrill blast on the {Names.Common(def.Name)}: the infected within about {def.Whistle.Radius:0} m will come to look. Get away before they arrive.";
+            string what = def.Whistle.Voice ? $"You shout through the {Names.Common(def.Name)}" : $"A shrill blast on the {Names.Common(def.Name)}";
+            string message = $"{what}: the infected within about {def.Whistle.Radius:0} m will come to look. Get away before they arrive.";
             Events.Publish(new Notification(message, Severity.Warning));
             return OpResult.Success(message);
         }

@@ -150,6 +150,7 @@ namespace Afterfall.Tests
                 if (def.Tool != null && def.Tool.Can(LockRules.CutAction)) Capability(e, LockRules.CutAction, () => locks.CutWith(def));
                 if (RadioRules.IsRadio(def)) Capability(e, "radio", () => radios.Use(def));
                 if (def.Whistle != null) Capability(e, "whistle", () => BlowWith(s, def));
+                if (def.Purifier != null) Capability(e, "purify", () => PurifyWith(s, db, def));
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
@@ -477,6 +478,28 @@ namespace Afterfall.Tests
                 if (n.Source == WhistleRules.NoiseSource && Math.Abs(n.Radius - def.Whistle.Radius) < 0.01f && Vec3.DistanceXZ(n.Position, s.Player.Position) < 0.1f)
                     return null;
             return "no blast the infected could hear";
+        }
+
+        /// <summary>Treats a bottle of lake water with the tablets: it becomes safe water and a tablet is used.</summary>
+        private static string PurifyWith(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            string vessel = null;
+            foreach (ItemDefinition d in db.Items.All)
+                if (d.Fluid != null && d.Tool == null && d.Fluid.AcceptsGroup("water") && d.Fluid.CapacityMl <= def.Purifier.Ml && (vessel == null || string.CompareOrdinal(d.Id, vessel) < 0)) vessel = d.Id;
+            if (vessel == null) return "no vessel small enough for one tablet";
+            Inventory bag = s.Player.Inventory;
+            if (!bag.TryAdd(vessel, 1, -1, ItemState.Default.WithFluid("water_untreated", db.Items.Get(vessel).Fluid.CapacityMl))) return "no room for a bottle";
+            int bottle = SlotHolding(bag, vessel);
+            int before = PurifyRules.UsesLeft(bag.GetSlot(slot), def);
+            s.Player.NextActionTime = 0;
+            OpResult r = s.UseItem(slot);
+            if (!r.Ok) return "it would not treat the water: " + r.Message;
+            if (FluidRules.FluidOf(bag.GetSlot(bottle)) != "water") return "the water is still untreated";
+            int after = SlotHolding(bag, def.Id) < 0 ? 0 : PurifyRules.UsesLeft(bag.GetSlot(SlotHolding(bag, def.Id)), def);
+            bag.ClearAll();
+            return after == before - 1 ? null : $"it used {before - after} tablets for one bottle";
         }
 
         private static string DeployWith(GameSession s, ContentDatabase db, ItemDefinition def)

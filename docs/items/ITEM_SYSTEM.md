@@ -450,6 +450,8 @@ the kind's points and the colonist names it among their reasons (`ComfortStats.K
 | instruments | 2 | an instrument to play in the evenings | acoustic guitar, banjo, violin, flute, harmonica, saxophone, trumpet |
 | band | 2 | an electric guitar and power to plug it in | electric and bass guitars, a keytar; **with power** |
 | instrument_kit | 1 | picks, sticks and a tuning fork for the instruments | a guitar pick, a drum stick, a tuning fork; **with an instrument in store** |
+| tobacco | 2 | tobacco for the smokers | cigarettes (single, rolled, packs, cartons), cigars, cigarillos, loose, chewing and pipe tobacco, cured leaves |
+| pipes | 1 | a pipe to smoke, with tobacco for it | pipes, a tin-can pipe; **with tobacco in store** |
 
 The settlement **has power** while any of its power networks has a fuelled generator running or charged batteries
 (`ColonySystem.SettlementPowered`); a powered comfort in store without it is not named, and goes again when the fuel runs
@@ -460,6 +462,16 @@ electronics scrap) are what they are now: boards and wire to break down for part
 radius come to look at (45 m for a metal whistle, 30 m for a bone one, less in rain), to draw them off a door, a
 colonist or a field, or onto a defended line, and then get away (`WhistleStats`, `WhistleRules`, `GameSession.BlowWhistle`;
 the backpack's "Blow it" raises it to the lips and the blast comes at the contact moment). It costs a little breath.
+
+Tobacco leaves from the field are cut and cured into loose tobacco (a cutting tool), and loose tobacco with rolling
+papers rolls five cigarettes. A **bullhorn** is a whistle with a voice: the infected within 60 m come to a shout.
+
+**Water and food from the backpack.** A vessel's details offer *Fill at the water* (at the water's edge, the survivor
+crouches to it), *Boil at the fire* (a heatproof vessel of untreated water, at a lit campfire or stove), *Pour into*
+another vessel that takes it and *Empty it*; raw food offers *Cook at the fire*. Each change happens at the motion's
+contact moment (`GameController.FillAtWater`, `AtFire`, `PourOut` on `ItemUseService`). **Water purification
+tablets** (`PurifierStats`, `PurifyRules`) treat the first vessel of untreated water carried without a fire, one tablet
+a litre; a bigger vessel takes more, and the tube is gone with its last tablet.
 
 Each kind counts once however many there are, so variety matters more than quantity; a comfort in the survivor's own
 backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:
