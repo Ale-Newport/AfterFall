@@ -2,7 +2,7 @@
  {
   "id": "animal_bowtie",
   "name": "Animal Bow Tie",
-  "description": "Animal Bow Tie. For a prize animal at a fair.",
+  "description": "Animal Bow Tie. For a prize animal at a fair: tied on a sheep kept at the settlement, it makes the place proud of it.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "animal_supply",
@@ -32,7 +32,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "animal": {
+   "use": "dress"
+  }
  },
  {
   "id": "animal_brain",
@@ -104,7 +107,7 @@
  {
   "id": "animal_feed_bag",
   "name": "Animal Feed Bag",
-  "description": "Animal Feed Bag. Animal feed.",
+  "description": "Animal Feed Bag. A sack of pellets: set down open where the settlement's animals live, it feeds a sheep its fill twelve times.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -113,7 +116,7 @@
    "Base.AnimalFeedBag"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 1.806,
   "maxDurability": 0,
   "icon": "AF",
@@ -138,7 +141,12 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "deploys": "placed_feeder",
+  "animal": {
+   "use": "feed",
+   "servings": 12
+  }
  },
  {
   "id": "barley_bag_seed",
@@ -3252,7 +3260,7 @@
  {
   "id": "leash",
   "name": "Leash",
-  "description": "Leash. A nylon lead with a clip at one end.",
+  "description": "Leash. A nylon lead with a clip at one end: clipped to a sheep's collar, it leads the sheep after you. Let it off the lead at the settlement and it is kept there.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "animal_supply",
@@ -3286,7 +3294,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "animal": {
+   "use": "leash"
+  }
  },
  {
   "id": "leek_bag_seed",
@@ -5947,7 +5958,7 @@
  {
   "id": "water_dish",
   "name": "Water Dish",
-  "description": "Water Dish. A steel bowl for an animal's water.",
+  "description": "Water Dish. A steel bowl for an animal's water: filled and set down where the settlement's animals live, it waters a sheep four times. Pour more in from a bottle or a bucket.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "animal_supply",
@@ -5956,7 +5967,7 @@
    "Base.WaterDish"
   ],
   "handling": "light",
-  "maxStack": 4,
+  "maxStack": 1,
   "weight": 0.3,
   "maxDurability": 0,
   "icon": "WD",
@@ -5969,8 +5980,7 @@
    ],
    "p": {
     "r": 0.1,
-    "h": 0.05,
-    "fill": 0.6
+    "h": 0.05
    }
   },
   "loot": [
@@ -5980,7 +5990,18 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "deploys": "placed_water_dish",
+  "fluid": {
+   "capacityMl": 1600,
+   "accepts": [
+    "water"
+   ],
+   "sipMl": 250
+  },
+  "animal": {
+   "use": "water"
+  }
  },
  {
   "id": "watermelon_bag_seed",

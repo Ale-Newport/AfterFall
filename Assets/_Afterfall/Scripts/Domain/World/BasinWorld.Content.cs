@@ -233,6 +233,22 @@ namespace Afterfall.Domain.World
             // A survivor on the square of every town and village (their own random stream: nothing above moves).
             if (v.Kind == "town" || v.Kind == "village")
                 c.Survivors.Add(SurvivorSeeds.Make(_seed, "survivor:" + v.Id, SurvivorSeeds.ClearSpot(layout, new Vec3(v.Center.X - 3f, 0f, v.Center.Z + 3f), c.Props), v.Id, "in " + v.Name));
+            // Sheep in the fields of the farming places (their own random stream too).
+            int flock = FlockAt(v.Id);
+            if (flock > 0) WorldGenerator.PlaceFlock(layout, _seed, v.Id, new Vec3(v.Center.X + 18f, 0f, v.Center.Z - 16f), flock, c.Props, c.Animals);
+        }
+
+        /// <summary>How many sheep graze at a village: the moor hamlet, the farming village and the hill villages keep a flock.</summary>
+        internal static int FlockAt(string village)
+        {
+            switch (village)
+            {
+                case "hightor": return 4;
+                case "oxley": return 3;
+                case "cragholm": return 3;
+                case "ashbycross": return 2;
+                default: return 0;
+            }
         }
 
         internal static Vec3 SizeOf(string kind)

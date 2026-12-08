@@ -43,6 +43,7 @@ namespace Afterfall.Domain.World
             l.Rivers.AddRange(region.Rivers);
             l.Lakes.AddRange(region.Lakes);
             l.Survivors.AddRange(region.Survivors);
+            l.Animals.AddRange(region.Animals);
             var basin = new BasinWorld(seed, l, region);
             basin.Plan();
             l.Chunks = basin;
@@ -129,6 +130,13 @@ namespace Afterfall.Domain.World
             PlaceRegionSurvivors(l, seed);
             PlaceStationCar(l);
             PlaceRegionParkedCars(l, seed);
+            // Livestock last: Dawson's flock as in the valley, and the region's two farms.
+            PlaceFlock(l, seed, "dawson", DawsonPasture, 3, l.Props, l.Animals);
+            foreach ((string farm, int count) in new[] { ("millerfarm", 3), ("coldwater", 3) })
+            {
+                PoiInfo p = l.Poi(farm);
+                PlaceFlock(l, seed, farm, new Vec3(p.Center.X + 24f, 0f, p.Center.Z - 24f), count, l.Props, l.Animals);
+            }
             return l;
         }
 

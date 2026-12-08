@@ -37,6 +37,15 @@ namespace Afterfall.Services
             return created;
         }
 
+        /// <summary>
+        /// Creates the keyed animals of <paramref name="seeds"/> that the world does not have yet (a chunk's when it is first
+        /// seeded, or the layout's in a save made before livestock existed); returns how many.
+        /// </summary>
+        public static int SeedAnimals(WorldState world, List<AnimalSeed> seeds) => Afterfall.Domain.Animals.LivestockRules.Seed(world, seeds);
+
+        /// <summary>The layout's keyed animals missing from a loaded world.</summary>
+        public static int EnsureAnimals(WorldState world) => SeedAnimals(world, world.Layout.Animals);
+
         /// <summary>The layout's keyed survivors missing from a loaded world.</summary>
         public static int EnsureSurvivors(WorldState world, ContentDatabase content) => SeedSurvivors(world, content, world.Layout.Survivors);
 

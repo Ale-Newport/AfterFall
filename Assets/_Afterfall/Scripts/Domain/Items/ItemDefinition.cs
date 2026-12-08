@@ -91,6 +91,15 @@ namespace Afterfall.Domain.Items
         /// <summary>0..1 chance of a critical hit (double damage).</summary>
         public float CritChance { get; set; } = 0.05f;
 
+        /// <summary>
+        /// Uses on a full charge for a battery tool (electric sheep shears): each spends 1/<see cref="Charges"/> of its state's
+        /// Spent and a flat one does nothing until <see cref="Recharge"/> is fitted; 0 for a hand tool.
+        /// </summary>
+        public int Charges { get; set; }
+
+        /// <summary>What recharges a battery tool (fresh batteries); "" for none.</summary>
+        public string Recharge { get; set; } = "";
+
         public bool Can(string action)
         {
             if (string.IsNullOrEmpty(action)) return false;
@@ -244,6 +253,9 @@ namespace Afterfall.Domain.Items
 
         /// <summary>Fertiliser or a crop spray (<c>FarmingSystem.Treat</c>); null otherwise.</summary>
         public GardenStats Garden { get; set; }
+
+        /// <summary>Something for keeping animals: feed, a water dish, a leash or a bow tie (<c>LivestockRules</c>); null otherwise.</summary>
+        public AnimalSupplyStats Animal { get; set; }
 
         /// <summary>A comfort that cheers colonists while it is in the settlement's storage (<c>MoraleRules</c>); null otherwise.</summary>
         public ComfortStats Comfort { get; set; }

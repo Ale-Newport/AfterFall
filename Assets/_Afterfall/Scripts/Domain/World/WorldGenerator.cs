@@ -59,7 +59,30 @@ namespace Afterfall.Domain.World
             PlacePlan(layout, BuildingPlans.MillbrookApartments(), "millbrook", 206f, 322f, 180f);
             PlaceVehicles(layout);
             PlaceStationCar(layout);
+            // Livestock came last of all, each flock on its own random stream.
+            PlaceFlock(layout, seed, "dawson", DawsonPasture, 3, layout.Props, layout.Animals);
             return layout;
+        }
+
+        /// <summary>Where Dawson Farm's sheep graze: south-east of the barn, past the end of the fence.</summary>
+        private static readonly Vec3 DawsonPasture = new Vec3(284f, 0f, 99f);
+
+        /// <summary>
+        /// A flock of <paramref name="count"/> sheep grazing round <paramref name="near"/>, each keyed "animal:&lt;place&gt;:&lt;n&gt;" and
+        /// placed from its own random stream, so nothing generated before it moves.
+        /// </summary>
+        internal static void PlaceFlock(WorldLayout l, int seed, string place, Vec3 near, int count, List<PropPlacement> props, List<AnimalSeed> into)
+        {
+            var rng = DeterministicRandom.Derive(seed, "animals:" + place);
+            for (int i = 0; i < count; i++)
+            {
+                var p = new Vec3(near.X + rng.Range(-5f, 5f), 0f, near.Z + rng.Range(-5f, 5f));
+                into.Add(new AnimalSeed
+                {
+                    Key = $"animal:{place}:{i}", Kind = "sheep", Position = SurvivorSeeds.ClearSpot(l, p, props, 12f), Yaw = rng.Range(0f, 360f),
+                    Fleece = rng.Range(0.65f, 1f)
+                });
+            }
         }
 
         // ------------------------------------------------------------------ layout definition

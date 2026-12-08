@@ -124,6 +124,9 @@ namespace Afterfall.Presentation
                 case "device":
                     // The device's own item model is added by the view (StructureView.RefreshDevice).
                     break;
+                case "animal_supply":
+                    // A feed bag or a water dish: its own item model and what is left in it are added by the view (StructureView.RefreshAnimalSupply).
+                    break;
                 case "furniture":
                     // The piece's own item model and collider are added by the view (StructureView.RefreshFurniture).
                     break;
@@ -357,6 +360,7 @@ namespace Afterfall.Presentation
                 case "snare":
                 case "spring_trap":
                 case "device":
+                case "animal_supply":
                 case "furniture":
                 case "planter_soil":
                 case "planter":

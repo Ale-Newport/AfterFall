@@ -85,7 +85,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Prey:** the infected chase the nearest visible living target: the survivor or a recruited colonist.
 - **Wanderer:** sight 22 m in a 130° cone (darkness ×0.45–1, crouching ×0.6, sprinting ×1.15), proximity sense 2.5 m (never through walls), hearing of noise events (footsteps 4.5 m, sprinting 13 m, combat 9 m, harvesting 2–10 m). Chase speed 3.1 m/s (slower than running), 12 damage, 1.6 s attack cooldown. It loses the target after 5 s out of sight, then searches the last known position for 12 s.
 - **Threat director:** the population target is 7 by day and 14 by night, multiplied by density, plus heat / 12. Spawns happen 50–150 m from the player and never within 30 m of any player structure. Heat comes from running generators and machines and from lit lamps at night. At heat ≥ 35 at night, a group is announced with a compass direction 30 s before it arrives (15-minute cooldown). A dusk warning is issued every day.
-- Runner, armoured infected, animals and human factions are planned.
+- Armoured infected, wild animals and human factions are planned (sheep are kept as livestock: 11q).
 
 ## 11b. Colony (Phase 6 foundation)
 - Two survivors (Mara Voss at Dawson Farm, a hauler; Eli Brandt at Hartley's Workshop, a builder) can be recruited by talking to them when you have a free bedroll. The bedroll becomes their home.
@@ -231,6 +231,26 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 
+## 11q. Livestock
+- **Sheep graze** by the farms: three at Dawson Farm in the valley, three more at each of the region's two farms, and
+  flocks at High Tor on the moor, Oxley, Cragholm and Ashby Cross in the basin. Each has a name, its own fleece colour and
+  face, and wanders slowly round where it grazes. It does not block the survivor, and the infected pay it no attention.
+- **A leash** clipped to a sheep's collar ([E]) leads it: it follows the survivor at a walk, trots to keep up and runs
+  when left behind. One sheep is led at a time. Walking more than 16 m ahead of it or getting into a vehicle lets the
+  lead slip: the leash trails from its collar until it is taken up again. Let off the lead within 30 m of a store the
+  survivor built, the sheep is **kept** there; anywhere else it grazes where it stands.
+- **Kept sheep** get hungry over 16 game hours and thirsty over 10. An **animal feed bag** set down within 20 m of
+  where a sheep is kept feeds it its fill twelve times, and a **water dish** set down and filled (from a bottle of
+  water or any vessel of water, [E] at the dish) gives it a drink of 400 ml; a hungry or thirsty sheep walks over, eats or drinks a while
+  and goes back to grazing. The empty bag is gone; a bag packed up early keeps what is left. A sheep left a day without
+  food or water wanders off from the settlement and is a stray again.
+- **The fleece** grows back over three game days while a kept sheep is fed and watered (half as fast for a stray).
+  Grown at least a quarter, it is sheared ([R]) crouched at the sheep's side with **sheep shears** (which wear, like a
+  blade) or **electric shears** (ten sheep to a box of batteries, refitted from the backpack, and one more wool for a
+  closer shave): a full fleece is four wool. Wool spins into yarn.
+- **Morale.** A sheep kept at the settlement is "animals to look after" for its colonists (+2); one in an **animal bow
+  tie** is a prize (+1). A bow tie goes on a kept or led sheep from the backpack and comes off with Hold X.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 
@@ -249,4 +269,4 @@ Shows the stockpile, electricity per grid, threat (heat, recently seen infected,
 Everything listed in the brief's §22 that exists in the prototype is saved: seed and settings, time, player, inventories (with reservations and durability), structures (blueprint progress, machine progress and fuel, generator burner, batteries, power state), cables, resource depletion, drops, zombies, tech progress, exploration, threat state, weather (fronts, cold snaps, warnings), campfires and metrics. The terrain and props are regenerated from the seed.
 
 ## 14. Out of scope for the prototype (tracked in the roadmap)
-Further NPC professions (farmer, guard, medic, mechanic), work zones, conveyors and pipes, fires, floods and other disasters, factions, animals, firearms, vehicles, multiple regions and streaming, authored animation, models and recorded audio, localisation.
+Further NPC professions (farmer, guard, medic, mechanic), work zones, conveyors and pipes, fires, floods and other disasters, factions, wild animals and livestock other than sheep, firearms, vehicles, multiple regions and streaming, authored animation, models and recorded audio, localisation.

@@ -834,7 +834,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "animals"
+      ],
       "sources": [
         "loot:barn"
       ],
@@ -911,7 +913,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "animals"
+      ],
       "sources": [
         "loot:barn",
         "loot:store"
@@ -32168,7 +32172,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "animals"
+      ],
       "sources": [
         "loot:barn"
       ],
@@ -45685,7 +45691,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "melee",
+        "shear"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -45803,7 +45812,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "shear"
       ],
       "sources": [
         "loot:barn",
@@ -45819,7 +45829,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "shear"
       ],
       "sources": [
         "loot:barn",
@@ -57616,7 +57627,10 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "fluid",
+        "animals"
+      ],
       "sources": [
         "loot:barn"
       ],
@@ -58990,7 +59004,8 @@
       "sources": [
         "loot:barn",
         "loot:wardrobe",
-        "loot:workshop"
+        "loot:workshop",
+        "animal:sheep"
       ],
       "usedBy": [
         "recipe:make_yarn_from_wool"

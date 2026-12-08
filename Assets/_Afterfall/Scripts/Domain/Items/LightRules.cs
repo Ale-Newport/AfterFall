@@ -60,7 +60,7 @@ namespace Afterfall.Domain.Items
             ItemStack st = slot >= 0 && slot < inv.SlotCount ? inv.GetSlot(slot) : ItemStack.Empty;
             if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition def)) return OpResult.Fail("empty", "Nothing there.");
             bool camera = def.Camera != null;
-            string refill = def.Light?.Refill ?? def.FireStarter?.Refill ?? def.Radio?.Refill ?? def.Camera?.Film;
+            string refill = def.Light?.Refill ?? def.FireStarter?.Refill ?? def.Radio?.Refill ?? def.Camera?.Film ?? (def.Tool?.Charges > 0 ? def.Tool.Recharge : null);
             if (string.IsNullOrEmpty(refill))
                 return OpResult.Fail("not_refillable", camera ? $"The {def.Name} takes no new film." : $"The {def.Name} cannot be refilled.");
             ItemState state = st.State ?? ItemState.Default;

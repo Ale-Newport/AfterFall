@@ -97,6 +97,7 @@ namespace Afterfall.Domain.Items
                 if (i.Firearm != null || i.Magazine != null || i.Attachment != null) CheckFirearm(db, i, who, errors);
                 if (i.Light != null || i.FireStarter != null) CheckLight(db, i, who, errors);
                 if (i.Seed != null || i.Garden != null) CheckGarden(db, i, who, errors);
+                if (i.Animal != null) CheckAnimal(i, who, errors);
                 CheckUses(db, i, who, errors);
                 if (i.Salvage != null)
                     foreach (ItemAmount a in i.Salvage)
@@ -109,6 +110,10 @@ namespace Afterfall.Domain.Items
                 {
                     if (i.Tool.Damage < 0f || i.Tool.Range <= 0f || i.Tool.Cooldown <= 0f) errors.Add($"{who}: tool needs non-negative damage and positive range and cooldown.");
                     if (i.Tool.Knockback < 0f || i.Tool.CritChance < 0f || i.Tool.CritChance > 1f) errors.Add($"{who}: knockback must be ≥ 0 and crit chance 0..1.");
+                    if (i.Tool.Charges < 0) errors.Add($"{who}: a battery tool's charges must be ≥ 0.");
+                    if (i.Tool.Charges > 0 && (string.IsNullOrEmpty(i.Tool.Recharge) || !db.Items.Contains(i.Tool.Recharge)))
+                        errors.Add($"{who}: a battery tool needs a known item to recharge it, not '{i.Tool.Recharge}'.");
+                    if (i.Tool.Charges > 0 && i.HasDurability) errors.Add($"{who}: a battery tool runs flat rather than wearing out.");
                 }
                 if (i.Loot != null)
                     foreach (ItemLoot l in i.Loot)
@@ -306,8 +311,9 @@ namespace Afterfall.Domain.Items
             {
                 CheckSetUp(db, i, i.Deploys, who, errors);
                 BuildingDefinition b = db.Building(i.Deploys);
-                bool known = b == null || b.IsDefensive || b.Generator != null || FurnitureRules.IsFurniture(b.Id) || b.Id == DeviceRules.PlacedDevice;
-                if (!known) errors.Add($"{who}: a set-up structure '{i.Deploys}' must be a barricade, a generator, a piece of furniture or a device.");
+                bool animal = b != null && (b.Id == Afterfall.Domain.Animals.LivestockRules.Feeder || b.Id == Afterfall.Domain.Animals.LivestockRules.WaterDish);
+                bool known = b == null || b.IsDefensive || b.Generator != null || FurnitureRules.IsFurniture(b.Id) || b.Id == DeviceRules.PlacedDevice || animal;
+                if (!known) errors.Add($"{who}: a set-up structure '{i.Deploys}' must be a barricade, a generator, a piece of furniture, a device or a feeder.");
             }
             if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
@@ -421,6 +427,31 @@ namespace Afterfall.Domain.Items
         }
 
         /// <summary>An item set up as a structure (a bed, a tent, a trap) names one placed from items, and is one per slot.</summary>
+        /// <summary>Animal supplies (<see cref="AnimalSupplyStats"/>): feed and water dishes are set down as their stations.</summary>
+        private static void CheckAnimal(ItemDefinition i, string who, List<string> errors)
+        {
+            AnimalSupplyStats a = i.Animal;
+            switch (a.Use)
+            {
+                case AnimalSupplyStats.Feed:
+                    if (a.Servings < 1) errors.Add($"{who}: feed needs at least one serving.");
+                    if (i.Deploys != Afterfall.Domain.Animals.LivestockRules.Feeder) errors.Add($"{who}: feed is set down as '{Afterfall.Domain.Animals.LivestockRules.Feeder}'.");
+                    break;
+                case AnimalSupplyStats.Water:
+                    if (i.Fluid == null || !i.Fluid.AcceptsGroup("water") || i.Fluid.CapacityMl < Afterfall.Domain.Animals.LivestockRules.DrinkMl)
+                        errors.Add($"{who}: a water dish must hold at least one drink of water.");
+                    if (i.Deploys != Afterfall.Domain.Animals.LivestockRules.WaterDish) errors.Add($"{who}: a water dish is set down as '{Afterfall.Domain.Animals.LivestockRules.WaterDish}'.");
+                    break;
+                case AnimalSupplyStats.Leash:
+                case AnimalSupplyStats.Dress:
+                    if (!string.IsNullOrEmpty(i.Deploys)) errors.Add($"{who}: a leash or a bow tie is not set down.");
+                    break;
+                default:
+                    errors.Add($"{who}: unknown animal supply use '{a.Use}'.");
+                    break;
+            }
+        }
+
         private static void CheckSetUp(ContentDatabase db, ItemDefinition i, string building, string who, List<string> errors)
         {
             BuildingDefinition b = string.IsNullOrEmpty(building) ? null : db.Building(building);

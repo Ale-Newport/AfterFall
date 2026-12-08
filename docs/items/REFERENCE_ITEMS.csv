@@ -1736,9 +1736,9 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.MakeupEyeshadow,drainable,Appearance,,yes,household,consumable,household.makeup_eyeshadow,,uses_left,item,0,0,0,0,28,bathroom;bedroom;garage;kitchen;library;medical;store_food;workshop,generated/items/drainable.txt,local-scripts,makeup_eyeshadow,TESTED
 42.22.2,Base.MakeupFoundation,drainable,Appearance,,yes,household,consumable,household.makeup_foundation,,uses_left,item,0,0,0,0,27,bathroom;bedroom;garage;kitchen;library;medical;store_food;workshop,generated/items/drainable.txt,local-scripts,makeup_foundation,TESTED
 42.22.2,Base.AnimalMilkPowder,drainable,Food,,yes,food,condiment,food.animal_milk_powder,,uses_left,item,2,0,0,0,6,garage;kitchen;store_food;workshop,generated/items/drainable.txt,local-scripts,animal_milk_powder,TESTED
-42.22.2,Base.AnimalFeedBag,drainable,Gardening,,yes,farming,treatment,farming.animal_feed_bag,,uses_left,item,0,0,0,0,6,garage;kitchen;store_food;workshop,generated/items/drainable.txt,local-scripts,animal_feed_bag,VISUALIZED
+42.22.2,Base.AnimalFeedBag,drainable,Gardening,,yes,farming,treatment,farming.animal_feed_bag,,uses_left,item,0,0,0,0,6,garage;kitchen;store_food;workshop,generated/items/drainable.txt,local-scripts,animal_feed_bag,TESTED
 42.22.2,Base.GrassBag,drainable,Gardening,,yes,farming,treatment,farming.grass_bag,,uses_left,item,0,0,0,0,0,,generated/items/drainable.txt,local-scripts,grass_bag,TESTED
-42.22.2,Base.SheepElectricShears,drainable,Tool,,yes,household,consumable,household.sheep_electric_shears,,uses_left,item,1,2,0,0,5,garage;kitchen;workshop,generated/items/drainable.txt,local-scripts,sheep_electric_shears,VISUALIZED
+42.22.2,Base.SheepElectricShears,drainable,Tool,,yes,household,consumable,household.sheep_electric_shears,,uses_left,item,1,2,0,0,5,garage;kitchen;workshop,generated/items/drainable.txt,local-scripts,sheep_electric_shears,TESTED
 42.22.2,Base.InsectRepellent,drainable,Camping,,yes,household,consumable,household.insect_repellent,,uses_left,item,1,0,0,0,23,camping;garage;kitchen;library;police;workshop,generated/items/drainable.txt,local-scripts,insect_repellent,TESTED
 42.22.2,Base.WaterPurificationTablets,drainable,Camping,,yes,household,consumable,household.water_purification_tablets,,uses_left,item,1,0,0,0,44,bedroom;camping;garage;police;workshop,generated/items/drainable.txt,local-scripts,water_purification_tablets,TESTED
 42.22.2,Base.Woodglue,drainable,Material,,yes,construction_material,consumable,construction_material.woodglue,,uses_left,item,3,0,0,0,27,bedroom;garage;kitchen;workshop,generated/items/drainable.txt,local-scripts,woodglue,TESTED
@@ -3557,9 +3557,9 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.Mov_BrownDishwasher,moveable,Furniture,,yes,furniture,appliance,furniture.mov_dishwasher,color=brown,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,dishwasher,TESTED
 42.22.2,Base.Mov_MetalDishwasher,moveable,Furniture,,yes,furniture,appliance,furniture.mov_dishwasher,material=metal,placement,placeable,0,0,0,0,0,,generated/items/moveable.txt,local-scripts,dishwasher,TESTED
 42.22.2,Base.Hat_SantaHatDebug,normal,Accessory,,yes,internal,accessory,internal.hat_santa_hat_debug,,,internal,0,0,0,0,0,,generated/items/normal.txt,local-scripts,,OUT_OF_SCOPE
-42.22.2,Base.Animal_BowtieGold,normal,Accessory,,yes,farming,animal_supply,farming.animal_bowtie,color=gold,,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,animal_bowtie,VISUALIZED
-42.22.2,Base.Animal_BowtieRed,normal,Accessory,,yes,farming,animal_supply,farming.animal_bowtie,color=red,,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,animal_bowtie,VISUALIZED
-42.22.2,Base.Animal_BowtieGreen,normal,Accessory,,yes,farming,animal_supply,farming.animal_bowtie,color=green,,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,animal_bowtie,VISUALIZED
+42.22.2,Base.Animal_BowtieGold,normal,Accessory,,yes,farming,animal_supply,farming.animal_bowtie,color=gold,,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,animal_bowtie,TESTED
+42.22.2,Base.Animal_BowtieRed,normal,Accessory,,yes,farming,animal_supply,farming.animal_bowtie,color=red,,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,animal_bowtie,TESTED
+42.22.2,Base.Animal_BowtieGreen,normal,Accessory,,yes,farming,animal_supply,farming.animal_bowtie,color=green,,item,0,0,0,0,0,,generated/items/normal.txt,local-scripts,animal_bowtie,TESTED
 42.22.2,Base.TirePiece,normal,Material,,yes,construction_material,plastic_rubber,construction_material.tire_piece,,,item,7,0,2,0,1,store_food,generated/items/normal.txt,local-scripts,tire_piece,TESTED
 42.22.2,Base.Fleshing_Tool,normal,Tool,,yes,tool,multi,tool.fleshing_tool,,condition,item,3,2,1,0,38,bedroom;garage;kitchen;police;store_food;workshop,generated/items/normal.txt,local-scripts,fleshing_tool,TESTED
 42.22.2,Base.Fleshing_Tool_Bone,normal,Tool,,yes,tool,multi,tool.fleshing_tool,material=bone,condition,item,0,2,1,0,1,workshop,generated/items/normal.txt,local-scripts,fleshing_tool_bone,TESTED
@@ -3803,8 +3803,8 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.Cow_Skull,normal,AnimalPart,,yes,animal_product,bone,animal_product.cow_skull,,,item,2,0,1,0,0,,generated/items/normal.txt,local-scripts,cow_skull,TESTED
 42.22.2,Base.Bull_Skull,normal,AnimalPart,,yes,animal_product,bone,animal_product.bull_skull,,,item,1,0,1,0,0,,generated/items/normal.txt,local-scripts,bull_skull,TESTED
 42.22.2,Base.Calf_Skull,normal,AnimalPart,,yes,animal_product,bone,animal_product.calf_skull,,,item,1,0,1,0,1,library,generated/items/normal.txt,local-scripts,calf_skull,TESTED
-42.22.2,Base.SheepShears,normal,Tool,,yes,tool,farming_tool,tool.sheep_shears,,condition,item,0,3,0,0,5,garage;kitchen;workshop,generated/items/normal.txt,local-scripts,sheep_shears,VISUALIZED
-42.22.2,Base.SheepShearsForged,normal,Tool,,yes,tool,farming_tool,tool.sheep_shears,material=forged,condition,item,0,3,0,0,4,kitchen;workshop,generated/items/normal.txt,local-scripts,sheep_shears_forged,VISUALIZED
+42.22.2,Base.SheepShears,normal,Tool,,yes,tool,farming_tool,tool.sheep_shears,,condition,item,0,3,0,0,5,garage;kitchen;workshop,generated/items/normal.txt,local-scripts,sheep_shears,TESTED
+42.22.2,Base.SheepShearsForged,normal,Tool,,yes,tool,farming_tool,tool.sheep_shears,material=forged,condition,item,0,3,0,0,4,kitchen;workshop,generated/items/normal.txt,local-scripts,sheep_shears_forged,TESTED
 42.22.2,Base.WoolRaw,normal,Material,,yes,construction_material,textile,construction_material.wool,state=raw,,item,3,0,0,0,0,,generated/items/normal.txt,local-scripts,wool,TESTED
 42.22.2,Base.Sheep_Skull,normal,AnimalPart,,yes,animal_product,bone,animal_product.sheep_skull,,,item,1,0,1,0,0,,generated/items/normal.txt,local-scripts,sheep_skull,TESTED
 42.22.2,Base.Ram_Skull,normal,AnimalPart,,yes,animal_product,bone,animal_product.ram_skull,,,item,1,0,1,0,0,,generated/items/normal.txt,local-scripts,ram_skull,TESTED
@@ -4290,8 +4290,8 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.DogTag_Pet,normal,Memento,,yes,household,collectible,household.dog_tag_pet,,,item,0,0,0,0,4,garage;kitchen;workshop,generated/items/normal.txt,local-scripts,dog_tag_pet,TESTED
 42.22.2,Base.DogTag_Pet_Blank,normal,Junk,,yes,salvage,misc,salvage.dog_tag_pet_blank,,,item,0,0,0,0,1,store_food,generated/items/normal.txt,local-scripts,dog_tag_pet_blank,TESTED
 42.22.2,Base.DogChew,normal,Memento,,yes,household,collectible,household.dog_chew,,,item,0,0,0,0,8,bedroom;garage;store_food;workshop,generated/items/normal.txt,local-scripts,dog_chew,TESTED
-42.22.2,Base.Leash,normal,Animal,,yes,farming,animal_supply,farming.leash,,,item,0,0,0,0,13,bedroom;garage;kitchen;store_food;workshop,generated/items/normal.txt,local-scripts,leash,VISUALIZED
-42.22.2,Base.WaterDish,normal,Animal,,yes,farming,animal_supply,farming.water_dish,,,item,0,0,0,0,3,bedroom,generated/items/normal.txt,local-scripts,water_dish,VISUALIZED
+42.22.2,Base.Leash,normal,Animal,,yes,farming,animal_supply,farming.leash,,,item,0,0,0,0,13,bedroom;garage;kitchen;store_food;workshop,generated/items/normal.txt,local-scripts,leash,TESTED
+42.22.2,Base.WaterDish,normal,Animal,,yes,farming,animal_supply,farming.water_dish,,,item,0,0,0,0,3,bedroom,generated/items/normal.txt,local-scripts,water_dish,TESTED
 42.22.2,Base.Camera,normal,Junk,,yes,salvage,misc,salvage.camera,,,item,1,0,0,0,23,bedroom;garage;kitchen;library;police;store_food;workshop,generated/items/normal.txt,local-scripts,camera,TESTED
 42.22.2,Base.CameraDisposable,normal,Junk,,yes,salvage,misc,salvage.camera_disposable,,,item,1,0,0,0,18,bedroom;garage;kitchen;store_food,generated/items/normal.txt,local-scripts,camera_disposable,TESTED
 42.22.2,Base.CameraExpensive,normal,Memento,,yes,household,collectible,household.camera_expensive,,,item,1,0,0,0,25,bedroom;garage;kitchen;library;store_food;workshop,generated/items/normal.txt,local-scripts,camera_expensive,TESTED

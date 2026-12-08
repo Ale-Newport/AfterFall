@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Animals;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Events;
@@ -519,6 +520,63 @@ namespace Afterfall.Presentation
         /// A device set down or thrown (<c>DeviceSystem</c>): its own item model on the ground, then, once it has gone off,
         /// a flash, flames, a smoke cloud or sparks the size of its radius until it is spent. Decoration: no collider.
         /// </summary>
+        private string _supplyItem = "";
+        private GameObject _supplyModel;
+        private Transform _supplyLevel;
+        private int _supplyLeft = -1;
+
+        /// <summary>
+        /// A feed bag or a water dish set down for the animals (<see cref="LivestockRules"/>): its own item model on the ground, with
+        /// a heap of feed in front of the bag or water in the dish as much as is left. Decoration: no collider.
+        /// </summary>
+        public void RefreshAnimalSupply(Structure s, ContentDatabase content)
+        {
+            if (s == null || (Def.Id != LivestockRules.Feeder && Def.Id != LivestockRules.WaterDish)) return;
+            if (_supplyItem != (s.SourceItem ?? ""))
+            {
+                _supplyItem = s.SourceItem ?? "";
+                if (_supplyModel != null) Destroy(_supplyModel);
+                _supplyModel = null;
+                _supplyLevel = null;
+                _supplyLeft = -1;
+                if (!content.Items.TryGet(_supplyItem, out ItemDefinition item)) return;
+                _supplyModel = new GameObject("Supply");
+                _supplyModel.transform.SetParent(transform, false);
+                ItemModelMeshes.Built built = ItemModelMeshes.For(item);
+                if (built != null)
+                {
+                    var model = new GameObject("Model");
+                    model.transform.SetParent(_supplyModel.transform, false);
+                    model.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
+                    model.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
+                }
+                bool feed = Def.Id == LivestockRules.Feeder;
+                Mesh level = feed ? MeshFactory.Blob(3) : MeshFactory.Cylinder(16, true);
+                Material mat = feed ? MaterialLibrary.Surface(Art.Surface.Gravel, new Color(0.64f, 0.5f, 0.3f), objectSpace: true, tileScale: 0.05f)
+                    : MaterialLibrary.Surface(Art.Surface.Plain, new Color(0.36f, 0.5f, 0.58f), 0.92f);
+                _supplyLevel = Shapes.Part(_supplyModel.transform, feed ? "Feed" : "Water", level, mat, Vector3.zero, Vector3.zero, null, false).transform;
+            }
+            if (_supplyLevel == null) return;
+            int left = LivestockRules.Left(content, s);
+            if (left == _supplyLeft) return;
+            _supplyLeft = left;
+            if (!content.Items.TryGet(_supplyItem, out ItemDefinition def) || def.Animal == null) return;
+            if (Def.Id == LivestockRules.Feeder)
+            {
+                float f = Mathf.Clamp01(left / (float)Mathf.Max(1, def.Animal.Servings));
+                _supplyLevel.localPosition = new Vector3(0f, 0.01f, 0.26f);
+                _supplyLevel.localScale = f > 0f ? new Vector3(0.26f, 0.07f, 0.2f) * Mathf.Lerp(0.45f, 1f, f) : Vector3.zero;
+            }
+            else
+            {
+                float f = Mathf.Clamp01(left / (float)Mathf.Max(1, def.Fluid?.CapacityMl ?? 1));
+                float r = def.Art != null && def.Art.P != null && def.Art.P.TryGetValue("r", out float pr) ? pr : 0.1f;
+                float h = def.Art != null && def.Art.P != null && def.Art.P.TryGetValue("h", out float ph) ? ph : 0.05f;
+                _supplyLevel.localPosition = new Vector3(0f, h * 0.15f, 0f);
+                _supplyLevel.localScale = f > 0f ? new Vector3(r * 1.8f * Mathf.Lerp(0.6f, 0.94f, f), h * Mathf.Lerp(0.1f, 0.8f, f), r * 1.8f * Mathf.Lerp(0.6f, 0.94f, f)) : Vector3.zero;
+            }
+        }
+
         public void RefreshDevice(Structure s, ContentDatabase content, float dt)
         {
             if (Def.Id != DeviceRules.PlacedDevice || s == null) return;
@@ -777,6 +835,10 @@ namespace Afterfall.Presentation
             if (s.Battery != null) return $"[E] {Def.Name} — {s.Battery.StoredJoules / 1000:0}/{Def.Battery.CapacityKJ:0} kJ{own}";
             if (Def.PowerNode != null) return $"{Def.Name} — grid {s.Power?.NetworkId}{own}";
             if (Def.LightningRod != null) return $"{Def.Name} — guards structures within {Def.LightningRod.Radius:0} m from lightning{own}";
+            if (Def.Id == LivestockRules.Feeder)
+                return $"{named} — {LivestockRules.Left(gc.Session.Content, s)}/{Mathf.Max(1, gc.Session.Content.Items.Get(s.SourceItem)?.Animal?.Servings ?? 1)} feeds left for the animals{own}";
+            if (Def.Id == LivestockRules.WaterDish)
+                return $"[E] Pour water in the {Names.Common(named)} — {LivestockRules.Left(gc.Session.Content, s)}/{gc.Session.Content.Items.Get(s.SourceItem)?.Fluid?.CapacityMl ?? 0} ml{own}";
             // Something set down from the backpack is what it is (an alarm clock, a painting), not the building it became.
             if (!string.IsNullOrEmpty(s.SourceItem)) return $"{gc.Session.Content.Items.NameOf(s.SourceItem)}{own}";
             return $"{Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){own}";
@@ -811,6 +873,12 @@ namespace Afterfall.Presentation
             if (!s.IsComplete)
             {
                 InteractHeld(gc, 0.25f);
+                return;
+            }
+            if (Def.Id == LivestockRules.WaterDish)
+            {
+                OpResult poured = gc.FillWaterDish(this);
+                if (!poured.Ok && !string.IsNullOrEmpty(poured.Message)) gc.Toast(poured.Message, Severity.Warning);
                 return;
             }
             if (Def.IsDoor)

@@ -6199,18 +6199,21 @@
  {
   "id": "sheep_electric_shears",
   "name": "Electric Sheep Shears",
-  "description": "Electric Sheep Shears. Clippers for a fleece, with nowhere left to plug them in.",
-  "category": "Salvaged",
+  "description": "Electric Sheep Shears. Battery clippers for a fleece: ten sheep to a set of fresh batteries, and they shear closer than hand shears (one more wool).",
+  "category": "Tool",
   "family": "household",
   "subcategory": "consumable",
   "rarity": "common",
   "reference": [
    "Base.SheepElectricShears"
   ],
-  "handling": "light",
+  "handling": "one_hand",
   "maxStack": 1,
   "weight": 1.2,
   "maxDurability": 0,
+  "tags": [
+   "tool"
+  ],
   "icon": "ES",
   "color": "#D9CFB8",
   "art": {
@@ -6233,7 +6236,24 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "tool": {
+   "type": "Weapon",
+   "damage": 3,
+   "cooldown": 0.6,
+   "range": 1.4,
+   "swing": "Bash",
+   "twoHanded": false,
+   "knockback": 0.4,
+   "critChance": 0.05,
+   "staminaCost": 5.3,
+   "wearPerUse": 1,
+   "actions": [
+    "shear"
+   ],
+   "charges": 10,
+   "recharge": "battery_box"
+  }
  },
  {
   "id": "silver_coin",

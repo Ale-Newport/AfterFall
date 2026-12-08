@@ -172,6 +172,9 @@ namespace Afterfall.Persistence
         public bool Touched { get; set; }
         public string SourceItem { get; set; } = "";
         public int SourceDurability { get; set; } = -1;
+
+        /// <summary>The state of the item it was set up from (a feed bag's servings eaten, a dish's water); null when fresh.</summary>
+        public ItemStateDto SourceState { get; set; }
         public string Finish { get; set; } = "";
         public double CheckedHour { get; set; }
         public double FuseAt { get; set; } = -1.0;
@@ -210,6 +213,31 @@ namespace Afterfall.Persistence
 
         /// <summary>A read in progress (absent when not reading, and in saves from before reading).</summary>
         public ReadingState Reading { get; set; }
+    }
+
+    /// <summary>A head of livestock (<c>AnimalState</c>).</summary>
+    public sealed class AnimalDto
+    {
+        public long Id { get; set; }
+        public string Kind { get; set; } = "";
+        public string Name { get; set; } = "";
+        public string SeedKey { get; set; } = "";
+        public Vec3 Position { get; set; }
+        public float Yaw { get; set; }
+        public Vec3 Home { get; set; }
+        public bool Kept { get; set; }
+        public bool Led { get; set; }
+        public string Leash { get; set; } = "";
+        public string BowTie { get; set; } = "";
+        public float Fed { get; set; } = 1f;
+        public float Watered { get; set; } = 1f;
+        public float Fleece { get; set; }
+        public double NeglectHours { get; set; }
+        public string Activity { get; set; } = "";
+        public Vec3 MoveTarget { get; set; }
+        public long Target { get; set; }
+        public double Until { get; set; }
+        public int Steps { get; set; }
     }
 
     public sealed class VehicleDto
@@ -431,6 +459,9 @@ namespace Afterfall.Persistence
         public NavigationDto Navigation { get; set; }
 
         public List<VehicleDto> Vehicles { get; set; } = new List<VehicleDto>();
+
+        /// <summary>Livestock (null in saves made before there was any: the world's are seeded on load).</summary>
+        public List<AnimalDto> Animals { get; set; } = new List<AnimalDto>();
     }
 
     public sealed class SaveFile

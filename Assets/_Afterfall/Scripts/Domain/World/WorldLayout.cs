@@ -319,6 +319,24 @@ namespace Afterfall.Domain.World
         public Dictionary<string, float> Skills { get; } = new Dictionary<string, float>();
     }
 
+    /// <summary>An animal the world puts in a field (a sheep at a farm), made once per world by its key.</summary>
+    public sealed class AnimalSeed
+    {
+        public string Key { get; set; } = "";
+
+        /// <summary>Its kind (<c>AnimalKinds</c>).</summary>
+        public string Kind { get; set; } = "sheep";
+
+        /// <summary>Its name ("" for one picked from the kind's names by the key).</summary>
+        public string Name { get; set; } = "";
+
+        public Vec3 Position { get; set; }
+        public float Yaw { get; set; }
+
+        /// <summary>0..1: how much fleece it has grown.</summary>
+        public float Fleece { get; set; } = 1f;
+    }
+
     /// <summary>Generated static description of the playable region.</summary>
     public sealed class WorldLayout
     {
@@ -338,6 +356,9 @@ namespace Afterfall.Domain.World
         public List<NodeSeed> Nodes { get; } = new List<NodeSeed>();
         public List<ContainerSeed> Containers { get; } = new List<ContainerSeed>();
         public List<SurvivorSeed> Survivors { get; } = new List<SurvivorSeed>();
+
+        /// <summary>Livestock in the fields (keyed; a chunked world's are in its chunks).</summary>
+        public List<AnimalSeed> Animals { get; } = new List<AnimalSeed>();
         public List<FixtureSeed> Fixtures { get; } = new List<FixtureSeed>();
         public List<PlacedPlan> Plans { get; } = new List<PlacedPlan>();
         public List<VehicleSeed> Vehicles { get; } = new List<VehicleSeed>();

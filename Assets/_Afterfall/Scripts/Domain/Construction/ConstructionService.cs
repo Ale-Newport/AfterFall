@@ -328,6 +328,8 @@ namespace Afterfall.Domain.Construction
             structure = StructureFactory.Create(_world, def, position, yaw, StructureState.Blueprint);
             structure.SourceItem = taken.ItemId;
             structure.SourceDurability = item.HasDurability ? taken.Durability : -1;
+            // What the item holds or has used comes back with it (a feed bag's servings, the water in a dish).
+            structure.SourceState = ItemState.Normalize(taken.State);
             structure.CheckedHour = _world.Clock.GameHours;
             _world.AddStructure(structure);
             _bus?.Publish(new BuildingPlaced(structure.Id, def.Id));
@@ -360,8 +362,9 @@ namespace Afterfall.Domain.Construction
             if (s.Storage != null && to != null) InventoryTransfers.TransferAll(s.Storage, to);
             SpillContents(s);
             bool durable = _content.Items.TryGet(s.SourceItem, out ItemDefinition item) && item.HasDurability;
-            bool kept = to != null && to.TryAdd(s.SourceItem, 1, durable ? s.SourceDurability : -1);
-            if (!kept) CreateDrop(new List<ItemStack> { new ItemStack(s.SourceItem, 1, durable ? s.SourceDurability : 0) }, s.Position, "The " + name, false);
+            ItemState state = ItemState.Normalize(s.SourceState);
+            bool kept = to != null && to.TryAdd(s.SourceItem, 1, durable ? s.SourceDurability : -1, state);
+            if (!kept) CreateDrop(new List<ItemStack> { new ItemStack(s.SourceItem, 1, durable ? s.SourceDurability : 0, null, state) }, s.Position, "The " + name, false);
             _world.RemoveStructure(s.Id);
             _bus?.Publish(new BuildingRemoved(s.Id, s.DefId, "packed up"));
             string done = item != null && FurnitureRules.OnWall(item.Furniture) ? "Took down" : "Packed up";

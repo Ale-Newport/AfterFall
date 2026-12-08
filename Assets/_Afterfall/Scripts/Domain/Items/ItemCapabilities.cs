@@ -333,6 +333,24 @@ namespace Afterfall.Domain.Items
         public string Form { get; set; } = "leafy";
     }
 
+    /// <summary>
+    /// Something for keeping animals (<c>LivestockRules</c>): feed set down for them to eat from (<see cref="Servings"/> to a
+    /// bag), a dish set down full of water, a leash to lead one on, or a bow tie for a prize animal.
+    /// </summary>
+    public sealed class AnimalSupplyStats
+    {
+        /// <summary><see cref="Feed"/>, <see cref="Water"/>, <see cref="Leash"/> or <see cref="Dress"/>.</summary>
+        public string Use { get; set; } = Feed;
+
+        /// <summary>For feed: how many times an animal eats its fill from one.</summary>
+        public int Servings { get; set; } = 1;
+
+        public const string Feed = "feed";
+        public const string Water = "water";
+        public const string Leash = "leash";
+        public const string Dress = "dress";
+    }
+
     /// <summary>Something put on a growing crop: fertiliser feeds it, mulch keeps its soil moist, a spray or repellent keeps pests off it.</summary>
     public sealed class GardenStats
     {
@@ -456,6 +474,9 @@ namespace Afterfall.Domain.Items
             new ComfortKind("fitness", 1f, "somewhere to keep fit"),
             new ComfortKind("infirmary", 1f, "a sickbay with proper equipment"),
             new ComfortKind("ventilation", 1f, "fresh air from a fan that runs", true),
+            // Animals kept at the settlement (LivestockRules), not kept in store.
+            new ComfortKind("animals", 2f, "animals to look after"),
+            new ComfortKind("prize_animal", 1f, "a prize animal in a bow tie", false, "animals"),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>

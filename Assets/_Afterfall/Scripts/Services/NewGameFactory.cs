@@ -93,6 +93,8 @@ namespace Afterfall.Services
             // them, such as survivors' errands) stays as it was before clothing could be worn.
             player.Worn = new Inventory(world.Ids.Allocate(), content.Items, PlayerState.WornSlots, 0f, null, "Worn");
             world.RegisterInventory(player.Worn, player.Id);
+            // Livestock came after clothing, so their ids follow everything seeded before them.
+            WorldSeeding.EnsureAnimals(world);
             world.Exploration.Reveal(player.Position, GameSession.RevealRadius);
             return session;
         }

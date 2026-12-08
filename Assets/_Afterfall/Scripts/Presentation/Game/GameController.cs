@@ -138,6 +138,7 @@ namespace Afterfall.Presentation
             Sync.Initialize(this);
             Doors = new DoorTraffic(this);
             Session.Colony.Movement = new NavColonistMovement(this);
+            Session.Animals.Movement = new NavAnimalMovement(this);
             yield return null;
 
             Vector3 spawn = Session.Player.Position.ToUnity();
@@ -491,8 +492,26 @@ namespace Afterfall.Presentation
                 Toast(locked.Message, locked.Ok ? Severity.Info : Severity.Warning);
             }
 
-            // R with a firearm (not at a door or a vehicle, which R locks or opens): reload or clear a jam.
-            if (i.Rotate.WasPressedThisFrame() && Session.HeldFirearm != null && !(_target is VehicleView) && !(_target is StructureView rd && rd.Def.IsDoor))
+            // R at an animal shears it; holding X unties its bow tie.
+            if (_target is AnimalView beast)
+            {
+                if (i.Rotate.WasPressedThisFrame()) Warn(ShearAnimal(beast));
+                if (i.Deconstruct.IsPressed() && Session.World.Animals.TryGetValue(beast.Id, out Afterfall.Domain.Animals.AnimalState worn) && worn.BowTie.Length > 0)
+                {
+                    _demolishHold += Time.deltaTime;
+                    CurrentPrompt = $"Untying the bow tie… {Mathf.Clamp01(_demolishHold / 0.6f) * 100:0}%";
+                    if (_demolishHold >= 0.6f)
+                    {
+                        _demolishHold = 0f;
+                        OpResult untied = Session.UndressAnimal(beast.Id);
+                        Toast(untied.Message, untied.Ok ? Severity.Info : Severity.Warning);
+                    }
+                    return;
+                }
+            }
+
+            // R with a firearm (not at a door, a vehicle or an animal, which R locks, opens or shears): reload or clear a jam.
+            if (i.Rotate.WasPressedThisFrame() && Session.HeldFirearm != null && !(_target is VehicleView) && !(_target is AnimalView) && !(_target is StructureView rd && rd.Def.IsDoor))
                 Warn(Reload());
             if (i.Lights.WasPressedThisFrame()) ToggleCarriedLight();
 

@@ -70,6 +70,12 @@ namespace Afterfall.Domain.Construction
         /// <summary>That item's durability (-1: none or full).</summary>
         public int SourceDurability { get; set; } = -1;
 
+        /// <summary>
+        /// That item's state, kept while it is set down and given back with it (a feed bag's servings eaten, the water in an
+        /// animal's dish); null for a fresh item.
+        /// </summary>
+        public Items.ItemState SourceState { get; set; }
+
         /// <summary>A wall's finish on its inside face (paint, wallpaper, plaster; <c>WallFinishRules</c>), or "".</summary>
         public string Finish { get; set; } = "";
 

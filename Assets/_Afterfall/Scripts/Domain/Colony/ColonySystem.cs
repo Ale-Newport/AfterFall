@@ -300,6 +300,8 @@ namespace Afterfall.Domain.Colony
                 }
             // Furniture counts where it stands, near the settlement's storage: a chair in a crate is no seat.
             FurnitureRules.Gather(_world, _content, storages, comforts);
+            // Animals kept there, a prize one in a bow tie.
+            Afterfall.Domain.Animals.LivestockRules.Gather(_world, storages, comforts);
             // A washroom needs running water: a water pump with power near the storage.
             if (FurnitureRules.HasRunningWater(_world, _content, storages, PumpRuns)) comforts.Add(ComfortStats.RunningWater);
             bool powered = SettlementPowered != null && SettlementPowered();

@@ -43,12 +43,15 @@ IMPLEMENTED_SYSTEMS |= {"radio", "power"}
 # Smoke masks and the filters fitted in them (MaskRules).
 IMPLEMENTED_SYSTEMS |= {"mask", "filter"}
 FUEL_TOOL_ACTIONS = {"siphon", "pour"}
+# Animal husbandry (LivestockRules): sheep led home on a leash, fed and watered at the settlement, sheared for wool.
+IMPLEMENTED_SYSTEMS |= {"animals"}
+ANIMAL_TOOL_ACTIONS = {"shear"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS | ANIMAL_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS | ANIMAL_TOOL_ACTIONS
 
 # The kitchen's tools by item key and the actions they do.
 KITCHEN_TOOLS = {
@@ -3637,6 +3640,32 @@ UTILITY = {
 }
 for _k, _v in UTILITY.items():
     ODDS.setdefault(_k, {}).update(_v)
+
+# Batch 36: animal husbandry (LivestockRules). A leash leads a sheep home and, let off the lead at the settlement, it is kept
+# there; a feed bag and a water dish are set down where it lives and it eats and drinks from them; shears take its grown
+# fleece as wool (the electric ones on batteries, one more wool and no wear); a bow tie makes a prize of it.
+HUSBANDRY = {
+    "animal_feed_bag": {"stack": 1, "animal": {"use": "feed", "servings": 12}, "deploys": "placed_feeder", "needs": ["animals"],
+                        "desc": "Animal Feed Bag. A sack of pellets: set down open where the settlement's animals live, it feeds a "
+                                "sheep its fill twelve times."},
+    "water_dish": {"stack": 1, "animal": {"use": "water"}, "deploys": "placed_water_dish", "needs": ["animals"], "art_p": {"r": 0.1, "h": 0.05},
+                   "fluid": {"capacityMl": 1600, "accepts": ["water"], "sipMl": 250},
+                   "desc": "Water Dish. A steel bowl for an animal's water: filled and set down where the settlement's animals live, "
+                           "it waters a sheep four times. Pour more in from a bottle or a bucket."},
+    "leash": {"animal": {"use": "leash"}, "needs": ["animals"],
+              "desc": "Leash. A nylon lead with a clip at one end: clipped to a sheep's collar, it leads the sheep after you. Let it "
+                      "off the lead at the settlement and it is kept there."},
+    "animal_bowtie": {"animal": {"use": "dress"}, "needs": ["animals"],
+                      "desc": "Animal Bow Tie. For a prize animal at a fair: tied on a sheep kept at the settlement, it makes the "
+                              "place proud of it."},
+    "sheep_shears": {"desc": "Sheep Shears. Spring-steel blades on a bow: they shear a sheep's grown fleece off as wool."},
+    "sheep_shears_forged": {"desc": "Forged Sheep Shears. Hand-forged blades on a bow: they shear a sheep's grown fleece off as wool."},
+    "sheep_electric_shears": {"tool": ["shear"], "tool_charge": (10, "battery_box"), "needs": ["tool:shear"],
+                              "desc": "Electric Sheep Shears. Battery clippers for a fleece: ten sheep to a set of fresh batteries, "
+                                      "and they shear closer than hand shears (one more wool)."},
+}
+for _k, _v in HUSBANDRY.items():
+    ODDS.setdefault(_k, {}).update(_v)
 # The pipe is a comfort like the others now that comforts are kept: it no longer waits for smoking.
 ODDS["smoking_pipe"].pop("needs", None)
 
@@ -3711,10 +3740,17 @@ def finish(c, it, needs):
         it["fireStarter"] = {"uses": uses, "reliability": rel, "refill": ""}
         it["tags"] = sorted((set(it.get("tags") or []) - {"utensil"}) | {"fire"})
     if "fluid" in fix:
-        it["fluid"] = {"capacityMl": fix["fluid"], "accepts": ["water", "drink"], "sipMl": 250}
+        f = fix["fluid"]
+        it["fluid"] = dict(f) if isinstance(f, dict) else {"capacityMl": f, "accepts": ["water", "drink"], "sipMl": 250}
+    if "animal" in fix:
+        it["animal"] = dict(fix["animal"])
     if "tool" in fix:
         _as_tool(it, fix["tool"])
         needs = [f"tool:{a}" for a in fix["tool"]]
+    if "tool_charge" in fix:
+        # A battery tool runs flat rather than wearing out (ToolStats.Charges, Recharge).
+        it["tool"]["charges"], it["tool"]["recharge"] = fix["tool_charge"]
+        it["maxDurability"] = 0
     if "comfort" in fix:
         needs = as_comfort(it, fix["comfort"])
     if "needs" in fix:

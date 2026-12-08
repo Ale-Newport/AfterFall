@@ -1677,5 +1677,41 @@
     "buildable": false,
     "fromItem": true,
     "mount": "wall"
+  },
+  {
+    "id": "placed_feeder",
+    "name": "Feed Bag",
+    "description": "A bag of animal feed set down open where the settlement's animals live: a kept animal within 20 m of it walks over and eats its fill when it is hungry, until the bag is empty. Hold X to pack it up again.",
+    "category": "Farming",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 20,
+    "sizeX": 0.6,
+    "sizeY": 0.45,
+    "sizeZ": 0.4,
+    "visual": "animal_supply",
+    "color": "#B8996B",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 25,
+    "buildable": false,
+    "fromItem": true
+  },
+  {
+    "id": "placed_water_dish",
+    "name": "Water Dish",
+    "description": "A dish of water set down where the settlement's animals live: a kept animal within 20 m of it walks over and drinks when it is thirsty. Pour water in from a bottle or a bucket. Hold X to pack it up again.",
+    "category": "Farming",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 20,
+    "sizeX": 0.5,
+    "sizeY": 0.12,
+    "sizeZ": 0.5,
+    "visual": "animal_supply",
+    "color": "#B8BCC2",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 25,
+    "buildable": false,
+    "fromItem": true
   }
 ]

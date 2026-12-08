@@ -257,6 +257,9 @@ NEED_EVIDENCE.update({"tool:tow": "tow"})
 NEED_EVIDENCE.update({"mask": "mask", "filter": "filter"})
 NEED_EVIDENCE.update({"whistle": "whistle", "purify": "purify", "device": "device", "extinguish": "extinguish"})
 NEED_EVIDENCE.update({"camera": "camera", "umbrella": "umbrella", "furniture": "furniture"})
+# Animal supplies are proven at a pasture: a leash leads a sheep home, feed and a water dish set down feed and water it, a bow
+# tie makes it a prize; shears by shearing a grown fleece off as wool.
+NEED_EVIDENCE.update({"animals": "animals", "tool:shear": "shear"})
 
 
 def implemented(m, caps=None):

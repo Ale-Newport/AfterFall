@@ -113,6 +113,8 @@ namespace Afterfall.Services
             };
             Zombies.Obscured = Devices.Obscures;
             Scheduler.Register(Devices, 10);
+            CreateAnimals();
+            Scheduler.Register(Animals, 4);
             Scheduler.RestorePhases(World.TickPhases);
 
             // A chunked world makes its surroundings now, so the first frame has ground, loot and trees.

@@ -38,6 +38,8 @@ namespace Afterfall.Presentation
         private Transform _colonistsRoot;
         private readonly Dictionary<EntityId, VehicleView> _vehicles = new Dictionary<EntityId, VehicleView>();
         private Transform _vehiclesRoot;
+        private readonly Dictionary<EntityId, AnimalView> _animals = new Dictionary<EntityId, AnimalView>();
+        private Transform _animalsRoot;
         private int _version = -1;
         private float _zombieScan;
 
@@ -55,6 +57,7 @@ namespace Afterfall.Presentation
             _zombiesRoot = Root("Infected");
             _colonistsRoot = Root("Survivors");
             _vehiclesRoot = Root("Vehicles");
+            _animalsRoot = Root("Livestock");
             _streamNodes = gc.Session.World.Layout.Size > 600f;
             _nodeFocus = NodeFocus();
             Reconcile();
@@ -69,6 +72,8 @@ namespace Afterfall.Presentation
 
         public ZombieView ZombieViewOf(EntityId id) => _zombies.TryGetValue(id, out ZombieView v) ? v : null;
         public VehicleView VehicleViewOf(EntityId id) => _vehicles.TryGetValue(id, out VehicleView v) ? v : null;
+        public AnimalView AnimalViewOf(EntityId id) => _animals.TryGetValue(id, out AnimalView v) ? v : null;
+        public IReadOnlyDictionary<EntityId, AnimalView> Animals => _animals;
         public IEnumerable<VehicleView> Vehicles => _vehicles.Values;
         public StructureView StructureViewOf(EntityId id) => _structures.TryGetValue(id, out StructureView v) ? v : null;
 
@@ -85,6 +90,7 @@ namespace Afterfall.Presentation
                     kv.Value.RefreshPadlock(s, _gc.Session.Content.Items);
                     kv.Value.RefreshDevice(s, _gc.Session.Content, dt);
                     kv.Value.RefreshFurniture(s, _gc.Session.Content);
+                    kv.Value.RefreshAnimalSupply(s, _gc.Session.Content);
                 }
 
             if (_streamNodes)
@@ -108,6 +114,7 @@ namespace Afterfall.Presentation
             {
                 _zombieScan = 0.5f;
                 SyncZombieViews();
+                SyncAnimalViews();
             }
         }
 
@@ -120,6 +127,8 @@ namespace Afterfall.Presentation
                 if (z != null && z.Agent != null && z.Agent.enabled) z.Agent.enabled = false; // re-placed by the view next frame
             foreach (ColonistView c in _colonists.Values)
                 if (c != null && c.Agent != null && c.Agent.enabled) c.Agent.enabled = false;
+            foreach (AnimalView a in _animals.Values)
+                if (a != null && a.Agent != null && a.Agent.enabled) a.Agent.enabled = false;
         }
 
         /// <summary>The survivor in world coordinates (node positions are world positions).</summary>
@@ -287,6 +296,34 @@ namespace Afterfall.Presentation
             }
 
             SyncZombieViews();
+            SyncAnimalViews();
+        }
+
+        /// <summary>Livestock has a body within this distance of the survivor (and always the one on the lead).</summary>
+        public const float AnimalViewRadius = 180f;
+
+        private void SyncAnimalViews()
+        {
+            WorldState w = _gc.Session.World;
+            Vector3 player = w.Player.Position.ToUnity();
+            List<EntityId> remove = null;
+            foreach (KeyValuePair<EntityId, AnimalView> kv in _animals)
+            {
+                if (w.Animals.TryGetValue(kv.Key, out Afterfall.Domain.Animals.AnimalState a) && (a.Led || Vector3.Distance(a.Position.ToUnity(), player) <= AnimalViewRadius + 20f)) continue;
+                (remove ??= new List<EntityId>()).Add(kv.Key);
+            }
+            if (remove != null)
+                foreach (EntityId id in remove)
+                {
+                    if (_animals[id] != null) Destroy(_animals[id].gameObject);
+                    _animals.Remove(id);
+                }
+            foreach (Afterfall.Domain.Animals.AnimalState a in w.Animals.Values)
+            {
+                if (_animals.ContainsKey(a.Id)) continue;
+                if (!a.Led && Vector3.Distance(a.Position.ToUnity(), player) > AnimalViewRadius) continue;
+                _animals[a.Id] = AnimalView.Create(_animalsRoot, a, _gc);
+            }
         }
 
         private void CreateStructureView(Structure s)

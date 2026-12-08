@@ -67,6 +67,7 @@ its id.
 | `tackle` | `TackleStats` | fishing tackle: a rod or a net (cast from the water's edge), a hook or a lure (a rod's line), a float, bait; the chance each adds to a cast and how often a hook or lure is lost | `FishingRules` (see "The outdoors" below) |
 | `trap` | `TrapStats` | a trap: what it catches, the mean game hours to a catch when baited, the structure it becomes when set | `TrapRules`, `TrapSystem` |
 | `camp` | `CampStats` | a sleeping bag or a tent: the structure it becomes when laid out or pitched, the morale a colonist sleeping in it gets | `CampRules`, `ConstructionService.PlaceFromItem/PackUp` |
+| `animal` | `AnimalSupplyStats` | an animal supply: feed (its servings), a water dish, a leash or something an animal wears (a bow tie) | `LivestockRules` (see "Livestock" below) |
 | `art` | `ItemArt` | the shape archetype and parameters of its model and icon | item model kit |
 | `loot` | `ItemLoot[]` | where it turns up: loot context (a loot table id), weight, amount | catalogue loot pass |
 
@@ -86,7 +87,8 @@ stack; values stay in range; returned items, fluids, technologies, recipes and l
 - `Name`, `Repairs`.
 - `Rounds`, `Magazine`, `Jammed`, `Parts`: a firearm's rounds (in it, or in the magazine inserted), the
   magazine inserted, whether it is jammed, and the accessories fitted; a magazine's rounds.
-- `Spent` (0..1 of a light's battery or fuel, or of a fire starter's uses) and `On` (a light switched on).
+- `Spent` (0..1 of a light's battery or fuel, of a fire starter's uses, of electric shears' batteries or of a feed
+  bag's servings) and `On` (a light switched on).
 
 Stacks merge only when `ItemState.StackKey` matches (everything but the creation time). Merged food takes
 the quantity-weighted average age. `Inventory.SpaceFor(id, state)` and `CanFitStacks` count only stacks
@@ -171,7 +173,7 @@ seed (a planter bed's seed potatoes) keeps the bed's `farm` values, so older gam
   seed in storage.
 
 Seed packets are opened (a recipe) for their seeds; sunflower heads and poppies break down into seeds and
-pods. Animal husbandry (feed, brains, leashes, pet bowls) is not a system yet and those items wait.
+pods. Animal feed, leashes and water dishes are for livestock (see "Livestock" below); animal brains tan hides.
 
 ## Tools in crafting
 
@@ -468,6 +470,8 @@ the kind's points and the colonist names it among their reasons (`ComfortStats.K
 | instrument_kit | 1 | picks, sticks and a tuning fork for the instruments | a guitar pick, a drum stick, a tuning fork; **with an instrument in store** |
 | tobacco | 2 | tobacco for the smokers | cigarettes (single, rolled, packs, cartons), cigars, cigarillos, loose, chewing and pipe tobacco, cured leaves |
 | pipes | 1 | a pipe to smoke, with tobacco for it | pipes, a tin-can pipe; **with tobacco in store** |
+| animals | 2 | animals to look after | no item: a sheep kept at the settlement, within 39 m of one of its stores (see "Livestock") |
+| prize_animal | 1 | a prize animal in a bow tie | an animal bow tie on a kept sheep; **with animals** |
 
 The settlement **has power** while any of its power networks has a fuelled generator running or charged batteries
 (`ColonySystem.SettlementPowered`); a powered comfort in store without it is not named, and goes again when the fuel runs
@@ -701,6 +705,45 @@ The tools these recipes need have their own models: clay tools (wire loops, carv
 a heading tool, an antler knapping tool, an oil press, a spike puller, a draw plate, bellows, a mortar and pestle
 (stone, ceramic) and a sharpened stake; zip ties are a material.
 
+## Livestock
+
+Sheep (`Domain/Animals/Livestock.cs`: `AnimalState` in `WorldState.Animals`, saved as `AnimalDto`) graze by the farms:
+`WorldGenerator.PlaceFlock` puts a flock round a point from its own random stream (`animals:<place>`), each sheep keyed
+`animal:<place>:<n>` with a fleece 65–100 % grown, after everything else so nothing generated before moves. The valley
+has three at Dawson Farm; the region adds three at Miller Farm and three at Coldwater Farm; the basin has the region's and flocks on
+High Tor on the moor (4), Oxley (3), Cragholm (3) and Ashby Cross (2), seeded with their chunk. A new game makes them
+after the survivor's clothing, so every older id is unchanged; a save from before there were animals gets the same
+flock on load (`WorldSeeding.EnsureAnimals`, and once per chunk already seeded in the basin).
+
+`AnimalSystem` (4 Hz) runs each sheep's day through `LivestockRules.Step`:
+
+- **On the lead** (`Lead`, `LetGo`): an item with `animal.use` `leash` from the backpack clips on; one sheep at a time.
+  It follows to 2.2 m, walking, trotting (3.2 m/s) or running (7.6 m/s) to keep up. Over 16 m ahead, or in a vehicle,
+  the lead slips: the leash stays on the collar (taken up again with none in the backpack). Let go within 30 m of a
+  complete store the survivor built (`AtSettlement`), the sheep is **kept**; elsewhere it is a stray that grazes where it
+  stands, needing nothing.
+- **Needs**: a kept sheep's `Fed` falls to 0 over 16 game hours and `Watered` over 10. Below half, it walks to the
+  nearest **feeder** (`placed_feeder`, from an item with `animal.use` `feed` and its servings) or **water dish**
+  (`placed_water_dish`, from an item with `animal.use` `water` and a fluid block that holds water) within 20 m of its home
+  that has some left, eats or drinks for 6 s and goes back to grazing. A serving is a `Spent` step of the feeder's
+  `Structure.SourceState` (the bag is gone with its last); a drink is 400 ml of the dish's fluid. Set-down items keep
+  their state (`ConstructionService.PlaceFromItem` stores it, `PackUp` gives it back). The dish is filled at [E] from
+  the first vessel of water carried, else a bottle of water (500 ml, leaving an empty bottle). A day with neither food
+  nor water (`NeglectLimitHours`) and the sheep wanders off 45 m and is a stray again.
+- **Fleece** grows over three game days while kept and cared for, half as fast for a stray. `Shear` needs at least a
+  quarter grown and a tool with the action `shear` in the backpack: sheep shears and forged shears wear like any tool;
+  electric shears (`tool.charges` 10, `tool.recharge` `battery_box`) spend a tenth of their batteries a sheep, refuse
+  when flat ("fit a Box of Batteries"), are refitted with the backpack's "Fresh batteries" (`LightRules.Refill`) and
+  shear one more wool. A full fleece is four `wool`, which spins into yarn.
+- **Comforts**: `LivestockRules.Gather` adds `animals` for a kept sheep within 39 m of a settlement store (30 m plus the
+  pen) and `prize_animal` when one wears an item with `animal.use` `dress` (the bow ties, `Dress`, `Undress`).
+
+In the scene (`AnimalView`, `NavAnimalMovement`) a sheep is code art in parts on the NavMesh: a fleece that shrinks as
+it is shorn, a head that goes down to graze, eat and drink, legs that walk and trot, a collar and a leash to the
+survivor's hand (or trailing), and a bow tie in the item's colour. It has a trigger to aim at and no solid collider. [E]
+leads or lets go, [R] shears (crouched at its side; the wool comes at the contact moment), Hold X unties a bow tie; a
+bow tie is tied on from the backpack's "Tie it on". The feeder shows a heap of feed and the dish its water level.
+
 ## Art
 
 Every item model and icon is generated by code (`Presentation/Art/Items`, no UnityEngine, so the same
@@ -795,7 +838,12 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   up each barricade carried in the backpack as a defensive structure in the infected's way that takes their blows, then
   folding it up again (`deploy`); putting each paint, wallpaper and plaster on a wall from inside the room, with the
   paste used up and the bucket given back (`finish`), and finishing a wall with each paintbrush (`paint`) and trowel
-  (`plaster`), which wears;
+  (`plaster`), which wears; at a pasture (a settlement with a colonist, a crate and a sheep), leading the sheep home 40 m
+  on each leash and letting it go there to keep it, setting down each feed bag and water dish, filling the dish from
+  bottles of water, seeing a hungry or thirsty sheep eat or drink from it, and packing it up with what is left, and tying
+  each bow tie on the kept sheep until the colonist is proud of a prize animal (`animals`); shearing a full fleece with
+  each pair of shears, refused without them, for four wool (five electric), the hand shears worn and the electric ones a
+  charge spent (`shear`);
 - where it comes from: the loot tables of containers that world generation places (valley and region),
   catalogue loot of those contexts, recipe outputs, resource yields, and leftovers of those;
 - what uses it: recipe inputs and building costs.
@@ -873,9 +921,9 @@ Every in-scope reference id has one status in `REFERENCE_ITEMS.csv`; only the la
 Internal reference ids (wound overlays, body parts, test items) are out of scope and listed with the
 reason. Nothing is counted as play-tested: no human play-test has happened.
 
-Needs whose system does not exist yet (animals, vehicle parts, locks, explosives, music, smoking, cosmetics,
-and tool actions such as treating wounds, lifting or towing) keep an item at VISUALIZED or lower; the
+Needs whose system does not exist yet (explosives' gunpowder and the trapper carbine, kept out of the game on purpose)
+keep an item at VISUALIZED or lower; the
 coverage report lists them per family. Firearms, ammunition, accessories, lights, fire starting, seeds,
 fertiliser, sprays, the tilling, digging and reaping tool actions, the crafting tool actions (the kitchen's
-too, wrenching and prying included), sharpening, comforts, opening tins, fishing, trapping, sleeping bags, tents and
-compasses are implemented and swept.
+too, wrenching and prying included), sharpening, comforts, opening tins, fishing, trapping, sleeping bags, tents,
+compasses, livestock supplies and shearing are implemented and swept, with every other system the batches above list.

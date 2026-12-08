@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Animals;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
@@ -419,6 +420,10 @@ namespace Afterfall.Presentation.UI
         /// <summary>What fishing tackle, a trap or camping gear does, in a line of the item's details.</summary>
         private static string OutdoorsLine(ItemDefinition d, ItemCatalog items)
         {
+            if (d.Animal != null) return AnimalLine(d);
+            if (d.Tool != null && d.Tool.Can(LivestockRules.ShearAction))
+                return "Shears: walk up to a sheep with its fleece grown and press R to shear it; the wool goes in the backpack" +
+                       (d.Tool.Charges > 0 ? $". Electric: one more wool a sheep, {d.Tool.Charges} sheep on a set of batteries" : "");
             if (d.Tackle != null)
             {
                 switch (d.Tackle.Role)
@@ -453,6 +458,25 @@ namespace Afterfall.Presentation.UI
             return "";
         }
 
+        /// <summary>What an animal supply does for the settlement's livestock (<see cref="LivestockRules"/>).</summary>
+        private static string AnimalLine(ItemDefinition d)
+        {
+            switch (d.Animal.Use)
+            {
+                case AnimalSupplyStats.Feed:
+                    return $"Animal feed: set it down where the settlement's animals are kept; a kept sheep within {LivestockRules.SupplyReach:0} m eats from it " +
+                           $"when hungry, {d.Animal.Servings} feeds a bag, and Hold X packs up what is left";
+                case AnimalSupplyStats.Water:
+                    return $"Water dish: set it down where the settlement's animals are kept and pour water into it; a kept sheep within {LivestockRules.SupplyReach:0} m " +
+                           "drinks from it when thirsty";
+                case AnimalSupplyStats.Leash:
+                    return "Leash: walk up to a sheep and press E to clip it on and lead it; walk it home to the settlement and let it go by the storage to keep it";
+                default:
+                    ComfortKind prize = ComfortStats.KindOf("prize_animal");
+                    return $"Bow tie: tie it on a sheep kept at the settlement; colonists are proud of a prize animal (morale +{prize?.Points ?? 1f:0})";
+            }
+        }
+
         /// <summary>An edged item offers Sharpen while it is dull and a whetstone or file is carried, or a bench grinder runs at hand.</summary>
         private string SharpenKey(Inventory inv, int slot, ItemDefinition d) =>
             SharpenRules.IsEdged(d) ? "|s" + (Gc.Session.CanSharpen(slot).Ok ? "1" : "0") : "";
@@ -460,7 +484,7 @@ namespace Afterfall.Presentation.UI
         /// <summary>What the gear buttons depend on: rounds, magazine, jam and accessories; a light on or spent; a fire to light.</summary>
         private string GearKey(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items)
         {
-            if (d.Firearm == null && d.Magazine == null && d.Light == null && d.FireStarter == null) return "";
+            if (d.Firearm == null && d.Magazine == null && d.Light == null && d.FireStarter == null && (d.Tool == null || d.Tool.Charges == 0)) return "";
             var sb = new System.Text.StringBuilder("|g");
             if (d.Firearm != null || d.Magazine != null) sb.Append(ItemState.StackKey(st.State));
             if (d.Light != null) sb.Append(LightRules.IsOn(st) ? "on" : "off");
@@ -541,6 +565,10 @@ namespace Afterfall.Presentation.UI
             }
             if (!string.IsNullOrEmpty(d.Light?.Refill ?? d.FireStarter?.Refill) && LightRules.Spent(st) > 0f)
                 _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            if (d.Tool != null && d.Tool.Charges > 0 && LightRules.Spent(st) > 0f)
+                _detailActions.Add(UiKit.Btn("Fresh batteries", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            if (d.Animal?.Use == AnimalSupplyStats.Dress)
+                _detailActions.Add(UiKit.Btn("Tie it on", () => Report(Gc.TieBowTie(slot)), "btn--small"));
             if (MaskRules.IsMask(d) && LightRules.Spent(st) > 0f)
                 _detailActions.Add(UiKit.Btn("Fit a filter", () => Report(Gc.Session.FitFilter(slot)), "btn--small"));
             if (d.Whistle != null)
@@ -622,6 +650,10 @@ namespace Afterfall.Presentation.UI
                 lines.Add("Effects: " + string.Join(", ", fx));
             }
             if (d.Tool != null) lines.Add($"Tool: {d.Tool.Type} · damage {d.Tool.Damage:0} · gather ×{d.Tool.GatherPower:0.#}");
+            if (d.Tool != null && d.Tool.Charges > 0)
+                lines.Add($"Batteries: {Mathf.RoundToInt((1f - LightRules.Spent(st)) * d.Tool.Charges)}/{d.Tool.Charges} shearings left");
+            if (d.Animal?.Use == AnimalSupplyStats.Feed && d.Animal.Servings > 1)
+                lines.Add($"Feed: {Mathf.Max(1, Mathf.RoundToInt((1f - LightRules.Spent(st)) * d.Animal.Servings))}/{d.Animal.Servings} feeds left");
             if (d.BurnSeconds > 0) lines.Add($"Burns for {d.BurnSeconds:0}s in a furnace");
             if (d.EnergyKJ > 0) lines.Add($"Generator fuel: {d.EnergyKJ:0} kJ");
             if (d.Wear != null)

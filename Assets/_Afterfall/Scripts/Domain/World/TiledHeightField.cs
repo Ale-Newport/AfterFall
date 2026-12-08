@@ -48,6 +48,9 @@ namespace Afterfall.Domain.World
 
         /// <summary>Survivors met in this chunk (keyed; made when the chunk is first seeded).</summary>
         public List<SurvivorSeed> Survivors { get; } = new List<SurvivorSeed>();
+
+        /// <summary>Livestock grazing in this chunk (keyed; made when the chunk is first seeded).</summary>
+        public List<AnimalSeed> Animals { get; } = new List<AnimalSeed>();
         public List<Vec3> ZombieSpawns { get; } = new List<Vec3>();
         public List<RoadPath> Streets { get; } = new List<RoadPath>();
         public List<PlacedPlan> Plans { get; } = new List<PlacedPlan>();

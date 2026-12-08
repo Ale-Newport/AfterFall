@@ -6072,7 +6072,7 @@
  {
   "id": "sheep_shears",
   "name": "Sheep Shears",
-  "description": "Sheep Shears. A tool for shearing.",
+  "description": "Sheep Shears. Spring-steel blades on a bow: they shear a sheep's grown fleece off as wool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",
@@ -6132,7 +6132,7 @@
  {
   "id": "sheep_shears_forged",
   "name": "Forged Sheep Shears",
-  "description": "Forged Sheep Shears. A tool for shearing.",
+  "description": "Forged Sheep Shears. Hand-forged blades on a bow: they shear a sheep's grown fleece off as wool.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "farming_tool",

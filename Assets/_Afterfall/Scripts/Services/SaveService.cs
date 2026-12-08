@@ -64,6 +64,7 @@ namespace Afterfall.Services
                 WorldState world = SaveSerializer.Deserialize(_store.ReadMain(slot), content, result.Warnings);
                 WorldSeeding.EnsureFixtures(world, content);
                 WorldSeeding.EnsureSurvivors(world, content);
+                WorldSeeding.EnsureAnimals(world);
                 result.Session = new GameSession(content, world);
                 return result;
             }
@@ -80,6 +81,7 @@ namespace Afterfall.Services
                     WorldState world = SaveSerializer.Deserialize(backup, content, result.Warnings);
                     WorldSeeding.EnsureFixtures(world, content);
                     WorldSeeding.EnsureSurvivors(world, content);
+                    WorldSeeding.EnsureAnimals(world);
                     result.Session = new GameSession(content, world);
                     result.RecoveredFromBackup = true;
                     result.Warnings.Add("Main save was damaged (" + ex.Message + "); loaded the previous backup.");

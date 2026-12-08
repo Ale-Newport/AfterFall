@@ -115,6 +115,13 @@ namespace Afterfall.Persistence
                     TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability
                 });
             }
+            foreach (Afterfall.Domain.Animals.AnimalState a in Sorted(w.Animals))
+                dto.Animals.Add(new AnimalDto
+                {
+                    Id = a.Id.Value, Kind = a.Kind, Name = a.Name, SeedKey = a.SeedKey, Position = a.Position, Yaw = a.Yaw, Home = a.Home, Kept = a.Kept, Led = a.Led,
+                    Leash = a.Leash, BowTie = a.BowTie, Fed = a.Fed, Watered = a.Watered, Fleece = a.Fleece, NeglectHours = a.NeglectHours,
+                    Activity = a.Activity.ToString(), MoveTarget = a.MoveTarget, Target = a.Target.Value, Until = a.Until, Steps = a.Steps
+                });
             MapNavigation nav = w.Navigation;
             dto.Navigation = new NavigationDto { HasWaypoint = nav.HasWaypoint, Waypoint = nav.Waypoint, WaypointLabel = nav.WaypointLabel };
             foreach (MapMarker m in nav.Markers)
@@ -168,6 +175,7 @@ namespace Afterfall.Persistence
                 Touched = s.Touched,
                 SourceItem = s.SourceItem ?? "",
                 SourceDurability = s.SourceDurability,
+                SourceState = ToDto(s.SourceState),
                 Finish = s.Finish ?? "",
                 CheckedHour = s.CheckedHour,
                 FuseAt = s.FuseAt,
@@ -304,6 +312,7 @@ namespace Afterfall.Persistence
                     Touched = sd.Touched,
                     SourceItem = sd.SourceItem ?? "",
                     SourceDurability = sd.SourceDurability,
+                    SourceState = FromDto(sd.SourceState, content, warnings, "a structure's " + (sd.SourceItem ?? "item"), 0),
                     Finish = sd.Finish ?? "",
                     CheckedHour = sd.CheckedHour,
                     FuseAt = sd.FuseAt,
@@ -520,6 +529,23 @@ namespace Afterfall.Persistence
                 w.AddVehicle(v);
             }
             if (w.Player != null && w.Player.InVehicle && !w.Vehicles.ContainsKey(w.Player.VehicleId)) w.Player.VehicleId = EntityId.None;
+            foreach (AnimalDto ad in dto.Animals ?? new List<AnimalDto>())
+            {
+                if (Afterfall.Domain.Animals.AnimalKinds.Get(ad.Kind) == null)
+                {
+                    warnings?.Add($"Removed an animal of unknown kind '{ad.Kind}'.");
+                    continue;
+                }
+                var a = new Afterfall.Domain.Animals.AnimalState
+                {
+                    Id = new EntityId(ad.Id), Kind = ad.Kind, Name = ad.Name ?? "", SeedKey = ad.SeedKey ?? "", Position = ad.Position, Yaw = ad.Yaw,
+                    Home = ad.Home, Kept = ad.Kept, Led = ad.Led, Leash = KnownItem(content, ad.Leash, "leash", warnings), BowTie = KnownItem(content, ad.BowTie, "bow tie", warnings),
+                    Fed = ad.Fed, Watered = ad.Watered, Fleece = ad.Fleece, NeglectHours = ad.NeglectHours,
+                    Activity = Enum.TryParse(ad.Activity, out Afterfall.Domain.Animals.AnimalActivity act) ? act : Afterfall.Domain.Animals.AnimalActivity.Grazing,
+                    MoveTarget = ad.MoveTarget, Target = new EntityId(ad.Target), Until = ad.Until, Steps = ad.Steps
+                };
+                w.AddAnimal(a);
+            }
             // The tower's side of each tow is rebuilt from the towed vehicle's; a tow to a vehicle that is gone is let go.
             foreach (var v in w.Vehicles.Values)
             {
@@ -730,6 +756,15 @@ namespace Afterfall.Persistence
         }
 
         // ================================================================== helpers
+
+        /// <summary>An item id an animal wears, or "" (with a warning) when the catalogue no longer has it.</summary>
+        private static string KnownItem(ContentDatabase content, string id, string what, List<string> warnings)
+        {
+            if (string.IsNullOrEmpty(id)) return "";
+            if (content.Items.TryGet(id, out _)) return id;
+            warnings?.Add($"An animal's {what} '{id}' is no longer in the catalogue.");
+            return "";
+        }
 
         private static List<T> Sorted<T>(Dictionary<EntityId, T> dict)
         {

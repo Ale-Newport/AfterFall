@@ -129,6 +129,9 @@ namespace Afterfall.Domain.World
         /// <summary>Vehicles in the world (abandoned, claimed or spawned).</summary>
         public Dictionary<EntityId, Afterfall.Domain.Vehicles.VehicleState> Vehicles { get; } = new Dictionary<EntityId, Afterfall.Domain.Vehicles.VehicleState>();
 
+        /// <summary>Livestock: strays grazing where the world put them, and the settlement's own.</summary>
+        public Dictionary<EntityId, Afterfall.Domain.Animals.AnimalState> Animals { get; } = new Dictionary<EntityId, Afterfall.Domain.Animals.AnimalState>();
+
         /// <summary>Areas marked in the strategic view where colonists gather resources.</summary>
         public Dictionary<EntityId, WorkZone> WorkZones { get; } = new Dictionary<EntityId, WorkZone>();
         public TechnologyState Tech { get; } = new TechnologyState();
@@ -314,6 +317,13 @@ namespace Afterfall.Domain.World
             Ids.EnsureAbove(v.Id);
             RegisterInventory(v.Storage, v.Id);
             if (v.Glovebox != null) RegisterInventory(v.Glovebox, v.Id);
+            MarkChanged();
+        }
+
+        public void AddAnimal(Afterfall.Domain.Animals.AnimalState a)
+        {
+            Animals[a.Id] = a;
+            Ids.EnsureAbove(a.Id);
             MarkChanged();
         }
 

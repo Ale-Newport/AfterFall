@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Animals;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
@@ -48,7 +49,7 @@ namespace Afterfall.Tests
             float with = MoraleRules.Target(c, cheered, 0, reasons);
             Assert.AreEqual(without + 3f + 3f + 1f, with, 0.01f);
             Assert.AreEqual(1, reasons.Count(r => r.Reason == "games for the evenings"));
-            Assert.AreEqual(35, ComfortStats.Kinds.Length);
+            Assert.AreEqual(37, ComfortStats.Kinds.Length);
             Assert.IsNull(ComfortStats.KindOf("jewellery"));
         }
 
@@ -90,6 +91,9 @@ namespace Afterfall.Tests
                 Assert.IsNotNull(ComfortStats.KindOf(kind), d.Id);
                 kinds[kind] = kinds.TryGetValue(kind, out int n) ? n + 1 : 1;
             }
+            // Kept animals cheer from the pasture, not from an item (LivestockTests): a bow tie makes one a prize.
+            kinds[LivestockRules.Comforts.Animals] = 1;
+            if (db.Items.All.Any(d => d.Animal?.Use == AnimalSupplyStats.Dress)) kinds[LivestockRules.Comforts.PrizeAnimal] = 1;
             foreach (ComfortKind k in ComfortStats.Kinds) Assert.Greater(kinds.TryGetValue(k.Id, out int n) ? n : 0, 0, k.Id);
             Assert.Greater(kinds.Values.Sum(), 100, "the household odds and ends are comforts");
             Assert.IsEmpty(ContentValidator.Validate(db));

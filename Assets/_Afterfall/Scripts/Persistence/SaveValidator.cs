@@ -50,6 +50,7 @@ namespace Afterfall.Persistence
                 Check(c.Carry.Id, "pack of " + c.Name);
             }
             foreach (var j in w.Jobs.Values) Check(j.Id, "job");
+            foreach (var a in w.Animals.Values) Check(a.Id, "animal " + a.Name);
 
             foreach (Inventory inv in w.AllInventories)
             {

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Animals;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
@@ -97,6 +98,8 @@ namespace Afterfall.Tests
             var radios = new RadioRoom(s, db);
             // Wounds made on the survivor and treated with every supply and instrument.
             var clinic = new Clinic(s, db);
+            // A settlement with a colonist, a crate and a sheep to lead home, feed, water, dress and shear.
+            var pasture = new Pasture();
 
             foreach (ItemDefinition def in db.Items.All)
             {
@@ -147,7 +150,9 @@ namespace Afterfall.Tests
                 if (def.Trap != null) Capability(e, "trapping", () => TrapWith(s, db, def));
                 if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
                 if (def.HasTag(CompassRules.Tag)) Capability(e, "navigation", () => CompassWith(s, db, def));
-                if (!string.IsNullOrEmpty(def.Deploys) && def.Device == null && def.Furniture == null) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (!string.IsNullOrEmpty(def.Deploys) && def.Device == null && def.Furniture == null && def.Animal == null) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (def.Animal != null) Capability(e, "animals", () => pasture.Use(def));
+                if (def.Tool != null && def.Tool.Can(LivestockRules.ShearAction)) Capability(e, LivestockRules.ShearAction, () => pasture.ShearWith(def));
                 if (def.Furniture != null) Capability(e, "furniture", () => home.Furnish(def));
                 if (def.Device != null || def.Id == DeviceRules.RadioTrigger) Capability(e, "device", () => DeviceWith(s, def));
                 if (WallFinishRules.IsFinish(def)) Capability(e, "finish", () => walls.FinishWith(def));
@@ -195,6 +200,13 @@ namespace Afterfall.Tests
                     }
                 if (e.UsedBy.Count > 0) e.Capabilities.Add("material");
             }
+            // Wool is shorn off sheep (the sweep's pasture proves it with every pair of shears).
+            foreach (AnimalKind kind in AnimalKinds.All)
+                if (!string.IsNullOrEmpty(kind.WoolItem) && results.TryGetValue(kind.WoolItem, out ItemEvidence we) && !we.Sources.Contains("animal:" + kind.Id))
+                {
+                    we.Sources.Add("animal:" + kind.Id);
+                    we.Integrated = true;
+                }
             foreach (string key in locks.KeysGiven)
                 if (results.TryGetValue(key, out ItemEvidence ke) && !ke.Sources.Contains("padlock"))
                 {
@@ -1388,6 +1400,196 @@ namespace Afterfall.Tests
                 {
                     _s.World.Zombies.Remove(z.Id);
                 }
+            }
+        }
+
+        /// <summary>
+        /// A settlement of one colonist and a crate with a sheep: a leash leads it home from out in the world and keeps it there;
+        /// feed and a water dish set down feed and water it; a bow tie makes it a prize the colonist is proud of; shears take its
+        /// fleece off as wool.
+        /// </summary>
+        private sealed class Pasture
+        {
+            private readonly GameSession _s;
+            private readonly Structure _crate;
+            private readonly ColonistState _c;
+            private readonly AnimalState _sheep;
+
+            public Pasture()
+            {
+                _s = TestSupport.NewSession(7171);
+                _s.Threats.SpawningEnabled = false;
+                foreach (EntityId id in new List<EntityId>(_s.World.Zombies.Keys)) _s.World.Zombies.Remove(id);
+                Vec3 p = _s.Player.Position;
+                TestSupport.Build(_s.World, "bed", new Vec3(p.X - 3, p.Y, p.Z));
+                _crate = TestSupport.Build(_s.World, "storage_crate", new Vec3(p.X + 3, p.Y, p.Z));
+                foreach (ColonistState c in _s.World.Colonists.Values)
+                {
+                    _c = c;
+                    break;
+                }
+                _c.Position = new Vec3(p.X + 1, p.Y, p.Z + 1);
+                OpResult joined = _s.Recruit(_c.Id);
+                if (!joined.Ok) throw new InvalidOperationException("the sweep's colonist would not join: " + joined.Message);
+                _sheep = LivestockRules.NewAnimal(_s.World, new AnimalSeed { Key = "sweep_sheep", Position = new Vec3(p.X + 4, p.Y, p.Z + 4) });
+            }
+
+            /// <summary>The sheep kept at the settlement beside the survivor, fed, watered and bare.</summary>
+            private void Home()
+            {
+                Vec3 p = _crate.Position + new Vec3(1f, 0f, 3f);
+                _s.Player.Position = p;
+                _sheep.Position = _sheep.Home = _sheep.MoveTarget = p + new Vec3(1.5f, 0f, 0f);
+                _sheep.Kept = true;
+                _sheep.Led = false;
+                _sheep.Leash = "";
+                _sheep.BowTie = "";
+                _sheep.Fed = _sheep.Watered = 1f;
+                _sheep.Activity = AnimalActivity.Grazing;
+                _sheep.Until = _s.World.Clock.ElapsedSeconds + 600.0;
+                _s.Player.Inventory.ClearAll();
+                _s.Player.NextActionTime = 0;
+            }
+
+            private int Give(ItemDefinition def)
+            {
+                if (!_s.Player.Inventory.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return -1;
+                return SlotHolding(_s.Player.Inventory, def.Id);
+            }
+
+            public string Use(ItemDefinition def)
+            {
+                Home();
+                switch (def.Animal.Use)
+                {
+                    case AnimalSupplyStats.Feed: return Feed(def);
+                    case AnimalSupplyStats.Water: return Water(def);
+                    case AnimalSupplyStats.Leash: return Lead(def);
+                    case AnimalSupplyStats.Dress: return Dress(def);
+                    default: return $"unknown animal use '{def.Animal.Use}'";
+                }
+            }
+
+            /// <summary>Set down by the pen, the feed feeds a hungry sheep a serving; packed up, the rest comes back.</summary>
+            private string Feed(ItemDefinition def)
+            {
+                int slot = Give(def);
+                if (slot < 0) return "could not hold it";
+                OpResult set = _s.PlaceFromItem(slot, _s.Player.Position + new Vec3(-2f, 0f, 1f), 0f, new PlacementProbe(), out Structure feeder);
+                if (!set.Ok || feeder == null) return "could not set it down: " + set.Message;
+                int before = LivestockRules.Left(_s.Content, feeder);
+                if (before != def.Animal.Servings) return $"set down with {before} feeds, not {def.Animal.Servings}";
+                _sheep.Fed = 0.2f;
+                _sheep.Until = 0.0;
+                TestSupport.Run(_s, 30.0, 0.1);
+                if (_sheep.Fed < 0.9f) return $"the hungry sheep did not eat from it ({_sheep.Activity}, {Vec3.DistanceXZ(_sheep.Position, feeder.Position):0.0} m away)";
+                if (LivestockRules.Left(_s.Content, feeder) != before - 1) return "eating did not use a feed";
+                OpResult packed = _s.Construction.PackUp(feeder, _s.Player.Inventory);
+                if (!packed.Ok) return "packing up was refused: " + packed.Message;
+                int back = SlotHolding(_s.Player.Inventory, def.Id);
+                if (back < 0) return "it did not come back";
+                if (LightRules.Spent(_s.Player.Inventory.GetSlot(back)) <= 0f) return "it came back full";
+                return null;
+            }
+
+            /// <summary>Set down empty and filled from a bottle of water, the dish waters a thirsty sheep.</summary>
+            private string Water(ItemDefinition def)
+            {
+                int slot = Give(def);
+                if (slot < 0) return "could not hold it";
+                OpResult set = _s.PlaceFromItem(slot, _s.Player.Position + new Vec3(-2f, 0f, 1f), 0f, new PlacementProbe(), out Structure dish);
+                if (!set.Ok || dish == null) return "could not set it down: " + set.Message;
+                if (_s.FillWaterDish(dish.Id).Ok) return "it was filled with no water carried";
+                _s.Player.Inventory.TryAdd(LivestockRules.BottledWater, 2);
+                OpResult poured = _s.FillWaterDish(dish.Id);
+                if (!poured.Ok) return "water would not go in: " + poured.Message;
+                _s.FillWaterDish(dish.Id);
+                int before = LivestockRules.Left(_s.Content, dish);
+                if (before < LivestockRules.DrinkMl) return $"only {before} ml in it after two bottles";
+                _sheep.Watered = 0.2f;
+                _sheep.Until = 0.0;
+                TestSupport.Run(_s, 30.0, 0.1);
+                if (_sheep.Watered < 0.9f) return $"the thirsty sheep did not drink from it ({_sheep.Activity})";
+                if (LivestockRules.Left(_s.Content, dish) != before - LivestockRules.DrinkMl) return "drinking left the water as it was";
+                return _s.Construction.PackUp(dish, _s.Player.Inventory).Ok ? null : "it would not pack up";
+            }
+
+            /// <summary>A sheep out in the world is led home on the leash, following the survivor, and let go there it is kept.</summary>
+            private string Lead(ItemDefinition def)
+            {
+                Vec3 away = _crate.Position + new Vec3(45f, 0f, 0f);
+                _sheep.Kept = false;
+                _sheep.Position = _sheep.Home = _sheep.MoveTarget = away;
+                _s.Player.Position = away + new Vec3(-2f, 0f, 0f);
+                if (_s.LeadAnimal(_sheep.Id).Ok) return "led without a leash";
+                if (Give(def) < 0) return "could not hold it";
+                OpResult led = _s.LeadAnimal(_sheep.Id);
+                if (!led.Ok) return "it would not clip on: " + led.Message;
+                if (_s.Player.Inventory.Count(def.Id) != 0) return "the leash stayed in the backpack";
+                // Walk home at a walk; the sheep keeps up.
+                for (int i = 0; i < 40; i++)
+                {
+                    _s.Player.Position += new Vec3(-1f, 0f, 0f);
+                    TestSupport.Run(_s, 0.5, 0.1);
+                    if (!_sheep.Led) return $"the lead slipped {i} m along the way";
+                }
+                if (Vec3.DistanceXZ(_sheep.Position, _s.Player.Position) > 4f) return $"the sheep did not follow ({Vec3.DistanceXZ(_sheep.Position, _s.Player.Position):0.0} m behind)";
+                OpResult go = _s.LetAnimalGo(_sheep.Id);
+                if (!go.Ok) return "it would not let go: " + go.Message;
+                if (!_sheep.Kept) return "let go at the settlement it is not kept";
+                return _s.Player.Inventory.Count(def.Id) == 1 ? null : "the leash did not come back";
+            }
+
+            /// <summary>Tied on a kept sheep, the bow tie makes the colonist proud of a prize animal; untied, it comes back.</summary>
+            private string Dress(ItemDefinition def)
+            {
+                ComfortKind prize = ComfortStats.KindOf(LivestockRules.Comforts.PrizeAnimal);
+                TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                if (Reason(prize.Reason)) return "a prize animal with no bow tie";
+                if (!Reason(ComfortStats.KindOf(LivestockRules.Comforts.Animals).Reason)) return "a kept sheep is no comfort";
+                int slot = Give(def);
+                if (slot < 0) return "could not hold it";
+                _s.Player.Position = _sheep.Position + new Vec3(1f, 0f, 0f);
+                OpResult tied = _s.DressAnimal(_sheep.Id, slot);
+                if (!tied.Ok) return "it would not tie on: " + tied.Message;
+                TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                bool proud = Reason(prize.Reason);
+                _s.Player.Position = _sheep.Position + new Vec3(1f, 0f, 0f);
+                OpResult untied = _s.UndressAnimal(_sheep.Id);
+                if (!proud) return "a sheep in a bow tie is no prize: " + string.Join(", ", _c.MoraleReasons.ConvertAll(m => m.Reason));
+                if (!untied.Ok || _s.Player.Inventory.Count(def.Id) != 1) return "it did not come back untied";
+                return null;
+            }
+
+            private bool Reason(string reason)
+            {
+                foreach ((string r, float _) in _c.MoraleReasons)
+                    if (r == reason) return true;
+                return false;
+            }
+
+            /// <summary>The shears take a grown fleece off as wool (an electric pair spends a charge, hand shears wear).</summary>
+            public string ShearWith(ItemDefinition def)
+            {
+                Home();
+                _sheep.Fleece = 1f;
+                if (_s.ShearAnimal(_sheep.Id).Ok) return "sheared without shears";
+                int slot = Give(def);
+                if (slot < 0) return "could not hold them";
+                ItemStack before = _s.Player.Inventory.GetSlot(slot);
+                _s.Player.Position = _sheep.Position + new Vec3(1f, 0f, 0f);
+                OpResult r = _s.ShearAnimal(_sheep.Id);
+                if (!r.Ok) return "shearing refused: " + r.Message;
+                AnimalKind kind = LivestockRules.KindOf(_sheep);
+                int wool = _s.Player.Inventory.Count(kind.WoolItem);
+                int expect = kind.WoolYield + (def.Tool.Charges > 0 ? 1 : 0);
+                if (wool != expect) return $"{wool} wool from a full fleece, not {expect}";
+                if (_sheep.Fleece > 0f) return "the fleece is still on";
+                ItemStack after = _s.Player.Inventory.GetSlot(slot);
+                if (def.Tool.Charges > 0 && LightRules.Spent(after) <= LightRules.Spent(before)) return "the electric shears spent no charge";
+                if (def.Tool.Charges == 0 && def.HasDurability && after.Durability >= before.Durability) return "the shears did not wear";
+                if (_s.ShearAnimal(_sheep.Id).Ok) return "a shorn sheep was sheared again";
+                return null;
             }
         }
 

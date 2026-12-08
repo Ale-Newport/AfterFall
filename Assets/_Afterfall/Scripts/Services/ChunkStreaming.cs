@@ -43,6 +43,7 @@ namespace Afterfall.Services
 
         private readonly HashSet<long> _vehiclesChecked = new HashSet<long>();
         private readonly HashSet<long> _survivorsChecked = new HashSet<long>();
+        private readonly HashSet<long> _animalsChecked = new HashSet<long>();
 
         public void Update(double dt)
         {
@@ -82,6 +83,8 @@ namespace Afterfall.Services
                     if (c.Survivors.Count > 0 && _survivorsChecked.Add(c.Key)) WorldSeeding.SeedSurvivors(World, _session.Content, c.Survivors);
                     // Likewise parked vehicles (each is made once, by its key).
                     if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles);
+                    // And livestock, in saves made before there was any.
+                    if (c.Animals.Count > 0 && _animalsChecked.Add(c.Key)) WorldSeeding.SeedAnimals(World, c.Animals);
                 }
                 ActivateNodes(c);
             });
@@ -124,6 +127,7 @@ namespace Afterfall.Services
             }
             WorldSeeding.SeedFixtures(w, content, c.Fixtures, c.Vehicles);
             WorldSeeding.SeedSurvivors(w, content, c.Survivors);
+            WorldSeeding.SeedAnimals(w, c.Animals);
             var zr = DeterministicRandom.Derive(w.Seed, "zombies:" + c.Key);
             Vec3 player = w.Player != null ? w.Player.Position : Layout.PlayerSpawn;
             foreach (Vec3 sp in c.ZombieSpawns)

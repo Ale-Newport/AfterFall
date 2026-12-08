@@ -278,7 +278,7 @@ namespace Afterfall.Domain.Items
         {
             if (item?.Trap != null) return "Set";
             if (item?.Furniture != null && FurnitureRules.OnWall(item.Furniture)) return past ? "Hung" : "Hang";
-            if (item?.Device != null || item?.Furniture != null) return "Set down";
+            if (item?.Device != null || item?.Furniture != null || item?.Animal != null) return "Set down";
             if (!string.IsNullOrEmpty(item?.Deploys)) return "Set up";
             if (IsTent(item)) return past ? "Pitched" : "Pitch";
             return past ? "Laid out" : "Lay out";
