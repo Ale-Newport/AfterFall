@@ -198,6 +198,23 @@
   "category": "Furniture"
  },
  {
+  "id": "build_fire_brazier",
+  "name": "Brazier",
+  "inputs": [
+   "scrap_metal:8",
+   "metal_pipe:3"
+  ],
+  "outputs": [
+   "fire_brazier:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_floor_lamp",
   "name": "Floor Lamp",
   "inputs": [

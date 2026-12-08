@@ -1048,6 +1048,108 @@
   ]
  },
  {
+  "id": "catering_range",
+  "name": "Catering Range",
+  "description": "A broad stainless cooker from a diner's kitchen: six heavy rings over a double oven. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_IndustrialOven"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "cooker",
+   "furniture"
+  ],
+  "icon": "CR",
+  "color": "#B4B8BC",
+  "art": {
+   "shape": "range",
+   "colors": [
+    "#B4B8BC",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.8,
+    "h": 0.92,
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "cooker",
+   "width": 0.9,
+   "depth": 0.8,
+   "height": 0.92,
+   "cooker": "range"
+  },
+  "deploys": "placed_cooker",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "ceramic_range",
+  "name": "Ceramic-Top Range",
+  "description": "A steel cooker with a smooth black glass hob and a fan oven below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ModernOven"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "cooker",
+   "furniture"
+  ],
+  "icon": "CR",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "range",
+   "colors": [
+    "#C8CCD0",
+    "#1A1A1C"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.62,
+    "h": 0.9,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "cooker",
+   "width": 0.6,
+   "depth": 0.62,
+   "height": 0.9,
+   "cooker": "range"
+  },
+  "deploys": "placed_cooker",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "chest_freezer",
   "name": "Chest Freezer",
   "description": "A long white chest freezer with a lid that lifts at the front. Set down within a cable's reach of a settlement's grid, it holds 12 stacks of its goods for your people and, while there is power (200 W, day and night), food in it does not spoil; your people put food that spoils in it first. It is packed up only when empty.",
@@ -1254,6 +1356,62 @@
    {
     "in": "wardrobe",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "coffee_maker",
+  "name": "Drip Coffee Maker",
+  "description": "A black filter coffee maker with a glass jug on its warming plate. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_CoffeeMaker"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "appliance",
+   "furniture"
+  ],
+  "icon": "DC",
+  "color": "#2A2A2C",
+  "art": {
+   "shape": "coffee_maker",
+   "colors": [
+    "#2A2A2C",
+    "#C8D0D4"
+   ],
+   "p": {
+    "w": 0.22,
+    "d": 0.25,
+    "h": 0.35,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "appliance",
+   "width": 0.22,
+   "depth": 0.25,
+   "height": 0.35
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.008,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.008,
     "min": 1,
     "max": 1
    }
@@ -1624,6 +1782,56 @@
    {
     "in": "barn",
     "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "deep_fryer",
+  "name": "Deep Fryer",
+  "description": "A floor-standing stainless fryer with two wire baskets hung over its well. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DeepFryer"
+  ],
+  "maxStack": 1,
+  "weight": 38.0,
+  "maxDurability": 0,
+  "tags": [
+   "cooker",
+   "furniture"
+  ],
+  "icon": "DF",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "fryer",
+   "colors": [
+    "#B8BCC0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.42,
+    "d": 0.72,
+    "h": 1.05
+   }
+  },
+  "furniture": {
+   "kind": "cooker",
+   "width": 0.42,
+   "depth": 0.72,
+   "height": 1.05,
+   "cooker": "range"
+  },
+  "deploys": "placed_cooker",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
     "min": 1,
     "max": 1
    }
@@ -2131,6 +2339,62 @@
   ]
  },
  {
+  "id": "espresso_machine",
+  "name": "Espresso Machine",
+  "description": "A steel espresso machine with a pressure gauge, a steam wand and a group head. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Espresso"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "appliance",
+   "furniture"
+  ],
+  "icon": "EM",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "coffee_maker",
+   "colors": [
+    "#B8BCC0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.32,
+    "d": 0.3,
+    "h": 0.36,
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "appliance",
+   "width": 0.32,
+   "depth": 0.3,
+   "height": 0.36
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "kitchen",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "filing_cabinet",
   "name": "Filing Cabinet",
   "description": "A steel filing cabinet of four drawers, each with a label holder. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
@@ -2175,6 +2439,56 @@
    {
     "in": "office",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fire_brazier",
+  "name": "Brazier",
+  "description": "A steel fire basket of welded bars on three legs. Set down, fed with logs or charcoal and lit with a flame, it warms those about it, lights the night and cooks what a campfire cooks. Put it out to pack it up.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Brazier"
+  ],
+  "maxStack": 1,
+  "weight": 18.0,
+  "maxDurability": 0,
+  "tags": [
+   "fire",
+   "furniture"
+  ],
+  "icon": "B",
+  "color": "#3A3634",
+  "art": {
+   "shape": "brazier",
+   "colors": [
+    "#3A3634",
+    "#6A4A3A"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.6,
+    "h": 0.9
+   }
+  },
+  "furniture": {
+   "kind": "fire",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 0.9,
+   "fire": "brazier"
+  },
+  "deploys": "placed_brazier",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -2946,6 +3260,112 @@
   ]
  },
  {
+  "id": "hot_dog_roller",
+  "name": "Hot Dog Roller",
+  "description": "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_HotdogMachine"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "appliance",
+   "furniture"
+  ],
+  "icon": "HD",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "hot_dog_roller",
+   "colors": [
+    "#B8BCC0",
+    "#C83A2A"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.35,
+    "h": 0.22
+   }
+  },
+  "furniture": {
+   "kind": "appliance",
+   "width": 0.5,
+   "depth": 0.35,
+   "height": 0.22
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kettle_grill",
+  "name": "Kettle Grill",
+  "description": "A round charcoal grill on three legs, its domed lid hung on the side. Set down, fed with logs or charcoal and lit with a flame, it keeps the hands warm and cooks what a campfire cooks. Put it out to pack it up.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlackBBQ",
+   "Base.Mov_RedBBQ"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "fire",
+   "furniture"
+  ],
+  "icon": "KG",
+  "color": "#1E1E20",
+  "art": {
+   "shape": "kettle_grill",
+   "colors": [
+    "#1E1E20",
+    "#8A8E92"
+   ],
+   "p": {
+    "w": 0.85,
+    "d": 0.6,
+    "h": 0.95
+   }
+  },
+  "furniture": {
+   "kind": "fire",
+   "width": 0.85,
+   "depth": 0.6,
+   "height": 0.95,
+   "fire": "grill"
+  },
+  "deploys": "placed_grill",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "kitchen_chair",
   "name": "Kitchen Chair",
   "description": "A plain painted chair from someone's kitchen. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -3102,6 +3522,59 @@
    {
     "in": "kitchen",
     "weight": 0.006,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "kitchen_range",
+  "name": "Kitchen Range",
+  "description": "A freestanding enamel cooker: four rings on top, a dial panel behind them and an oven with a window below. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 1200 W only while someone stands at it to cook.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GreenOven",
+   "Base.Mov_GreyOven",
+   "Base.Mov_RedOven"
+  ],
+  "maxStack": 1,
+  "weight": 50.0,
+  "maxDurability": 0,
+  "tags": [
+   "cooker",
+   "furniture"
+  ],
+  "icon": "KR",
+  "color": "#E6E2D6",
+  "art": {
+   "shape": "range",
+   "colors": [
+    "#E6E2D6",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.76,
+    "d": 0.66,
+    "h": 0.92,
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "cooker",
+   "width": 0.76,
+   "depth": 0.66,
+   "height": 0.92,
+   "cooker": "range"
+  },
+  "deploys": "placed_cooker",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.004,
     "min": 1,
     "max": 1
    }
@@ -3743,6 +4216,69 @@
    {
     "in": "medical",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "microwave_oven",
+  "name": "Microwave Oven",
+  "description": "A countertop microwave with a dark glass door and a keypad beside it. Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is power, drawing 700 W only while someone stands at it to cook.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Microwave",
+   "Base.Mov_Microwave2"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "cooker",
+   "furniture"
+  ],
+  "icon": "MO",
+  "color": "#E8E6E0",
+  "art": {
+   "shape": "microwave",
+   "colors": [
+    "#E8E6E0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.38,
+    "h": 0.3
+   }
+  },
+  "furniture": {
+   "kind": "cooker",
+   "width": 0.5,
+   "depth": 0.38,
+   "height": 0.3,
+   "cooker": "small"
+  },
+  "deploys": "placed_small_cooker",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.008,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.003,
     "min": 1,
     "max": 1
    }
@@ -5166,6 +5702,55 @@
    {
     "in": "barn",
     "weight": 0.2,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "popcorn_machine",
+  "name": "Popcorn Machine",
+  "description": "A red popcorn machine with a glass cabinet and a kettle hung in its top. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PopcornMachine"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "appliance",
+   "furniture"
+  ],
+  "icon": "PM",
+  "color": "#C82A2A",
+  "art": {
+   "shape": "popcorn_machine",
+   "colors": [
+    "#C82A2A",
+    "#E8C040"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.4,
+    "h": 0.75
+   }
+  },
+  "furniture": {
+   "kind": "appliance",
+   "width": 0.5,
+   "depth": 0.4,
+   "height": 0.75
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
     "min": 1,
     "max": 1
    }
@@ -7273,6 +7858,61 @@
   ]
  },
  {
+  "id": "toaster",
+  "name": "Toaster",
+  "description": "A chrome two-slot toaster with a lever down its side. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: toast and hot coffee in the mornings.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Toaster"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "appliance",
+   "furniture"
+  ],
+  "icon": "T",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "toaster",
+   "colors": [
+    "#C8CCD0",
+    "#2A2A2C"
+   ],
+   "p": {
+    "w": 0.28,
+    "d": 0.17,
+    "h": 0.2
+   }
+  },
+  "furniture": {
+   "kind": "appliance",
+   "width": 0.28,
+   "depth": 0.17,
+   "height": 0.2
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "kitchen",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "tool_chest",
   "name": "Tool Chest",
   "description": "A red mechanic's chest of shallow drawers on castors, a lidded box on top. Set down at a settlement, it holds 10 stacks of its goods for your people; it is packed up only when empty.",
@@ -7831,6 +8471,56 @@
    {
     "in": "wardrobe",
     "weight": 0.015,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wood_stove",
+  "name": "Wood Stove",
+  "description": "An old cast-iron stove on bowed legs, with a door to its firebox, a hob on top and a flue collar at the back. Set down, fed with logs or charcoal and lit with a flame, it warms a room as well as a fireplace and cooks what a campfire cooks. Put it out to pack it up.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_AntiqueStove"
+  ],
+  "maxStack": 1,
+  "weight": 52.0,
+  "maxDurability": 0,
+  "tags": [
+   "fire",
+   "furniture"
+  ],
+  "icon": "WS",
+  "color": "#2E2E30",
+  "art": {
+   "shape": "wood_stove",
+   "colors": [
+    "#2E2E30",
+    "#B8A070"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.6,
+    "h": 0.9
+   }
+  },
+  "furniture": {
+   "kind": "fire",
+   "width": 0.8,
+   "depth": 0.6,
+   "height": 0.9,
+   "fire": "stove"
+  },
+  "deploys": "placed_wood_stove",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.003,
     "min": 1,
     "max": 1
    }

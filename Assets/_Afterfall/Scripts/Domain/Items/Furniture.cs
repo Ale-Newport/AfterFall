@@ -16,10 +16,16 @@ namespace Afterfall.Domain.Items
     /// (<see cref="FurnitureStats.Cold"/>) is set down as <see cref="FurnitureRules.PlacedFridge"/> or
     /// <see cref="FurnitureRules.PlacedFreezer"/>, storage on the grid that keeps food while it has power (<see cref="ColdStorage"/>).
     /// A lamp is set down as one of the lamp buildings (<see cref="FurnitureRules.BuildingOf"/>): a light on the settlement's grid.
+    /// A cooker (a range, a microwave) is set down on the grid and cooks like a fire while it has power; a brazier, a grill or
+    /// a wood stove is set down as a fire that is fed and lit like a campfire; a kitchen appliance (a toaster, a coffee
+    /// maker) cheers a settlement that has power.
     /// </summary>
     public sealed class FurnitureStats
     {
-        /// <summary>seat, table, counter, decor, plant, picture, memorial, fixture, storage or lamp (<see cref="FurnitureRules.Kinds"/>).</summary>
+        /// <summary>
+        /// seat, table, counter, decor, plant, picture, memorial, fixture, storage, lamp, cooker, fire or appliance
+        /// (<see cref="FurnitureRules.Kinds"/>).
+        /// </summary>
         public string Kind { get; set; } = FurnitureRules.Decor;
 
         /// <summary><see cref="FurnitureRules.Floor"/> (stands) or <see cref="FurnitureRules.Wall"/> (hangs on a wall).</summary>
@@ -42,6 +48,12 @@ namespace Afterfall.Domain.Items
         /// empty for any other piece.
         /// </summary>
         public string Cold { get; set; } = "";
+
+        /// <summary>A cooker's size (<see cref="FurnitureRules.CookerKinds"/>): range or small; empty for any other piece.</summary>
+        public string Cooker { get; set; } = "";
+
+        /// <summary>A fire's kind (<see cref="FurnitureRules.FireKinds"/>): brazier, grill or stove; empty for any other piece.</summary>
+        public string Fire { get; set; } = "";
     }
 
     /// <summary>The kinds of furniture, the building they are set down as, and the comfort each gives a settlement.</summary>
@@ -61,7 +73,16 @@ namespace Afterfall.Domain.Items
         /// <summary>A lamp: set down within a cable's reach of the grid, it lights at night while there is power.</summary>
         public const string Lamp = "lamp";
 
-        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp };
+        /// <summary>A range, a microwave, a fryer: an electric cooker on the settlement's grid (<see cref="CookerSpec"/>).</summary>
+        public const string Cooker = "cooker";
+
+        /// <summary>A brazier, a grill, a wood stove: a fire set down, fed and lit like a campfire.</summary>
+        public const string Fire = "fire";
+
+        /// <summary>A toaster, a coffee maker: a kitchen gadget that cheers a settlement with power.</summary>
+        public const string Appliance = "appliance";
+
+        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance };
 
         /// <summary>
         /// A lamp's kinds: a small lamp (a floor lamp, a garden globe, a bollard), a lamp post that also carries the grid's
@@ -84,6 +105,20 @@ namespace Afterfall.Domain.Items
 
         /// <summary>The buildings a fridge and a freezer become: the settlement's storage, on the grid.</summary>
         public const string PlacedFridge = "placed_fridge", PlacedFreezer = "placed_freezer";
+
+        /// <summary>A cooker's size: a range or fryer (<see cref="PlacedCooker"/>) or a small one, a microwave (<see cref="PlacedSmallCooker"/>).</summary>
+        public const string Range = "range", SmallCooker = "small";
+
+        public static readonly string[] CookerKinds = { Range, SmallCooker };
+
+        public const string PlacedCooker = "placed_cooker", PlacedSmallCooker = "placed_small_cooker";
+
+        /// <summary>A fire's kind, each its own building with its own heat and fuel.</summary>
+        public const string Brazier = "brazier", Grill = "grill", Stove = "stove";
+
+        public static readonly string[] FireKinds = { Brazier, Grill, Stove };
+
+        public const string PlacedBrazier = "placed_brazier", PlacedGrill = "placed_grill", PlacedWoodStove = "placed_wood_stove";
 
         public const string Floor = "floor", Wall = "wall";
 
@@ -110,11 +145,19 @@ namespace Afterfall.Domain.Items
         {
             if (f != null && f.Kind == Lamp) return f.Lamp == PostLamp ? PlacedPostLamp : f.Lamp == WorkLamp ? PlacedWorkLight : PlacedLamp;
             if (f != null && f.Kind == Storage && !string.IsNullOrEmpty(f.Cold)) return f.Cold == Freezer ? PlacedFreezer : PlacedFridge;
+            if (f != null && f.Kind == Cooker) return f.Cooker == SmallCooker ? PlacedSmallCooker : PlacedCooker;
+            if (f != null && f.Kind == Fire) return f.Fire == Grill ? PlacedGrill : f.Fire == Stove ? PlacedWoodStove : PlacedBrazier;
             return f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
         }
 
         /// <summary>True for the buildings a piece of furniture becomes.</summary>
-        public static bool IsFurniture(string defId) => defId == Placed || defId == Hung || IsStorage(defId) || IsLamp(defId);
+        public static bool IsFurniture(string defId) => defId == Placed || defId == Hung || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) || IsFire(defId);
+
+        /// <summary>True for the buildings a cooker becomes: cooking stations on the settlement's grid.</summary>
+        public static bool IsCooker(string defId) => defId == PlacedCooker || defId == PlacedSmallCooker;
+
+        /// <summary>True for the buildings a brazier, a grill or a wood stove becomes: fires that are fed and lit.</summary>
+        public static bool IsFire(string defId) => defId == PlacedBrazier || defId == PlacedGrill || defId == PlacedWoodStove;
 
         /// <summary>True for the buildings a lamp becomes: lights on the settlement's grid.</summary>
         public static bool IsLamp(string defId) => defId == PlacedLamp || defId == PlacedPostLamp || defId == PlacedWorkLight;
@@ -138,7 +181,10 @@ namespace Afterfall.Domain.Items
             {
                 case null:
                 case Storage:
+                case Cooker:
+                case Fire:
                 case Fixture: return null;
+                case Appliance: return "appliances";
                 case Memorial: return "memorials";
                 case Lamp: return "lamps";
                 case Seat: return "seating";
@@ -196,6 +242,13 @@ namespace Afterfall.Domain.Items
                 case Lamp:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the settlement's " +
                            "grid, it lights at night while there is power; with power at the settlement, lamplight in the evenings cheers your people.";
+                case Cooker:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the settlement's " +
+                           "grid, it cooks what a fire cooks while there is power, drawing it only while someone cooks at it.";
+                case Fire:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down, fed with logs or charcoal and lit, it " +
+                           "warms those near it and cooks what a campfire cooks; it is packed up only when it is out.";
+                case Appliance: what = "a kitchen gadget that works with power at the settlement"; break;
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

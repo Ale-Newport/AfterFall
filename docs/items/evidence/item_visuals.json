@@ -60,6 +60,7 @@
     "brain",
     "brake_disc",
     "brass_instrument",
+    "brazier",
     "bread",
     "brick",
     "brick_planter",
@@ -114,6 +115,7 @@
     "clothes_rack",
     "club",
     "coat",
+    "coffee_maker",
     "coffin",
     "coin",
     "cold_pack",
@@ -201,6 +203,7 @@
     "fork",
     "fridge",
     "fruit",
+    "fryer",
     "fuel_can",
     "funnel",
     "fuse",
@@ -258,6 +261,7 @@
     "hoodie",
     "hook",
     "hose",
+    "hot_dog_roller",
     "hotdog",
     "human_skull",
     "ice_pop",
@@ -273,6 +277,7 @@
     "jumpsuit",
     "katana_handle",
     "kettle",
+    "kettle_grill",
     "key",
     "keychain",
     "knapping_tool",
@@ -313,6 +318,7 @@
     "melon",
     "mesh",
     "microphone",
+    "microwave",
     "mirror",
     "money",
     "mop",
@@ -396,6 +402,7 @@
     "pocketwatch",
     "pole",
     "poncho",
+    "popcorn_machine",
     "post_lamp",
     "poster",
     "pot",
@@ -407,6 +414,7 @@
     "quiver",
     "radio",
     "rake",
+    "range",
     "razor",
     "recorder",
     "remote",
@@ -521,6 +529,7 @@
     "tire",
     "tire_piece",
     "tire_pump",
+    "toaster",
     "tongs",
     "tongue_depressor",
     "tool_chest",
@@ -572,6 +581,7 @@
     "whistle",
     "windshield",
     "wire_coil",
+    "wood_stove",
     "work_light",
     "wrap",
     "wrench",
@@ -6727,6 +6737,15 @@
       "iconCoverage": 0.362,
       "problem": null
     },
+    "catering_range": {
+      "shape": "range",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1664,
+      "iconCoverage": 0.5,
+      "problem": null
+    },
     "cauliflower": {
       "shape": "leafy",
       "standIn": false,
@@ -6896,6 +6915,15 @@
       "handDrawn": false,
       "triangles": 120,
       "iconCoverage": 0.351,
+      "problem": null
+    },
+    "ceramic_range": {
+      "shape": "range",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1284,
+      "iconCoverage": 0.414,
       "problem": null
     },
     "ceramic_teacup": {
@@ -8165,6 +8193,15 @@
       "handDrawn": false,
       "triangles": 484,
       "iconCoverage": 0.163,
+      "problem": null
+    },
+    "coffee_maker": {
+      "shape": "coffee_maker",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 606,
+      "iconCoverage": 0.368,
       "problem": null
     },
     "coffee_table": {
@@ -9562,6 +9599,15 @@
       "iconCoverage": 0.253,
       "problem": null
     },
+    "deep_fryer": {
+      "shape": "fryer",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 520,
+      "iconCoverage": 0.312,
+      "problem": null
+    },
     "deer_buck_head": {
       "shape": "animal_head",
       "standIn": false,
@@ -10921,6 +10967,15 @@
       "iconCoverage": 0.292,
       "problem": null
     },
+    "espresso_machine": {
+      "shape": "coffee_maker",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 508,
+      "iconCoverage": 0.454,
+      "problem": null
+    },
     "explosive_schematic": {
       "shape": "sheet",
       "standIn": false,
@@ -11090,6 +11145,15 @@
       "handDrawn": false,
       "triangles": 82,
       "iconCoverage": 0.264,
+      "problem": null
+    },
+    "fire_brazier": {
+      "shape": "brazier",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1984,
+      "iconCoverage": 0.245,
       "problem": null
     },
     "fire_hydrant": {
@@ -15475,6 +15539,15 @@
       "iconCoverage": 0.282,
       "problem": null
     },
+    "hot_dog_roller": {
+      "shape": "hot_dog_roller",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 624,
+      "iconCoverage": 0.3,
+      "problem": null
+    },
     "hot_drink": {
       "shape": "mug",
       "standIn": false,
@@ -16618,6 +16691,15 @@
       "iconCoverage": 0.434,
       "problem": null
     },
+    "kettle_grill": {
+      "shape": "kettle_grill",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1908,
+      "iconCoverage": 0.286,
+      "problem": null
+    },
     "kettle_mace_metal": {
       "shape": "mace",
       "standIn": false,
@@ -16940,6 +17022,15 @@
       "handDrawn": false,
       "triangles": 148,
       "iconCoverage": 0.143,
+      "problem": null
+    },
+    "kitchen_range": {
+      "shape": "range",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 3236,
+      "iconCoverage": 0.461,
       "problem": null
     },
     "kitchen_tongs": {
@@ -19037,6 +19128,15 @@
       "handDrawn": false,
       "triangles": 1564,
       "iconCoverage": 0.223,
+      "problem": null
+    },
+    "microwave_oven": {
+      "shape": "microwave",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 612,
+      "iconCoverage": 0.392,
       "problem": null
     },
     "military_medal": {
@@ -22295,6 +22395,15 @@
       "handDrawn": false,
       "triangles": 312,
       "iconCoverage": 0.352,
+      "problem": null
+    },
+    "popcorn_machine": {
+      "shape": "popcorn_machine",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 696,
+      "iconCoverage": 0.395,
       "problem": null
     },
     "poppies": {
@@ -28543,6 +28652,15 @@
       "iconCoverage": 0.397,
       "problem": null
     },
+    "toaster": {
+      "shape": "toaster",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 344,
+      "iconCoverage": 0.441,
+      "problem": null
+    },
     "tobacco": {
       "shape": "cigarette_pack",
       "standIn": false,
@@ -31079,6 +31197,15 @@
       "handDrawn": false,
       "triangles": 82,
       "iconCoverage": 0.264,
+      "problem": null
+    },
+    "wood_stove": {
+      "shape": "wood_stove",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 876,
+      "iconCoverage": 0.413,
       "problem": null
     },
     "wooden_bar_cast_mold": {

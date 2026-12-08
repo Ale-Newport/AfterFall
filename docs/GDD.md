@@ -194,6 +194,12 @@ Structures with power components form networks: union-find over cables, rebuilt 
   storage and runs day and night on its power: while it has power, food in a fridge spoils at a quarter of the pace
   and food in a freezer not at all. Colonists put the food that spoils in a cold one before anywhere else. Without
   power it is a cupboard.
+- **Cookers and fires**: a kitchen range, a catering range, a fryer or a microwave set down within a cable's reach of
+  the grid cooks what a campfire cooks while it has power, drawing it only while someone stands at it to cook. A
+  brazier, a kettle grill or a cast-iron wood stove is set down unlit; fed with logs or charcoal and lit with a flame,
+  it warms those near it (the stove a room) and cooks like a campfire, and it comes up only once it is out. A toaster,
+  a coffee maker, an espresso machine, a hot-dog roller or a popcorn machine at the settlement cheers the colonists
+  while it has power.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

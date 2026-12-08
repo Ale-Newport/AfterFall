@@ -561,6 +561,24 @@ The age is saved with the food. Colonists put away food that spoils in a cold st
 storage, and carry it there out of other storage; food already in the cold stays. Looked at, a cold store says whether
 it is keeping its food ("[E] Open Kitchen Fridge — cold", or "— not cold:" and why).
 
+**Cookers, fires and kitchen gadgets** (`cooker`, `fire` and `appliance`). A kitchen range, a ceramic-top range, a
+catering range and a deep fryer (`FurnitureStats.Cooker` = `range`) are set down as `placed_cooker` (1200 W), a
+microwave (`small`) as `placed_small_cooker` (700 W). Each is a `campfire` crafting station and a consumer on the grid
+(`CookerSpec`), wired in like a lamp; it draws its watts at priority 2 only while the survivor stands within
+`CraftingRules.StationRange` (5 m) of it, and `GameSession.StationsInRange` counts it only while it has power. Idle, its
+power reason is "Idle: it draws power only while someone cooks at it". Looked at, it says "[E] Use Kitchen Range —
+powered", "— stand at it to cook" or "— no power:" and why, and E opens crafting. A brazier, a kettle grill and a wood
+stove (`FurnitureStats.Fire` = `brazier`, `grill`, `stove`) are set down as `placed_brazier`, `placed_grill` and
+`placed_wood_stove`: heaters (`HeaterSpec`) and `campfire` stations that, like any new fire, are laid unlit, take logs
+or charcoal, are lit with a flame and put out from the window E opens. The brazier warms 18 °C over 4 m, the grill 8 °C over
+2.5 m on one fuel slot, the stove 26 °C over 7 m and burns its fuel twelve times slower than a furnace. Set down, the
+view adds flames over the brazier's basket and the grill's coals, or a glow behind the stove's door, which dance and
+shine while it burns; it and its window are named for the piece. Burning, a fire is not packed up ("Put the brazier out
+first"); put out, what fuel is left in it goes back in the backpack. A toaster, a drip coffee maker, an espresso
+machine, a hot-dog roller and a popcorn machine (`appliance`) are set down as `placed_furniture` and give the
+`appliances` comfort (1 point, "toast and hot coffee in the mornings"), which counts only while the settlement has power.
+The brazier is made at the workbench from scrap metal and pipe.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

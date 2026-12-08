@@ -26,7 +26,7 @@ namespace Afterfall.Services
     public sealed partial class GameSession
     {
         public const float InteractRange = 3.6f;
-        public const float StationRange = 5f;
+        public const float StationRange = CraftingRules.StationRange;
         public const float ContainerAccessRange = 4.5f;
         public const float RevealRadius = 48f;
 
@@ -591,6 +591,8 @@ namespace Afterfall.Services
                 if (def == null || string.IsNullOrEmpty(def.CraftingStation)) continue;
                 // A fire is a cooking station only while it burns.
                 if (s.Heater != null && !s.Heater.Lit) continue;
+                // A cooker is one only while it has power (it draws it while the survivor stands at it).
+                if (def.Cooker != null && (s.Power == null || !s.Power.Powered)) continue;
                 if (Vec3.Distance(s.Position, Player.Position) <= StationRange) set.Add(def.CraftingStation);
             }
             return set;

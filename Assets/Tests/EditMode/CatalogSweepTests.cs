@@ -1370,6 +1370,17 @@ namespace Afterfall.Tests
                 bool ok = fixture || Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
                 Power(false);
+                BuildingDefinition built = _s.Content.Building(st.DefId);
+                if (def.Furniture.Kind == FurnitureRules.Cooker)
+                {
+                    string cooks = Cooks(st, built.Cooker);
+                    if (cooks != null) return cooks;
+                }
+                if (def.Furniture.Kind == FurnitureRules.Fire)
+                {
+                    string burns = Burns(st, built);
+                    if (burns != null) return burns;
+                }
                 if (store)
                 {
                     // A store holds what it says and is the settlement's; it will not come up with anything in it.
@@ -1423,6 +1434,81 @@ namespace Afterfall.Tests
                 {
                     st.Storage.ClearAll();
                     _s.World.RemoveStructure(gen.Id);
+                }
+            }
+
+            /// <summary>
+            /// A cooker wired to a running generator of its own cooks what a fire cooks while the survivor stands at it, drawing
+            /// its watts, and draws nothing once they walk away. The generator is taken away again.
+            /// </summary>
+            private string Cooks(Structure st, CookerSpec cooker)
+            {
+                if (cooker == null || st.Power == null) return "set down, it is no cooker on the grid";
+                Structure gen = TestSupport.Build(_s.World, "generator", st.Position + new Vec3(2.5f, 0f, 0f));
+                Vec3 was = _s.Player.Position;
+                Inventory bag = _s.Player.Inventory;
+                try
+                {
+                    gen.Generator.Fuel.TryAdd("fuel_can", 1);
+                    OpResult wired = _s.ConnectPower(st.Id, gen.Id);
+                    if (!wired.Ok && !_s.World.HasPowerLink(st.Id, gen.Id)) return "it could not be wired to a generator: " + wired.Message;
+                    bag.TryAdd("potato", 1);
+                    _s.Player.Position = st.Position + new Vec3(0f, 0f, 1.5f);
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    if (!st.Power.Powered) return "with a generator running and the survivor at it, it has no power: " + st.Power.Reason;
+                    if (Math.Abs(st.Power.DemandWatts - cooker.PowerWatts) > 1e-3f) return $"it draws {st.Power.DemandWatts:0} W, not {cooker.PowerWatts:0} W";
+                    CraftCheck bake = _s.CheckRecipe("bake_potato");
+                    if (!bake.CanCraft) return "powered, it bakes no potato: " + bake.Reason;
+                    _s.Player.Position = st.Position + new Vec3(0f, 0f, 30f);
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    if (st.Power.Powered || st.Power.DemandWatts > 0f) return $"with nobody at it, it still draws {st.Power.DemandWatts:0} W";
+                    return null;
+                }
+                finally
+                {
+                    _s.Player.Position = was;
+                    bag.TryRemove("potato", bag.Count("potato"));
+                    _s.World.RemoveStructure(gen.Id);
+                }
+            }
+
+            /// <summary>
+            /// A fire set down is laid unlit; fed with a log and lit with matches, it burns, warms the ground about it and cooks;
+            /// burning, it will not pack up, and it can be put out.
+            /// </summary>
+            private string Burns(Structure st, BuildingDefinition b)
+            {
+                if (b.Heater == null || st.Heater == null || b.CraftingStation != "campfire") return "set down, it is no fire to cook at";
+                if (st.Enabled) return "it was set down burning";
+                Vec3 was = _s.Player.Position;
+                Inventory bag = _s.Player.Inventory;
+                try
+                {
+                    if (!st.Heater.Fuel.TryAdd("wood", 1)) return "it takes no logs";
+                    bag.TryAdd("potato", 1);
+                    bag.TryAdd("matches", 1, -1, NewItems.StateOf(_s.Content.Items.Get("matches")));
+                    _s.Player.Position = st.Position + new Vec3(0f, 0f, 1.5f);
+                    OpResult lit = default;
+                    for (int i = 0; i < 10 && !st.Enabled; i++)
+                    {
+                        _s.Player.NextActionTime = 0;
+                        lit = _s.LightFire(st.Id);
+                    }
+                    if (!st.Enabled) return "it could not be lit: " + lit.Message;
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    if (!st.Heater.Lit) return "lit, it does not burn: " + st.Heater.Status;
+                    if (Climate.HeatAt(st, b, st.Position + new Vec3(b.Heater.Radius * 0.4f, 0f, 0f)) <= 0f) return "burning, it warms nobody";
+                    CraftCheck bake = _s.CheckRecipe("bake_potato");
+                    if (!bake.CanCraft) return "burning, it bakes no potato: " + bake.Reason;
+                    if (_s.Construction.PackUp(st, bag).Ok) return "it was packed up burning";
+                    if (!_s.ToggleEnabled(st.Id).Ok || st.Enabled) return "it could not be put out";
+                    return null;
+                }
+                finally
+                {
+                    _s.Player.Position = was;
+                    bag.TryRemove("potato", bag.Count("potato"));
+                    bag.TryRemove("matches", bag.Count("matches"));
                 }
             }
 

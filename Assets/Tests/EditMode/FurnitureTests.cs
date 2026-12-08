@@ -6,6 +6,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -58,9 +59,11 @@ namespace Afterfall.Tests.EditMode
                 CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
                 Assert.AreEqual(FurnitureRules.BuildingOf(d.Furniture), d.Deploys, d.Id);
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
-                if (d.Furniture.Kind != FurnitureRules.Fixture && d.Furniture.Kind != FurnitureRules.Storage)
-                    Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
-                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture or a store: no comfort");
+                // Fixtures, stores, cookers and fires are useful, not comforts.
+                bool useful = d.Furniture.Kind == FurnitureRules.Fixture || d.Furniture.Kind == FurnitureRules.Storage
+                              || d.Furniture.Kind == FurnitureRules.Cooker || d.Furniture.Kind == FurnitureRules.Fire;
+                if (!useful) Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
+                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker or a fire: no comfort");
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 if (FurnitureRules.OnWall(d.Furniture))
@@ -567,6 +570,140 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(FurnitureRules.Solid(s.Content.Items.Get("potted_cactus").Furniture), "a small pot is stepped round, not walked into");
             Assert.IsTrue(FurnitureRules.Solid(s.Content.Items.Get("long_table").Furniture));
             StringAssert.Contains("somewhere to sit", FurnitureRules.Describe(s.Content.Items.Get("armchair").Furniture));
+        }
+
+        [Test]
+        public void AKitchenRangeOnTheGenerator_CooksWhatAFireCooks_OnlyWithPower_AndDrawsOnlyWhileTheSurvivorStandsAtIt()
+        {
+            GameSession s = Quiet(7131);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Vec3 p = s.Player.Position;
+            Structure gen = TestSupport.Build(s.World, "generator", new Vec3(p.X + 8f, p.Y, p.Z));
+            ItemDefinition def = s.Content.Items.Get("kitchen_range");
+            Assert.AreEqual(FurnitureRules.PlacedCooker, def.Deploys);
+            BuildingDefinition b = s.Content.Building(def.Deploys);
+            Assert.AreEqual("campfire", b.CraftingStation, "a cooker cooks what a fire cooks");
+            Assert.IsNotNull(b.Cooker);
+            Assert.AreEqual(FurnitureRules.PlacedSmallCooker, s.Content.Items.Get("microwave_oven").Deploys);
+            Assert.IsTrue(bag.TryAdd("kitchen_range", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "kitchen_range"), gen.Position + new Vec3(-3f, 0f, 0f), 0f, new PlacementProbe(), out Structure range).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedCooker, range.DefId);
+            Assert.IsTrue(s.World.HasPowerLink(range.Id, gen.Id), "set down within a cable's reach, it is wired to the generator");
+            Assert.IsTrue(bag.TryAdd("potato", 1));
+
+            // The survivor stands at it, but the generator has no fuel: no power, and the potato will not bake.
+            s.Player.Position = range.Position + new Vec3(0f, 0f, 1.5f);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsFalse(range.Power.Powered);
+            StringAssert.Contains("No power", range.Power.Reason);
+            CraftCheck cold = s.CheckRecipe("bake_potato");
+            Assert.IsFalse(cold.CanCraft);
+            Assert.IsTrue(cold.StationMissing, cold.Reason);
+
+            // Fuelled, it draws its watts while the survivor stands at it, and the potato bakes.
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsTrue(range.Power.Powered, range.Power.Reason);
+            Assert.AreEqual(b.Cooker.PowerWatts, range.Power.DemandWatts, 1e-3);
+            CraftCheck hot = s.CheckRecipe("bake_potato");
+            Assert.IsTrue(hot.CanCraft, hot.Reason);
+
+            // Walked away from, it is idle and draws nothing.
+            s.Player.Position = range.Position + new Vec3(0f, 0f, 20f);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsFalse(range.Power.Powered);
+            Assert.AreEqual(0f, range.Power.DemandWatts, 1e-3);
+            StringAssert.StartsWith("Idle", range.Power.Reason);
+
+            // A save keeps it on the grid; packed up, its cable comes away with it.
+            s = RoundTrip(s);
+            range = s.World.Structures[range.Id];
+            bag = s.Player.Inventory;
+            Assert.IsTrue(s.World.HasPowerLink(range.Id, gen.Id));
+            s.Player.Position = range.Position + new Vec3(0f, 0f, 1.5f);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsTrue(range.Power.Powered, range.Power.Reason);
+            Assert.IsTrue(s.CheckRecipe("bake_potato").CanCraft);
+            OpResult packed = s.Construction.PackUp(range, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("kitchen_range"));
+            Assert.IsFalse(s.World.PowerLinks.Any(l => l.Involves(range.Id)), "its cable comes away with it");
+        }
+
+        [Test]
+        public void ABrazierSetDown_IsFedAndLitLikeACampfire_WarmsAndCooks_AndComesUpOnlyOnceItIsOut()
+        {
+            GameSession s = Quiet(7133);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Vec3 p = s.Player.Position;
+            ItemDefinition def = s.Content.Items.Get("fire_brazier");
+            Assert.AreEqual(FurnitureRules.PlacedBrazier, def.Deploys);
+            Assert.AreEqual(FurnitureRules.PlacedGrill, s.Content.Items.Get("kettle_grill").Deploys);
+            Assert.AreEqual(FurnitureRules.PlacedWoodStove, s.Content.Items.Get("wood_stove").Deploys);
+            BuildingDefinition b = s.Content.Building(def.Deploys);
+            Assert.IsNotNull(b.Heater);
+            Assert.AreEqual("campfire", b.CraftingStation);
+            Assert.IsTrue(bag.TryAdd("fire_brazier", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "fire_brazier"), new Vec3(p.X + 2f, p.Y, p.Z), 0f, new PlacementProbe(), out Structure brazier).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedBrazier, brazier.DefId);
+            Assert.IsFalse(brazier.Enabled, "a brazier is set down unlit");
+            Assert.IsTrue(bag.TryAdd("potato", 1));
+            Assert.IsFalse(s.CheckRecipe("bake_potato").CanCraft, "an unlit brazier cooks nothing");
+
+            // Fed with logs and lit with matches, it burns, warms and cooks; it is named for itself.
+            Assert.AreEqual("no_fuel", s.LightFire(brazier.Id).Code);
+            Assert.IsTrue(brazier.Heater.Fuel.TryAdd("wood", 2));
+            Assert.IsTrue(bag.TryAdd("matches", 1, -1, NewItems.StateOf(s.Content.Items.Get("matches"))));
+            OpResult r = default;
+            for (int i = 0; i < 10 && !brazier.Enabled; i++)
+            {
+                s.Player.NextActionTime = 0;
+                r = s.LightFire(brazier.Id);
+            }
+            Assert.IsTrue(brazier.Enabled, r.Message);
+            StringAssert.Contains("light the brazier", r.Message);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(brazier.Heater.Lit, brazier.Heater.Status);
+            Assert.AreEqual(b.Heater.WarmthC, Climate.HeatAt(brazier, b, brazier.Position + new Vec3(1f, 0f, 0f)), 1e-3);
+            CraftCheck bake = s.CheckRecipe("bake_potato");
+            Assert.IsTrue(bake.CanCraft, bake.Reason);
+
+            // Burning, it stays where it is; put out, it comes up whole with what fuel is left in it.
+            OpResult hot = s.Construction.PackUp(brazier, bag);
+            Assert.AreEqual("burning", hot.Code, hot.Message);
+            Assert.IsTrue(s.ToggleEnabled(brazier.Id).Ok);
+            int left = brazier.Heater.Fuel.Count("wood");
+            Assert.Greater(left, 0);
+            OpResult packed = s.Construction.PackUp(brazier, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("fire_brazier"));
+            Assert.AreEqual(left, bag.Count("wood"), "the fuel left in it goes back in the backpack");
+        }
+
+        [Test]
+        public void ACoffeeMakerAtTheSettlement_CheersItsPeople_OnlyWhileTheSettlementHasPower()
+        {
+            GameSession s = Quiet(7135);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            ItemDefinition def = s.Content.Items.Get("coffee_maker");
+            Assert.AreEqual(FurnitureRules.Placed, def.Deploys);
+            Assert.AreEqual("appliances", FurnitureRules.ComfortOf(def.Furniture));
+            Assert.IsTrue(ComfortStats.KindOf("appliances").Powered);
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(0f, 0f, 6f));
+            Assert.IsTrue(bag.TryAdd("coffee_maker", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "coffee_maker"), crate.Position + new Vec3(0f, 0f, 2f), 0f, new PlacementProbe(), out Structure maker).Ok);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsFalse(Cheered(c, "appliances"), "a coffee maker is no use without power");
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.IsTrue(Cheered(c, "appliances"), string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+            OpResult packed = s.Construction.PackUp(maker, bag);
+            Assert.IsTrue(packed.Ok, packed.Message);
+            Assert.AreEqual(1, bag.Count("coffee_maker"));
         }
     }
 }

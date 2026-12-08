@@ -272,6 +272,12 @@ namespace Afterfall.Domain.Items
                 if (f.Kind != FurnitureRules.Lamp && !string.IsNullOrEmpty(f.Lamp)) errors.Add($"{who}: only a lamp has a lamp kind.");
                 if (!string.IsNullOrEmpty(f.Cold) && (f.Kind != FurnitureRules.Storage || Array.IndexOf(FurnitureRules.ColdKinds, f.Cold) < 0 || FurnitureRules.OnWall(f)))
                     errors.Add($"{who}: only storage that stands on the floor keeps things cold, as a {string.Join(" or a ", FurnitureRules.ColdKinds)}.");
+                if (f.Kind == FurnitureRules.Cooker && (Array.IndexOf(FurnitureRules.CookerKinds, f.Cooker ?? "") < 0 || FurnitureRules.OnWall(f)))
+                    errors.Add($"{who}: a cooker stands on the floor and is a {string.Join(" or a ", FurnitureRules.CookerKinds)} one.");
+                if (f.Kind != FurnitureRules.Cooker && !string.IsNullOrEmpty(f.Cooker)) errors.Add($"{who}: only a cooker has a cooker size.");
+                if (f.Kind == FurnitureRules.Fire && (Array.IndexOf(FurnitureRules.FireKinds, f.Fire ?? "") < 0 || FurnitureRules.OnWall(f)))
+                    errors.Add($"{who}: a fire stands on the floor and is a {string.Join(", ", FurnitureRules.FireKinds)}.");
+                if (f.Kind != FurnitureRules.Fire && !string.IsNullOrEmpty(f.Fire)) errors.Add($"{who}: only a fire has a fire kind.");
                 if (i.Weight > Afterfall.Domain.World.PlayerState.CarryMaxKg)
                     errors.Add($"{who}: furniture is carried to where it stands, so it weighs at most {Afterfall.Domain.World.PlayerState.CarryMaxKg:0} kg.");
             }

@@ -270,6 +270,7 @@ namespace Afterfall.Presentation
             yield return WeatherScene(gc, town);
             yield return LampScene(gc, town);
             yield return FridgeScene(gc, town);
+            yield return CookerScene(gc, town);
             yield return GearScene(gc, town);
 
             SkipTo(gc, 22.0);

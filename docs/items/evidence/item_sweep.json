@@ -11595,6 +11595,20 @@
       "usedBy": [],
       "errors": []
     },
+    "catering_range": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "cauliflower": {
       "registered": true,
       "inventory": true,
@@ -11928,6 +11942,20 @@
       "usedBy": [
         "recipe:fire_ceramic_mortar_and_pestle_unfired"
       ],
+      "errors": []
+    },
+    "ceramic_range": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "ceramic_teacup": {
@@ -14424,6 +14452,21 @@
         "loot:kitchen",
         "loot:store",
         "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "coffee_maker": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:office"
       ],
       "usedBy": [],
       "errors": []
@@ -17049,6 +17092,20 @@
       "usedBy": [],
       "errors": []
     },
+    "deep_fryer": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "deer_buck_head": {
       "registered": true,
       "inventory": true,
@@ -19599,6 +19656,21 @@
       "usedBy": [],
       "errors": []
     },
+    "espresso_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "explosive_schematic": {
       "registered": true,
       "inventory": true,
@@ -19916,6 +19988,21 @@
       "usedBy": [
         "recipe:assemble_axe_fire_axe_head"
       ],
+      "errors": []
+    },
+    "fire_brazier": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:workshop",
+        "recipe:build_fire_brazier"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "fire_hydrant": {
@@ -27937,6 +28024,20 @@
       "usedBy": [],
       "errors": []
     },
+    "hot_dog_roller": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "hot_drink": {
       "registered": true,
       "inventory": true,
@@ -30066,6 +30167,21 @@
       "usedBy": [],
       "errors": []
     },
+    "kettle_grill": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "kettle_mace_metal": {
       "registered": true,
       "inventory": true,
@@ -30627,6 +30743,20 @@
         "loot:counter",
         "loot:kitchen",
         "recipe:assemble_kitchen_knife_kitchen_knife_blade"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "kitchen_range": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -34514,6 +34644,7 @@
         "recipe:metal_pipe"
       ],
       "usedBy": [
+        "recipe:build_fire_brazier",
         "recipe:build_floor_lamp",
         "recipe:build_folding_chair",
         "recipe:build_long_curtains",
@@ -34619,6 +34750,22 @@
         "loot:electrical",
         "loot:general",
         "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "microwave_oven": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:store",
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []
@@ -40743,6 +40890,20 @@
       "usedBy": [],
       "errors": []
     },
+    "popcorn_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "poppies": {
       "registered": true,
       "inventory": true,
@@ -44099,6 +44260,7 @@
         "recipe:hammer_crude_sword_blade_no_tang_short",
         "recipe:hammer_long_blade_crude",
         "recipe:weld_sheet_metal",
+        "recipe:build_fire_brazier",
         "recipe:build_folding_chair",
         "recipe:build_park_bench",
         "recipe:build_small_chest",
@@ -52631,6 +52793,21 @@
       "usedBy": [],
       "errors": []
     },
+    "toaster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "tobacco": {
       "registered": true,
       "inventory": true,
@@ -57403,6 +57580,20 @@
       "usedBy": [
         "recipe:assemble_wood_axe_forged_wood_axe_head"
       ],
+      "errors": []
+    },
+    "wood_stove": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "wooden_bar_cast_mold": {

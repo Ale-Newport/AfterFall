@@ -20,6 +20,9 @@ namespace Afterfall.Domain.Crafting
 
     public static class CraftingRules
     {
+        /// <summary>How near the survivor must stand to a crafting station (a fire, a cooker, a bench) to work at it, in metres.</summary>
+        public const float StationRange = 5f;
+
         /// <summary>
         /// Whether <paramref name="recipe"/> can be crafted from <paramref name="source"/>. Tools are looked for in
         /// <paramref name="toolSources"/> (the backpack, then storage within reach), or in <paramref name="source"/> alone.

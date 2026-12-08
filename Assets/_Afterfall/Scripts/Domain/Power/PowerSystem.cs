@@ -210,12 +210,20 @@ namespace Afterfall.Domain.Power
                     demand = def.Cooler.PowerWatts;
                     priority = def.Cooler.PowerPriority;
                 }
+                else if (def.Cooker != null && operational && _world.Player != null
+                         && Vec3.Distance(s.Position, _world.Player.Position) <= Crafting.CraftingRules.StationRange)
+                {
+                    // A cooker draws only while the survivor stands at it to cook.
+                    demand = def.Cooker.PowerWatts;
+                    priority = def.Cooker.PowerPriority;
+                }
                 s.Power.DemandWatts = demand;
                 if (demand > 0f) consumers.Add(new Consumer { S = s, Demand = demand, Priority = priority });
-                else if (def.Machine != null || def.Light != null || def.Cooler != null)
+                else if (def.Machine != null || def.Light != null || def.Cooler != null || def.Cooker != null)
                 {
                     s.Power.Powered = false;
-                    s.Power.Reason = broken ? "Broken — repair it with a hammer" : !s.Enabled ? "Switched off" : def.Light != null ? "Off (daylight)" : "Not requested";
+                    s.Power.Reason = broken ? "Broken — repair it with a hammer" : !s.Enabled ? "Switched off" : def.Light != null ? "Off (daylight)"
+                        : def.Cooker != null ? "Idle: it draws power only while someone cooks at it" : "Not requested";
                 }
             }
 

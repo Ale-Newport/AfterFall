@@ -983,7 +983,9 @@ namespace Afterfall.Presentation.UI
 
         private static string Title(GameController gc, EntityId id)
         {
-            return gc.Session.World.Structures.TryGetValue(id, out Structure s) ? gc.Session.Content.Building(s.DefId).Name : "Machine";
+            if (!gc.Session.World.Structures.TryGetValue(id, out Structure s)) return "Machine";
+            // A brazier or a stove set down from the backpack is named for itself.
+            return string.IsNullOrEmpty(s.SourceItem) ? gc.Session.Content.Building(s.DefId).Name : gc.Session.Content.Items.NameOf(s.SourceItem);
         }
 
         /// <summary>"Fuel" with the accepted fuels as icon chips and how long or how much each one gives.</summary>

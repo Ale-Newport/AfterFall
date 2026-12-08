@@ -2596,6 +2596,63 @@ _cold(["mov_popsicle_freezer"], "shop_freezer", "Shop Freezer", (1.0, 0.65, 0.85
 COLD_BUILDINGS = {"fridge": "placed_fridge", "freezer": "placed_freezer"}
 COLD_POWER = {"fridge": 150, "freezer": 200}
 
+
+# Batch 27: cooking appliances. An electric cooker set down at a settlement joins the grid like a lamp and is a cooking
+# station (it cooks what a campfire cooks) while it has power, drawing its watts only while the survivor stands at it to
+# cook. A brazier, a grill or a wood stove is set down as a fire that is fed and lit like a campfire. A kitchen gadget (a
+# toaster, a coffee maker) cheers a settlement that has power.
+def _cooker(keys, fid, name, size, weight, shape, colors, cooker, p=None, loot=(), desc="", material="metal"):
+    w, d, h = size
+    _fur(keys, fid, name, "cooker", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material)
+    FURNITURE[fid]["cooker"] = cooker
+
+
+def _fire(keys, fid, name, size, weight, shape, colors, fire, p=None, loot=(), desc="", material="metal", recipe=None):
+    w, d, h = size
+    _fur(keys, fid, name, "fire", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material, recipe)
+    FURNITURE[fid]["fire"] = fire
+
+
+def _gadget(keys, fid, name, size, weight, shape, colors, p=None, loot=(), desc="", material="plastic"):
+    w, d, h = size
+    _fur(keys, fid, name, "appliance", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, material)
+
+
+_cooker(["mov_oven"], "kitchen_range", "Kitchen Range", (0.76, 0.66, 0.92), 50.0, "range", ["#E6E2D6", "#2A2A2C"], "range", {"kind": 0},
+        [("kitchen", 0.004)], "A freestanding enamel cooker: four rings on top, a dial panel behind them and an oven with a window below.")
+_cooker(["mov_modern_oven"], "ceramic_range", "Ceramic-Top Range", (0.6, 0.62, 0.9), 45.0, "range", ["#C8CCD0", "#1A1A1C"], "range",
+        {"kind": 1}, [("kitchen", 0.004)], "A steel cooker with a smooth black glass hob and a fan oven below.")
+_cooker(["mov_industrial_oven"], "catering_range", "Catering Range", (0.9, 0.8, 0.92), 55.0, "range", ["#B4B8BC", "#2A2A2C"], "range",
+        {"kind": 2}, [("store", 0.003)], "A broad stainless cooker from a diner's kitchen: six heavy rings over a double oven.")
+_cooker(["mov_deep_fryer"], "deep_fryer", "Deep Fryer", (0.42, 0.72, 1.05), 38.0, "fryer", ["#B8BCC0", "#2A2A2C"], "range", {},
+        [("store", 0.003)], "A floor-standing stainless fryer with two wire baskets hung over its well.")
+_cooker(["mov_microwave"], "microwave_oven", "Microwave Oven", (0.5, 0.38, 0.3), 12.0, "microwave", ["#E8E6E0", "#2A2A2C"], "small", {},
+        [("kitchen", 0.008), ("store", 0.004), ("workshop", 0.003)], "A countertop microwave with a dark glass door and a keypad beside it.")
+_fire(["mov_bbq"], "kettle_grill", "Kettle Grill", (0.85, 0.6, 0.95), 12.0, "kettle_grill", ["#1E1E20", "#8A8E92"], "grill", {},
+      [("barn", 0.004), ("workshop", 0.003)], "A round charcoal grill on three legs, its domed lid hung on the side.")
+_fire(["mov_brazier"], "fire_brazier", "Brazier", (0.6, 0.6, 0.9), 18.0, "brazier", ["#3A3634", "#6A4A3A"], "brazier", {},
+      [("workshop", 0.004)], "A steel fire basket of welded bars on three legs.",
+      recipe=([("scrap_metal", 8), ("metal_pipe", 3)], ("hammer",)))
+_fire(["mov_antique_stove"], "wood_stove", "Wood Stove", (0.8, 0.6, 0.9), 52.0, "wood_stove", ["#2E2E30", "#B8A070"], "stove", {},
+      [("barn", 0.003)], "An old cast-iron stove on bowed legs, with a door to its firebox, a hob on top and a flue collar at the back.")
+_gadget(["mov_toaster"], "toaster", "Toaster", (0.28, 0.17, 0.2), 1.5, "toaster", ["#C8CCD0", "#2A2A2C"], {},
+        [("kitchen", 0.01), ("store", 0.004)], "A chrome two-slot toaster with a lever down its side.")
+_gadget(["mov_coffee_maker"], "coffee_maker", "Drip Coffee Maker", (0.22, 0.25, 0.35), 2.5, "coffee_maker", ["#2A2A2C", "#C8D0D4"],
+        {"kind": 0}, [("kitchen", 0.008), ("office", 0.008)], "A black filter coffee maker with a glass jug on its warming plate.")
+_gadget(["mov_espresso"], "espresso_machine", "Espresso Machine", (0.32, 0.3, 0.36), 9.0, "coffee_maker", ["#B8BCC0", "#2A2A2C"],
+        {"kind": 1}, [("store", 0.004), ("kitchen", 0.003)], "A steel espresso machine with a pressure gauge, a steam wand and a group head.",
+        material="metal")
+_gadget(["mov_hotdog_machine"], "hot_dog_roller", "Hot Dog Roller", (0.5, 0.35, 0.22), 8.0, "hot_dog_roller", ["#B8BCC0", "#C83A2A"], {},
+        [("store", 0.004)], "A steel grill of chrome rollers that turn sausages over its heat, from a corner shop's counter.",
+        material="metal")
+_gadget(["mov_popcorn_machine"], "popcorn_machine", "Popcorn Machine", (0.5, 0.4, 0.75), 14.0, "popcorn_machine", ["#C82A2A", "#E8C040"], {},
+        [("store", 0.003)], "A red popcorn machine with a glass cabinet and a kettle hung in its top.", material="metal")
+
+# Cookers' and fires' buildings by their kind (FurnitureRules.BuildingOf), and their watts and heat (buildings.json).
+COOKER_BUILDINGS = {"range": "placed_cooker", "small": "placed_small_cooker"}
+COOKER_POWER = {"range": 1200, "small": 700}
+FIRE_BUILDINGS = {"brazier": "placed_brazier", "grill": "placed_grill", "stove": "placed_wood_stove"}
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings"}
@@ -2658,6 +2715,21 @@ def furniture(c):
         it["description"] = lead + f"Set down within a cable's reach of a settlement's grid, it lights {reach} m about it at night " \
             f"while there is power, drawing {watts} W" + ("; a lamp post also carries the cable 8 m on" if spec["lamp"] == "post" else "") + \
             ". With power at the settlement, lamplight in the evenings lifts colonists' morale."
+    elif spec["kind"] == "cooker":
+        it["furniture"]["cooker"] = spec["cooker"]
+        it["deploys"] = COOKER_BUILDINGS[spec["cooker"]]
+        it["description"] = lead + "Set down within a cable's reach of a settlement's grid, it cooks what a campfire cooks while there is " \
+            f"power, drawing {COOKER_POWER[spec['cooker']]} W only while someone stands at it to cook."
+    elif spec["kind"] == "fire":
+        it["furniture"]["fire"] = spec["fire"]
+        it["deploys"] = FIRE_BUILDINGS[spec["fire"]]
+        it["description"] = lead + "Set down, fed with logs or charcoal and lit with a flame, it " + \
+            {"brazier": "warms those about it, lights the night", "grill": "keeps the hands warm",
+             "stove": "warms a room as well as a fireplace"}[spec["fire"]] + " and cooks what a campfire cooks. Put it out to pack it up."
+    elif spec["kind"] == "appliance":
+        it["deploys"] = "placed_furniture"
+        it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power: " \
+            "toast and hot coffee in the mornings."
     elif spec["mount"] == "wall":
         it["furniture"]["mount"] = "wall"
         it["deploys"] = "hung_decor"

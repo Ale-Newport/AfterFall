@@ -242,22 +242,8 @@ namespace Afterfall.Presentation
                 _soil.GetComponent<Renderer>().sharedMaterial = _soilMat;
             }
             if (_indicator != null) _indicatorScale = _indicator.localScale;
-            if (_fire != null && BuiltComplete)
-            {
-                _fireMat = MaterialLibrary.EmissiveInstance(new Color(0.1f, 0.08f, 0.07f), Color.black);
-                _fire.GetComponent<Renderer>().sharedMaterial = _fireMat;
-                _fireScale = _fire.localScale;
-                // Firelight spilling out of the furnace mouth onto the ground in front, or rising from a campfire.
-                var fgo = new GameObject("FireLight");
-                fgo.transform.SetParent(_fire, false);
-                fgo.transform.localPosition = Def.Heater != null ? new Vector3(0f, 0.7f, 0f) : new Vector3(0f, 0.25f, 0.8f);
-                _fireLight = fgo.AddComponent<Light>();
-                _fireLight.type = LightType.Point;
-                _fireLight.range = Def.Heater?.LightRange ?? 4.5f;
-                _fireLight.intensity = 0f;
-                _fireLight.color = new Color(1f, 0.55f, 0.22f);
-                _fireLight.shadows = LightShadows.None;
-            }
+            // Firelight spilling out of the furnace mouth onto the ground in front, or rising from a campfire.
+            if (_fire != null && BuiltComplete) SetUpFire(Def.Heater != null ? new Vector3(0f, 0.7f, 0f) : new Vector3(0f, 0.25f, 0.8f));
             if (_lampHead != null && BuiltComplete)
             {
                 _lampMat = MaterialLibrary.EmissiveInstance(new Color(0.85f, 0.82f, 0.7f), Color.black);
@@ -420,6 +406,7 @@ namespace Afterfall.Presentation
                 _furnitureModel.AddComponent<MeshRenderer>().sharedMaterials = Def.Light != null ? LampMaterials(built) : built.Materials;
             }
             if (Def.Light != null) LightFurniture(f);
+            if (Def.Heater != null) FireFurniture(f);
             Transform hit = transform.Find("Hitbox");
             if (hit != null && hit.TryGetComponent(out BoxCollider aim))
             {
@@ -436,6 +423,59 @@ namespace Afterfall.Presentation
             obstacle.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
             obstacle.center = box.center;
             obstacle.size = box.size;
+        }
+
+        /// <summary>
+        /// The "Fire" part's flames glow and dance, and a firelight shines from <paramref name="lightAt"/> above it, while the
+        /// fire burns (<see cref="RefreshVisualState"/>).
+        /// </summary>
+        private void SetUpFire(Vector3 lightAt)
+        {
+            _fireMat = MaterialLibrary.EmissiveInstance(new Color(0.1f, 0.08f, 0.07f), Color.black);
+            foreach (Renderer r in _fire.GetComponentsInChildren<Renderer>(true)) r.sharedMaterial = _fireMat;
+            _fireScale = _fire.localScale;
+            var fgo = new GameObject("FireLight");
+            fgo.transform.SetParent(_fire, false);
+            fgo.transform.localPosition = lightAt;
+            _fireLight = fgo.AddComponent<Light>();
+            _fireLight.type = LightType.Point;
+            _fireLight.range = Def.Heater?.LightRange ?? 4.5f;
+            _fireLight.intensity = 0f;
+            _fireLight.color = new Color(1f, 0.55f, 0.22f);
+            _fireLight.shadows = LightShadows.None;
+        }
+
+        /// <summary>
+        /// The flames of a brazier, a grill or a wood stove set down from the backpack: tongues of fire rising out of a
+        /// brazier's basket, a low glow over a grill's coals, and the firelight behind a stove's door.
+        /// </summary>
+        private void FireFurniture(FurnitureStats f)
+        {
+            var fire = new GameObject("Fire");
+            fire.transform.SetParent(_furnitureModel.transform, false);
+            if (f.Fire == FurnitureRules.Stove)
+            {
+                // The glow behind the stove's door window, just proud of its face.
+                fire.transform.localPosition = new Vector3(0f, f.Height * 0.42f, f.Depth * 0.5f + 0.012f);
+                Shapes.Part(fire.transform, "Glow", MeshFactory.Box(Vector3.one), null, Vector3.zero, new Vector3(f.Width * 0.42f, f.Height * 0.2f, 0.01f), null, false);
+                _fire = fire.transform;
+                SetUpFire(new Vector3(0f, 0.2f, 0.5f));
+                return;
+            }
+            bool grill = f.Fire == FurnitureRules.Grill;
+            fire.transform.localPosition = new Vector3(0f, f.Height * (grill ? 0.8f : 0.9f), 0f);
+            int count = grill ? 5 : 6;
+            float reach = f.Width * (grill ? 0.22f : 0.2f);
+            for (int i = 0; i < count; i++)
+            {
+                float a = i * 2.399f;
+                float r = reach * Mathf.Sqrt((i + 0.5f) / count);
+                float h = grill ? 0.1f + (i % 3) * 0.03f : 0.3f + (i % 3) * 0.1f;
+                Shapes.Part(fire.transform, "Flame", MeshFactory.Cone(7), null, new Vector3(Mathf.Cos(a) * r, 0f, Mathf.Sin(a) * r),
+                    new Vector3(grill ? 0.08f : 0.12f, h, grill ? 0.08f : 0.12f), null, false);
+            }
+            _fire = fire.transform;
+            SetUpFire(new Vector3(0f, 0.6f, 0f));
         }
 
         /// <summary>A lamp's own materials: its glass (a bulb, a globe, panes, lenses) glows while it is lit (<c>_lampMat</c>).</summary>
@@ -726,13 +766,14 @@ namespace Afterfall.Presentation
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
             if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{ColdText(s)}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
-            if (s.Heater != null) return $"[E] Tend {Def.Name} — {s.Heater.Status}{own}";
+            // A piece set down from the backpack (a brazier, a floor lamp, a kitchen range) is what it is, not the building it became.
+            string named = string.IsNullOrEmpty(s.SourceItem) ? Def.Name : gc.Session.Content.Items.NameOf(s.SourceItem);
+            if (s.Heater != null) return $"[E] Tend {named} — {s.Heater.Status}{own}";
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
+            if (Def.Cooker != null) return $"[E] Use {named}{CookerText(s)}{own}";
             if (!string.IsNullOrEmpty(Def.CraftingStation)) return $"[E] Use {Def.Name}{own}";
             if (Def.IsBed) return (gc.Session.Player.SpawnStructureId == s.Id ? $"{Def.Name} (your respawn point)" : $"[E] Rest — set respawn point") + own;
-            // A lamp set down from the backpack is what it is (a floor lamp, a lantern post), not the building it became.
-            string lamp = string.IsNullOrEmpty(s.SourceItem) ? Def.Name : gc.Session.Content.Items.NameOf(s.SourceItem);
-            if (Def.Light != null) return $"[E] Switch {(s.Enabled ? "off" : "on")} {lamp} — {s.Power?.Reason}{own}";
+            if (Def.Light != null) return $"[E] Switch {(s.Enabled ? "off" : "on")} {named} — {s.Power?.Reason}{own}";
             if (s.Battery != null) return $"[E] {Def.Name} — {s.Battery.StoredJoules / 1000:0}/{Def.Battery.CapacityKJ:0} kJ{own}";
             if (Def.PowerNode != null) return $"{Def.Name} — grid {s.Power?.NetworkId}{own}";
             if (Def.LightningRod != null) return $"{Def.Name} — guards structures within {Def.LightningRod.Radius:0} m from lightning{own}";
@@ -748,6 +789,14 @@ namespace Afterfall.Presentation
             if (s.Power != null && s.Power.Powered) return " — cold";
             string why = s.Power != null && !string.IsNullOrEmpty(s.Power.Reason) ? s.Power.Reason : "no power";
             return $" — not cold: {why}";
+        }
+
+        /// <summary>Whether a cooker can cook: " — powered" while it has power, a hint while it is idle, or why it has none.</summary>
+        private static string CookerText(Structure s)
+        {
+            if (s.Power != null && s.Power.Powered) return " — powered";
+            string why = s.Power != null && !string.IsNullOrEmpty(s.Power.Reason) ? s.Power.Reason : "not on the grid";
+            return why.StartsWith("Idle") ? " — stand at it to cook" : $" — no power: {why}";
         }
 
         /// <summary>What a store is called: a storage piece of furniture by its own name ("Filing Cabinet"), the rest by their building.</summary>

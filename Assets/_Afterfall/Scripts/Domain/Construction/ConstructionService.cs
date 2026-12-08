@@ -352,6 +352,9 @@ namespace Afterfall.Domain.Construction
                 if (LockRules.Padlocked(s)) return OpResult.Fail("padlocked", $"Take the padlock off the {name} first.");
                 if (s.Storage != null && !s.Storage.IsEmpty) return OpResult.Fail("not_empty", $"Empty the {name} first.");
             }
+            // A brazier or a stove comes up only once it is out; what fuel is left in it goes back in the backpack.
+            if (s.Heater != null && s.Enabled) return OpResult.Fail("burning", $"Put the {name} out first.");
+            if (s.Heater?.Fuel != null && to != null) InventoryTransfers.TransferAll(s.Heater.Fuel, to);
             if (s.Storage != null && to != null) InventoryTransfers.TransferAll(s.Storage, to);
             SpillContents(s);
             bool durable = _content.Items.TryGet(s.SourceItem, out ItemDefinition item) && item.HasDurability;

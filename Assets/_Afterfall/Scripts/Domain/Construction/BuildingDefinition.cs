@@ -105,6 +105,17 @@ namespace Afterfall.Domain.Construction
         public float Keep { get; set; } = 0.75f;
     }
 
+    /// <summary>
+    /// An electric cooker on the grid (a range, a microwave): a cooking station like a fire while it has power. It draws its
+    /// watts only while someone stands at it to cook (within <see cref="Crafting.CraftingRules.StationRange"/>), so an idle
+    /// cooker costs the grid nothing.
+    /// </summary>
+    public sealed class CookerSpec
+    {
+        public float PowerWatts { get; set; } = 1200f;
+        public int PowerPriority { get; set; } = 2;
+    }
+
     /// <summary>A fire that burns fuel to keep people warm (campfire, stove).</summary>
     public sealed class HeaterSpec
     {
@@ -198,6 +209,7 @@ namespace Afterfall.Domain.Construction
         public PowerNodeSpec PowerNode { get; set; }
         public LightSpec Light { get; set; }
         public CoolerSpec Cooler { get; set; }
+        public CookerSpec Cooker { get; set; }
         public FarmSpec Farm { get; set; }
         public HeaterSpec Heater { get; set; }
         public LightningRodSpec LightningRod { get; set; }
@@ -254,7 +266,7 @@ namespace Afterfall.Domain.Construction
         /// <summary>Tall conductors that draw lightning when they stand in the open.</summary>
         public bool AttractsLightning => PowerNode != null || Generator != null || Light != null || LightningRod != null;
 
-        public bool IsPowerComponent => Generator != null || Battery != null || PowerNode != null || Light != null || Cooler != null ||
+        public bool IsPowerComponent => Generator != null || Battery != null || PowerNode != null || Light != null || Cooler != null || Cooker != null ||
                                         (Machine != null && Machine.PowerWatts > 0);
 
         public override string ToString() => Id;
