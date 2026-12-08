@@ -2390,8 +2390,105 @@ _wall(["mov_flag_usa_large"], "large_striped_flag", "Large Flag", "decor", (2.4,
 _wall(["mov_flag_admin"], "office_flag", "Office Flag", "decor", (1.2, 0.02, 0.8), 0.9, "wall_flag", ["#2A3A6E"], {"kind": 1},
       [("office", 0.04)], "A blue flag with a gold ring, from some county office.", material="fabric")
 
+# Batch 23: yard, street and display pieces. Fixtures (`fixture`) cheer nobody but stand in the way like any solid piece;
+# headstones (`memorial`) give the settlement a place to remember the dead.
+_YARD = [("barn", 0.03), ("store", 0.02)]
+_fur(["mov_birdbath"], "birdbath", "Birdbath", "decor", (0.55, 0.55, 0.75), 45.0, "birdbath", ["#B8B4A8"], {}, _YARD,
+     "A stone birdbath on a turned pedestal, a little rainwater in its bowl.", material="stone")
+_fur(["mov_flamingo"], "lawn_flamingo", "Lawn Flamingo", "decor", (0.14, 0.42, 0.8), 0.4, "lawn_flamingo", ["#F07AA0"], {}, _YARD,
+     "A pink plastic flamingo on wire legs, for pushing into a lawn.", material="plastic")
+_fur(["mov_garden_gnome"], "garden_gnome", "Garden Gnome", "decor", (0.2, 0.2, 0.46), 3.0, "garden_gnome", ["#3A5A9A", "#C83A2E"], {},
+     _YARD, "A bearded gnome in a red hat, smiling at nothing.", material="ceramic")
+_fur(["mov_scarecrow"], "scarecrow", "Scarecrow", "decor", (1.1, 0.3, 1.66), 6.0, "scarecrow", ["#8A3A2E"], {}, [("barn", 0.03)],
+     "An old shirt stuffed with straw on a crossed post, a sack for a head.", material="fabric",
+     recipe=([("planks", 2), ("nails", 4), ("cloth", 3)], ("saw", "hammer")))
+_fur(["mov_doghouse"], "doghouse", "Doghouse", "decor", (0.9, 1.05, 0.86), 30.0, "doghouse", ["#B08A5A", "#7A2A24"], {}, [("barn", 0.02)],
+     "A wooden kennel with a red roof and an arched door.", recipe=([("planks", 8), ("nails", 16)], ("saw", "hammer")))
+_fur(["mov_brick_planter"], "brick_planter", "Brick Planter", "plant", (1.03, 0.53, 0.65), 28.0, "brick_planter",
+     ["#A8503A", "#4E8A3A", "#E8C040"], {}, [("store", 0.01), ("barn", 0.01)], "A low planter moulded like brickwork, yellow flowers growing in its earth.",
+     material="plastic")
+_fur(["mov_haystack"], "hay_bale", "Hay Bale", "fixture", (0.9, 0.46, 0.4), 20.0, "hay_bale", ["#D8B860"], {"stack": 1}, [("barn", 0.1)],
+     "A bale of hay bound with twine.", material="fabric")
+_fur(["mov_haystack_double"], "hay_bales", "Stacked Hay Bales", "fixture", (0.92, 0.5, 0.8), 40.0, "hay_bale", ["#D8B860"], {"stack": 2},
+     [("barn", 0.05)], "Two bales of hay, one on the other.", material="fabric")
+_fur(["mov_salt_lick"], "salt_lick", "Salt Lick", "fixture", (0.25, 0.25, 0.95), 12.0, "salt_lick", ["#D8CCC0"], {}, [("barn", 0.04)],
+     "A block of salt for livestock on a short post, licked hollow at one corner.")
+
+# Memorials: a grave or a headstone gives the settlement somewhere to remember the dead.
+_fur(["mov_grave"], "grave_marker", "Grave", "memorial", (0.8, 1.9, 0.74), 45.0, "headstone", ["#9A9A96"], {"kind": 0}, [],
+     "A round-topped headstone; where it is set down, a low mound of earth is heaped before it.", material="stone",
+     recipe=([("stone", 8)], ("hammer",)))
+_fur(["mov_grave_arched"], "arched_headstone", "Arched Headstone", "memorial", (0.7, 0.3, 0.92), 50.0, "headstone", ["#8A8A86"],
+     {"kind": 1}, [], "A tall arched headstone on a plinth.", material="stone", recipe=([("stone", 9)], ("hammer",)))
+_fur(["mov_grave_round"], "round_headstone", "Round Headstone", "memorial", (0.5, 0.25, 0.9), 38.0, "headstone", ["#A8A49A"], {"kind": 2},
+     [], "A disc of stone on a block, a cross cut into it.", material="stone", recipe=([("stone", 6)], ("hammer",)))
+_fur(["mov_grave_square"], "square_headstone", "Square Headstone", "memorial", (0.75, 0.4, 0.7), 52.0, "headstone", ["#7A7A78"],
+     {"kind": 3}, [], "A squat block of dark stone on a base.", material="stone", recipe=([("stone", 10)], ("hammer",)))
+_fur(["mov_flat_coffin"], "coffin", "Coffin", "fixture", (0.64, 2.0, 0.45), 35.0, "coffin", ["#5A3A24"], {}, [],
+     "A plain wooden coffin with brass handles, its lid on.", recipe=([("planks", 10), ("nails", 20)], ("saw", "hammer")))
+_fur(["mov_upright_coffin"], "upright_coffin", "Upright Coffin", "fixture", (0.64, 0.42, 2.0), 35.0, "coffin", ["#3A2418"], {"upright": 1},
+     [], "A dark coffin stood on end, the way undertakers display them.", recipe=([("planks", 10), ("nails", 20)], ("saw", "hammer")))
+
+# Street fixtures.
+_STREET = [("workshop", 0.02), ("store", 0.01)]
+_fur(["mov_fire_hydrant"], "fire_hydrant", "Fire Hydrant", "fixture", (0.38, 0.34, 0.73), 48.0, "fire_hydrant", ["#C83A2E", "#E8E4DA"],
+     {}, [("workshop", 0.005)], "A red cast-iron hydrant pulled from the pavement. It gives no water now.", material="metal")
+_fur(["mov_mailbox"], "rural_mailbox", "Rural Mailbox", "fixture", (0.22, 0.48, 1.2), 9.0, "mailbox", ["#3A3E44"], {"kind": 0}, _STREET,
+     "A round-topped tin mailbox on a post, its little red flag down.", material="metal")
+_fur(["mov_public_mail_box"], "street_mailbox", "Street Mailbox", "fixture", (0.5, 0.55, 1.28), 45.0, "mailbox", ["#2E4A8A"], {"kind": 1},
+     [], "A blue street box with a domed top. The last collection never came.", material="metal",
+     recipe=([("scrap_metal", 8)], ("hammer",)))
+_fur(["mov_road_barrier"], "road_barrier", "Road Barrier", "fixture", (1.2, 0.6, 0.97), 12.0, "road_barrier", ["#E86A2E"], {}, _STREET,
+     "A barricade of two striped boards on folding steel legs.", material="metal")
+_fur(["mov_road_cone"], "road_cone", "Traffic Cone", "fixture", (0.36, 0.36, 0.7), 2.5, "road_cone", ["#E86A2E"], {}, _STREET,
+     "An orange rubber cone with two white bands.", material="plastic")
+_fur(["mov_concrete_road_block"], "road_block", "Plastic Road Block", "fixture", (2.0, 0.6, 0.8), 30.0, "road_block", ["#E8642E", "#E8E4DA"],
+     {"w": 2.0}, _STREET, "A hollow orange barrier from highway works, shaped like the concrete kind and drained of the water that "
+     "weighed it down.", material="plastic")
+_fur(["mov_pallet"], "wooden_pallet", "Pallet", "fixture", (1.2, 1.0, 0.13), 20.0, "pallet", ["#B8925A"], {}, [("workshop", 0.06), ("barn", 0.05)],
+     "A wooden shipping pallet.", recipe=([("planks", 4), ("nails", 12)], ("saw", "hammer")))
+_fur(["mov_pallet_bricks"], "pallet_of_bricks", "Pallet with Bricks", "fixture", (1.2, 1.0, 0.26), 50.0, "pallet", ["#B8925A", "#A8503A"],
+     {"load": 1}, [], "A pallet with the last dozen bricks of a delivery stacked on it.",
+     recipe=([("wooden_pallet", 1), ("clay_brick", 12)], ()))
+
+# Bins, boxes and barrels.
+_fur(["mov_bin_garbage"], "garbage_can", "Garbage Can", "fixture", (0.53, 0.53, 0.75), 6.0, "bin", ["#9AA0A6", "#7A8088"],
+     {"kind": 0, "w": 0.55, "h": 0.75}, [("general", 0.02)], "A galvanised can with a lid and two handles.", material="metal")
+_fur(["mov_bin_round"], "round_bin", "Round Bin", "fixture", (0.45, 0.45, 0.8), 3.0, "bin", ["#3E5A3A", "#2E3E2E"],
+     {"kind": 1, "w": 0.45, "h": 0.8}, [("office", 0.03)], "A round plastic bin with a swing top.", material="plastic")
+_fur(["mov_public_bin_garbage"], "street_bin", "Street Bin", "fixture", (0.6, 0.6, 1.0), 25.0, "bin", ["#3A4A3A", "#2E2E30"],
+     {"kind": 2, "w": 0.6, "h": 1.0}, [], "A slatted park bin under a domed lid.", material="metal",
+     recipe=([("scrap_metal", 6), ("nails", 4)], ("hammer",)))
+_fur(["mov_recycle_bin"], "recycling_bin", "Recycling Bin", "fixture", (0.6, 0.6, 1.0), 8.0, "bin", ["#2E5AA8", "#1E3A7A"],
+     {"kind": 3, "w": 0.6, "d": 0.6, "h": 1.0}, [("office", 0.02)], "A blue box with a lid for paper and cans.", material="plastic")
+_fur(["mov_topped_bin_large_garbage"], "dumpster", "Dumpster", "fixture", (1.4, 1.1, 1.33), 52.0, "bin", ["#3E6A3E", "#2E2E30"],
+     {"kind": 4, "w": 1.4, "d": 1.1, "h": 1.33}, [("store", 0.004)], "A big four-wheeled plastic bin with two black lids, the kind behind every shop.",
+     material="plastic")
+_fur(["mov_wheelie_bin"], "wheelie_bin", "Wheelie Bin", "fixture", (0.6, 0.75, 1.05), 12.0, "bin", ["#3A4048", "#2E3238"],
+     {"kind": 5, "w": 0.6, "d": 0.75, "h": 1.05}, [("general", 0.01)], "A tall plastic bin on two wheels, its lid hinged at the back.", material="plastic")
+_fur(["mov_cardboard_box"], "moving_box", "Moving Box", "fixture", (0.6, 0.6, 0.55), 1.0, "moving_box", ["#C8A070"], {},
+     [("general", 0.04), ("store", 0.03)], "A big cardboard box, its flaps open and empty.", material="paper")
+_fur(["mov_washing_bin"], "laundry_basket", "Laundry Basket", "fixture", (0.55, 0.4, 0.36), 1.5, "laundry_basket", ["#E8E4DA"], {},
+     [("wardrobe", 0.05), ("bathroom", 0.05)], "A plastic laundry basket, still full of somebody's washing.", material="plastic")
+_fur(["mov_barrel", "mov_dark_barrel", "mov_light_barrel"], "wooden_barrel", "Wooden Barrel", "fixture", (0.6, 0.6, 0.9), 25.0, "barrel",
+     ["#8A6240", "#3A3A3C"], {"kind": 0}, [("barn", 0.04)], "An oak barrel bound with iron hoops.",
+     recipe=([("planks", 6), ("scrap_metal", 2)], ("saw", "hammer")))
+_fur(["metal_drum"], "steel_drum", "Steel Drum", "fixture", (0.58, 0.58, 0.88), 18.0, "barrel", ["#4A5A7A", "#2E2E30"], {"kind": 1},
+     [("workshop", 0.04)], "A blue steel drum with rolled rims, empty.", material="metal")
+
+# Display pieces.
+_fur(["mov_mannequin"], "mannequin", "Mannequin", "decor", (0.44, 0.3, 1.78), 9.0, "mannequin", ["#E8DCC8"], {}, [("store", 0.03), ("wardrobe", 0.02)],
+     "A dressmaker's dummy on a stand.", material="fabric")
+_fur(["mov_skeleton_display"], "display_skeleton", "Display Skeleton", "decor", (0.48, 0.36, 1.74), 8.0, "display_skeleton", ["#E8E0C8"], {},
+     [("medical", 0.04), ("study", 0.03)], "A teaching skeleton hung on a stand. Plastic, they say.", material="plastic")
+_fur(["mov_trophy"], "trophy_cup", "Trophy Cup", "decor", (0.24, 0.16, 0.4), 1.5, "trophy_cup", ["#D8B040"], {},
+     [("study", 0.04), ("office", 0.03)], "A gold-painted cup on a wooden plinth, from some forgotten tournament.", material="metal")
+_fur(["mov_clothes_stand"], "clothes_rack", "Clothes Rack", "fixture", (1.2, 0.5, 1.46), 12.0, "clothes_rack", ["#3A4A6A"], {},
+     [("store", 0.03), ("wardrobe", 0.02)], "A chrome rail on wheels with clothes on hangers.", material="metal")
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
-                     "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall"}
+                     "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
+                     "memorial": "a place to remember the dead"}
 
 # What a piece is built from at the workbench, by its recipe kind: (inputs, tools by action).
 FURNITURE_RECIPES = {
@@ -2428,6 +2525,11 @@ def furniture(c):
         it["deploys"] = "hung_decor"
         it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
             f"Hung on a wall near a settlement's storage, {FURNITURE_COMFORT[spec['kind']]} lifts colonists' morale."
+    elif spec["kind"] == "fixture":
+        it["deploys"] = "placed_furniture"
+        solid = h >= 0.35 and (w >= 0.35 or d >= 0.35)
+        it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \
+            ("Set down where it is wanted, the infected must go round it." if solid else "Set down where it is wanted.")
     else:
         it["deploys"] = "placed_furniture"
         it["description"] = (spec["desc"].rstrip(".") + ". " if spec["desc"] else "") + \

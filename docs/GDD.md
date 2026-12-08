@@ -180,6 +180,9 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Pictures, mirrors, curtains, clocks, trophies, signs and flags** are hung on a wall where they are aimed, flush on
   it; paintings, posters and maps cheer the colonists as pictures on the walls, the rest as decorations. A skull found
   in a barn is mounted on a shield at the workbench.
+- **Yard and street pieces**: garden ornaments cheer the settlement as decorations, and a headstone gives it a place to
+  remember the dead; bins, barrels, hay bales, road blocks, cones and pallets cheer nobody but can be set down where
+  they are wanted, and the big ones block the infected's way.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

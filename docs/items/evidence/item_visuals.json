@@ -20,6 +20,7 @@
     "bandana",
     "banjo",
     "bar",
+    "barrel",
     "basket",
     "basting_brush",
     "bat",
@@ -33,7 +34,9 @@
     "bellows",
     "belt",
     "bench",
+    "bin",
     "binoculars",
+    "birdbath",
     "blade_blank",
     "blister_pack",
     "block",
@@ -58,6 +61,7 @@
     "brass_instrument",
     "bread",
     "brick",
+    "brick_planter",
     "briefcase",
     "broom",
     "bucket",
@@ -105,8 +109,10 @@
     "clipboard",
     "clock",
     "cloth",
+    "clothes_rack",
     "club",
     "coat",
+    "coffin",
     "coin",
     "cold_pack",
     "comb",
@@ -136,6 +142,8 @@
     "dice",
     "diploma",
     "disc",
+    "display_skeleton",
+    "doghouse",
     "doll",
     "donut",
     "doorknob",
@@ -169,6 +177,7 @@
     "fillet",
     "film_roll",
     "fire_bottle",
+    "fire_hydrant",
     "fire_steel",
     "first_aid_kit",
     "fish",
@@ -189,6 +198,7 @@
     "fuse",
     "futon",
     "garbage_bag",
+    "garden_gnome",
     "gas_bottle",
     "gas_mask",
     "gas_tank",
@@ -223,9 +233,11 @@
     "hard_case",
     "harmonica",
     "hat",
+    "hay_bale",
     "heading_tool",
     "headlamp",
     "headphones",
+    "headstone",
     "helmet",
     "herb",
     "hide",
@@ -262,6 +274,8 @@
     "lantern",
     "laptop",
     "latch",
+    "laundry_basket",
+    "lawn_flamingo",
     "leafy",
     "level",
     "light_bar",
@@ -279,7 +293,9 @@
     "machete",
     "magazine",
     "magnifier",
+    "mailbox",
     "mallet",
+    "mannequin",
     "map",
     "marker",
     "matches",
@@ -296,6 +312,7 @@
     "mould",
     "mounted_skull",
     "mousetrap",
+    "moving_box",
     "muffin_tray",
     "muffler",
     "mug",
@@ -325,6 +342,7 @@
     "paint_roller",
     "paintbrush",
     "painting",
+    "pallet",
     "pan",
     "pan_meal",
     "pants",
@@ -384,6 +402,9 @@
     "remote",
     "revolver",
     "ring",
+    "road_barrier",
+    "road_block",
+    "road_cone",
     "robe",
     "rock",
     "rod",
@@ -391,6 +412,7 @@
     "rope_coil",
     "rubber_duck",
     "sack",
+    "salt_lick",
     "sandals",
     "sandpaper",
     "sandwich",
@@ -400,6 +422,7 @@
     "saw",
     "sawblade",
     "scalpel",
+    "scarecrow",
     "scarf",
     "scissors",
     "scope",
@@ -497,6 +520,7 @@
     "trap",
     "tray",
     "trophy",
+    "trophy_cup",
     "trowel",
     "trunk_lid",
     "tshirt",
@@ -1120,6 +1144,15 @@
       "handDrawn": false,
       "triangles": 1024,
       "iconCoverage": 0.243,
+      "problem": null
+    },
+    "arched_headstone": {
+      "shape": "headstone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 128,
+      "iconCoverage": 0.342,
       "problem": null
     },
     "armchair": {
@@ -3417,6 +3450,15 @@
       "iconCoverage": 0.437,
       "problem": null
     },
+    "birdbath": {
+      "shape": "birdbath",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 612,
+      "iconCoverage": 0.228,
+      "problem": null
+    },
     "birdie": {
       "shape": "ball",
       "standIn": false,
@@ -4999,6 +5041,15 @@
       "handDrawn": false,
       "triangles": 148,
       "iconCoverage": 0.143,
+      "problem": null
+    },
+    "brick_planter": {
+      "shape": "brick_planter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1476,
+      "iconCoverage": 0.355,
       "problem": null
     },
     "bricktoys": {
@@ -7908,6 +7959,15 @@
       "iconCoverage": 0.463,
       "problem": null
     },
+    "clothes_rack": {
+      "shape": "clothes_rack",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 568,
+      "iconCoverage": 0.284,
+      "problem": null
+    },
     "club_hammer": {
       "shape": "hammer",
       "standIn": false,
@@ -8005,6 +8065,15 @@
       "handDrawn": false,
       "triangles": 72,
       "iconCoverage": 0.274,
+      "problem": null
+    },
+    "coffin": {
+      "shape": "coffin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 88,
+      "iconCoverage": 0.31,
       "problem": null
     },
     "coke": {
@@ -9672,6 +9741,15 @@
       "iconCoverage": 0.493,
       "problem": null
     },
+    "display_skeleton": {
+      "shape": "display_skeleton",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 2008,
+      "iconCoverage": 0.11,
+      "problem": null
+    },
     "dog_chew": {
       "shape": "bones",
       "standIn": false,
@@ -9742,6 +9820,15 @@
       "handDrawn": false,
       "triangles": 312,
       "iconCoverage": 0.352,
+      "problem": null
+    },
+    "doghouse": {
+      "shape": "doghouse",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 88,
+      "iconCoverage": 0.408,
       "problem": null
     },
     "doily": {
@@ -10201,6 +10288,15 @@
       "handDrawn": false,
       "triangles": 84,
       "iconCoverage": 0.09,
+      "problem": null
+    },
+    "dumpster": {
+      "shape": "bin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 208,
+      "iconCoverage": 0.492,
       "problem": null
     },
     "dung_chicken": {
@@ -10867,6 +10963,15 @@
       "handDrawn": false,
       "triangles": 82,
       "iconCoverage": 0.264,
+      "problem": null
+    },
+    "fire_hydrant": {
+      "shape": "fire_hydrant",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 532,
+      "iconCoverage": 0.231,
       "problem": null
     },
     "firecracker": {
@@ -11661,6 +11766,15 @@
       "iconCoverage": 0.343,
       "problem": null
     },
+    "garbage_can": {
+      "shape": "bin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 600,
+      "iconCoverage": 0.361,
+      "problem": null
+    },
     "garbagebag": {
       "shape": "garbage_bag",
       "standIn": false,
@@ -11713,6 +11827,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.111,
+      "problem": null
+    },
+    "garden_gnome": {
+      "shape": "garden_gnome",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 768,
+      "iconCoverage": 0.197,
       "problem": null
     },
     "garden_hoe": {
@@ -12802,6 +12925,15 @@
       "handDrawn": false,
       "triangles": 160,
       "iconCoverage": 0.211,
+      "problem": null
+    },
+    "grave_marker": {
+      "shape": "headstone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 240,
+      "iconCoverage": 0.245,
       "problem": null
     },
     "gravelbag": {
@@ -14701,6 +14833,24 @@
       "handDrawn": false,
       "triangles": 82,
       "iconCoverage": 0.264,
+      "problem": null
+    },
+    "hay_bale": {
+      "shape": "hay_bale",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 144,
+      "iconCoverage": 0.329,
+      "problem": null
+    },
+    "hay_bales": {
+      "shape": "hay_bale",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 288,
+      "iconCoverage": 0.538,
       "problem": null
     },
     "hay_tuft": {
@@ -17034,6 +17184,15 @@
       "iconCoverage": 0.137,
       "problem": null
     },
+    "laundry_basket": {
+      "shape": "laundry_basket",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 500,
+      "iconCoverage": 0.384,
+      "problem": null
+    },
     "lavender": {
       "shape": "herb",
       "standIn": false,
@@ -17068,6 +17227,15 @@
       "handDrawn": false,
       "triangles": 720,
       "iconCoverage": 0.221,
+      "problem": null
+    },
+    "lawn_flamingo": {
+      "shape": "lawn_flamingo",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 568,
+      "iconCoverage": 0.091,
       "problem": null
     },
     "lead_pipe": {
@@ -18285,6 +18453,15 @@
       "iconCoverage": 0.388,
       "problem": null
     },
+    "mannequin": {
+      "shape": "mannequin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 768,
+      "iconCoverage": 0.09,
+      "problem": null
+    },
     "map": {
       "shape": "map",
       "standIn": false,
@@ -18994,6 +19171,15 @@
       "handDrawn": false,
       "triangles": 1288,
       "iconCoverage": 0.143,
+      "problem": null
+    },
+    "moving_box": {
+      "shape": "moving_box",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 72,
+      "iconCoverage": 0.417,
       "problem": null
     },
     "muffin": {
@@ -20047,6 +20233,15 @@
       "handDrawn": false,
       "triangles": 320,
       "iconCoverage": 0.434,
+      "problem": null
+    },
+    "pallet_of_bricks": {
+      "shape": "pallet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 276,
+      "iconCoverage": 0.173,
       "problem": null
     },
     "pan": {
@@ -22686,6 +22881,15 @@
       "iconCoverage": 0.398,
       "problem": null
     },
+    "recycling_bin": {
+      "shape": "bin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 48,
+      "iconCoverage": 0.376,
+      "problem": null
+    },
     "red_dot": {
       "shape": "gun_part",
       "standIn": false,
@@ -23028,6 +23232,33 @@
       "iconCoverage": 0.304,
       "problem": null
     },
+    "road_barrier": {
+      "shape": "road_barrier",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 240,
+      "iconCoverage": 0.276,
+      "problem": null
+    },
+    "road_block": {
+      "shape": "road_block",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 112,
+      "iconCoverage": 0.282,
+      "problem": null
+    },
+    "road_cone": {
+      "shape": "road_cone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 332,
+      "iconCoverage": 0.188,
+      "problem": null
+    },
     "roasting_pan": {
       "shape": "tray",
       "standIn": false,
@@ -23172,6 +23403,24 @@
       "iconCoverage": 0.179,
       "problem": null
     },
+    "round_bin": {
+      "shape": "bin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 320,
+      "iconCoverage": 0.31,
+      "problem": null
+    },
+    "round_headstone": {
+      "shape": "headstone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 184,
+      "iconCoverage": 0.318,
+      "problem": null
+    },
     "round_table": {
       "shape": "table",
       "standIn": false,
@@ -23242,6 +23491,15 @@
       "handDrawn": false,
       "triangles": 484,
       "iconCoverage": 0.163,
+      "problem": null
+    },
+    "rural_mailbox": {
+      "shape": "mailbox",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 96,
+      "iconCoverage": 0.123,
       "problem": null
     },
     "rye_bag_seed": {
@@ -23341,6 +23599,15 @@
       "handDrawn": false,
       "triangles": 312,
       "iconCoverage": 0.4,
+      "problem": null
+    },
+    "salt_lick": {
+      "shape": "salt_lick",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 104,
+      "iconCoverage": 0.128,
       "problem": null
     },
     "sandbag": {
@@ -23458,6 +23725,15 @@
       "handDrawn": false,
       "triangles": 956,
       "iconCoverage": 0.269,
+      "problem": null
+    },
+    "scarecrow": {
+      "shape": "scarecrow",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 632,
+      "iconCoverage": 0.167,
       "problem": null
     },
     "scarf": {
@@ -26511,6 +26787,15 @@
       "iconCoverage": 0.363,
       "problem": null
     },
+    "square_headstone": {
+      "shape": "headstone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 84,
+      "iconCoverage": 0.441,
+      "problem": null
+    },
     "square_wall_clock": {
       "shape": "wall_clock",
       "standIn": false,
@@ -26653,6 +26938,15 @@
       "handDrawn": false,
       "triangles": 228,
       "iconCoverage": 0.312,
+      "problem": null
+    },
+    "steel_drum": {
+      "shape": "barrel",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1280,
+      "iconCoverage": 0.347,
       "problem": null
     },
     "steel_ingot": {
@@ -27004,6 +27298,24 @@
       "handDrawn": false,
       "triangles": 720,
       "iconCoverage": 0.219,
+      "problem": null
+    },
+    "street_bin": {
+      "shape": "bin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1008,
+      "iconCoverage": 0.334,
+      "problem": null
+    },
+    "street_mailbox": {
+      "shape": "mailbox",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 180,
+      "iconCoverage": 0.289,
       "problem": null
     },
     "string": {
@@ -28491,6 +28803,15 @@
       "iconCoverage": 0.241,
       "problem": null
     },
+    "trophy_cup": {
+      "shape": "trophy_cup",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 440,
+      "iconCoverage": 0.21,
+      "problem": null
+    },
     "trousers": {
       "shape": "pants",
       "standIn": false,
@@ -29335,6 +29656,15 @@
       "handDrawn": false,
       "triangles": 617,
       "iconCoverage": 0.437,
+      "problem": null
+    },
+    "upright_coffin": {
+      "shape": "coffin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 88,
+      "iconCoverage": 0.207,
       "problem": null
     },
     "vambrace": {
@@ -30219,6 +30549,15 @@
       "iconCoverage": 0.179,
       "problem": null
     },
+    "wheelie_bin": {
+      "shape": "bin",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 148,
+      "iconCoverage": 0.39,
+      "problem": null
+    },
     "whetstone": {
       "shape": "sharpener",
       "standIn": false,
@@ -30444,6 +30783,15 @@
       "iconCoverage": 0.265,
       "problem": null
     },
+    "wooden_barrel": {
+      "shape": "barrel",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1248,
+      "iconCoverage": 0.34,
+      "problem": null
+    },
     "wooden_bench_anvil_mold": {
       "shape": "mould",
       "standIn": false,
@@ -30532,6 +30880,15 @@
       "handDrawn": false,
       "triangles": 184,
       "iconCoverage": 0.142,
+      "problem": null
+    },
+    "wooden_pallet": {
+      "shape": "pallet",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 120,
+      "iconCoverage": 0.173,
       "problem": null
     },
     "wooden_shingle_mold": {

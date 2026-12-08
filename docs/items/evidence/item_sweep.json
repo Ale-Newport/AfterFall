@@ -1107,6 +1107,20 @@
       "usedBy": [],
       "errors": []
     },
+    "arched_headstone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_arched_headstone"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "armchair": {
       "registered": true,
       "inventory": true,
@@ -5404,6 +5418,21 @@
       "usedBy": [],
       "errors": []
     },
+    "birdbath": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "birdie": {
       "registered": true,
       "inventory": true,
@@ -8368,6 +8397,21 @@
       "sources": [
         "loot:counter",
         "loot:kitchen"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "brick_planter": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -13482,6 +13526,7 @@
         "recipe:fire_clay_brick_unfired"
       ],
       "usedBy": [
+        "recipe:build_pallet_of_bricks",
         "build:brick_wall",
         "build:fireplace"
       ],
@@ -14048,9 +14093,25 @@
         "recipe:build_dining_chair",
         "recipe:build_futon",
         "recipe:build_long_curtains",
+        "recipe:build_scarecrow",
         "recipe:build_short_curtains",
         "build:bed"
       ],
+      "errors": []
+    },
+    "clothes_rack": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:wardrobe"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "club_hammer": {
@@ -14234,6 +14295,20 @@
       "sources": [
         "loot:store",
         "recipe:build_coffee_table"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "coffin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_coffin"
       ],
       "usedBy": [],
       "errors": []
@@ -17393,6 +17468,21 @@
       "usedBy": [],
       "errors": []
     },
+    "display_skeleton": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:medical",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "dog_chew": {
       "registered": true,
       "inventory": true,
@@ -17516,6 +17606,21 @@
       "usedBy": [
         "recipe:unpack_dogfood_box"
       ],
+      "errors": []
+    },
+    "doghouse": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_doghouse"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "doily": {
@@ -18349,6 +18454,20 @@
       "sources": [
         "loot:general",
         "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "dumpster": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -19623,6 +19742,20 @@
       "usedBy": [
         "recipe:assemble_axe_fire_axe_head"
       ],
+      "errors": []
+    },
+    "fire_hydrant": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:workshop"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "firecracker": {
@@ -21145,6 +21278,20 @@
       ],
       "errors": []
     },
+    "garbage_can": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "garbagebag": {
       "registered": true,
       "inventory": true,
@@ -21245,6 +21392,21 @@
         "loot:barn",
         "loot:general",
         "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "garden_gnome": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -23200,6 +23362,20 @@
       ],
       "sources": [
         "loot:barn"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "grave_marker": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_grave_marker"
       ],
       "usedBy": [],
       "errors": []
@@ -26628,6 +26804,34 @@
       "usedBy": [
         "recipe:assemble_hatchet_bone_hatchet_head_bone"
       ],
+      "errors": []
+    },
+    "hay_bale": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "hay_bales": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "hay_tuft": {
@@ -30944,6 +31148,21 @@
       ],
       "errors": []
     },
+    "laundry_basket": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:bathroom",
+        "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "lavender": {
       "registered": true,
       "inventory": true,
@@ -31003,6 +31222,21 @@
         "loot:barn",
         "loot:store",
         "recipe:open_lavender_bag_seed"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "lawn_flamingo": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:store"
       ],
       "usedBy": [],
       "errors": []
@@ -33380,6 +33614,21 @@
       "usedBy": [],
       "errors": []
     },
+    "mannequin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "map": {
       "registered": true,
       "inventory": true,
@@ -34659,6 +34908,21 @@
       "usedBy": [],
       "errors": []
     },
+    "moving_box": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "muffin": {
       "registered": true,
       "inventory": true,
@@ -34944,9 +35208,11 @@
         "recipe:build_folding_barricade",
         "recipe:build_armchair",
         "recipe:build_coffee_table",
+        "recipe:build_coffin",
         "recipe:build_corner_counter",
         "recipe:build_deck_chair",
         "recipe:build_dining_chair",
+        "recipe:build_doghouse",
         "recipe:build_fruit_stand_sign",
         "recipe:build_futon",
         "recipe:build_kitchen_chair",
@@ -34961,9 +35227,13 @@
         "recipe:build_park_bench",
         "recipe:build_pegboard",
         "recipe:build_plank_bench",
+        "recipe:build_scarecrow",
         "recipe:build_small_table",
+        "recipe:build_street_bin",
+        "recipe:build_upright_coffin",
         "recipe:build_wooden_chair",
         "recipe:build_wooden_counter",
+        "recipe:build_wooden_pallet",
         "recipe:build_wooden_stool",
         "build:wall",
         "build:doorway",
@@ -36621,6 +36891,20 @@
         "loot:general",
         "loot:kitchen",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "pallet_of_bricks": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_pallet_of_bricks"
       ],
       "usedBy": [],
       "errors": []
@@ -39546,10 +39830,12 @@
         "recipe:build_folding_barricade",
         "recipe:build_armchair",
         "recipe:build_coffee_table",
+        "recipe:build_coffin",
         "recipe:build_corner_counter",
         "recipe:build_curtains",
         "recipe:build_deck_chair",
         "recipe:build_dining_chair",
+        "recipe:build_doghouse",
         "recipe:build_fruit_stand_sign",
         "recipe:build_futon",
         "recipe:build_kitchen_chair",
@@ -39564,10 +39850,14 @@
         "recipe:build_park_bench",
         "recipe:build_pegboard",
         "recipe:build_plank_bench",
+        "recipe:build_scarecrow",
         "recipe:build_short_curtains",
         "recipe:build_small_table",
+        "recipe:build_upright_coffin",
+        "recipe:build_wooden_barrel",
         "recipe:build_wooden_chair",
         "recipe:build_wooden_counter",
+        "recipe:build_wooden_pallet",
         "recipe:build_wooden_stool",
         "build:foundation",
         "build:wall",
@@ -41667,6 +41957,20 @@
       "usedBy": [],
       "errors": []
     },
+    "recycling_bin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "red_dot": {
       "registered": true,
       "inventory": true,
@@ -42306,6 +42610,51 @@
       ],
       "errors": []
     },
+    "road_barrier": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "road_block": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "road_cone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "roasting_pan": {
       "registered": true,
       "inventory": true,
@@ -42578,6 +42927,34 @@
       "usedBy": [],
       "errors": []
     },
+    "round_bin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "round_headstone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_round_headstone"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "round_table": {
       "registered": true,
       "inventory": true,
@@ -42700,6 +43077,21 @@
         "loot:kitchen",
         "loot:store",
         "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "rural_mailbox": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []
@@ -42884,6 +43276,20 @@
       "usedBy": [
         "recipe:mix_baguette_dough"
       ],
+      "errors": []
+    },
+    "salt_lick": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn"
+      ],
+      "usedBy": [],
       "errors": []
     },
     "sandbag": {
@@ -43105,6 +43511,21 @@
         "loot:electrical",
         "loot:electrical_minor",
         "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "scarecrow": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_scarecrow"
       ],
       "usedBy": [],
       "errors": []
@@ -43331,6 +43752,9 @@
         "recipe:build_folding_chair",
         "recipe:build_park_bench",
         "recipe:build_steel_counter",
+        "recipe:build_street_bin",
+        "recipe:build_street_mailbox",
+        "recipe:build_wooden_barrel",
         "build:generator",
         "build:lamp",
         "build:battery_bank",
@@ -48821,6 +49245,20 @@
       "usedBy": [],
       "errors": []
     },
+    "square_headstone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_square_headstone"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "square_wall_clock": {
       "registered": true,
       "inventory": true,
@@ -49090,6 +49528,20 @@
       "sources": [
         "loot:workshop",
         "recipe:build_steel_counter"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "steel_drum": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:workshop"
       ],
       "usedBy": [],
       "errors": []
@@ -49409,8 +49861,12 @@
         "recipe:stone_stone_axe_head",
         "recipe:mix_plaster_powder",
         "recipe:fill_gravelbag",
+        "recipe:build_arched_headstone",
         "recipe:build_corner_counter",
+        "recipe:build_grave_marker",
         "recipe:build_kitchen_counter",
+        "recipe:build_round_headstone",
+        "recipe:build_square_headstone",
         "recipe:build_wooden_counter",
         "build:workbench",
         "build:campfire",
@@ -49806,6 +50262,34 @@
         "loot:barn",
         "loot:store",
         "recipe:open_strawberry_bag_seed"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "street_bin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_street_bin"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "street_mailbox": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_street_mailbox"
       ],
       "usedBy": [],
       "errors": []
@@ -52707,6 +53191,21 @@
       "usedBy": [],
       "errors": []
     },
+    "trophy_cup": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "trousers": {
       "registered": true,
       "inventory": true,
@@ -54263,6 +54762,20 @@
       "sources": [
         "loot:store",
         "loot:wardrobe"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "upright_coffin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "recipe:build_upright_coffin"
       ],
       "usedBy": [],
       "errors": []
@@ -55962,6 +56475,20 @@
       ],
       "errors": []
     },
+    "wheelie_bin": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "whetstone": {
       "registered": true,
       "inventory": true,
@@ -56416,6 +56943,21 @@
       ],
       "errors": []
     },
+    "wooden_barrel": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "recipe:build_wooden_barrel"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "wooden_bench_anvil_mold": {
       "registered": true,
       "inventory": true,
@@ -56599,6 +57141,25 @@
         "loot:workshop"
       ],
       "usedBy": [],
+      "errors": []
+    },
+    "wooden_pallet": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture",
+        "material"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop",
+        "recipe:build_wooden_pallet"
+      ],
+      "usedBy": [
+        "recipe:build_pallet_of_bricks"
+      ],
       "errors": []
     },
     "wooden_shingle_mold": {

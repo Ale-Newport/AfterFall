@@ -118,6 +118,44 @@
   ]
  },
  {
+  "id": "arched_headstone",
+  "name": "Arched Headstone",
+  "description": "A tall arched headstone on a plinth. Set down near a settlement's storage, a place to remember the dead lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "stone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GraveArched"
+  ],
+  "maxStack": 1,
+  "weight": 50.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "memorial"
+  ],
+  "icon": "AH",
+  "color": "#8A8A86",
+  "art": {
+   "shape": "headstone",
+   "colors": [
+    "#8A8A86"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "memorial",
+   "width": 0.7,
+   "depth": 0.3,
+   "height": 0.92
+  },
+  "deploys": "placed_furniture"
+ },
+ {
   "id": "armchair",
   "name": "Armchair",
   "description": "A deep upholstered armchair: the best seat in the house. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -276,6 +314,55 @@
   ]
  },
  {
+  "id": "birdbath",
+  "name": "Birdbath",
+  "description": "A stone birdbath on a turned pedestal, a little rainwater in its bowl. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "stone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Birdbath"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "B",
+  "color": "#B8B4A8",
+  "art": {
+   "shape": "birdbath",
+   "colors": [
+    "#B8B4A8"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.55,
+   "depth": 0.55,
+   "height": 0.75
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "bonsai",
   "name": "Bonsai Tree",
   "description": "A tiny gnarled tree in a shallow tray. Set down near a settlement's storage, something green growing lifts colonists' morale.",
@@ -387,6 +474,57 @@
    {
     "in": "store",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "brick_planter",
+  "name": "Brick Planter",
+  "description": "A low planter moulded like brickwork, yellow flowers growing in its earth. Set down near a settlement's storage, something green growing lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "plant",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BrickPlanter"
+  ],
+  "maxStack": 1,
+  "weight": 28.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "plant"
+  ],
+  "icon": "BP",
+  "color": "#A8503A",
+  "art": {
+   "shape": "brick_planter",
+   "colors": [
+    "#A8503A",
+    "#4E8A3A",
+    "#E8C040"
+   ]
+  },
+  "furniture": {
+   "kind": "plant",
+   "width": 1.03,
+   "depth": 0.53,
+   "height": 0.65
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.01,
     "min": 1,
     "max": 1
    }
@@ -557,6 +695,55 @@
   ]
  },
  {
+  "id": "clothes_rack",
+  "name": "Clothes Rack",
+  "description": "A chrome rail on wheels with clothes on hangers. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ClothesStand"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "CR",
+  "color": "#3A4A6A",
+  "art": {
+   "shape": "clothes_rack",
+   "colors": [
+    "#3A4A6A"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 1.2,
+   "depth": 0.5,
+   "height": 1.46
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "coffee_table",
   "name": "Coffee Table",
   "description": "A low table with a shelf under it. Set down near a settlement's storage, a table to eat at lifts colonists' morale.",
@@ -606,6 +793,41 @@
     "max": 1
    }
   ]
+ },
+ {
+  "id": "coffin",
+  "name": "Coffin",
+  "description": "A plain wooden coffin with brass handles, its lid on. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FlatCoffin"
+  ],
+  "maxStack": 1,
+  "weight": 35.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "C",
+  "color": "#5A3A24",
+  "art": {
+   "shape": "coffin",
+   "colors": [
+    "#5A3A24"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.64,
+   "depth": 2.0,
+   "height": 0.45
+  },
+  "deploys": "placed_furniture"
  },
  {
   "id": "concert_poster",
@@ -1040,6 +1262,99 @@
   ]
  },
  {
+  "id": "display_skeleton",
+  "name": "Display Skeleton",
+  "description": "A teaching skeleton hung on a stand. Plastic, they say. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SkeletonDisplay"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "DS",
+  "color": "#E8E0C8",
+  "art": {
+   "shape": "display_skeleton",
+   "colors": [
+    "#E8E0C8"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.48,
+   "depth": 0.36,
+   "height": 1.74
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "medical",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "doghouse",
+  "name": "Doghouse",
+  "description": "A wooden kennel with a red roof and an arched door. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Doghouse"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "D",
+  "color": "#B08A5A",
+  "art": {
+   "shape": "doghouse",
+   "colors": [
+    "#B08A5A",
+    "#7A2A24"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.9,
+   "depth": 1.05,
+   "height": 0.86
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "dragon_tree",
   "name": "Dragon Tree",
   "description": "Bare canes topped with sprays of spiky leaves. Set down near a settlement's storage, something green growing lifts colonists' morale.",
@@ -1142,6 +1457,56 @@
   ]
  },
  {
+  "id": "dumpster",
+  "name": "Dumpster",
+  "description": "A big four-wheeled plastic bin with two black lids, the kind behind every shop. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_LargeOpenToppedGarbageBin"
+  ],
+  "maxStack": 1,
+  "weight": 52.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "D",
+  "color": "#3E6A3E",
+  "art": {
+   "shape": "bin",
+   "colors": [
+    "#3E6A3E",
+    "#2E2E30"
+   ],
+   "p": {
+    "kind": 4,
+    "w": 1.4,
+    "d": 1.1,
+    "h": 1.33
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 1.4,
+   "depth": 1.1,
+   "height": 1.33
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "elements_poster",
   "name": "Table of Elements",
   "description": "A school chart of the chemical elements in coloured blocks. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -1192,6 +1557,50 @@
    {
     "in": "office",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "fire_hydrant",
+  "name": "Fire Hydrant",
+  "description": "A red cast-iron hydrant pulled from the pavement. It gives no water now. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_FireHydrant"
+  ],
+  "maxStack": 1,
+  "weight": 48.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "FH",
+  "color": "#C83A2E",
+  "art": {
+   "shape": "fire_hydrant",
+   "colors": [
+    "#C83A2E",
+    "#E8E4DA"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.38,
+   "depth": 0.34,
+   "height": 0.73
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.005,
     "min": 1,
     "max": 1
    }
@@ -1469,6 +1878,236 @@
   ]
  },
  {
+  "id": "garbage_can",
+  "name": "Garbage Can",
+  "description": "A galvanised can with a lid and two handles. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GrayGarbageBin",
+   "Base.Mov_GreenGarbageBin"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "GC",
+  "color": "#9AA0A6",
+  "art": {
+   "shape": "bin",
+   "colors": [
+    "#9AA0A6",
+    "#7A8088"
+   ],
+   "p": {
+    "kind": 0,
+    "w": 0.55,
+    "h": 0.75
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.53,
+   "depth": 0.53,
+   "height": 0.75
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "garden_gnome",
+  "name": "Garden Gnome",
+  "description": "A bearded gnome in a red hat, smiling at nothing. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "ceramic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GardenGnome"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "GG",
+  "color": "#3A5A9A",
+  "art": {
+   "shape": "garden_gnome",
+   "colors": [
+    "#3A5A9A",
+    "#C83A2E"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.2,
+   "depth": 0.2,
+   "height": 0.46
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "grave_marker",
+  "name": "Grave",
+  "description": "A round-topped headstone; where it is set down, a low mound of earth is heaped before it. Set down near a settlement's storage, a place to remember the dead lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "stone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GraveWorn"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "memorial"
+  ],
+  "icon": "G",
+  "color": "#9A9A96",
+  "art": {
+   "shape": "headstone",
+   "colors": [
+    "#9A9A96"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "memorial",
+   "width": 0.8,
+   "depth": 1.9,
+   "height": 0.74
+  },
+  "deploys": "placed_furniture"
+ },
+ {
+  "id": "hay_bale",
+  "name": "Hay Bale",
+  "description": "A bale of hay bound with twine. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_HaystackSingle"
+  ],
+  "maxStack": 1,
+  "weight": 20.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "HB",
+  "color": "#D8B860",
+  "art": {
+   "shape": "hay_bale",
+   "colors": [
+    "#D8B860"
+   ],
+   "p": {
+    "stack": 1
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.9,
+   "depth": 0.46,
+   "height": 0.4
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.1,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "hay_bales",
+  "name": "Stacked Hay Bales",
+  "description": "Two bales of hay, one on the other. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_HaystackDouble"
+  ],
+  "maxStack": 1,
+  "weight": 40.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SH",
+  "color": "#D8B860",
+  "art": {
+   "shape": "hay_bale",
+   "colors": [
+    "#D8B860"
+   ],
+   "p": {
+    "stack": 2
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.92,
+   "depth": 0.5,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "kitchen_chair",
   "name": "Kitchen Chair",
   "description": "A plain painted chair from someone's kitchen. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -1691,6 +2330,105 @@
   ]
  },
  {
+  "id": "laundry_basket",
+  "name": "Laundry Basket",
+  "description": "A plastic laundry basket, still full of somebody's washing. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WashingBin"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "LB",
+  "color": "#E8E4DA",
+  "art": {
+   "shape": "laundry_basket",
+   "colors": [
+    "#E8E4DA"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.55,
+   "depth": 0.4,
+   "height": 0.36
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "wardrobe",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "bathroom",
+    "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "lawn_flamingo",
+  "name": "Lawn Flamingo",
+  "description": "A pink plastic flamingo on wire legs, for pushing into a lawn. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PinkFlamingo",
+   "Base.Mov_PinkFlamingo2"
+  ],
+  "maxStack": 1,
+  "weight": 0.4,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "LF",
+  "color": "#F07AA0",
+  "art": {
+   "shape": "lawn_flamingo",
+   "colors": [
+    "#F07AA0"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.14,
+   "depth": 0.42,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "library_painting",
   "name": "Library Painting",
   "description": "Shelves of old books in lamplight. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -1856,6 +2594,56 @@
    {
     "in": "barn",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "mannequin",
+  "name": "Mannequin",
+  "description": "A dressmaker's dummy on a stand. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_MannequinFemale",
+   "Base.Mov_MannequinMale"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "M",
+  "color": "#E8DCC8",
+  "art": {
+   "shape": "mannequin",
+   "colors": [
+    "#E8DCC8"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.44,
+   "depth": 0.3,
+   "height": 1.78
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "wardrobe",
+    "weight": 0.02,
     "min": 1,
     "max": 1
    }
@@ -2405,6 +3193,55 @@
   ]
  },
  {
+  "id": "moving_box",
+  "name": "Moving Box",
+  "description": "A big cardboard box, its flaps open and empty. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "paper",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_CardboardBox"
+  ],
+  "maxStack": 1,
+  "weight": 1.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "MB",
+  "color": "#C8A070",
+  "art": {
+   "shape": "moving_box",
+   "colors": [
+    "#C8A070"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 0.55
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "neon_sign",
   "name": "Neon Sign",
   "description": "Pink and blue glass tubes on a black board: a star and a wave. Dark without power. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -2727,6 +3564,45 @@
     "max": 1
    }
   ]
+ },
+ {
+  "id": "pallet_of_bricks",
+  "name": "Pallet with Bricks",
+  "description": "A pallet with the last dozen bricks of a delivery stacked on it. Set down where it is wanted.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PalletBricks"
+  ],
+  "maxStack": 1,
+  "weight": 50.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "PW",
+  "color": "#B8925A",
+  "art": {
+   "shape": "pallet",
+   "colors": [
+    "#B8925A",
+    "#A8503A"
+   ],
+   "p": {
+    "load": 1
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 1.2,
+   "depth": 1.0,
+   "height": 0.26
+  },
+  "deploys": "placed_furniture"
  },
  {
   "id": "park_bench",
@@ -3447,6 +4323,56 @@
   ]
  },
  {
+  "id": "recycling_bin",
+  "name": "Recycling Bin",
+  "description": "A blue box with a lid for paper and cans. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_RecycleBin"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "RB",
+  "color": "#2E5AA8",
+  "art": {
+   "shape": "bin",
+   "colors": [
+    "#2E5AA8",
+    "#1E3A7A"
+   ],
+   "p": {
+    "kind": 3,
+    "w": 0.6,
+    "d": 0.6,
+    "h": 1.0
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 1.0
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "restricted_sign",
   "name": "Restricted Area Sign",
   "description": "A white notice under a red band: keep out. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -3497,6 +4423,158 @@
    {
     "in": "workshop",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "road_barrier",
+  "name": "Road Barrier",
+  "description": "A barricade of two striped boards on folding steel legs. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_RoadBarrier"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "RB",
+  "color": "#E86A2E",
+  "art": {
+   "shape": "road_barrier",
+   "colors": [
+    "#E86A2E"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 1.2,
+   "depth": 0.6,
+   "height": 0.97
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "road_block",
+  "name": "Plastic Road Block",
+  "description": "A hollow orange barrier from highway works, shaped like the concrete kind and drained of the water that weighed it down. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ConcreteRoadBlock"
+  ],
+  "maxStack": 1,
+  "weight": 30.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "PR",
+  "color": "#E8642E",
+  "art": {
+   "shape": "road_block",
+   "colors": [
+    "#E8642E",
+    "#E8E4DA"
+   ],
+   "p": {
+    "w": 2.0
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 2.0,
+   "depth": 0.6,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "road_cone",
+  "name": "Traffic Cone",
+  "description": "An orange rubber cone with two white bands. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_RoadCone",
+   "Base.Mov_RoadCone2"
+  ],
+  "maxStack": 1,
+  "weight": 2.5,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "TC",
+  "color": "#E86A2E",
+  "art": {
+   "shape": "road_cone",
+   "colors": [
+    "#E86A2E"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.36,
+   "depth": 0.36,
+   "height": 0.7
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.01,
     "min": 1,
     "max": 1
    }
@@ -3557,6 +4635,93 @@
     "max": 1
    }
   ]
+ },
+ {
+  "id": "round_bin",
+  "name": "Round Bin",
+  "description": "A round plastic bin with a swing top. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BinRound"
+  ],
+  "maxStack": 1,
+  "weight": 3.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "RB",
+  "color": "#3E5A3A",
+  "art": {
+   "shape": "bin",
+   "colors": [
+    "#3E5A3A",
+    "#2E3E2E"
+   ],
+   "p": {
+    "kind": 1,
+    "w": 0.45,
+    "h": 0.8
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.45,
+   "depth": 0.45,
+   "height": 0.8
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "round_headstone",
+  "name": "Round Headstone",
+  "description": "A disc of stone on a block, a cross cut into it. Set down near a settlement's storage, a place to remember the dead lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "stone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GraveRound"
+  ],
+  "maxStack": 1,
+  "weight": 38.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "memorial"
+  ],
+  "icon": "RH",
+  "color": "#A8A49A",
+  "art": {
+   "shape": "headstone",
+   "colors": [
+    "#A8A49A"
+   ],
+   "p": {
+    "kind": 2
+   }
+  },
+  "furniture": {
+   "kind": "memorial",
+   "width": 0.5,
+   "depth": 0.25,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture"
  },
  {
   "id": "round_table",
@@ -3665,6 +4830,144 @@
    },
    {
     "in": "general",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "rural_mailbox",
+  "name": "Rural Mailbox",
+  "description": "A round-topped tin mailbox on a post, its little red flag down. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Mailbox"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "RM",
+  "color": "#3A3E44",
+  "art": {
+   "shape": "mailbox",
+   "colors": [
+    "#3A3E44"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.22,
+   "depth": 0.48,
+   "height": 1.2
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.02,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "salt_lick",
+  "name": "Salt Lick",
+  "description": "A block of salt for livestock on a short post, licked hollow at one corner. Set down where it is wanted.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SaltLick"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SL",
+  "color": "#D8CCC0",
+  "art": {
+   "shape": "salt_lick",
+   "colors": [
+    "#D8CCC0"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.25,
+   "depth": 0.25,
+   "height": 0.95
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "scarecrow",
+  "name": "Scarecrow",
+  "description": "An old shirt stuffed with straw on a crossed post, a sack for a head. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "fabric",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_Scarecrow"
+  ],
+  "maxStack": 1,
+  "weight": 6.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "S",
+  "color": "#8A3A2E",
+  "art": {
+   "shape": "scarecrow",
+   "colors": [
+    "#8A3A2E"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 1.1,
+   "depth": 0.3,
+   "height": 1.66
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
     "weight": 0.03,
     "min": 1,
     "max": 1
@@ -3952,6 +5255,44 @@
   ]
  },
  {
+  "id": "square_headstone",
+  "name": "Square Headstone",
+  "description": "A squat block of dark stone on a base. Set down near a settlement's storage, a place to remember the dead lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "stone",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_GraveSquare"
+  ],
+  "maxStack": 1,
+  "weight": 52.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "memorial"
+  ],
+  "icon": "SH",
+  "color": "#7A7A78",
+  "art": {
+   "shape": "headstone",
+   "colors": [
+    "#7A7A78"
+   ],
+   "p": {
+    "kind": 3
+   }
+  },
+  "furniture": {
+   "kind": "memorial",
+   "width": 0.75,
+   "depth": 0.4,
+   "height": 0.7
+  },
+  "deploys": "placed_furniture"
+ },
+ {
   "id": "square_wall_clock",
   "name": "Square Wall Clock",
   "description": "A square clock in a wooden case, its hands stopped. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -4119,6 +5460,53 @@
   ]
  },
  {
+  "id": "steel_drum",
+  "name": "Steel Drum",
+  "description": "A blue steel drum with rolled rims, empty. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.MetalDrum"
+  ],
+  "maxStack": 1,
+  "weight": 18.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SD",
+  "color": "#4A5A7A",
+  "art": {
+   "shape": "barrel",
+   "colors": [
+    "#4A5A7A",
+    "#2E2E30"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.58,
+   "depth": 0.58,
+   "height": 0.88
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "still_life_painting",
   "name": "Still Life",
   "description": "A blue vase of bright flowers on a dark table. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -4232,6 +5620,85 @@
   ]
  },
  {
+  "id": "street_bin",
+  "name": "Street Bin",
+  "description": "A slatted park bin under a domed lid. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PublicGarbageBin"
+  ],
+  "maxStack": 1,
+  "weight": 25.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SB",
+  "color": "#3A4A3A",
+  "art": {
+   "shape": "bin",
+   "colors": [
+    "#3A4A3A",
+    "#2E2E30"
+   ],
+   "p": {
+    "kind": 2,
+    "w": 0.6,
+    "h": 1.0
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 1.0
+  },
+  "deploys": "placed_furniture"
+ },
+ {
+  "id": "street_mailbox",
+  "name": "Street Mailbox",
+  "description": "A blue street box with a domed top. The last collection never came. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PublicMailBox"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SM",
+  "color": "#2E4A8A",
+  "art": {
+   "shape": "mailbox",
+   "colors": [
+    "#2E4A8A"
+   ],
+   "p": {
+    "kind": 1
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.5,
+   "depth": 0.55,
+   "height": 1.28
+  },
+  "deploys": "placed_furniture"
+ },
+ {
   "id": "striped_flag",
   "name": "Flag",
   "description": "A striped flag with a starred corner, hung on the wall from a rod. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -4342,6 +5809,93 @@
     "max": 1
    }
   ]
+ },
+ {
+  "id": "trophy_cup",
+  "name": "Trophy Cup",
+  "description": "A gold-painted cup on a wooden plinth, from some forgotten tournament. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_HuntingTrophy"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "TC",
+  "color": "#D8B040",
+  "art": {
+   "shape": "trophy_cup",
+   "colors": [
+    "#D8B040"
+   ]
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.24,
+   "depth": 0.16,
+   "height": 0.4
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "upright_coffin",
+  "name": "Upright Coffin",
+  "description": "A dark coffin stood on end, the way undertakers display them. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_UprightCoffin"
+  ],
+  "maxStack": 1,
+  "weight": 35.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "UC",
+  "color": "#3A2418",
+  "art": {
+   "shape": "coffin",
+   "colors": [
+    "#3A2418"
+   ],
+   "p": {
+    "upright": 1
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.64,
+   "depth": 0.42,
+   "height": 2.0
+  },
+  "deploys": "placed_furniture"
  },
  {
   "id": "wall_map",
@@ -4567,6 +6121,105 @@
   ]
  },
  {
+  "id": "wheelie_bin",
+  "name": "Wheelie Bin",
+  "description": "A tall plastic bin on two wheels, its lid hinged at the back. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "storage",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_WheelieBin"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "WB",
+  "color": "#3A4048",
+  "art": {
+   "shape": "bin",
+   "colors": [
+    "#3A4048",
+    "#2E3238"
+   ],
+   "p": {
+    "kind": 5,
+    "w": 0.6,
+    "d": 0.75,
+    "h": 1.05
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.6,
+   "depth": 0.75,
+   "height": 1.05
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "general",
+    "weight": 0.01,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_barrel",
+  "name": "Wooden Barrel",
+  "description": "An oak barrel bound with iron hoops. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DarkGreenBarrel",
+   "Base.Mov_LightGreenBarrel",
+   "Base.Mov_OrangeBarrel"
+  ],
+  "maxStack": 1,
+  "weight": 25.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "WB",
+  "color": "#8A6240",
+  "art": {
+   "shape": "barrel",
+   "colors": [
+    "#8A6240",
+    "#3A3A3C"
+   ],
+   "p": {
+    "kind": 0
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.6,
+   "depth": 0.6,
+   "height": 0.9
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "wooden_chair",
   "name": "Wooden Chair",
   "description": "A sturdy wooden chair with a slatted back. Set down near a settlement's storage, somewhere to sit lifts colonists' morale.",
@@ -4670,6 +6323,55 @@
    {
     "in": "store",
     "weight": 0.03,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "wooden_pallet",
+  "name": "Pallet",
+  "description": "A wooden shipping pallet. Set down where it is wanted.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "wood",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PalletEmpty"
+  ],
+  "maxStack": 1,
+  "weight": 20.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "P",
+  "color": "#B8925A",
+  "art": {
+   "shape": "pallet",
+   "colors": [
+    "#B8925A"
+   ]
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 1.2,
+   "depth": 1.0,
+   "height": 0.13
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.06,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.05,
     "min": 1,
     "max": 1
    }

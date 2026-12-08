@@ -1,5 +1,21 @@
 [
  {
+  "id": "build_arched_headstone",
+  "name": "Arched Headstone",
+  "inputs": [
+   "stone:9"
+  ],
+  "outputs": [
+   "arched_headstone:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_armchair",
   "name": "Armchair",
   "inputs": [
@@ -27,6 +43,24 @@
   ],
   "outputs": [
    "coffee_table:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_coffin",
+  "name": "Coffin",
+  "inputs": [
+   "planks:10",
+   "nails:20"
+  ],
+  "outputs": [
+   "coffin:1"
   ],
   "station": "workbench",
   "tools": [
@@ -110,6 +144,24 @@
   "category": "Furniture"
  },
  {
+  "id": "build_doghouse",
+  "name": "Doghouse",
+  "inputs": [
+   "planks:8",
+   "nails:16"
+  ],
+  "outputs": [
+   "doghouse:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_folding_chair",
   "name": "Folding Chair",
   "inputs": [
@@ -157,6 +209,22 @@
   "station": "workbench",
   "tools": [
    "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_grave_marker",
+  "name": "Grave",
+  "inputs": [
+   "stone:8"
+  ],
+  "outputs": [
+   "grave_marker:1"
+  ],
+  "station": "workbench",
+  "tools": [
    "hammer"
   ],
   "duration": 14.0,
@@ -346,6 +414,20 @@
   "category": "Furniture"
  },
  {
+  "id": "build_pallet_of_bricks",
+  "name": "Pallet with Bricks",
+  "inputs": [
+   "wooden_pallet:1",
+   "clay_brick:12"
+  ],
+  "outputs": [
+   "pallet_of_bricks:1"
+  ],
+  "station": "workbench",
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_park_bench",
   "name": "Park Bench",
   "inputs": [
@@ -401,6 +483,41 @@
   "category": "Furniture"
  },
  {
+  "id": "build_round_headstone",
+  "name": "Round Headstone",
+  "inputs": [
+   "stone:6"
+  ],
+  "outputs": [
+   "round_headstone:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_scarecrow",
+  "name": "Scarecrow",
+  "inputs": [
+   "planks:2",
+   "nails:4",
+   "cloth:3"
+  ],
+  "outputs": [
+   "scarecrow:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 8.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_short_curtains",
   "name": "Short Curtains",
   "inputs": [
@@ -436,6 +553,22 @@
   "category": "Furniture"
  },
  {
+  "id": "build_square_headstone",
+  "name": "Square Headstone",
+  "inputs": [
+   "stone:10"
+  ],
+  "outputs": [
+   "square_headstone:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
   "id": "build_steel_counter",
   "name": "Steel Counter",
   "inputs": [
@@ -447,6 +580,75 @@
   ],
   "station": "workbench",
   "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_street_bin",
+  "name": "Street Bin",
+  "inputs": [
+   "scrap_metal:6",
+   "nails:4"
+  ],
+  "outputs": [
+   "street_bin:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_street_mailbox",
+  "name": "Street Mailbox",
+  "inputs": [
+   "scrap_metal:8"
+  ],
+  "outputs": [
+   "street_mailbox:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_upright_coffin",
+  "name": "Upright Coffin",
+  "inputs": [
+   "planks:10",
+   "nails:20"
+  ],
+  "outputs": [
+   "upright_coffin:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_wooden_barrel",
+  "name": "Wooden Barrel",
+  "inputs": [
+   "planks:6",
+   "scrap_metal:2"
+  ],
+  "outputs": [
+   "wooden_barrel:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
    "hammer"
   ],
   "duration": 14.0,
@@ -480,6 +682,24 @@
   ],
   "outputs": [
    "wooden_counter:1"
+  ],
+  "station": "workbench",
+  "tools": [
+   "saw",
+   "hammer"
+  ],
+  "duration": 14.0,
+  "category": "Furniture"
+ },
+ {
+  "id": "build_wooden_pallet",
+  "name": "Pallet",
+  "inputs": [
+   "planks:4",
+   "nails:12"
+  ],
+  "outputs": [
+   "wooden_pallet:1"
   ],
   "station": "workbench",
   "tools": [

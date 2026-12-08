@@ -55,7 +55,8 @@ namespace Afterfall.Tests.EditMode
                 CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
                 Assert.AreEqual(FurnitureRules.BuildingOf(d.Furniture), d.Deploys, d.Id);
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
-                Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
+                if (d.Furniture.Kind != FurnitureRules.Fixture) Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
+                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture: no comfort");
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 if (FurnitureRules.OnWall(d.Furniture))
@@ -210,6 +211,30 @@ namespace Afterfall.Tests.EditMode
             Assert.IsNotNull(mount, "a cow skull is mounted on a shield");
             Assert.IsTrue(mount.Inputs.Any(i => i.ItemId == "cow_skull"), "from the cow skull");
             Assert.IsFalse(s.Content.Recipes.Values.Any(r => r.Inputs.Any(i => i.ItemId == "mounted_cow_skull")), "a mounted trophy is not broken up for bone");
+        }
+
+        [Test]
+        public void AHeadstoneAtTheSettlement_IsAPlaceToRememberTheDead_ButABinCheersNobody()
+        {
+            GameSession s = Quiet(7109);
+            ColonistState c = Settle(s, out Structure crate);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Assert.IsTrue(bag.TryAdd("wheelie_bin", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "wheelie_bin"), crate.Position + new Vec3(0f, 0f, 3f), 0f, new PlacementProbe(), out Structure bin).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            var before = c.MoraleReasons.Select(m => m.Reason).ToList();
+            Assert.IsFalse(Cheered(c, "memorials"));
+            Assert.IsFalse(Cheered(c, "decor"), "neither the crate nor the bin is a decoration");
+            Assert.IsNull(FurnitureRules.ComfortOf(null));
+            Assert.IsTrue(FurnitureRules.Solid(FurnitureRules.StatsOf(s.Content, bin)), "a wheelie bin is in the way");
+            StringAssert.Contains("go round it", FurnitureRules.Describe(s.Content.Items.Get("wheelie_bin").Furniture));
+            Assert.IsTrue(bag.TryAdd("arched_headstone", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "arched_headstone"), crate.Position + new Vec3(3f, 0f, 3f), 0f, new PlacementProbe(), out _).Ok);
+            TestSupport.Run(s, ColonySystem.MoraleInterval * 1.5, 0.25);
+            Assert.IsTrue(Cheered(c, "memorials"), string.Join(", ", c.MoraleReasons.Select(m => m.Reason)));
+            CollectionAssert.AreEqual(new[] { ComfortStats.KindOf("memorials").Reason }, c.MoraleReasons.Select(m => m.Reason).Except(before).ToList(),
+                "the headstone added a place to remember the dead, and the bin nothing");
         }
 
         [Test]

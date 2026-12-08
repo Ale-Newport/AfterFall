@@ -516,6 +516,17 @@ at the workbench from planks, nails, cloth and steel; the rest are found in shop
 reference's colour variants of one piece are one AFTERFALL item with its own colours; pieces not yet modelled
 (storage, appliances, lamps, beds and the rest) stay deferred to later batches.
 
+**Yard, street and display pieces.** Garden ornaments (a birdbath, a flamingo, a gnome, a scarecrow, a doghouse) and
+display pieces (a mannequin, a teaching skeleton, a trophy) are decorations; a brick planter is a plant. Headstones and
+a grave (`memorial`) give a settlement a place to remember the dead (1 point, the `memorials` comfort). Fixtures
+(`fixture`: bins, barrels and drums, hay bales, a salt lick, coffins, a hydrant, mailboxes, road barriers, cones and
+blocks, pallets, a moving box, a laundry basket, a clothes rack) cheer nobody (`FurnitureRules.ComfortOf` is null)
+but are set down, packed up and, when big enough, solid like any piece: a road block or a dumpster is something the
+infected must path round. A scarecrow, a doghouse, a grave and the headstones, the coffins, pallets, a wooden barrel, a
+street bin and a street mailbox are made at the workbench. Every piece of furniture is carried to where it stands, so
+the validator refuses one heavier than the survivor can carry (`PlayerState.CarryMaxKg`, 55 kg): the road block is the
+hollow plastic kind and the dumpster a plastic four-wheeled bin.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

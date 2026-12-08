@@ -14,7 +14,7 @@ namespace Afterfall.Domain.Items
     /// </summary>
     public sealed class FurnitureStats
     {
-        /// <summary>seat, table, counter, decor, plant or picture (<see cref="FurnitureRules.Kinds"/>).</summary>
+        /// <summary>seat, table, counter, decor, plant, picture, memorial or fixture (<see cref="FurnitureRules.Kinds"/>).</summary>
         public string Kind { get; set; } = FurnitureRules.Decor;
 
         /// <summary><see cref="FurnitureRules.Floor"/> (stands) or <see cref="FurnitureRules.Wall"/> (hangs on a wall).</summary>
@@ -32,7 +32,13 @@ namespace Afterfall.Domain.Items
     {
         public const string Seat = "seat", Table = "table", Counter = "counter", Decor = "decor", Plant = "plant", Picture = "picture";
 
-        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture };
+        /// <summary>A headstone: somewhere to remember the dead.</summary>
+        public const string Memorial = "memorial";
+
+        /// <summary>A bin, a barrel, a road block: useful or in the way, but no comfort.</summary>
+        public const string Fixture = "fixture";
+
+        public static readonly string[] Kinds = { Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture };
 
         public const string Floor = "floor", Wall = "wall";
 
@@ -60,11 +66,14 @@ namespace Afterfall.Domain.Items
         /// <summary>The largest piece, any way, in metres.</summary>
         public const float MaxSize = 4f;
 
-        /// <summary>The comfort kind (<see cref="ComfortStats.Kinds"/>) a piece set down at a settlement gives.</summary>
+        /// <summary>The comfort kind (<see cref="ComfortStats.Kinds"/>) a piece set down at a settlement gives, or null (a fixture, or not furniture at all).</summary>
         public static string ComfortOf(FurnitureStats f)
         {
             switch (f?.Kind)
             {
+                case null:
+                case Fixture: return null;
+                case Memorial: return "memorials";
                 case Seat: return "seating";
                 case Table: return "tables";
                 case Counter: return "counters";
@@ -91,8 +100,8 @@ namespace Afterfall.Domain.Items
                 foreach (Structure s in world.StructuresNear(store.Position, Reach))
                 {
                     if (!s.IsComplete || Vec3.DistanceXZ(s.Position, store.Position) > Reach) continue;
-                    FurnitureStats f = StatsOf(content, s);
-                    if (f != null) comforts.Add(ComfortOf(f));
+                    string kind = ComfortOf(StatsOf(content, s));
+                    if (kind != null) comforts.Add(kind);
                 }
         }
 
@@ -106,6 +115,10 @@ namespace Afterfall.Domain.Items
                 case Counter: what = "a counter to prepare food on"; break;
                 case Plant: what = "something green growing"; break;
                 case Picture: what = "a picture on the wall"; break;
+                case Memorial: what = "a place to remember the dead"; break;
+                case Fixture:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down where it is wanted; " +
+                           (Solid(f) ? "the infected must go round it." : "it is small enough to step past.");
                 default: what = "a decoration"; break;
             }
             if (OnWall(f))

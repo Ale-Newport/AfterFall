@@ -254,6 +254,8 @@ namespace Afterfall.Domain.Items
                 if (FurnitureRules.OnWall(f) && f.Depth > FurnitureRules.WallDepthMax) errors.Add($"{who}: a piece hung on a wall is at most {FurnitureRules.WallDepthMax:0.00} m deep.");
                 if (i.Comfort != null) errors.Add($"{who}: furniture cheers a settlement where it stands, so it has no comfort in store.");
                 if (i.MaxStack != 1) errors.Add($"{who}: furniture is carried one piece at a time.");
+                if (i.Weight > Afterfall.Domain.World.PlayerState.CarryMaxKg)
+                    errors.Add($"{who}: furniture is carried to where it stands, so it weighs at most {Afterfall.Domain.World.PlayerState.CarryMaxKg:0} kg.");
             }
             if (i.Tackle != null)
             {

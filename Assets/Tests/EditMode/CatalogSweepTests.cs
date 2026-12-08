@@ -1332,12 +1332,13 @@ namespace Afterfall.Tests
             /// </summary>
             public string Furnish(ItemDefinition def)
             {
+                bool fixture = def.Furniture.Kind == FurnitureRules.Fixture;
                 ComfortKind kind = ComfortStats.KindOf(FurnitureRules.ComfortOf(def.Furniture));
-                if (kind == null) return $"no comfort kind for furniture '{def.Furniture.Kind}'";
+                if (kind == null && !fixture) return $"no comfort kind for furniture '{def.Furniture.Kind}'";
                 _crate.Storage.ClearAll();
                 if (!_crate.Storage.TryAdd(def.Id, 1)) return "does not fit in the crate";
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
-                if (Cheered(kind)) return $"'{kind.Reason}' with it only stored in the crate";
+                if (kind != null && Cheered(kind)) return $"'{kind.Reason}' with it only stored in the crate";
                 _crate.Storage.ClearAll();
                 Inventory bag = _s.Player.Inventory;
                 bag.ClearAll();
@@ -1353,13 +1354,13 @@ namespace Afterfall.Tests
                 if (!set.Ok || st == null) return "could not set it down: " + set.Message;
                 if (st.DefId != FurnitureRules.BuildingOf(def.Furniture)) return $"it became '{st.DefId}'";
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
-                bool ok = Cheered(kind);
+                bool ok = fixture || Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
                 OpResult packed = _s.Construction.PackUp(st, bag);
                 if (!packed.Ok) return "packing up was refused: " + packed.Message;
                 if (bag.Count(def.Id) != 1) return "it did not come back whole";
                 bag.ClearAll();
-                return ok ? null : $"set down by the crate, the colonist's reasons are {why}, not '{kind.Reason}'";
+                return ok ? null : $"set down by the crate, the colonist's reasons are {why}, not '{kind?.Reason}'";
             }
 
             private Structure _generator;
