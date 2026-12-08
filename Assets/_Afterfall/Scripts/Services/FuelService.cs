@@ -41,11 +41,23 @@ namespace Afterfall.Services
         /// <summary>The tool action that siphons a vehicle's tank (a rubber hose).</summary>
         public const string SiphonAction = "siphon";
 
+        /// <summary>
+        /// The tool action of a funnel: poured through one, a can empties at <see cref="FunnelRate"/>, twice as fast, as
+        /// nothing need be held back to keep it off the side of the filler.
+        /// </summary>
+        public const string PourAction = "pour";
+
+        /// <summary>Litres per second poured from a can through a funnel.</summary>
+        public const float FunnelRate = 1.6f;
+
         /// <summary>How far the survivor may stand from the pump, and how far its hose reaches to a filler (m).</summary>
         public const float PumpReach = 2.6f, HoseReach = 5.5f, FillerReach = 2.6f;
 
         private readonly GameSession _s;
         private float _carryDl;
+
+        /// <summary>True while the current pour from a can goes through a funnel carried in the backpack.</summary>
+        public bool ThroughFunnel { get; private set; }
 
         public FuelService(GameSession session)
         {
@@ -199,9 +211,11 @@ namespace Afterfall.Services
             To = to;
             Moved = 0f;
             _carryDl = 0f;
+            ThroughFunnel = from.Point == FuelPoint.Jerrycan && ToolActions.Find(PourAction, new[] { Bag }).Found;
             if (from.Point == FuelPoint.Pump && World.ResourceNodes.TryGetValue(from.Id, out ResourceNodeState pump)) pump.Touched = true;
             _s.EmitNoise(_s.Player.Position, 6f, "fuel");
-            string verb = from.Point == FuelPoint.Pump ? "You crank the pump" : from.Point == FuelPoint.Vehicle ? "You siphon the tank" : "You pour";
+            string verb = from.Point == FuelPoint.Pump ? "You crank the pump" : from.Point == FuelPoint.Vehicle ? "You siphon the tank"
+                : ThroughFunnel ? "You pour through the funnel" : "You pour";
             return OpResult.Success($"{verb} into {Describe(to)}…");
         }
 
@@ -213,7 +227,8 @@ namespace Afterfall.Services
             _s.Events.Publish(new Notification(char.ToUpperInvariant(msg[0]) + msg.Substring(1), Severity.Info));
         }
 
-        public float Rate => !Active ? 0f : From.Point == FuelPoint.Pump ? PumpRate : From.Point == FuelPoint.Vehicle ? SiphonRate : PourRate;
+        public float Rate => !Active ? 0f : From.Point == FuelPoint.Pump ? PumpRate : From.Point == FuelPoint.Vehicle ? SiphonRate
+            : ThroughFunnel ? FunnelRate : PourRate;
 
         public void Tick(double dt)
         {

@@ -6856,12 +6856,12 @@
       "problem": null
     },
     "cat_treats": {
-      "shape": "sack",
+      "shape": "packet",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 312,
+      "iconCoverage": 0.352,
       "problem": null
     },
     "catalog": {
@@ -10159,12 +10159,12 @@
       "problem": null
     },
     "dogfood": {
-      "shape": "sack",
+      "shape": "can",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 300,
-      "iconCoverage": 0.376,
+      "triangles": 242,
+      "iconCoverage": 0.371,
       "problem": null
     },
     "dogfood_box": {

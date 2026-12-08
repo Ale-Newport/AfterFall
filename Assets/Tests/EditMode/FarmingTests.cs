@@ -2,6 +2,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Farming;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -67,6 +68,65 @@ namespace Afterfall.Tests
             TestSupport.Run(s, 30, 0.25);
             Assert.IsTrue(plot.Crop.Irrigated);
             Assert.Greater(plot.Crop.Growth, 0f);
+        }
+
+        [Test]
+        public void GrassCuttings_MulchAPlot_ItsSoilDriesAtHalfThePace_UntilTheHarvest_AndTheBagComesBack()
+        {
+            GameSession s = Farm(out Structure plot);
+            Structure bare = TestSupport.Build(s.World, "planter_bed", plot.Position + new Vec3(0f, 0f, 2.5f));
+            Inventory bag = s.Player.Inventory;
+            bag.TryAdd("seed_potato", 2);
+            bag.TryAdd("grass_bag", 2);
+            Assert.IsTrue(s.PlantCrop(plot.Id).Ok);
+            Assert.IsTrue(s.PlantCrop(bare.Id).Ok);
+            OpResult mulched = s.TreatCrop(plot.Id, "grass_bag");
+            Assert.IsTrue(mulched.Ok, mulched.Message);
+            Assert.IsTrue(plot.Crop.Mulched);
+            Assert.AreEqual(1, bag.Count("garbagebag"), "the rubbish bag comes back");
+            Assert.AreEqual("mulched", s.TreatCrop(plot.Id, "grass_bag").Code, "one layer is enough");
+
+            plot.Crop.Water = bare.Crop.Water = 100f;
+            s.Farming.Tick(20.0);
+            float dryMulched = 100f - plot.Crop.Water, dryBare = 100f - bare.Crop.Water;
+            Assert.Greater(dryBare, 0f);
+            Assert.AreEqual(dryBare * FarmingSystem.MulchedDrying, dryMulched, 1e-3f, "mulched soil dries at half the pace");
+
+            WorldState loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.World, "m", 0), TestSupport.Content, null);
+            Assert.IsTrue(loaded.Structures[plot.Id].Crop.Mulched, "the mulch is saved");
+
+            plot.Crop.Growth = 1f;
+            Assert.IsTrue(s.HarvestCrop(plot.Id).Ok);
+            Assert.IsFalse(plot.Crop.Mulched, "the mulch lasts until the harvest");
+            Assert.IsTrue(TestSupport.Content.Recipes.ContainsKey("bag_grass_cuttings"), "cut grass is bagged with a rake");
+        }
+
+        [Test]
+        public void PetFood_FeedsAPerson_TheTinNeedsOpening_AndDryFoodMakesThirsty()
+        {
+            GameSession s = TestSupport.NewSession(8082);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            bag.TryAdd("dogfood", 1);
+            s.Player.Vitals.Hunger = 20f;
+            int tin = Enumerable.Range(0, bag.SlotCount).First(i => bag.GetSlot(i).ItemId == "dogfood");
+            OpResult shut = s.UseItem(tin);
+            Assert.IsFalse(shut.Ok, "a sealed tin needs something to open it");
+            bag.TryAdd("tin_opener", 1);
+            OpResult ate = s.UseItem(tin);
+            Assert.IsTrue(ate.Ok, ate.Message);
+            Assert.Greater(s.Player.Vitals.Hunger, 20f);
+            Assert.AreEqual(1, bag.Count("tin_can"), "the empty tin is kept");
+
+            bag.TryAdd("dog_food_bag", 1);
+            s.Player.Vitals.Hunger = 20f;
+            float thirst = s.Player.Vitals.Thirst = 80f;
+            int dry = Enumerable.Range(0, bag.SlotCount).First(i => bag.GetSlot(i).ItemId == "dog_food_bag");
+            Assert.IsTrue(s.UseItem(dry).Ok);
+            Assert.Greater(s.Player.Vitals.Hunger, 60f);
+            Assert.Less(s.Player.Vitals.Thirst, thirst, "dry kibble leaves a person thirsty");
+            foreach (string id in new[] { "dogfood", "cat_treats", "cat_food_bag", "dog_food_bag" })
+                Assert.AreEqual(0f, TestSupport.Content.Items.Get(id).Food.FreshHours, id + " does not spoil");
         }
 
         [Test]

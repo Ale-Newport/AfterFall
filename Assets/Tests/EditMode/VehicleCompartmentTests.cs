@@ -159,6 +159,54 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Funnel_Carried_PoursAJerrycanTwiceAsFast_AndOnlyFromACan()
+        {
+            GameSession s = TestSupport.NewSession();
+            VehicleState atv = Seeded(s, "vehicle:dawson_atv");
+            VehicleDefinition def = TestSupport.Content.Vehicle("atv");
+            ResourceNodeState pump = s.World.ResourceNodes.Values.First(n => n.DefId == FuelRules.PumpNode);
+            Inventory bag = s.Player.Inventory;
+            Assert.IsTrue(bag.TryAdd(FuelRules.Jerrycan, 1, FuelRules.CanCapacityDl(bag.Catalog)));
+            int can = Enumerable.Range(0, bag.SlotCount).First(i => bag.GetSlot(i).ItemId == FuelRules.Jerrycan);
+            StandAt(s, VehicleRules.FillerPosition(atv, def) + new Vec3(1f, 0f, 0f));
+
+            // Poured straight from the can.
+            atv.Fuel = 0f;
+            OpResult plain = s.Fuel.Start(FuelEnd.Can(can), FuelEnd.Vehicle(atv.Id));
+            Assert.IsTrue(plain.Ok, plain.Message);
+            Assert.IsFalse(s.Fuel.ThroughFunnel);
+            Assert.AreEqual(FuelService.PourRate, s.Fuel.Rate, 1e-4f);
+            TestSupport.Run(s, 2.0, 0.25);
+            s.Fuel.Stop();
+            float straight = atv.Fuel;
+
+            // Through a funnel carried in the backpack: twice as fast.
+            Assert.IsTrue(bag.TryAdd("funnel", 1));
+            Assert.IsTrue(TestSupport.Content.Items.Get("funnel").Tool.Can(FuelService.PourAction));
+            atv.Fuel = 0f;
+            OpResult funnelled = s.Fuel.Start(FuelEnd.Can(can), FuelEnd.Vehicle(atv.Id));
+            Assert.IsTrue(funnelled.Ok, funnelled.Message);
+            StringAssert.Contains("through the funnel", funnelled.Message);
+            Assert.AreEqual(FuelService.FunnelRate, s.Fuel.Rate, 1e-4f);
+            TestSupport.Run(s, 2.0, 0.25);
+            s.Fuel.Stop();
+            Assert.Greater(straight, 1f);
+            Assert.AreEqual(straight * 2f, atv.Fuel, 0.25f, "a funnel doubles the pour");
+
+            // A pump's hose needs no funnel: the rate stays the pump's.
+            float inCan = FuelRules.CanLitres(bag.GetSlot(can));
+            Assert.IsTrue(bag.TryRemove(FuelRules.Jerrycan, 1));
+            Assert.IsTrue(bag.TryAdd(FuelRules.JerrycanEmpty, 1));
+            int empty = Enumerable.Range(0, bag.SlotCount).First(i => bag.GetSlot(i).ItemId == FuelRules.JerrycanEmpty);
+            StandAt(s, pump.Position + new Vec3(1f, 0f, 0f));
+            Assert.IsTrue(s.Fuel.Start(FuelEnd.Pump(pump.Id), FuelEnd.Can(empty)).Ok);
+            Assert.IsFalse(s.Fuel.ThroughFunnel);
+            Assert.AreEqual(FuelService.PumpRate, s.Fuel.Rate, 1e-4f);
+            s.Fuel.Stop();
+            Assert.Greater(inCan, 0f);
+        }
+
+        [Test]
         public void Jerrycan_FillsAtThePump_PoursPartly_SiphonsBack_AndKeepsItsFill()
         {
             GameSession s = TestSupport.NewSession();

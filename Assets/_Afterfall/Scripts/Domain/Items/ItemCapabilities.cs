@@ -333,10 +333,13 @@ namespace Afterfall.Domain.Items
         public string Form { get; set; } = "leafy";
     }
 
-    /// <summary>Something put on a growing crop: fertiliser feeds it, a spray or repellent keeps pests off it.</summary>
+    /// <summary>Something put on a growing crop: fertiliser feeds it, mulch keeps its soil moist, a spray or repellent keeps pests off it.</summary>
     public sealed class GardenStats
     {
-        /// <summary><see cref="Fertilize"/> (it grows faster) or <see cref="Protect"/> (pests take none of the harvest).</summary>
+        /// <summary>
+        /// <see cref="Fertilize"/> (it grows faster), <see cref="Mulch"/> (the soil dries at half the pace) or
+        /// <see cref="Protect"/> (pests take none of the harvest).
+        /// </summary>
         public string Effect { get; set; } = Fertilize;
 
         /// <summary>Plots one item treats; a sprayer with more than one is kept and empties a little each time (its state's Spent).</summary>
@@ -347,6 +350,7 @@ namespace Afterfall.Domain.Items
 
         public const string Fertilize = "fertilize";
         public const string Protect = "protect";
+        public const string Mulch = "mulch";
     }
 
     /// <summary>

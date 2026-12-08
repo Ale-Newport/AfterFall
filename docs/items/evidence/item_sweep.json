@@ -11700,9 +11700,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "food"
+      ],
       "sources": [
         "loot:barn",
+        "loot:kitchen",
         "loot:store"
       ],
       "usedBy": [],
@@ -11730,9 +11733,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "food"
+      ],
       "sources": [
         "loot:barn",
+        "loot:kitchen",
         "loot:store"
       ],
       "usedBy": [],
@@ -17971,9 +17977,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "food"
+      ],
       "sources": [
         "loot:barn",
+        "loot:kitchen",
         "loot:store"
       ],
       "usedBy": [],
@@ -18048,9 +18057,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "food"
+      ],
       "sources": [
         "loot:barn",
+        "loot:kitchen",
         "loot:store",
         "recipe:unpack_dogfood_box"
       ],
@@ -21787,7 +21799,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "pour"
       ],
       "sources": [
         "loot:barn",
@@ -21938,7 +21951,8 @@
         "recipe:unpack_garbagebag_box"
       ],
       "usedBy": [
-        "recipe:fill_dirtbag"
+        "recipe:fill_dirtbag",
+        "recipe:bag_grass_cuttings"
       ],
       "errors": []
     },
@@ -23990,9 +24004,12 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "farming"
+      ],
       "sources": [
-        "loot:barn"
+        "loot:barn",
+        "recipe:bag_grass_cuttings"
       ],
       "usedBy": [],
       "errors": []
@@ -24010,7 +24027,8 @@
         "loot:barn"
       ],
       "usedBy": [
-        "recipe:rake_compost"
+        "recipe:rake_compost",
+        "recipe:bag_grass_cuttings"
       ],
       "errors": []
     },
@@ -30051,9 +30069,13 @@
       "registered": true,
       "inventory": true,
       "save": true,
-      "integrated": false,
-      "capabilities": [],
-      "sources": [],
+      "integrated": true,
+      "capabilities": [
+        "fuel"
+      ],
+      "sources": [
+        "pump"
+      ],
       "usedBy": [],
       "errors": []
     },
@@ -30061,9 +30083,11 @@
       "registered": true,
       "inventory": true,
       "save": true,
-      "integrated": false,
+      "integrated": true,
       "capabilities": [],
-      "sources": [],
+      "sources": [
+        "trunk"
+      ],
       "usedBy": [],
       "errors": []
     },

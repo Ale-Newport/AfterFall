@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
     {
         private bool _farmPending;
 
-        /// <summary>Plants the seed in <paramref name="slot"/>, or puts the fertiliser or spray there on the nearest plot it suits.</summary>
+        /// <summary>Plants the seed in <paramref name="slot"/>, or puts the fertiliser, mulch or spray there on the nearest plot it suits.</summary>
         public OpResult UseOnPlot(int slot)
         {
             if (_farmPending || Session.Now < Session.Player.NextActionTime) return OpResult.Fail("busy", "");

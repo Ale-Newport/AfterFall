@@ -65,6 +65,15 @@ namespace Afterfall.Tests
                     if (!sources.TryGetValue(id, out List<string> ks)) sources[id] = ks = new List<string>();
                     if (!ks.Contains("glovebox")) ks.Add("glovebox");
                 }
+            // Jerrycans come with cars too, in the trunk (WorldSeeding); a filled one comes from a pump (checked below).
+            foreach (VehicleState v in s.World.Vehicles.Values)
+                for (int i = 0; v.Storage != null && i < v.Storage.SlotCount; i++)
+                {
+                    string id = v.Storage.GetSlot(i).ItemId;
+                    if (!FuelRules.IsJerrycan(id)) continue;
+                    if (!sources.TryGetValue(id, out List<string> ts)) sources[id] = ts = new List<string>();
+                    if (!ts.Contains("trunk")) ts.Add("trunk");
+                }
             Structure campfire = TestSupport.Build(s.World, "campfire", s.Player.Position + new Vec3(6f, 0f, 0f));
             ZombieState dummy = null;
             Dictionary<string, ItemDefinition> gunFor = GunsByAmmo(db);
@@ -158,6 +167,16 @@ namespace Afterfall.Tests
                 if (UmbrellaRules.IsUmbrella(def)) Capability(e, "umbrella", () => UnderUmbrella(s, db, def));
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
+                if (def.Tool != null && def.Tool.Can(FuelService.PourAction)) Capability(e, FuelService.PourAction, () => bay.PourWith(def));
+                if (def.Id == FuelRules.Jerrycan)
+                {
+                    Capability(e, "fuel", () => bay.FillAndPour());
+                    if (e.Capabilities.Contains("fuel") && !e.Sources.Contains("pump"))
+                    {
+                        e.Sources.Add("pump");
+                        e.Integrated = true;
+                    }
+                }
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
                 if (def.Tool != null)
                     foreach (string action in Clinic.Actions)
@@ -1069,6 +1088,7 @@ namespace Afterfall.Tests
             plot.Crop.Water = 100f;
             plot.Crop.Fertilized = false;
             plot.Crop.Protected = false;
+            plot.Crop.Mulched = false;
             plot.Crop.LastSeedId = "";
             s.Player.Position = plot.Position + new Vec3(1.2f, 0f, 0f);
         }
@@ -1093,28 +1113,41 @@ namespace Afterfall.Tests
             return null;
         }
 
-        /// <summary>Puts fertiliser or a spray on the bed from the inventory and checks what it does and what is left of it.</summary>
+        /// <summary>Puts fertiliser, mulch or a spray on the bed from the inventory and checks what it does and what is left of it.</summary>
         private static string TreatIt(GameSession s, Structure plot, ItemDefinition def)
         {
             int slot = Give(s, def);
             if (slot < 0) return "could not give it to the player";
             EmptyPlot(s, plot);
             string seed = s.Content.Building(plot.DefId).Farm.SeedItem;
-            bool spray = def.Garden.Effect == GardenStats.Protect;
+            bool spray = def.Garden.Effect == GardenStats.Protect, mulch = def.Garden.Effect == GardenStats.Mulch;
             if (spray) plot.Crop.SeedId = seed;
             OpResult r = s.UseOnPlot(slot);
             if (!r.Ok) return "treating refused: " + r.Message;
-            if (spray ? !plot.Crop.Protected : !plot.Crop.Fertilized) return "the bed was not treated";
+            if (spray ? !plot.Crop.Protected : mulch ? !plot.Crop.Mulched : !plot.Crop.Fertilized) return "the bed was not treated";
             int left = s.Player.Inventory.Count(def.Id);
             if (def.Garden.Uses > 1 && left != 1) return $"a {def.Garden.Uses}-use item is gone after one use";
             if (def.Garden.Uses == 1 && left != 0) return "a single-use item was not used up";
             if (def.Garden.Uses == 1 && !string.IsNullOrEmpty(def.Garden.Empty) && s.Player.Inventory.Count(def.Garden.Empty) != 1) return "its empty was not left";
             plot.Crop.SeedId = seed;
             plot.Crop.Growth = 0f;
+            plot.Crop.Water = 100f;
             s.Farming.Tick(10.0);
             float growth = plot.Crop.Growth;
-            float plain = 10f / s.Content.Building(plot.DefId).Farm.GrowSeconds;
-            if (!spray && growth < plain * 1.4f) return $"fertilised growth {growth:0.0000} is not faster than {plain:0.0000}";
+            FarmSpec farm = s.Content.Building(plot.DefId).Farm;
+            float plain = 10f / farm.GrowSeconds;
+            if (!spray && !mulch && growth < plain * 1.4f) return $"fertilised growth {growth:0.0000} is not faster than {plain:0.0000}";
+            if (mulch)
+            {
+                // A pump's irrigation keeps a plot wet whatever covers it; the bed is away from one.
+                float dried = 100f - plot.Crop.Water, bare = farm.WaterPerSecond * 10f;
+                if (plot.Crop.Irrigated) return "the bed is irrigated, so mulch could not be seen to keep it moist";
+                if (dried <= 0f || dried > bare * 0.6f) return $"mulched soil dried by {dried:0.00} in 10 s, against {bare:0.00} bare";
+                plot.Crop.Growth = 1f;
+                s.Player.Inventory.ClearAll();
+                if (!s.HarvestCrop(plot.Id).Ok) return "the mulched crop could not be harvested";
+                if (plot.Crop.Mulched) return "the mulch outlasted the harvest";
+            }
             if (spray)
             {
                 plot.Crop.Growth = 1f;
@@ -2287,7 +2320,6 @@ namespace Afterfall.Tests
                 return null;
             }
 
-            /// <summary>Clips <paramref name="charger"/> to a flat-ish battery by the generator, lets it charge a little, and unclips it.</summary>
             /// <summary>Swaps the car battery <paramref name="battery"/> into a car under its open hood; the old one comes out.</summary>
             public string SwapIn(ItemDefinition battery)
             {
@@ -2331,6 +2363,84 @@ namespace Afterfall.Tests
                 _s.Fuel.Stop();
                 if (v.Fuel >= 10f || FuelRules.CanLitres(bag.GetSlot(can)) <= 0f) return "no fuel came out of the tank";
                 bag.ClearAll();
+                return null;
+            }
+
+            /// <summary>Clips <paramref name="charger"/> to a flat-ish battery by the generator, lets it charge a little, and unclips it.</summary>
+            /// <summary>
+            /// Fills an empty jerrycan at the world's first fuel pump and pours it into a car's empty tank: a can carries fuel
+            /// from a pump to a car parked out of its hose's reach.
+            /// </summary>
+            public string FillAndPour()
+            {
+                ResourceNodeState pump = null;
+                foreach (ResourceNodeState n in _s.World.ResourceNodes.Values)
+                    if (pump == null && n.DefId == FuelRules.PumpNode) pump = n;
+                if (pump == null) return "the world has no fuel pump";
+                Inventory bag = _s.Player.Inventory;
+                Vec3 was = _s.Player.Position;
+                bag.ClearAll();
+                try
+                {
+                    if (!bag.TryAdd(FuelRules.JerrycanEmpty, 1)) return "could not hold an empty jerrycan";
+                    int can = SlotHolding(bag, FuelRules.JerrycanEmpty);
+                    _s.Player.Position = pump.Position + new Vec3(1f, 0f, 0f);
+                    OpResult fill = _s.Fuel.Start(FuelEnd.Pump(pump.Id), FuelEnd.Can(can));
+                    if (!fill.Ok) return "it could not be filled at a pump: " + fill.Message;
+                    TestSupport.Run(_s, 4.0, 0.25);
+                    _s.Fuel.Stop();
+                    ItemStack filled = bag.GetSlot(can);
+                    if (filled.ItemId != FuelRules.Jerrycan || FuelRules.CanLitres(filled) <= 0f) return "the can took no fuel at the pump";
+
+                    VehicleState v = _vehicles[0];
+                    Ready(v);
+                    v.Fuel = 0f;
+                    _s.Player.Position = VehicleRules.FillerPosition(v, _db.Vehicle(v.DefId));
+                    OpResult pour = _s.Fuel.Start(FuelEnd.Can(can), FuelEnd.Vehicle(v.Id));
+                    if (!pour.Ok) return "it would not pour into a tank: " + pour.Message;
+                    if (_s.Fuel.ThroughFunnel) return "it poured through a funnel nobody carried";
+                    TestSupport.Run(_s, 2.0, 0.25);
+                    _s.Fuel.Stop();
+                    if (v.Fuel <= 0f) return "no fuel went into the tank";
+                    return null;
+                }
+                finally
+                {
+                    _s.Fuel.Stop();
+                    _s.Player.Position = was;
+                    bag.ClearAll();
+                }
+            }
+
+            /// <summary>
+            /// Pours a full jerrycan into a tank for two seconds without <paramref name="funnel"/> and two with it carried, and
+            /// checks it ran faster through the funnel.
+            /// </summary>
+            public string PourWith(ItemDefinition funnel)
+            {
+                VehicleState v = _vehicles[0];
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                Ready(v);
+                _s.Player.Position = VehicleRules.FillerPosition(v, _db.Vehicle(v.DefId));
+                if (!bag.TryAdd(FuelRules.Jerrycan, 1, FuelRules.CanCapacityDl(bag.Catalog))) return "could not hold a full jerrycan";
+                int can = SlotHolding(bag, FuelRules.Jerrycan);
+                float[] poured = new float[2];
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    if (pass == 1 && !bag.TryAdd(funnel.Id, 1, -1, NewItems.StateOf(funnel))) return "could not hold it";
+                    v.Fuel = 0f;
+                    OpResult r = _s.Fuel.Start(FuelEnd.Can(can), FuelEnd.Vehicle(v.Id));
+                    if (!r.Ok) return "a can would not pour: " + r.Message;
+                    if (_s.Fuel.ThroughFunnel != (pass == 1)) return pass == 1 ? "the pour did not go through it" : "a can poured through a funnel nobody carried";
+                    TestSupport.Run(_s, 2.0, 0.25);
+                    _s.Fuel.Stop();
+                    poured[pass] = v.Fuel;
+                }
+                bag.ClearAll();
+                v.Fuel = 0f;
+                if (poured[0] <= 0f || poured[1] < poured[0] * 1.6f)
+                    return $"through it {poured[1]:0.0} L poured in two seconds, against {poured[0]:0.0} L without it";
                 return null;
             }
 

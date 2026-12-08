@@ -62,7 +62,7 @@ its id.
 | `light` | `LightStats` | a carried light: radius, hours of battery or fuel, power (battery, fuel, flame), refill item, needs a flame to light, burns away | `LightRules` (see "Lights and fire" below) |
 | `fireStarter` | `FireStarterStats` | matches, lighters, a blowtorch: uses, reliability, refill item | `FireStartRules`, `GameSession.LightFire` |
 | `seed` | `SeedStats` | sowing: the crop it grows, growing time, yield, seeds returned, whether it is reaped (grain), its growing form (leafy, grain, tall, vine, flower) | `FarmingSystem.Plan/Plant/Harvest` (see "Farming" below) |
-| `garden` | `GardenStats` | treating a plot: fertiliser (faster growth) or a crop spray (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
+| `garden` | `GardenStats` | treating a plot: fertiliser (faster growth), mulch (the soil dries at half the pace) or a crop spray (one more at the harvest), its uses, what is left when it is used up | `FarmingSystem.Treat` |
 | `comfort` | `ComfortStats` | a comfort for a settlement: games, hygiene, sport, decor, tableware, toys, curios or writing | `MoraleRules`: while one is in the settlement's storage, colonists' morale rises by its kind's points, each kind once (see "Comforts" below) |
 | `tackle` | `TackleStats` | fishing tackle: a rod or a net (cast from the water's edge), a hook or a lure (a rod's line), a float, bait; the chance each adds to a cast and how often a hook or lure is lost | `FishingRules` (see "The outdoors" below) |
 | `trap` | `TrapStats` | a trap: what it catches, the mean game hours to a catch when baited, the structure it becomes when set | `TrapRules`, `TrapSystem` |
@@ -161,8 +161,10 @@ seed (a planter bed's seed potatoes) keeps the bed's `farm` values, so older gam
   finished. Colonists leave tilling to the survivor.
 - **Fertiliser and sprays** (`garden`). Fertiliser and manure work on a plot with or without a crop and make the
   next crop grow `FarmingSystem.FertileGrowth` (1.5) times as fast; a crop spray needs a planted crop and adds
-  one to its harvest. A multi-use item tracks what is used in `ItemState.Spent` and becomes its `empty` item
-  (an empty sprayer) when used up. Both flags end with the harvest and are saved.
+  one to its harvest. Mulch (a bag of grass cuttings, bagged from cut grass with a rake) goes on a plot with or
+  without a crop and its soil dries at `FarmingSystem.MulchedDrying` (half) the pace; the rubbish bag comes back.
+  A multi-use item tracks what is used in `ItemState.Spent` and becomes its `empty` item (an empty sprayer) when
+  used up. All three flags end with the harvest and are saved.
 - **Reaping.** A grain crop (`reap`) harvested by hand gives only half its crop; with a tool that can reap
   (scythe, sickle) it gives the full harvest and the tool wears.
 - **Colonists** plant and replant what grew last in a bed (from storage), else the bed's own seed, else any
@@ -420,7 +422,10 @@ A radio that loses its power goes off and says so.
 
 A **car battery** (`car_battery`; its charge is the item's state) is swapped into a vehicle under its open hood with the
 battery repair: the vehicle takes its charge and its old battery comes out into the backpack with the old charge. A
-**rubber hose** (tool action `siphon`) is needed to siphon a vehicle's tank into a jerrycan. The **portable generator**
+**rubber hose** (tool action `siphon`) is needed to siphon a vehicle's tank into a jerrycan. A **funnel** (tool action
+`pour`) carried in the backpack makes a jerrycan pour into a tank at `FuelService.FunnelRate` (1.6 L/s), twice the
+plain pour (`FuelService.ThroughFunnel`; a pump's hose needs none). Jerrycans come in the trunks of the world's cars
+(`WorldSeeding`), and an empty one is filled at a fuel pump. The **portable generator**
 (`generator`) is set up from the backpack as gear (`portable_generator`: 1200 W, one fuel slot, a 22 m noise) and
 powers what is cabled to it or within its node's reach; hold X to pack it up again.
 
@@ -746,7 +751,7 @@ also when a dormant chunk wakes, from the same seed). The start cache is left al
   light), checking it lights the survivor's surroundings, draining it until it goes out or burns away and
   refilling it (`light`); lighting a fuelled, put-out campfire (`fire_start`); refilling a spent light
   or fire starter with each refill item; planting a seed in a planter bed and checking the crop it grows,
-  fertilising or spraying a plot (`farming`); breaking ground for a tilled plot with a tool that tills or digs
+  fertilising, mulching or spraying a plot (`farming`); breaking ground for a tilled plot with a tool that tills or digs
   (`till`, `dig`; the tool must wear) and reaping a ripe grain crop for the full harvest (`reap`); for each
   crafting tool action a tool can do, the cheapest recipe that needs it, at a corner with a workbench, a
   crate and a lit campfire: refused without the tool, then crafted with it (the tool is the one found, it

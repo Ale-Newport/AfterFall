@@ -2499,7 +2499,7 @@
  {
   "id": "funnel",
   "name": "Funnel",
-  "description": "Funnel. A tool for pouring.",
+  "description": "Funnel. A steel funnel with a long spout: carried, a jerrycan poured through it into a tank empties twice as fast.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "multi",

@@ -40,10 +40,10 @@ namespace Afterfall.Services
         {
             if (def.Garden == null) return !c.Planted && Farming.CanPlant(def.Id, spec);
             if (c.Ready) return false;
-            return def.Garden.Effect == GardenStats.Protect ? c.Planted && !c.Protected : !c.Fertilized;
+            return def.Garden.Effect == GardenStats.Protect ? c.Planted && !c.Protected : def.Garden.Effect == GardenStats.Mulch ? !c.Mulched : !c.Fertilized;
         }
 
-        /// <summary>Plants the seed in <paramref name="slot"/>, or puts the fertiliser or spray there on the nearest plot it suits.</summary>
+        /// <summary>Plants the seed in <paramref name="slot"/>, or puts the fertiliser, mulch or spray there on the nearest plot it suits.</summary>
         public OpResult UseOnPlot(int slot)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);

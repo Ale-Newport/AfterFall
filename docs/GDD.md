@@ -106,7 +106,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - Seed potatoes (start cache, barn, kitchens) unlock **Agriculture** (era II): planter beds (4 planks + 6 fiber) and tilled plots (no materials, but the ground is broken with a hoe, garden fork or spade, which wears).
 - Every seed in the world grows its own crop (cabbages, carrots, wheat, corn, pumpkins, herbs, flowers and some fifty more), each at its own pace, yield and look (leafy, grain, tall, vine or flowering). A plot plants what grew there last, else its own seed, else any seed carried; a seed in the inventory can be planted in the nearest plot. Seed packets are opened for their seeds.
 - A crop grows only while *watered*; soil water drains at 0.08 per second. Water with a water bottle (the empty bottle is returned) or irrigate automatically within 10 m of an enabled electric water pump on a powered grid. Seed potatoes grow in 15 minutes of watered time.
-- Fertiliser, compost or manure on a plot makes the next crop grow half as fast again; a crop spray (mixed in an empty sprayer) adds one to its harvest.
+- Fertiliser, compost or manure on a plot makes the next crop grow half as fast again; a crop spray (mixed in an empty sprayer) adds one to its harvest; grass cuttings raked into a rubbish bag mulch a plot, so its soil dries at half the pace until the harvest.
 - A harvest gives the crop and some seeds back (potatoes: 3–5, +16 food each, and 1–2 seeds). Grain cut by hand gives half its crop; a scythe or sickle gives all of it.
 
 ## 11e. The outdoors
@@ -150,7 +150,7 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **The emergency broadcast.** A radio switched on reads the weather a day ahead: the storm tomorrow afternoon, the cold snap tonight. Batteries run down; fresh ones are loot worth carrying.
 - **Calling out.** A ham radio on a car battery reaches survivors kilometres away; whoever answers is marked on the map, so the next recruit is a journey, not a search.
 - **Walkie-talkies.** Leave one in the settlement's storage and carry the other: your people call you when the infected are on them.
-- **Power you carry.** A car battery swapped into a dead car starts it; a portable generator set up anywhere powers a lamp or a workbench; a hose siphons a stranger's tank.
+- **Power you carry.** A car battery swapped into a dead car starts it; a portable generator set up anywhere powers a lamp or a workbench; a hose siphons a stranger's tank, and a jerrycan carries fuel from a pump to a car parked out of the hose's reach (twice as fast through a funnel).
 
 ## 11m. Screens and music
 - **Evenings with power.** A television, a film, a CD player: the settlement's people cheer up while the generator runs, and notice when the fuel runs out. Films need a screen and headphones a player.

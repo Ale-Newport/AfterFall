@@ -30,10 +30,13 @@ namespace Afterfall.Presentation
             Check(field.IsComplete && field.Crop != null && hoe >= 0 && bag.GetSlot(hoe).Durability < wearBefore,
                 $"Broke ground for a tilled plot with a garden hoe and no materials (hoe {wearBefore} -> {(hoe >= 0 ? bag.GetSlot(hoe).Durability : 0)})");
 
-            // Cabbage seeds planted from the inventory, the soil fertilised with manure and the crop sprayed.
+            // Cabbage seeds planted from the inventory, the soil fertilised with manure and mulched with grass cuttings, and
+            // the crop sprayed.
             Grant(bag, "cabbage_seed", 3);
             Grant(bag, "dung_cow", 1);
+            Grant(bag, "grass_bag", 1);
             Grant(bag, "gardening_spray_aphids", 1);
+            int rubbishBags = bag.Count("garbagebag");
             StandAndLook(gc, StandSpot(gc, field), field.Position.ToUnity());
             yield return null;
             yield return null;
@@ -46,8 +49,16 @@ namespace Afterfall.Presentation
             OpResult sprayed = gc.UseOnPlot(SlotOf(bag, "gardening_spray_aphids"));
             yield return UntilContact(gc, BodyAction.Harvest);
             yield return Seconds(0.8f);
+            OpResult mulched = gc.UseOnPlot(SlotOf(bag, "grass_bag"));
+            yield return UntilContact(gc, BodyAction.Harvest);
+            yield return Seconds(0.8f);
             Check(fed.Ok && planted.Ok && sprayed.Ok && field.Crop.SeedId == "cabbage_seed" && field.Crop.Fertilized && field.Crop.Protected,
                 $"Fertilised the plot, planted cabbage and sprayed it from the inventory (planted '{field.Crop.SeedId}', fertilised {field.Crop.Fertilized}, sprayed {field.Crop.Protected}; {fed.Message}{planted.Message}{sprayed.Message})");
+            StructureView fieldView = gc.Sync.StructureViewOf(field.Id);
+            string care = fieldView != null ? fieldView.Prompt(gc) : "";
+            Check(mulched.Ok && field.Crop.Mulched && bag.Count("garbagebag") == rubbishBags + 1 && care.Contains("mulched"),
+                $"Mulched the plot with a bag of grass cuttings and kept the rubbish bag ({mulched.Message}): \"{care}\"");
+            if (bag.Count("garbagebag") > rubbishBags) bag.TryRemove("garbagebag", bag.Count("garbagebag") - rubbishBags);
 
             field.Crop.Water = 100f;
             float g0 = field.Crop.Growth;

@@ -749,7 +749,7 @@ namespace Afterfall.Presentation
                 Inventory inv = gc.Session.Player.Inventory;
                 string crop = items.NameOf(plan.Valid ? plan.Crop : Def.Farm.CropItem);
                 string water = s.Crop.Irrigated ? "irrigated" : $"soil water {s.Crop.Water:0}%";
-                string care = (s.Crop.Fertilized ? " · fertilised" : "") + (s.Crop.Protected ? " · sprayed" : "");
+                string care = (s.Crop.Fertilized ? " · fertilised" : "") + (s.Crop.Mulched ? " · mulched" : "") + (s.Crop.Protected ? " · sprayed" : "");
                 if (!s.Crop.Planted)
                 {
                     string seed = gc.Session.Farming.SeedToPlant(s, inv);

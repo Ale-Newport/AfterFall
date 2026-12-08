@@ -280,6 +280,22 @@
   "category": "Farming"
  },
  {
+  "id": "bag_grass_cuttings",
+  "name": "Bag of Grass Cuttings",
+  "inputs": [
+   "garbagebag:1",
+   "grass_tuft:8"
+  ],
+  "outputs": [
+   "grass_bag:1"
+  ],
+  "tools": [
+   "rake"
+  ],
+  "duration": 4.0,
+  "category": "Farming"
+ },
+ {
   "id": "decant_propane",
   "name": "Decant Propane",
   "inputs": [

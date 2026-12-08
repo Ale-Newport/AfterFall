@@ -30,6 +30,9 @@ namespace Afterfall.Domain.Farming
         /// <summary>Sprayed against pests until the next harvest: one more crop at harvest.</summary>
         public bool Protected { get; set; }
 
+        /// <summary>Mulched until the next harvest: the soil dries at <see cref="FarmingSystem.MulchedDrying"/> of its pace.</summary>
+        public bool Mulched { get; set; }
+
         /// <summary>What was last planted here; [E] and colonists plant it again when they have it.</summary>
         public string LastSeedId { get; set; } = "";
 
@@ -57,12 +60,15 @@ namespace Afterfall.Domain.Farming
     /// electric water pump on a grid with available power irrigates every plot in range. A plot takes the
     /// building's own seed (seed potatoes in a planter bed) with the building's yields, or any item with a
     /// <see cref="SeedStats"/>, which says what it grows into. Fertiliser speeds a crop up, a spray keeps pests
-    /// off it, and a grain crop needs a reaping tool for its full harvest.
+    /// off it, mulch keeps its soil moist for longer, and a grain crop needs a reaping tool for its full harvest.
     /// </summary>
     public sealed class FarmingSystem : ISimulationSystem
     {
         /// <summary>How much faster a fertilised crop grows.</summary>
         public const float FertileGrowth = 1.5f;
+
+        /// <summary>How fast a mulched plot's soil dries, against a bare one's.</summary>
+        public const float MulchedDrying = 0.5f;
 
         private readonly WorldState _world;
         private readonly ContentDatabase _content;
@@ -100,7 +106,7 @@ namespace Afterfall.Domain.Farming
                 if (s.Crop.Water <= 0f) continue;
                 CropPlan plan = Plan(s.Crop.SeedId, spec);
                 if (!plan.Valid) continue;
-                s.Crop.Water = Math.Max(0f, s.Crop.Water - spec.WaterPerSecond * (float)dt);
+                s.Crop.Water = Math.Max(0f, s.Crop.Water - spec.WaterPerSecond * (s.Crop.Mulched ? MulchedDrying : 1f) * (float)dt);
                 bool wasReady = s.Crop.Ready;
                 float rate = s.Crop.Fertilized ? FertileGrowth : 1f;
                 s.Crop.Growth = Math.Min(1f, s.Crop.Growth + (float)(dt * rate / plan.GrowSeconds));
@@ -202,8 +208,8 @@ namespace Afterfall.Domain.Farming
         }
 
         /// <summary>
-        /// Puts fertiliser or a crop spray from <paramref name="from"/> on a plot. Fertiliser goes on the soil, planted
-        /// or not; a spray needs a growing crop. Both last until the next harvest.
+        /// Puts fertiliser, mulch or a crop spray from <paramref name="from"/> on a plot. Fertiliser and mulch go on the
+        /// soil, planted or not; a spray needs a growing crop. Each lasts until the next harvest.
         /// </summary>
         public OpResult Treat(Structure plot, Inventory from, string itemId)
         {
@@ -211,17 +217,27 @@ namespace Afterfall.Domain.Farming
             if (spec == null) return error;
             if (!_content.Items.TryGet(itemId ?? "", out ItemDefinition def) || def.Garden == null)
                 return OpResult.Fail("not_garden", $"{_content.Items.NameOf(itemId ?? "")} is not for crops.");
-            bool feed = def.Garden.Effect != GardenStats.Protect;
+            string effect = def.Garden.Effect;
             if (plot.Crop.Ready) return OpResult.Fail("ready", "The crop is ready: harvest it first.");
-            if (feed && plot.Crop.Fertilized) return OpResult.Fail("fertilized", "The soil here is already fertilised.");
-            if (!feed && !plot.Crop.Planted) return OpResult.Fail("empty", "Nothing is growing here to spray.");
-            if (!feed && plot.Crop.Protected) return OpResult.Fail("protected", "This crop is already sprayed.");
+            if (effect == GardenStats.Fertilize && plot.Crop.Fertilized) return OpResult.Fail("fertilized", "The soil here is already fertilised.");
+            if (effect == GardenStats.Mulch && plot.Crop.Mulched) return OpResult.Fail("mulched", "The soil here is already mulched.");
+            if (effect == GardenStats.Protect && !plot.Crop.Planted) return OpResult.Fail("empty", "Nothing is growing here to spray.");
+            if (effect == GardenStats.Protect && plot.Crop.Protected) return OpResult.Fail("protected", "This crop is already sprayed.");
             int slot = SlotOf(from, itemId);
             if (slot < 0) return OpResult.Fail("missing", $"You have no {def.Name}.");
             if (!UseUp(from, slot, def)) return OpResult.Fail("inventory_full", $"Make room for the {_content.Items.NameOf(def.Garden.Empty)} first.");
-            if (feed) plot.Crop.Fertilized = true;
-            else plot.Crop.Protected = true;
-            return OpResult.Success(feed ? $"Fertilised the soil with {def.Name}: the crop will grow faster." : $"Sprayed the crop with {def.Name}: pests will leave it alone.");
+            if (effect == GardenStats.Protect)
+            {
+                plot.Crop.Protected = true;
+                return OpResult.Success($"Sprayed the crop with {def.Name}: pests will leave it alone.");
+            }
+            if (effect == GardenStats.Mulch)
+            {
+                plot.Crop.Mulched = true;
+                return OpResult.Success($"Spread {def.Name} over the soil: it will hold its water twice as long.");
+            }
+            plot.Crop.Fertilized = true;
+            return OpResult.Success($"Fertilised the soil with {def.Name}: the crop will grow faster.");
         }
 
         /// <summary>Uses one plot's worth of a garden item: a single-use item is taken (leaving its empty), a sprayer empties a little.</summary>
@@ -286,6 +302,7 @@ namespace Afterfall.Domain.Farming
             plot.Crop.Growth = 0f;
             plot.Crop.Fertilized = false;
             plot.Crop.Protected = false;
+            plot.Crop.Mulched = false;
             foreach (ItemAmount a in yield) _tech?.Record(UnlockTrigger.CraftItem, a.ItemId, a.Quantity);
             string how = plan.Reap ? (reaper >= 0 ? $" with the {tool}" : " by hand (a scythe or sickle would save half of it)") : "";
             return OpResult.Success($"Harvested {crop} {_content.Items.NameOf(plan.Crop)}{how}" + (seeds > 0 ? $" and {seeds} seed(s)." : "."));

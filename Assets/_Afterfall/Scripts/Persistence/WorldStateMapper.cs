@@ -200,7 +200,7 @@ namespace Afterfall.Persistence
                 dto.Crop = new Afterfall.Domain.Farming.CropState
                 {
                     SeedId = s.Crop.SeedId, Growth = s.Crop.Growth, Water = s.Crop.Water, Irrigated = s.Crop.Irrigated,
-                    Fertilized = s.Crop.Fertilized, Protected = s.Crop.Protected, LastSeedId = s.Crop.LastSeedId
+                    Fertilized = s.Crop.Fertilized, Protected = s.Crop.Protected, Mulched = s.Crop.Mulched, LastSeedId = s.Crop.LastSeedId
                 };
             if (s.Heater != null) dto.Heater = new HeaterDto { Fuel = ToDto(s.Heater.Fuel), BurnRemaining = s.Heater.BurnRemaining, Lit = s.Heater.Lit, Status = s.Heater.Status };
             if (s.Power != null) dto.Power = new PowerDto { Powered = s.Power.Powered, Reason = s.Power.Reason, DemandWatts = s.Power.DemandWatts };
@@ -360,6 +360,7 @@ namespace Afterfall.Persistence
                         s.Crop.Irrigated = sd.Crop.Irrigated;
                         s.Crop.Fertilized = sd.Crop.Fertilized;
                         s.Crop.Protected = sd.Crop.Protected;
+                        s.Crop.Mulched = sd.Crop.Mulched;
                         s.Crop.LastSeedId = content.Items.Contains(sd.Crop.LastSeedId ?? "") ? sd.Crop.LastSeedId : "";
                         if (string.IsNullOrEmpty(s.Crop.LastSeedId)) s.Crop.LastSeedId = s.Crop.SeedId;
                     }

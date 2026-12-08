@@ -39,7 +39,7 @@ IMPLEMENTED_SYSTEMS |= {"locks"}
 LOCK_TOOL_ACTIONS = {"cut_lock"}
 # Radios (RadioRules) and the power you carry: a car battery swapped into a car or running a ham radio; a hose siphons.
 IMPLEMENTED_SYSTEMS |= {"radio", "power"}
-FUEL_TOOL_ACTIONS = {"siphon"}
+FUEL_TOOL_ACTIONS = {"siphon", "pour"}
 
 TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS | FUEL_TOOL_ACTIONS
 
@@ -885,6 +885,7 @@ TOOL_DESC = {
     "spike_puller": "{name}. A long claw bar for pulling spikes and prying things apart.",
     "draw_plate": "{name}. A steel plate with holes from wide to fine; wire is pulled through it to make it thinner.",
     "stake": "{name}. A sharpened wooden stake.",
+    "funnel": "{name}. A steel funnel with a long spout: carried, a jerrycan poured through it into a tank empties twice as fast.",
 }
 
 
@@ -1725,6 +1726,33 @@ GARDEN = {
 }
 
 
+# Pet food a person can eat (there are no pets or livestock to feed it to): shape, colours, weight, stack, kcal, the tin it
+# leaves (a sealed tin) or "", thirst, and what it is.
+PET_FOOD = {
+    "dogfood": (["can"], ["#8A8F96", "#8A3A2E"], 0.42, 6, 380, "tin_can", 0,
+                "A tin of dog food: meaty chunks in jelly. Made for a dog, it is still a meal for a person with nothing better."),
+    "cat_treats": (["packet"], ["#3E6E8E", "#E8C04A"], 0.08, 10, 120, "", -2,
+                   "A pouch of crunchy cat treats: a dry, fishy mouthful for a person, if it comes to that."),
+    "cat_food_bag": (["sack"], ["#3E6E8E", "#E8E6E0"], 0.5, 2, 900, "", -8,
+                     "A small bag of dry cat food. Hard, salty and fishy, but it fills a person, never spoils and leaves them thirsty."),
+    "dog_food_bag": (["sack"], ["#8A3A2E", "#E8C04A"], 0.8, 2, 1300, "", -8,
+                     "A small bag of dry dog food. Hard and bland, but it fills a person, never spoils and leaves them thirsty."),
+}
+
+
+def pet_food(c):
+    """Pet food as a person's food: it does not spoil; the dry kind makes thirsty, the tin needs opening."""
+    shape, colors, weight, stack, kcal, tin, thirst, what = PET_FOOD[c.key]
+    it, _ = plain(c, "FoodMedicine", shape, colors, weight, stack, f"{c.name}. {what}", [("store", 0.6), ("kitchen", 0.3), ("barn", 0.4)],
+                  tags=("food",), art_p={"h": 0.11, "r": 0.038} if tin else None)
+    it["food"] = {"calories": kcal, "hunger": round(kcal / 8.0), "thirst": thirst, "freshHours": 0, "cookable": False, "unsafeRaw": False,
+                  "cookMinutes": 20, "returns": tin, "group": "canned" if tin else "snack"}
+    if tin:
+        it["food"]["sealed"] = True
+        it["description"] += " Sealed: open it with a tin opener or a knife."
+    return it, ["food"]
+
+
 def crop_of(key):
     return key.replace("_bag_seed", "").replace("_seeds", "").replace("_seed", "")
 
@@ -1771,6 +1799,8 @@ def farming(c):
     if k == "gardening_spray":
         return plain(c, "Natural", ["spray_bottle"], ["#E8E6E0", "#3E7B3A"], 0.5, 1,
                      f"{c.name}. An empty garden sprayer: mix a crop spray in it (soap, tobacco or milk with water).", [("barn", 0.6), ("store", 0.2)])
+    if k in PET_FOOD:
+        return pet_food(c)
     if c.sub == "animal_feed" or c.has("food", "treats", "feed"):
         return plain(c, "Natural", ["sack"], ["#B8996B", "#B03A2E"], 2.0, 4, f"{c.name}. Animal feed.", [("barn", 0.8), ("store", 0.3)], needs=("animals",))
     if c.has("spray", "repellent"):
@@ -3359,7 +3389,9 @@ ODDS = {
     "gravelbag": {"name": "Bag of Gravel", "weight": 5.5, "stack": 5, "handling": "carried", "art_shape": "sack", "art_colors": ["#3E3A36", "#8C8A84"],
                   "art_p": {"w": 0.4, "h": 0.5, "d": 0.2}, "desc": "Bag of Gravel. Small stones in a rubbish bag, for concrete."},
     "grass_bag": {"name": "Bag of Grass Cuttings", "art_shape": "sack", "art_colors": ["#3E3A36", "#6E8A3E"], "art_p": {"w": 0.4, "h": 0.5, "d": 0.2},
-                  "desc": "Bag of Grass Cuttings. Cut grass in a rubbish bag: mulch that keeps a bed moist."},
+                  "needs": ["farming"], "garden": {"effect": "mulch", "uses": 1, "empty": "garbagebag"},
+                  "desc": "Bag of Grass Cuttings. Cut grass in a rubbish bag: spread over a plot as mulch, it keeps the soil moist twice as long "
+                          "until the harvest, and the bag is kept."},
     "stone_wheel": {"name": "Millstone", "weight": 12.0, "stack": 2, "handling": "carried",
                     "desc": "Millstone. A dressed stone disc with a hole through it: a pair of them on a frame is a quern that grinds grain to flour."},
     # Wall finishes (WallFinishRules): one roll, tin or bucket does the inside of one wall.
@@ -3517,8 +3549,11 @@ LEFTOVERS = {
               "desc": "Leash. A nylon lead with a clip at one end."},
     "animal_bowtie": {"weight": 0.02, "art_shape": "bowtie", "art_colors": ["#8E2B3A", "#6E1E2A"], "desc": "Animal Bow Tie. For a prize animal at a fair."},
     "brain": {"art_shape": "brain", "art_colors": ["#D9A6A0"]},
-    "animal_brain": {"weight": 0.4, "art_shape": "brain", "art_colors": ["#D9A6A0"]},
-    "animal_brain_small": {"weight": 0.1, "art_shape": "brain", "art_colors": ["#D9A6A0"], "art_p": {"size": 0.55}},
+    # A brain tans a hide at the workbench (recipes.py, tan_with_*): a material, not something kept for live animals.
+    "animal_brain": {"weight": 0.4, "art_shape": "brain", "art_colors": ["#D9A6A0"], "needs": ["material"],
+                     "desc": "Animal Brain. Taken from a butchered head: mashed into a scraped hide at the workbench, it tans it into leather."},
+    "animal_brain_small": {"weight": 0.1, "art_shape": "brain", "art_colors": ["#D9A6A0"], "art_p": {"size": 0.55}, "needs": ["material"],
+                           "desc": "Small Animal Brain. Taken from a small butchered head: mashed into a scraped hide at the workbench, it tans it into leather."},
     "bunny_tail": {"weight": 0.01, "art_shape": "tail", "art_colors": ["#EDE8DE", "#D9D2C4"], "art_p": {"kind": 0}},
     "costume_tail": {"weight": 0.15, "art_shape": "tail", "art_colors": ["#7A5634", "#E8E2D4", "#2B2B2B"], "art_p": {"kind": 1}},
     "fur_tuft": {"art_shape": "tuft", "art_colors": ["#8A6A4A", "#C9B49A"], "art_p": {"kind": 0}},
@@ -3616,6 +3651,8 @@ def finish(c, it, needs):
         it["camera"] = {k: v for k, v in fix["camera"].items() if v not in ("", None)}
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
+    if "garden" in fix:
+        it["garden"] = dict(fix["garden"])
     if "wall_finish" in fix:
         it["wallFinish"] = {k: v for k, v in fix["wall_finish"].items() if v not in ("", None, False)}
     if "tags" in fix:

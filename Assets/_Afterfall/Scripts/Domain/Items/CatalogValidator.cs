@@ -238,7 +238,7 @@ namespace Afterfall.Domain.Items
             if (i.Garden != null)
             {
                 GardenStats g = i.Garden;
-                if (g.Effect != GardenStats.Fertilize && g.Effect != GardenStats.Protect) errors.Add($"{who}: unknown garden effect '{g.Effect}'.");
+                if (g.Effect != GardenStats.Fertilize && g.Effect != GardenStats.Protect && g.Effect != GardenStats.Mulch) errors.Add($"{who}: unknown garden effect '{g.Effect}'.");
                 if (g.Uses < 1) errors.Add($"{who}: a garden item needs at least one use.");
                 if (g.Uses > 1 && i.MaxStack != 1) errors.Add($"{who}: a sprayer that empties keeps its own charge and must have MaxStack 1.");
                 if (!string.IsNullOrEmpty(g.Empty) && !db.Items.Contains(g.Empty)) errors.Add($"{who}: leaves unknown item '{g.Empty}'.");

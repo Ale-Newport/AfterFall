@@ -37,7 +37,7 @@
  {
   "id": "animal_brain",
   "name": "Animal Brain",
-  "description": "Animal Brain. Farm supplies.",
+  "description": "Animal Brain. Taken from a butchered head: mashed into a scraped hide at the workbench, it tans it into leather.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "animal_supply",
@@ -69,7 +69,7 @@
  {
   "id": "animal_brain_small",
   "name": "Small Animal Brain",
-  "description": "Small Animal Brain. Farm supplies.",
+  "description": "Small Animal Brain. Taken from a small butchered head: mashed into a scraped hide at the workbench, it tans it into leather.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "animal_supply",
@@ -855,8 +855,8 @@
  {
   "id": "cat_food_bag",
   "name": "Cat Food Bag",
-  "description": "Cat Food Bag. Animal feed.",
-  "category": "Natural",
+  "description": "Cat Food Bag. A small bag of dry cat food. Hard, salty and fishy, but it fills a person, never spoils and leaves them thirsty.",
+  "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "animal_feed",
   "rarity": "common",
@@ -864,38 +864,58 @@
    "Base.CatFoodBag"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 1.924,
+  "maxStack": 2,
+  "weight": 0.481,
   "maxDurability": 0,
+  "tags": [
+   "food"
+  ],
   "icon": "CF",
-  "color": "#B8996B",
+  "color": "#3E6E8E",
   "art": {
    "shape": "sack",
    "colors": [
-    "#B8996B",
-    "#B03A2E"
+    "#3E6E8E",
+    "#E8E6E0"
    ]
   },
   "loot": [
    {
-    "in": "barn",
-    "weight": 0.8,
+    "in": "store",
+    "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
-    "in": "store",
+    "in": "kitchen",
     "weight": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "food": {
+   "calories": 900,
+   "hunger": 112,
+   "thirst": -8,
+   "freshHours": 0,
+   "cookable": false,
+   "unsafeRaw": false,
+   "cookMinutes": 20,
+   "returns": "",
+   "group": "snack"
+  }
  },
  {
   "id": "cat_treats",
   "name": "Cat Treats",
-  "description": "Cat Treats. Animal feed.",
-  "category": "Natural",
+  "description": "Cat Treats. A pouch of crunchy cat treats: a dry, fishy mouthful for a person, if it comes to that.",
+  "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "animal_feed",
   "rarity": "common",
@@ -903,32 +923,52 @@
    "Base.CatTreats"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 2.134,
+  "maxStack": 10,
+  "weight": 0.085,
   "maxDurability": 0,
+  "tags": [
+   "food"
+  ],
   "icon": "CT",
-  "color": "#B8996B",
+  "color": "#3E6E8E",
   "art": {
-   "shape": "sack",
+   "shape": "packet",
    "colors": [
-    "#B8996B",
-    "#B03A2E"
+    "#3E6E8E",
+    "#E8C04A"
    ]
   },
   "loot": [
    {
-    "in": "barn",
-    "weight": 0.8,
+    "in": "store",
+    "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
-    "in": "store",
+    "in": "kitchen",
     "weight": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "food": {
+   "calories": 120,
+   "hunger": 15,
+   "thirst": -2,
+   "freshHours": 0,
+   "cookable": false,
+   "unsafeRaw": false,
+   "cookMinutes": 20,
+   "returns": "",
+   "group": "snack"
+  }
  },
  {
   "id": "cauliflower_bag_seed",
@@ -1649,8 +1689,8 @@
  {
   "id": "dog_food_bag",
   "name": "Dog Food Bag",
-  "description": "Dog Food Bag. Animal feed.",
-  "category": "Natural",
+  "description": "Dog Food Bag. A small bag of dry dog food. Hard and bland, but it fills a person, never spoils and leaves them thirsty.",
+  "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "animal_feed",
   "rarity": "common",
@@ -1658,38 +1698,58 @@
    "Base.DogFoodBag"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 1.715,
+  "maxStack": 2,
+  "weight": 0.686,
   "maxDurability": 0,
+  "tags": [
+   "food"
+  ],
   "icon": "DF",
-  "color": "#B8996B",
+  "color": "#8A3A2E",
   "art": {
    "shape": "sack",
    "colors": [
-    "#B8996B",
-    "#B03A2E"
+    "#8A3A2E",
+    "#E8C04A"
    ]
   },
   "loot": [
    {
-    "in": "barn",
-    "weight": 0.8,
+    "in": "store",
+    "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
-    "in": "store",
+    "in": "kitchen",
     "weight": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "food": {
+   "calories": 1300,
+   "hunger": 162,
+   "thirst": -8,
+   "freshHours": 0,
+   "cookable": false,
+   "unsafeRaw": false,
+   "cookMinutes": 20,
+   "returns": "",
+   "group": "snack"
+  }
  },
  {
   "id": "dogfood",
   "name": "Dog Food",
-  "description": "Dog Food. Animal feed.",
-  "category": "Natural",
+  "description": "Dog Food. A tin of dog food: meaty chunks in jelly. Made for a dog, it is still a meal for a person with nothing better. Sealed: open it with a tin opener or a knife.",
+  "category": "FoodMedicine",
   "family": "farming",
   "subcategory": "animal_feed",
   "rarity": "common",
@@ -1698,32 +1758,57 @@
    "Base.DogfoodOpen"
   ],
   "handling": "light",
-  "maxStack": 4,
-  "weight": 2.28,
+  "maxStack": 6,
+  "weight": 0.479,
   "maxDurability": 0,
+  "tags": [
+   "food"
+  ],
   "icon": "DF",
-  "color": "#B8996B",
+  "color": "#8A8F96",
   "art": {
-   "shape": "sack",
+   "shape": "can",
    "colors": [
-    "#B8996B",
-    "#B03A2E"
-   ]
+    "#8A8F96",
+    "#8A3A2E"
+   ],
+   "p": {
+    "h": 0.11,
+    "r": 0.038
+   }
   },
   "loot": [
    {
-    "in": "barn",
-    "weight": 0.8,
+    "in": "store",
+    "weight": 0.6,
     "min": 1,
     "max": 1
    },
    {
-    "in": "store",
+    "in": "kitchen",
     "weight": 0.3,
     "min": 1,
     "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.4,
+    "min": 1,
+    "max": 1
    }
-  ]
+  ],
+  "food": {
+   "calories": 380,
+   "hunger": 48,
+   "thirst": 0,
+   "freshHours": 0,
+   "cookable": false,
+   "unsafeRaw": false,
+   "cookMinutes": 20,
+   "returns": "tin_can",
+   "group": "canned",
+   "sealed": true
+  }
  },
  {
   "id": "dung_chicken",
@@ -2501,7 +2586,7 @@
  {
   "id": "grass_bag",
   "name": "Bag of Grass Cuttings",
-  "description": "Bag of Grass Cuttings. Cut grass in a rubbish bag: mulch that keeps a bed moist.",
+  "description": "Bag of Grass Cuttings. Cut grass in a rubbish bag: spread over a plot as mulch, it keeps the soil moist twice as long until the harvest, and the bag is kept.",
   "category": "Natural",
   "family": "farming",
   "subcategory": "treatment",
@@ -2534,7 +2619,12 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "garden": {
+   "effect": "mulch",
+   "uses": 1,
+   "empty": "garbagebag"
+  }
  },
  {
   "id": "greenpeas_bag_seed",

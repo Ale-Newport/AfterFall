@@ -666,7 +666,8 @@ namespace Afterfall.Presentation.UI
                 lines.Add($"Seed: grows {items.NameOf(d.Seed.Crop)} in {d.Seed.GrowSeconds / 60f:0} min of watered growth ({d.Seed.YieldMin}–{d.Seed.YieldMax} a harvest)"
                     + (d.Seed.Reap ? "; reap it with a scythe" : ""));
             if (d.Garden != null)
-                lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest" : "Fertiliser: the crop grows half again as fast")
+                lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest"
+                        : d.Garden.Effect == GardenStats.Mulch ? "Mulch: the soil holds its water twice as long" : "Fertiliser: the crop grows half again as fast")
                     + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
             ComfortKind comfort = d.Comfort != null ? ComfortStats.KindOf(d.Comfort.Kind) : null;
             if (comfort != null)
@@ -709,7 +710,8 @@ namespace Afterfall.Presentation.UI
                 if (CampRules.BuildingFor(d).Length > 0) _detailActions.Add(UiKit.Btn(CampRules.Verb(d), () => Report(Gc.SetUpItem(slot)), "btn--small"));
                 if (IsFarmItem(d) && Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position) != null)
                 {
-                    string verb = d.Garden == null ? "Plant" : d.Garden.Effect == GardenStats.Protect ? "Spray the crop" : "Fertilise the plot";
+                    string verb = d.Garden == null ? "Plant" : d.Garden.Effect == GardenStats.Protect ? "Spray the crop"
+                        : d.Garden.Effect == GardenStats.Mulch ? "Mulch the plot" : "Fertilise the plot";
                     _detailActions.Add(UiKit.Btn(verb, () => Report(Gc.UseOnPlot(slot)), "btn--small"));
                 }
                 if (d.Container != null)

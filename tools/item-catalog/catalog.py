@@ -249,6 +249,8 @@ NEED_EVIDENCE.update({"locks": "lock", "tool:cut_lock": "cut_lock"})
 # Radios are proven by being switched on and doing their kind's work (the forecast, a call, the settlement's set); a car
 # battery by being swapped into a car; a hose by siphoning a tank.
 NEED_EVIDENCE.update({"radio": "radio", "power": "battery_swap", "tool:siphon": "siphon"})
+# A funnel is proven by a jerrycan pouring faster through it.
+NEED_EVIDENCE.update({"tool:pour": "pour"})
 NEED_EVIDENCE.update({"whistle": "whistle", "purify": "purify", "device": "device", "extinguish": "extinguish"})
 NEED_EVIDENCE.update({"camera": "camera", "umbrella": "umbrella", "furniture": "furniture"})
 
