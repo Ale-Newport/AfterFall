@@ -6,12 +6,18 @@ using UnityEngine;
 
 namespace Afterfall.Presentation
 {
-    /// <summary>Sharpening by hand: the blade is drawn along the whetstone or file, and the edge comes back at the stroke's contact.</summary>
+    /// <summary>
+    /// Sharpening by hand: the blade is drawn along the whetstone or file, or held to a bench grinder's wheel, and the edge
+    /// comes back at the stroke's contact.
+    /// </summary>
     public sealed partial class GameController
     {
         private bool _sharpenPending;
 
-        /// <summary>Sharpens the edged item in <paramref name="slot"/> with a whetstone or file carried in the backpack.</summary>
+        /// <summary>
+        /// Sharpens the edged item in <paramref name="slot"/> on a bench grinder with power at hand, or with a whetstone or file
+        /// carried in the backpack.
+        /// </summary>
         public OpResult Sharpen(int slot)
         {
             if (_sharpenPending || _strikePending || Session.Now < Session.Player.NextActionTime) return OpResult.Fail("busy", "");

@@ -48,7 +48,7 @@ namespace Afterfall.Tests
             float with = MoraleRules.Target(c, cheered, 0, reasons);
             Assert.AreEqual(without + 3f + 3f + 1f, with, 0.01f);
             Assert.AreEqual(1, reasons.Count(r => r.Reason == "games for the evenings"));
-            Assert.AreEqual(34, ComfortStats.Kinds.Length);
+            Assert.AreEqual(35, ComfortStats.Kinds.Length);
             Assert.IsNull(ComfortStats.KindOf("jewellery"));
         }
 

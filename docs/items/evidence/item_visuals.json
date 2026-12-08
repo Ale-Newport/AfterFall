@@ -1,5 +1,6 @@
 {
   "shapes": [
+    "air_conditioner",
     "alarm_clock",
     "ammo_box",
     "animal_head",
@@ -36,6 +37,7 @@
     "bellows",
     "belt",
     "bench",
+    "bench_grinder",
     "bin",
     "binoculars",
     "birdbath",
@@ -43,6 +45,7 @@
     "blister_pack",
     "block",
     "blower_fan",
+    "blower_forge",
     "blowtorch",
     "board_game",
     "bolt",
@@ -125,6 +128,7 @@
     "comb",
     "comic",
     "compass",
+    "concrete_mixer",
     "cone",
     "cookie",
     "cooler",
@@ -145,6 +149,7 @@
     "curtains",
     "dart",
     "desk_phone",
+    "desktop_computer",
     "device",
     "dice",
     "diploma",
@@ -179,6 +184,7 @@
     "eraser",
     "extension_cord",
     "extinguisher",
+    "extractor_hood",
     "eye_dropper",
     "face_mask",
     "fanny_pack",
@@ -290,6 +296,7 @@
     "kettle",
     "kettle_grill",
     "key",
+    "key_cutter",
     "keychain",
     "knapping_tool",
     "knife",
@@ -381,6 +388,7 @@
     "paper_roll",
     "paperback",
     "paperclip",
+    "pay_phone",
     "peeler",
     "pegboard",
     "pen",
@@ -445,6 +453,7 @@
     "rod",
     "rolling_pin",
     "rope_coil",
+    "rotary_phone",
     "rubber_duck",
     "sack",
     "salt_lick",
@@ -466,6 +475,8 @@
     "screwdriver",
     "screws",
     "scythe",
+    "security_console",
+    "security_monitors",
     "seed_packet",
     "seed_pod",
     "sharpener",
@@ -524,6 +535,7 @@
     "stool",
     "strainer",
     "straw",
+    "studio_camera",
     "suitcase",
     "sunflower_head",
     "supply_crate",
@@ -898,6 +910,15 @@
       "handDrawn": false,
       "triangles": 276,
       "iconCoverage": 0.324,
+      "problem": null
+    },
+    "air_conditioner": {
+      "shape": "air_conditioner",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 428,
+      "iconCoverage": 0.285,
       "problem": null
     },
     "alarm_clock": {
@@ -3483,6 +3504,15 @@
       "iconCoverage": 0.305,
       "problem": null
     },
+    "bench_grinder": {
+      "shape": "bench_grinder",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1036,
+      "iconCoverage": 0.152,
+      "problem": null
+    },
     "berries": {
       "shape": "",
       "standIn": true,
@@ -3751,6 +3781,15 @@
       "handDrawn": false,
       "triangles": 1040,
       "iconCoverage": 0.491,
+      "problem": null
+    },
+    "blower_forge": {
+      "shape": "blower_forge",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 700,
+      "iconCoverage": 0.37,
       "problem": null
     },
     "blue_catfish": {
@@ -8487,6 +8526,15 @@
       "iconCoverage": 0.304,
       "problem": null
     },
+    "concrete_mixer": {
+      "shape": "concrete_mixer",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1792,
+      "iconCoverage": 0.295,
+      "problem": null
+    },
     "concrete_powder": {
       "shape": "sack",
       "standIn": false,
@@ -9846,6 +9894,15 @@
       "iconCoverage": 0.371,
       "problem": null
     },
+    "desktop_computer": {
+      "shape": "desktop_computer",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1668,
+      "iconCoverage": 0.411,
+      "problem": null
+    },
     "diamond": {
       "shape": "gem",
       "standIn": false,
@@ -11113,6 +11170,15 @@
       "handDrawn": false,
       "triangles": 724,
       "iconCoverage": 0.221,
+      "problem": null
+    },
+    "extractor_hood": {
+      "shape": "extractor_hood",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 136,
+      "iconCoverage": 0.361,
       "problem": null
     },
     "fabric_roll_cotton": {
@@ -16920,6 +16986,15 @@
       "iconCoverage": 0.226,
       "problem": null
     },
+    "key_cutting_machine": {
+      "shape": "key_cutter",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 828,
+      "iconCoverage": 0.415,
+      "problem": null
+    },
     "key_mag": {
       "shape": "periodical",
       "standIn": false,
@@ -20448,6 +20523,15 @@
       "iconCoverage": 0.465,
       "problem": null
     },
+    "office_phone": {
+      "shape": "desk_phone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1486,
+      "iconCoverage": 0.342,
+      "problem": null
+    },
     "official_document": {
       "shape": "sheet",
       "standIn": false,
@@ -21544,6 +21628,15 @@
       "handDrawn": false,
       "triangles": 5564,
       "iconCoverage": 0.304,
+      "problem": null
+    },
+    "pay_phone": {
+      "shape": "pay_phone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 812,
+      "iconCoverage": 0.321,
       "problem": null
     },
     "peach": {
@@ -24021,6 +24114,15 @@
       "iconCoverage": 0.179,
       "problem": null
     },
+    "rotary_phone": {
+      "shape": "rotary_phone",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1396,
+      "iconCoverage": 0.341,
+      "problem": null
+    },
     "round_bin": {
       "shape": "bin",
       "standIn": false,
@@ -24721,6 +24823,24 @@
       "handDrawn": false,
       "triangles": 700,
       "iconCoverage": 0.179,
+      "problem": null
+    },
+    "security_console": {
+      "shape": "security_console",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 624,
+      "iconCoverage": 0.378,
+      "problem": null
+    },
+    "security_monitors": {
+      "shape": "security_monitors",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 1052,
+      "iconCoverage": 0.464,
       "problem": null
     },
     "seed_bag": {
@@ -28069,6 +28189,15 @@
       "handDrawn": false,
       "triangles": 4244,
       "iconCoverage": 0.423,
+      "problem": null
+    },
+    "studio_camera": {
+      "shape": "studio_camera",
+      "standIn": false,
+      "awaiting": null,
+      "handDrawn": false,
+      "triangles": 952,
+      "iconCoverage": 0.098,
       "problem": null
     },
     "sugar": {

@@ -274,6 +274,7 @@ namespace Afterfall.Presentation
             yield return WashroomScene(gc, town);
             yield return AmusementScene(gc, town);
             yield return SickbayScene(gc, town);
+            yield return WorkshopScene(gc, town);
             yield return GearScene(gc, town);
 
             SkipTo(gc, 22.0);

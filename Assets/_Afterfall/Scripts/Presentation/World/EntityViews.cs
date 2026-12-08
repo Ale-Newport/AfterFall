@@ -770,7 +770,7 @@ namespace Afterfall.Presentation
             string named = string.IsNullOrEmpty(s.SourceItem) ? Def.Name : gc.Session.Content.Items.NameOf(s.SourceItem);
             if (s.Heater != null) return $"[E] Tend {named} — {s.Heater.Status}{own}";
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
-            if (Def.Cooker != null) return $"[E] Use {named}{CookerText(s)}{own}";
+            if (Def.Cooker != null) return $"[E] Use {named}{CookerText(s, Def.Cooker.Use)}{own}";
             if (!string.IsNullOrEmpty(Def.CraftingStation)) return $"[E] Use {Def.Name}{own}";
             if (Def.IsBed) return (gc.Session.Player.SpawnStructureId == s.Id ? $"{named} (your respawn point)" : $"[E] {named}: rest — set respawn point") + own;
             if (Def.Light != null) return $"[E] Switch {(s.Enabled ? "off" : "on")} {named} — {s.Power?.Reason}{own}";
@@ -791,12 +791,15 @@ namespace Afterfall.Presentation
             return $" — not cold: {why}";
         }
 
-        /// <summary>Whether a cooker can cook: " — powered" while it has power, a hint while it is idle, or why it has none.</summary>
-        private static string CookerText(Structure s)
+        /// <summary>
+        /// Whether a cooker or a hand-worked machine can be used: " — powered" while it has power, a hint while it is idle, or
+        /// why it has none.
+        /// </summary>
+        private static string CookerText(Structure s, string use)
         {
             if (s.Power != null && s.Power.Powered) return " — powered";
             string why = s.Power != null && !string.IsNullOrEmpty(s.Power.Reason) ? s.Power.Reason : "not on the grid";
-            return why.StartsWith("Idle") ? " — stand at it to cook" : $" — no power: {why}";
+            return why.StartsWith("Idle") ? $" — stand at it to {use}" : $" — no power: {why}";
         }
 
         /// <summary>What a store is called: a storage piece of furniture by its own name ("Filing Cabinet"), the rest by their building.</summary>

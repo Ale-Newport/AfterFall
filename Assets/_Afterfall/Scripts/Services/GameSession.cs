@@ -645,14 +645,17 @@ namespace Afterfall.Services
         public OpResult CanSharpen(int slot)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
-            return SharpenRules.Can(Player.Inventory, slot);
+            return SharpenRules.Can(Player.Inventory, slot, StationsInRange().Contains(FurnitureRules.GrinderStation));
         }
 
-        /// <summary>Sharpens the edged item in <paramref name="slot"/> with a whetstone or file carried in the backpack.</summary>
+        /// <summary>
+        /// Sharpens the edged item in <paramref name="slot"/> on a bench grinder with power if one is at hand, otherwise with a
+        /// whetstone or file carried in the backpack.
+        /// </summary>
         public OpResult Sharpen(int slot)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
-            return SharpenRules.Sharpen(Player.Inventory, slot);
+            return SharpenRules.Sharpen(Player.Inventory, slot, StationsInRange().Contains(FurnitureRules.GrinderStation));
         }
 
         public OpResult Craft(string recipeId)

@@ -50,16 +50,17 @@ namespace Afterfall.Presentation
             StandAndLook(gc, spot, spot + forward * 10f);
             RemoveDevices(s);
 
-            // A pipe bomb thrown past an infected that has its back turned lands in front of it, and the blast kills it. The tour
-            // cuts the fuse short so the blast finds it where it stands: whether it would have stayed to look or turned to a
-            // colonist working nearby is the infected's business (DeviceTests cover the lure). Spawned, it would set off on a
-            // wander within seconds; it stands idle until the blast instead.
+            // A pipe bomb thrown past an infected that has its back turned lands at its feet, and the blast kills it. The tour
+            // cuts the fuse short so the blast finds it near where it stands: whether it would have stayed to look or turned to
+            // a colonist working nearby is the infected's business (DeviceTests cover the lure), and a bomb at its feet still
+            // kills it a step or two away (the blast falls off over its radius). Spawned, it would set off on a wander within
+            // seconds; it stands idle until the blast instead.
             Vector3 zAt = Ground(gc, spot + forward * 13f + side * 3f);
             ZombieState z = s.Zombies.Spawn(zAt.ToSim(), "wanderer", s.Rng);
             z.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             z.IdleTimer = 30f;
             yield return Seconds(0.5f);
-            Vector3 bombAt = Ground(gc, zAt + forward * 1.2f);
+            Vector3 bombAt = Ground(gc, zAt + forward * 0.5f);
             yield return ThrowFromHand(gc, "pipe_bomb", bombAt, hand, ok => thrown = ok);
             Structure bomb = LatestDevice(s, "pipe_bomb");
             bool lit = bomb != null && bomb.FuseAt >= 0.0;

@@ -214,8 +214,11 @@ namespace Afterfall.Domain.Items
             return OpResult.Success($"Slipped the latch of {DoorRules.LockName(s)} with the {name}" + (bent ? "; the card is bent beyond use." : "."));
         }
 
-        /// <summary>Cuts a key blank from the backpack into a copy of the key in <paramref name="keySlot"/> with a file.</summary>
-        public static OpResult CopyKey(Inventory bag, int keySlot, ToolRef file)
+        /// <summary>
+        /// Cuts a key blank from the backpack into a copy of the key in <paramref name="keySlot"/> with a file, or at a key
+        /// cutting machine with power (<paramref name="machine"/>, <see cref="FurnitureRules.KeyCutterStation"/>), which needs none.
+        /// </summary>
+        public static OpResult CopyKey(Inventory bag, int keySlot, ToolRef file, bool machine = false)
         {
             ItemStack key = keySlot >= 0 && keySlot < bag.SlotCount ? bag.GetSlot(keySlot) : ItemStack.Empty;
             if (key.IsEmpty || !bag.Catalog.TryGet(key.ItemId, out ItemDefinition def) || !IsKey(def) || string.IsNullOrEmpty(key.Tag))
@@ -224,11 +227,11 @@ namespace Afterfall.Domain.Items
             for (int i = 0; i < bag.SlotCount && blank < 0; i++)
                 if (!bag.GetSlot(i).IsEmpty && bag.Catalog.TryGet(bag.GetSlot(i).ItemId, out ItemDefinition b) && IsBlank(b)) blank = i;
             if (blank < 0) return OpResult.Fail("no_blank", "You need a key blank to cut the copy from.");
-            if (!file.Found) return OpResult.Fail("no_tool", "You need a file to cut the copy.");
+            if (!machine && !file.Found) return OpResult.Fail("no_tool", "You need a file, or a key cutting machine with power, to cut the copy.");
             bag.TakeFromSlot(blank, 1);
-            ToolActions.Wear(file);
+            if (!machine) ToolActions.Wear(file);
             if (!bag.TryAddStack(new ItemStack(key.ItemId, 1, 0, key.Tag))) return OpResult.Fail("inventory_full", "No room for the copy.");
-            return OpResult.Success($"Cut a copy of the key to {key.Tag}.");
+            return OpResult.Success($"Cut a copy of the key to {key.Tag}" + (machine ? " on the key cutting machine." : "."));
         }
 
         /// <summary>The padlock's state in words for the storage window or a door's prompt: "padlocked (key)", "padlocked, code 427".</summary>

@@ -607,6 +607,21 @@ is at least `FurnitureRules.BedLength` (1.7 m) long and gives no settlement comf
 stand and a medical scale (`infirmary`) give `infirmary` (1 point, "a sickbay with proper equipment"). A cash register
 is storage of 2 stacks; a turnstile and a satellite dish are fixtures.
 
+**Workshop machines, screens and fans** (`machine`, `screen`, `ventilation`). A workshop machine's
+`FurnitureStats.Station` (`FurnitureRules.MachineStations`) picks the building it is set down as
+(`FurnitureRules.MachineBuildingOf`): the electric blower forge becomes `placed_forge`, a machine of the `furnace`
+station with a fuel slot and a 150 W blower (`MachineSpec` with both `fuelSlots` and `powerWatts`), so it smelts any
+furnace recipe only with fuel and power; the bench grinder, the key cutting machine and the concrete mixer become
+`placed_grinder`, `placed_key_cutter` and `placed_concrete_mixer`, crafting stations (`grinder`, `key_cutter`,
+`concrete_mixer`) with a `cooker` block (`CookerSpec.Use` = "work"), which draws power only while the survivor stands at
+one. `GameSession.Sharpen` uses a powered grinder in range before a carried whetstone or file and wears nothing
+(`SharpenRules.Sharpen(…, grinder)`); `GameSession.CopyKey` uses a powered key cutter before a file
+(`LockRules.CopyKey(…, machine)`); the mixer's one recipe, `mix_concrete_batch`, makes three buckets of concrete in 6 s.
+A machine gives no comfort. A desktop computer, a security console and wall-hung security monitors (`screen`) give
+`screens`; an extractor hood and an air conditioner, hung on a wall (`ventilation`), give `ventilation` (1 point,
+"fresh air from a fan that runs", powered). Two telephones (`decor`) and a wall pay phone are decorations; a studio
+camera is a fixture.
+
 **Pieces hung on a wall** (`FurnitureStats.Mount` = `wall`, building `hung_decor`, whose `mount` is `wall`). Paintings,
 posters, a wall map and framed diplomas (`picture`), and mirrors, curtains, wall clocks, skulls mounted on shields,
 cork boards, pegboards, signs and flags (`decor`) are hung, not set down ("Hang"). The ghost follows the aim to an

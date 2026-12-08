@@ -1414,6 +1414,11 @@ namespace Afterfall.Tests
                     string sleeps = Sleeps(st, def);
                     if (sleeps != null) return sleeps;
                 }
+                if (def.Furniture.Kind == FurnitureRules.Machine)
+                {
+                    string works = Works(st, built);
+                    if (works != null) return works;
+                }
                 if (store)
                 {
                     // A store holds what it says and is the settlement's; it will not come up with anything in it.
@@ -1531,6 +1536,120 @@ namespace Afterfall.Tests
                     _s.Player.Position = was;
                     bag.TryRemove("potato", bag.Count("potato"));
                     _s.World.RemoveStructure(gen.Id);
+                }
+            }
+
+            /// <summary>
+            /// A workshop machine wired to a generator of its own does its work only while the generator runs: a forge, given a
+            /// furnace recipe, its inputs and charcoal, smelts only while its blower has power; with the survivor at it, a bench
+            /// grinder sharpens a dull blade without a whetstone, a key cutting machine copies a key without a file and a concrete
+            /// mixer can mix three buckets, each drawing its watts. The generator is taken away again.
+            /// </summary>
+            private string Works(Structure st, BuildingDefinition b)
+            {
+                if (st.Power == null || (b.Machine == null && b.Cooker == null)) return "set down, it is no machine on the grid";
+                Structure gen = TestSupport.Build(_s.World, "generator", st.Position + new Vec3(2.5f, 0f, 0f));
+                Vec3 was = _s.Player.Position;
+                Inventory bag = _s.Player.Inventory;
+                try
+                {
+                    OpResult wired = _s.ConnectPower(st.Id, gen.Id);
+                    if (!wired.Ok && !_s.World.HasPowerLink(st.Id, gen.Id)) return "it could not be wired to a generator: " + wired.Message;
+                    _s.Player.Position = st.Position + new Vec3(0f, 0f, 1.5f);
+                    if (b.Machine != null) return Smelts(st, b, gen);
+                    string station = b.CraftingStation;
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    if (st.Power.Powered) return "it has power with the generator empty";
+                    string idle = Use(station, false);
+                    if (idle != null) return idle;
+                    gen.Generator.Fuel.TryAdd("fuel_can", 1);
+                    TestSupport.Run(_s, 1.0, 0.25);
+                    if (!st.Power.Powered) return "with a generator running and the survivor at it, it has no power: " + st.Power.Reason;
+                    if (Math.Abs(st.Power.DemandWatts - b.Cooker.PowerWatts) > 1e-3f) return $"it draws {st.Power.DemandWatts:0} W, not {b.Cooker.PowerWatts:0} W";
+                    return Use(station, true);
+                }
+                finally
+                {
+                    _s.Player.Position = was;
+                    _s.Player.NextActionTime = 0;
+                    bag.ClearAll();
+                    if (st.Machine != null)
+                    {
+                        st.Machine.Input.ClearAll();
+                        st.Machine.Output.ClearAll();
+                        st.Machine.Fuel?.ClearAll();
+                    }
+                    _s.World.RemoveStructure(gen.Id);
+                }
+            }
+
+            /// <summary>The forge's work: a furnace recipe made only once the generator feeding its blower runs.</summary>
+            private string Smelts(Structure st, BuildingDefinition b, Structure gen)
+            {
+                RecipeDefinition recipe = null;
+                foreach (RecipeDefinition r in _s.Content.Recipes.Values)
+                    if (r.Station == b.Machine.Station && string.IsNullOrEmpty(r.RequiredTech) && r.Inputs.Count <= b.Machine.InputSlots
+                        && r.Outputs.Count <= b.Machine.OutputSlots && (recipe == null || string.CompareOrdinal(r.Id, recipe.Id) < 0)) recipe = r;
+                if (recipe == null) return $"no '{b.Machine.Station}' recipe it could make";
+                OpResult set = _s.SetMachineRecipe(st.Id, recipe.Id);
+                if (!set.Ok) return "it would not take a recipe: " + set.Message;
+                foreach (ItemAmount a in recipe.Inputs)
+                    if (!st.Machine.Input.TryAdd(a.ItemId, a.Quantity)) return $"it would not take {a.ItemId}";
+                if (st.Machine.Fuel == null || !st.Machine.Fuel.TryAdd("charcoal", 2)) return "it takes no charcoal";
+                // Counted by finished cycles: the settlement's colonists haul a finished product away to storage.
+                string made = recipe.Outputs[0].ItemId;
+                int cycles = st.Machine.CompletedCycles;
+                TestSupport.Run(_s, recipe.Duration + 5.0, 0.25);
+                if (st.Machine.CompletedCycles > cycles) return "it smelted with no power for its blower";
+                gen.Generator.Fuel.TryAdd("fuel_can", 1);
+                TestSupport.Run(_s, recipe.Duration + 5.0, 0.25);
+                if (st.Machine.CompletedCycles == cycles) return $"with fuel and power it made no {made}: {st.Machine.StatusDetail}";
+                return null;
+            }
+
+            /// <summary>
+            /// The work a hand-worked machine does for the survivor at it: refused without power (<paramref name="powered"/>
+            /// false), done with it. Null when that is so.
+            /// </summary>
+            private string Use(string station, bool powered)
+            {
+                Inventory bag = _s.Player.Inventory;
+                bag.ClearAll();
+                _s.Player.NextActionTime = 0;
+                switch (station)
+                {
+                    case FurnitureRules.GrinderStation:
+                    {
+                        ItemDefinition blade = null;
+                        foreach (ItemDefinition d in _s.Content.Items.All)
+                            if (SharpenRules.IsEdged(d) && (blade == null || string.CompareOrdinal(d.Id, blade.Id) < 0)) blade = d;
+                        if (blade == null || !bag.TryAdd(blade.Id, 1, blade.MaxDurability / 4)) return "could not hold a dull blade";
+                        OpResult r = _s.Sharpen(SlotHolding(bag, blade.Id));
+                        if (r.Ok != powered) return powered ? "powered, it sharpened nothing: " + r.Message : "it sharpened a blade without power";
+                        return null;
+                    }
+                    case FurnitureRules.KeyCutterStation:
+                    {
+                        if (!bag.TryAdd("key_blank", 1) || !bag.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, "sweep cutter"))) return "could not hold a key and a blank";
+                        OpResult r = _s.CopyKey(SlotHolding(bag, DoorRules.KeyItem));
+                        if (r.Ok != powered) return powered ? "powered, it cut no copy: " + r.Message : "it cut a key without power";
+                        if (powered && (bag.Count(DoorRules.KeyItem) != 2 || bag.Count("key_blank") != 0)) return "no copy was cut from the blank";
+                        return null;
+                    }
+                    case FurnitureRules.MixerStation:
+                    {
+                        RecipeDefinition mix = null;
+                        foreach (RecipeDefinition r in _s.Content.Recipes.Values)
+                            if (r.Station == station && (mix == null || string.CompareOrdinal(r.Id, mix.Id) < 0)) mix = r;
+                        if (mix == null) return "nothing is mixed in it";
+                        foreach (ItemAmount a in mix.Inputs)
+                            if (!bag.TryAdd(a.ItemId, a.Quantity)) return $"could not hold {a.ItemId}";
+                        CraftCheck c = _s.CheckRecipe(mix.Id);
+                        if (c.CanCraft != powered) return powered ? "powered, it mixes nothing: " + c.Reason : "it mixes without power";
+                        return null;
+                    }
+                    default:
+                        return $"no work for the station '{station}'";
                 }
             }
 

@@ -90,6 +90,22 @@
   "category": "Construction"
  },
  {
+  "id": "mix_concrete_batch",
+  "name": "Three Buckets of Concrete",
+  "inputs": [
+   "bucket:3",
+   "concrete_powder:6",
+   "water_bottle:3"
+  ],
+  "outputs": [
+   "bucket_concrete:3",
+   "empty_bottle:3"
+  ],
+  "station": "concrete_mixer",
+  "duration": 6.0,
+  "category": "Construction"
+ },
+ {
   "id": "fill_sandbag",
   "name": "Sandbag",
   "inputs": [

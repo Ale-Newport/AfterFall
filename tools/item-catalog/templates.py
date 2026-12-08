@@ -2804,6 +2804,66 @@ _fur(["mov_satellite_dish"], "satellite_dish", "Satellite Dish", "fixture", (0.8
      ["#E4E4E0", "#3A3A3E"], {"w": 0.85, "d": 0.75, "h": 1.05}, [("workshop", 0.003), ("barn", 0.002)],
      "A grey dish on a ground mount tilted at the sky, its receiver on an arm at the focus.", material="metal")
 
+# Batch 31: workshop machines, screens, fans and telephones. A workshop machine (kind "machine") is set down on the grid as
+# the building of its station (`FurnitureRules.MachineBuildingOf`): a forge smelts like a furnace, fed fuel, while its
+# blower has power; a bench grinder sharpens without a whetstone, a key cutting machine copies keys without a file and a
+# concrete mixer mixes three buckets at once, each while it has power and someone works at it. Screens cheer a powered
+# settlement, as fans (kind "ventilation") do; telephones are decorations now the lines are dead.
+MACHINE_BUILDINGS = {"furnace": "placed_forge", "grinder": "placed_grinder", "key_cutter": "placed_key_cutter",
+                     "concrete_mixer": "placed_concrete_mixer"}
+MACHINE_USE = {"furnace": "it smelts what a furnace smelts, fed charcoal or wood, while its blower has power (150 W)",
+               "grinder": "it sharpens a blade without a whetstone while there is power, drawing 370 W only while someone works at it",
+               "key_cutter": "it cuts a copy of a key from a blank without a file while there is power, drawing 250 W only while someone "
+                             "works at it",
+               "concrete_mixer": "it mixes three buckets of concrete at once while there is power, drawing 650 W only while someone works "
+                                 "at it"}
+
+
+def _machine(keys, fid, name, station, size, weight, shape, colors, p=None, loot=(), desc=""):
+    w, d, h = size
+    _fur(keys, fid, name, "machine", size, weight, shape, colors, dict({"w": w, "d": d, "h": h}, **(p or {})), loot, desc, "metal")
+    FURNITURE[fid]["station"] = station
+
+
+_machine(["mov_electric_blower_forge"], "blower_forge", "Electric Blower Forge", "furnace", (0.9, 0.7, 0.95), 45.0, "blower_forge",
+         ["#3A3A3E", "#8A3A1E", "#2A5A8A"], {}, [("workshop", 0.002), ("barn", 0.002)],
+         "A steel forge pan on angle-iron legs, a clay-lined firepot at its heart and an electric blower at its side to drive air "
+         "through the coals.")
+_machine(["mov_key_duplicator"], "key_cutting_machine", "Key Cutting Machine", "key_cutter", (0.45, 0.35, 0.35), 14.0, "key_cutter",
+         ["#B8BCC0", "#2A4A8A"], {}, [("store", 0.003), ("workshop", 0.002)],
+         "A bench-top key cutter: two vices on a sliding carriage, a tracer for the old key and a cutting wheel for the blank.")
+_machine(["mov_bench_grinder"], "bench_grinder", "Bench Grinder", "grinder", (0.5, 0.4, 1.05), 24.0, "bench_grinder",
+         ["#4A6A8A", "#8A9098"], {}, [("workshop", 0.004), ("barn", 0.002)],
+         "A double-ended grinder bolted to a steel pedestal, a coarse and a fine wheel under their guards.")
+_machine(["mov_concrete_mixer"], "concrete_mixer", "Concrete Mixer", "concrete_mixer", (0.8, 1.3, 1.3), 55.0, "concrete_mixer",
+         ["#D8A020", "#3A3A3E"], {}, [("barn", 0.002), ("workshop", 0.002)],
+         "An electric drum mixer on a wheeled frame, its orange drum tipped up towards the mouth and a hand wheel to pour it.")
+_wall(["mov_extractor_hood"], "extractor_hood", "Extractor Hood", "ventilation", (0.6, 0.25, 0.45), 8.0, "extractor_hood",
+      ["#C8CCD0", "#3A3A3E"], {}, [("kitchen", 0.003)], "A slimline stainless cooker hood, its fan behind a grease filter and its "
+      "chimney up the wall.", material="metal")
+_wall(["mov_air_conditioner"], "air_conditioner", "Air Conditioner", "ventilation", (0.8, 0.22, 0.3), 10.0, "air_conditioner",
+      ["#EEEEEA", "#3A3A3E"], {}, [("office", 0.003), ("store", 0.002)], "A wall-mounted air conditioner: a white casing, a louvred "
+      "vent along its foot and a small display.", material="plastic")
+_piece(["mov_desktop_computer"], "desktop_computer", "Desktop Computer", "screen", (0.5, 0.45, 0.45), 12.0, "desktop_computer",
+       ["#D8D0BC", "#1B2631", "#C9C4B6"], {}, [("office", 0.004), ("study", 0.003)],
+       "A beige desktop computer, its monitor and keyboard, with a game or two still on the disk.", material="plastic")
+_wall(["mov_security_wall_monitors"], "security_monitors", "Security Monitors", "screen", (0.9, 0.2, 0.6), 14.0, "security_monitors",
+      ["#2A2A2E", "#2A3A44"], {}, [("office", 0.002)], "A bank of four small monitors in a steel frame, made for watching cameras.", material="metal")
+_piece(["mov_security_terminal"], "security_console", "Security Console", "screen", (0.7, 0.5, 0.55), 16.0, "security_console",
+       ["#3A3E44", "#22343A", "#C8CCD0"], {}, [("office", 0.002)],
+       "A guard's console: a monitor on a sloping desk unit, a keypad and a joystick to turn the cameras.")
+_fur(["mov_tv_camera"], "studio_camera", "Studio Camera", "fixture", (0.6, 0.65, 1.6), 22.0, "studio_camera", ["#2A2A2E", "#8A9098"],
+     {"w": 0.6, "d": 0.65, "h": 1.6}, [("office", 0.002), ("store", 0.001)],
+     "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back.", material="metal")
+_wall(["mov_pay_phones"], "pay_phone", "Pay Phone", "decor", (0.3, 0.2, 0.55), 9.0, "pay_phone", ["#8A9098", "#1E1E20", "#D8DCE0"], {},
+      [("store", 0.002)], "A coin telephone in a steel case, its handset on an armoured cord; the line is long dead.", material="metal")
+_fur(["mov_rotary_phone"], "rotary_phone", "Rotary Telephone", "decor", (0.2, 0.22, 0.13), 1.5, "rotary_phone",
+     ["#E6DCC4", "#F2F2EE", "#3A3A3A"], {"w": 0.2, "d": 0.22, "h": 0.13}, [("study", 0.004), ("office", 0.003), ("general", 0.002)],
+     "A dial telephone with a curled cord to its handset; the line is long dead.", material="plastic")
+_fur(["mov_modern_phone"], "office_phone", "Office Telephone", "decor", (0.2, 0.18, 0.1), 1.0, "desk_phone",
+     ["#2A2A2E", "#4A4A4E", "#8AC8E0"], {"w": 0.2}, [("office", 0.005)],
+     "A push-button office telephone with a small display; the line is long dead.", material="plastic")
+
 FURNITURE_COMFORT = {"seat": "somewhere to sit", "table": "a table to eat at", "counter": "a counter to prepare food on",
                      "plant": "something green growing", "decor": "a decoration", "picture": "a picture on the wall",
                      "memorial": "a place to remember the dead", "lamp": "lamplight in the evenings",
@@ -2894,9 +2954,17 @@ def furniture(c):
         it["deploys"] = "placed_bed"
         it["description"] = lead + "Set down, it is a bed: a colonist claims it, and resting in it makes it your respawn point; " \
             "sleeping in it lifts the sleeper's morale."
-    elif spec["kind"] in ("appliance", "amusement", "screen"):
-        it["deploys"] = "placed_furniture"
-        it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power."
+    elif spec["kind"] == "machine":
+        it["furniture"]["station"] = spec["station"]
+        it["deploys"] = MACHINE_BUILDINGS[spec["station"]]
+        it["description"] = lead + f"Set down within a cable's reach of a settlement's grid, {MACHINE_USE[spec['station']]}."
+    elif spec["kind"] in ("appliance", "amusement", "screen", "ventilation"):
+        wall = spec["mount"] == "wall"
+        if wall:
+            it["furniture"]["mount"] = "wall"
+        it["deploys"] = "hung_decor" if wall else "placed_furniture"
+        it["description"] = lead + f"{'Hung on a wall' if wall else 'Set down'} near a settlement's storage, it lifts colonists' morale " \
+            "while the settlement has power."
     elif spec["kind"] == "stage":
         it["deploys"] = "placed_furniture"
         it["description"] = lead + "Set down near a settlement's storage, it lifts colonists' morale while the settlement has power and an " \

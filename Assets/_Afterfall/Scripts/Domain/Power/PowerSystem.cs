@@ -213,7 +213,7 @@ namespace Afterfall.Domain.Power
                 else if (def.Cooker != null && operational && _world.Player != null
                          && Vec3.Distance(s.Position, _world.Player.Position) <= Crafting.CraftingRules.StationRange)
                 {
-                    // A cooker draws only while the survivor stands at it to cook.
+                    // A cooker (or a machine worked by hand) draws only while the survivor stands at it.
                     demand = def.Cooker.PowerWatts;
                     priority = def.Cooker.PowerPriority;
                 }
@@ -223,7 +223,7 @@ namespace Afterfall.Domain.Power
                 {
                     s.Power.Powered = false;
                     s.Power.Reason = broken ? "Broken — repair it with a hammer" : !s.Enabled ? "Switched off" : def.Light != null ? "Off (daylight)"
-                        : def.Cooker != null ? "Idle: it draws power only while someone cooks at it" : "Not requested";
+                        : def.Cooker != null ? $"Idle: it draws power only while someone {def.Cooker.Use}s at it" : "Not requested";
                 }
             }
 

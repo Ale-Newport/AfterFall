@@ -62,6 +62,62 @@
   ]
  },
  {
+  "id": "air_conditioner",
+  "name": "Air Conditioner",
+  "description": "A wall-mounted air conditioner: a white casing, a louvred vent along its foot and a small display. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_AirConditioner"
+  ],
+  "maxStack": 1,
+  "weight": 10.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "ventilation"
+  ],
+  "icon": "AC",
+  "color": "#EEEEEA",
+  "art": {
+   "shape": "air_conditioner",
+   "colors": [
+    "#EEEEEA",
+    "#3A3A3E"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 0.22,
+    "h": 0.3
+   }
+  },
+  "furniture": {
+   "kind": "ventilation",
+   "width": 0.8,
+   "depth": 0.22,
+   "height": 0.3,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "anatomy_chart",
   "name": "Anatomy Chart",
   "description": "A doctor's-office chart of the body, its bones and organs labelled. Hung on a wall near a settlement's storage, a picture on the wall lifts colonists' morale.",
@@ -570,6 +626,62 @@
   ]
  },
  {
+  "id": "bench_grinder",
+  "name": "Bench Grinder",
+  "description": "A double-ended grinder bolted to a steel pedestal, a coarse and a fine wheel under their guards. Set down within a cable's reach of a settlement's grid, it sharpens a blade without a whetstone while there is power, drawing 370 W only while someone works at it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "seating",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BenchGrinder"
+  ],
+  "maxStack": 1,
+  "weight": 24.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "machine"
+  ],
+  "icon": "BG",
+  "color": "#4A6A8A",
+  "art": {
+   "shape": "bench_grinder",
+   "colors": [
+    "#4A6A8A",
+    "#8A9098"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.4,
+    "h": 1.05
+   }
+  },
+  "furniture": {
+   "kind": "machine",
+   "width": 0.5,
+   "depth": 0.4,
+   "height": 1.05,
+   "station": "grinder"
+  },
+  "deploys": "placed_grinder",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "birch_drawers",
   "name": "Birch Chest of Drawers",
   "description": "A pale birch chest of four drawers with bar pulls. Set down at a settlement, it holds 8 stacks of its goods for your people; it is packed up only when empty.",
@@ -715,6 +827,63 @@
    {
     "in": "store",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "blower_forge",
+  "name": "Electric Blower Forge",
+  "description": "A steel forge pan on angle-iron legs, a clay-lined firepot at its heart and an electric blower at its side to drive air through the coals. Set down within a cable's reach of a settlement's grid, it smelts what a furnace smelts, fed charcoal or wood, while its blower has power (150 W).",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ElectricBlowerForge"
+  ],
+  "maxStack": 1,
+  "weight": 45.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "machine"
+  ],
+  "icon": "EB",
+  "color": "#3A3A3E",
+  "art": {
+   "shape": "blower_forge",
+   "colors": [
+    "#3A3A3E",
+    "#8A3A1E",
+    "#2A5A8A"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.7,
+    "h": 0.95
+   }
+  },
+  "furniture": {
+   "kind": "machine",
+   "width": 0.9,
+   "depth": 0.7,
+   "height": 0.95,
+   "station": "furnace"
+  },
+  "deploys": "placed_forge",
+  "loot": [
+   {
+    "in": "workshop",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "barn",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -1933,6 +2102,62 @@
   ]
  },
  {
+  "id": "concrete_mixer",
+  "name": "Concrete Mixer",
+  "description": "An electric drum mixer on a wheeled frame, its orange drum tipped up towards the mouth and a hand wheel to pour it. Set down within a cable's reach of a settlement's grid, it mixes three buckets of concrete at once while there is power, drawing 650 W only while someone works at it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ConcreteMixer"
+  ],
+  "maxStack": 1,
+  "weight": 55.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "machine"
+  ],
+  "icon": "CM",
+  "color": "#D8A020",
+  "art": {
+   "shape": "concrete_mixer",
+   "colors": [
+    "#D8A020",
+    "#3A3A3E"
+   ],
+   "p": {
+    "w": 0.8,
+    "d": 1.3,
+    "h": 1.3
+   }
+  },
+  "furniture": {
+   "kind": "machine",
+   "width": 0.8,
+   "depth": 1.3,
+   "height": 1.3,
+   "station": "concrete_mixer"
+  },
+  "deploys": "placed_concrete_mixer",
+  "loot": [
+   {
+    "in": "barn",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "cork_board",
   "name": "Cork Board",
   "description": "A cork board with a few notes still pinned to it. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -2204,6 +2429,62 @@
   "loot": [
    {
     "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "desktop_computer",
+  "name": "Desktop Computer",
+  "description": "A beige desktop computer, its monitor and keyboard, with a game or two still on the disk. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_DesktopComputer"
+  ],
+  "maxStack": 1,
+  "weight": 12.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "screen"
+  ],
+  "icon": "DC",
+  "color": "#D8D0BC",
+  "art": {
+   "shape": "desktop_computer",
+   "colors": [
+    "#D8D0BC",
+    "#1B2631",
+    "#C9C4B6"
+   ],
+   "p": {
+    "w": 0.5,
+    "d": 0.45,
+    "h": 0.45
+   }
+  },
+  "furniture": {
+   "kind": "screen",
+   "width": 0.5,
+   "depth": 0.45,
+   "height": 0.45
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "study",
     "weight": 0.003,
     "min": 1,
     "max": 1
@@ -2911,6 +3192,56 @@
     "min": 1,
     "max": 1
    },
+   {
+    "in": "kitchen",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "extractor_hood",
+  "name": "Extractor Hood",
+  "description": "A slimline stainless cooker hood, its fan behind a grease filter and its chimney up the wall. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_ExtractorHood"
+  ],
+  "maxStack": 1,
+  "weight": 8.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "ventilation"
+  ],
+  "icon": "EH",
+  "color": "#C8CCD0",
+  "art": {
+   "shape": "extractor_hood",
+   "colors": [
+    "#C8CCD0",
+    "#3A3A3E"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.25,
+    "h": 0.45
+   }
+  },
+  "furniture": {
+   "kind": "ventilation",
+   "width": 0.6,
+   "depth": 0.25,
+   "height": 0.45,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
    {
     "in": "kitchen",
     "weight": 0.003,
@@ -4263,6 +4594,62 @@
    {
     "in": "workshop",
     "weight": 0.003,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "key_cutting_machine",
+  "name": "Key Cutting Machine",
+  "description": "A bench-top key cutter: two vices on a sliding carriage, a tracer for the old key and a cutting wheel for the blank. Set down within a cable's reach of a settlement's grid, it cuts a copy of a key from a blank without a file while there is power, drawing 250 W only while someone works at it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_KeyDuplicator"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "machine"
+  ],
+  "icon": "KC",
+  "color": "#B8BCC0",
+  "art": {
+   "shape": "key_cutter",
+   "colors": [
+    "#B8BCC0",
+    "#2A4A8A"
+   ],
+   "p": {
+    "w": 0.45,
+    "d": 0.35,
+    "h": 0.35
+   }
+  },
+  "furniture": {
+   "kind": "machine",
+   "width": 0.45,
+   "depth": 0.35,
+   "height": 0.35,
+   "station": "key_cutter"
+  },
+  "deploys": "placed_key_cutter",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "workshop",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -6392,6 +6779,55 @@
   ]
  },
  {
+  "id": "office_phone",
+  "name": "Office Telephone",
+  "description": "A push-button office telephone with a small display; the line is long dead. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BlackModernPhone",
+   "Base.Mov_WhiteModernPhone"
+  ],
+  "maxStack": 1,
+  "weight": 1.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "OT",
+  "color": "#2A2A2E",
+  "art": {
+   "shape": "desk_phone",
+   "colors": [
+    "#2A2A2E",
+    "#4A4A4E",
+    "#8AC8E0"
+   ],
+   "p": {
+    "w": 0.2
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.2,
+   "depth": 0.18,
+   "height": 0.1
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.005,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "out_of_fuel_sign",
   "name": "Out of Fuel Sign",
   "description": "A filling station's sign with a pump crossed out in red. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
@@ -6741,6 +7177,57 @@
    {
     "in": "store",
     "weight": 0.05,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "pay_phone",
+  "name": "Pay Phone",
+  "description": "A coin telephone in a steel case, its handset on an armoured cord; the line is long dead. Hung on a wall near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_PayPhones"
+  ],
+  "maxStack": 1,
+  "weight": 9.0,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "PP",
+  "color": "#8A9098",
+  "art": {
+   "shape": "pay_phone",
+   "colors": [
+    "#8A9098",
+    "#1E1E20",
+    "#D8DCE0"
+   ],
+   "p": {
+    "w": 0.3,
+    "d": 0.2,
+    "h": 0.55
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.3,
+   "depth": 0.2,
+   "height": 0.55,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "store",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -7878,6 +8365,71 @@
   ]
  },
  {
+  "id": "rotary_phone",
+  "name": "Rotary Telephone",
+  "description": "A dial telephone with a curled cord to its handset; the line is long dead. Set down near a settlement's storage, a decoration lifts colonists' morale.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "plastic",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_BeigeRotaryPhone",
+   "Base.Mov_BlackRotaryPhone",
+   "Base.Mov_RedRotaryPhone",
+   "Base.Mov_WhiteRotaryPhone"
+  ],
+  "maxStack": 1,
+  "weight": 1.5,
+  "maxDurability": 0,
+  "tags": [
+   "decor",
+   "furniture"
+  ],
+  "icon": "RT",
+  "color": "#E6DCC4",
+  "art": {
+   "shape": "rotary_phone",
+   "colors": [
+    "#E6DCC4",
+    "#F2F2EE",
+    "#3A3A3A"
+   ],
+   "p": {
+    "w": 0.2,
+    "d": 0.22,
+    "h": 0.13
+   }
+  },
+  "furniture": {
+   "kind": "decor",
+   "width": 0.2,
+   "depth": 0.22,
+   "height": 0.13
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "study",
+    "weight": 0.004,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "office",
+    "weight": 0.003,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "general",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
   "id": "round_bin",
   "name": "Round Bin",
   "description": "A round plastic bin with a swing top. Set down where it is wanted, the infected must go round it.",
@@ -8327,6 +8879,107 @@
    {
     "in": "store",
     "weight": 0.04,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "security_console",
+  "name": "Security Console",
+  "description": "A guard's console: a monitor on a sloping desk unit, a keypad and a joystick to turn the cameras. Set down near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SecurityTerminal",
+   "Base.Mov_SecurityTerminal2"
+  ],
+  "maxStack": 1,
+  "weight": 16.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "screen"
+  ],
+  "icon": "SC",
+  "color": "#3A3E44",
+  "art": {
+   "shape": "security_console",
+   "colors": [
+    "#3A3E44",
+    "#22343A",
+    "#C8CCD0"
+   ],
+   "p": {
+    "w": 0.7,
+    "d": 0.5,
+    "h": 0.55
+   }
+  },
+  "furniture": {
+   "kind": "screen",
+   "width": 0.7,
+   "depth": 0.5,
+   "height": 0.55
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "security_monitors",
+  "name": "Security Monitors",
+  "description": "A bank of four small monitors in a steel frame, made for watching cameras. Hung on a wall near a settlement's storage, it lifts colonists' morale while the settlement has power.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "other",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_SecurityWallMonitors"
+  ],
+  "maxStack": 1,
+  "weight": 14.0,
+  "maxDurability": 0,
+  "tags": [
+   "furniture",
+   "screen"
+  ],
+  "icon": "SM",
+  "color": "#2A2A2E",
+  "art": {
+   "shape": "security_monitors",
+   "colors": [
+    "#2A2A2E",
+    "#2A3A44"
+   ],
+   "p": {
+    "w": 0.9,
+    "d": 0.2,
+    "h": 0.6
+   }
+  },
+  "furniture": {
+   "kind": "screen",
+   "width": 0.9,
+   "depth": 0.2,
+   "height": 0.6,
+   "mount": "wall"
+  },
+  "deploys": "hung_decor",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.002,
     "min": 1,
     "max": 1
    }
@@ -9638,6 +10291,61 @@
    {
     "in": "general",
     "weight": 0.02,
+    "min": 1,
+    "max": 1
+   }
+  ]
+ },
+ {
+  "id": "studio_camera",
+  "name": "Studio Camera",
+  "description": "A television camera on a tripod, its lens hood forward, a viewfinder on top and a pan bar reaching back. Set down where it is wanted, the infected must go round it.",
+  "category": "Construction",
+  "family": "furniture",
+  "subcategory": "appliance",
+  "material": "metal",
+  "rarity": "uncommon",
+  "reference": [
+   "Base.Mov_TVCamera"
+  ],
+  "maxStack": 1,
+  "weight": 22.0,
+  "maxDurability": 0,
+  "tags": [
+   "fixture",
+   "furniture"
+  ],
+  "icon": "SC",
+  "color": "#2A2A2E",
+  "art": {
+   "shape": "studio_camera",
+   "colors": [
+    "#2A2A2E",
+    "#8A9098"
+   ],
+   "p": {
+    "w": 0.6,
+    "d": 0.65,
+    "h": 1.6
+   }
+  },
+  "furniture": {
+   "kind": "fixture",
+   "width": 0.6,
+   "depth": 0.65,
+   "height": 1.6
+  },
+  "deploys": "placed_furniture",
+  "loot": [
+   {
+    "in": "office",
+    "weight": 0.002,
+    "min": 1,
+    "max": 1
+   },
+   {
+    "in": "store",
+    "weight": 0.001,
     "min": 1,
     "max": 1
    }

@@ -106,14 +106,17 @@ namespace Afterfall.Domain.Construction
     }
 
     /// <summary>
-    /// An electric cooker on the grid (a range, a microwave): a cooking station like a fire while it has power. It draws its
-    /// watts only while someone stands at it to cook (within <see cref="Crafting.CraftingRules.StationRange"/>), so an idle
-    /// cooker costs the grid nothing.
+    /// An electric cooker on the grid (a range, a microwave), or a workshop machine worked by hand (a bench grinder): a
+    /// crafting station while it has power. It draws its watts only while someone stands at it to use it (within
+    /// <see cref="Crafting.CraftingRules.StationRange"/>), so an idle one costs the grid nothing.
     /// </summary>
     public sealed class CookerSpec
     {
         public float PowerWatts { get; set; } = 1200f;
         public int PowerPriority { get; set; } = 2;
+
+        /// <summary>What someone does at it, a verb: cook (a cooker) or work (a workshop machine).</summary>
+        public string Use { get; set; } = "cook";
     }
 
     /// <summary>A fire that burns fuel to keep people warm (campfire, stove).</summary>

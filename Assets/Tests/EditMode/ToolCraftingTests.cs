@@ -179,7 +179,7 @@ namespace Afterfall.Tests
             Assert.AreEqual("not_edged", s.Sharpen(SlotOf(inv, "hammer")).Code);
             OpResult none = s.Sharpen(SlotOf(inv, "kitchen_knife"));
             Assert.AreEqual("no_sharpener", none.Code);
-            StringAssert.Contains("whetstone or a file", none.Message);
+            StringAssert.Contains("whetstone, a file or a bench grinder", none.Message);
             inv.TryAdd("file", 1);
             Assert.IsTrue(s.Sharpen(SlotOf(inv, "kitchen_knife")).Ok, "a file sharpens too");
         }

@@ -517,6 +517,21 @@
       "usedBy": [],
       "errors": []
     },
+    "air_conditioner": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "alarm_clock": {
       "registered": true,
       "inventory": true,
@@ -5364,6 +5379,21 @@
       ],
       "errors": []
     },
+    "bench_grinder": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "berries": {
       "registered": true,
       "inventory": true,
@@ -5850,6 +5880,21 @@
       ],
       "sources": [
         "loot:toolbox",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "blower_forge": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
         "loot:workshop"
       ],
       "usedBy": [],
@@ -8975,6 +9020,7 @@
         "recipe:fill_bucket_concrete",
         "recipe:fill_bucket_plaster",
         "recipe:fill_bucket_wallpaper_paste",
+        "recipe:mix_concrete_batch",
         "recipe:stew_beef_bucket",
         "recipe:stew_venison_bucket",
         "recipe:soup_vegetable_bucket"
@@ -9090,7 +9136,8 @@
         "loot:general",
         "loot:kitchen",
         "loot:store",
-        "recipe:fill_bucket_concrete"
+        "recipe:fill_bucket_concrete",
+        "recipe:mix_concrete_batch"
       ],
       "usedBy": [],
       "errors": []
@@ -14911,6 +14958,21 @@
       "usedBy": [],
       "errors": []
     },
+    "concrete_mixer": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:barn",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "concrete_powder": {
       "registered": true,
       "inventory": true,
@@ -14927,6 +14989,7 @@
       ],
       "usedBy": [
         "recipe:fill_bucket_concrete",
+        "recipe:mix_concrete_batch",
         "build:brick_wall",
         "build:fireplace"
       ],
@@ -17516,6 +17579,21 @@
       ],
       "errors": []
     },
+    "desktop_computer": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "diamond": {
       "registered": true,
       "inventory": true,
@@ -19633,6 +19711,7 @@
         "recipe:fill_water_saucepan_rice",
         "recipe:mix_baguette_dough",
         "recipe:mix_bread_dough",
+        "recipe:mix_concrete_batch",
         "recipe:mix_dough",
         "recipe:mix_gardening_spray_aphids",
         "recipe:mix_gardening_spray_cigarettes",
@@ -19843,6 +19922,20 @@
         "loot:counter",
         "loot:general",
         "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "extractor_hood": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:kitchen"
       ],
       "usedBy": [],
       "errors": []
@@ -30485,6 +30578,21 @@
       "usedBy": [],
       "errors": []
     },
+    "key_cutting_machine": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:store",
+        "loot:workshop"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "key_mag": {
       "registered": true,
       "inventory": true,
@@ -37056,6 +37164,20 @@
       "usedBy": [],
       "errors": []
     },
+    "office_phone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "official_document": {
       "registered": true,
       "inventory": true,
@@ -39122,6 +39244,20 @@
       ],
       "sources": [
         "loot:general",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "pay_phone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
         "loot:store"
       ],
       "usedBy": [],
@@ -43839,6 +43975,22 @@
       "usedBy": [],
       "errors": []
     },
+    "rotary_phone": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:general",
+        "loot:office",
+        "loot:study"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "round_bin": {
       "registered": true,
       "inventory": true,
@@ -45140,6 +45292,34 @@
         "loot:fridge",
         "loot:kitchen",
         "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "security_console": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
+    "security_monitors": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office"
       ],
       "usedBy": [],
       "errors": []
@@ -51440,6 +51620,21 @@
       "usedBy": [],
       "errors": []
     },
+    "studio_camera": {
+      "registered": true,
+      "inventory": true,
+      "save": true,
+      "integrated": true,
+      "capabilities": [
+        "furniture"
+      ],
+      "sources": [
+        "loot:office",
+        "loot:store"
+      ],
+      "usedBy": [],
+      "errors": []
+    },
     "sugar": {
       "registered": true,
       "inventory": true,
@@ -57191,6 +57386,7 @@
         "recipe:fill_bucket_concrete",
         "recipe:fill_bucket_plaster",
         "recipe:fill_bucket_wallpaper_paste",
+        "recipe:mix_concrete_batch",
         "recipe:boil_glue",
         "recipe:render_brain_glue",
         "recipe:make_ripped_sheets_sterilized_bundle_from_ripped_sheets_bundle",

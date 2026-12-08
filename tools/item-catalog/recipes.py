@@ -353,6 +353,9 @@ B.add("catalog_construction", "mix_wallpaper_paste", n("wallpaper_paste_powder")
 for paste, bucket in (("concrete_powder", "bucket_concrete"), ("plaster_powder", "bucket_plaster"), ("wallpaper_paste_powder", "bucket_wallpaper_paste")):
     B.add("catalog_construction", f"fill_{bucket}", n(bucket), [("bucket", 1), (paste, 2), ("water_bottle", 1)], [(bucket, 1), ("empty_bottle", 1)], BENCH,
           category="Construction", duration=4.0)
+# A concrete mixer with power mixes three buckets at once, in half the time the workbench takes for one each.
+B.add("catalog_construction", "mix_concrete_batch", "Three Buckets of Concrete", [("bucket", 3), ("concrete_powder", 6), ("water_bottle", 3)],
+      [("bucket_concrete", 3), ("empty_bottle", 3)], "concrete_mixer", category="Construction", duration=6.0)
 B.add("catalog_construction", "fill_sandbag", n("sandbag"), [("empty_sandbag", 1), ("dirtbag", 1)], [("sandbag", 1)], HAND, category="Construction", duration=3.0)
 B.add("catalog_construction", "fill_gravelbag", n("gravelbag"), [("empty_sandbag", 1), ("stone", 4)], [("gravelbag", 1)], HAND, category="Construction", duration=3.0)
 B.add("catalog_construction", "fill_dirtbag", n("dirtbag"), [("garbagebag", 1), ("splinters", 2)], [("dirtbag", 1)], HAND, category="Construction", duration=3.0)

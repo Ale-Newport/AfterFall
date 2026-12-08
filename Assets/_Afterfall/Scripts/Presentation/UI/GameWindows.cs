@@ -453,9 +453,9 @@ namespace Afterfall.Presentation.UI
             return "";
         }
 
-        /// <summary>An edged item offers Sharpen while it is dull and a whetstone or file is carried.</summary>
+        /// <summary>An edged item offers Sharpen while it is dull and a whetstone or file is carried, or a bench grinder runs at hand.</summary>
         private string SharpenKey(Inventory inv, int slot, ItemDefinition d) =>
-            SharpenRules.IsEdged(d) ? "|s" + (SharpenRules.Can(inv, slot).Ok ? "1" : "0") : "";
+            SharpenRules.IsEdged(d) ? "|s" + (Gc.Session.CanSharpen(slot).Ok ? "1" : "0") : "";
 
         /// <summary>What the gear buttons depend on: rounds, magazine, jam and accessories; a light on or spent; a fire to light.</summary>
         private string GearKey(Inventory inv, ItemStack st, ItemDefinition d, ItemCatalog items)
@@ -704,7 +704,7 @@ namespace Afterfall.Presentation.UI
                 if (d.Readable != null) _detailActions.Add(UiKit.Btn("Read", () => Report(Gc.Session.Read(slot)), "btn--small"));
                 if (d.Wear != null) _detailActions.Add(UiKit.Btn("Wear", () => Report(Gc.Session.Wear(slot)), "btn--small"));
                 if (d.IsSalvageable) _detailActions.Add(UiKit.Btn("Break down", () => Report(Gc.Session.BreakDown(slot)), "btn--small"));
-                if (SharpenRules.IsEdged(d) && SharpenRules.Can(inv, slot).Ok) _detailActions.Add(UiKit.Btn("Sharpen", () => Report(Gc.Sharpen(slot)), "btn--small"));
+                if (SharpenRules.IsEdged(d) && Gc.Session.CanSharpen(slot).Ok) _detailActions.Add(UiKit.Btn("Sharpen", () => Report(Gc.Sharpen(slot)), "btn--small"));
                 if (FishingRules.IsRodOrNet(d)) _detailActions.Add(UiKit.Btn("Fish", () => Report(Gc.Fish(slot)), "btn--small"));
                 if (CampRules.BuildingFor(d).Length > 0) _detailActions.Add(UiKit.Btn(CampRules.Verb(d), () => Report(Gc.SetUpItem(slot)), "btn--small"));
                 if (IsFarmItem(d) && Gc.Session.PlotFor(d.Id, Gc.Session.Player.Position) != null)

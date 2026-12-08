@@ -281,6 +281,9 @@ namespace Afterfall.Domain.Items
                 if (f.Kind == FurnitureRules.Bed && (FurnitureRules.OnWall(f) || Math.Max(f.Width, f.Depth) < FurnitureRules.BedLength || f.Rest < 0f || f.Rest > FurnitureRules.MaxRest))
                     errors.Add($"{who}: a bed stands on the floor, at least {FurnitureRules.BedLength:0.0} m long, and rests its sleeper 0 to {FurnitureRules.MaxRest:0}.");
                 if (f.Kind != FurnitureRules.Bed && f.Rest != 0f) errors.Add($"{who}: only a bed rests its sleeper.");
+                if (f.Kind == FurnitureRules.Machine && (FurnitureRules.OnWall(f) || Array.IndexOf(FurnitureRules.MachineStations, f.Station ?? "") < 0))
+                    errors.Add($"{who}: a workshop machine stands on the floor and is a {string.Join(", ", FurnitureRules.MachineStations)}.");
+                if (f.Kind != FurnitureRules.Machine && !string.IsNullOrEmpty(f.Station)) errors.Add($"{who}: only a workshop machine has a station.");
                 if (i.Weight > Afterfall.Domain.World.PlayerState.CarryMaxKg)
                     errors.Add($"{who}: furniture is carried to where it stands, so it weighs at most {Afterfall.Domain.World.PlayerState.CarryMaxKg:0} kg.");
             }

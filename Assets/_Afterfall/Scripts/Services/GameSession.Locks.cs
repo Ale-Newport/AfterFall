@@ -84,13 +84,17 @@ namespace Afterfall.Services
             return r;
         }
 
-        /// <summary>Cuts a key blank from the backpack into a copy of the key in <paramref name="keySlot"/>, with a file.</summary>
+        /// <summary>
+        /// Cuts a key blank from the backpack into a copy of the key in <paramref name="keySlot"/>: at a key cutting machine with
+        /// power if one is at hand, otherwise with a file.
+        /// </summary>
         public OpResult CopyKey(int keySlot)
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
-            ToolRef file = ToolActions.Find(LockRules.CopyAction, new[] { Player.Inventory });
-            return Done(LockRules.CopyKey(Player.Inventory, keySlot, file), LockRules.CopySeconds);
+            bool machine = StationsInRange().Contains(FurnitureRules.KeyCutterStation);
+            ToolRef file = machine ? default(ToolRef) : ToolActions.Find(LockRules.CopyAction, new[] { Player.Inventory });
+            return Done(LockRules.CopyKey(Player.Inventory, keySlot, file, machine), LockRules.CopySeconds);
         }
 
         /// <summary>A key in the backpack that a key blank could copy, with a blank and a file at hand: why not, or "".</summary>
@@ -101,7 +105,8 @@ namespace Afterfall.Services
             bool blank = false;
             for (int i = 0; i < Player.Inventory.SlotCount && !blank; i++) blank = LockRules.IsBlank(SlotItem(i));
             if (!blank) return "You need a key blank to cut the copy from.";
-            if (!ToolActions.Find(LockRules.CopyAction, new[] { Player.Inventory }).Found) return "You need a file to cut the copy.";
+            if (!ToolActions.Find(LockRules.CopyAction, new[] { Player.Inventory }).Found && !StationsInRange().Contains(FurnitureRules.KeyCutterStation))
+                return "You need a file, or a key cutting machine with power, to cut the copy.";
             return "";
         }
 

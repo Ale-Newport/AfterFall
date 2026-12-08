@@ -59,12 +59,12 @@ namespace Afterfall.Tests.EditMode
                 CollectionAssert.Contains(FurnitureRules.Kinds, d.Furniture.Kind, d.Id);
                 Assert.AreEqual(FurnitureRules.BuildingOf(d.Furniture), d.Deploys, d.Id);
                 Assert.IsNull(d.Comfort, $"{d.Id} cheers a settlement set down, not stored");
-                // Fixtures, stores, cookers and fires are useful, not comforts.
+                // Fixtures, stores, cookers, fires, beds and machines are useful, not comforts.
                 bool useful = d.Furniture.Kind == FurnitureRules.Fixture || d.Furniture.Kind == FurnitureRules.Storage
                               || d.Furniture.Kind == FurnitureRules.Cooker || d.Furniture.Kind == FurnitureRules.Fire
-                              || d.Furniture.Kind == FurnitureRules.Bed;
+                              || d.Furniture.Kind == FurnitureRules.Bed || d.Furniture.Kind == FurnitureRules.Machine;
                 if (!useful) Assert.IsNotNull(ComfortStats.KindOf(FurnitureRules.ComfortOf(d.Furniture)), d.Id);
-                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker, a fire or a bed: no comfort");
+                else Assert.IsNull(FurnitureRules.ComfortOf(d.Furniture), $"{d.Id} is a fixture, a store, a cooker, a fire, a bed or a machine: no comfort");
                 Assert.That(d.Furniture.Width, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 Assert.That(d.Furniture.Height, Is.InRange(0.1f, FurnitureRules.MaxSize), d.Id);
                 if (FurnitureRules.OnWall(d.Furniture))
@@ -844,6 +844,92 @@ namespace Afterfall.Tests.EditMode
             Assert.IsTrue(packed.Ok, packed.Message);
             Assert.AreEqual(1, bag.Count("single_mattress"));
             Assert.IsFalse(s.World.Structures.ContainsKey(mattress.Id));
+        }
+
+        [Test]
+        public void AGrinderAndAKeyCutterOnTheGrid_SharpenAndCopyWithoutAStoneOrAFile_OnlyWithPower_AndAForgeSmeltsWithFuelAndPower()
+        {
+            GameSession s = Quiet(7143);
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            Vec3 p = s.Player.Position;
+            Structure gen = TestSupport.Build(s.World, "generator", new Vec3(p.X + 8f, p.Y, p.Z));
+            Assert.IsTrue(bag.TryAdd("bench_grinder", 1));
+            Assert.IsTrue(bag.TryAdd("key_cutting_machine", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "bench_grinder"), gen.Position + new Vec3(-3f, 0f, 0f), 0f, new PlacementProbe(), out Structure grinder).Ok);
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "key_cutting_machine"), gen.Position + new Vec3(-3f, 0f, 1.5f), 0f, new PlacementProbe(), out Structure cutter).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedGrinder, grinder.DefId);
+            Assert.AreEqual(FurnitureRules.PlacedKeyCutter, cutter.DefId);
+            Assert.AreEqual(FurnitureRules.GrinderStation, s.Content.Building(grinder.DefId).CraftingStation);
+
+            // A dull blade, a key and a blank, but no whetstone and no file; the generator has no fuel.
+            ItemDefinition blade = s.Content.Items.All.Where(SharpenRules.IsEdged).OrderBy(d => d.Id, System.StringComparer.Ordinal).First();
+            Assert.IsTrue(bag.TryAdd(blade.Id, 1, blade.MaxDurability / 4));
+            Assert.IsTrue(bag.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, "shed 3")));
+            Assert.IsTrue(bag.TryAdd("key_blank", 1));
+            s.Player.Position = grinder.Position + new Vec3(0f, 0f, 1.2f);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsFalse(grinder.Power.Powered);
+            OpResult dull = s.Sharpen(Slot(s, blade.Id));
+            Assert.IsFalse(dull.Ok);
+            StringAssert.Contains("bench grinder with power", dull.Message);
+            StringAssert.Contains("key cutting machine with power", s.CopyKeyProblem(Slot(s, DoorRules.KeyItem)));
+            Assert.IsFalse(s.CopyKey(Slot(s, DoorRules.KeyItem)).Ok);
+
+            // Fuelled, both draw their watts while the survivor stands at them: the blade is sharpened and the key copied.
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.IsTrue(grinder.Power.Powered, grinder.Power.Reason);
+            Assert.IsTrue(cutter.Power.Powered, cutter.Power.Reason);
+            Assert.AreEqual(s.Content.Building(grinder.DefId).Cooker.PowerWatts, grinder.Power.DemandWatts, 1e-3);
+            int before = bag.GetSlot(Slot(s, blade.Id)).Durability;
+            OpResult sharp = s.Sharpen(Slot(s, blade.Id));
+            Assert.IsTrue(sharp.Ok, sharp.Message);
+            StringAssert.Contains("bench grinder", sharp.Message);
+            Assert.Greater(bag.GetSlot(Slot(s, blade.Id)).Durability, before);
+            s.Player.NextActionTime = 0;
+            OpResult copy = s.CopyKey(Slot(s, DoorRules.KeyItem));
+            Assert.IsTrue(copy.Ok, copy.Message);
+            Assert.AreEqual(2, bag.Count(DoorRules.KeyItem));
+            Assert.AreEqual(0, bag.Count("key_blank"));
+
+            // Walked away from, they are idle and draw nothing.
+            s.Player.Position = grinder.Position + new Vec3(0f, 0f, 20f);
+            TestSupport.Run(s, 1.0, 0.25);
+            Assert.AreEqual(0f, grinder.Power.DemandWatts, 1e-3);
+            Assert.AreEqual("Idle: it draws power only while someone works at it", grinder.Power.Reason);
+
+            // The forge is a furnace on the grid: given a furnace recipe, its inputs and charcoal, it smelts only while its
+            // blower has power.
+            Assert.IsTrue(bag.TryAdd("blower_forge", 1));
+            Assert.IsTrue(s.PlaceFromItem(Slot(s, "blower_forge"), gen.Position + new Vec3(3f, 0f, 0f), 0f, new PlacementProbe(), out Structure forge).Ok);
+            Assert.AreEqual(FurnitureRules.PlacedForge, forge.DefId);
+            Assert.AreEqual("furnace", s.Content.Building(forge.DefId).Machine.Station);
+            RecipeDefinition glass = s.Content.Recipe("glass_in_crucible");
+            Assert.AreEqual("furnace", glass.Station);
+            s.Player.Position = forge.Position + new Vec3(0f, 0f, 1.5f);
+            Assert.IsTrue(s.SetMachineRecipe(forge.Id, glass.Id).Ok);
+            foreach (ItemAmount a in glass.Inputs) Assert.IsTrue(forge.Machine.Input.TryAdd(a.ItemId, a.Quantity));
+            Assert.IsTrue(forge.Machine.Fuel.TryAdd("charcoal", 2));
+            gen.Generator.Fuel.ClearAll();
+            gen.Generator.BufferJoules = 0;
+            TestSupport.Run(s, glass.Duration + 5.0, 0.25);
+            string made = glass.Outputs[0].ItemId;
+            Assert.AreEqual(0, forge.Machine.Output.Count(made), "without power for its blower the forge smelts nothing");
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 2));
+            TestSupport.Run(s, glass.Duration + 5.0, 0.25);
+            Assert.AreEqual(1, forge.Machine.Output.Count(made), forge.Machine.StatusDetail);
+
+            // Packed up one at a time (together they are more than can be carried), each comes back whole.
+            forge.Machine.Output.ClearAll();
+            forge.Machine.Fuel.ClearAll();
+            foreach (Structure st in new[] { grinder, cutter, forge })
+            {
+                string id = st.SourceItem;
+                Assert.IsTrue(s.Construction.PackUp(st, bag).Ok, id);
+                Assert.AreEqual(1, bag.Count(id), id);
+                bag.TryRemove(id, 1);
+            }
         }
     }
 }

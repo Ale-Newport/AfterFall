@@ -60,6 +60,12 @@ namespace Afterfall.Domain.Items
         /// <see cref="FurnitureRules.MaxRest"/>); 0 for any other piece.
         /// </summary>
         public float Rest { get; set; }
+
+        /// <summary>
+        /// A workshop machine's station (<see cref="FurnitureRules.MachineStations"/>): furnace (a forge that smelts like a
+        /// furnace), grinder, key_cutter or concrete_mixer; empty for any other piece.
+        /// </summary>
+        public string Station { get; set; } = "";
     }
 
     /// <summary>The kinds of furniture, the building they are set down as, and the comfort each gives a settlement.</summary>
@@ -121,10 +127,19 @@ namespace Afterfall.Domain.Items
         /// <summary>A microscope, a drip stand, a medical scale: a sickbay's equipment.</summary>
         public const string Infirmary = "infirmary";
 
+        /// <summary>
+        /// A forge, a bench grinder, a key cutting machine, a concrete mixer: a workshop machine on the grid
+        /// (<see cref="FurnitureStats.Station"/>, <see cref="MachineBuildingOf"/>).
+        /// </summary>
+        public const string Machine = "machine";
+
+        /// <summary>An air conditioner, an extractor hood: a fan that keeps the air fresh while the settlement has power.</summary>
+        public const string Ventilation = "ventilation";
+
         public static readonly string[] Kinds =
         {
             Seat, Table, Counter, Decor, Plant, Picture, Memorial, Fixture, Storage, Lamp, Cooker, Fire, Appliance, Washroom, Latrine, Laundry,
-            Amusement, Instrument, Stage, Screen, Fitness, Bed, Infirmary
+            Amusement, Instrument, Stage, Screen, Fitness, Bed, Infirmary, Machine, Ventilation
         };
 
         /// <summary>
@@ -180,6 +195,35 @@ namespace Afterfall.Domain.Items
         /// <summary>The shortest a bed may be, any way, to lie on.</summary>
         public const float BedLength = 1.7f;
 
+        /// <summary>
+        /// A workshop machine's stations: a forge smelts what a furnace smelts, fed fuel, while its blower has power; at a
+        /// bench grinder a blade is sharpened without a whetstone, at a key cutting machine a key copied without a file, and a
+        /// concrete mixer mixes three buckets of concrete at once, each while it has power and someone works at it.
+        /// </summary>
+        public const string ForgeStation = "furnace", GrinderStation = "grinder", KeyCutterStation = "key_cutter", MixerStation = "concrete_mixer";
+
+        public static readonly string[] MachineStations = { ForgeStation, GrinderStation, KeyCutterStation, MixerStation };
+
+        /// <summary>The buildings the workshop machines become, by station.</summary>
+        public const string PlacedForge = "placed_forge", PlacedGrinder = "placed_grinder", PlacedKeyCutter = "placed_key_cutter",
+            PlacedMixer = "placed_concrete_mixer";
+
+        /// <summary>The building a workshop machine for <paramref name="station"/> becomes, or null.</summary>
+        public static string MachineBuildingOf(string station)
+        {
+            switch (station)
+            {
+                case ForgeStation: return PlacedForge;
+                case GrinderStation: return PlacedGrinder;
+                case KeyCutterStation: return PlacedKeyCutter;
+                case MixerStation: return PlacedMixer;
+                default: return null;
+            }
+        }
+
+        /// <summary>True for the buildings a workshop machine becomes.</summary>
+        public static bool IsMachine(string defId) => defId == PlacedForge || defId == PlacedGrinder || defId == PlacedKeyCutter || defId == PlacedMixer;
+
         /// <summary>The buildings a storage piece becomes, set down or hung: the settlement's storage, holding what the item says.</summary>
         public const string PlacedStorage = "placed_storage", HungStorage = "hung_storage";
 
@@ -200,12 +244,14 @@ namespace Afterfall.Domain.Items
             if (f != null && f.Kind == Cooker) return f.Cooker == SmallCooker ? PlacedSmallCooker : PlacedCooker;
             if (f != null && f.Kind == Fire) return f.Fire == Grill ? PlacedGrill : f.Fire == Stove ? PlacedWoodStove : PlacedBrazier;
             if (f != null && f.Kind == Bed) return PlacedBed;
+            if (f != null && f.Kind == Machine) return MachineBuildingOf(f.Station) ?? Placed;
             return f != null && f.Kind == Storage ? (OnWall(f) ? HungStorage : PlacedStorage) : OnWall(f) ? Hung : Placed;
         }
 
         /// <summary>True for the buildings a piece of furniture becomes.</summary>
         public static bool IsFurniture(string defId) =>
-            defId == Placed || defId == Hung || defId == PlacedBed || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) || IsFire(defId);
+            defId == Placed || defId == Hung || defId == PlacedBed || IsStorage(defId) || IsLamp(defId) || IsCooker(defId) || IsFire(defId) ||
+            IsMachine(defId);
 
         /// <summary>True for the buildings a cooker becomes: cooking stations on the settlement's grid.</summary>
         public static bool IsCooker(string defId) => defId == PlacedCooker || defId == PlacedSmallCooker;
@@ -238,6 +284,7 @@ namespace Afterfall.Domain.Items
                 case Cooker:
                 case Fire:
                 case Bed:
+                case Machine:
                 case Fixture: return null;
                 case Appliance: return "appliances";
                 case Washroom: return "washroom";
@@ -249,6 +296,7 @@ namespace Afterfall.Domain.Items
                 case Screen: return "screens";
                 case Fitness: return "fitness";
                 case Infirmary: return "infirmary";
+                case Ventilation: return "ventilation";
                 case Memorial: return "memorials";
                 case Lamp: return "lamps";
                 case Seat: return "seating";
@@ -301,6 +349,19 @@ namespace Afterfall.Domain.Items
             return false;
         }
 
+        /// <summary>What a workshop machine does for its station, a sentence.</summary>
+        public static string MachineUse(string station)
+        {
+            switch (station)
+            {
+                case ForgeStation: return "it smelts what a furnace smelts, fed charcoal or wood, while its blower has power.";
+                case GrinderStation: return "it sharpens a blade without a whetstone while it has power and someone works at it.";
+                case KeyCutterStation: return "it cuts a copy of a key from a blank without a file while it has power and someone works at it.";
+                case MixerStation: return "it mixes three buckets of concrete at once while it has power and someone works at it.";
+                default: return "it is a machine.";
+            }
+        }
+
         /// <summary>The machine station of the electric water pump.</summary>
         public const string WaterPumpStation = "water_pump";
 
@@ -344,6 +405,9 @@ namespace Afterfall.Domain.Items
                 case Screen: what = "a screen to watch, with power at the settlement,"; break;
                 case Fitness: what = "somewhere to keep fit"; break;
                 case Infirmary: what = "a sickbay's equipment"; break;
+                case Ventilation: what = "a fan that runs, with power at the settlement,"; break;
+                case Machine:
+                    return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down within a cable's reach of the grid, " + MachineUse(f.Station);
                 case Bed:
                     return $"{f.Width:0.0#} × {f.Depth:0.0#} m, {f.Height:0.0#} m high. Set down, it is a bed: a colonist claims it, and resting " +
                            "in it makes it your respawn point" + (f.Rest > 0f ? "; sleeping in it lifts the sleeper's morale." : ".");

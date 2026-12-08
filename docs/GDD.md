@@ -212,6 +212,12 @@ Structures with power components form networks: union-find over cables, rebuilt 
   it, the survivor rests on it to make it the respawn point, and a colonist who sleeps in it is happier for a proper
   bed. A microscope, a drip stand or a medical scale makes a sickbay. A cash register is a small till for goods; a
   turnstile and a satellite dish stand where they are put.
+- **Workshop machines on the grid**: an electric blower forge set down by the settlement smelts what a stone furnace
+  smelts, fed charcoal or wood, while its blower has power. A bench grinder sharpens a blade with no whetstone, a key
+  cutting machine copies a key with no file, and a concrete mixer mixes three buckets of concrete at once, each while it
+  has power and someone works at it. A desktop computer, a security console and a bank of security monitors are
+  screens; an extractor hood and an air conditioner are fans that freshen the air while there is power. Telephones are
+  decorations now the lines are dead; a studio camera on its tripod stands where it is put.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 
