@@ -1919,7 +1919,9 @@ def comfort_kind(c):
 
 
 COMFORT_WORDS = {"games": "a game for the evenings", "hygiene": "something to wash or groom with", "sport": "something to play sport with",
-                 "decor": "a decoration", "tableware": "tableware", "toys": "a toy", "curios": "a curiosity", "writing": "something to write with"}
+                 "decor": "a decoration", "tableware": "tableware", "toys": "a toy", "curios": "a curiosity", "writing": "something to write with",
+                 "screens": "a screen with power to run it", "films": "a film with a screen and power to play it",
+                 "music": "music with power to play it", "headphones": "a pair of headphones with a player and power", "grooming": "a luxury with power to run it"}
 
 
 def as_comfort(it, kind):
@@ -2254,6 +2256,35 @@ ODDS = {
                     "desc": "Credit Card. Worthless now, but stiff and thin enough to slip a door's spring latch, now and then."},
     "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
                            "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch.", "latch": {"chance": 0.35}, "durability": 8, "stack": 1},
+    "tv": {"name": "Television", "comfort": "screens",
+           "desc": "Television. No station broadcasts any more, but it still plays films and games."},
+    "tv_antique": {"name": "Old Television", "comfort": "screens",
+                   "desc": "Old Television. A wooden cabinet set that still shows a film."},
+    "tv_screen_wide": {"name": "Widescreen Television", "comfort": "screens",
+                       "desc": "Widescreen Television. A picture as wide as a wall."},
+    "video_game": {"name": "Handheld Console", "comfort": "screens",
+                   "desc": "Handheld Console. A screen of games to pass round, charged from the settlement's power."},
+    "vhs_home": {"name": "Home Video Tape", "comfort": "films",
+                 "desc": "Home Video Tape. Somebody's birthdays and holidays."},
+    "vhs_retail": {"name": "Film on Video Tape", "comfort": "films",
+                   "desc": "Film on Video Tape. A shop-bought film."},
+    "disc_retail": {"name": "Film on Disc", "comfort": "films",
+                    "desc": "Film on Disc. A shop-bought film."},
+    "cd_player": {"name": "CD Player", "comfort": "music",
+                  "desc": "CD Player. A player and a stack of discs."},
+    "speaker": {"comfort": "music", "desc": "Speaker. Music the whole settlement hears."},
+    "headphones": {"comfort": "headphones", "desc": "Headphones. A quiet hour of music for one."},
+    "earbuds": {"comfort": "headphones", "desc": "Earbuds. A quiet hour of music for one."},
+    "hair_dryer": {"comfort": "grooming", "desc": "Hair Dryer. A small luxury."},
+    "hair_iron": {"comfort": "grooming", "desc": "Hair Iron. A small luxury."},
+    "pager": {"needs": [], "desc": "Pager. No network sends a page now: its use is the board and wire inside."},
+    "cordless_phone": {"needs": [], "desc": "Cordless Phone. The line is dead: its use is the board and wire inside."},
+    "remote": {"needs": [], "desc": "Remote. Nothing left to change the channel on: its use is the board inside."},
+    "remote_crafted": {"name": "Crafted Remote", "needs": [], "desc": "Crafted Remote. A hobby board in a case: its use is the parts."},
+    "microphone": {"needs": [], "desc": "Microphone. Nobody to speak to through it: its use is the wire inside."},
+    "power_bar": {"name": "Power Strip", "needs": [], "desc": "Power Strip. A length of good copper wire, once stripped."},
+    "electronics_scrap": {"needs": [], "desc": "Electronics Scrap. Boards and wire to break down for parts."},
+    "home_alarm": {"needs": [], "desc": "Home Alarm. No company answers it now: its use is the board and wire inside."},
     "radio": {"radio": {"kind": "broadcast", "hours": 48, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
               "desc": "Radio. A battery set that still picks up the emergency broadcast: switched on, it reads the weather a day ahead."},
     "radio_make_shift": {"name": "Makeshift Radio", "radio": {"kind": "broadcast", "hours": 24, "refill": "battery_box"}, "needs": ["radio"], "stack": 1,
@@ -2275,9 +2306,6 @@ ODDS = {
                     "desc": "Car Battery. Swapped into a car under the hood it starts it again, and its old one comes out; carried, it runs a ham radio."},
     "generator": {"name": "Portable Generator", "needs": ["deploy"], "deploys": "portable_generator", "stack": 1,
                   "desc": "Portable Generator. Set up from the backpack, it burns fuel cans or charcoal for up to 1200 W; hold X to pack it up again."},
-    "vhs_home": {"name": "Home Video Tape", "needs": ["electronics"], "desc": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player."},
-    "vhs_retail": {"name": "Film on Video Tape", "needs": ["electronics"], "desc": "Film on Video Tape. A shop-bought film; it plays in a video player."},
-    "disc_retail": {"name": "Film on Disc", "needs": ["electronics"], "desc": "Film on Disc. A shop-bought film; it plays in a disc player."},
     # wounds and first aid (batch 12): instruments are tools by action, supplies treat a wound (FirstAidStats)
     "tweezers": {"tool": ["extract"], "desc": "Tweezers. Fine points for picking glass out of a wound."},
     "tweezers_forged": {"name": "Forged Tweezers", "tool": ["extract"], "desc": "Forged Tweezers. Hammered from scrap: they still pick glass out of a wound."},

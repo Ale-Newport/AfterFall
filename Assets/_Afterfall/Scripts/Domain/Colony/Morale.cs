@@ -39,6 +39,9 @@ namespace Afterfall.Domain.Colony
 
         /// <summary>Comfort kinds (<see cref="ComfortStats"/>) in the settlement's storage; each adds its points once.</summary>
         public ICollection<string> Comforts;
+
+        /// <summary>The settlement has power (a fuelled generator or charged batteries): screens and players work.</summary>
+        public bool Powered;
     }
 
     /// <summary>
@@ -102,7 +105,7 @@ namespace Afterfall.Domain.Colony
             else if (at.StoredFood == 0) Add("nothing to eat in store", -8f);
             if (at.Comforts != null)
                 foreach (ComfortKind k in ComfortStats.Kinds)
-                    if (at.Comforts.Contains(k.Id)) Add(k.Reason, k.Points);
+                    if (k.Counts(at.Comforts, at.Powered)) Add(k.Reason, k.Points);
             foreach (MoraleMemory m in c.MoraleMemories)
                 if (m.Until > now) Add(m.Reason, m.Amount);
             reasons?.Sort((a, b) => Math.Abs(b.Points).CompareTo(Math.Abs(a.Points)));

@@ -615,7 +615,13 @@ namespace Afterfall.Presentation.UI
                 lines.Add((d.Garden.Effect == GardenStats.Protect ? "Crop spray: one more crop at harvest" : "Fertiliser: the crop grows half again as fast")
                     + (d.Garden.Uses > 1 ? $" · {Mathf.Max(1, Mathf.RoundToInt(d.Garden.Uses * (1f - LightRules.Spent(st))))}/{d.Garden.Uses} plots left" : ""));
             ComfortKind comfort = d.Comfort != null ? ComfortStats.KindOf(d.Comfort.Kind) : null;
-            if (comfort != null) lines.Add($"Comfort: {comfort.Reason} (colonists' morale +{comfort.Points:0} while one is in the settlement's storage)");
+            if (comfort != null)
+            {
+                // Powered comforts and ones that need another (films a screen) say so, or a dark screen looks like a bug.
+                string needs = comfort.Needs.Length > 0 ? $" with {ComfortStats.KindOf(comfort.Needs)?.Reason ?? comfort.Needs}" : "";
+                string power = comfort.Powered ? (Gc.Session.SettlementPowered() ? ", and while the settlement has power" : "; it needs power: a generator with fuel, or charged batteries") : "";
+                lines.Add($"Comfort: {comfort.Reason} (colonists' morale +{comfort.Points:0} while one is in the settlement's storage{needs}{power})");
+            }
             if (d.Food != null && d.Food.Sealed) lines.Add("Sealed tin: open it with a tin opener or a knife");
             if (d.Food != null && !string.IsNullOrEmpty(d.Food.Returns)) lines.Add($"Leaves {items.NameOf(d.Food.Returns)} when eaten");
             if (SharpenRules.IsEdged(d)) lines.Add("Edged: a whetstone or a file brings the edge back");

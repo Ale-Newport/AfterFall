@@ -48,7 +48,7 @@ namespace Afterfall.Tests
             float with = MoraleRules.Target(c, cheered, 0, reasons);
             Assert.AreEqual(without + 3f + 3f + 1f, with, 0.01f);
             Assert.AreEqual(1, reasons.Count(r => r.Reason == "games for the evenings"));
-            Assert.AreEqual(8, ComfortStats.Kinds.Length);
+            Assert.AreEqual(13, ComfortStats.Kinds.Length);
             Assert.IsNull(ComfortStats.KindOf("jewellery"));
         }
 
@@ -91,6 +91,32 @@ namespace Afterfall.Tests
             foreach (ComfortKind k in ComfortStats.Kinds) Assert.Greater(kinds.TryGetValue(k.Id, out int n) ? n : 0, 0, k.Id);
             Assert.Greater(kinds.Values.Sum(), 100, "the household odds and ends are comforts");
             Assert.IsEmpty(ContentValidator.Validate(db));
+        }
+
+        [Test]
+        public void ScreensAndMusic_CheerOnlyWithPower_AndFilmsNeedAScreen()
+        {
+            GameSession s = Home(out ColonistState c, out Structure crate);
+            Structure gen = TestSupport.Build(s.World, "generator", crate.Position + new Vec3(6f, 0f, 0f));
+            ComfortKind screens = ComfortStats.KindOf("screens"), films = ComfortStats.KindOf("films");
+            Assert.IsTrue(screens.Powered && films.Powered && films.Needs == "screens");
+            crate.Storage.TryAdd("vhs_retail", 1);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(0f, Points(c, films.Reason), "a film with no screen to play it is no comfort");
+            crate.Storage.TryAdd("tv", 1);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(0f, Points(c, screens.Reason), "a television without power is a box");
+            gen.Generator.Fuel.TryAdd("fuel_can", 2);
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(screens.Points, Points(c, screens.Reason), 0.01f, "with the generator running, the screen cheers them");
+            Assert.AreEqual(films.Points, Points(c, films.Reason), 0.01f, "and so do the films");
+            gen.Generator.Fuel.ClearAll();
+            gen.Generator.BufferJoules = 0;
+            TestSupport.Run(s, 2.0, 0.25);
+            Assert.AreEqual(0f, Points(c, screens.Reason), "when the fuel runs out, the screens go dark");
+            ItemDefinition pager = s.Content.Items.Get("pager");
+            Assert.IsNull(pager.Comfort, "a pager is no comfort");
+            Assert.IsTrue(pager.IsSalvageable, "its use is its parts");
         }
 
         [Test]

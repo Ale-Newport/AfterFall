@@ -152,6 +152,10 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Walkie-talkies.** Leave one in the settlement's storage and carry the other: your people call you when the infected are on them.
 - **Power you carry.** A car battery swapped into a dead car starts it; a portable generator set up anywhere powers a lamp or a workbench; a hose siphons a stranger's tank.
 
+## 11m. Screens and music
+- **Evenings with power.** A television, a film, a CD player: the settlement's people cheer up while the generator runs, and notice when the fuel runs out. Films need a screen and headphones a player.
+- **The dead networks.** Pagers, phones and alarms have nobody on the other end: they are parts.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

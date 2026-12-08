@@ -11354,7 +11354,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -17020,7 +17021,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -18150,7 +18153,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -23474,7 +23478,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -23490,7 +23495,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -26189,7 +26195,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -46656,7 +46663,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -52563,7 +52571,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -52579,7 +52588,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -52627,7 +52637,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",
@@ -53599,7 +53610,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -53612,7 +53625,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"
@@ -53626,7 +53641,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "comfort"
       ],
       "sources": [
         "loot:electrical",

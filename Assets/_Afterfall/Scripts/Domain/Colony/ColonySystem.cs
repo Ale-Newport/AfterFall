@@ -102,6 +102,9 @@ namespace Afterfall.Domain.Colony
         /// <summary>Noise of colonists' work (set by the session to the infected's noise field).</summary>
         public Action<Vec3, float, string> EmitNoise { get; set; }
 
+        /// <summary>Whether the settlement has power for its screens and players (set by the session from the power networks).</summary>
+        public Func<bool> SettlementPowered { get; set; }
+
         /// <summary>Harvests a gatherer makes before carrying the load home.</summary>
         public const int GatherHarvestsPerTrip = 6;
 
@@ -291,11 +294,12 @@ namespace Afterfall.Domain.Colony
                     if (d?.Consumable?.Hunger > 0f || d?.Food?.EffectiveHunger > 0f) food += kv.Value;
                     if (d?.Comfort != null) comforts.Add(d.Comfort.Kind);
                 }
+            bool powered = SettlementPowered != null && SettlementPowered();
             foreach (EntityId id in SortedColonists())
             {
                 ColonistState c = _world.Colonists[id];
                 if (!c.Recruited || c.Leaving || c.Activity == ColonistActivity.Down) continue;
-                var at = new MoraleCircumstances { Companions = living - 1, StoredFood = food, Comforts = comforts };
+                var at = new MoraleCircumstances { Companions = living - 1, StoredFood = food, Comforts = comforts, Powered = powered };
                 if (c.HomeBed.IsValid && _world.Structures.TryGetValue(c.HomeBed, out Structure bed))
                 {
                     at.HasBed = true;

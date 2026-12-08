@@ -133,7 +133,7 @@
  {
   "id": "cd_player",
   "name": "CD Player",
-  "description": "CD Player. An electrical device; strip it for parts.",
+  "description": "CD Player. A player and a stack of discs. Kept in a settlement's storage, music with power to play it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "radio",
@@ -174,6 +174,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "music"
+  },
   "salvage": [
    "copper_wire:1"
   ]
@@ -181,7 +184,7 @@
  {
   "id": "cordless_phone",
   "name": "Cordless Phone",
-  "description": "Cordless Phone. An electrical device; strip it for parts.",
+  "description": "Cordless Phone. The line is dead: its use is the board and wire inside.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -269,7 +272,7 @@
  {
   "id": "earbuds",
   "name": "Earbuds",
-  "description": "Earbuds. An electrical device; strip it for parts.",
+  "description": "Earbuds. A quiet hour of music for one. Kept in a settlement's storage, a pair of headphones with a player and power lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -310,6 +313,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "headphones"
+  },
   "salvage": [
    "copper_wire:1"
   ]
@@ -317,7 +323,7 @@
  {
   "id": "electronics_scrap",
   "name": "Electronics Scrap",
-  "description": "Electronics Scrap. An electrical device; strip it for parts.",
+  "description": "Electronics Scrap. Boards and wire to break down for parts.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -459,7 +465,7 @@
  {
   "id": "hair_dryer",
   "name": "Hair Dryer",
-  "description": "Hair Dryer. An electrical device; strip it for parts.",
+  "description": "Hair Dryer. A small luxury. Kept in a settlement's storage, a luxury with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -500,6 +506,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "grooming"
+  },
   "salvage": [
    "copper_wire:1"
   ]
@@ -507,7 +516,7 @@
  {
   "id": "hair_iron",
   "name": "Hair Iron",
-  "description": "Hair Iron. An electrical device; strip it for parts.",
+  "description": "Hair Iron. A small luxury. Kept in a settlement's storage, a luxury with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -548,6 +557,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "grooming"
+  },
   "salvage": [
    "copper_wire:1"
   ]
@@ -666,7 +678,7 @@
  {
   "id": "headphones",
   "name": "Headphones",
-  "description": "Headphones. An electrical device; strip it for parts.",
+  "description": "Headphones. A quiet hour of music for one. Kept in a settlement's storage, a pair of headphones with a player and power lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -707,6 +719,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "headphones"
+  },
   "salvage": [
    "copper_wire:1"
   ]
@@ -714,7 +729,7 @@
  {
   "id": "home_alarm",
   "name": "Home Alarm",
-  "description": "Home Alarm. An electrical device; strip it for parts.",
+  "description": "Home Alarm. No company answers it now: its use is the board and wire inside.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -924,7 +939,7 @@
  {
   "id": "microphone",
   "name": "Microphone",
-  "description": "Microphone. An electrical device; strip it for parts.",
+  "description": "Microphone. Nobody to speak to through it: its use is the wire inside.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -1020,7 +1035,7 @@
  {
   "id": "pager",
   "name": "Pager",
-  "description": "Pager. An electrical device; strip it for parts.",
+  "description": "Pager. No network sends a page now: its use is the board and wire inside.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -1068,8 +1083,8 @@
  },
  {
   "id": "power_bar",
-  "name": "Power Bar",
-  "description": "Power Bar. An electrical device; strip it for parts.",
+  "name": "Power Strip",
+  "description": "Power Strip. A length of good copper wire, once stripped.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -1081,7 +1096,7 @@
   "maxStack": 1,
   "weight": 0.632,
   "maxDurability": 0,
-  "icon": "PB",
+  "icon": "PS",
   "color": "#E8E6E0",
   "art": {
    "shape": "extension_cord",
@@ -1370,7 +1385,7 @@
  {
   "id": "remote",
   "name": "Remote",
-  "description": "Remote. An electrical device; strip it for parts.",
+  "description": "Remote. Nothing left to change the channel on: its use is the board inside.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -1419,7 +1434,7 @@
  {
   "id": "remote_crafted",
   "name": "Crafted Remote",
-  "description": "Crafted Remote. An electrical device; strip it for parts.",
+  "description": "Crafted Remote. A hobby board in a case: its use is the parts.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -1518,7 +1533,7 @@
  {
   "id": "speaker",
   "name": "Speaker",
-  "description": "Speaker. An electrical device; strip it for parts.",
+  "description": "Speaker. Music the whole settlement hears. Kept in a settlement's storage, music with power to play it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -1559,6 +1574,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "music"
+  },
   "salvage": [
    "copper_wire:1"
   ]
@@ -1662,8 +1680,8 @@
  },
  {
   "id": "tv",
-  "name": "TV",
-  "description": "TV. An electrical device; strip it for parts.",
+  "name": "Television",
+  "description": "Television. No station broadcasts any more, but it still plays films and games. Kept in a settlement's storage, a screen with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "television",
@@ -1704,6 +1722,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "screens"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1",
@@ -1712,8 +1733,8 @@
  },
  {
   "id": "tv_antique",
-  "name": "Antique TV",
-  "description": "Antique TV. An electrical device; strip it for parts.",
+  "name": "Old Television",
+  "description": "Old Television. A wooden cabinet set that still shows a film. Kept in a settlement's storage, a screen with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "television",
@@ -1725,7 +1746,7 @@
   "maxStack": 1,
   "weight": 15.852,
   "maxDurability": 0,
-  "icon": "AT",
+  "icon": "OT",
   "color": "#5E6166",
   "art": {
    "shape": "tv",
@@ -1754,6 +1775,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "screens"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1",
@@ -1762,8 +1786,8 @@
  },
  {
   "id": "tv_screen_wide",
-  "name": "Screen Wide TV",
-  "description": "Screen Wide TV. An electrical device; strip it for parts.",
+  "name": "Widescreen Television",
+  "description": "Widescreen Television. A picture as wide as a wall. Kept in a settlement's storage, a screen with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "television",
@@ -1775,7 +1799,7 @@
   "maxStack": 1,
   "weight": 0.527,
   "maxDurability": 0,
-  "icon": "SW",
+  "icon": "WT",
   "color": "#5E6166",
   "art": {
    "shape": "tv",
@@ -1804,6 +1828,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "screens"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -1811,8 +1838,8 @@
  },
  {
   "id": "video_game",
-  "name": "Video Game",
-  "description": "Video Game. An electrical device; strip it for parts.",
+  "name": "Handheld Console",
+  "description": "Handheld Console. A screen of games to pass round, charged from the settlement's power. Kept in a settlement's storage, a screen with power to run it lifts colonists' morale.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "device",
@@ -1824,7 +1851,7 @@
   "maxStack": 1,
   "weight": 0.586,
   "maxDurability": 0,
-  "icon": "VG",
+  "icon": "HC",
   "color": "#E8E6E0",
   "art": {
    "shape": "handheld_console",
@@ -1853,6 +1880,9 @@
     "max": 1
    }
   ],
+  "comfort": {
+   "kind": "screens"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"

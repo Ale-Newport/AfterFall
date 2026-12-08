@@ -1867,7 +1867,7 @@
  {
   "id": "disc_retail",
   "name": "Film on Disc",
-  "description": "Film on Disc. A shop-bought film; it plays in a disc player.",
+  "description": "Film on Disc. A shop-bought film. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -1902,7 +1902,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "films"
+  }
  },
  {
   "id": "dish_cloth",
@@ -8074,7 +8077,7 @@
  {
   "id": "vhs_home",
   "name": "Home Video Tape",
-  "description": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player.",
+  "description": "Home Video Tape. Somebody's birthdays and holidays. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -8109,12 +8112,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "films"
+  }
  },
  {
   "id": "vhs_retail",
   "name": "Film on Video Tape",
-  "description": "Film on Video Tape. A shop-bought film; it plays in a video player.",
+  "description": "Film on Video Tape. A shop-bought film. Kept in a settlement's storage, a film with a screen and power to play it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "media",
@@ -8149,7 +8155,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "films"
+  }
  },
  {
   "id": "violin",

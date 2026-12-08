@@ -1107,14 +1107,49 @@ namespace Afterfall.Tests
                 ComfortKind kind = ComfortStats.KindOf(def.Comfort.Kind);
                 if (kind == null) return $"unknown comfort kind '{def.Comfort.Kind}'";
                 _crate.Storage.ClearAll();
+                Power(false);
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 if (Cheered(kind)) return $"'{kind.Reason}' with nothing in store";
                 if (!_crate.Storage.TryAdd(def.Id, 1, -1, NewItems.StateOf(def))) return "does not fit in the crate";
+                // A kind that is no use without another (films without a screen) gets the other's first item too.
+                if (kind.Needs.Length > 0 && !_crate.Storage.TryAdd(FirstOfKind(kind.Needs), 1)) return $"no room for something of '{kind.Needs}'";
+                if (kind.Powered)
+                {
+                    // Screens and players are no comfort without power; a fuelled generator gives it.
+                    TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
+                    if (Cheered(kind)) return $"'{kind.Reason}' without power";
+                    Power(true);
+                }
                 TestSupport.Run(_s, ColonySystem.MoraleInterval * 1.5, 0.25);
                 bool ok = Cheered(kind);
                 string why = string.Join(", ", _c.MoraleReasons.ConvertAll(m => $"{m.Reason} {m.Points:+0;-0}"));
                 _crate.Storage.ClearAll();
+                Power(false);
                 return ok ? null : $"kept in the crate, the colonist's reasons are {why}, not '{kind.Reason}'";
+            }
+
+            private Structure _generator;
+
+            /// <summary>Builds (once) a generator by the settlement and fuels it, or empties it.</summary>
+            private void Power(bool on)
+            {
+                if (_generator == null)
+                {
+                    if (!on) return;
+                    _generator = TestSupport.Build(_s.World, "generator", _crate.Position + new Vec3(6f, 0f, 0f));
+                }
+                _generator.Generator.Fuel.ClearAll();
+                _generator.Generator.BufferJoules = 0;
+                if (on) _generator.Generator.Fuel.TryAdd("fuel_can", 2);
+                _generator.Enabled = on;
+            }
+
+            private static string FirstOfKind(string kind)
+            {
+                string best = null;
+                foreach (ItemDefinition d in TestSupport.Content.Items.All)
+                    if (d.Comfort?.Kind == kind && (best == null || string.CompareOrdinal(d.Id, best) < 0)) best = d.Id;
+                return best;
             }
         }
 

@@ -418,6 +418,11 @@ namespace Afterfall.Domain.Items
             new ComfortKind("toys", 1f, "toys about the place"),
             new ComfortKind("curios", 1f, "curiosities to look at"),
             new ComfortKind("writing", 1f, "paper and pens"),
+            new ComfortKind("screens", 3f, "a screen to watch in the evenings", true),
+            new ComfortKind("films", 2f, "films to watch", true, "screens"),
+            new ComfortKind("music", 2f, "music to listen to", true),
+            new ComfortKind("headphones", 1f, "headphones for a quiet hour", true, "music"),
+            new ComfortKind("grooming", 1f, "a hair dryer that works", true),
         };
 
         /// <summary>The kind with id <paramref name="id"/>, or null.</summary>
@@ -429,19 +434,31 @@ namespace Afterfall.Domain.Items
         }
     }
 
-    /// <summary>A comfort kind (<see cref="ComfortStats.Kinds"/>): its id, morale points and the reason colonists give.</summary>
+    /// <summary>
+    /// A comfort kind (<see cref="ComfortStats.Kinds"/>): its id, morale points and the reason colonists give; whether it
+    /// needs the settlement to have power (a screen, a music player), and another kind it is no use without (films need a
+    /// screen, headphones a player).
+    /// </summary>
     public sealed class ComfortKind
     {
-        public ComfortKind(string id, float points, string reason)
+        public ComfortKind(string id, float points, string reason, bool powered = false, string needs = "")
         {
             Id = id;
             Points = points;
             Reason = reason;
+            Powered = powered;
+            Needs = needs ?? "";
         }
 
         public string Id { get; }
         public float Points { get; }
         public string Reason { get; }
+        public bool Powered { get; }
+        public string Needs { get; }
+
+        /// <summary>Whether it cheers a settlement with <paramref name="comforts"/> in store and <paramref name="powered"/> or not.</summary>
+        public bool Counts(ICollection<string> comforts, bool powered) =>
+            comforts != null && comforts.Contains(Id) && (!Powered || powered) && (Needs.Length == 0 || comforts.Contains(Needs));
     }
 
     /// <summary>Where an item turns up in the world: a loot context, its weight in that context's pool and the amount.</summary>

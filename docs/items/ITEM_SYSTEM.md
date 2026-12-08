@@ -441,6 +441,16 @@ the kind's points and the colonist names it among their reasons (`ComfortStats.K
 | toys | 1 | toys about the place | dolls, plush animals, toy cars and planes, a hobby horse, a yo-yo, cap guns and caps, building bricks, sparklers, crayons |
 | curios | 1 | curiosities to look at | specimen jars, medals and badges, a meteorite, old skull fragments, a suspicious package |
 | writing | 1 | paper and pens | pens, markers, erasers, correction fluid, a clipboard, a stapler, a hole punch, staples |
+| screens | 3 | a screen to watch in the evenings | televisions (old, ordinary and widescreen), a handheld console; **only while the settlement has power** |
+| films | 2 | films to watch | home videos, films on tape and disc; **with a screen in store and power** |
+| music | 2 | music to listen to | a CD player, a speaker; **with power** |
+| headphones | 1 | headphones for a quiet hour | headphones, earbuds; **with a player in store and power** |
+| grooming | 1 | a hair dryer that works | a hair dryer, a hair iron; **with power** |
+
+The settlement **has power** while any of its power networks has a fuelled generator running or charged batteries
+(`ColonySystem.SettlementPowered`); a powered comfort in store without it is not named, and goes again when the fuel runs
+out. Devices whose network is gone (a pager, a cordless phone, remotes, a microphone, a power strip, a home alarm,
+electronics scrap) are what they are now: boards and wire to break down for parts.
 
 Each kind counts once however many there are, so variety matters more than quantity; a comfort in the survivor's own
 backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:

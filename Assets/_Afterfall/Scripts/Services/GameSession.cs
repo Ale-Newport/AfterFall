@@ -50,6 +50,7 @@ namespace Afterfall.Services
             Zombies = new ZombieSystem(World, Content, Events);
             Threats = new ThreatDirector(World, Content, Events, Zombies);
             Colony = new ColonySystem(World, Content, Events, Construction);
+            Colony.SettlementPowered = SettlementPowered;
             City = new CityInteriors(this);
             Routes = new RoutePlanner(this);
             Zombies.ColonistHit += (id, dmg) => Colony.DamageColonist(id, dmg, "the infected");
@@ -120,6 +121,14 @@ namespace Afterfall.Services
         public TechnologyService Tech { get; }
         public ConstructionService Construction { get; }
         public PowerSystem Power { get; }
+
+        /// <summary>Whether any of the settlement's power networks has a fuelled generator running or charge stored.</summary>
+        public bool SettlementPowered()
+        {
+            foreach (PowerNetworkInfo n in Power.Networks)
+                if (n.CapacityWatts > 0f || n.StoredJoules > 0.0) return true;
+            return false;
+        }
         public MachineSystem Machines { get; }
         public ZombieSystem Zombies { get; }
         public ThreatDirector Threats { get; }

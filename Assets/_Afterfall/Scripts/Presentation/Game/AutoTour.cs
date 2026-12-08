@@ -480,8 +480,9 @@ namespace Afterfall.Presentation
             Time.timeScale = 1f;
             Check(crate.Storage.Count("potato") > 0, $"The colonist harvested the ripe bed into the crate ({crate.Storage.Count("potato")} potatoes)");
 
-            // Comforts in the crate: a deck of cards, a toothbrush and a plate cheer the colonist (games, washing, tableware).
-            foreach (string comfort in new[] { "card_deck", "toothbrush", "plate" }) Grant(crate.Storage, comfort, 1);
+            // Comforts in the crate: a deck of cards, a toothbrush and a plate cheer the colonist (games, washing, tableware),
+            // and a television does only while the settlement has power.
+            foreach (string comfort in new[] { "card_deck", "toothbrush", "plate", "tv" }) Grant(crate.Storage, comfort, 1);
             gc.SetTactical(true);
             gc.CameraRig.Tactical.Focus(town.Site, 20f);
             yield return Seconds(1.5f);
@@ -489,6 +490,11 @@ namespace Afterfall.Presentation
             string[] cheered = { "games for the evenings", "things to wash and groom with", "plates and cutlery" };
             Check(cheered.All(r => survivor.MoraleReasons.Any(m => m.Reason == r)),
                 $"Comforts in the crate cheer {survivor.Name}: {string.Join(", ", survivor.MoraleReasons.Where(m => cheered.Contains(m.Reason)).Select(m => $"{m.Reason} {m.Points:+0;-0}"))}");
+            bool powered = s.SettlementPowered();
+            string screens = ComfortStats.KindOf("screens").Reason;
+            bool watching = survivor.MoraleReasons.Any(m => m.Reason == screens);
+            Check(watching == powered,
+                $"The television in the crate cheers {survivor.Name} only with power: the settlement {(powered ? "has power" : "has no power")}, and '{screens}' is {(watching ? "" : "not ")}among the reasons");
             Check(survivor.MoraleReasons.Count > 0 && survivor.Morale > 0f && !survivor.Striking,
                 $"{survivor.Name}'s morale: {survivor.Morale:0} ({MoraleRules.Describe(survivor.Morale)}), heading for {survivor.MoraleTarget:0}: {string.Join(", ", survivor.MoraleReasons.Select(m => $"{m.Reason} {m.Points:+0;-0}"))}");
             gc.SetTactical(false);
