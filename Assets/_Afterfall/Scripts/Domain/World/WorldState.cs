@@ -114,6 +114,9 @@ namespace Afterfall.Domain.World
         /// <summary>Simulation time of the colony's next job-planning pass (saved for the same reason as the tick phases).</summary>
         public double ColonyNextPlanAt { get; set; }
 
+        /// <summary>Padlocks fitted so far: each new one's lock is named after the count ("padlock 3").</summary>
+        public int PadlocksFitted { get; set; }
+
         public PlayerState Player { get; set; }
         public Dictionary<EntityId, Structure> Structures { get; } = new Dictionary<EntityId, Structure>();
         public List<PowerLink> PowerLinks { get; } = new List<PowerLink>();

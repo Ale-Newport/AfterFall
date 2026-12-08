@@ -267,6 +267,10 @@ namespace Afterfall.Domain.Items
             if (i.WallFinish != null) CheckWallFinish(db, i, who, errors);
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
             if (i.FirstAid != null) CheckFirstAid(i, who, errors);
+            if (i.Padlock != null && i.Padlock.Kind != LockRules.Keyed && i.Padlock.Kind != LockRules.Combination)
+                errors.Add($"{who}: unknown padlock kind '{i.Padlock.Kind}'.");
+            if (i.Latch != null && (i.Latch.Chance <= 0f || i.Latch.Chance > 1f)) errors.Add($"{who}: a latch chance must be above 0 and at most 1.");
+            if (i.Key != null && i.Padlock != null) errors.Add($"{who}: an item cannot be both a key and a padlock.");
         }
 
         /// <summary>The first-aid acts a supply can have, and what it may be limited to.</summary>

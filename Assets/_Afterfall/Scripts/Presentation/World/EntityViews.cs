@@ -190,6 +190,8 @@ namespace Afterfall.Presentation
         // A wall's finish as drawn, and the lining that shows it (FinishLinings).
         private string _finish = "";
         private GameObject _lining;
+        private string _padlock = "";
+        private GameObject _padlockGo;
 
         public bool HoldToInteract => !BuiltComplete;
         public bool PrimaryHarvests => false;
@@ -347,8 +349,6 @@ namespace Afterfall.Presentation
             return null;
         }
 
-        /// <summary>Updates animated state (machine activity, lights) from the domain.</summary>
-        /// <param name="cropForm">How the planted crop looks (<c>SeedStats.Form</c>); null for structures that grow nothing.</param>
         /// <summary>Lines the wall's inside face with its finish (paint, wallpaper, plaster), or takes the lining away.</summary>
         private void SetFinish(string finish)
         {
@@ -366,6 +366,35 @@ namespace Afterfall.Presentation
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
+        /// <summary>
+        /// Hangs the padlock's own item model on the structure (<c>LockRules</c>), or takes it away: on a door, from the leaf
+        /// above the knob on its front; on a store, from the middle of its front (+z, where a locker's doors are), below the lid or at hand height. Decoration: no collider.
+        /// </summary>
+        public void RefreshPadlock(Structure s, ItemCatalog items)
+        {
+            string id = s?.Padlock ?? "";
+            if (id == _padlock) return;
+            _padlock = id;
+            if (_padlockGo != null) Destroy(_padlockGo);
+            _padlockGo = null;
+            if (id.Length == 0 || items == null || !items.TryGet(id, out ItemDefinition item)) return;
+            ItemModelMeshes.Built built = ItemModelMeshes.For(item);
+            if (built == null) return;
+            _padlockGo = new GameObject("Padlock");
+            bool door = Def.IsDoor && _leaf != null;
+            _padlockGo.transform.SetParent(door ? _leaf : transform, false);
+            if (door)
+            {
+                float w = Def.SizeX - StructureModels.DoorHingeInset - 0.055f;
+                _padlockGo.transform.localPosition = new Vector3(w - 0.08f, 1.15f, -(StructureModels.DoorLeafThickness * 0.5f + 0.03f));
+            }
+            else _padlockGo.transform.localPosition = new Vector3(0f, Mathf.Clamp(Def.SizeY - 0.14f, 0.2f, 0.85f), Def.SizeZ * 0.5f + 0.025f);
+            _padlockGo.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
+            _padlockGo.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
+        }
+
+        /// <summary>Updates animated state (machine activity, lights) from the domain.</summary>
+        /// <param name="cropForm">How the planted crop looks (<c>SeedStats.Form</c>); null for structures that grow nothing.</param>
         public void RefreshVisualState(Structure s, float dt, string cropForm = null)
         {
             if (s == null || !s.IsComplete) return;
@@ -471,8 +500,9 @@ namespace Afterfall.Presentation
                 string action = s.Crop.Water < 30f && !s.Crop.Irrigated ? "[E] Water (uses a water bottle) · " : "";
                 return $"{action}{crop} growing {s.Crop.Growth * 100:0}% · {water}{care}{(s.Crop.Water <= 0f && !s.Crop.Irrigated ? " — DRY, not growing" : "")}{own}";
             }
-            if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
-            if (s.Storage != null) return $"[E] Open {Def.Name}{own}";
+            string padlocked = s.StorageLocked ? " (padlocked)" : "";
+            if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
+            if (s.Storage != null) return $"[E] Open {Def.Name}{padlocked}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
             if (s.Heater != null) return $"[E] Tend {Def.Name} — {s.Heater.Status}{own}";
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
@@ -523,6 +553,13 @@ namespace Afterfall.Presentation
                 OpResult fr = !s.Crop.Planted ? gc.Session.PlantCrop(s.Id) : s.Crop.Ready ? gc.Session.HarvestCrop(s.Id) : gc.Session.WaterCrop(s.Id);
                 gc.Toast(fr.Message, fr.Ok ? Severity.Success : Severity.Warning);
                 if (fr.Ok) gc.Player.Act(BodyAction.Harvest, transform.position);
+                return;
+            }
+            if (s.Storage != null && s.StorageLocked && !gc.Session.CanAccess(s.Storage.Id, out string shut))
+            {
+                // A tug at the padlock, and what it needs.
+                gc.Player.Act(BodyAction.Reach, TakePoint(gc.Player.transform.position));
+                gc.Toast(shut, Severity.Warning);
                 return;
             }
             if (s.Storage != null)

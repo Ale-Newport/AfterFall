@@ -776,7 +776,7 @@
  {
   "id": "credit_card",
   "name": "Credit Card",
-  "description": "Credit Card. Worthless now, but stiff and thin enough to slip a spring latch.",
+  "description": "Credit Card. Worthless now, but stiff and thin enough to slip a door's spring latch, now and then.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "toy",
@@ -785,9 +785,9 @@
    "Base.CreditCard"
   ],
   "handling": "light",
-  "maxStack": 10,
+  "maxStack": 1,
   "weight": 0.019,
-  "maxDurability": 0,
+  "maxDurability": 8,
   "icon": "CC",
   "color": "#B03A2E",
   "art": {
@@ -811,7 +811,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "latch": {
+   "chance": 0.35
+  }
  },
  {
   "id": "credit_card_stolen",
@@ -825,9 +828,9 @@
    "Base.CreditCard_Stolen"
   ],
   "handling": "light",
-  "maxStack": 10,
+  "maxStack": 1,
   "weight": 0.018,
-  "maxDurability": 0,
+  "maxDurability": 8,
   "icon": "SC",
   "color": "#2E5E9E",
   "art": {
@@ -851,7 +854,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "latch": {
+   "chance": 0.35
+  }
  },
  {
   "id": "dice_bone",

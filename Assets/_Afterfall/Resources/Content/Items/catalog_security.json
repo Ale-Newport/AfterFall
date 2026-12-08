@@ -2,7 +2,7 @@
  {
   "id": "car_key",
   "name": "Car Key",
-  "description": "Car Key. Opens something somewhere.",
+  "description": "Car Key. Comes with a car, in its glovebox; its label names the car.",
   "category": "Mechanical",
   "family": "security",
   "subcategory": "car_key",
@@ -22,25 +22,12 @@
     "#C9A227"
    ]
   },
-  "loot": [
-   {
-    "in": "office",
-    "weight": 0.2,
-    "min": 1,
-    "max": 1
-   },
-   {
-    "in": "general",
-    "weight": 0.2,
-    "min": 1,
-    "max": 1
-   }
-  ]
+  "key": {}
  },
  {
   "id": "combination_padlock",
   "name": "Combination Padlock",
-  "description": "Combination Padlock. Locks a door or a crate.",
+  "description": "Combination Padlock. No key: whoever knows its three numbers opens it, and your people will.",
   "category": "Mechanical",
   "family": "security",
   "subcategory": "padlock",
@@ -74,12 +61,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "padlock": {
+   "kind": "combination"
+  }
  },
  {
   "id": "key_blank",
   "name": "Key Blank",
-  "description": "Key Blank. Opens something somewhere.",
+  "description": "Key Blank. Cut with a file into a copy of a key you hold.",
   "category": "Mechanical",
   "family": "security",
   "subcategory": "key",
@@ -112,12 +102,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "key": {
+   "blank": true
+  }
  },
  {
   "id": "key_padlock",
   "name": "Key Padlock",
-  "description": "Key Padlock. Locks a door or a crate.",
+  "description": "Key Padlock. A hardened shackle: bolt cutters wear twice as much on it. Its key comes with it.",
   "category": "Mechanical",
   "family": "security",
   "subcategory": "padlock",
@@ -151,12 +144,16 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "padlock": {
+   "kind": "keyed",
+   "hardened": true
+  }
  },
  {
   "id": "padlock",
   "name": "Padlock",
-  "description": "Padlock. Locks a door or a crate.",
+  "description": "Padlock. Goes on a crate, a locker or a door without a lock of its own; its key comes with it.",
   "category": "Mechanical",
   "family": "security",
   "subcategory": "padlock",
@@ -190,6 +187,9 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "padlock": {
+   "kind": "keyed"
+  }
  }
 ]

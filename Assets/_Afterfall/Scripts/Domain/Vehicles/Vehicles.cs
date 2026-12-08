@@ -207,7 +207,13 @@ namespace Afterfall.Domain.Vehicles
         public const string FuelItem = "fuel_can";
         public const float LitresPerCan = 12f;
 
-        public static bool HasKey(Inventory inv, VehicleState v) => inv != null && !string.IsNullOrEmpty(v.LockId) && inv.HasTagged(KeyItem, v.LockId);
+        /// <summary>A car's own key, found in its glovebox or given with a spawned car (any key labelled for the car opens it).</summary>
+        public const string CarKeyItem = "car_key";
+
+        /// <summary>The item a new car key is: a car key where the content has one, else the plain key.</summary>
+        public static string CarKeyFor(ItemCatalog items) => items != null && items.Contains(CarKeyItem) ? CarKeyItem : KeyItem;
+
+        public static bool HasKey(Inventory inv, VehicleState v) => LockRules.HasKey(inv, inv?.Catalog, v.LockId);
 
         /// <summary>Opens the doors for someone outside: with the key it unlocks, without it a locked vehicle stays shut.</summary>
         public static OpResult Enter(VehicleState v, VehicleDefinition def, Inventory keys)

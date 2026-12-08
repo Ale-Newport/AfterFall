@@ -54,6 +54,15 @@ namespace Afterfall.Tests
             Dictionary<string, List<string>> usedBy = UsedBy(db);
 
             GameSession s = TestSupport.NewSession(Seed);
+            // Car keys come with cars: in the glovebox of the world's seeded cars (WorldSeeding).
+            foreach (VehicleState v in s.World.Vehicles.Values)
+                for (int i = 0; v.Glovebox != null && i < v.Glovebox.SlotCount; i++)
+                {
+                    string id = v.Glovebox.GetSlot(i).ItemId;
+                    if (string.IsNullOrEmpty(id) || !db.Items.TryGet(id, out ItemDefinition kd) || kd.Key == null) continue;
+                    if (!sources.TryGetValue(id, out List<string> ks)) sources[id] = ks = new List<string>();
+                    if (!ks.Contains("glovebox")) ks.Add("glovebox");
+                }
             Structure campfire = TestSupport.Build(s.World, "campfire", s.Player.Position + new Vec3(6f, 0f, 0f));
             ZombieState dummy = null;
             Dictionary<string, ItemDefinition> gunFor = GunsByAmmo(db);
@@ -71,6 +80,7 @@ namespace Afterfall.Tests
             var walls = new FinishCorner(s, db, s.Player.Position + new Vec3(-20f, 0f, 0f));
             // One vehicle of each kind beside a fuelled generator, for parts, jacks, pumps and the charger.
             var bay = new VehicleBay(s, db, s.Player.Position + new Vec3(20f, 0f, -20f));
+            var locks = new Locksmith(s, db);
             // Wounds made on the survivor and treated with every supply and instrument.
             var clinic = new Clinic(s, db);
 
@@ -132,6 +142,8 @@ namespace Afterfall.Tests
                 if (def.Tool != null && def.Tool.Can("lift")) Capability(e, "lift", () => bay.LiftWith(def));
                 if (def.Tool != null && def.Tool.Can(VehicleFitRules.InflateAction)) Capability(e, VehicleFitRules.InflateAction, () => bay.PumpWith(def));
                 if (def.Id == VehicleFitRules.ChargerItem) Capability(e, "charge", () => bay.ChargeWith(def));
+            if (LockRules.IsPadlock(def) || def.Key != null || LockRules.IsLatchSlip(def)) Capability(e, "lock", () => locks.Use(def));
+            if (def.Tool != null && def.Tool.Can(LockRules.CutAction)) Capability(e, LockRules.CutAction, () => locks.CutWith(def));
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
                 if (def.Tool != null)
                     foreach (string action in Clinic.Actions)
@@ -1733,6 +1745,165 @@ namespace Afterfall.Tests
                     if (d.FirstAid != null && d.FirstAid.Act == WoundRules.Stitch)
                         return _s.Player.Inventory.TryAdd(d.Id, 1, -1, NewItems.StateOf(d));
                 return false;
+            }
+        }
+
+        /// <summary>
+        /// Locks, away from the other fixtures: every padlock goes on a crate, is locked, opened with its key or code and
+        /// taken off; every key opens a door labelled for it; every key blank is cut into a copy with a file; every card
+        /// slips a door's latch (tried until it gives, a fresh card when one bends); bolt cutters cut a padlock off. The
+        /// survivor goes back where they stood, with an empty backpack, after each.
+        /// </summary>
+        private sealed class Locksmith
+        {
+            private readonly GameSession _s;
+            private readonly ContentDatabase _db;
+            private readonly Vec3 _at;
+            private readonly Structure _crate, _door;
+
+            public Locksmith(GameSession s, ContentDatabase db)
+            {
+                _s = s;
+                _db = db;
+                _at = s.Player.Position + new Vec3(-30f, 0f, 24f);
+                _crate = TestSupport.Build(s.World, "storage_crate", _at + new Vec3(1.4f, 0f, 0f));
+                _door = TestSupport.Build(s.World, "door_interior", _at + new Vec3(0f, 0f, 1.3f));
+                _door.PlayerBuilt = false;
+            }
+
+            /// <summary>Puts a padlock, a key, a key blank or a card to its use.</summary>
+            public string Use(ItemDefinition def) => Away(() =>
+                LockRules.IsPadlock(def) ? Padlock(def) : LockRules.IsBlank(def) ? Copy(def) : LockRules.IsKey(def) ? Open(def) : Slip(def));
+
+            /// <summary>Cuts a padlock off the crate with <paramref name="cutters"/>, and checks they wore.</summary>
+            public string CutWith(ItemDefinition cutters) => Away(() =>
+            {
+                Inventory bag = _s.Player.Inventory;
+                string padlock = FirstPadlock();
+                if (padlock == null) return "there is no padlock to cut";
+                if (!bag.TryAdd(padlock, 1)) return "could not hold the padlock";
+                Rest();
+                OpResult r = _s.FitPadlock(_crate.Id, Slot(bag, padlock));
+                if (!r.Ok) return "the padlock did not go on: " + r.Message;
+                bag.ClearAll();
+                if (!bag.TryAdd(cutters.Id, 1, -1, NewItems.StateOf(cutters))) return "could not hold the cutters";
+                int slot = Slot(bag, cutters.Id);
+                int before = bag.GetSlot(slot).Durability;
+                Rest();
+                r = _s.BreakPadlock(_crate.Id, slot);
+                if (!r.Ok) return "cutting was refused: " + r.Message;
+                if (LockRules.Padlocked(_crate) || _crate.StorageLocked) return "the padlock is still on";
+                if (cutters.HasDurability && (Slot(bag, cutters.Id) < 0 ? 0 : bag.GetSlot(Slot(bag, cutters.Id)).Durability) >= before) return "the cutters did not wear";
+                return null;
+            });
+
+            private string Padlock(ItemDefinition def)
+            {
+                Inventory bag = _s.Player.Inventory;
+                if (!bag.TryAdd(def.Id, 1)) return "could not hold it";
+                Rest();
+                OpResult r = _s.FitPadlock(_crate.Id, Slot(bag, def.Id));
+                if (!r.Ok) return "fitting was refused: " + r.Message;
+                if (_crate.Padlock != def.Id || !_crate.StorageLocked) return "the crate is not padlocked";
+                bool keyed = def.Padlock.Kind == LockRules.Keyed;
+                if (keyed != LockRules.HasKey(bag, _db.Items, _crate.LockId)) return keyed ? "its key did not come with it" : "a combination came with a key";
+                if (keyed == LockRules.ColonistsMayUse(_crate)) return keyed ? "the settlement can still use the crate" : "the settlement does not know the code";
+                if (!_s.CanAccess(_crate.Storage.Id, out string why)) return "its owner could not open it: " + why;
+                Rest();
+                if (!_s.SetPadlock(_crate.Id, false).Ok || _crate.StorageLocked) return "it would not unlock";
+                Rest();
+                r = _s.TakeOffPadlock(_crate.Id);
+                if (!r.Ok) return "it would not come off: " + r.Message;
+                if (bag.Count(def.Id) != 1 || LockRules.Padlocked(_crate)) return "the padlock did not come back";
+                return null;
+            }
+
+            private string Open(ItemDefinition key)
+            {
+                Inventory bag = _s.Player.Inventory;
+                if (!bag.TryAddStack(new ItemStack(key.Id, 1, 0, "sweep lock"))) return "could not hold it";
+                _door.LockId = "sweep lock";
+                _door.DoorOpen = false;
+                _door.DoorLocked = true;
+                OpResult r = DoorRules.Toggle(_door, _db.Building(_door.DefId), bag);
+                if (!r.Ok || _door.DoorLocked || !_door.DoorOpen) return "it did not open the door labelled for it: " + r.Message;
+                return null;
+            }
+
+            private string Copy(ItemDefinition blank)
+            {
+                Inventory bag = _s.Player.Inventory;
+                ItemDefinition file = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (ToolActions.Satisfies(d, LockRules.CopyAction) && (file == null || string.CompareOrdinal(d.Id, file.Id) < 0)) file = d;
+                if (file == null) return "no tool can file";
+                if (!bag.TryAdd(blank.Id, 1) || !bag.TryAdd(file.Id, 1, -1, NewItems.StateOf(file))) return "could not hold the blank and a file";
+                if (!bag.TryAddStack(new ItemStack(DoorRules.KeyItem, 1, 0, "sweep lock"))) return "could not hold a key";
+                Rest();
+                OpResult r = _s.CopyKey(Slot(bag, DoorRules.KeyItem));
+                if (!r.Ok) return "copying was refused: " + r.Message;
+                int keys = 0;
+                for (int i = 0; i < bag.SlotCount; i++)
+                    if (bag.GetSlot(i).Tag == "sweep lock") keys += bag.GetSlot(i).Quantity;
+                if (keys != 2 || bag.Count(blank.Id) != 0) return "no copy was cut from the blank";
+                return null;
+            }
+
+            private string Slip(ItemDefinition card)
+            {
+                Inventory bag = _s.Player.Inventory;
+                _door.LockId = "sweep lock";
+                _door.DoorOpen = false;
+                _door.DoorLocked = true;
+                for (int i = 0; i < 60 && _door.DoorLocked; i++)
+                {
+                    if (Slot(bag, card.Id) < 0 && !bag.TryAdd(card.Id, 1, -1, NewItems.StateOf(card))) return "could not hold it";
+                    Rest();
+                    _s.SlipLatch(_door.Id, Slot(bag, card.Id));
+                }
+                return _door.DoorLocked ? "sixty tries never slipped the latch" : null;
+            }
+
+            private string FirstPadlock()
+            {
+                string best = null;
+                foreach (ItemDefinition d in _db.Items.All)
+                    if (LockRules.IsPadlock(d) && d.Padlock.Kind == LockRules.Keyed && (best == null || string.CompareOrdinal(d.Id, best) < 0)) best = d.Id;
+                return best;
+            }
+
+            /// <summary>Runs <paramref name="act"/> standing by the crate and the door, then leaves everything as it was.</summary>
+            private string Away(Func<string> act)
+            {
+                Vec3 was = _s.Player.Position;
+                _s.Player.Position = _at;
+                _s.Player.Inventory.ClearAll();
+                try
+                {
+                    return act();
+                }
+                finally
+                {
+                    _s.Player.Inventory.ClearAll();
+                    _crate.Padlock = "";
+                    _crate.PadlockCode = "";
+                    _crate.LockId = "";
+                    _crate.StorageLocked = false;
+                    _door.LockId = "";
+                    _door.DoorLocked = false;
+                    _door.DoorOpen = false;
+                    _s.Player.Position = was;
+                    _s.Player.NextActionTime = 0;
+                }
+            }
+
+            private void Rest() => _s.Player.NextActionTime = 0;
+
+            private static int Slot(Inventory bag, string id)
+            {
+                for (int i = 0; i < bag.SlotCount; i++)
+                    if (bag.GetSlot(i).ItemId == id) return i;
+                return -1;
             }
         }
     }

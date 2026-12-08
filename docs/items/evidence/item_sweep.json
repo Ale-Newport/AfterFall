@@ -5778,7 +5778,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "cut_lock"
       ],
       "sources": [
         "loot:barn",
@@ -10909,10 +10910,11 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
-        "loot:general",
-        "loot:office"
+        "glovebox"
       ],
       "usedBy": [],
       "errors": []
@@ -14115,7 +14117,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
         "loot:general",
         "loot:toolbox"
@@ -15471,7 +15475,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -15484,7 +15490,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
         "loot:general",
         "loot:wardrobe"
@@ -29153,7 +29161,9 @@
       "inventory": true,
       "save": true,
       "integrated": false,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [],
       "usedBy": [],
       "errors": []
@@ -29163,7 +29173,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
         "loot:general",
         "loot:office"
@@ -29193,7 +29205,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
         "loot:general",
         "loot:toolbox"
@@ -35553,7 +35567,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "lock"
+      ],
       "sources": [
         "loot:general",
         "loot:toolbox"

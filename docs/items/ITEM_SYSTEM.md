@@ -382,6 +382,29 @@ treat (`GameController.TreatWound`: head bowed over the wound, `BodyAction.Treat
 The boxes of suture needles and tongue depressors are opened into needles and sticks. The sweep's `Clinic` makes a
 wound for every supply and instrument action and treats it.
 
+## Locks and keys
+
+`LockRules` (`Domain/Items/Locks.cs`). A **padlock** (`padlock`: keyed or combination, a hardened shackle) goes on a
+store (a crate, a chest, a locker) or a door without a lock of its own, from the backpack ("Padlock the crate" for the
+door or store in reach; a hand to it, the padlock on at the contact moment). The structure takes a lock name
+("padlock 3", counted in `WorldState.PadlocksFitted`) and is locked; a keyed padlock's key, labelled with it, goes into
+the backpack, and a combination gets three digits the survivor and the settlement know. The padlock hangs on the door's
+leaf above the knob or on the store's front, as its own item model.
+
+| | Keyed padlock | Combination padlock |
+|---|---|---|
+| The survivor opens the store | with its key in the backpack | always (they know the code) |
+| Colonists take from or store in it | no, while it is locked | yes |
+| Colonists pass a padlocked door | only one carrying its key (they lock it behind them) | yes |
+
+The backpack shows the padlock on a door or store in reach, with Unlock or Lock and "Take the padlock off" (its key goes
+with it) for whoever can open it. **Bolt cutters** (`cut_lock`) cut any padlock off and ruin it, wearing twice on a
+hardened shackle; a **crowbar** (`pry`) prises the hasp off, heard 25 m away. A door's own lock has no shackle to cut. A
+**credit card** (`latch`, 35 %) slips the spring latch of a locked door with its own lock now and then; each try wears the
+card. A **key blank** (`key`, blank) and a file cut a copy of a key in the backpack. Any item with `key` opens the lock its
+label names: the plain key, a car key or a copy. **Car keys** come with cars, in the glovebox or with a spawned car
+(`VehicleRules.CarKeyItem`); they are not loot. A key found in a flat for a car parked outside is a plain key labelled for it. Padlocks, their codes and their lock names are saved with the structure.
+
 ## Comforts
 
 Household odds and ends that have no other use make a settlement feel lived in. An item's `comfort` block names its kind;

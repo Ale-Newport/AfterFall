@@ -242,6 +242,15 @@ namespace Afterfall.Domain.Items
         /// <summary>A first-aid supply: what it does to a wound (dress, disinfect, antibiotic, stitch, splint); null if it is not one.</summary>
         public Afterfall.Domain.Survival.FirstAidStats FirstAid { get; set; }
 
+        /// <summary>A padlock: keyed or a combination (<c>LockRules</c>); null otherwise.</summary>
+        public PadlockStats Padlock { get; set; }
+
+        /// <summary>A key (its tag names the lock it opens) or a key blank; null otherwise.</summary>
+        public KeyStats Key { get; set; }
+
+        /// <summary>Something that slips a door's spring latch (a credit card); null otherwise.</summary>
+        public LatchStats Latch { get; set; }
+
         /// <summary>
         /// The defensive structure it is set up as from the backpack (a folding barricade unfolded across a gap), packed up
         /// whole again (<c>CampRules.BuildingFor</c>); empty otherwise.

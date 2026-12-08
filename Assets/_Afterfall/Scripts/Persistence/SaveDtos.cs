@@ -165,6 +165,9 @@ namespace Afterfall.Persistence
         public bool DoorOpen { get; set; }
         public bool DoorLocked { get; set; }
         public string LockId { get; set; } = "";
+        public string Padlock { get; set; } = "";
+        public string PadlockCode { get; set; } = "";
+        public bool StorageLocked { get; set; }
         public string SeedKey { get; set; } = "";
         public bool Touched { get; set; }
         public string SourceItem { get; set; } = "";
@@ -383,6 +386,7 @@ namespace Afterfall.Persistence
         public ulong WeatherRngState { get; set; }
         public Dictionary<string, double> TickPhases { get; set; }
         public double ColonyNextPlanAt { get; set; }
+        public int PadlocksFitted { get; set; }
         public PlayerDto Player { get; set; }
         public List<StructureDto> Structures { get; set; } = new List<StructureDto>();
         public List<long[]> PowerLinks { get; set; } = new List<long[]>();

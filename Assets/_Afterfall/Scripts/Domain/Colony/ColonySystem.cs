@@ -1830,7 +1830,8 @@ namespace Afterfall.Domain.Colony
             foreach (EntityId id in _world.SortedStructureIds())
             {
                 Structure s = _world.Structures[id];
-                if (s.PlayerBuilt && s.IsComplete && s.Storage != null && !s.IsGear) list.Add(s);
+                // A keyed padlock keeps the settlement out; they know a combination.
+                if (s.PlayerBuilt && s.IsComplete && s.Storage != null && !s.IsGear && LockRules.ColonistsMayUse(s)) list.Add(s);
             }
             return list;
         }

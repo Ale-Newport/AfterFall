@@ -1099,7 +1099,7 @@ namespace Afterfall.Presentation
             k.Span(S.Paint, new Vector3(0.12f, sy + 0.02f, 0.06f), new Vector3(0.18f, sy + 0.05f, 0.062f), red);
         }
 
-        /// <summary>Steel locker pair: two doors with louvred vents, lift handles, number plates and a padlock.</summary>
+        /// <summary>Steel locker pair: two doors with louvred vents, lift handles and number plates (a padlock hangs on it only when it has one).</summary>
         public static void Locker(StructureKit k, float sx, float sy, float sz, Color color)
         {
             float hx = sx * 0.5f, hz = sz * 0.5f;
@@ -1124,10 +1124,6 @@ namespace Afterfall.Presentation
                 k.Span(S.Paint, new Vector3(xc - 0.02f, sy - 0.082f, hz), new Vector3(xc + 0.02f, sy - 0.068f, hz + 0.001f), slot);
             }
             if (!k.Detail) return;
-            Color brass = Rel(new Color(0.72f, 0.58f, 0.28f), StructurePalette.Metal);
-            Vector3 lockP = new Vector3(-0.055f, sy * 0.5f - 0.13f, hz + 0.018f);
-            k.Span(S.Metal, lockP - new Vector3(0.022f, 0.025f, 0.008f), lockP + new Vector3(0.022f, 0.02f, 0.008f), brass, 0.005f);
-            k.Tube(S.Metal, new[] { lockP + new Vector3(-0.013f, 0.02f, 0f), lockP + new Vector3(-0.013f, 0.045f, 0f), lockP + new Vector3(0f, 0.058f, 0f), lockP + new Vector3(0.013f, 0.045f, 0f), lockP + new Vector3(0.013f, 0.02f, 0f) }, 0.004f, 5, T(0.8f));
             for (int i = 0; i < 3; i++)
             {
                 float x = -hx + 0.05f + k.Rand(50 + i) * (sx - 0.15f), w = 0.03f + k.Rand(60 + i) * 0.05f;

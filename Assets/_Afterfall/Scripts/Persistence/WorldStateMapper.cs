@@ -36,6 +36,7 @@ namespace Afterfall.Persistence
                 WeatherRngState = w.WeatherRng.State,
                 TickPhases = new Dictionary<string, double>(w.TickPhases),
                 ColonyNextPlanAt = w.ColonyNextPlanAt,
+                PadlocksFitted = w.PadlocksFitted,
                 Player = ToDto(w.Player),
                 Threat = w.Threat,
                 Weather = w.Weather,
@@ -159,6 +160,9 @@ namespace Afterfall.Persistence
                 DoorOpen = s.DoorOpen,
                 DoorLocked = s.DoorLocked,
                 LockId = s.LockId,
+                Padlock = s.Padlock ?? "",
+                PadlockCode = s.PadlockCode ?? "",
+                StorageLocked = s.StorageLocked,
                 SeedKey = s.SeedKey,
                 Touched = s.Touched,
                 SourceItem = s.SourceItem ?? "",
@@ -231,6 +235,7 @@ namespace Afterfall.Persistence
             if (dto.WeatherRngState != 0) w.WeatherRng.State = dto.WeatherRngState;
             foreach (KeyValuePair<string, double> kv in dto.TickPhases ?? new Dictionary<string, double>()) w.TickPhases[kv.Key] = kv.Value;
             w.ColonyNextPlanAt = dto.ColonyNextPlanAt;
+            w.PadlocksFitted = dto.PadlocksFitted;
             w.Layout = layout;
 
             if (dto.Player != null)
@@ -288,6 +293,9 @@ namespace Afterfall.Persistence
                     DoorOpen = sd.DoorOpen,
                     DoorLocked = sd.DoorLocked,
                     LockId = sd.LockId ?? "",
+                    Padlock = sd.Padlock ?? "",
+                    PadlockCode = sd.PadlockCode ?? "",
+                    StorageLocked = sd.StorageLocked,
                     SeedKey = sd.SeedKey ?? "",
                     Touched = sd.Touched,
                     SourceItem = sd.SourceItem ?? "",

@@ -154,6 +154,9 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _wornList;
         private string _wornShown;
         private readonly Label _woundsInfo;
+        private readonly Label _lockInfo;
+        private readonly VisualElement _lockRow;
+        private string _lockShown;
 
         public InventoryWindow(UiManager ui, GameController gc, bool craftingFocus) : base(ui, gc, "Backpack & Crafting")
         {
@@ -170,6 +173,8 @@ namespace Afterfall.Presentation.UI
             _wornInfo = left.Put(UiKit.Text("", "muted"));
             _wornList = left.Put(UiKit.Div("row", "wrap-row"));
             _woundsInfo = left.Put(UiKit.Text("", "wrap"));
+            _lockInfo = left.Put(UiKit.Text("", "wrap"));
+            _lockRow = left.Put(UiKit.Div("row", "wrap-row"));
             var detail = left.Put(UiKit.Div("row", "item-detail"));
             detail.style.alignItems = Align.FlexStart;
             _detailIcon = detail.Put(UiKit.ItemIcon(null, "icon-64"));
@@ -306,6 +311,71 @@ namespace Afterfall.Presentation.UI
             foreach (Wound w in vitals.Wounds) wounds.Add("• " + WoundRules.Describe(w));
             _woundsInfo.text = wounds.Count == 0 ? "" : "Wounds (select a dressing, a remedy or an instrument to treat one):\n" + string.Join("\n", wounds);
             UiKit.Show(_woundsInfo, wounds.Count > 0);
+            RefreshLock(items);
+        }
+
+        /// <summary>The padlock on a door or store in reach: its state, and unlock, lock and take-off buttons for whoever can open it.</summary>
+        private void RefreshLock(ItemCatalog items)
+        {
+            Structure t = Gc.LockTarget((s, def) => LockRules.Padlocked(s));
+            BuildingDefinition def = t != null ? Gc.Session.Content.Building(t.DefId) : null;
+            bool open = t != null && LockRules.CanOpen(t, Gc.Session.Player.Inventory, items);
+            string key = t == null ? "" : $"{t.Id}|{t.Padlock}|{LockRules.IsLocked(t, def)}|{open}";
+            UiKit.Show(_lockInfo, t != null);
+            UiKit.Show(_lockRow, t != null);
+            if (key == _lockShown) return;
+            _lockShown = key;
+            _lockRow.Clear();
+            if (t == null) return;
+            string what = def.Name.ToLowerInvariant();
+            _lockInfo.text = $"On the {what}: {LockRules.Describe(t, def, items)}" + (open ? "" : ". You have no key to it: bolt cutters or a crowbar would take it off.");
+            if (!open) return;
+            EntityId id = t.Id;
+            bool locked = LockRules.IsLocked(t, def);
+            _lockRow.Add(UiKit.Btn(locked ? "Unlock" : "Lock", () => Report(Gc.SetPadlock(id, !locked)), "btn--small"));
+            _lockRow.Add(UiKit.Btn("Take the padlock off", () => Report(Gc.TakeOffPadlock(id)), "btn--small"));
+        }
+
+        /// <summary>A lock item's buttons depend on the door or store in reach and, for a key, on a blank and a file at hand.</summary>
+        private string LockKey(ItemDefinition d, int slot)
+        {
+            if (!LockRules.IsPadlock(d) && !LockRules.IsLatchSlip(d) && !LockRules.IsKey(d) && !BreaksLocks(d)) return "";
+            return "|l" + (LockActionTarget(d)?.Id.ToString() ?? "-") + (LockRules.IsKey(d) ? Gc.Session.CopyKeyProblem(slot) : "");
+        }
+
+        private static bool BreaksLocks(ItemDefinition d) => d.Tool != null && (d.Tool.Can(LockRules.CutAction) || d.Tool.Can(LockRules.PryAction));
+
+        /// <summary>The door or store in reach the selected item would work on: padlock it, cut or prise its padlock, slip its latch.</summary>
+        private Structure LockActionTarget(ItemDefinition d)
+        {
+            if (LockRules.IsPadlock(d)) return Gc.LockTarget((s, def) => LockRules.FitProblem(s, def).Length == 0);
+            if (BreaksLocks(d)) return Gc.LockTarget((s, def) => LockRules.Padlocked(s));
+            if (LockRules.IsLatchSlip(d)) return Gc.LockTarget((s, def) => def.IsDoor && s.DoorLocked && !LockRules.Padlocked(s));
+            return null;
+        }
+
+        /// <summary>Padlock a door or store in reach, cut or prise a padlock off, slip a latch, copy a key.</summary>
+        private void LockActions(ItemDefinition d, int slot)
+        {
+            Structure t = LockActionTarget(d);
+            if (t != null)
+            {
+                EntityId id = t.Id;
+                string what = DoorRules.IsDoor(t, Gc.Session.Content.Building(t.DefId)) && !string.IsNullOrEmpty(t.LockId) && !LockRules.Padlocked(t)
+                    ? DoorRules.LockName(t) : "the " + (Gc.Session.Content.Building(t.DefId)?.Name ?? "store").ToLowerInvariant();
+                if (LockRules.IsPadlock(d)) _detailActions.Add(UiKit.Btn($"Padlock {what}", () => Report(Gc.FitPadlock(id, slot)), "btn--small"));
+                else if (BreaksLocks(d))
+                    _detailActions.Add(UiKit.Btn($"{(d.Tool.Can(LockRules.CutAction) ? "Cut" : "Prise")} the padlock off {what}", () => Report(Gc.BreakPadlock(id, slot)), "btn--small"));
+                else _detailActions.Add(UiKit.Btn($"Slip the latch of {what}", () => Report(Gc.SlipLatch(id, slot)), "btn--small"));
+            }
+            if (LockRules.IsKey(d) && !string.IsNullOrEmpty(Gc.Session.Player.Inventory.GetSlot(slot).Tag))
+            {
+                string problem = Gc.Session.CopyKeyProblem(slot);
+                Button copy = UiKit.Btn("Copy the key", () => Report(Gc.Session.CopyKey(slot)), "btn--small");
+                copy.SetEnabled(problem.Length == 0);
+                copy.tooltip = problem;
+                _detailActions.Add(copy);
+            }
         }
 
         /// <summary>"Dress the cut on your left forearm": what the item would do to the wound.</summary>
@@ -452,6 +522,7 @@ namespace Afterfall.Presentation.UI
                 string wallName = (Gc.Session.Content.Building(wall.DefId)?.Name ?? "wall").ToLowerInvariant();
                 _detailActions.Add(UiKit.Btn($"{WallFinishRules.Verb(d.WallFinish)} the {wallName}", () => Report(Gc.FinishWall(wallId, slot)), "btn--small"));
             }
+            LockActions(d, slot);
             if (WoundRules.IsFirstAid(d))
                 for (int w = 0, shown = 0; w < Gc.Session.Wounds.Count && shown < 4; w++)
                 {
@@ -551,7 +622,7 @@ namespace Afterfall.Presentation.UI
             string firstAid = WoundRules.Explain(d);
             if (firstAid.Length > 0) lines.Add(firstAid);
             _detailText.text = string.Join("\n", lines);
-            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d) + WoundKey(d);
+            string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d) + WoundKey(d) + LockKey(d, _selected);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
             {
                 _detailActions.Clear();

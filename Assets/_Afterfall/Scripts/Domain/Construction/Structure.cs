@@ -49,6 +49,15 @@ namespace Afterfall.Domain.Construction
         /// <summary>Doors: the lock's name, shared with the key that opens it ("" = no lock).</summary>
         public string LockId { get; set; } = "";
 
+        /// <summary>The padlock on it (an item id, <c>LockRules</c>), or "": its lock name is <see cref="LockId"/>.</summary>
+        public string Padlock { get; set; } = "";
+
+        /// <summary>A combination padlock's three digits, known to the survivor and the settlement; "" for a keyed one.</summary>
+        public string PadlockCode { get; set; } = "";
+
+        /// <summary>A store held shut by its padlock (doors use <see cref="DoorLocked"/>).</summary>
+        public bool StorageLocked { get; set; }
+
         /// <summary>
         /// Stable key of the layout seed that created this world structure ("" for older content and
         /// player builds). Lets content added to the world later be created in existing saves once.

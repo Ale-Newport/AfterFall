@@ -496,6 +496,7 @@
     "name": "Key",
     "description": "Opens one particular lock; the label says which.",
     "category": "Salvaged",
+    "key": {},
     "maxStack": 1,
     "weight": 0.02,
     "icon": "KY",

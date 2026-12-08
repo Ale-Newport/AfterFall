@@ -24,7 +24,8 @@ namespace Afterfall.Domain.Construction
         /// <summary>Open, or broken off its hinges: people and the infected can pass.</summary>
         public static bool IsPassable(Structure s, BuildingDefinition def) => s.DoorOpen || IsBroken(s, def);
 
-        public static bool HasKey(Inventory inv, Structure s) => inv != null && !string.IsNullOrEmpty(s.LockId) && inv.HasTagged(KeyItem, s.LockId);
+        /// <summary>Whether someone with <paramref name="inv"/> can open the door's lock: any key labelled for it, or a padlock code they know.</summary>
+        public static bool HasKey(Inventory inv, Structure s) => LockRules.CanOpen(s, inv, inv?.Catalog);
 
         /// <summary>
         /// Opens or closes a door. A locked door opens only for someone holding its key (which
@@ -45,7 +46,7 @@ namespace Afterfall.Domain.Construction
                 s.DoorLocked = false;
                 s.DoorOpen = true;
                 s.Touched = true; // a seeded door no longer as it was made
-                return OpResult.Success($"Unlocked {LockName(s)} with its key and opened the door.");
+                return OpResult.Success($"Unlocked {LockName(s)} with its {(LockRules.KnowsCode(s) ? "code" : "key")} and opened the door.");
             }
             s.DoorOpen = true;
             return OpResult.Success($"{def.Name} opened.");
@@ -69,11 +70,12 @@ namespace Afterfall.Domain.Construction
         /// A colonist opening a door on their way: only unlocked, closed, intact doors. Returns a
         /// reason when they cannot (for the colonist's recent problems).
         /// </summary>
-        public static OpResult OpenForColonist(Structure s, BuildingDefinition def)
+        public static OpResult OpenForColonist(Structure s, BuildingDefinition def, Inventory carry = null)
         {
             if (!IsDoor(s, def)) return OpResult.Fail("not_door", "That is not a door.");
             if (IsPassable(s, def)) return OpResult.Success();
-            if (s.DoorLocked) return OpResult.Fail("locked", $"the door to {LockName(s)} is locked");
+            // A combination they know, or the key in their hands: they pass and it locks again when the door shuts.
+            if (s.DoorLocked && !HasKey(carry, s)) return OpResult.Fail("locked", $"the door to {LockName(s)} is locked");
             s.DoorOpen = true;
             return OpResult.Success();
         }

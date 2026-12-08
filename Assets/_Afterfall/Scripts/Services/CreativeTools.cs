@@ -278,7 +278,7 @@ namespace Afterfall.Services
             v.Known = true;
             v.DebugSpawned = true;
             World.AddVehicle(v);
-            if (options.GiveKey) _session.Player.Inventory.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, 1, 0, v.LockId));
+            if (options.GiveKey) _session.Player.Inventory.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(_session.Content.Items), 1, 0, v.LockId));
             vehicle = v;
             return OpResult.Success($"Spawned a {def.Name.ToLowerInvariant()}{(options.GiveKey ? " (its key is in your backpack)" : "")}.");
         }

@@ -2594,11 +2594,11 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.CannedRoe,food,Food,,yes,food,seafood,food.canned_roe,,freshness;cook_state;temperature;portion,item,2,0,1,0,0,,generated/items/food.txt,local-scripts,canned_roe,TESTED
 42.22.2,Base.CannedRoe_Open,food,Food,,yes,food,seafood,food.canned_roe,state=open,freshness;temperature;portion,item,0,0,1,0,0,,generated/items/food.txt,local-scripts,canned_roe,TESTED
 42.22.2,Base.Key1,key,Security,,yes,security,key,security.key1,,,item,0,1,1,0,73,bedroom;garage;kitchen;library;medical;police;store_food;workshop,generated/items/key.txt,local-scripts,key,IMPLEMENTED
-42.22.2,Base.Key_Blank,key,Security,,yes,security,key,security.key_blank,,,item,1,0,0,0,3,garage;workshop,generated/items/key.txt,local-scripts,key_blank,VISUALIZED
-42.22.2,Base.CombinationPadlock,key,Security,,yes,security,padlock,security.combination_padlock,,,item,0,0,0,0,36,bedroom;garage;kitchen;police;store_food;workshop,generated/items/key.txt,local-scripts,combination_padlock,VISUALIZED
-42.22.2,Base.KeyPadlock,key,Security,,yes,security,padlock,security.key_padlock,,,item,0,0,0,0,0,,generated/items/key.txt,local-scripts,key_padlock,VISUALIZED
-42.22.2,Base.Padlock,key,Security,,yes,security,padlock,security.padlock,,,item,0,0,0,0,41,bedroom;garage;kitchen;police;store_food;workshop,generated/items/key.txt,local-scripts,padlock,VISUALIZED
-42.22.2,Base.CarKey,key,Security,,yes,security,car_key,security.car_key,,,item,0,0,0,0,74,bedroom;garage;kitchen;library;medical;police;store_food;workshop,generated/items/key.txt,local-scripts,car_key,VISUALIZED
+42.22.2,Base.Key_Blank,key,Security,,yes,security,key,security.key_blank,,,item,1,0,0,0,3,garage;workshop,generated/items/key.txt,local-scripts,key_blank,TESTED
+42.22.2,Base.CombinationPadlock,key,Security,,yes,security,padlock,security.combination_padlock,,,item,0,0,0,0,36,bedroom;garage;kitchen;police;store_food;workshop,generated/items/key.txt,local-scripts,combination_padlock,TESTED
+42.22.2,Base.KeyPadlock,key,Security,,yes,security,padlock,security.key_padlock,,,item,0,0,0,0,0,,generated/items/key.txt,local-scripts,key_padlock,TESTED
+42.22.2,Base.Padlock,key,Security,,yes,security,padlock,security.padlock,,,item,0,0,0,0,41,bedroom;garage;kitchen;police;store_food;workshop,generated/items/key.txt,local-scripts,padlock,TESTED
+42.22.2,Base.CarKey,key,Security,,yes,security,car_key,security.car_key,,,item,0,0,0,0,74,bedroom;garage;kitchen;library;medical;police;store_food;workshop,generated/items/key.txt,local-scripts,car_key,TESTED
 42.22.2,Base.SmithingMag1,literature,RecipeResource,,yes,literature,recipe_magazine,literature.smithing_mag,number=1,read_progress,item,2,0,0,0,30,bedroom;camping;garage;library;police;store_food;workshop,generated/items/literature.txt,local-scripts,smithing_mag,TESTED
 42.22.2,Base.SmithingMag2,literature,RecipeResource,,yes,literature,recipe_magazine,literature.smithing_mag,number=2,read_progress,item,2,0,0,0,32,bedroom;camping;garage;library;police;store_food;workshop,generated/items/literature.txt,local-scripts,smithing_mag,TESTED
 42.22.2,Base.SmithingMag3,literature,RecipeResource,,yes,literature,recipe_magazine,literature.smithing_mag,number=3,read_progress,item,2,0,0,0,30,bedroom;camping;garage;library;police;store_food;workshop,generated/items/literature.txt,local-scripts,smithing_mag,TESTED
@@ -4204,8 +4204,8 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.Cork,normal,Junk,,yes,salvage,misc,salvage.cork,,,item,0,0,1,0,2,bedroom,generated/items/normal.txt,local-scripts,cork,TESTED
 42.22.2,Base.CorpseFemale,normal,Corpse,,yes,internal,corpse,internal.corpse,fit=female,,internal,0,0,0,0,4,garage,generated/items/normal.txt,local-scripts,,OUT_OF_SCOPE
 42.22.2,Base.CorpseMale,normal,Corpse,,yes,internal,corpse,internal.corpse,fit=male,,internal,0,0,0,0,4,garage,generated/items/normal.txt,local-scripts,,OUT_OF_SCOPE
-42.22.2,Base.CreditCard,normal,Junk,,yes,salvage,toy,salvage.credit_card,,,item,0,0,0,0,42,bedroom;garage;kitchen;library;police;store_food;workshop,generated/items/normal.txt,local-scripts,credit_card,VISUALIZED
-42.22.2,Base.CreditCard_Stolen,normal,Junk,,yes,salvage,toy,salvage.credit_card_stolen,,,item,0,0,0,0,2,library,generated/items/normal.txt,local-scripts,credit_card_stolen,VISUALIZED
+42.22.2,Base.CreditCard,normal,Junk,,yes,salvage,toy,salvage.credit_card,,,item,0,0,0,0,42,bedroom;garage;kitchen;library;police;store_food;workshop,generated/items/normal.txt,local-scripts,credit_card,TESTED
+42.22.2,Base.CreditCard_Stolen,normal,Junk,,yes,salvage,toy,salvage.credit_card_stolen,,,item,0,0,0,0,2,library,generated/items/normal.txt,local-scripts,credit_card_stolen,TESTED
 42.22.2,Base.Doily,normal,Household,,yes,household,misc,household.doily,,,item,0,0,1,0,7,bedroom;kitchen,generated/items/normal.txt,local-scripts,doily,TESTED
 42.22.2,Base.Frame,normal,Junk,,yes,salvage,decor,salvage.frame,,,item,0,0,0,0,2,library,generated/items/normal.txt,local-scripts,frame,TESTED
 42.22.2,Base.LanternGlass,normal,Material,,yes,construction_material,glass,construction_material.lantern,material=glass,,item,1,0,1,0,0,,generated/items/normal.txt,local-scripts,lantern_glass,TESTED
@@ -4838,7 +4838,7 @@ ref_version,ref_id,ref_item_type,ref_display_category,hidden,has_display_name,fa
 42.22.2,Base.BaseballBat_RakeHead,weapon,WeaponCrafted,,yes,melee_weapon,bat,melee_weapon.baseball_bat_rake_head,,condition,item,1,7,1,0,2,,generated/items/weapon.txt,local-scripts,baseball_bat_rake_head,TESTED
 42.22.2,Base.BaseballBat_ScrapSheet,weapon,WeaponCrafted,,yes,melee_weapon,bat,melee_weapon.baseball_bat_sheet,material=scrap,condition,item,1,7,1,0,1,,generated/items/weapon.txt,local-scripts,baseball_bat_sheet_scrap,TESTED
 42.22.2,Base.BaseballBat_Spiked,weapon,WeaponCrafted,,yes,melee_weapon,bat,melee_weapon.baseball_bat,make=spiked,condition,item,0,7,1,0,0,,generated/items/weapon.txt,local-scripts,baseball_bat_spiked,TESTED
-42.22.2,Base.BoltCutters,weapon,ToolWeapon,,yes,tool,pliers,tool.bolt_cutters,,condition,item,2,20,0,0,37,bedroom;camping;garage;kitchen;police;workshop,generated/items/weapon.txt,local-scripts,bolt_cutters,VISUALIZED
+42.22.2,Base.BoltCutters,weapon,ToolWeapon,,yes,tool,pliers,tool.bolt_cutters,,condition,item,2,20,0,0,37,bedroom;camping;garage;kitchen;police;workshop,generated/items/weapon.txt,local-scripts,bolt_cutters,TESTED
 42.22.2,Base.Broom,weapon,HouseholdWeapon,,yes,melee_weapon,polearm_tool,melee_weapon.broom,,condition,item,3,7,0,0,6,bedroom;store_food;workshop,generated/items/weapon.txt,local-scripts,broom,TESTED
 42.22.2,Base.Broom_Twig,weapon,HouseholdWeapon,,yes,melee_weapon,polearm_tool,melee_weapon.broom_twig,,condition,item,2,7,1,0,4,bedroom;kitchen,generated/items/weapon.txt,local-scripts,broom_twig,TESTED
 42.22.2,Base.Broom_BarbedWire,weapon,WeaponCrafted,,yes,melee_weapon,polearm_tool,melee_weapon.broom_barbed_wire,,condition,item,2,7,1,0,1,,generated/items/weapon.txt,local-scripts,broom_barbed_wire,TESTED

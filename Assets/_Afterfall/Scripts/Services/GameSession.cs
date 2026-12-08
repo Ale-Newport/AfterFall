@@ -759,7 +759,7 @@ namespace Afterfall.Services
         {
             if (!World.Colonists.TryGetValue(colonistId, out var c) || !World.Structures.TryGetValue(doorId, out Structure s)) return OpResult.Fail("missing", "");
             if (Vec3.DistanceXZ(c.Position, s.Position) > 3.5f) return OpResult.Fail("too_far", "");
-            return DoorRules.OpenForColonist(s, Content.Building(s.DefId));
+            return DoorRules.OpenForColonist(s, Content.Building(s.DefId), c.Carry);
         }
 
         /// <summary>Closes a door that a colonist opened once nobody is passing (presentation decides when).</summary>
@@ -791,6 +791,11 @@ namespace Afterfall.Services
             {
                 pos = s.Position;
                 extra = FootprintRadius(s);
+                if (s.StorageLocked && !LockRules.CanOpen(s, Player.Inventory, Content.Items))
+                {
+                    reason = $"Padlocked. It needs the key to {s.LockId}, or bolt cutters.";
+                    return false;
+                }
             }
             else if (World.Drops.TryGetValue(owner, out WorldDrop d)) pos = d.Position;
             else if (World.Vehicles.TryGetValue(owner, out Afterfall.Domain.Vehicles.VehicleState veh))

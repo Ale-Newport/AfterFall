@@ -141,6 +141,11 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **First aid.** Dress a cut, clean a wound before it goes bad, stitch a gash with a needle and a holder, pull glass out with tweezers, splint a broken leg to walk again; antibiotics or a herbal poultice for an infection, a scalpel to lance one, a stethoscope to catch one early.
 - **Choices.** A survivor with no needle can still live through a gash: dressed, it clots in the end. Infection is the slow danger of wounds left dirty.
 
+## 11k. Locks and keys
+- **Padlocks.** A padlock on a crate keeps the settlement's hands off the private stock; a combination lets everyone in who should be. A padlocked door keeps colonists without the key on their side of it.
+- **Getting past them.** Bolt cutters cut a padlock in seconds, a crowbar prises the hasp off loudly, and a credit card slips a cheap door latch if the survivor is patient.
+- **Keys.** Every key opens what its label says; a key blank and a file make a spare to hand a colonist. Car keys come with the car.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

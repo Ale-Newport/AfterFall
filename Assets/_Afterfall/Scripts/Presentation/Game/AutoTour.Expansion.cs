@@ -338,9 +338,9 @@ namespace Afterfall.Presentation
             gc.OpenVehicle(view, Afterfall.Presentation.UI.VehicleWindow.Mode.Glovebox);
             yield return Seconds(0.8f);
             yield return Capture("67_glovebox_window");
-            bool keyInside = car.Glovebox != null && car.Glovebox.HasTagged(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, car.LockId);
+            bool keyInside = car.Glovebox != null && Afterfall.Domain.Items.LockRules.HasKey(car.Glovebox, s.Content.Items, car.LockId);
             OpResult tookKey = s.TakeAll(car.Glovebox.Id);
-            Check(keyInside && tookKey.Ok && s.Player.Inventory.HasTagged(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, car.LockId), $"Its key was in the glovebox and is now in the backpack ({car.LockId})");
+            Check(keyInside && tookKey.Ok && Afterfall.Domain.Items.LockRules.HasKey(s.Player.Inventory, s.Content.Items, car.LockId), $"Its key was in the glovebox and is now in the backpack ({car.LockId})");
             gc.Ui.CloseWindow();
             yield return Seconds(0.6f);
             Check(gc.Player.Rig.Action != BodyAction.Search, "Closing the glovebox window ends the search");
@@ -911,7 +911,7 @@ namespace Afterfall.Presentation
                 var spawnedCar = s.World.Vehicles.Values.FirstOrDefault(v => v.DebugSpawned);
                 VehicleView sv = spawnedCar != null ? gc.Sync.VehicleViewOf(spawnedCar.Id) : null;
                 Check(made.Ok && s.World.Vehicles.Count == before + 1 && sv != null && Vector3.Dot(sv.transform.up, Vector3.up) > 0.95f
-                      && s.Player.Inventory.HasTagged(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, spawnedCar.LockId),
+                      && Afterfall.Domain.Items.LockRules.HasKey(s.Player.Inventory, s.Content.Items, spawnedCar.LockId),
                     $"Spawned a pickup from the creative panel on clear ground {(sv != null ? Vector3.Distance(sv.transform.position, gc.Player.transform.position) : 0f):0} m ahead, upright, with its key: {made.Message}");
                 if (sv != null)
                 {

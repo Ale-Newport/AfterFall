@@ -244,7 +244,7 @@ namespace Afterfall.Tests
         {
             GameSession s = TestSupport.NewSession();
             VehicleState car = Seeded(s, "vehicle:route9_sedan");
-            Assert.IsTrue(car.Glovebox.HasTagged(VehicleRules.KeyItem, car.LockId), "the stranded car's key is in its glovebox");
+            Assert.IsTrue(LockRules.HasKey(car.Glovebox, car.Glovebox.Catalog, car.LockId), "the stranded car's key is in its glovebox");
             StandBy(s, car);
             Assert.IsTrue(s.Vehicles.SetDoor(car.Id, 1, true).Ok);
             Assert.IsTrue(s.Vehicles.SetGlovebox(car.Id, true).Ok);
@@ -258,7 +258,7 @@ namespace Afterfall.Tests
             Assert.AreEqual(0b10, back.DoorsOpen);
             Assert.IsTrue(back.TrunkOpen && back.HoodOpen && back.GloveboxOpen);
             Assert.AreEqual(2, back.Glovebox.Count("bandage"));
-            Assert.IsTrue(back.Glovebox.HasTagged(VehicleRules.KeyItem, car.LockId));
+            Assert.IsTrue(LockRules.HasKey(back.Glovebox, back.Glovebox.Catalog, car.LockId));
             Assert.AreSame(back.Glovebox, l.FindInventory(back.Glovebox.Id));
             Assert.IsNotNull(back.Glovebox.Filter, "it still takes small things only");
 

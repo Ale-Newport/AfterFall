@@ -59,6 +59,14 @@ namespace Afterfall.Services
                 s.SeedKey = f.Key;
                 s.LockId = f.LockId ?? "";
                 s.DoorLocked = def.IsDoor && f.Locked;
+                // Some lockers hang a padlock whose key is long gone; its own stream, so no other fixture's loot moves.
+                if (def.Id == LockRules.LockerFixture && s.Storage != null && content.Items.Contains(LockRules.LockerPadlock)
+                    && DeterministicRandom.Derive(world.Seed, "padlock:" + f.Key).Chance(LockRules.LockerPadlockChance))
+                {
+                    s.Padlock = LockRules.LockerPadlock;
+                    s.LockId = "a locker's padlock";
+                    s.StorageLocked = true;
+                }
                 StructureFactory.InitializeComponents(world, content, s);
                 if (s.Storage != null)
                 {
@@ -105,7 +113,7 @@ namespace Afterfall.Services
                     foreach (string item in seed.GloveboxItems)
                         if (content.Items.Contains(item)) v.Glovebox.AddUpTo(item, 1);
                     if (seed.KeyInGlovebox && !string.IsNullOrEmpty(v.LockId) && content.Items.Contains(Afterfall.Domain.Vehicles.VehicleRules.KeyItem))
-                        v.Glovebox.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.KeyItem, 1, 0, v.LockId));
+                        v.Glovebox.TryAddStack(new ItemStack(Afterfall.Domain.Vehicles.VehicleRules.CarKeyFor(content.Items), 1, 0, v.LockId));
                 }
                 world.AddVehicle(v);
                 created++;

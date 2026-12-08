@@ -76,6 +76,11 @@ noise and trunk uses. An older save loads with the vehicle's own parts; an unkno
   window or hood (`BodyAction.Repair`, the part going on at the contact moment) and is a 9 m noise. The light bar and
   the ornament are drawn with their own item models on the roof and the hood (`VehicleView.Fitted.cs`, no colliders).
 
+## Car keys
+
+A car's own key is a `car_key` (`VehicleRules.CarKeyItem`), found in its glovebox or given with a spawned car; any key
+item labelled with the car's lock name opens it (`LockRules.HasKey`), so plain keys from older saves still work.
+
 ## Presentation (Presentation/World/VehicleView.cs, Rendering/MeshFactory.Vehicles.cs)
 - **Models**: sedan and pickup bodies reuse the wreck's lofted shell in good paint with light rust; the door openings are dark and the doors are separate hinged panels carrying their windows; seats, dashboard and steering wheel inside. The quad bike is built from parts (frame, fenders, tank, seat, racks, handlebars, lights). Wheels are separate meshes that turn and steer.
 - **Physics**: a rigidbody on four `WheelCollider`s (Unity's built-in Vehicles module, now enabled in the manifest), lowered centre of mass, speed-sensitive steering, front-wheel or four-wheel drive, brakes and reverse, handbrake, downforce and a self-righting torque; a vehicle stuck on its side is set back on its wheels after a few seconds. Engine condition scales torque and tyre condition scales grip. Away from the survivor (over 90 m) a vehicle is kinematic and still.

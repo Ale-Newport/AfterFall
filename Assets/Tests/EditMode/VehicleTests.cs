@@ -234,7 +234,7 @@ namespace Afterfall.Tests
             Assert.AreEqual(35f, v.Fuel, 1e-3);
             Assert.AreEqual(60f, v.Engine, 1e-3);
             Assert.IsTrue(v.Locked && v.DebugSpawned && v.Paint == 2);
-            Assert.IsTrue(s.Player.Inventory.HasTagged(VehicleRules.KeyItem, v.LockId));
+            Assert.IsTrue(s.Player.Inventory.HasTagged(VehicleRules.CarKeyItem, v.LockId), "a spawned car comes with its car key");
             Assert.IsTrue(s.Creative.ResetVehicle(v.Id).Ok && v.Fuel == 70f && v.Body == 100f);
             Assert.IsFalse(s.Creative.DeleteVehicle(Seeded(s, "vehicle:dawson_atv").Id).Ok, "world vehicles stay");
             v.Storage.TryAdd("planks", 5);

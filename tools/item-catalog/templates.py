@@ -32,12 +32,14 @@ IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
 VEHICLE_TOOL_ACTIONS = {"lift", "inflate"}
 IMPLEMENTED_SYSTEMS |= {"first_aid"}
 FIRST_AID_TOOL_ACTIONS = {"extract", "suture", "lance", "examine", "cut_dressing"}
+IMPLEMENTED_SYSTEMS |= {"locks"}
+LOCK_TOOL_ACTIONS = {"cut_lock"}
 
-TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS
+TOOL_ACTIONS_IMPLEMENTED = {"chop", "mine", "hammer", "cut", "till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS
 
 # Tool actions that stay an item's need even though a system does them: the sweep must have done the action with that
 # item (catalog.py NEED_EVIDENCE) before the item counts as implemented.
-TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS
+TOOL_ACTIONS_EVIDENCED = {"till", "dig", "reap"} | CRAFT_TOOL_ACTIONS | SHARPENING_ACTIONS | FOOD_TOOL_ACTIONS | FINISH_TOOL_ACTIONS | VEHICLE_TOOL_ACTIONS | FIRST_AID_TOOL_ACTIONS | LOCK_TOOL_ACTIONS
 
 # The kitchen's tools by item key and the actions they do.
 KITCHEN_TOOLS = {
@@ -2235,9 +2237,20 @@ ODDS = {
     "gun_powder": {"name": "Gunpowder", "needs": ["explosive"], "desc": "Gunpowder. Black powder for reloading and blasting."},
     "scissors_blunt_medical": {"name": "Blunt Medical Scissors", "tool": ["cut_dressing"],
                                "desc": "Blunt Medical Scissors. Round-tipped, for cutting dressings and clothing away from a wound."},
-    "credit_card": {"needs": ["locks"], "art_shape": "card", "desc": "Credit Card. Worthless now, but stiff and thin enough to slip a spring latch."},
+    "padlock": {"padlock": {"kind": "keyed"}, "needs": ["locks"],
+                "desc": "Padlock. Goes on a crate, a locker or a door without a lock of its own; its key comes with it."},
+    "key_padlock": {"padlock": {"kind": "keyed", "hardened": True}, "needs": ["locks"],
+                    "desc": "Key Padlock. A hardened shackle: bolt cutters wear twice as much on it. Its key comes with it."},
+    "combination_padlock": {"padlock": {"kind": "combination"}, "needs": ["locks"],
+                            "desc": "Combination Padlock. No key: whoever knows its three numbers opens it, and your people will."},
+    "key_blank": {"key": {"blank": True}, "needs": ["locks"],
+                  "desc": "Key Blank. Cut with a file into a copy of a key you hold."},
+    "car_key": {"key": {}, "needs": ["locks"], "loot": [],
+                "desc": "Car Key. Comes with a car, in its glovebox; its label names the car."},
+    "credit_card": {"needs": ["locks"], "art_shape": "card", "latch": {"chance": 0.35}, "durability": 8, "stack": 1,
+                    "desc": "Credit Card. Worthless now, but stiff and thin enough to slip a door's spring latch, now and then."},
     "credit_card_stolen": {"name": "Stolen Credit Card", "needs": ["locks"], "art_shape": "card",
-                           "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch."},
+                           "desc": "Stolen Credit Card. Someone else's name on it; stiff and thin enough to slip a spring latch.", "latch": {"chance": 0.35}, "durability": 8, "stack": 1},
     "vhs_home": {"name": "Home Video Tape", "needs": ["electronics"], "desc": "Home Video Tape. Somebody's birthdays and holidays; it plays in a video player."},
     "vhs_retail": {"name": "Film on Video Tape", "needs": ["electronics"], "desc": "Film on Video Tape. A shop-bought film; it plays in a video player."},
     "disc_retail": {"name": "Film on Disc", "needs": ["electronics"], "desc": "Film on Disc. A shop-bought film; it plays in a disc player."},
@@ -2426,6 +2439,14 @@ def finish(c, it, needs):
         it["vehicleFit"] = dict(fix["vehicle_fit"])
     if "first_aid" in fix:
         it["firstAid"] = dict(fix["first_aid"])
+    if "padlock" in fix:
+        it["padlock"] = {k: v for k, v in fix["padlock"].items() if v not in ("", None, False)}
+    if "key" in fix:
+        it["key"] = {k: v for k, v in fix["key"].items() if v not in ("", None, False)}
+    if "latch" in fix:
+        it["latch"] = dict(fix["latch"])
+    if "durability" in fix:
+        it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:
         it["wallFinish"] = {k: v for k, v in fix["wall_finish"].items() if v not in ("", None, False)}
     if "tags" in fix:

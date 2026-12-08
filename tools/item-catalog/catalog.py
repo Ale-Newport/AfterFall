@@ -223,6 +223,9 @@ NEED_EVIDENCE.update({"paint": "finish", "finish": "finish", "tool:paint": "pain
 NEED_EVIDENCE.update({"vehicle_parts": "vehicle_part", "charge": "charge", "tool:lift": "lift", "tool:inflate": "inflate"})
 NEED_EVIDENCE.update({"first_aid": "first_aid", "tool:extract": "extract", "tool:suture": "suture", "tool:lance": "lance",
                       "tool:examine": "examine", "tool:cut_dressing": "cut_dressing"})
+# Padlocks are proven by going on a store and coming off; keys by opening a lock; blanks by being cut; cards by a latch;
+# bolt cutters by cutting a padlock off.
+NEED_EVIDENCE.update({"locks": "lock", "tool:cut_lock": "cut_lock"})
 
 
 def implemented(m, caps=None):
