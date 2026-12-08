@@ -268,6 +268,15 @@ namespace Afterfall.Domain.Items
             if (i.VehicleFit != null) CheckVehicleFit(db, i, who, errors);
             if (i.FirstAid != null) CheckFirstAid(i, who, errors);
             if (i.Radio != null) CheckRadio(db, i, who, errors);
+            if (i.Device != null)
+            {
+                if (Array.IndexOf(DeviceRules.Effects, i.Device.Effect) < 0 || Array.IndexOf(DeviceRules.Triggers, i.Device.Trigger) < 0)
+                    errors.Add($"{who}: a device goes off as {string.Join("/", DeviceRules.Effects)} on {string.Join("/", DeviceRules.Triggers)}, not '{i.Device.Effect}' on '{i.Device.Trigger}'.");
+                if (i.Device.Radius <= 0f || i.Device.Seconds < 0f || i.Device.Fuse < 0f)
+                    errors.Add($"{who}: a device needs a radius, and its seconds and fuse cannot be negative.");
+                if (!DeviceRules.IsThrown(i.Device) && i.Deploys != DeviceRules.PlacedDevice)
+                    errors.Add($"{who}: a sensor or remote device is set down as '{DeviceRules.PlacedDevice}'.");
+            }
             if (i.Purifier != null && (i.Purifier.Uses < 1 || i.Purifier.Ml < 100))
                 errors.Add($"{who}: water purification tablets need at least one tablet treating at least 100 ml.");
             if (i.Whistle != null && (i.Whistle.Radius < WhistleRules.MinRadius || i.Whistle.Radius > WhistleRules.MaxRadius))

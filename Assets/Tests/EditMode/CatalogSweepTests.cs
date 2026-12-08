@@ -137,7 +137,8 @@ namespace Afterfall.Tests
                 if (def.Trap != null) Capability(e, "trapping", () => TrapWith(s, db, def));
                 if (def.Camp != null) Capability(e, CampRules.IsTent(def) ? "camp" : "sleep", () => CampWith(s, db, def));
                 if (def.HasTag(CompassRules.Tag)) Capability(e, "navigation", () => CompassWith(s, db, def));
-                if (!string.IsNullOrEmpty(def.Deploys)) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (!string.IsNullOrEmpty(def.Deploys) && def.Device == null) Capability(e, "deploy", () => DeployWith(s, db, def));
+                if (def.Device != null || def.Id == DeviceRules.RadioTrigger) Capability(e, "device", () => DeviceWith(s, def));
                 if (WallFinishRules.IsFinish(def)) Capability(e, "finish", () => walls.FinishWith(def));
                 if (def.Tool != null)
                     foreach (string action in FinishCorner.Actions)
@@ -500,6 +501,90 @@ namespace Afterfall.Tests
             int after = SlotHolding(bag, def.Id) < 0 ? 0 : PurifyRules.UsesLeft(bag.GetSlot(SlotHolding(bag, def.Id)), def);
             bag.ClearAll();
             return after == before - 1 ? null : $"it used {before - after} tablets for one bottle";
+        }
+
+        /// <summary>
+        /// A device thrown (its fuse) or set down (an infected walking onto a sensor, a radio trigger for a remote one), and
+        /// what it does when it goes off: a blast or fire hurts an infected held beside it, smoke hides, a racket is heard;
+        /// then it is spent. The radio trigger sets off a remote device.
+        /// </summary>
+        private static string DeviceWith(GameSession s, ItemDefinition def)
+        {
+            ItemDefinition dev = def.Device != null ? def : s.Content.Items.Get("noise_trap_remote");
+            DeviceStats d = dev.Device;
+            int slot = Give(s, dev);
+            if (slot < 0) return "could not hold it";
+            Inventory bag = s.Player.Inventory;
+            Vec3 at = s.Player.Position + new Vec3(0f, 0f, 9f);
+            // Only the infected this check places: any other drawn here by an earlier device's racket goes.
+            foreach (ZombieState other in new List<ZombieState>(s.World.Zombies.Values))
+                if (Vec3.DistanceXZ(other.Position, at) < 60f) s.World.Zombies.Remove(other.Id);
+            ZombieState z = s.Zombies.Spawn(at + new Vec3(40f, 0f, 0f), "wanderer", new DeterministicRandom(11));
+            try
+            {
+                Structure placed;
+                if (DeviceRules.IsThrown(d))
+                {
+                    OpResult r = s.ThrowItem(slot, at, EntityId.None);
+                    if (!r.Ok) return "it would not throw: " + r.Message;
+                    placed = null;
+                    foreach (Structure st in s.World.Structures.Values)
+                        if (st.DefId == DeviceRules.PlacedDevice && st.SourceItem == dev.Id && Vec3.DistanceXZ(st.Position, at) < 0.5f) placed = st;
+                    if (placed == null) return "it did not land as a device";
+                    if (placed.FuseAt < 0.0) return "its fuse was not lit";
+                }
+                else
+                {
+                    OpResult r = s.PlaceFromItem(slot, at, 0f, new PlacementProbe(), out placed);
+                    if (!r.Ok || placed == null) return "could not set it down: " + r.Message;
+                    if (SlotHolding(bag, dev.Id) >= 0) return "it was set down and still carried";
+                    TestSupport.Run(s, DeviceRules.ArmSeconds + 0.5, 0.1);
+                    if (placed.FuseAt >= 0.0 || placed.EndsAt >= 0.0) return "it went off by itself";
+                    if (d.Trigger == DeviceRules.Remote)
+                    {
+                        if (!bag.TryAdd(DeviceRules.RadioTrigger, 1)) return "no room for the radio trigger";
+                        s.Player.NextActionTime = 0;
+                        OpResult click = s.SetOffDevices(SlotHolding(bag, DeviceRules.RadioTrigger));
+                        if (!click.Ok) return "the radio trigger did not set it off: " + click.Message;
+                    }
+                }
+                // An infected held beside it until it goes off.
+                float health = z.Health;
+                for (double t = 0; t < d.Fuse + 1.0 && placed.EndsAt < 0.0; t += 0.1)
+                {
+                    z.Position = placed.Position + new Vec3(0.6f, 0f, 0f);
+                    TestSupport.Run(s, 0.1, 0.1);
+                }
+                if (placed.EndsAt < 0.0) return d.Trigger == DeviceRules.Sensor ? "an infected beside it did not set it off" : "it never went off";
+                switch (d.Effect)
+                {
+                    case DeviceRules.Blast:
+                        if (!(z.Health < health)) return "the blast did not hurt the infected beside it";
+                        break;
+                    case DeviceRules.Fire:
+                        z.Position = placed.Position + new Vec3(0.6f, 0f, 0f);
+                        TestSupport.Run(s, 1.0, 0.1);
+                        if (!(z.Health < health)) return "the flames did not burn the infected in them";
+                        break;
+                    case DeviceRules.Smoke:
+                        if (!s.Devices.Obscures(placed.Position + new Vec3(0f, 0f, 2f), placed.Position - new Vec3(0f, 0f, 2f))) return "its smoke hides nothing";
+                        break;
+                    default:
+                        bool heard = false;
+                        foreach (NoiseEvent n in s.Zombies.Noise.Events) heard |= n.Source == "device" && Vec3.DistanceXZ(n.Position, placed.Position) < 0.5f && n.Radius >= d.Radius - 0.01f;
+                        if (!heard) return "its racket was not heard";
+                        break;
+                }
+                TestSupport.Run(s, d.Seconds + 1.0, 0.25);
+                if (s.World.Structures.ContainsKey(placed.Id)) return "it was never spent";
+                return null;
+            }
+            finally
+            {
+                s.World.Zombies.Remove(z.Id);
+                bag.ClearAll();
+                s.Player.Vitals.Health = 80f;
+            }
         }
 
         private static string DeployWith(GameSession s, ContentDatabase db, ItemDefinition def)

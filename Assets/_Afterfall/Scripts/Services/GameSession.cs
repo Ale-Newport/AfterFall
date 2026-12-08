@@ -103,6 +103,14 @@ namespace Afterfall.Services
             Scheduler.Register(Fuel, 10);
             Scheduler.Register(new ResourceRespawnSystem(World, Content), 0.2);
             Scheduler.Register(new TrapSystem(World, Content), 1.0);
+            Devices = new DeviceSystem(World, Content, Zombies, Events)
+            {
+                DamagePlayer = (amount, source) => DamagePlayer(amount, source),
+                EmitNoise = EmitNoise,
+                PlayerPosition = () => Player == null || Player.Vitals.IsDead ? (Vec3?)null : Player.Position
+            };
+            Zombies.Obscured = Devices.Obscures;
+            Scheduler.Register(Devices, 10);
             Scheduler.RestorePhases(World.TickPhases);
 
             // A chunked world makes its surroundings now, so the first frame has ground, loot and trees.
@@ -120,6 +128,9 @@ namespace Afterfall.Services
         public DeterministicRandom Rng { get; }
         public TechnologyService Tech { get; }
         public ConstructionService Construction { get; }
+
+        /// <summary>Found devices thrown or set down, their fuses, sensors and what they do when they go off.</summary>
+        public DeviceSystem Devices { get; }
         public PowerSystem Power { get; }
 
         /// <summary>Whether any of the settlement's power networks has a fuelled generator running or charge stored.</summary>
@@ -467,6 +478,9 @@ namespace Afterfall.Services
         /// <summary>Items that can be thrown by hand (a distraction, or a weak hit).</summary>
         public static bool IsThrowable(string itemId) => itemId == "stone";
 
+        /// <summary>A stone, or a device that is thrown (its fuse lit as it leaves the hand).</summary>
+        public static bool IsThrowable(ItemDefinition item) => item != null && (IsThrowable(item.Id) || DeviceRules.IsThrown(item.Device));
+
         /// <summary>
         /// Throws one of the held stack (a stone) to <paramref name="landing"/>: it lies there to be picked up
         /// again, its landing is a noise the infected go to investigate, and it hurts <paramref name="target"/>
@@ -476,12 +490,20 @@ namespace Afterfall.Services
         {
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             ItemStack st = Player.Inventory.GetSlot(slot);
-            if (st.IsEmpty || !IsThrowable(st.ItemId)) return OpResult.Fail("not_throwable", "Hold a stone to throw it.");
+            ItemDefinition def = st.IsEmpty ? null : Content.Items.Get(st.ItemId);
+            if (!IsThrowable(def)) return OpResult.Fail("not_throwable", def?.Device != null ? $"Set the {Names.Common(def.Name)} down: it is not thrown." : "Hold a stone to throw it.");
             if (Vec3.DistanceXZ(landing, Player.Position) > ThrowRange + 0.5f) return OpResult.Fail("too_far", "Too far to throw.");
             if (!SurvivalRules.TrySpendStamina(Player.Vitals, ThrowStamina)) return OpResult.Fail("exhausted", "Too exhausted to throw.");
             ItemStack thrown = Player.Inventory.TakeFromSlot(slot, 1);
             if (thrown.IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
             Player.NextActionTime = Now + ThrowCooldown;
+            if (def.Device != null)
+            {
+                // A device lands where it was thrown, its fuse burning (a fire bottle breaks there at once).
+                SetDownDevice(thrown.ItemId, landing, true);
+                EmitNoise(landing, ThrowNoise * 0.5f, "thrown");
+                return OpResult.Success(def.Device.Fuse <= 0f ? $"The {Names.Common(def.Name)} breaks where it lands." : $"The {Names.Common(def.Name)} lands, its fuse burning: {def.Device.Fuse:0} s.");
+            }
             Construction.CreateDrop(new List<ItemStack> { thrown }, landing, Content.Items.NameOf(thrown.ItemId), false);
             EmitNoise(landing, ThrowNoise, "thrown");
             bool hit = target.IsValid && World.Zombies.TryGetValue(target, out ZombieState z) && !z.IsDead && Vec3.Distance(z.Position, landing) < 1.6f;

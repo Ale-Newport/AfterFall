@@ -26,7 +26,7 @@ FOOD_TOOL_ACTIONS = {"open_can"}
 IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
-IMPLEMENTED_SYSTEMS |= {"whistle", "purify"}
+IMPLEMENTED_SYSTEMS |= {"whistle", "purify", "device"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
@@ -1039,13 +1039,72 @@ def weapon_part(c):
     return it, ["attachment"]
 
 
+# Found devices (DeviceStats): base id -> (name, effect, radius m, seconds it lasts, fuse s when thrown). The remote and
+# sensor kinds are the same device set down and set off another way. They are found, never made: no recipe makes one.
+DEVICES = {
+    "pipe_bomb": ("Pipe Bomb", "blast", 6, 0, 4),
+    "aerosolbomb": ("Aerosol Bomb", "blast", 4, 0, 3),
+    "flame_trap": ("Flame Trap", "fire", 4, 20, 3),
+    "smoke_bomb": ("Smoke Bomb", "smoke", 6, 30, 2),
+    "noise_trap": ("Noise Maker", "noise", 60, 25, 2),
+    "firecracker": ("Firecracker", "noise", 40, 6, 2),
+    "firecracker_crafted": ("Homemade Firecracker", "noise", 30, 5, 2),
+    "molotov": ("Fire Bottle", "fire", 3, 15, 0),
+}
+DEVICE_TRIGGERS = (("_remote", "remote", " (Remote)"), ("_sensor", "sensor", " (Sensor)"))
+
+
+def device_of(key):
+    """(name, stats) of a found device id, or None."""
+    for suffix, trigger, label in DEVICE_TRIGGERS:
+        if key.endswith(suffix) and key[:-len(suffix)] in DEVICES:
+            name, effect, radius, seconds, fuse = DEVICES[key[:-len(suffix)]]
+            return name + label, {"effect": effect, "trigger": trigger, "radius": radius, "seconds": seconds, "fuse": fuse}
+    if key in DEVICES:
+        name, effect, radius, seconds, fuse = DEVICES[key]
+        return name, {"effect": effect, "trigger": "timer", "radius": radius, "seconds": seconds, "fuse": fuse}
+    return None
+
+
+def device_words(d):
+    """What the device does, in the words of DeviceRules.Describe."""
+    what = {"blast": f"blasts the infected within {d['radius']} m, and you if you are that close, heard 90 m away",
+            "fire": f"bursts into flames {d['radius']} m across that burn for {d['seconds']} s",
+            "smoke": f"pours out smoke {d['radius']} m around that the infected cannot see through for {d['seconds']} s",
+            "noise": f"makes a racket heard {d['radius']} m away for {d['seconds']} s, a lure for the infected"}[d["effect"]]
+    if d["trigger"] == "sensor":
+        return f"Set it down: it arms after 4 s and {what} when one of the infected comes within 2.2 m."
+    if d["trigger"] == "remote":
+        return f"Set it down: it {what} when a radio trigger within 60 m sets it off."
+    return f"Throw it: it breaks where it lands and {what}." if d["fuse"] <= 0 else f"Throw it: {d['fuse']} s after it lands it {what}."
+
+
 def explosive(c):
     shape = ["fire_bottle"] if c.has("molotov") else ["flare"] if c.has("flare") else (["grenade"] if c.has("smoke", "aerosolbomb", "firecracker") else ["device"])
+    dev = device_of(c.key)
+    name = dev[0] if dev else c.name
     it = item(c, "Mechanical", 0.6, rarity="very_rare", color="#4E5A3A", tags=["explosive"],
-              desc=f"{c.name}. A hazardous device; AFTERFALL keeps its workings abstract.")
+              desc=f"{name}. A hazardous device; AFTERFALL keeps its workings abstract.")
     it["art"] = art(shape, ["#4E5A3A", "#8A8F96", "#C0392B"], kind=1 if c.has("smoke", "aerosolbomb") else 0)
     it["loot"] = loot(("workshop", 0.05))
-    return it, ["explosive"]
+    if not dev:
+        return it, ["explosive"]
+    # Each kind of device its own look: a fuel tin for a flame trap, a grille box for a noise maker, coloured canisters;
+    # the sensor and remote kinds show what sets them off.
+    base = c.key.replace("_remote", "").replace("_sensor", "")
+    looks = {"pipe_bomb": ("device", ["#6A6E73", "#2B2B2B", "#C0392B"], 0), "flame_trap": ("device", ["#9E2B20", "#2B2B2B", "#E2B93B"], 1),
+             "noise_trap": ("device", ["#C9A227", "#2B2B2B", "#C0392B"], 2), "smoke_bomb": ("grenade", ["#8A8F96", "#5E6166", "#C0392B"], 1),
+             "aerosolbomb": ("grenade", ["#D9822B", "#8A8F96", "#C0392B"], 1)}
+    if base in looks:
+        shape_name, colors, kind = looks[base]
+        it["art"] = art([shape_name], colors, kind=kind, sensor=1 if dev[1]["trigger"] == "sensor" else 0, remote=1 if dev[1]["trigger"] == "remote" else 0)
+    it["name"] = name
+    it["icon"] = "".join(w[0] for w in name.replace("(", "").split()[:2]).upper()
+    it["device"] = dict(dev[1])
+    it["description"] = f"{name}. Found, not made; AFTERFALL keeps its workings abstract. {device_words(dev[1])}"
+    if dev[1]["trigger"] != "timer":
+        it["deploys"] = "placed_device"
+    return it, ["device"]
 
 
 # ----------------------------------------------------------------------------------------------- wearables
@@ -2292,7 +2351,8 @@ ODDS = {
     "pager": {"needs": [], "desc": "Pager. No network sends a page now: its use is the board and wire inside."},
     "cordless_phone": {"needs": [], "desc": "Cordless Phone. The line is dead: its use is the board and wire inside."},
     "remote": {"needs": [], "desc": "Remote. Nothing left to change the channel on: its use is the board inside."},
-    "remote_crafted": {"name": "Crafted Remote", "needs": [], "desc": "Crafted Remote. A hobby board in a case: its use is the parts."},
+    "remote_crafted": {"name": "Radio Trigger", "needs": ["device"], "weight": 0.2,
+                       "desc": "Radio Trigger. A hand-held transmitter: sets off the remote devices you have set down within 60 m."},
     "microphone": {"needs": [], "desc": "Microphone. Nobody to speak to through it: its use is the wire inside."},
     "power_bar": {"name": "Power Strip", "needs": [], "desc": "Power Strip. A length of good copper wire, once stripped."},
     "electronics_scrap": {"needs": [], "desc": "Electronics Scrap. Boards and wire to break down for parts."},
@@ -2547,6 +2607,8 @@ def finish(c, it, needs):
         it["whistle"] = dict(fix["whistle"])
     if "purifier" in fix:
         it["purifier"] = dict(fix["purifier"])
+    if "device" in fix:
+        it["device"] = dict(fix["device"])
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:

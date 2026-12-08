@@ -41,7 +41,8 @@ The scripted tour measures the visible palm against its target: both hands withi
 | Saw | Salvaging a burnt-out wreck; sharpening a blade on a whetstone or file from the inventory | 0.9 s (held for salvage) · 45 % | Salvage; the blade sharpened |
 | PickUp | Branch piles, stones, opening a dropped bundle | 0.95 s · 50 % (after any steps up to it) | Items taken |
 | Harvest | Plants, crops, drinking from the lake; planting, fertilising and spraying from the inventory | 1.1 s | Harvest |
-| Throw | A held stone (left click) | 0.8 s · 46 % | Release: the stone flies to the aim point, lands as a pickup and is heard there |
+| Throw | A held stone or device (left click) | 0.8 s · 46 % | Release: the stone flies to the aim point, lands as a pickup and is heard there; a device flies turning over, lands and its fuse burns |
+| Reach (trigger) | Set off remote devices: the radio trigger held out | 0.7 s · 45 % | They go off (`GameSession.SetOffDevices`) |
 | Eat / Drink | Using food or drink from the backpack | 1.5 / 1.6 s | (the item is used on the click; the gesture follows) |
 | Reach | Pump handle, switches, a vehicle's lid or hood; a shelf or table top when opening furniture or taking from it (after any steps up to it) | 0.7 s · 45 % | The hand on it (IK) |
 | OpenDoor | Building doors, vehicle doors | 0.85 s · 40 % (after any steps to the handle) | The hand on the handle (IK); the latch gives and the door swings with the hand on it |

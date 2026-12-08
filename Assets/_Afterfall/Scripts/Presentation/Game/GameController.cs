@@ -702,7 +702,7 @@ namespace Afterfall.Presentation
         {
             if (Session.Now < Session.Player.NextActionTime || _strikePending) return;
             ItemDefinition held = Session.EquippedItem;
-            if (held != null && GameSession.IsThrowable(held.Id))
+            if (held != null && GameSession.IsThrowable(held))
             {
                 ThrowHeld();
                 return;
@@ -754,7 +754,6 @@ namespace Afterfall.Presentation
         /// <summary>Throws the held stone where the crosshair points (up to the throw's range): it flies, lands, and is heard there.</summary>
         private void ThrowHeld()
         {
-            int slot = Session.Player.SelectedHotbar;
             Ray ray = CameraRig.AimRay(false);
             Vector3 hand = Player.transform.position + Vector3.up * 1.6f;
             Vector3 landing;
@@ -776,6 +775,13 @@ namespace Afterfall.Presentation
                 landing = Player.transform.position + dir * GameSession.ThrowRange;
                 landing.y = GroundHeight(landing);
             }
+            ThrowHeldAt(landing, target);
+        }
+
+        /// <summary>Throws the held stone or device at <paramref name="landing"/> (the crosshair's point, or the tour's).</summary>
+        public void ThrowHeldAt(Vector3 landing, EntityId target = default)
+        {
+            int slot = Session.Player.SelectedHotbar;
             landing.y = Mathf.Max(landing.y, GroundHeight(landing));
             Player.FaceAim(0.9f);
             float release = Player.Act(BodyAction.Throw, landing);
@@ -790,9 +796,23 @@ namespace Afterfall.Presentation
             yield return new WaitForSeconds(release);
             Audio.PlayAt("swing", Player.transform.position + Vector3.up * 1.6f, 0.5f);
             Vector3 from = Player.Rig.Hand != null ? Player.Rig.Hand.position : Player.transform.position + Vector3.up * 1.7f;
-            GameObject stone = Shapes.Mesh(transform, "Thrown stone", MeshFactory.Sphere(1), MaterialLibrary.Surface(Art.Surface.Rock, new Color(0.55f, 0.54f, 0.5f)), Vector3.zero, null, false);
+            // A device flies as its own model, turning over; a stone as a pebble.
+            ItemStack inHand = Session.Player.Inventory.GetSlot(slot);
+            ItemDefinition thrown = inHand.IsEmpty ? null : Session.Content.Items.Get(inHand.ItemId);
+            ItemModelMeshes.Built built = thrown?.Device != null ? ItemModelMeshes.For(thrown) : null;
+            GameObject stone;
+            if (built != null)
+            {
+                stone = new GameObject("Thrown " + thrown.Id);
+                stone.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
+                stone.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
+            }
+            else
+            {
+                stone = Shapes.Mesh(transform, "Thrown stone", MeshFactory.Sphere(1), MaterialLibrary.Surface(Art.Surface.Rock, new Color(0.55f, 0.54f, 0.5f)), Vector3.zero, null, false);
+                stone.transform.localScale = Vector3.one * 0.09f;
+            }
             stone.transform.position = from;
-            stone.transform.localScale = Vector3.one * 0.09f;
             float dist = Vector3.Distance(Flat(from), Flat(landing));
             float time = Mathf.Max(0.25f, dist / 17f), arc = Mathf.Min(4f, dist * 0.18f);
             for (float t = 0f; t < time; t += Time.deltaTime)
@@ -800,6 +820,7 @@ namespace Afterfall.Presentation
                 if (target.IsValid && Sync.ZombieViewOf(target) is ZombieView zv) landing = zv.transform.position + Vector3.up * 0.2f;
                 float u = t / time;
                 stone.transform.position = Vector3.Lerp(from, landing, u) + Vector3.up * (arc * 4f * u * (1f - u));
+                if (built != null) stone.transform.Rotate(Time.deltaTime * 540f, 0f, Time.deltaTime * 120f, Space.Self);
                 yield return null;
             }
             Destroy(stone);
@@ -808,6 +829,7 @@ namespace Afterfall.Presentation
             Audio.PlayAt(target.IsValid && r.Ok ? "hit_flesh" : "impact_stone", landing, 0.8f);
             if (target.IsValid && r.Ok) Sync.ZombieViewOf(target)?.Rig.Flash();
             if (!r.Ok) ToastThrottled(r.Message, Severity.Warning);
+            else if (built != null) Toast(r.Message, Severity.Info);
         }
 
         private Vector3 CameraForwardFlat()

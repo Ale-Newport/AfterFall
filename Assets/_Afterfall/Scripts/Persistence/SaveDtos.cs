@@ -174,6 +174,9 @@ namespace Afterfall.Persistence
         public int SourceDurability { get; set; } = -1;
         public string Finish { get; set; } = "";
         public double CheckedHour { get; set; }
+        public double FuseAt { get; set; } = -1.0;
+        public double ArmedAt { get; set; }
+        public double EndsAt { get; set; } = -1.0;
         public int StorageFilter { get; set; }
         public bool Enabled { get; set; } = true;
         public InventoryDto Storage { get; set; }

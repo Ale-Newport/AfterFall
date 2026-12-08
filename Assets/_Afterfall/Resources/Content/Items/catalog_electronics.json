@@ -1433,8 +1433,8 @@
  },
  {
   "id": "remote_crafted",
-  "name": "Crafted Remote",
-  "description": "Crafted Remote. A hobby board in a case: its use is the parts.",
+  "name": "Radio Trigger",
+  "description": "Radio Trigger. A hand-held transmitter: sets off the remote devices you have set down within 60 m.",
   "category": "Electrical",
   "family": "electronics",
   "subcategory": "appliance",
@@ -1446,9 +1446,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.584,
+  "weight": 0.2,
   "maxDurability": 0,
-  "icon": "CR",
+  "icon": "RT",
   "color": "#5E6166",
   "art": {
    "shape": "remote",

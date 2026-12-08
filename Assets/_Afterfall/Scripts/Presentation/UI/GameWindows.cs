@@ -543,6 +543,8 @@ namespace Afterfall.Presentation.UI
                 _detailActions.Add(UiKit.Btn("Refill", () => Report(Gc.Session.Refill(slot)), "btn--small"));
             if (d.Whistle != null)
                 _detailActions.Add(UiKit.Btn(d.Whistle.Voice ? "Shout through it" : "Blow it", () => Report(Gc.BlowWhistle(slot)), "btn--small"));
+            if (d.Id == DeviceRules.RadioTrigger)
+                _detailActions.Add(UiKit.Btn("Set it off", () => Report(Gc.SetOffDevices(slot)), "btn--small"));
             VesselActions(inv, st, d, items, slot);
             if (d.Radio != null)
             {
@@ -640,6 +642,8 @@ namespace Afterfall.Presentation.UI
             if (d.Light != null) lines.Add("Light: " + LightRules.Describe(d, st, items));
             if (d.Radio != null) lines.Add("Radio: " + RadioRules.Describe(st, d));
             if (d.Whistle != null) lines.Add((d.Whistle.Voice ? "Bullhorn: " : "Whistle: ") + WhistleRules.Describe(d.Whistle));
+            if (d.Device != null) lines.Add("Device: " + DeviceRules.Describe(d.Device) + (DeviceRules.IsThrown(d.Device) ? " Hold it and attack to throw." : ""));
+            if (d.Id == DeviceRules.RadioTrigger) lines.Add($"Radio trigger: sets off the remote devices you have set down within {DeviceRules.RemoteRange:0} m.");
             if (d.Purifier != null)
                 lines.Add($"Water purification: {PurifyRules.UsesLeft(st, d)}/{d.Purifier.Uses} tablets, one treats {d.Purifier.Ml} ml of untreated water without a fire");
             if (st.ItemId == RadioRules.CarBatteryItem) lines.Add($"Charge: {RadioRules.Charge(st):0} %");

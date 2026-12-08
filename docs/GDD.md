@@ -165,6 +165,13 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Water** is filled at the lake, boiled at a fire or treated with tablets when there is no fire, all from the backpack.
 - **A bullhorn** calls the infected from further off than a whistle.
 
+## 11p. Found devices
+- **Thrown, set down or set off from afar.** Pipe bombs, flame traps, smoke bombs and noise makers turn up in workshops.
+  Throw one, leave one with a sensor on a path, or set one down and walk away with the radio trigger.
+- **Smoke** covers a retreat, **noise** draws a crowd somewhere else, **fire** and **blasts** thin it, and hurt the
+  survivor who stands too close.
+- **Found, not made.** AFTERFALL has no recipes for devices.
+
 ## 11d. Audio
 All sound is synthesised at runtime: footsteps by distance travelled, harvest impacts by material, combat, infected groans and lunges, machine and generator loops tied to their state, wind and night ambience, UI and warning cues. **Captions** (on by default) describe important sounds with a direction ("[Infected groaning to your left]").
 

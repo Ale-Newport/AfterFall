@@ -221,6 +221,9 @@ namespace Afterfall.Domain.Items
         /// <summary>Water purification tablets (<see cref="PurifyRules"/>); null otherwise.</summary>
         public PurifierStats Purifier { get; set; }
 
+        /// <summary>A found device: thrown, or set down with a sensor or for a radio trigger (<see cref="DeviceRules"/>); null otherwise.</summary>
+        public DeviceStats Device { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

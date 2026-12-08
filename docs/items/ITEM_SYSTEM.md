@@ -473,6 +473,26 @@ contact moment (`GameController.FillAtWater`, `AtFire`, `PourOut` on `ItemUseSer
 tablets** (`PurifierStats`, `PurifyRules`) treat the first vessel of untreated water carried without a fire, one tablet
 a litre; a bigger vessel takes more, and the tube is gone with its last tablet.
 
+**Found devices** (`DeviceStats`, `DeviceRules`, `DeviceSystem`). AFTERFALL keeps their workings abstract: they are
+found in workshops, never made, and no recipe uses gunpowder for one. Each does one thing when it goes off:
+
+| Device | Effect | Radius | Lasts | Fuse when thrown |
+|---|---|---:|---:|---:|
+| Pipe Bomb | blast: hurts the infected in reach once, and the survivor if that close; heard 90 m away | 6 m | at once | 4 s |
+| Aerosol Bomb | blast | 4 m | at once | 3 s |
+| Flame Trap | fire: burns the infected and the survivor standing in it | 4 m | 20 s | 3 s |
+| Fire Bottle | fire, breaking where it lands | 3 m | 15 s | none |
+| Smoke Bomb | smoke: the infected cannot see through it (`ZombieSystem.Obscured`) | 6 m | 30 s | 2 s |
+| Noise Maker | noise: a racket heard for its time, a lure | 60 m | 25 s | 2 s |
+| Firecracker, Homemade Firecracker | noise | 40 m, 30 m | 6 s, 5 s | 2 s |
+
+The plain kind is **thrown** from the hand like a stone; it lands where it was aimed and goes off after its fuse. The
+**(Sensor)** kind is set down from the backpack, arms after 4 s and goes off when one of the infected comes within
+2.2 m; the survivor does not set it off. The **(Remote)** kind is set down and goes off when a **Radio Trigger** held out
+within 60 m sets it off. A device set down can be picked up again until it goes off. Devices are structures
+(`placed_device`) with `FuseAt`, `ArmedAt` and `EndsAt` saved with them; the view shows the device's own model, then a
+fireball, flames, a smoke cloud or sparks the size of its radius.
+
 Each kind counts once however many there are, so variety matters more than quantity; a comfort in the survivor's own
 backpack does not count. The item's details show its kind and points. Some odd things gained another use instead:
 paper money and pinecones burn (fuel), a dry fire-starter block is tinder, a magnesium block lights fires (a fire starter

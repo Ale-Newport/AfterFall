@@ -76,6 +76,15 @@ namespace Afterfall.Domain.Construction
         /// <summary>For a trap: the game hour up to which its chances of a catch have been rolled.</summary>
         public double CheckedHour { get; set; }
 
+        /// <summary>A device (<c>DeviceSystem</c>): when it goes off, in simulation seconds (-1: not lit).</summary>
+        public double FuseAt { get; set; } = -1.0;
+
+        /// <summary>A sensor device: from when it is armed.</summary>
+        public double ArmedAt { get; set; }
+
+        /// <summary>A device that has gone off: when its fire, smoke or noise is over and it is gone (-1: not gone off).</summary>
+        public double EndsAt { get; set; } = -1.0;
+
         /// <summary>Set up from an item rather than built: gear, never settlement storage.</summary>
         public bool IsGear => !string.IsNullOrEmpty(SourceItem);
 

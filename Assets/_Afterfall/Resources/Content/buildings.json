@@ -1185,5 +1185,23 @@
     "maxSlopeDegrees": 20,
     "buildable": false,
     "fromItem": true
+  },
+  {
+    "id": "placed_device",
+    "name": "Device",
+    "description": "A device set down on the ground, waiting for the infected or a radio trigger. Hold X to pick it up again before it goes off.",
+    "category": "Defense",
+    "cost": [],
+    "buildSeconds": 1,
+    "maxHealth": 10,
+    "sizeX": 0.4,
+    "sizeY": 0.2,
+    "sizeZ": 0.4,
+    "visual": "device",
+    "color": "#4E5A3A",
+    "blocksMovement": false,
+    "maxSlopeDegrees": 35,
+    "buildable": false,
+    "fromItem": true
   }
 ]

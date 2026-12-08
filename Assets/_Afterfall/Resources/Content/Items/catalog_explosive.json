@@ -1,8 +1,8 @@
 [
  {
   "id": "aerosolbomb",
-  "name": "Aerosolbomb",
-  "description": "Aerosolbomb. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Aerosol Bomb",
+  "description": "Aerosol Bomb. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 3 s after it lands it blasts the infected within 4 m, and you if you are that close, heard 90 m away.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -17,17 +17,19 @@
   "tags": [
    "explosive"
   ],
-  "icon": "A",
+  "icon": "AB",
   "color": "#4E5A3A",
   "art": {
    "shape": "grenade",
    "colors": [
-    "#4E5A3A",
+    "#D9822B",
     "#8A8F96",
     "#C0392B"
    ],
    "p": {
-    "kind": 1
+    "kind": 1,
+    "sensor": 0,
+    "remote": 0
    }
   },
   "loot": [
@@ -37,12 +39,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "blast",
+   "trigger": "timer",
+   "radius": 4,
+   "seconds": 0,
+   "fuse": 3
+  }
  },
  {
   "id": "aerosolbomb_remote",
-  "name": "Aerosolbomb Remote",
-  "description": "Aerosolbomb Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Aerosol Bomb (Remote)",
+  "description": "Aerosol Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it blasts the infected within 4 m, and you if you are that close, heard 90 m away when a radio trigger within 60 m sets it off.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -56,17 +65,19 @@
   "tags": [
    "explosive"
   ],
-  "icon": "AR",
+  "icon": "AB",
   "color": "#4E5A3A",
   "art": {
    "shape": "grenade",
    "colors": [
-    "#4E5A3A",
+    "#D9822B",
     "#8A8F96",
     "#C0392B"
    ],
    "p": {
-    "kind": 1
+    "kind": 1,
+    "sensor": 0,
+    "remote": 1
    }
   },
   "loot": [
@@ -76,12 +87,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "blast",
+   "trigger": "remote",
+   "radius": 4,
+   "seconds": 0,
+   "fuse": 3
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "aerosolbomb_sensor",
-  "name": "Aerosolbomb Sensor",
-  "description": "Aerosolbomb Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Aerosol Bomb (Sensor)",
+  "description": "Aerosol Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and blasts the infected within 4 m, and you if you are that close, heard 90 m away when one of the infected comes within 2.2 m.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -97,17 +116,19 @@
   "tags": [
    "explosive"
   ],
-  "icon": "AS",
+  "icon": "AB",
   "color": "#4E5A3A",
   "art": {
    "shape": "grenade",
    "colors": [
-    "#4E5A3A",
+    "#D9822B",
     "#8A8F96",
     "#C0392B"
    ],
    "p": {
-    "kind": 1
+    "kind": 1,
+    "sensor": 1,
+    "remote": 0
    }
   },
   "loot": [
@@ -117,12 +138,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "blast",
+   "trigger": "sensor",
+   "radius": 4,
+   "seconds": 0,
+   "fuse": 3
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "firecracker",
   "name": "Firecracker",
-  "description": "Firecracker. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "description": "Firecracker. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 2 s after it lands it makes a racket heard 40 m away for 6 s, a lure for the infected.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -156,12 +185,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "noise",
+   "trigger": "timer",
+   "radius": 40,
+   "seconds": 6,
+   "fuse": 2
+  }
  },
  {
   "id": "firecracker_crafted",
-  "name": "Crafted Firecracker",
-  "description": "Crafted Firecracker. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Homemade Firecracker",
+  "description": "Homemade Firecracker. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 2 s after it lands it makes a racket heard 30 m away for 5 s, a lure for the infected.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -175,7 +211,7 @@
   "tags": [
    "explosive"
   ],
-  "icon": "CF",
+  "icon": "HF",
   "color": "#4E5A3A",
   "art": {
    "shape": "grenade",
@@ -195,12 +231,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "noise",
+   "trigger": "timer",
+   "radius": 30,
+   "seconds": 5,
+   "fuse": 2
+  }
  },
  {
   "id": "flame_trap",
   "name": "Flame Trap",
-  "description": "Flame Trap. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "description": "Flame Trap. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 3 s after it lands it bursts into flames 4 m across that burn for 20 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -220,12 +263,14 @@
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
-    "#C0392B"
+    "#9E2B20",
+    "#2B2B2B",
+    "#E2B93B"
    ],
    "p": {
-    "kind": 0
+    "kind": 1,
+    "sensor": 0,
+    "remote": 0
    }
   },
   "loot": [
@@ -235,12 +280,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "fire",
+   "trigger": "timer",
+   "radius": 4,
+   "seconds": 20,
+   "fuse": 3
+  }
  },
  {
   "id": "flame_trap_remote",
-  "name": "Flame Trap Remote",
-  "description": "Flame Trap Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Flame Trap (Remote)",
+  "description": "Flame Trap (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it bursts into flames 4 m across that burn for 20 s when a radio trigger within 60 m sets it off.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -259,12 +311,14 @@
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
-    "#C0392B"
+    "#9E2B20",
+    "#2B2B2B",
+    "#E2B93B"
    ],
    "p": {
-    "kind": 0
+    "kind": 1,
+    "sensor": 0,
+    "remote": 1
    }
   },
   "loot": [
@@ -274,12 +328,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "fire",
+   "trigger": "remote",
+   "radius": 4,
+   "seconds": 20,
+   "fuse": 3
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "flame_trap_sensor",
-  "name": "Flame Trap Sensor",
-  "description": "Flame Trap Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Flame Trap (Sensor)",
+  "description": "Flame Trap (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and bursts into flames 4 m across that burn for 20 s when one of the infected comes within 2.2 m.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -300,12 +362,14 @@
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
-    "#C0392B"
+    "#9E2B20",
+    "#2B2B2B",
+    "#E2B93B"
    ],
    "p": {
-    "kind": 0
+    "kind": 1,
+    "sensor": 1,
+    "remote": 0
    }
   },
   "loot": [
@@ -315,12 +379,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "fire",
+   "trigger": "sensor",
+   "radius": 4,
+   "seconds": 20,
+   "fuse": 3
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "molotov",
-  "name": "Molotov",
-  "description": "Molotov. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Fire Bottle",
+  "description": "Fire Bottle. Found, not made; AFTERFALL keeps its workings abstract. Throw it: it breaks where it lands and bursts into flames 3 m across that burn for 15 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -334,7 +406,7 @@
   "tags": [
    "explosive"
   ],
-  "icon": "M",
+  "icon": "FB",
   "color": "#4E5A3A",
   "art": {
    "shape": "fire_bottle",
@@ -354,12 +426,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "fire",
+   "trigger": "timer",
+   "radius": 3,
+   "seconds": 15,
+   "fuse": 0
+  }
  },
  {
   "id": "noise_trap",
-  "name": "Noise Trap",
-  "description": "Noise Trap. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Noise Maker",
+  "description": "Noise Maker. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 2 s after it lands it makes a racket heard 60 m away for 25 s, a lure for the infected.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -374,17 +453,19 @@
   "tags": [
    "explosive"
   ],
-  "icon": "NT",
+  "icon": "NM",
   "color": "#4E5A3A",
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
+    "#C9A227",
+    "#2B2B2B",
     "#C0392B"
    ],
    "p": {
-    "kind": 0
+    "kind": 2,
+    "sensor": 0,
+    "remote": 0
    }
   },
   "loot": [
@@ -394,12 +475,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "noise",
+   "trigger": "timer",
+   "radius": 60,
+   "seconds": 25,
+   "fuse": 2
+  }
  },
  {
   "id": "noise_trap_remote",
-  "name": "Noise Trap Remote",
-  "description": "Noise Trap Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Noise Maker (Remote)",
+  "description": "Noise Maker (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it makes a racket heard 60 m away for 25 s, a lure for the infected when a radio trigger within 60 m sets it off.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -413,17 +501,19 @@
   "tags": [
    "explosive"
   ],
-  "icon": "NT",
+  "icon": "NM",
   "color": "#4E5A3A",
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
+    "#C9A227",
+    "#2B2B2B",
     "#C0392B"
    ],
    "p": {
-    "kind": 0
+    "kind": 2,
+    "sensor": 0,
+    "remote": 1
    }
   },
   "loot": [
@@ -433,12 +523,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "noise",
+   "trigger": "remote",
+   "radius": 60,
+   "seconds": 25,
+   "fuse": 2
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "noise_trap_sensor",
-  "name": "Noise Trap Sensor",
-  "description": "Noise Trap Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Noise Maker (Sensor)",
+  "description": "Noise Maker (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and makes a racket heard 60 m away for 25 s, a lure for the infected when one of the infected comes within 2.2 m.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -454,17 +552,19 @@
   "tags": [
    "explosive"
   ],
-  "icon": "NT",
+  "icon": "NM",
   "color": "#4E5A3A",
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
+    "#C9A227",
+    "#2B2B2B",
     "#C0392B"
    ],
    "p": {
-    "kind": 0
+    "kind": 2,
+    "sensor": 1,
+    "remote": 0
    }
   },
   "loot": [
@@ -474,12 +574,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "noise",
+   "trigger": "sensor",
+   "radius": 60,
+   "seconds": 25,
+   "fuse": 2
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "pipe_bomb",
   "name": "Pipe Bomb",
-  "description": "Pipe Bomb. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "description": "Pipe Bomb. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 4 s after it lands it blasts the infected within 6 m, and you if you are that close, heard 90 m away.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -499,12 +607,14 @@
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
+    "#6A6E73",
+    "#2B2B2B",
     "#C0392B"
    ],
    "p": {
-    "kind": 0
+    "kind": 0,
+    "sensor": 0,
+    "remote": 0
    }
   },
   "loot": [
@@ -514,12 +624,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "blast",
+   "trigger": "timer",
+   "radius": 6,
+   "seconds": 0,
+   "fuse": 4
+  }
  },
  {
   "id": "pipe_bomb_remote",
-  "name": "Pipe Bomb Remote",
-  "description": "Pipe Bomb Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Pipe Bomb (Remote)",
+  "description": "Pipe Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it blasts the infected within 6 m, and you if you are that close, heard 90 m away when a radio trigger within 60 m sets it off.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -538,12 +655,14 @@
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
+    "#6A6E73",
+    "#2B2B2B",
     "#C0392B"
    ],
    "p": {
-    "kind": 0
+    "kind": 0,
+    "sensor": 0,
+    "remote": 1
    }
   },
   "loot": [
@@ -553,12 +672,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "blast",
+   "trigger": "remote",
+   "radius": 6,
+   "seconds": 0,
+   "fuse": 4
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "pipe_bomb_sensor",
-  "name": "Pipe Bomb Sensor",
-  "description": "Pipe Bomb Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Pipe Bomb (Sensor)",
+  "description": "Pipe Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and blasts the infected within 6 m, and you if you are that close, heard 90 m away when one of the infected comes within 2.2 m.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -579,12 +706,14 @@
   "art": {
    "shape": "device",
    "colors": [
-    "#4E5A3A",
-    "#8A8F96",
+    "#6A6E73",
+    "#2B2B2B",
     "#C0392B"
    ],
    "p": {
-    "kind": 0
+    "kind": 0,
+    "sensor": 1,
+    "remote": 0
    }
   },
   "loot": [
@@ -594,12 +723,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "blast",
+   "trigger": "sensor",
+   "radius": 6,
+   "seconds": 0,
+   "fuse": 4
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "smoke_bomb",
   "name": "Smoke Bomb",
-  "description": "Smoke Bomb. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "description": "Smoke Bomb. Found, not made; AFTERFALL keeps its workings abstract. Throw it: 2 s after it lands it pours out smoke 6 m around that the infected cannot see through for 30 s.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -619,12 +756,14 @@
   "art": {
    "shape": "grenade",
    "colors": [
-    "#4E5A3A",
     "#8A8F96",
+    "#5E6166",
     "#C0392B"
    ],
    "p": {
-    "kind": 1
+    "kind": 1,
+    "sensor": 0,
+    "remote": 0
    }
   },
   "loot": [
@@ -634,12 +773,19 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "smoke",
+   "trigger": "timer",
+   "radius": 6,
+   "seconds": 30,
+   "fuse": 2
+  }
  },
  {
   "id": "smoke_bomb_remote",
-  "name": "Smoke Bomb Remote",
-  "description": "Smoke Bomb Remote. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Smoke Bomb (Remote)",
+  "description": "Smoke Bomb (Remote). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it pours out smoke 6 m around that the infected cannot see through for 30 s when a radio trigger within 60 m sets it off.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -658,12 +804,14 @@
   "art": {
    "shape": "grenade",
    "colors": [
-    "#4E5A3A",
     "#8A8F96",
+    "#5E6166",
     "#C0392B"
    ],
    "p": {
-    "kind": 1
+    "kind": 1,
+    "sensor": 0,
+    "remote": 1
    }
   },
   "loot": [
@@ -673,12 +821,20 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "smoke",
+   "trigger": "remote",
+   "radius": 6,
+   "seconds": 30,
+   "fuse": 2
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "smoke_bomb_sensor",
-  "name": "Smoke Bomb Sensor",
-  "description": "Smoke Bomb Sensor. A hazardous device; AFTERFALL keeps its workings abstract.",
+  "name": "Smoke Bomb (Sensor)",
+  "description": "Smoke Bomb (Sensor). Found, not made; AFTERFALL keeps its workings abstract. Set it down: it arms after 4 s and pours out smoke 6 m around that the infected cannot see through for 30 s when one of the infected comes within 2.2 m.",
   "category": "Mechanical",
   "family": "explosive",
   "subcategory": "device",
@@ -699,12 +855,14 @@
   "art": {
    "shape": "grenade",
    "colors": [
-    "#4E5A3A",
     "#8A8F96",
+    "#5E6166",
     "#C0392B"
    ],
    "p": {
-    "kind": 1
+    "kind": 1,
+    "sensor": 1,
+    "remote": 0
    }
   },
   "loot": [
@@ -714,7 +872,15 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "device": {
+   "effect": "smoke",
+   "trigger": "sensor",
+   "radius": 6,
+   "seconds": 30,
+   "fuse": 2
+  },
+  "deploys": "placed_device"
  },
  {
   "id": "trapper_carbine",

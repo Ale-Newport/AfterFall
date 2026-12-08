@@ -749,8 +749,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 196,
-      "iconCoverage": 0.324,
+      "triangles": 256,
+      "iconCoverage": 0.239,
       "problem": null
     },
     "aerosolbomb_sensor": {
@@ -758,7 +758,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 196,
+      "triangles": 276,
       "iconCoverage": 0.324,
       "problem": null
     },
@@ -10847,8 +10847,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 160,
+      "iconCoverage": 0.41,
       "problem": null
     },
     "flame_trap_remote": {
@@ -10856,8 +10856,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 220,
+      "iconCoverage": 0.41,
       "problem": null
     },
     "flame_trap_sensor": {
@@ -10865,8 +10865,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 240,
+      "iconCoverage": 0.41,
       "problem": null
     },
     "flash_light_angle_head": {
@@ -19055,8 +19055,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 232,
+      "iconCoverage": 0.473,
       "problem": null
     },
     "noise_trap_remote": {
@@ -19064,8 +19064,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 292,
+      "iconCoverage": 0.337,
       "problem": null
     },
     "noise_trap_sensor": {
@@ -19073,8 +19073,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 312,
+      "iconCoverage": 0.477,
       "problem": null
     },
     "noodle_soup": {
@@ -20909,8 +20909,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
-      "iconCoverage": 0.272,
+      "triangles": 158,
+      "iconCoverage": 0.276,
       "problem": null
     },
     "pipe_bomb_sensor": {
@@ -20918,7 +20918,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 98,
+      "triangles": 178,
       "iconCoverage": 0.272,
       "problem": null
     },
@@ -25058,8 +25058,8 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 196,
-      "iconCoverage": 0.324,
+      "triangles": 256,
+      "iconCoverage": 0.239,
       "problem": null
     },
     "smoke_bomb_sensor": {
@@ -25067,7 +25067,7 @@
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 196,
+      "triangles": 276,
       "iconCoverage": 0.324,
       "problem": null
     },

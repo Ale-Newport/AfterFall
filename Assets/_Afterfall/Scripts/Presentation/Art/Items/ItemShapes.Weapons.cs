@@ -534,22 +534,75 @@ namespace Afterfall.Presentation.Art.Items
             Prim.Cylinder(m, Xf.Move(0f, top - r * 0.1f, 0f), r * 0.35f, r * 0.4f, 10, lever);
             Prim.Box(m, Xf.Move(r * 0.45f, top - r * 0.6f, 0f) * Xf.RotZ(-10f), r * 0.16f, r * 1.4f, r * 0.3f, lever);
             Prim.Torus(m, Xf.Move(-r * 0.4f, top + r * 0.15f, 0f) * Xf.RotZ(90f), r * 0.22f, r * 0.04f, 10, 4, lever);
+            DeviceTrigger(m, a, a.Flag("remote") ? new P3(r * 0.3f, top, r * 0.5f) : new P3(0f, top * 0.6f, r * 0.95f), r * 0.55f);
         }
 
         /// <summary>
-        /// An abstract improvised device (alarm, noise maker, timer charge): a canister with a small box and wires.
-        /// No working detail by design. P size. Colours: body, box, wire.
+        /// What sets a device off, drawn on it (flags): a sensor's small dark dome, or a remote's short antenna. Abstract
+        /// by design: no working detail.
+        /// </summary>
+        private static void DeviceTrigger(ItemMesh m, ShapeArgs a, P3 at, float size)
+        {
+            if (a.Flag("sensor"))
+            {
+                m.Surface = ItemSurface.Plain;
+                Prim.Sphere(m, Xf.Move(at.X, at.Y, at.Z), size * 0.7f, a.C(3, "#1E2226"), 10);
+            }
+            else if (a.Flag("remote"))
+            {
+                m.Surface = ItemSurface.Metal;
+                Prim.Rod(m, Xf.Identity, at, new P3(at.X - size * 0.4f, at.Y + size * 2.6f, at.Z), size * 0.07f, 6, a.C(3, "#1E2226"));
+                Prim.Sphere(m, Xf.Move(at.X - size * 0.4f, at.Y + size * 2.6f, at.Z), size * 0.12f, a.C(3, "#1E2226"), 6);
+            }
+        }
+
+        /// <summary>
+        /// An abstract found device: a capped pipe with a small box and wires (kind 0), a squat fuel tin with a box on its
+        /// lid (kind 1, a flame trap) or a box with a round grille and a bell (kind 2, a noise maker); flags sensor and
+        /// remote add what sets it off. No working detail by design. P size, kind. Colours: body, box, wire, trigger.
         /// </summary>
         private static void Device(ItemMesh m, ShapeArgs a)
         {
             float s = Clampf(a.P("size", 1f), 0.5f, 2f);
             Rgba body = a.C(0, "#6A6E73"), box = a.C(1, "#2B2B2B"), wire = a.C(2, "#C0392B");
+            int kind = (int)(a.P("kind", 0f) + 0.5f);
+            if (kind == 1)
+            {
+                // A squat fuel tin: rounded body, a cap and a carrying handle, a small box strapped to its side.
+                m.Surface = ItemSurface.Painted;
+                Prim.RoundBox(m, Xf.Move(0f, 0.045f * s, 0f), 0.08f * s, 0.09f * s, 0.05f * s, 0.12f, body, 8);
+                m.Surface = ItemSurface.Metal;
+                Prim.Cylinder(m, Xf.Move(0.022f * s, 0.09f * s, 0f), 0.009f * s, 0.012f * s, 10, box.Lighter(0.4f));
+                Prim.Tube(m, Xf.Identity, new[] { new P3(-0.03f * s, 0.09f * s, 0f), new P3(-0.015f * s, 0.105f * s, 0f), new P3(0.005f * s, 0.09f * s, 0f) }, new[] { 0.003f * s }, 5, box.Lighter(0.3f));
+                m.Surface = ItemSurface.Plain;
+                Prim.Box(m, Xf.Move(0f, 0.05f * s, 0.03f * s), 0.04f * s, 0.03f * s, 0.012f * s, box);
+                m.Surface = ItemSurface.Rubber;
+                Prim.Tube(m, Xf.Identity, new[] { new P3(0.015f * s, 0.06f * s, 0.036f * s), new P3(0.03f * s, 0.08f * s, 0.03f * s), new P3(0.022f * s, 0.09f * s, 0.006f * s) }, new[] { 0.0022f * s }, 5, wire);
+                DeviceTrigger(m, a, new P3(-0.02f * s, 0.067f * s, 0.036f * s), 0.012f * s);
+                return;
+            }
+            if (kind == 2)
+            {
+                // A noise maker: a box with a round grille on its face and a small bell on top.
+                m.Surface = ItemSurface.Plain;
+                Prim.RoundBox(m, Xf.Move(0f, 0.035f * s, 0f), 0.08f * s, 0.07f * s, 0.045f * s, 0.15f, body, 8);
+                m.Surface = ItemSurface.Plain;
+                Prim.Disc(m, Xf.Move(0f, 0.035f * s, 0.0226f * s) * Xf.RotX(90f), 0.024f * s, 0f, 20, P3.Up, box);
+                for (int i = -2; i <= 2; i++)
+                    Prim.Box(m, Xf.Move(i * 0.008f * s, 0.035f * s, 0.0232f * s), 0.0025f * s, 0.036f * s, 0.001f * s, box.Lighter(0.25f));
+                m.Surface = ItemSurface.Metal;
+                Prim.Cylinder(m, Xf.Move(0.018f * s, 0.07f * s, 0f), 0.003f * s, 0.006f * s, 6, box.Lighter(0.5f));
+                Prim.Sphere(m, Xf.Move(0.018f * s, 0.082f * s, 0f), 0.011f * s, a.C(4, "#C8A13A"), 10);
+                DeviceTrigger(m, a, new P3(-0.025f * s, 0.072f * s, 0f), 0.012f * s);
+                return;
+            }
             m.Surface = ItemSurface.Metal;
             Prim.Cylinder(m, Xf.Move(0f, 0.025f * s, 0f) * Xf.RotZ(90f) * Xf.Move(0f, -0.07f * s, 0f), 0.025f * s, 0.14f * s, 14, body);
             m.Surface = ItemSurface.Plain;
             Prim.Box(m, Xf.Move(0f, 0.058f * s, 0f), 0.05f * s, 0.018f * s, 0.035f * s, box);
             m.Surface = ItemSurface.Rubber;
             Prim.Tube(m, Xf.Identity, new[] { new P3(0.02f * s, 0.06f * s, 0f), new P3(0.05f * s, 0.07f * s, 0.01f * s), new P3(0.065f * s, 0.045f * s, 0f) }, new[] { 0.0025f * s }, 5, wire);
+            DeviceTrigger(m, a, new P3(-0.012f * s, 0.067f * s, 0f), 0.012f * s);
         }
 
         /// <summary>A round or riot shield standing on its rim: P r, square (flag). Colours: face, rim, grip.</summary>

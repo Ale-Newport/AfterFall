@@ -464,7 +464,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -476,7 +478,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -488,7 +492,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -19274,7 +19280,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -19286,7 +19294,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -19710,7 +19720,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -19722,7 +19734,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -19734,7 +19748,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -33817,7 +33833,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -34880,7 +34898,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -34892,7 +34912,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -34904,7 +34926,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -38346,7 +38370,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -38358,7 +38384,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -38370,7 +38398,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -40739,7 +40769,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "device"
       ],
       "sources": [
         "loot:electrical",
@@ -46215,7 +46246,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -46227,7 +46260,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],
@@ -46239,7 +46274,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "device"
+      ],
       "sources": [
         "loot:workshop"
       ],

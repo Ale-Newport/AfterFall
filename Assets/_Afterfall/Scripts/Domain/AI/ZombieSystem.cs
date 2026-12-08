@@ -100,6 +100,9 @@ namespace Afterfall.Domain.AI
 
         public Func<float> HearingFactor { get; set; }
 
+        /// <summary>True when something the infected cannot see through (a device's smoke) lies between two points.</summary>
+        public Func<Vec3, Vec3, bool> Obscured { get; set; }
+
         /// <summary>Metres lit by the survivor's carried light (0 when none is on): a lit survivor is seen at night as by day.</summary>
         public Func<float> PlayerLightRadius { get; set; }
         public NoiseBoard Noise { get; } = new NoiseBoard();
@@ -155,7 +158,7 @@ namespace Afterfall.Domain.AI
                     p.TargetDistance = Vec3.Distance(z.Position, player.Position);
                     if (alive && p.TargetDistance <= a.SightRange * 1.2f)
                     {
-                        bool los = Adapter.HasLineOfSight(z, player.Position);
+                        bool los = Adapter.HasLineOfSight(z, player.Position) && !(Obscured?.Invoke(z.Position, player.Position) ?? false);
                         p.TargetVisible = PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, los, sightFactor);
                     }
                 }
@@ -165,7 +168,8 @@ namespace Afterfall.Domain.AI
                     if (!c.Recruited || c.Activity == Colony.ColonistActivity.Down) continue;
                     float cd = Vec3.Distance(z.Position, c.Position);
                     if (cd > a.SightRange * 1.2f || (p.TargetVisible && cd >= p.TargetDistance)) continue;
-                    if (!PerceptionRules.CanSee(z, a, c.Position, daylight, false, false, Adapter.HasLineOfSight(z, c.Position), sightFactor)) continue;
+                    bool clear = Adapter.HasLineOfSight(z, c.Position) && !(Obscured?.Invoke(z.Position, c.Position) ?? false);
+                    if (!PerceptionRules.CanSee(z, a, c.Position, daylight, false, false, clear, sightFactor)) continue;
                     p.TargetVisible = true;
                     p.TargetAlive = true;
                     p.TargetPosition = c.Position;

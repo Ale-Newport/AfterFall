@@ -169,6 +169,9 @@ namespace Afterfall.Persistence
                 SourceDurability = s.SourceDurability,
                 Finish = s.Finish ?? "",
                 CheckedHour = s.CheckedHour,
+                FuseAt = s.FuseAt,
+                ArmedAt = s.ArmedAt,
+                EndsAt = s.EndsAt,
                 StorageFilter = s.StorageFilter,
                 Enabled = s.Enabled,
                 Storage = ToDto(s.Storage)
@@ -302,6 +305,9 @@ namespace Afterfall.Persistence
                     SourceDurability = sd.SourceDurability,
                     Finish = sd.Finish ?? "",
                     CheckedHour = sd.CheckedHour,
+                    FuseAt = sd.FuseAt,
+                    ArmedAt = sd.ArmedAt,
+                    EndsAt = sd.EndsAt,
                     StorageFilter = sd.StorageFilter,
                     Enabled = sd.Enabled
                 };
