@@ -2,7 +2,7 @@
  {
   "id": "alarm_clock",
   "name": "Alarm Clock",
-  "description": "Alarm Clock.",
+  "description": "Alarm Clock. A clock with twin bells on top. Set it down: 30 s later it rings and makes a racket heard 35 m away for 15 s, a lure for the infected; then it stops, to be picked up and set again.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "clock",
@@ -38,6 +38,14 @@
     "max": 1
    }
   ],
+  "deploys": "placed_device",
+  "device": {
+   "effect": "noise",
+   "trigger": "clock",
+   "radius": 35,
+   "seconds": 15,
+   "fuse": 30
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -729,7 +737,7 @@
  {
   "id": "camera_expensive",
   "name": "Expensive Camera",
-  "description": "Expensive Camera.",
+  "description": "Expensive Camera. A good single-lens reflex: 36 photographs to a roll of film.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "collectible",
@@ -771,6 +779,10 @@
     "max": 1
    }
   ],
+  "camera": {
+   "shots": 36,
+   "film": "camera_film"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -6247,7 +6259,7 @@
  {
   "id": "smoking_pipe",
   "name": "Smoking Pipe",
-  "description": "Smoking Pipe. A clay tobacco pipe.",
+  "description": "Smoking Pipe. A clay tobacco pipe. Kept in a settlement's storage, a pipe, with tobacco to smoke in it lifts colonists' morale.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "tobacco",
@@ -6281,7 +6293,10 @@
     "min": 1,
     "max": 1
    }
-  ]
+  ],
+  "comfort": {
+   "kind": "pipes"
+  }
  },
  {
   "id": "smoking_pipe_tobacco",
@@ -8185,7 +8200,7 @@
  {
   "id": "umbrella",
   "name": "Umbrella",
-  "description": "Umbrella.",
+  "description": "Umbrella. Held in the hand, it keeps the rain's chill off like a waterproof coat; a storm's wind turns it inside out.",
   "category": "Salvaged",
   "family": "household",
   "subcategory": "misc",
@@ -8201,6 +8216,9 @@
   "maxStack": 1,
   "weight": 0.299,
   "maxDurability": 0,
+  "tags": [
+   "umbrella"
+  ],
   "icon": "U",
   "color": "#7A5634",
   "art": {

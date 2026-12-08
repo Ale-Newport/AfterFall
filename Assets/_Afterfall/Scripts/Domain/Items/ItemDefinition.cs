@@ -227,6 +227,9 @@ namespace Afterfall.Domain.Items
         /// <summary>A fire extinguisher: bursts that put out fires in front of the survivor (<see cref="ExtinguisherRules"/>); null otherwise.</summary>
         public ExtinguisherStats Extinguisher { get; set; }
 
+        /// <summary>A camera: photographs to a roll, and the film it is loaded with (<see cref="CameraRules"/>); null otherwise.</summary>
+        public CameraStats Camera { get; set; }
+
         /// <summary>Something that makes a flame (<see cref="FireStartRules"/>); null otherwise.</summary>
         public FireStarterStats FireStarter { get; set; }
 

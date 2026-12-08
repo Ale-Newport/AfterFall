@@ -153,6 +153,8 @@ namespace Afterfall.Tests
                 if (def.Whistle != null) Capability(e, "whistle", () => BlowWith(s, def));
                 if (def.Purifier != null) Capability(e, "purify", () => PurifyWith(s, db, def));
                 if (def.Extinguisher != null) Capability(e, "extinguish", () => ExtinguishWith(s, campfire, def));
+                if (def.Camera != null) Capability(e, "camera", () => Photograph(s, def));
+                if (UmbrellaRules.IsUmbrella(def)) Capability(e, "umbrella", () => UnderUmbrella(s, db, def));
                 if (def.Id == RadioRules.CarBatteryItem) Capability(e, "battery_swap", () => bay.SwapIn(def));
                 if (def.Tool != null && def.Tool.Can(FuelService.SiphonAction)) Capability(e, FuelService.SiphonAction, () => bay.SiphonWith(def));
                 if (def.FirstAid != null) Capability(e, "first_aid", () => clinic.TreatWith(def));
@@ -162,11 +164,17 @@ namespace Afterfall.Tests
                 if (refilled.TryGetValue(def.Id, out List<ItemDefinition> refills))
                     foreach (ItemDefinition target in refills)
                     {
-                        string name = target.Light != null ? "light" : "fire_start";
+                        string name = target.Camera != null ? "camera" : target.Light != null ? "light" : "fire_start";
                         if (!e.Capabilities.Contains(name)) Capability(e, name, () => RefillWith(s, def, target));
                     }
                 if (e.UsedBy.Count > 0) e.Capabilities.Add("material");
             }
+            foreach (string key in locks.KeysGiven)
+                if (results.TryGetValue(key, out ItemEvidence ke) && !ke.Sources.Contains("padlock"))
+                {
+                    ke.Sources.Add("padlock");
+                    ke.Integrated = true;
+                }
 
             string path = Environment.GetEnvironmentVariable("AFTERFALL_ITEM_EVIDENCE");
             if (!string.IsNullOrEmpty(path))
@@ -481,6 +489,33 @@ namespace Afterfall.Tests
             return "no blast the infected could hear";
         }
 
+        /// <summary>Takes a photograph: a print is carried and a shot is gone from the roll.</summary>
+        private static string Photograph(GameSession s, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            Inventory bag = s.Player.Inventory;
+            int prints = bag.Count(CameraRules.Photo);
+            s.Player.NextActionTime = 0;
+            OpResult r = s.TakePhoto(slot);
+            if (!r.Ok) return "no photograph: " + r.Message;
+            if (bag.Count(CameraRules.Photo) != prints + 1) return "no print to keep";
+            if (CameraRules.ShotsLeft(def, bag.GetSlot(slot)) != def.Camera.Shots - 1) return "the shot was not spent";
+            bag.TryRemove(CameraRules.Photo, 1);
+            return null;
+        }
+
+        /// <summary>Holds the umbrella in a shower: the rain's chill is kept off as by a waterproof coat.</summary>
+        private static string UnderUmbrella(GameSession s, ContentDatabase db, ItemDefinition def)
+        {
+            int slot = Give(s, def);
+            if (slot < 0) return "could not hold it";
+            Inventory none = new Inventory(EntityId.None, db.Items, 1);
+            float bare = WearRules.FeltTemperature(5f, none, db.Items, 0.6f, 0f, false);
+            float under = WearRules.FeltTemperature(5f, none, db.Items, 0.6f, 0f, false, UmbrellaRules.Held(s.Player.Inventory, db.Items, slot));
+            return under > bare ? null : "it kept no rain off";
+        }
+
         /// <summary>Sprays the burning campfire in front of the survivor: it goes out, and a burst is spent.</summary>
         private static string ExtinguishWith(GameSession s, Structure campfire, ItemDefinition def)
         {
@@ -560,8 +595,15 @@ namespace Afterfall.Tests
                     OpResult r = s.PlaceFromItem(slot, at, 0f, new PlacementProbe(), out placed);
                     if (!r.Ok || placed == null) return "could not set it down: " + r.Message;
                     if (SlotHolding(bag, dev.Id) >= 0) return "it was set down and still carried";
-                    TestSupport.Run(s, DeviceRules.ArmSeconds + 0.5, 0.1);
-                    if (placed.FuseAt >= 0.0 || placed.EndsAt >= 0.0) return "it went off by itself";
+                    if (d.Trigger == DeviceRules.Clock)
+                    {
+                        if (placed.FuseAt < 0.0) return "the alarm was not set as it was set down";
+                    }
+                    else
+                    {
+                        TestSupport.Run(s, DeviceRules.ArmSeconds + 0.5, 0.1);
+                        if (placed.FuseAt >= 0.0 || placed.EndsAt >= 0.0) return "it went off by itself";
+                    }
                     if (d.Trigger == DeviceRules.Remote)
                     {
                         if (!bag.TryAdd(DeviceRules.RadioTrigger, 1)) return "no room for the radio trigger";
@@ -598,6 +640,14 @@ namespace Afterfall.Tests
                         break;
                 }
                 TestSupport.Run(s, d.Seconds + 1.0, 0.25);
+                if (d.Trigger == DeviceRules.Clock)
+                {
+                    if (!s.World.Structures.ContainsKey(placed.Id) || placed.EndsAt >= 0.0) return "the alarm did not stop and wait";
+                    s.Player.Position = placed.Position + new Vec3(1f, 0f, 0f);
+                    OpResult up = s.Demolish(placed.Id);
+                    if (!up.Ok || SlotHolding(bag, dev.Id) < 0) return "it could not be picked up to set again: " + up.Message;
+                    return null;
+                }
                 if (s.World.Structures.ContainsKey(placed.Id)) return "it was never spent";
                 return null;
             }
@@ -839,7 +889,7 @@ namespace Afterfall.Tests
             var map = new Dictionary<string, List<ItemDefinition>>(StringComparer.Ordinal);
             foreach (ItemDefinition d in db.Items.All)
             {
-                string refill = d.Light?.Refill ?? d.FireStarter?.Refill;
+                string refill = d.Light?.Refill ?? d.FireStarter?.Refill ?? d.Camera?.Film;
                 if (string.IsNullOrEmpty(refill)) continue;
                 if (!map.TryGetValue(refill, out List<ItemDefinition> list)) map[refill] = list = new List<ItemDefinition>();
                 if (d.Light != null) list.Insert(0, d);
@@ -2108,6 +2158,9 @@ namespace Afterfall.Tests
             private readonly Vec3 _at;
             private readonly Structure _crate, _door;
 
+            /// <summary>The keys keyed padlocks gave as they were fitted.</summary>
+            public readonly HashSet<string> KeysGiven = new HashSet<string>(StringComparer.Ordinal);
+
             public Locksmith(GameSession s, ContentDatabase db)
             {
                 _s = s;
@@ -2154,6 +2207,8 @@ namespace Afterfall.Tests
                 if (_crate.Padlock != def.Id || !_crate.StorageLocked) return "the crate is not padlocked";
                 bool keyed = def.Padlock.Kind == LockRules.Keyed;
                 if (keyed != LockRules.HasKey(bag, _db.Items, _crate.LockId)) return keyed ? "its key did not come with it" : "a combination came with a key";
+                for (int i = 0; keyed && i < bag.SlotCount; i++)
+                    if (bag.GetSlot(i).ItemId is string k && _db.Items.TryGet(k, out ItemDefinition kd) && kd.Key != null) KeysGiven.Add(k);
                 if (keyed == LockRules.ColonistsMayUse(_crate)) return keyed ? "the settlement can still use the crate" : "the settlement does not know the code";
                 if (!_s.CanAccess(_crate.Storage.Id, out string why)) return "its owner could not open it: " + why;
                 Rest();

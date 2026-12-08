@@ -19,14 +19,14 @@ IMPLEMENTED_SYSTEMS = {"wear", "salvage", "readable", "container", "food", "flui
 # Kitchen actions the catalog_kitchen recipes ask for: proven by crafting, like the workshop's.
 COOKING_ACTIONS = {"boil", "fry", "bake", "stir", "turn", "grate", "roll", "strain", "slice", "skewer", "baste"}
 CRAFT_TOOL_ACTIONS = {"saw", "sew", "punch", "carve", "smith", "grip", "drill", "measure", "screw", "inspect", "shape", "scrape", "heading",
-                      "knap", "press", "draw", "stoke", "snip", "grind", "wrench", "pry"} | COOKING_ACTIONS
+                      "knap", "press", "draw", "stoke", "snip", "grind", "wrench", "pry", "rake"} | COOKING_ACTIONS
 SHARPENING_ACTIONS = {"sharpen", "file"}
 # A sealed tin is eaten only after it is opened (FoodRules.OpenerRequirement): proven by eating one with the opener.
 FOOD_TOOL_ACTIONS = {"open_can"}
 IMPLEMENTED_SYSTEMS |= {"fishing", "trapping", "sleep", "camp", "navigation", "deploy"}
 # Wall finishes (WallFinishRules): paint and wallpaper put on a wall, with a brush ("paint") or a trowel ("plaster").
 IMPLEMENTED_SYSTEMS |= {"paint", "finish"}
-IMPLEMENTED_SYSTEMS |= {"whistle", "purify", "device", "extinguish"}
+IMPLEMENTED_SYSTEMS |= {"whistle", "purify", "device", "extinguish", "camera", "umbrella"}
 FINISH_TOOL_ACTIONS = {"paint", "plaster"}
 # Vehicle parts (VehicleFitRules): fitted with a jack ("lift") and a wrench; a foot pump ("inflate") and a battery charger.
 IMPLEMENTED_SYSTEMS |= {"vehicle_parts", "charge"}
@@ -819,7 +819,7 @@ TOOLS = [
     (("ice_axe", "pick"), "pickaxe", ToolDefaults("Pickaxe", 14, 1.1, "Auto", 2.0, True, 1.2), 2.6),
     (("axe",), "axe", ToolDefaults("Axe", 14, 0.95, "Auto", 1.9, False, 1.1), 1.4),
     (("saw",), "saw", ToolDefaults("Weapon", 6, 0.8, "Slash", actions=("saw",)), 0.6),
-    (("snow_shovel",), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("clear_snow",)), 2.0),
+    (("snow_shovel",), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("dig",)), 2.0),
     (("shovel", "spade", "entrenching"), "shovel", ToolDefaults("Weapon", 11, 1.0, "Bash", 2.2, True, knock=0.8, actions=("dig",)), 2.0),
     (("trowel",), "trowel", ToolDefaults("Weapon", 4, 0.6, "Stab", actions=("plaster",)), 0.3),
     (("crowbar",), "crowbar", ToolDefaults("Weapon", 13, 0.9, "Bash", 2.0, knock=0.7, actions=("pry",)), 2.0),
@@ -1076,6 +1076,8 @@ def device_words(d):
         return f"Set it down: it arms after 4 s and {what} when one of the infected comes within 2.2 m."
     if d["trigger"] == "remote":
         return f"Set it down: it {what} when a radio trigger within 60 m sets it off."
+    if d["trigger"] == "clock":
+        return f"Set it down: {d['fuse']} s later it rings and {what}; then it stops, to be picked up and set again."
     return f"Throw it: it breaks where it lands and {what}." if d["fuse"] <= 0 else f"Throw it: {d['fuse']} s after it lands it {what}."
 
 
@@ -2640,6 +2642,30 @@ LEFTOVERS = {
 for _k, _v in LEFTOVERS.items():
     ODDS.setdefault(_k, {}).update(_v)
 
+# Batch 20: odd things put to their own use.
+UTILITY = {
+    "camera": {"camera": {"shots": 24, "film": "camera_film"}, "needs": ["camera"],
+               "desc": "Camera. A 35 mm film camera: 24 photographs to a roll, then load a new roll of film."},
+    "camera_expensive": {"camera": {"shots": 36, "film": "camera_film"}, "needs": ["camera"],
+                         "desc": "Expensive Camera. A good single-lens reflex: 36 photographs to a roll of film."},
+    "camera_disposable": {"name": "Disposable Camera", "weight": 0.12, "camera": {"shots": 27}, "needs": ["camera"],
+                          "desc": "Disposable Camera. A cardboard camera with its own roll: 27 photographs, then it is used up."},
+    "camera_film": {"name": "Roll of Film", "weight": 0.03, "stack": 5, "art_shape": "film_roll", "art_colors": ["#E2B93B", "#3A2A1E", "#B8BCC2"],
+                    "salvage": [], "needs": ["camera"], "desc": "Roll of Film. 35 mm film in its canister: a new roll for a camera."},
+    "umbrella": {"tags": ["umbrella"], "needs": ["umbrella"],
+                 "desc": "Umbrella. Held in the hand, it keeps the rain's chill off like a waterproof coat; a storm's wind turns it inside out."},
+    "alarm_clock": {"device": {"effect": "noise", "trigger": "clock", "radius": 35, "seconds": 15, "fuse": 30}, "deploys": "placed_device",
+                    "needs": ["device"],
+                    "desc": "Alarm Clock. A clock with twin bells on top. " + device_words({"effect": "noise", "trigger": "clock", "radius": 35, "seconds": 15, "fuse": 30})},
+    "smoking_pipe": {"comfort": "pipes"},
+    "snow_shovel": {"desc": "Snow Shovel. A wide, light blade for snow; it shifts loose earth like a spade."},
+    "propane_tank": {"needs": ["material"], "desc": "Propane Tank. A full tank of propane: decanted with a wrench, it fills small canisters."},
+}
+for _k, _v in UTILITY.items():
+    ODDS.setdefault(_k, {}).update(_v)
+# The pipe is a comfort like the others now that comforts are kept: it no longer waits for smoking.
+ODDS["smoking_pipe"].pop("needs", None)
+
 
 def finish(c, it, needs):
     """Applies ODDS to a freshly built item; returns the item's needs."""
@@ -2687,6 +2713,8 @@ def finish(c, it, needs):
         it["device"] = dict(fix["device"])
     if "extinguisher" in fix:
         it["extinguisher"] = dict(fix["extinguisher"])
+    if "camera" in fix:
+        it["camera"] = {k: v for k, v in fix["camera"].items() if v not in ("", None)}
     if "durability" in fix:
         it["maxDurability"] = fix["durability"]
     if "wall_finish" in fix:

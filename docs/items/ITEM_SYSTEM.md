@@ -493,6 +493,18 @@ within 60 m sets it off. A device set down can be picked up again until it goes 
 (`placed_device`) with `FuseAt`, `ArmedAt` and `EndsAt` saved with them; the view shows the device's own model, then a
 fireball, flames, a smoke cloud or sparks the size of its radius.
 
+**Cameras** (`CameraStats`, `CameraRules`, `GameSession.TakePhoto`). A shot gives a photograph to keep and spends a
+share of the roll (`ItemState.Spent`). A film camera takes 24 (a good one 36) to a roll and is loaded with a new roll of
+film like a light with its refill (`LightRules.Refill`); a disposable camera has 27 on its own roll and is used up with
+it. Held, a camera takes a photograph on an attack; the item window has "Take a photo" and "Load film".
+
+**Umbrellas** (tag `umbrella`, `UmbrellaRules`). Held in the hand (the selected hotbar slot), an umbrella keeps the
+rain's chill off like a waterproof coat (`WearRules.FeltTemperature`); a storm's wind turns it, so it does nothing then.
+
+**Alarm clocks** are devices with the `clock` trigger (`DeviceRules.Clock`): set down from the backpack, one rings 30 s
+later, a racket heard 35 m away for 15 s that lures the infected, then stops and stays where it is, to be picked up
+(packed up, even while ticking or ringing) and set again.
+
 **Fire extinguishers** (`ExtinguisherStats`, `ExtinguisherRules`, `GameSession.Extinguish`). A burst of powder puts out
 everything burning in a strip in front of the survivor, 4 m long and 1.5 m either side: a campfire or stove (its fuel
 stays; it must be lit again) and the burning fuel of a fire device. Smoke and blasts are untouched. A full extinguisher

@@ -401,6 +401,7 @@ namespace Afterfall.Presentation
         private Material _deviceFxMat;
         private Light _deviceLight;
         private float _deviceAge;
+        private bool _deviceFxOwnsMaterial;
 
         /// <summary>
         /// A device set down or thrown (<c>DeviceSystem</c>): its own item model on the ground, then, once it has gone off,
@@ -420,14 +421,21 @@ namespace Afterfall.Presentation
                     _deviceModel = new GameObject("Device");
                     _deviceModel.transform.SetParent(transform, false);
                     _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
-                    // Lying on its side, as it landed or was set down.
-                    _deviceModel.transform.localRotation = Quaternion.Euler(0f, 0f, 90f);
+                    // Lying on its side, as it landed or was set down; an alarm clock stands on its feet.
+                    bool clock = item?.Device?.Trigger == DeviceRules.Clock;
+                    _deviceModel.transform.localRotation = clock ? Quaternion.identity : Quaternion.Euler(0f, 0f, 90f);
                     _deviceModel.AddComponent<MeshFilter>().sharedMesh = built.Mesh;
                     _deviceModel.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
                 }
             }
             DeviceStats d = DeviceRules.StatsOf(content, s);
-            if (d == null || s.EndsAt < 0.0) return;
+            if (d == null) return;
+            if (s.EndsAt < 0.0)
+            {
+                // An alarm clock that has stopped ringing waits, still, to be picked up.
+                if (_deviceFx != null) StopDeviceFx();
+                return;
+            }
             if (_deviceFx == null) StartDeviceFx(d);
             _deviceAge += dt;
             float n = Mathf.PerlinNoise(Time.time * 6f, Id.Value * 0.31f);
@@ -470,9 +478,21 @@ namespace Afterfall.Presentation
             }
         }
 
+        private void StopDeviceFx()
+        {
+            Destroy(_deviceFx.gameObject);
+            _deviceFx = null;
+            _deviceLight = null;
+            _devicePuffs.Clear();
+            if (_deviceFxOwnsMaterial && _deviceFxMat != null) Destroy(_deviceFxMat);
+            _deviceFxMat = null;
+            if (_deviceModel != null) _deviceModel.transform.localPosition = new Vector3(0f, 0.02f, 0f);
+        }
+
         private void StartDeviceFx(DeviceStats d)
         {
             _deviceAge = 0f;
+            _deviceFxOwnsMaterial = d.Effect == DeviceRules.Fire || d.Effect == DeviceRules.Noise;
             _deviceFx = new GameObject("Device effect").transform;
             _deviceFx.SetParent(transform, false);
             var lgo = new GameObject("Device light");

@@ -161,6 +161,7 @@
     "figurine",
     "file",
     "fillet",
+    "film_roll",
     "fire_bottle",
     "fire_steel",
     "first_aid_kit",
@@ -239,6 +240,7 @@
     "iv_bag",
     "jacket",
     "jar",
+    "jerrycan",
     "jewelry_box",
     "jug",
     "jumpsuit",
@@ -5717,12 +5719,12 @@
       "problem": null
     },
     "camera_film": {
-      "shape": "camera",
+      "shape": "film_roll",
       "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 1296,
-      "iconCoverage": 0.417,
+      "triangles": 600,
+      "iconCoverage": 0.292,
       "problem": null
     },
     "camping_tent_kit": {
@@ -15761,21 +15763,21 @@
       "problem": null
     },
     "jerrycan": {
-      "shape": "",
-      "standIn": true,
+      "shape": "jerrycan",
+      "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 616,
+      "iconCoverage": 0.391,
       "problem": null
     },
     "jerrycan_empty": {
-      "shape": "",
-      "standIn": true,
+      "shape": "jerrycan",
+      "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 616,
+      "iconCoverage": 0.391,
       "problem": null
     },
     "jewellery_box": {
@@ -23024,12 +23026,12 @@
       "problem": null
     },
     "screwdriver": {
-      "shape": "",
-      "standIn": true,
+      "shape": "screwdriver",
+      "standIn": false,
       "awaiting": null,
       "handDrawn": false,
-      "triangles": 120,
-      "iconCoverage": 0.463,
+      "triangles": 164,
+      "iconCoverage": 0.11,
       "problem": null
     },
     "screwdriver_improvised": {

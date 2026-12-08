@@ -6719,7 +6719,7 @@
  {
   "id": "snow_shovel",
   "name": "Snow Shovel",
-  "description": "Snow Shovel. A tool for clearing snow.",
+  "description": "Snow Shovel. A wide, light blade for snow; it shifts loose earth like a spade.",
   "category": "Tool",
   "family": "tool",
   "subcategory": "shovel",
@@ -6749,7 +6749,7 @@
    "staminaCost": 9.1,
    "wearPerUse": 1,
    "actions": [
-    "clear_snow"
+    "dig"
    ]
   },
   "art": {

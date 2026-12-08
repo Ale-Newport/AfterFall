@@ -20,7 +20,8 @@ namespace Afterfall.Domain.Items
         public string Effect { get; set; } = DeviceRules.Blast;
 
         /// <summary>timer (thrown, goes off <see cref="Fuse"/> seconds after it lands), sensor (set down, goes off when one
-        /// of the infected comes close) or remote (set down, goes off on a radio trigger).</summary>
+        /// of the infected comes close), remote (set down, goes off on a radio trigger) or clock (an alarm clock: set down,
+        /// rings <see cref="Fuse"/> seconds later, then stops and waits to be picked up).</summary>
         public string Trigger { get; set; } = DeviceRules.Timer;
 
         public float Radius { get; set; } = 5f;
@@ -28,7 +29,7 @@ namespace Afterfall.Domain.Items
         /// <summary>How long fire, smoke and noise last; a blast is over at once.</summary>
         public float Seconds { get; set; }
 
-        /// <summary>A thrown device's seconds from landing to going off (0: on landing, like a fire bottle).</summary>
+        /// <summary>A thrown device's seconds from landing to going off (0: on landing, like a fire bottle); a clock's from being set down to ringing.</summary>
         public float Fuse { get; set; } = 3f;
     }
 
@@ -36,7 +37,7 @@ namespace Afterfall.Domain.Items
     public static class DeviceRules
     {
         public const string Blast = "blast", Fire = "fire", Smoke = "smoke", Noise = "noise";
-        public const string Timer = "timer", Sensor = "sensor", Remote = "remote";
+        public const string Timer = "timer", Sensor = "sensor", Remote = "remote", Clock = "clock";
 
         /// <summary>The building a device is set down as, and the item that sets off remote ones.</summary>
         public const string PlacedDevice = "placed_device", RadioTrigger = "remote_crafted";
@@ -57,7 +58,7 @@ namespace Afterfall.Domain.Items
         public const float BlastHeard = 90f;
 
         public static readonly string[] Effects = { Blast, Fire, Smoke, Noise };
-        public static readonly string[] Triggers = { Timer, Sensor, Remote };
+        public static readonly string[] Triggers = { Timer, Sensor, Remote, Clock };
 
         public static bool IsThrown(DeviceStats d) => d != null && d.Trigger == Timer;
 
@@ -79,6 +80,7 @@ namespace Afterfall.Domain.Items
             {
                 case Sensor: return $"Set it down: it arms after {ArmSeconds:0} s and {what} when one of the infected comes within {SensorRange:0.#} m.";
                 case Remote: return $"Set it down: it {what} when a radio trigger within {RemoteRange:0} m sets it off.";
+                case Clock: return $"Set it down: {d.Fuse:0} s later it rings and {what}; then it stops, to be picked up and set again.";
                 default: return d.Fuse <= 0f ? $"Throw it: it breaks where it lands and {what}." : $"Throw it: {d.Fuse:0} s after it lands it {what}.";
             }
         }
@@ -149,13 +151,16 @@ namespace Afterfall.Domain.Items
 
         private double Now => _world.Clock.ElapsedSeconds;
 
-        /// <summary>Starts watching a device set down or thrown; a sensor arms <see cref="DeviceRules.ArmSeconds"/> later.</summary>
+        /// <summary>
+        /// Starts watching a device set down or thrown; a sensor arms <see cref="DeviceRules.ArmSeconds"/> later, and an alarm
+        /// clock is set to ring <see cref="DeviceStats.Fuse"/> seconds from now.
+        /// </summary>
         public void Track(Structure s)
         {
             DeviceStats d = DeviceRules.StatsOf(_content, s);
             if (d == null) return;
             if (s.ArmedAt <= 0.0) s.ArmedAt = Now + (d.Trigger == DeviceRules.Sensor ? DeviceRules.ArmSeconds : 0.0);
-            _ids.Add(s.Id);
+            if (_ids.Add(s.Id) && d.Trigger == DeviceRules.Clock && s.FuseAt < 0.0 && s.EndsAt < 0.0) s.FuseAt = Now + d.Fuse;
         }
 
         /// <summary>Sets off every remote device within <see cref="DeviceRules.RemoteRange"/> of <paramref name="from"/>.</summary>
@@ -227,7 +232,8 @@ namespace Afterfall.Domain.Items
                 }
                 if (now >= s.EndsAt)
                 {
-                    _gone.Add(s.Id);
+                    if (d.Trigger == DeviceRules.Clock) StopRinging(s);
+                    else _gone.Add(s.Id);
                     continue;
                 }
                 Burn(s, d, (float)dt, now);
@@ -280,7 +286,17 @@ namespace Afterfall.Domain.Items
             _bus?.Publish(new DeviceWentOff(s.Id, s.SourceItem, d.Effect, s.Position, d.Radius));
             _bus?.Publish(new Notification(d.Effect == DeviceRules.Blast ? $"The {name} goes off." :
                 d.Effect == DeviceRules.Fire ? $"The {name} bursts into flames." :
-                d.Effect == DeviceRules.Smoke ? $"The {name} pours out smoke." : $"The {name} starts its racket.", Severity.Info));
+                d.Effect == DeviceRules.Smoke ? $"The {name} pours out smoke." : d.Trigger == DeviceRules.Clock ? $"The {name} rings." : $"The {name} starts its racket.",
+                Severity.Info));
+        }
+
+        /// <summary>An alarm clock that has rung stops, and waits to be picked up and set again.</summary>
+        private void StopRinging(Structure s)
+        {
+            s.EndsAt = -1.0;
+            s.FuseAt = -1.0;
+            _world.MarkChanged();
+            _bus?.Publish(new Notification($"The {Names.Common(_content.Items.NameOf(s.SourceItem))} stops ringing.", Severity.Info));
         }
 
         private void Burn(Structure s, DeviceStats d, float dt, double now)

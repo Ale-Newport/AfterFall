@@ -14,8 +14,8 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// The scripted tour's devices scene: a smoke bomb thrown from the hand pours out a cloud, a pipe bomb thrown by an
-    /// infected draws it to the landing and blasts it, a flame trap set down with a sensor burns the infected that comes to
+    /// The scripted tour's devices scene: a smoke bomb thrown from the hand pours out a cloud, a pipe bomb thrown past an
+    /// infected blasts it, a flame trap set down with a sensor burns the infected that comes to
     /// a noise over it, and a noise maker set down is set off by a radio trigger held out.
     /// </summary>
     public sealed partial class AutoTour
@@ -50,8 +50,9 @@ namespace Afterfall.Presentation
             StandAndLook(gc, spot, spot + forward * 10f);
             RemoveDevices(s);
 
-            // A pipe bomb thrown past an infected that has its back turned: it goes to look where it landed, and the blast kills
-            // it. The bomb lands in front of it, so it keeps facing away from the survivor and the settlement's people.
+            // A pipe bomb thrown past an infected that has its back turned lands in front of it, and the blast kills it. The tour
+            // cuts the fuse short so the blast finds it where it stands: whether it would have stayed to look or turned to a
+            // colonist working nearby is the infected's business (DeviceTests cover the lure).
             Vector3 zAt = Ground(gc, spot + forward * 13f + side * 3f);
             ZombieState z = s.Zombies.Spawn(zAt.ToSim(), "wanderer", s.Rng);
             z.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
@@ -59,38 +60,28 @@ namespace Afterfall.Presentation
             Vector3 bombAt = Ground(gc, zAt + forward * 1.2f);
             yield return ThrowFromHand(gc, "pipe_bomb", bombAt, hand, ok => thrown = ok);
             Structure bomb = LatestDevice(s, "pipe_bomb");
+            bool lit = bomb != null && bomb.FuseAt >= 0.0;
+            if (lit) bomb.FuseAt = Math.Min(bomb.FuseAt, s.Now + 0.4);
             StandAndLook(gc, spot - side * 3f, bombAt + Vector3.up * 0.8f);
             start = Time.realtimeSinceStartup;
-            float nudge = 0f;
-            while (bomb != null && bomb.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(8f))
-            {
-                // It stays to look where the bomb landed (a tour aid, as for the flame trap below): searching about, it
-                // could wander out of the blast before the fuse burns down.
-                nudge -= Time.deltaTime;
-                if (nudge <= 0f && !z.IsDead && Vec3.Distance(z.Position, bomb.Position) > 1.5f)
-                {
-                    nudge = 0.5f;
-                    s.EmitNoise(bomb.Position, 15f, "tour");
-                }
-                yield return null;
-            }
+            while (bomb != null && bomb.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(4f)) yield return null;
             float blastDistance = bomb != null ? Vec3.Distance(z.Position, bomb.Position) : -1f;
             yield return Seconds(0.12f);
             yield return Capture("20t_a_pipe_bomb_goes_off");
             yield return Seconds(1f);
-            Check(thrown && bomb != null && bomb.EndsAt >= 0.0 && z.IsDead,
-                $"Threw a pipe bomb by an infected with its back turned: it went to look and the blast {(z.IsDead ? "killed it" : $"left it at {z.Health:0} health")} {blastDistance:0.0} m away, survivor health {s.Player.Vitals.Health:0}");
+            Check(thrown && lit && bomb != null && bomb.EndsAt >= 0.0 && z.IsDead,
+                $"Threw a pipe bomb by an infected with its back turned, its fuse burning: the blast {(z.IsDead ? "killed it" : $"left it at {z.Health:0} health")} {blastDistance:0.0} m away, survivor health {s.Player.Vitals.Health:0}");
             RemoveZombies(gc);
             RemoveDevices(s);
 
             // A flame trap set down with a sensor: it arms, and the infected that comes to a noise over it walks into its flames.
-            // It starts between the survivor and the trap and walks away from them, its back to the survivor and the settlement.
+            // It starts a few steps short of the trap, facing it, with its back to the survivor.
             Grant(bag, "flame_trap_sensor", 1);
             Vector3 trapAt = Ground(gc, spot + forward * 8f + side * 2f);
             OpResult set = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "flame_trap_sensor"), trapAt, 0f, out Structure trap);
             StandAndLook(gc, trapAt - forward * 13f - side * 2f, trapAt + Vector3.up * 0.8f);
             yield return Seconds(DeviceRules.ArmSeconds + 0.5f);
-            ZombieState walker = s.Zombies.Spawn(Ground(gc, trapAt - forward * 7f).ToSim(), "wanderer", s.Rng);
+            ZombieState walker = s.Zombies.Spawn(Ground(gc, trapAt - forward * (DeviceRules.SensorRange + 0.8f)).ToSim(), "wanderer", s.Rng);
             walker.Yaw = Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg;
             if (trap != null) s.EmitNoise(trap.Position, 20f, "tour");
             start = Time.realtimeSinceStartup;
@@ -154,6 +145,51 @@ namespace Afterfall.Presentation
             yield return Seconds(0.5f);
             RemoveDevices(s);
             bag.TryRemove(DeviceRules.RadioTrigger, 1);
+
+            // An alarm clock set down: it rings when its time is up (the tour sets it to ring at once), a lure for the
+            // infected, stops, and is picked up to be set again.
+            Grant(bag, "alarm_clock", 1);
+            Vector3 clockAt = Ground(gc, spot + forward * 1.6f + side * 0.5f);
+            OpResult clockSet = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "alarm_clock"), clockAt, 0f, out Structure clock);
+            bool wound = clock != null && clock.FuseAt >= 0.0;
+            if (wound) clock.FuseAt = s.Now + 0.5;
+            StandAndLook(gc, spot - forward * 0.4f, clockAt + Vector3.up * 0.1f);
+            start = Time.realtimeSinceStartup;
+            while (clock != null && clock.EndsAt < 0.0 && Time.realtimeSinceStartup - start < P(4f)) yield return null;
+            bool rang = clock != null && clock.EndsAt >= 0.0;
+            bool lured = false;
+            foreach (NoiseEvent n in s.Zombies.Noise.Events) lured |= n.Source == "device";
+            yield return Seconds(0.3f);
+            yield return Capture("20w_an_alarm_clock_ringing");
+            if (rang) clock.EndsAt = s.Now + 0.3;
+            start = Time.realtimeSinceStartup;
+            while (clock != null && clock.EndsAt >= 0.0 && Time.realtimeSinceStartup - start < P(3f)) yield return null;
+            bool waits = clock != null && s.World.Structures.ContainsKey(clock.Id) && clock.EndsAt < 0.0;
+            OpResult picked = waits ? s.Demolish(clock.Id) : OpResult.Fail("gone", "it was gone");
+            Check(clockSet.Ok && wound && rang && lured && waits && picked.Ok && bag.Count("alarm_clock") == 1,
+                $"Set down an alarm clock: it rang, a lure for the infected, stopped, and was picked up to set again{(picked.Ok ? "" : " (" + picked.Message + ")")}");
+            bag.TryRemove("alarm_clock", 1);
+            RemoveDevices(s);
+
+            // A photograph: the camera raised to the eye, the shutter and its flash at the contact moment, a print to keep.
+            Grant(bag, "camera", 1);
+            int prints = bag.Count(CameraRules.Photo);
+            StandAndLook(gc, spot, spot + forward * 10f + Vector3.up * 1.2f);
+            yield return Seconds(0.3f);
+            s.Player.NextActionTime = 0;
+            OpResult shot = gc.TakePhoto(SlotOf(bag, "camera"));
+            yield return null;
+            bool raised = gc.Player.Rig.Action == BodyAction.Reach;
+            yield return Seconds(0.2f);
+            yield return Capture("20x_a_photograph_taken");
+            start = Time.realtimeSinceStartup;
+            while (bag.Count(CameraRules.Photo) == prints && Time.realtimeSinceStartup - start < P(3f)) yield return null;
+            ItemDefinition cam = s.Content.Items.Get("camera");
+            int left = SlotOf(bag, "camera") >= 0 ? CameraRules.ShotsLeft(cam, bag.GetSlot(SlotOf(bag, "camera"))) : -1;
+            Check(shot.Ok && raised && bag.Count(CameraRules.Photo) == prints + 1 && left == cam.Camera.Shots - 1,
+                $"Took a photograph with a camera raised to the eye: a print to keep, {left} shots left on the roll{(shot.Ok ? "" : " (" + shot.Message + ")")}");
+            bag.TryRemove("camera", 1);
+            bag.TryRemove(CameraRules.Photo, bag.Count(CameraRules.Photo) - prints);
             s.Player.SelectedHotbar = hotbarBefore;
         }
 

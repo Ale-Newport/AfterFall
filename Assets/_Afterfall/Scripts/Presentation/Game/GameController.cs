@@ -708,6 +708,12 @@ namespace Afterfall.Presentation
                 if (!spray.Ok && !string.IsNullOrEmpty(spray.Message)) ToastThrottled(spray.Message, Severity.Warning);
                 return;
             }
+            if (held?.Camera != null)
+            {
+                OpResult shot = TakePhoto(Session.Player.SelectedHotbar);
+                if (!shot.Ok && !string.IsNullOrEmpty(shot.Message)) ToastThrottled(shot.Message, Severity.Warning);
+                return;
+            }
             if (held != null && GameSession.IsThrowable(held))
             {
                 ThrowHeld();

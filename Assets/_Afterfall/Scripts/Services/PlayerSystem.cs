@@ -52,7 +52,8 @@ namespace Afterfall.Services
             ClimateReading climate = _session.ClimateAt(p.Position);
             WeatherReadout weather = WeatherReadout.Of(w);
             // What is worn keeps the survivor warmer, and outdoors keeps part of the rain and storm chill out.
-            p.FeltTemperatureC = WearRules.FeltTemperature(climate.TemperatureC, p.Worn, _session.Content.Items, weather.Rain, weather.Storm, climate.Sheltered);
+            p.FeltTemperatureC = WearRules.FeltTemperature(climate.TemperatureC, p.Worn, _session.Content.Items, weather.Rain, weather.Storm, climate.Sheltered,
+                UmbrellaRules.Held(p.Inventory, _session.Content.Items, p.SelectedHotbar));
             p.Sheltered = climate.Sheltered;
             loss += SurvivalRules.TickWarmth(p.Vitals, _session.Content.Survival, p.FeltTemperatureC, dt, w.Clock.SecondsPerGameHour);
             bool wasBleeding = WoundRules.IsBleeding(p.Vitals);

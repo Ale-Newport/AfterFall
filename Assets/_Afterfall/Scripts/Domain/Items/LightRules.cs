@@ -51,19 +51,24 @@ namespace Afterfall.Domain.Items
             return OpResult.Success(def.Light.NeedsFlame ? $"You light the {def.Name} with the {with}." : $"You switch on the {def.Name}.");
         }
 
-        /// <summary>Refills a light, a fire starter or a radio with its refill item (one used up), back to full.</summary>
+        /// <summary>
+        /// Refills a light, a fire starter or a radio with its refill item (one used up), back to full; a camera is loaded
+        /// with a new roll of film.
+        /// </summary>
         public static OpResult Refill(Inventory inv, int slot, ItemCatalog items)
         {
             ItemStack st = slot >= 0 && slot < inv.SlotCount ? inv.GetSlot(slot) : ItemStack.Empty;
             if (st.IsEmpty || !items.TryGet(st.ItemId, out ItemDefinition def)) return OpResult.Fail("empty", "Nothing there.");
-            string refill = def.Light?.Refill ?? def.FireStarter?.Refill ?? def.Radio?.Refill;
-            if (string.IsNullOrEmpty(refill)) return OpResult.Fail("not_refillable", $"The {def.Name} cannot be refilled.");
+            bool camera = def.Camera != null;
+            string refill = def.Light?.Refill ?? def.FireStarter?.Refill ?? def.Radio?.Refill ?? def.Camera?.Film;
+            if (string.IsNullOrEmpty(refill))
+                return OpResult.Fail("not_refillable", camera ? $"The {def.Name} takes no new film." : $"The {def.Name} cannot be refilled.");
             ItemState state = st.State ?? ItemState.Default;
-            if (state.Spent <= 0f) return OpResult.Fail("full", $"The {def.Name} is full.");
-            if (inv.Available(refill) <= 0) return OpResult.Fail("no_refill", $"You need {items.NameOf(refill)} to refill it.");
+            if (state.Spent <= 0f) return OpResult.Fail("full", camera ? $"The {def.Name} has a fresh roll in it." : $"The {def.Name} is full.");
+            if (inv.Available(refill) <= 0) return OpResult.Fail("no_refill", $"You need {items.NameOf(refill)} to {(camera ? "load" : "refill")} it.");
             if (!inv.TryRemove(refill, 1)) return OpResult.Fail("reserved", "That is set aside.");
             inv.SetSlotRaw(slot, inv.GetSlot(slot).WithState(state.WithSpent(0f)));
-            return OpResult.Success($"Refilled the {def.Name} with {items.NameOf(refill)}.");
+            return OpResult.Success(camera ? $"Loaded the {def.Name} with a new {items.NameOf(refill)}." : $"Refilled the {def.Name} with {items.NameOf(refill)}.");
         }
 
         /// <summary>

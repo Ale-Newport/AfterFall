@@ -768,6 +768,12 @@ B.add(M, "grind_cornmeal", f"{n('cornmeal')} by hand", [("corn", 4)], [("cornmea
 B.add(M, "build_folding_barricade", n("barricade_cube_folded"), [("planks", 6), ("hinge", 4), ("nails", 8)], [("barricade_cube_folded", 1)],
       BENCH, category="Carpentry", duration=16.0, tools=("saw", "hammer"))
 
+# Batch 20: a rake gathers cut grass and earth into compost; a propane tank is decanted into small canisters.
+B.add(W, "rake_compost", n("compost_bag"), [("grass_tuft", 6), ("dirtbag", 1)], [("compost_bag", 1)], HAND, category="Farming", duration=6.0,
+      tools=("rake",))
+B.add(W, "decant_propane", "Decant Propane", [("propane_tank", 1)], [("propane_refill", 4)], HAND, category="General", duration=4.0,
+      tools=("wrench",))
+
 
 # ------------------------------------------------------------------------------------------------- write
 

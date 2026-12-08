@@ -54,7 +54,7 @@ namespace Afterfall.Presentation
                 BodyAction.Reach);
         }
 
-        private bool Busy() => _vehicleWorkPending || _finishPending || _treatPending || _strikePending || _callPending || _whistlePending || _vesselPending || _triggerPending || _sprayPending || Session.Now < Session.Player.NextActionTime;
+        private bool Busy() => _vehicleWorkPending || _finishPending || _treatPending || _strikePending || _callPending || _whistlePending || _vesselPending || _triggerPending || _sprayPending || _photoPending || Session.Now < Session.Player.NextActionTime;
 
         private OpResult Work(EntityId vehicleId, Vector3 at, System.Func<OpResult> effect, BodyAction action = BodyAction.Repair)
         {

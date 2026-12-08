@@ -279,6 +279,8 @@ namespace Afterfall.Domain.Items
             }
             if (i.Purifier != null && (i.Purifier.Uses < 1 || i.Purifier.Ml < 100))
                 errors.Add($"{who}: water purification tablets need at least one tablet treating at least 100 ml.");
+            if (i.Camera != null && (i.Camera.Shots < 1 || (!string.IsNullOrEmpty(i.Camera.Film) && !db.Items.Contains(i.Camera.Film))))
+                errors.Add($"{who}: a camera takes at least one photograph to a roll, and loads film that is an item.");
             if (i.Extinguisher != null && (i.Extinguisher.Bursts < 1 || i.Extinguisher.Range < ExtinguisherRules.MinRange || i.Extinguisher.Range > ExtinguisherRules.MaxRange || !i.HasDurability))
                 errors.Add($"{who}: a fire extinguisher needs at least one burst, a range of {ExtinguisherRules.MinRange:0}–{ExtinguisherRules.MaxRange:0} m and a condition to spend.");
             if (i.Whistle != null && (i.Whistle.Radius < WhistleRules.MinRadius || i.Whistle.Radius > WhistleRules.MaxRadius))

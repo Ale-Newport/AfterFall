@@ -1172,6 +1172,26 @@ namespace Afterfall.Presentation
             Check(s.WeatherNow.Rain > 0.5f && (plot?.Crop == null || plot.Crop.Water > 0f),
                 $"Rain falls ({s.WeatherNow.Rain:0.00}) and waters the planter bed in the open (soil water {plot?.Crop?.Water ?? -1f:0.0})");
 
+            // An umbrella held up in the rain keeps its chill off the survivor.
+            int handBefore = s.Player.SelectedHotbar;
+            int umbrellaHand = PlayerState.HotbarSize - 1;
+            if (!bag.GetSlot(umbrellaHand).IsEmpty) bag.MoveSlot(umbrellaHand, bag.FirstEmptySlot());
+            s.Player.SelectedHotbar = umbrellaHand;
+            yield return Seconds(0.6f);
+            float bare = s.Player.FeltTemperatureC;
+            Grant(bag, "umbrella", 1);
+            int umbrellaAt = SlotOf(bag, "umbrella");
+            if (umbrellaAt >= 0 && umbrellaAt != umbrellaHand) bag.MoveSlot(umbrellaAt, umbrellaHand);
+            yield return Seconds(0.6f);
+            float under = s.Player.FeltTemperatureC;
+            StandAndLook(gc, town.Site + new Vector3(-9f, 0f, -7f), town.Site);
+            yield return Seconds(0.3f);
+            yield return Capture("21a2_an_umbrella_in_the_rain");
+            Check(!s.Player.Sheltered && under > bare,
+                $"An umbrella held up in the rain keeps its chill off: {bare:0.0} °C felt without it, {under:0.0} °C under it");
+            bag.TryRemove("umbrella", 1);
+            s.Player.SelectedHotbar = handBefore;
+
             weather.ForceFront(WeatherKind.Storm, 3, true);
             // Watch the grid's conductors from a distance, so a strike on them is in the picture.
             Vector3 g = town.Gen.Position.ToUnity();

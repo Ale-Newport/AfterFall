@@ -43,6 +43,7 @@ The scripted tour measures the visible palm against its target: both hands withi
 | Harvest | Plants, crops, drinking from the lake; planting, fertilising and spraying from the inventory | 1.1 s | Harvest |
 | Throw | A held stone or device (left click) | 0.8 s · 46 % | Release: the stone flies to the aim point, lands as a pickup and is heard there; a device flies turning over, lands and its fuse burns |
 | Reach (trigger) | Set off remote devices: the radio trigger held out | 0.7 s · 45 % | They go off (`GameSession.SetOffDevices`) |
+| Reach (camera) | Take a photograph (held and attack, or "Take a photo"): the camera raised to the eye | 0.7 s · 45 % | The shutter clicks with a flash; a print is carried (`GameSession.TakePhoto`) |
 | Reach (extinguisher) | Spray a fire extinguisher (held and attack, or "Spray it"): the nozzle pointed ahead | 0.7 s · 45 % | The fires in front go out in a cloud of powder (`GameSession.Extinguish`) |
 | Eat / Drink | Using food or drink from the backpack | 1.5 / 1.6 s | (the item is used on the click; the gesture follows) |
 | Reach | Pump handle, switches, a vehicle's lid or hood; a shelf or table top when opening furniture or taking from it (after any steps up to it) | 0.7 s · 45 % | The hand on it (IK) |

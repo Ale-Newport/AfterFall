@@ -177,7 +177,7 @@
  {
   "id": "camera",
   "name": "Camera",
-  "description": "Camera.",
+  "description": "Camera. A 35 mm film camera: 24 photographs to a roll, then load a new roll of film.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -213,6 +213,10 @@
     "max": 1
    }
   ],
+  "camera": {
+   "shots": 24,
+   "film": "camera_film"
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -220,8 +224,8 @@
  },
  {
   "id": "camera_disposable",
-  "name": "Camera Disposable",
-  "description": "Camera Disposable.",
+  "name": "Disposable Camera",
+  "description": "Disposable Camera. A cardboard camera with its own roll: 27 photographs, then it is used up.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -231,9 +235,9 @@
   ],
   "handling": "light",
   "maxStack": 1,
-  "weight": 0.326,
+  "weight": 0.12,
   "maxDurability": 0,
-  "icon": "CD",
+  "icon": "DC",
   "color": "#6E4A8E",
   "art": {
    "shape": "camera",
@@ -257,6 +261,9 @@
     "max": 1
    }
   ],
+  "camera": {
+   "shots": 27
+  },
   "salvage": [
    "copper_wire:1",
    "circuit_board:1"
@@ -264,8 +271,8 @@
  },
  {
   "id": "camera_film",
-  "name": "Camera Film",
-  "description": "Camera Film.",
+  "name": "Roll of Film",
+  "description": "Roll of Film. 35 mm film in its canister: a new roll for a camera.",
   "category": "Salvaged",
   "family": "salvage",
   "subcategory": "misc",
@@ -274,17 +281,17 @@
    "Base.CameraFilm"
   ],
   "handling": "light",
-  "maxStack": 1,
-  "weight": 0.272,
+  "maxStack": 5,
+  "weight": 0.03,
   "maxDurability": 0,
-  "icon": "CF",
+  "icon": "RO",
   "color": "#E2B93B",
   "art": {
-   "shape": "camera",
+   "shape": "film_roll",
    "colors": [
     "#E2B93B",
-    "#E8E6E0",
-    "#C9A227"
+    "#3A2A1E",
+    "#B8BCC2"
    ]
   },
   "loot": [
@@ -300,9 +307,6 @@
     "min": 1,
     "max": 1
    }
-  ],
-  "salvage": [
-   "copper_wire:1"
   ]
  },
  {

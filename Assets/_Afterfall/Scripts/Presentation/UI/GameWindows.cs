@@ -547,6 +547,12 @@ namespace Afterfall.Presentation.UI
                 _detailActions.Add(UiKit.Btn("Set it off", () => Report(Gc.SetOffDevices(slot)), "btn--small"));
             if (d.Extinguisher != null)
                 _detailActions.Add(UiKit.Btn("Spray it", () => Report(Gc.Extinguish(slot)), "btn--small"));
+            if (d.Camera != null)
+            {
+                _detailActions.Add(UiKit.Btn("Take a photo", () => Report(Gc.TakePhoto(slot)), "btn--small"));
+                if (!string.IsNullOrEmpty(d.Camera.Film) && LightRules.Spent(st) > 0f)
+                    _detailActions.Add(UiKit.Btn("Load film", () => Report(Gc.Session.Refill(slot)), "btn--small"));
+            }
             VesselActions(inv, st, d, items, slot);
             if (d.Radio != null)
             {
@@ -647,6 +653,9 @@ namespace Afterfall.Presentation.UI
             if (d.Device != null) lines.Add("Device: " + DeviceRules.Describe(d.Device) + (DeviceRules.IsThrown(d.Device) ? " Hold it and attack to throw." : ""));
             if (d.Extinguisher != null)
                 lines.Add($"Fire extinguisher: {ExtinguisherRules.Describe(d.Extinguisher)}; {ExtinguisherRules.BurstsLeft(st, d)} left. Hold it and attack to spray.");
+            if (d.Camera != null)
+                lines.Add($"Camera: {CameraRules.Describe(d.Camera)}; {CameraRules.ShotsLeft(d, st)} left. Hold it and attack to take a photo.");
+            if (UmbrellaRules.IsUmbrella(d)) lines.Add("Umbrella: held in the hand, it keeps the rain's chill off like a waterproof coat; a storm's wind turns it.");
             if (d.Id == DeviceRules.RadioTrigger) lines.Add($"Radio trigger: sets off the remote devices you have set down within {DeviceRules.RemoteRange:0} m.");
             if (d.Purifier != null)
                 lines.Add($"Water purification: {PurifyRules.UsesLeft(st, d)}/{d.Purifier.Uses} tablets, one treats {d.Purifier.Ml} ml of untreated water without a fire");

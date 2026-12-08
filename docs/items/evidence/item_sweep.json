@@ -507,7 +507,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "device"
       ],
       "sources": [
         "loot:counter",
@@ -9757,7 +9758,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camera"
       ],
       "sources": [
         "loot:counter",
@@ -9772,7 +9774,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camera"
       ],
       "sources": [
         "loot:counter",
@@ -9787,7 +9790,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "salvage",
+        "camera"
       ],
       "sources": [
         "loot:general",
@@ -9803,7 +9807,7 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "salvage"
+        "camera"
       ],
       "sources": [
         "loot:counter",
@@ -14349,7 +14353,8 @@
       ],
       "sources": [
         "loot:barn",
-        "loot:store"
+        "loot:store",
+        "recipe:rake_compost"
       ],
       "usedBy": [],
       "errors": []
@@ -17040,6 +17045,7 @@
       ],
       "usedBy": [
         "recipe:fill_sandbag",
+        "recipe:rake_compost",
         "build:clay_pot_planter"
       ],
       "errors": []
@@ -22754,12 +22760,15 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "food"
+        "food",
+        "material"
       ],
       "sources": [
         "loot:barn"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:rake_compost"
+      ],
       "errors": []
     },
     "grasshopper": {
@@ -29233,11 +29242,13 @@
       "registered": true,
       "inventory": true,
       "save": true,
-      "integrated": false,
+      "integrated": true,
       "capabilities": [
         "lock"
       ],
-      "sources": [],
+      "sources": [
+        "padlock"
+      ],
       "usedBy": [],
       "errors": []
     },
@@ -30538,7 +30549,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "rake"
       ],
       "sources": [
         "loot:barn",
@@ -39823,7 +39835,8 @@
       "sources": [
         "loot:general",
         "loot:kitchen",
-        "loot:toolbox"
+        "loot:toolbox",
+        "recipe:decant_propane"
       ],
       "usedBy": [],
       "errors": []
@@ -39833,11 +39846,15 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "material"
+      ],
       "sources": [
         "loot:workshop"
       ],
-      "usedBy": [],
+      "usedBy": [
+        "recipe:decant_propane"
+      ],
       "errors": []
     },
     "pumpkin": {
@@ -40394,7 +40411,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "rake"
       ],
       "sources": [
         "loot:barn",
@@ -46291,7 +46309,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "comfort"
+      ],
       "sources": [
         "loot:counter",
         "loot:study",
@@ -46438,7 +46458,8 @@
       "save": true,
       "integrated": true,
       "capabilities": [
-        "melee"
+        "melee",
+        "dig"
       ],
       "sources": [
         "loot:barn",
@@ -52908,7 +52929,9 @@
       "inventory": true,
       "save": true,
       "integrated": true,
-      "capabilities": [],
+      "capabilities": [
+        "umbrella"
+      ],
       "sources": [
         "loot:counter",
         "loot:general"

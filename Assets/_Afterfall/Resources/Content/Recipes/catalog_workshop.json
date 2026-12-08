@@ -262,5 +262,36 @@
   ],
   "duration": 6.0,
   "category": "Tailoring"
+ },
+ {
+  "id": "rake_compost",
+  "name": "Compost Bag",
+  "inputs": [
+   "grass_tuft:6",
+   "dirtbag:1"
+  ],
+  "outputs": [
+   "compost_bag:1"
+  ],
+  "tools": [
+   "rake"
+  ],
+  "duration": 6.0,
+  "category": "Farming"
+ },
+ {
+  "id": "decant_propane",
+  "name": "Decant Propane",
+  "inputs": [
+   "propane_tank:1"
+  ],
+  "outputs": [
+   "propane_refill:4"
+  ],
+  "tools": [
+   "wrench"
+  ],
+  "duration": 4.0,
+  "category": "General"
  }
 ]

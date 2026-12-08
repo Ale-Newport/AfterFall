@@ -171,6 +171,8 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Smoke** covers a retreat, **noise** draws a crowd somewhere else, **fire** and **blasts** thin it, and hurt the
   survivor who stands too close.
 - **Found, not made.** AFTERFALL has no recipes for devices.
+- **An alarm clock** set down rings half a minute later, a lure for the infected that can be picked up and set again.
+- **A camera** takes photographs to keep, a roll of film at a time; **an umbrella** held in the rain keeps its chill off.
 - **A fire extinguisher** from a kitchen or workshop puts out a campfire, a stove or burning fuel a few metres in front
   of the survivor: six bursts, then it is empty.
 

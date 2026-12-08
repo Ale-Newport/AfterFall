@@ -4934,7 +4934,7 @@
  {
   "id": "propane_tank",
   "name": "Propane Tank",
-  "description": "Propane Tank. Gas for torches and stoves.",
+  "description": "Propane Tank. A full tank of propane: decanted with a wrench, it fills small canisters.",
   "category": "Construction",
   "family": "construction_material",
   "subcategory": "consumable",

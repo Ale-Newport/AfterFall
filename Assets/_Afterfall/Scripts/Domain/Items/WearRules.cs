@@ -94,7 +94,7 @@ namespace Afterfall.Domain.Items
         /// storm chill that the best waterproof and windproof layers keep out when outdoors (the climate takes
         /// 2.5 °C per unit of rain and 2 °C per unit of storm off the outdoor temperature).
         /// </summary>
-        public static float FeltTemperature(float climateC, Inventory worn, ItemCatalog catalog, float rain, float storm, bool sheltered)
+        public static float FeltTemperature(float climateC, Inventory worn, ItemCatalog catalog, float rain, float storm, bool sheltered, bool umbrella = false)
         {
             if (worn == null) return climateC;
             float water = 0f, wind = 0f;
@@ -103,6 +103,8 @@ namespace Afterfall.Domain.Items
                 water = Math.Max(water, w.Water);
                 wind = Math.Max(wind, w.Wind);
             });
+            // An umbrella held in the hand keeps the rain off like a waterproof coat, until a storm's wind turns it.
+            if (umbrella && UmbrellaRules.Works(storm)) water = 1f;
             float kept = sheltered ? 0f : water * 2.5f * rain + wind * 2f * storm;
             return climateC + Insulation(worn, catalog) + kept;
         }
