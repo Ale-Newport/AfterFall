@@ -17,6 +17,9 @@ namespace Afterfall.Presentation
         public const float LoadRadius = 700f;
         public const float UnloadRadius = 1100f;
 
+        // Each paint already parallelizes its rows. Keep worker capacity available for physics, navigation and a destination probe.
+        private const int MaxBackgroundPaints = 2;
+
         private sealed class Tile
         {
             public int X, Z;
@@ -103,11 +106,10 @@ namespace Afterfall.Presentation
             // Keep the destination's tiles while the camera is still far away (a teleport is waiting for them).
             _hold = p;
             _holdUntil = Time.unscaledTime + 6f;
-            ForTilesNear(p, WorldBuilder.TileSize * 0.6f, (x, z) =>
-            {
-                Tile t = Get(x, z);
-                if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z);
-            });
+            int x = Mathf.Clamp(Mathf.FloorToInt(p.x / WorldBuilder.TileSize), 0, _across - 1);
+            int z = Mathf.Clamp(Mathf.FloorToInt(p.z / WorldBuilder.TileSize), 0, _across - 1);
+            Tile t = Get(x, z);
+            if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z);
         }
 
         private Tile Get(int x, int z)
@@ -186,6 +188,7 @@ namespace Afterfall.Presentation
             if (ready != null)
             {
                 Finish(ready);
+                painting--;
                 Stitch();
             }
             _scan -= Time.unscaledDeltaTime;
@@ -193,8 +196,11 @@ namespace Afterfall.Presentation
             _scan = 0.5f;
             System.Action<int, int> load = (x, z) =>
             {
+                if (painting >= MaxBackgroundPaints) return;
                 Tile t = Get(x, z);
-                if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z);
+                if (t.Terrain != null || t.Painting != null) return;
+                t.Painting = Paint(x, z);
+                if (t.Painting != null) painting++;
             };
             ForTilesNear(survivor, LoadRadius, load);
             var vehicle = _gc.Player.Vehicle;

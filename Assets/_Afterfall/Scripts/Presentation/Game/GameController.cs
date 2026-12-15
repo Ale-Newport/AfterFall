@@ -933,13 +933,15 @@ namespace Afterfall.Presentation
                 }
             }
             Teleporting = true;
-            float timeout = Time.realtimeSinceStartup + 30f;
+            Vector3 worldTarget = target.ToWorld();
+            float timeout = Time.realtimeSinceStartup + 60f;
             // In a chunked world the destination's chunk is generated first (on a worker), then its tile painted.
-            while (!IsWorldReadyAt(target) && Time.realtimeSinceStartup < timeout)
+            while (!IsWorldReadyAt(worldTarget.FromWorld()) && Time.realtimeSinceStartup < timeout)
             {
-                TerrainTiles.Prefetch(target);
+                TerrainTiles.Prefetch(worldTarget.FromWorld());
                 yield return null;
             }
+            target = worldTarget.FromWorld();
             if (!IsWorldReadyAt(target))
             {
                 Teleporting = false;
