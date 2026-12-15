@@ -67,7 +67,7 @@ namespace Afterfall.Presentation
             var data = new TerrainData
             {
                 heightmapResolution = res,
-                alphamapResolution = SplatResolution,
+                alphamapResolution = weights.Resolution,
                 baseMapResolution = 1024
             };
             data.size = new Vector3(TileSize, hf.MaxHeight, TileSize);
@@ -288,9 +288,9 @@ namespace Afterfall.Presentation
         private static bool Near(float x, float z, float x0, float z0, float size, float margin) =>
             x >= x0 - margin && z >= z0 - margin && x <= x0 + size + margin && z <= z0 + size + margin;
 
-        private static Stamps BuildStamps(TileFeatures f, int seed, float ox, float oz, float size)
+        private static Stamps BuildStamps(TileFeatures f, int seed, float ox, float oz, float size, int resolution)
         {
-            var s = new Stamps(SplatResolution, ox, oz, size);
+            var s = new Stamps(resolution, ox, oz, size);
             foreach (NodeSeed n in f.Nodes)
             {
                 float x = n.Position.X, z = n.Position.Z, k = n.Scale;
@@ -462,11 +462,14 @@ namespace Afterfall.Presentation
         /// <summary>Paints the splat of one terrain tile from gathered features (pure C#, safe on a worker thread).</summary>
         public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features)
         {
-            int res = SplatResolution;
-            int layers = Array.Exists(features.Segments, s => s.HasPavements) ? RoadPaintLayer + 1 : TerrainSurfaces.Count;
+            bool hasPavements = Array.Exists(features.Segments, s => s.HasPavements);
+            bool ruralBasin = layout.Version == 3 && (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && !hasPavements;
+            // Rural ground blends can span a metre. Pavement edges and crossing stripes need finer sampling.
+            int res = ruralBasin ? SplatResolution / 2 : SplatResolution;
+            int layers = hasPavements ? RoadPaintLayer + 1 : TerrainSurfaces.Count;
             var map = new GroundWeights(res, layers, ox, oz, size);
             float cell = size / (res - 1);
-            Stamps stamps = BuildStamps(features, seed, ox, oz, size);
+            Stamps stamps = BuildStamps(features, seed, ox, oz, size, res);
             // Broad phase for the exact nearest-road test. Use the widest road's reach for every
             // segment so a nearer narrow lane can still win at the edge of a wide avenue.
             const int block = 32;
