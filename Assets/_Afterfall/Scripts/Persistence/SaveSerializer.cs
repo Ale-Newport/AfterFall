@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 using Afterfall.Domain.Content;
@@ -74,17 +75,29 @@ namespace Afterfall.Persistence
                 },
                 World = WorldStateMapper.ToDto(world)
             };
-            JsonSerializer serializer = JsonSerializer.Create(Settings);
-            JObject payload = JObject.FromObject(file, serializer);
-            var envelope = new JObject
+            // Hash the same numeric tokens that a reader parses. Retain only the payload text on save.
+            string payload = JsonConvert.SerializeObject(file, Formatting.None, Settings);
+            using var reader = new JsonTextReader(new StringReader(payload))
             {
-                ["format"] = Format,
-                ["schema"] = CurrentSchemaVersion,
-                // Checksum what a reader will see: the numbers as parsed back from the saved text.
-                ["checksum"] = Checksum(ParseObject(payload.ToString(Formatting.None))),
-                ["payload"] = payload
+                DateParseHandling = DateParseHandling.None,
+                FloatParseHandling = FloatParseHandling.Double
             };
-            return envelope.ToString(Formatting.Indented);
+            string checksum = Digest(writer => writer.WriteToken(reader));
+            var envelope = new StringWriter(new StringBuilder(payload.Length + 140), CultureInfo.InvariantCulture);
+            using (var writer = new JsonTextWriter(envelope))
+            {
+                writer.WriteStartObject();
+                writer.WritePropertyName("format");
+                writer.WriteValue(Format);
+                writer.WritePropertyName("schema");
+                writer.WriteValue(CurrentSchemaVersion);
+                writer.WritePropertyName("checksum");
+                writer.WriteValue(checksum);
+                writer.WritePropertyName("payload");
+                writer.WriteRawValue(payload);
+                writer.WriteEndObject();
+            }
+            return envelope.ToString();
         }
 
         /// <summary>Reads only the header (for save slot lists). Returns null if unreadable.</summary>
@@ -163,18 +176,19 @@ namespace Afterfall.Persistence
         /// SHA-256 of the payload in canonical form. Pass a payload parsed from JSON text (as
         /// <see cref="ParseObject"/> returns it), so every number is a double read from the file.
         /// </summary>
-        public static string Checksum(JObject payload)
+        public static string Checksum(JObject payload) => Digest(writer => payload.WriteTo(writer));
+
+        private static string Digest(Action<CanonicalWriter> write)
         {
-            var text = new System.IO.StringWriter(CultureInfo.InvariantCulture);
-            using (var writer = new CanonicalWriter(text)) payload.WriteTo(writer);
-            byte[] bytes = Encoding.UTF8.GetBytes(text.ToString());
-            using (SHA256 sha = SHA256.Create())
-            {
-                byte[] hash = sha.ComputeHash(bytes);
-                var sb = new StringBuilder(hash.Length * 2);
-                foreach (byte b in hash) sb.Append(b.ToString("x2", CultureInfo.InvariantCulture));
-                return sb.ToString();
-            }
+            using var sha = SHA256.Create();
+            using var stream = new CryptoStream(Stream.Null, sha, CryptoStreamMode.Write);
+            using (var utf8 = new StreamWriter(stream, new UTF8Encoding(false), 16384, true))
+            using (var writer = new CanonicalWriter(utf8))
+                write(writer);
+            stream.FlushFinalBlock();
+            var result = new StringBuilder(64);
+            foreach (byte b in sha.Hash) result.Append(b.ToString("x2", CultureInfo.InvariantCulture));
+            return result.ToString();
         }
 
         /// <summary>
