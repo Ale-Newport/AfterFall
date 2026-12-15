@@ -1,0 +1,11 @@
+# Interior generation
+
+City interiors use the existing placed plan, including floor-relative room bounds, wall openings, fixtures and stable inventory keys. A close floor builds in slices and instantiates only the fittings needed nearby. The living-room reference now uses separately shaped sofa cushions, and the kitchen counters have visible cabinet details. Transparent panes show the building across the street while retaining the window collision.
+
+An 8 × 6 m legacy cottage now has an open living and entrance area in front, a kitchen behind the west partition, and a bedroom behind the east partition. Doorway spans exceed 1.6 m. Render geometry and collision come from the same measured divider spans. A bed fits beside the existing wardrobe position. Kitchen cupboards, refrigerator, wardrobe or toolbox retain their original inventory identities.
+
+The cottage bed is static furniture. The city's multi-storey houses use their original stairs, fixture-backed storage and doors. The domain room-graph counts in the survey cover BuildingPlan structures, so they exclude these simpler cottage partitions. [House before](../media/reconstruction/home-before.jpg) · [House after](../media/reconstruction/home-after.jpg) · [Gameplay and persistence](../INTERIORS.md)
+
+The basin player tour found complete NavMesh paths from the Millbrook cottage living room to both the kitchen and bedroom. [Cottage gameplay capture](../media/reconstruction/cottage.jpg) · [City frontage](../media/reconstruction/frontage.jpg)
+
+At 5–7 Lantern Avenue, the packaged player walked between the street entrances, opened both doors independently, and found a complete NavMesh route up each dwelling's own staircase. The garden paths use separate slabs from the two front steps. [Cedar Rise gameplay capture](../media/reconstruction/cedar-rise.jpg)

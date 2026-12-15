@@ -690,6 +690,17 @@ namespace Afterfall.Presentation
                     var step = new Piece { U0 = o.Center - o.Width * 0.5f - 0.3f, U1 = o.Center + o.Width * 0.5f + 0.3f, V0 = -0.3f, V1 = p.FloorY(0) - 0.005f };
                     WallBox(w, step, outward * (w.Thickness * 0.5f + 0.45f), 0.9f, out c, out s);
                     kit[Concrete].Box(c, s, null, 0.02f);
+                    if (p.HippedRoof)
+                    {
+                        // The suburban row stands 4.5 m behind the pavement. Each door gets its own garden path.
+                        var slab = new Piece { U0 = o.Center - 0.57f, U1 = o.Center + 0.57f, V0 = -0.18f, V1 = 0.035f };
+                        for (int i = 0; i < 6; i++)
+                        {
+                            float offset = w.Thickness * 0.5f + 1.2f + 0.6f * i;
+                            WallBox(w, slab, outward * offset, 0.585f, out c, out s);
+                            kit[Concrete].Box(c, s);
+                        }
+                    }
                 }
             }
         }
