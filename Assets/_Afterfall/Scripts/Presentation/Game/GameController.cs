@@ -903,8 +903,7 @@ namespace Afterfall.Presentation
         public EntityId LastContainer { get; set; }
 
         /// <summary>
-        /// True when the world around a point is ready to stand in. The whole map is built at
-        /// load today; sector streaming will answer this per sector, and teleports already wait on it.
+        /// True once the terrain tile under a Unity position is resident.
         /// </summary>
         public bool IsWorldReadyAt(Vector3 position) => Running && TerrainTiles != null && TerrainTiles.IsReadyAt(position);
 
@@ -945,6 +944,7 @@ namespace Afterfall.Presentation
             if (!IsWorldReadyAt(target))
             {
                 Teleporting = false;
+                Debug.LogWarning($"[Afterfall] Teleport to {label} timed out ({TerrainTiles.LoadingStatus(target)}).");
                 Toast("The destination did not finish loading; teleport cancelled.", Severity.Warning);
                 yield break;
             }
@@ -960,6 +960,7 @@ namespace Afterfall.Presentation
             if (!SafeGround.TryFind(this, target, ground + 300f, 40f, out Vector3 spot))
             {
                 Teleporting = false;
+                Debug.LogWarning($"[Afterfall] Teleport to {label} found no safe ground within 40 m of {worldTarget}.");
                 Toast($"No safe ground near {label}.", Severity.Warning);
                 yield break;
             }

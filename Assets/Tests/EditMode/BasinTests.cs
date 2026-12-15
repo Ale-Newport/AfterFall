@@ -56,6 +56,22 @@ namespace Afterfall.Tests
             Assert.GreaterOrEqual(widths.Count(w => w >= 14.4f), 2);
         }
 
+        [Test]
+        public void Basin_FullStreamingQueue_ReservesOneRequestForTheDestination()
+        {
+            var layout = WorldGenerator.Generate(Seed, 3);
+            for (int x = 0; x < WorldLayout.MaxPendingChunks; x++)
+                Assert.IsTrue(layout.RequestChunk(x, 0));
+            int target = WorldLayout.MaxPendingChunks;
+            Assert.IsFalse(layout.RequestChunk(target, 0));
+            Assert.IsTrue(layout.RequestChunk(target, 0, destination: true));
+            Assert.IsTrue(layout.RequestChunk(target, 0, destination: true), "Repeated probes share the same request");
+            Assert.IsFalse(layout.RequestChunk(target + 1, 0, destination: true));
+            Assert.AreEqual(target + 1, layout.PendingChunks);
+            for (int x = 0; x <= target; x++) layout.EnsureChunk(x, 0);
+            Assert.AreEqual(0, layout.PendingChunks);
+        }
+
         private static void TravelTo(GameSession s, float x, float z, int seconds = 3)
         {
             s.World.Player.Position = s.World.Layout.Ground(x, z);

@@ -99,6 +99,16 @@ namespace Afterfall.Presentation
             return _tiles.TryGetValue(Key(x, z), out Tile t) && t.Terrain != null;
         }
 
+        /// <summary>Reports which part of a requested tile is holding up a developer teleport.</summary>
+        public string LoadingStatus(Vector3 position)
+        {
+            Vector3 world = position.ToWorld();
+            int x = WorldLayout.ChunkOf(world.x), z = WorldLayout.ChunkOf(world.z);
+            _tiles.TryGetValue(Key(x, z), out Tile t);
+            string terrain = t?.Terrain != null ? "resident" : t?.Painting != null ? t.Painting.Status.ToString() : "not started";
+            return $"tile {x},{z}, sector generated {_layout.HasChunk(x, z)}, pending sectors {_layout.PendingChunks}, paint {terrain}, active paints {PaintingTiles}";
+        }
+
         /// <summary>Starts painting the tiles around a point now (a teleport is about to go there).</summary>
         public void Prefetch(Vector3 p)
         {
@@ -109,7 +119,7 @@ namespace Afterfall.Presentation
             int x = Mathf.Clamp(Mathf.FloorToInt(p.x / WorldBuilder.TileSize), 0, _across - 1);
             int z = Mathf.Clamp(Mathf.FloorToInt(p.z / WorldBuilder.TileSize), 0, _across - 1);
             Tile t = Get(x, z);
-            if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z);
+            if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z, destination: true);
         }
 
         private Tile Get(int x, int z)
@@ -123,7 +133,7 @@ namespace Afterfall.Presentation
         /// Starts painting a tile on a worker. In a chunked world the tile's chunk must exist first (its
         /// streets and buildings are painted): returns null and asks for it unless <paramref name="now"/>.
         /// </summary>
-        private Task<GroundWeights> Paint(int x, int z, bool now = false)
+        private Task<GroundWeights> Paint(int x, int z, bool now = false, bool destination = false)
         {
             WorldLayout layout = _layout;
             if (layout.IsChunked && !layout.HasChunk(x, z))
@@ -131,7 +141,7 @@ namespace Afterfall.Presentation
                 if (now) layout.EnsureChunk(x, z);
                 else
                 {
-                    layout.RequestChunk(x, z);
+                    layout.RequestChunk(x, z, destination);
                     layout.IntegrateReady(4);
                     if (!layout.HasChunk(x, z)) return null;
                 }

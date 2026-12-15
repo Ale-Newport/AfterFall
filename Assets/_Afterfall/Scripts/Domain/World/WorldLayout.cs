@@ -423,19 +423,21 @@ namespace Afterfall.Domain.World
 
         private readonly Dictionary<long, System.Threading.Tasks.Task<ChunkContent>> _pending = new Dictionary<long, System.Threading.Tasks.Task<ChunkContent>>();
 
-        /// <summary>Chunks generated on workers at once at most, so the nearest requests are never stuck behind far ones.</summary>
+        /// <summary>Maximum ordinary background chunk requests. A destination probe may reserve one additional slot.</summary>
         public const int MaxPendingChunks = 6;
 
         /// <summary>
         /// Starts generating a chunk on a worker thread (main thread only); <see cref="IntegrateReady"/>
         /// adds it when done. False when too many are in flight already (ask again later).
         /// </summary>
-        public bool RequestChunk(int x, int z)
+        public bool RequestChunk(int x, int z, bool destination = false)
         {
             if (Chunks == null || x < 0 || z < 0 || x >= ChunksAcross || z >= ChunksAcross) return false;
             long key = ChunkContent.ChunkKey(x, z);
             if (_chunks.ContainsKey(key) || _pending.ContainsKey(key)) return true;
-            if (_pending.Count >= MaxPendingChunks) return false;
+            // A teleport or a blocked vehicle needs one specific sector. Background scenery cannot occupy its slot.
+            int limit = destination ? MaxPendingChunks + 1 : MaxPendingChunks;
+            if (_pending.Count >= limit) return false;
             IChunkSource source = Chunks;
             _pending[key] = System.Threading.Tasks.Task.Run(() =>
             {
