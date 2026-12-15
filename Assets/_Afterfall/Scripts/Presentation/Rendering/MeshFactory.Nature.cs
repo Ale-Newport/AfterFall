@@ -224,65 +224,48 @@ namespace Afterfall.Presentation
             Tube(b, new[] { Axis(lean, top - 0.5f), Axis(lean, top - 0.1f), Axis(lean, top + 0.3f) }, new[] { 0.07f, 0.045f, 0f }, 5, (k, p, n) => new Color(tone.r, tone.g, tone.b, 0.9f));
         }
 
-        /// <summary>
-        /// One tier of a conifer: a pleated cone of needles from the trunk out to a jagged rim of
-        /// drooping branch tips, with a darker underside back to the trunk. Normals lean toward the
-        /// crown's outward direction so the crown lights as one soft volume.
-        /// </summary>
+        /// <summary>A whorl of separate needle-bearing boughs with daylight between their tips.</summary>
         private static void PineSkirt(MeshBuilder b, int seed, Vector3 axis, float radius, float rise, float droop, int points, Color col)
         {
-            int n = points * 2;
-            var rim = new Vector3[n];
-            var mid = new Vector3[n];
-            var under = new Vector3[n];
-            var lum = new float[n];
-            Vector3 apex = axis + Vector3.up * rise;
-            float offset = Rnd(seed, 0) * Mathf.PI * 2f;
-            float tiltDir = Rnd(seed, 1) * Mathf.PI * 2f, tilt = Rnd(seed, 2) * 0.12f;
-            for (int k = 0; k < n; k++)
+            int limbs = Mathf.Max(5, points - 3);
+            float phase = Rnd(seed, 0) * Mathf.PI * 2f;
+            for (int limb = 0; limb < limbs; limb++)
             {
-                bool tip = (k & 1) == 0 && Rnd(seed, k, 3) > 0.08f;
-                float a = offset + k * Mathf.PI / points + (Rnd(seed, k, 4) - 0.5f) * 0.4f * Mathf.PI / points;
-                Vector3 d = Flat(a);
-                float r = tip ? radius * Rnd(seed, k, 5, 0.86f, 1.12f) : radius * Rnd(seed, k, 5, 0.6f, 0.74f);
-                float y = tip ? -droop * Rnd(seed, k, 6, 0.8f, 1.25f) : -droop * 0.2f + 0.04f;
-                y += Mathf.Cos(a - tiltDir) * tilt * r;
-                rim[k] = axis + d * r + Vector3.up * y;
-                // The upper surface bulges a little between the trunk and the rim.
-                float ym = Mathf.Lerp(rise, y, 0.52f) + radius * 0.06f;
-                mid[k] = axis + d * (r * 0.5f) + Vector3.up * ym;
-                under[k] = axis + d * (r * 0.32f) + Vector3.up * (y * 0.75f + rise * 0.22f);
-                lum[k] = tip ? Rnd(seed, k, 7, 0.95f, 1.12f) : Rnd(seed, k, 7, 0.78f, 0.9f);
+                float angle = phase + (limb + Rnd(seed, limb, 1, -0.18f, 0.18f)) * Mathf.PI * 2f / limbs;
+                Vector3 forward = Flat(angle), side = new Vector3(-forward.z, 0f, forward.x);
+                float length = radius * Rnd(seed, limb, 2, 0.68f, 1.15f);
+                Vector3 stem = axis + Vector3.up * (rise * Rnd(seed, limb, 3, 0.24f, 0.75f));
+                Vector3 tip = axis + forward * length - Vector3.up * droop * Rnd(seed, limb, 4, 0.56f, 1.18f);
+                float width = Mathf.Min(length * 0.3f, radius * Mathf.PI / limbs * 0.91f);
+                Color tone = col * Rnd(seed, limb, 5, 0.83f, 1.12f);
+                NeedleSpray(b, stem, tip, side, width, tone);
+                // Offset the left and right branchlets along the limb so the silhouette stays irregular.
+                for (int sign = -1; sign <= 1; sign += 2)
+                {
+                    float start = sign < 0 ? 0.15f : 0.27f;
+                    Vector3 fork = Vector3.Lerp(stem, tip, start);
+                    Vector3 end = Vector3.Lerp(stem, tip, start + 0.5f) + side * (sign * width * 1.55f)
+                        - Vector3.up * (droop * Rnd(seed, limb, 9 + sign, 0.2f, 0.52f));
+                    Vector3 direction = end - fork;
+                    Vector3 across = new Vector3(-direction.z, 0f, direction.x).normalized;
+                    NeedleSpray(b, fork, end, across, width * 0.62f, tone);
+                }
             }
-            Vector3 Bend(Vector3 p, Vector3 nn)
-            {
-                Vector3 radial = p - new Vector3(axis.x, p.y, axis.z);
-                Vector3 crownN = (radial.normalized + Vector3.up * 0.75f).normalized;
-                return nn.y < -0.2f ? (nn * 0.8f + crownN * 0.2f).normalized : (nn * 0.5f + crownN * 0.5f).normalized;
-            }
-            Color Top(float l, float ao, bool tipColor)
-            {
-                Color c = col * l;
-                if (tipColor) c = new Color(c.r * 1.06f, c.g * 1.08f, c.b * 0.9f);
-                return new Color(c.r, c.g, c.b, ao);
-            }
-            var underCol = new Color(col.r * 0.6f, col.g * 0.56f, col.b * 0.48f, 0.45f);
-            Color apexC = Top(0.62f, 0.55f, false);
-            Vector3 hub = axis + Vector3.up * (rise * 0.1f - droop * 0.2f);
-            for (int k = 0; k < n; k++)
-            {
-                int k1 = (k + 1) % n;
-                Color m0 = Top(0.84f * lum[k], 0.75f, false), m1 = Top(0.84f * lum[k1], 0.75f, false);
-                Color r0 = Top(lum[k], (k & 1) == 0 ? 1f : 0.8f, (k & 1) == 0), r1 = Top(lum[k1], (k1 & 1) == 0 ? 1f : 0.8f, (k1 & 1) == 0);
-                Vector3 outTop = (rim[k] + rim[k1]) * 0.5f - axis + Vector3.up * radius;
-                FlatTri(b, apex, mid[k], mid[k1], outTop, apexC, m0, m1, Bend);
-                FlatTri(b, mid[k], rim[k], rim[k1], outTop, m0, r0, r1, Bend);
-                FlatTri(b, mid[k], rim[k1], mid[k1], outTop, m0, r1, m1, Bend);
-                Vector3 outUnder = (rim[k] + rim[k1]) * 0.5f - axis - Vector3.up * radius * 1.5f;
-                FlatTri(b, rim[k], under[k], under[k1], outUnder, underCol * 1.3f, underCol, underCol, Bend);
-                FlatTri(b, rim[k], under[k1], rim[k1], outUnder, underCol * 1.3f, underCol, underCol * 1.3f, Bend);
-                FlatTri(b, under[k], hub, under[k1], -Vector3.up, underCol, underCol * 0.8f, underCol, Bend);
-            }
+        }
+
+        private static void NeedleSpray(MeshBuilder b, Vector3 stem, Vector3 tip, Vector3 across, float width, Color tone)
+        {
+            Vector3 centre = Vector3.Lerp(stem, tip, 0.58f);
+            Vector3 left = centre - across * width, right = centre + across * width;
+            Vector3 ridge = centre + Vector3.up * Mathf.Max(0.06f, width * 0.58f);
+            Color inner = new Color(tone.r * 0.73f, tone.g * 0.76f, tone.b * 0.72f, 0.64f);
+            Color fresh = new Color(tone.r * 1.12f, tone.g * 1.1f, tone.b * 0.94f, 1f);
+            FlatTri(b, stem, left, ridge, Vector3.up, inner, tone, tone);
+            FlatTri(b, stem, ridge, right, Vector3.up, inner, tone, tone);
+            FlatTri(b, ridge, left, tip, Vector3.up, tone, tone, fresh);
+            FlatTri(b, ridge, tip, right, Vector3.up, tone, fresh, tone);
+            FlatTri(b, stem, right, left, Vector3.down, inner, inner, inner);
+            FlatTri(b, left, right, tip, Vector3.down, inner, inner, fresh);
         }
 
         private static float BirchRadius(float y, float height)

@@ -6,10 +6,10 @@ The editor's **Afterfall → World → Bake shared render meshes** command invok
 
 | Mesh | Source vertices | Baked vertices | Source triangles | Baked triangles |
 |---|---:|---:|---:|---:|
-| Pine 0 | 4,043 | 3,398 | 1,359 | 1,193 |
-| Pine 1 | 4,151 | 3,430 | 1,395 | 1,211 |
-| Pine 2 | 3,143 | 2,860 | 1,059 | 989 |
-| Pine 3 | 3,719 | 3,212 | 1,251 | 1,121 |
+| Pine 0 | 4,385 | 3,009 | 1,473 | 1,123 |
+| Pine 1 | 4,493 | 3,105 | 1,509 | 1,157 |
+| Pine 2 | 3,467 | 2,655 | 1,167 | 999 |
+| Pine 3 | 4,007 | 2,903 | 1,347 | 1,089 |
 | Birch 0 | 3,600 | 2,851 | 1,200 | 1,012 |
 | Birch 1 | 4,080 | 3,151 | 1,360 | 1,124 |
 | Birch 2 | 3,600 | 3,055 | 1,200 | 1,068 |
@@ -18,3 +18,5 @@ The editor's **Afterfall → World → Bake shared render meshes** command invok
 | Gable | 24 | 18 | 8 | 8 |
 
 Only crowns ship as reduced meshes. A standing tree uses one of two crown renderers at a time, switching at relative screen height 0.16 before quality bias. The trunk and harvest colliders stay active, and FarTrees supplies the existing distant representation. The extra renderer and LODGroup have CPU and memory costs. These mesh counts measure geometry reductions, not a frame-rate gain. The rim and gable results did not justify another runtime LOD.
+
+The four near pine crowns are built from individual whorls of forked boughs. Their side shoots taper and droop independently, leaving gaps through the branches. The mid-distance assets in this table were rebaked from these crowns. Trunk geometry and harvest collision retain the original variants. Compare the branch edges on the central and near-right pines at the same camp, seed and time of day. [Before](../media/reconstruction/pines-before.jpg) · [After](../media/reconstruction/pines-after.jpg)
