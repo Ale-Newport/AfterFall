@@ -14,6 +14,20 @@ on:
         description: Release tag (or draft release tag) that holds AFTERFALL-<tag>-windows-x64.zip
         required: true
         type: string
+      package_tag:
+        description: Optional package identifier when the draft holds multiple builds
+        required: false
+        type: string
+      tour:
+        description: Gameplay visit
+        required: true
+        type: choice
+        default: full
+        options:
+          - full
+          - cedar
+          - drive
+          - basin
 
 permissions:
   contents: read
@@ -31,28 +45,31 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          TAG: ${{ inputs.tag }}
+          RELEASE: ${{ inputs.tag }}
+          PACKAGE: ${{ inputs.package_tag || inputs.tag }}
         shell: bash
         run: |
-          gh release download "$TAG" --pattern "AFTERFALL-$TAG-windows-x64.zip*" --dir dist
+          gh release download "$RELEASE" --pattern "AFTERFALL-$PACKAGE-windows-x64.zip*" --dir dist
           cd dist
-          sha256sum -c "AFTERFALL-$TAG-windows-x64.zip.sha256"
+          sha256sum -c "AFTERFALL-$PACKAGE-windows-x64.zip.sha256"
 
       - name: Extract the verified player
         env:
-          TAG: ${{ inputs.tag }}
+          PACKAGE: ${{ inputs.package_tag || inputs.tag }}
         shell: pwsh
-        run: Expand-Archive -LiteralPath "dist/AFTERFALL-$env:TAG-windows-x64.zip" -DestinationPath dist
+        run: Expand-Archive -LiteralPath "dist/AFTERFALL-$env:PACKAGE-windows-x64.zip" -DestinationPath dist
 
       - name: Run the scripted tour
         env:
-          TAG: ${{ inputs.tag }}
+          TOUR: ${{ inputs.tour }}
+          PACKAGE: ${{ inputs.package_tag || inputs.tag }}
         shell: pwsh
         run: |
-          $exe = Join-Path $PWD "dist/AFTERFALL-$env:TAG-windows-x64/AFTERFALL.exe"
+          $exe = Join-Path $PWD "dist/AFTERFALL-$env:PACKAGE-windows-x64/AFTERFALL.exe"
           $out = Join-Path $PWD "tour"
           $log = Join-Path $PWD "tour-player.log"
           $argList = @("-afterfall-tour", $out, "-screen-fullscreen", "0", "-screen-width", "800", "-screen-height", "450", "-force-d3d11", "-afterfall-tour-patience", "25", "-logFile", $log)
+          if ($env:TOUR -ne "full") { $argList += "-afterfall-tour-$env:TOUR" }
           $p = Start-Process -FilePath $exe -ArgumentList $argList -PassThru
           if (-not $p.WaitForExit(320 * 60 * 1000)) { $p.Kill(); throw "The tour did not finish within 320 minutes." }
           Write-Host "Player exited with code $($p.ExitCode)"
@@ -76,7 +93,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: windows-tour-${{ inputs.tag }}
+          name: windows-tour-${{ inputs.package_tag || inputs.tag }}
           path: |
             tour/
             tour-player.log
