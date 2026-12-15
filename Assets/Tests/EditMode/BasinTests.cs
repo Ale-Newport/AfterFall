@@ -32,6 +32,23 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TerrainPaintFieldsRepeatForASeedRegardlessOfWorkerOrder()
+        {
+            var first = new BasinSurfaceNoise(Seed);
+            var same = new BasinSurfaceNoise(Seed);
+            var different = new BasinSurfaceNoise(Seed + 1);
+            var samples = new float[64];
+            System.Threading.Tasks.Parallel.For(0, samples.Length, i => samples[i] = first.Soil(33500 + i, 2048 - i));
+            for (int i = samples.Length - 1; i >= 0; i--)
+            {
+                Assert.AreEqual(samples[i], same.Soil(33500 + i, 2048 - i));
+                Assert.That(samples[i], Is.InRange(-1f, 1f));
+            }
+            Assert.AreNotEqual(samples[0], different.Soil(33500, 2048));
+            Assert.AreNotEqual(samples[0], first.Outcrops(33500, 2048));
+        }
+
+        [Test]
         public void Basin_IsSixtyFourKilometres_AndBuiltOnlyWhereTheSurvivorGoes()
         {
             var sw = Stopwatch.StartNew();

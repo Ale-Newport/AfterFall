@@ -27,6 +27,8 @@ namespace Afterfall.Domain.World
         public static readonly Vec3 CityCenter = new Vec3(40000f, 0f, 30000f);
         public const float CityRadius = 21000f;
 
+        public BasinSurfaceNoise SurfaceNoise { get; }
+
         private readonly int _seed;
         private readonly WorldLayout _layout;
         private readonly WorldLayout _region;
@@ -66,6 +68,7 @@ namespace Afterfall.Domain.World
         public BasinWorld(int seed, WorldLayout layout, WorldLayout region)
         {
             _seed = seed;
+            SurfaceNoise = new BasinSurfaceNoise(seed);
             _layout = layout;
             _region = region;
         }

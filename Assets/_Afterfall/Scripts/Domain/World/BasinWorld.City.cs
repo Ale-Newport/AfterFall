@@ -278,7 +278,7 @@ namespace Afterfall.Domain.World
             Vec3 mid = Vec3.Lerp(a, b, 0.5f);
             if (CityDensity(mid.X, mid.Z) < 0.1f) return;
             if (OverWater(a.X, a.Z, 2f) || OverWater(b.X, b.Z, 2f) || OverWater(mid.X, mid.Z, 2f)) return;
-            var r = new RoadPath { Width = arterial ? 12f : 8f, Paved = true };
+            var r = new RoadPath { Width = arterial ? 12f : 8f, Paved = true, HasPavements = true };
             // Three points along the curved edge (the middle one solved on the fields).
             Vec3 m = alongU ? Solve(bi + 0.5f, bj, mid) : Solve(bi, bj + 0.5f, mid);
             r.Points.Add(G(a.X, a.Z));

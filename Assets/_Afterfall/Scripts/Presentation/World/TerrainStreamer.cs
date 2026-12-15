@@ -21,7 +21,6 @@ namespace Afterfall.Presentation
         {
             public int X, Z;
             public Terrain Terrain;
-            public GroundWeights Weights;
             public Task<GroundWeights> Painting;
         }
 
@@ -35,9 +34,6 @@ namespace Afterfall.Presentation
         private float _scan;
         private Vector3 _hold;
         private float _holdUntil = -1f;
-
-        /// <summary>Splat weights for ground cover across every loaded tile.</summary>
-        public WorldWeights Weights { get; private set; }
 
         public int LoadedTiles
         {
@@ -63,7 +59,6 @@ namespace Afterfall.Presentation
             _seed = seed;
             _root = root;
             _across = WorldBuilder.TilesAcross(layout);
-            Weights = new WorldWeights(this);
             WorldBuilder.PrepareLayers();
         }
 
@@ -140,7 +135,6 @@ namespace Afterfall.Presentation
         {
             GroundWeights w = t.Painting.Result;
             t.Painting = null;
-            t.Weights = w;
             t.Terrain = WorldBuilder.BuildTile(_layout, t.X, t.Z, w, _root);
             Version++;
             _gc.MarkNavDirty(new Rect(t.X * WorldBuilder.TileSize, t.Z * WorldBuilder.TileSize, WorldBuilder.TileSize, WorldBuilder.TileSize));
@@ -234,34 +228,5 @@ namespace Afterfall.Presentation
 
         private Terrain TerrainAt(int x, int z) => x >= 0 && z >= 0 && x < _across && z < _across && _tiles.TryGetValue(Key(x, z), out Tile t) ? t.Terrain : null;
 
-        /// <summary>The splat weights of the tile under a point, or null when it is not loaded.</summary>
-        public GroundWeights WeightsAt(float x, float z)
-        {
-            int tx = Mathf.Clamp(Mathf.FloorToInt(x / WorldBuilder.TileSize), 0, _across - 1), tz = Mathf.Clamp(Mathf.FloorToInt(z / WorldBuilder.TileSize), 0, _across - 1);
-            return _tiles.TryGetValue(Key(tx, tz), out Tile t) ? t.Weights : null;
-        }
-    }
-
-    /// <summary>Ground-cover weights across all loaded tiles (bare meadow where no tile is loaded).</summary>
-    public sealed class WorldWeights
-    {
-        private readonly TerrainStreamer _tiles;
-
-        public WorldWeights(TerrainStreamer tiles)
-        {
-            _tiles = tiles;
-        }
-
-        public void Sample(float x, float z, float[] w)
-        {
-            GroundWeights g = _tiles.WeightsAt(x, z);
-            if (g != null)
-            {
-                g.Sample(x, z, w);
-                return;
-            }
-            System.Array.Clear(w, 0, w.Length);
-            w[0] = 1f;
-        }
     }
 }

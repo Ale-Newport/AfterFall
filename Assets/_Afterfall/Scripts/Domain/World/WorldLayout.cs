@@ -189,6 +189,7 @@ namespace Afterfall.Domain.World
         public bool Paved { get; set; } = true;
         /// <summary>A railway line (ballast and track) rather than a road.</summary>
         public bool Rail { get; set; }
+        public bool HasPavements { get; set; }
     }
 
     /// <summary>A river: a centre line whose points carry the water surface height (falling downstream) and a width.</summary>

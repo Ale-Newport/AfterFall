@@ -25,7 +25,8 @@ namespace Afterfall.Presentation
 
 
 
-        private static TerrainLayer[] _layers;
+        private static TerrainLayer[] _layers, _cityLayers;
+        private const int PavingLayer = TerrainSurfaces.Count;
         private static Task<LayerPixels[]> _pendingLayers;
         private static Material _terrainMaterial, _waterMaterial;
         private static Texture2D _ripples;
@@ -71,7 +72,23 @@ namespace Afterfall.Presentation
                 _pendingLayers = null;
                 UploadLayers(pixels.Result);
             }
-            data.terrainLayers = _layers;
+            if (weights.Layers > TerrainSurfaces.Count && (_cityLayers == null || _cityLayers[0] != _layers[0]))
+            {
+                _cityLayers = new TerrainLayer[TerrainSurfaces.Count + 1];
+                Array.Copy(_layers, _cityLayers, _layers.Length);
+                const string path = "Materials/KesselPaving/KesselPaving_";
+                _cityLayers[PavingLayer] = new TerrainLayer
+                {
+                    name = "Kesselmouth paving",
+                    diffuseTexture = Resources.Load<Texture2D>(path + "albedo"),
+                    normalMapTexture = Resources.Load<Texture2D>(path + "normal"),
+                    maskMapTexture = Resources.Load<Texture2D>(path + "metal_smoothness"),
+                    maskMapRemapMin = new Vector4(0f, 1f, 0.5f, 0f),
+                    maskMapRemapMax = new Vector4(1f, 1f, 0.5f, 1f),
+                    tileSize = new Vector2(2.4f, 2.4f)
+                };
+            }
+            data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? _cityLayers : _layers;
             weights.CopyTo(data);
 
             GameObject go = Terrain.CreateTerrainGameObject(data);
@@ -191,7 +208,7 @@ namespace Afterfall.Presentation
         public struct Segment
         {
             public float Ax, Az, Bx, Bz, HalfWidth;
-            public bool Paved, Rail;
+            public bool Paved, Rail, HasPavements;
         }
 
         /// <summary>Soft masks stamped around objects on the ground, at splat resolution.</summary>
@@ -387,7 +404,7 @@ namespace Afterfall.Presentation
                     // Only segments that reach this tile matter.
                     float m = r.Width * 0.5f + 12f;
                     if (Mathf.Max(a.X, b.X) < ox - m || Mathf.Min(a.X, b.X) > ox + size + m || Mathf.Max(a.Z, b.Z) < oz - m || Mathf.Min(a.Z, b.Z) > oz + size + m) continue;
-                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail });
+                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements });
                 }
             f.Segments = segments.ToArray();
             if (layout.IsChunked)
@@ -421,11 +438,28 @@ namespace Afterfall.Presentation
         public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features)
         {
             int res = SplatResolution;
-            int layers = TerrainSurfaces.Count;
+            int layers = Array.Exists(features.Segments, s => s.HasPavements) ? TerrainSurfaces.Count + 1 : TerrainSurfaces.Count;
             var map = new GroundWeights(res, layers, ox, oz, size);
             float cell = size / (res - 1);
             Stamps stamps = BuildStamps(features, seed, ox, oz, size);
-            Segment[] segs = features.Segments;
+            // Broad phase for the exact nearest-road test. Use the widest road's reach for every
+            // segment so a nearer narrow lane can still win at the edge of a wide avenue.
+            const int block = 32;
+            int across = (res + block - 1) / block;
+            var candidates = new List<Segment>[across * across];
+            float reach = 6f;
+            foreach (Segment seg in features.Segments) reach = Mathf.Max(reach, seg.HalfWidth + 6f);
+            foreach (Segment seg in features.Segments)
+            {
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(seg.Ax, seg.Bx) - reach - ox) / (cell * block)));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(seg.Az, seg.Bz) - reach - oz) / (cell * block)));
+                int x1 = Mathf.Min(across - 1, Mathf.FloorToInt((Mathf.Max(seg.Ax, seg.Bx) + reach - ox) / (cell * block)));
+                int z1 = Mathf.Min(across - 1, Mathf.FloorToInt((Mathf.Max(seg.Az, seg.Bz) + reach - oz) / (cell * block)));
+                for (int bz = z0; bz <= z1; bz++)
+                    for (int bx = x0; bx <= x1; bx++)
+                        (candidates[bz * across + bx] ??= new List<Segment>()).Add(seg);
+            }
+            var roads = Array.ConvertAll(candidates, list => list?.ToArray() ?? Array.Empty<Segment>());
 
             Parallel.For(0, res, z =>
             {
@@ -434,7 +468,7 @@ namespace Afterfall.Presentation
                 {
                     float wx = ox + x * cell, wz = oz + z * cell;
                     Array.Clear(w, 0, layers);
-                    PaintTexel(layout, seed, segs, stamps, x, z, wx, wz, w);
+                    PaintTexel(layout, seed, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w);
                     map.Set(x, z, w);
                 }
             });
@@ -445,8 +479,10 @@ namespace Afterfall.Presentation
         {
             float h = layout.HeightAt(x, z);
             float slope = layout.Height.SlopeDegrees(x, z);
-            float n1 = Noise.Fbm(seed + 501, x * 0.016f, z * 0.016f, 4);
-            float n2 = Noise.Fbm(seed + 502, x * 0.06f, z * 0.06f, 3);
+            var fields = (layout.Chunks as BasinWorld)?.SurfaceNoise;
+            bool basinGround = fields != null && (x > BasinWorld.BlockSize || z > BasinWorld.BlockSize);
+            float n1 = basinGround ? fields.Soil(x, z) : Noise.Fbm(seed + 501, x * 0.016f, z * 0.016f, 4);
+            float n2 = basinGround ? fields.Outcrops(x, z) : Noise.Fbm(seed + 502, x * 0.06f, z * 0.06f, 3);
             float n3 = Noise.Fbm(seed + 503, x * 0.28f, z * 0.28f, 2);
             float n4 = Noise.Value(seed + 504, x * 1.3f, z * 1.3f);
             // Shores follow the nearest river or lake; the valley lake uses the water line.
@@ -522,6 +558,14 @@ namespace Afterfall.Presentation
             Segment r = segs[bi];
             float half = r.HalfWidth;
             if (dist > half + 6f) return;
+
+            if (r.HasPavements)
+            {
+                float width = r.HalfWidth >= 5.5f ? 2.8f : 1.8f;
+                Over(w, PavingLayer, Smooth(half + width + 0.25f, half + width - 0.2f, dist));
+                Over(w, TerrainSurfaces.Asphalt, Smooth(half + 0.18f, half - 0.18f, dist));
+                return;
+            }
 
             // Unkempt verge of dry grass along every road.
             Over(w, TerrainSurfaces.DryGrass, Smooth(half + 5.5f + n3, half + 2f, dist) * 0.55f);

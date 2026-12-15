@@ -107,11 +107,7 @@ namespace Afterfall.Domain.World
         {
             float size = (res - 1) * cell;
             var done = new float[res * res];
-            var sumW = new float[res * res];
-            var sumWH = new float[res * res];
             var seen = new HashSet<int>();
-            var own = new Dictionary<int, (float W, float H)>();
-            var byRoad = new Dictionary<int, List<int>>();
             int x0 = (int)Math.Floor((ox - 30f) / SegCell), x1 = (int)Math.Floor((ox + size + 30f) / SegCell);
             int z0 = (int)Math.Floor((oz - 30f) / SegCell), z1 = (int)Math.Floor((oz + size + 30f) / SegCell);
             var segs = new List<int>();
@@ -121,7 +117,8 @@ namespace Afterfall.Domain.World
                         foreach (int id in list)
                             if (seen.Add(id)) segs.Add(id);
             if (segs.Count == 0) return done;
-            // Each road's own surface (nearest length wins), then all roads averaged by weight⁴.
+            var sumW = new float[h.Length];
+            var sumWH = new float[h.Length];
             foreach (int id in segs)
             {
                 Seg s = _segs[id];
