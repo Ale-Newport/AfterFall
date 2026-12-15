@@ -67,6 +67,10 @@ The rural paint experiment ran two builds in sequence at 1080p. A rural terrain 
 
 Both runs reached the same waypoint with the next detailed tile present and zero Unity errors. Earlier percentiles here and in the scene tables used Unity’s unscaled delta. On Metal this sometimes reported the display interval when the wall clock measured slower frames. The arrival image still showed injury and body damage after the drive, which led to a separate investigation of collision speed. The chassis had treated tangential contact speed as impact speed. With the normal component used for collisions, the same 1,426 m run ended with the body at 100%, the driver at full health and fuel at 44.9 L. [Rural gameplay capture](../media/reconstruction/highway-rural.jpg)
 
+On a repeat with one standalone game process and no editor tests or census running, the rural build went first. It covered 1,427 m (3,426 frames, P50 16.7 ms, P95 42.7 ms, P99 99.6 ms). The 1,024² control then covered 1,425 m (3,181 frames, P50 24.1 ms, P95 43.6 ms, P99 87.9 ms). Both runs passed. The revised median improved in both comparisons. The isolated P95 values were close, and the revised P99 was worse. The earlier large P95 difference did not repeat in isolation. These four driving samples use the same historical Unity-delta recorder.
+
+The corrected wall-clock recorder measured 3,931 update intervals in a single-process highway run from the release package source. P50 was 17.9 ms, P95 38.6 ms and P99 50.1 ms. The sedan travelled 1,427 m, stopped 12 m from the waypoint, retained 100% body condition and carried 44.9 L. The tile 100 m ahead was resident. [Arrival with the corrected collision response](../media/reconstruction/highway-contact.jpg)
+
 The four-second effects test accepted 250 smoke and ember bursts, exhausted the 512-particle pool and recovered all capacity after release. P95 was 9.5 ms both at the quiet camp and under load. See the linked integration reports for GPU timing, CPU workload comparisons and reproduction commands.
 
 [Original baseline](BASELINE.md) · [Effekseer](../integrations/EFFEKSEER.md) · [Jolt and PhysX](../integrations/JOLT_PHYSICS.md) · [ozz and Unity](../integrations/OZZ_ANIMATION.md) · [Mesh bake](../integrations/MESHOPTIMIZER.md)
@@ -116,3 +120,9 @@ The December 15 1080p standalone tour exercised construction, settlement jobs, w
 | Northgate Research Station | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 | 37 |
 
 A focused vehicle-parts visit reproduced the moving-door error after the fuel tests passed. A second visit still measured 13 cm at first contact. Increasing the allowed lean for the low handle and solving the skinned hand pose through the same iterative correction used for climbing brought the contact gap to 2 cm. The grip stayed within 1 cm during the swing, with the palm at 20° and 31° respectively. The packaged game pumped fuel into the can and poured 3.6 L back into the tank.
+
+## Concurrent standalone stress
+
+Running the settlement and basin players together produced 30 failed checks in the settlement/region tour and eight in the basin tour. Both reported zero Unity errors. The basin player timed out on four destination arrivals, missed the station, flats and supermarket interiors, and could not find its reference house. The settlement run included blocked cooking outputs, late or missed movement, vehicle and animation checks and a region load timeout. These runs exceed the single-player workload. The results record real failure modes when the machine is saturated.
+
+The next standalone build reserves backpack room for cooking outputs, empties the fridge into the settlement crate before packing it and samples one wall interval per update. The final door-only run and the Lantern Avenue visit each finished with zero failed checks and zero Unity errors.
