@@ -237,7 +237,7 @@ namespace Afterfall.Persistence
         {
             var clock = new SimulationClock(dto.DayLengthSeconds, dto.ElapsedSeconds, dto.StartTimeOfDay);
             GameSettings settings = dto.Settings ?? GameSettings.FromPreset(DifficultyPreset.Survival);
-            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion);
+            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision);
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
             w.Rng.State = dto.RngState;
             if (dto.SessionRngState != 0) w.SessionRng.State = dto.SessionRngState;

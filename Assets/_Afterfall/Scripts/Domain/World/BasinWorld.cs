@@ -30,6 +30,7 @@ namespace Afterfall.Domain.World
         public BasinSurfaceNoise SurfaceNoise { get; }
 
         private readonly int _seed;
+        private readonly int _parcelRevision;
         private readonly WorldLayout _layout;
         private readonly WorldLayout _region;
 
@@ -65,9 +66,10 @@ namespace Afterfall.Domain.World
         private const float ValleyCell = 512f, ValleyReach = 700f;
         private readonly List<PropPlacement> _bridges = new List<PropPlacement>();
 
-        public BasinWorld(int seed, WorldLayout layout, WorldLayout region)
+        public BasinWorld(int seed, WorldLayout layout, WorldLayout region, int parcelRevision = WorldGenerator.CurrentBasinParcelRevision)
         {
             _seed = seed;
+            _parcelRevision = parcelRevision;
             SurfaceNoise = new BasinSurfaceNoise(seed);
             _layout = layout;
             _region = region;

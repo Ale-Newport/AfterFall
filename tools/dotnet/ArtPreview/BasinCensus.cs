@@ -21,9 +21,9 @@ internal static class BasinCensus
     private static readonly HashSet<string> CottageKinds = new HashSet<string>
         { "house", "clinic", "shop", "garage", "warehouse", "shack", "barn" };
 
-    public static int Write(string directory, int seed)
+    public static int Write(string directory, int seed, int revision)
     {
-        var world = WorldGenerator.Generate(seed, 3);
+        var world = WorldGenerator.Generate(seed, 3, revision);
         var basin = (BasinWorld)world.Chunks;
         int side = world.ChunksAcross;
         var rows = new Row[side];
@@ -97,13 +97,16 @@ internal static class BasinCensus
         });
         Png.Write(Path.Combine(directory, "population.png"), side, side, pixels);
         using var report = File.CreateText(Path.Combine(directory, "CENSUS.md"));
-        report.WriteLine($"# Whole-basin generation census\n\nSeed {seed}, world version 3. The production chunk source generated all {side * side:N0} sectors offline. Four workers read the same regional plan. Sector contents were counted and discarded. The player continues to stream only its surroundings.");
+        report.WriteLine($"# Whole-basin generation census\n\nSeed {seed}, world version 3, parcel revision {revision}. The production chunk source generated all {side * side:N0} sectors offline. Four workers read the same regional plan. Sector contents were counted and discarded. The player continues to stream only its surroundings.");
         report.WriteLine("\n| Building family | Placements |\n|---|---:|");
         var totals = rows.SelectMany(r => r.Buildings).GroupBy(k => k.Key).OrderByDescending(g => g.Sum(k => k.Value));
         foreach (var group in totals) report.WriteLine($"| {group.Key} | {group.Sum(k => k.Value):N0} |");
         var massing = rows.SelectMany(r => r.Massing).GroupBy(k => k.Key).OrderByDescending(g => g.Sum(k => k.Value)).ToArray();
         var common = massing.First();
         report.WriteLine($"\nThe generator placed {totals.Sum(g => g.Sum(k => k.Value)):N0} buildings with an enterable representation, including {rows.Sum(r => r.Multistorey):N0} multi-storey placements and {rows.Sum(r => r.Floors):N0} floors. Each placement counts once, including terraces containing several units. Footprint, family and floor count distinguish {massing.Length:N0} combinations. The commonest is {common.Key.Kind}, {common.Key.Width:F1} × {common.Key.Depth:F1} m, {common.Key.Floors} floors, repeated {common.Sum(k => k.Value):N0} times. Colours, names and seeds do not contribute to this measure.");
+        report.WriteLine("\n| Suburban footprint (width × depth) | Placements |\n|---|---:|");
+        foreach (var group in massing.Where(g => g.Key.Kind == "city_semi"))
+            report.WriteLine($"| {group.Key.Width:0.0} × {group.Key.Depth:0.0} m | {group.Sum(k => k.Value):N0} |");
         report.WriteLine($"\nGenerated sectors contain {rows.Sum(r => r.Nodes):N0} harvestable nodes, {rows.Sum(r => r.Cars):N0} vehicle seeds, {rows.Sum(r => r.Containers):N0} container seeds and {rows.Sum(r => r.Fixtures):N0} fixture seeds. City-block interiors materialize on approach and are excluded from those seed counts. {rows.Sum(r => r.EmptyLand):N0} land-centred sectors contained no local props, nodes, fixtures, vehicles, containers or streets. Fixed highways, waterways and terrain are global features excluded from that last count.");
         int land = rows.Sum(r => r.Land), empty = rows.Sum(r => r.EmptyLand);
         int placed = rows.Sum(r => r.Buildings.Values.Sum());

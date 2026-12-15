@@ -1,6 +1,6 @@
 # Kessel Basin coverage, seed 20261107
 
-World version 3 spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.
+World version 3, parcel revision 1, spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.
 
 | Dominant class | Centre samples | Approx. km² |
 |---|---:|---:|
@@ -82,15 +82,15 @@ Each distinct POI-centre chunk is generated once. Props include infrastructure a
 | 27, 17 | Harrowgate | 26 | 0 | 0 | 68 |
 | 48, 13 | Oxley | 14 | 0 | 0 | 31 |
 | 37, 42 | Stonebridge | 14 | 0 | 0 | 31 |
-| 52, 35 | Ashby Cross | 31 | 253 | 0 | 79 |
+| 52, 35 | Ashby Cross | 30 | 190 | 0 | 74 |
 | 12, 42 | Cragholm | 14 | 0 | 0 | 35 |
 | 23, 10 | Redrock | 7 | 0 | 0 | 15 |
 | 60, 107 | High Tor | 6 | 0 | 0 | 10 |
-| 78, 97 | Kingsmoor | 59 | 269 | 0 | 114 |
+| 78, 97 | Kingsmoor | 56 | 214 | 0 | 109 |
 | 98, 100 | Dunmere | 14 | 0 | 0 | 36 |
 | 111, 85 | Gullhaven | 14 | 0 | 0 | 35 |
 | 109, 17 | Saltcombe | 14 | 0 | 0 | 39 |
-| 103, 37 | Fenwick | 25 | 240 | 0 | 44 |
+| 103, 37 | Fenwick | 22 | 180 | 0 | 36 |
 | 78, 58 | Kesselmouth | 14 | 39 | 0 | 39 |
 | 78, 59 | Old Quarter | 62 | 50 | 0 | 60 |
 | 102, 56 | Docklands | 31 | 177 | 0 | 25 |
@@ -99,25 +99,25 @@ Each distinct POI-centre chunk is generated once. Props include infrastructure a
 | 79, 46 | Southbank | 16 | 227 | 1 | 40 |
 | 91, 67 | Eastholm | 24 | 147 | 1 | 19 |
 | 67, 73 | Brookmere | 14 | 234 | 1 | 34 |
-| 53, 43 | Cedar Rise | 20 | 196 | 0 | 46 |
+| 53, 43 | Cedar Rise | 18 | 195 | 0 | 40 |
 | 86, 80 | Hollin Heath | 21 | 0 | 0 | 0 |
 | 11, 70 | The Greyspine | 0 | 0 | 0 | 0 |
 | 58, 109 | The High Moor | 0 | 0 | 0 | 0 |
 | 99, 107 | The Lake District | 0 | 0 | 0 | 0 |
 | 21, 12 | The Scar | 0 | 0 | 0 | 0 |
 | 37, 85 | The Thornwood | 0 | 0 | 0 | 0 |
-| 105, 39 | Estuary Marshes | 16 | 297 | 0 | 34 |
+| 105, 39 | Estuary Marshes | 15 | 225 | 0 | 30 |
 
-The sampled chunks contain 2587 city-block buildings across 5 structural families and 226 distinct family/footprint/floor-count combinations. Colour is excluded. This metric counts repeated massing and cannot establish visual variety on its own.
+The sampled chunks contain 2336 city-block buildings across 5 structural families and 229 distinct family/footprint/floor-count combinations. Colour is excluded. This metric counts repeated massing and cannot establish visual variety on its own.
 
 - city_church — 13 buildings
 
 - city_midrise — 896 buildings
 
-- city_semi — 1071 buildings
+- city_semi — 820 buildings
 
 - city_terrace — 518 buildings
 
 - city_tower — 89 buildings
 
-Of 30 inspected plans, 30 passed all domain checks, including 23 multi-storey plans. 1394 of 1394 rooms connect to the outside in the plan graph. 30 inspected plans include fixtures or decoration. Physics, dynamic locks, NavMesh clearance, and chunks outside these POIs require independent checks.
+Of 30 inspected plans, 30 passed all domain checks, including 23 multi-storey plans. 1410 of 1410 rooms connect to the outside in the plan graph. 30 inspected plans include fixtures or decoration. Physics, dynamic locks, NavMesh clearance, and chunks outside these POIs require independent checks.

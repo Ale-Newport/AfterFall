@@ -1,7 +1,7 @@
 // Renders AFTERFALL's procedural art to PNG without Unity, so textures and icons can be reviewed headlessly.
 //
-//   dotnet run -c Release --project tools/dotnet/ArtPreview -- census <outdir> [basin seed]
-//   dotnet run -c Release --project tools/dotnet/ArtPreview -- survey <outdir> [basin seed]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- census <outdir> [basin seed] [parcel revision]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- survey <outdir> [basin seed] [parcel revision]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- textures <outdir> [filter]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- icons <outdir> [filter]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- all <outdir>
@@ -17,6 +17,7 @@
 //           catalog_<family>.png with the icon of every catalogue item rendered from its model (order printed).
 // catalog:  item_visuals.json (per item: shape, stand-in or not, the shape it awaits, triangle count, problems) for
 //           the coverage report; exits 1 if a registered shape builds a malformed model or an empty icon.
+using Afterfall.Domain.World;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -49,7 +50,13 @@ internal static class Program
         if (mode == "survey" || mode == "census")
         {
             int seed = filter == null ? 20261107 : int.Parse(filter, System.Globalization.CultureInfo.InvariantCulture);
-            return mode == "survey" ? BasinSurvey.Write(outDir, seed) : BasinCensus.Write(outDir, seed);
+            int revision = args.Length > 3 ? int.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : WorldGenerator.CurrentBasinParcelRevision;
+            if (revision < 0 || revision > WorldGenerator.CurrentBasinParcelRevision)
+            {
+                Console.Error.WriteLine("Unsupported basin parcel revision.");
+                return 2;
+            }
+            return mode == "survey" ? BasinSurvey.Write(outDir, seed, revision) : BasinCensus.Write(outDir, seed, revision);
         }
         if (mode == "catalog") return Catalog(outDir);
         Console.WriteLine("Wrote previews to " + outDir);

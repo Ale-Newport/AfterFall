@@ -24,6 +24,38 @@ namespace Afterfall.Tests
             return NewGameFactory.Create(TestSupport.Content, Seed, settings);
         }
 
+        [Test]
+        public void Basin_CedarRiseParcelRevision_PreservesOldSavesAndBuildsPairedHomes()
+        {
+            GameSession game = NewBasinGame();
+            Assert.AreEqual(WorldGenerator.CurrentBasinParcelRevision, game.World.Settings.BasinParcelRevision);
+            var oldSave = WorldStateMapper.ToDto(game.World);
+            oldSave.Settings = GameSettings.FromPreset(DifficultyPreset.Survival);
+            oldSave.Settings.WorldVersion = 3;
+            Assert.AreEqual(0, oldSave.Settings.BasinParcelRevision);
+            WorldLayout restored = WorldStateMapper.FromDto(oldSave, TestSupport.Content, new List<string>()).Layout;
+            var widths = new HashSet<float>();
+            var oldWidths = new HashSet<float>();
+            for (int z = 43; z <= 44; z++)
+                for (int x = 53; x <= 54; x++)
+                {
+                    foreach (var b in restored.EnsureChunk(x, z).Blocks.Where(b => b.Kind == "city_semi"))
+                        oldWidths.Add(BuildingPlans.ShapeOf(b).Width);
+                    foreach (var b in game.World.Layout.EnsureChunk(x, z).Blocks.Where(b => b.Kind == "city_semi"))
+                    {
+                        var shape = BuildingPlans.ShapeOf(b);
+                        if (!widths.Add(shape.Width) || shape.Width < 14.4f) continue;
+                        var plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                        Assert.IsEmpty(BuildingPlanValidator.Check(plan), plan.Name);
+                        Assert.AreEqual(2, plan.Stairs.Count, plan.Name);
+                        Assert.AreEqual(2, plan.Fixtures.Count(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal)), plan.Name);
+                    }
+                }
+            Assert.IsTrue(oldWidths.Any(w => Math.Abs(w - 10.8f) < 0.01f));
+            Assert.IsTrue(oldWidths.All(w => w < 14.4f));
+            Assert.GreaterOrEqual(widths.Count(w => w >= 14.4f), 2);
+        }
+
         private static void TravelTo(GameSession s, float x, float z, int seconds = 3)
         {
             s.World.Player.Position = s.World.Layout.Ground(x, z);

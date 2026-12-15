@@ -17,15 +17,16 @@ namespace Afterfall.Domain.World
     {
         public const float RegionSize = 2048f;
         public const float RegionMaxHeight = 220f;
+        public const int CurrentBasinParcelRevision = 1;
 
         /// <summary>The layout for a world version (1 = valley, 2 = region, 3 = the 64 km basin).</summary>
-        public static WorldLayout Generate(int seed, int version) => version >= 3 ? GenerateBasin(seed) : version == 2 ? GenerateRegion(seed) : Generate(seed);
+        public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision) => version >= 3 ? GenerateBasin(seed, basinParcelRevision) : version == 2 ? GenerateRegion(seed) : Generate(seed);
 
         /// <summary>
         /// World version 3: the 64 km Kessel Basin around Greater Millbrook. Only the plan is made here
         /// (places, rivers, lakes, the road network); terrain and content come per chunk on demand.
         /// </summary>
-        public static WorldLayout GenerateBasin(int seed)
+        public static WorldLayout GenerateBasin(int seed, int parcelRevision = CurrentBasinParcelRevision)
         {
             WorldLayout region = GenerateRegion(seed);
             var l = new WorldLayout
@@ -44,7 +45,7 @@ namespace Afterfall.Domain.World
             l.Lakes.AddRange(region.Lakes);
             l.Survivors.AddRange(region.Survivors);
             l.Animals.AddRange(region.Animals);
-            var basin = new BasinWorld(seed, l, region);
+            var basin = new BasinWorld(seed, l, region, parcelRevision);
             basin.Plan();
             l.Chunks = basin;
             l.Height = new TiledHeightField(basin, (int)(BasinWorld.WorldSize / WorldLayout.ChunkSize), BasinWorld.MaxHeight, 160);

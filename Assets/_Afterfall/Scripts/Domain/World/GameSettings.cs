@@ -67,6 +67,9 @@ namespace Afterfall.Domain.World
         /// </summary>
         public int WorldVersion { get; set; } = 1;
 
+        /// <summary>Persisted layout of Kesselmouth parcels. Saves predating this field deserialize as revision zero.</summary>
+        public int BasinParcelRevision { get; set; }
+
         // Methods rather than properties, so the save serializer does not write them.
         public bool IsCreative() => Mode == GameMode.Creative;
 

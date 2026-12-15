@@ -210,7 +210,16 @@ namespace Afterfall.Domain.World
                     case "terraces":
                         blockKind = "city_terrace"; depth = rng.Range(8.5f, 10.5f); unit = 5.4f * rng.Range(4, 9); height = 3.1f * rng.Range(2, 4) + 0.6f; break;
                     default:
-                        blockKind = "city_semi"; depth = 8.5f; unit = 11f; height = 6.6f; break;
+                        blockKind = "city_semi"; height = 6.6f;
+                        if (_parcelRevision >= 1)
+                        {
+                            // One builder's run of houses along this edge. Four bays fit two independent stairs and entrances.
+                            int pattern = rng.Range(0, 4);
+                            unit = pattern == 0 ? 11f : pattern == 1 ? 14.5f : pattern == 2 ? 16.3f : 18.1f;
+                            depth = pattern == 0 ? 10.9f : pattern == 1 ? 9.1f : pattern == 2 ? 12.7f : 10.9f;
+                        }
+                        else { depth = 8.5f; unit = 11f; }
+                        break;
                 }
                 float setback = streetHalf + (kind == "semis" ? 4.5f : 0.4f);
                 depth = Math.Min(depth, maxDepth - (setback - streetHalf));

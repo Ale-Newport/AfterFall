@@ -8,13 +8,13 @@ internal static class BasinSurvey
 {
     // One coarse sample per chunk, plus detailed generation of the chunk containing each named POI.
     // No state or entity IDs from a live game are loaded or changed.
-    public static int Write(string directory, int seed)
+    public static int Write(string directory, int seed, int revision)
     {
-        var layout = WorldGenerator.Generate(seed, 3);
+        var layout = WorldGenerator.Generate(seed, 3, revision);
         var basin = (BasinWorld)layout.Chunks;
         using var report = File.CreateText(Path.Combine(directory, "COVERAGE.md"));
         report.WriteLine($"# Kessel Basin coverage, seed {seed}");
-        report.WriteLine("\nWorld version 3 spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.");
+        report.WriteLine($"\nWorld version 3, parcel revision {revision}, spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.");
         var cells = new SortedDictionary<string, int>();
         for (int z = 0; z < 128; z++)
             for (int x = 0; x < 128; x++)
