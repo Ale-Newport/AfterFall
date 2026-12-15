@@ -204,7 +204,9 @@ namespace Afterfall.Presentation
             yield return Seconds(0.5f);
 
             gc.ExitVehicle();
-            yield return Seconds(1f);
+            float exitDeadline = Time.realtimeSinceStartup + P(4f);
+            while ((gc.Player.Vehicle != null || gc.Player.Rig.Seated || !SafeGround.Fits(gc.Player.transform.position + Vector3.up * 0.02f)) &&
+                Time.realtimeSinceStartup < exitDeadline) yield return null;
             Vector3 feet = gc.Player.transform.position;
             Check(!s.Player.InVehicle && gc.Player.Vehicle == null && !gc.Player.Rig.Seated && SafeGround.Fits(feet + Vector3.up * 0.02f) && Vector3.Distance(feet, view.transform.position) < 5f,
                 $"Parked and got out beside the car at {Fmt(feet)}; the engine is {(sedan.EngineOn ? "still on" : "off")}");
@@ -332,6 +334,7 @@ namespace Afterfall.Presentation
             gc.VehicleAction(view, new VehicleView.Aimed(D, 0), s.Vehicles.SetDoor(car.Id, 0, true));
             yield return UntilContact(gc, BodyAction.OpenDoor);
             float atContact = Vector3.Distance(gc.Player.Rig.GripPoint(true), view.DoorHandle(0));
+            Line($"  at door contact: {gc.Player.Rig.HandIkState}, physical handle {view.DoorHandle(0)}");
             float doorPalm = Vector3.Angle(gc.Player.Rig.PalmDirection(true), view.DoorHold(0).Palm);
             float walked = Vector3.Distance(Flat(gc.Player.transform.position), Flat(view.DoorHandle(0)));
             gc.CameraRig.Look(gc.Player.transform.eulerAngles.y - 75f, 6f);
@@ -401,9 +404,10 @@ namespace Afterfall.Presentation
                 if (Afterfall.Domain.Vehicles.FuelRules.IsJerrycan(s.Player.Inventory.GetSlot(i).ItemId)) can = i;
             float station = s.Fuel.Pump(pump.Id).FuelLitres;
             gc.StartFuelAt(FuelEnd.Pump(pump.Id), FuelEnd.Can(can), pump.transform.position + Vector3.up * 0.9f);
-            yield return Seconds(3f);
+            double pumpedAt = s.Now;
+            yield return Until(() => s.Now - pumpedAt >= 3.0, 30f);
             yield return Capture("70_pump_filling_jerrycan");
-            yield return Seconds(4f);
+            yield return Until(() => s.Now - pumpedAt >= 7.0, 40f);
             float inCan = can >= 0 ? Afterfall.Domain.Vehicles.FuelRules.CanLitres(s.Player.Inventory.GetSlot(can)) : 0f;
             float left2 = s.Fuel.Pump(pump.Id).FuelLitres;
             Check(s.Fuel.Active && inCan > 4f && inCan < 20f, $"The pump fills the jerrycan over time ({inCan:0.0} L after 7 s at {FuelService.PumpRate} L/s)");
@@ -420,9 +424,10 @@ namespace Afterfall.Presentation
             StandAndLook(gc, Ground(gc, atFiller), filler);
             yield return Seconds(0.6f);
             gc.StartFuel(FuelEnd.Can(can), FuelEnd.Vehicle(car.Id), view, new VehicleView.Aimed(Afterfall.Domain.Vehicles.VehiclePart.FuelFiller));
-            yield return Seconds(2.5f);
+            double pouredAt = s.Now;
+            yield return Until(() => s.Now - pouredAt >= 2.5, 25f);
             yield return Capture("71_pouring_the_jerrycan");
-            yield return Seconds(2f);
+            yield return Until(() => s.Now - pouredAt >= 4.5, 35f);
             float poured = car.Fuel - tank;
             Check(poured > 2.5f && gc.Player.Rig.Action == BodyAction.Pour, $"Poured {poured:0.0} L from the jerrycan into the tank ({tank:0.0} -> {car.Fuel:0.0} L), the can tipped at the filler");
             s.Fuel.Stop("tour");
@@ -464,15 +469,18 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Drives a vehicle through <paramref name="points"/> (steering toward each, holding a speed), then brakes to a stop.</summary>
-        private IEnumerator DriveRoute(GameController gc, VehicleView v, Vector3[] points, float maxKmh, float timeout, string capture)
+        private IEnumerator DriveRoute(GameController gc, VehicleView v, Vector3[] points, float maxKmh, float timeout, string capture, bool worldCoordinates = false)
         {
+            var drivingFrames = new System.Collections.Generic.List<float>();
+            BeginFrameSample(drivingFrames);
             int idx = 0;
             float end = Time.realtimeSinceStartup + timeout;
             bool captured = capture == null;
             float start = Time.realtimeSinceStartup;
             while (idx < points.Length && Time.realtimeSinceStartup < end && gc.Player.Vehicle == v)
             {
-                Vector3 to = points[idx] - v.transform.position;
+                Vector3 target = worldCoordinates ? points[idx].FromWorld() : points[idx];
+                Vector3 to = target - v.transform.position;
                 to.y = 0f;
                 if (to.magnitude < 7f)
                 {
@@ -492,6 +500,12 @@ namespace Afterfall.Presentation
                     yield return Capture(capture);
                 }
                 yield return null;
+            }
+            _wallFrames = null;
+            if (drivingFrames.Count > 0)
+            {
+                drivingFrames.Sort();
+                Line($"Driving in {v.Def.Id}: {drivingFrames.Count} frames, p50 {drivingFrames[drivingFrames.Count / 2]:0.0} ms, p95 {drivingFrames[(int)(drivingFrames.Count * 0.95f)]:0.0} ms, p99 {drivingFrames[(int)(drivingFrames.Count * 0.99f)]:0.0} ms");
             }
             float stop = Time.realtimeSinceStartup + P(8f);
             while (v.Speed > 0.4f && Time.realtimeSinceStartup < stop)
@@ -842,10 +856,10 @@ namespace Afterfall.Presentation
             bool captured = false;
             float maxSpeed = 0f;
             var frames = new System.Collections.Generic.List<float>();
+            BeginFrameSample(frames);
             while (Time.realtimeSinceStartup - flightStart < P(20f))
             {
                 yield return null;
-                frames.Add(Time.unscaledDeltaTime * 1000f);
                 maxSpeed = Mathf.Max(maxSpeed, gc.Player.Flight.CurrentSpeed);
                 Vector3 here = gc.Player.transform.position;
                 float left = Vector2.Distance(new Vector2(here.x, here.z), new Vector2(workshop.Center.X, workshop.Center.Z));
@@ -860,6 +874,7 @@ namespace Afterfall.Presentation
             }
             gc.Player.Flight.SetScriptedInput(Vector3.zero, false);
             float flown = Vector2.Distance(new Vector2(start.x, start.z), new Vector2(gc.Player.transform.position.x, gc.Player.transform.position.z));
+            _wallFrames = null;
             float seconds = Time.realtimeSinceStartup - flightStart;
             float remaining = Vector2.Distance(new Vector2(gc.Player.transform.position.x, gc.Player.transform.position.z), new Vector2(workshop.Center.X, workshop.Center.Z));
             frames.Sort();

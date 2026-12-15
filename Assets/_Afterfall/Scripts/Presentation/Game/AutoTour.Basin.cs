@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
         /// <summary><c>-afterfall-tour-basin</c>: run only the basin scene.</summary>
         public const string OnlyBasinFlag = "-afterfall-tour-basin";
 
-        private IEnumerator BasinScene(GameController previous)
+        private IEnumerator BasinScene(GameController previous, bool driveOnly)
         {
             Line("— The Kessel Basin (world version 3) —");
             float t0 = Time.realtimeSinceStartup;
@@ -36,6 +36,16 @@ namespace Afterfall.Presentation
             SkipTo(gc, 15.5);
             Check(l.IsChunked && Mathf.Approximately(l.Size, 65536f), $"A new game in {l.RegionName}: {l.Size / 1000f:0} km across, {l.GeneratedChunkCount} chunks generated, {s.World.SeededChunks.Count} seeded, {s.World.ResourceNodes.Count} nodes, {s.World.Structures.Count} structures, {s.World.Zombies.Count} infected");
             Line($"Basin load: playable after {loaded:0.0} s");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cedar") >= 0)
+            {
+                yield return CedarRiseHomes(gc);
+                yield break;
+            }
+            if (driveOnly)
+            {
+                yield return BasinHighwayDrive(gc);
+                yield break;
+            }
             yield return Seconds(3f);
             yield return Capture("90_basin_start");
             yield return MeasureFrames("basin start (Millbrook)", 4f);
@@ -107,8 +117,47 @@ namespace Afterfall.Presentation
             gc.Maps.RevealAll = false;
             var t = (TiledHeightField)l.Height;
             Line($"Basin streaming: {t.TilesBuilt} height tiles made ({t.CachedTiles} cached), {l.GeneratedChunkCount} chunks generated, {s.World.SeededChunks.Count} seeded, {s.World.ResourceNodes.Count} nodes and {s.World.Structures.Count} structures in the world, {s.World.Zombies.Count} infected");
+            var timer = System.Diagnostics.Stopwatch.StartNew();
             string save = Afterfall.Persistence.SaveSerializer.Serialize(s.World, "tour", 1);
+            double writeMs = timer.Elapsed.TotalMilliseconds;
+            timer.Restart();
+            var restored = Afterfall.Persistence.SaveSerializer.Deserialize(save, s.Content, new List<string>());
+            timer.Stop();
+            Check(restored.SeededChunks.SetEquals(s.World.SeededChunks) && restored.Vehicles.Count == s.World.Vehicles.Count,
+                $"Basin save round-trip preserved seeded sectors and {restored.Vehicles.Count} vehicles");
+            Line($"Basin save serialization {writeMs:0.0} ms, restore {timer.Elapsed.TotalMilliseconds:0.0} ms (in memory)");
             Check(save.Length < 20_000_000, $"A save after crossing the basin is {save.Length / 1024} KB");
+            yield return CottageVisit(gc, l);
+        }
+
+        private IEnumerator CottageVisit(GameController gc, WorldLayout layout)
+        {
+            var home = layout.Props.Where(p => p.Kind == "house" && p.PoiId == "millbrook")
+                .OrderBy(p => p.Position.X).First();
+            var turn = Quaternion.Euler(0f, home.Yaw, 0f);
+            Vector3 Point(float x, float z) => home.Position.ToUnity() + turn * new Vector3(x, 0.2f, z);
+            gc.TeleportTo(Point(1.4f, 4.4f), "Millbrook cottage", false);
+            yield return null;
+            float deadline = Time.realtimeSinceStartup + P(45f);
+            while (gc.Teleporting && Time.realtimeSinceStartup < deadline) yield return null;
+            yield return Seconds(2f);
+            while (gc.NavBaking && Time.realtimeSinceStartup < deadline) yield return null;
+            // Start inside the entrance. The outside door remains under its existing lock and interaction rules.
+            bool PathTo(float x, float z)
+            {
+                const int all = UnityEngine.AI.NavMesh.AllAreas;
+                var path = new UnityEngine.AI.NavMeshPath();
+                return UnityEngine.AI.NavMesh.SamplePosition(Point(1.4f, 1.65f), out var start, 0.8f, all) &&
+                    UnityEngine.AI.NavMesh.SamplePosition(Point(x, z), out var end, 0.7f, all) &&
+                    UnityEngine.AI.NavMesh.CalculatePath(start.position, end.position, all, path) &&
+                    path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+            }
+            Check(PathTo(-1.1f, -1.43f), "Millbrook cottage kitchen is reachable from the living room on the NavMesh");
+            Check(PathTo(2.47f, -0.38f), "Millbrook cottage bedroom is reachable from the living room on the NavMesh");
+            gc.Player.Teleport(Point(1.38f, 0.92f));
+            gc.CameraRig.Look(home.Yaw + 180f, 14f);
+            yield return Seconds(1.2f);
+            yield return Capture("99z1_cottage_bedroom");
         }
 
         /// <summary>Inside the city's buildings: the central station, a block of flats and a supermarket.</summary>
@@ -274,10 +323,137 @@ namespace Afterfall.Presentation
             return heading;
         }
 
+        /// <summary>Two occupied dwellings in one Cedar Rise parcel, with separate doors and stairs.</summary>
+        private IEnumerator CedarRiseHomes(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            PropPlacement pair = null;
+            for (int z = 43; z <= 44 && pair == null; z++)
+                for (int x = 53; x <= 54 && pair == null; x++)
+                    pair = layout.EnsureChunk(x, z).Blocks.FirstOrDefault(b => b.Kind == "city_semi" && BuildingPlans.ShapeOf(b).Width >= 14.4f);
+            Check(pair != null, "Cedar Rise generated a two-dwelling suburban parcel");
+            if (pair == null) yield break;
+
+            var home = BuildingPlans.PlaceCityBlock(pair);
+            var doors = home.Plan.Fixtures.Where(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal)).ToList();
+            Check(doors.Count == 2 && home.Plan.Stairs.Count == 2, $"{home.Plan.Name} has two street doors and two private stairs");
+            if (doors.Count != 2) yield break;
+            Vec3 street = home.ToWorld(doors[0].X, doors[0].Z + 2.8f, 0);
+            gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), home.Plan.Name, false);
+            yield return null;
+            float deadline = Time.realtimeSinceStartup + P(80f);
+            while ((gc.Teleporting || !doors.All(d => gc.Session.World.Structures.Values.Any(st => st.SeedKey == d.Key))) &&
+                Time.realtimeSinceStartup < deadline) yield return null;
+            foreach (var d in doors)
+            {
+                Vec3 outside = home.ToWorld(d.X, d.Z + 1.8f, 0);
+                deadline = Time.realtimeSinceStartup + P(12f);
+                while (Time.realtimeSinceStartup < deadline)
+                {
+                    Vector3 delta = Flat(outside.ToUnity()) - Flat(gc.Player.transform.position);
+                    if (delta.sqrMagnitude < 0.64f) break;
+                    gc.CameraRig.Look(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 5f);
+                    gc.Player.SetScriptedMove(Vector2.up, false);
+                    yield return null;
+                }
+                gc.Player.SetScriptedMove(Vector2.zero, false);
+                yield return null;
+                var door = gc.Session.World.Structures.Values.FirstOrDefault(st => st.SeedKey == d.Key);
+                var result = door == null ? OpResult.Fail("missing", "Street door missing") : gc.Session.ToggleDoor(door.Id);
+                Check(result.Ok && door.DoorOpen, $"Opened the independent front door at {d.X:0.0} m ({result.Message})");
+            }
+            foreach (var stair in home.Plan.Stairs)
+            {
+                float x = (stair.X0 + stair.X1) * 0.5f;
+                float direction = Mathf.Sign(stair.ZEnd - stair.ZStart);
+                Vec3 foot = home.ToWorld(x, stair.ZStart - direction * 0.45f, 0);
+                Vec3 landing = home.ToWorld(x, stair.ZEnd + direction * 0.45f, 1);
+                gc.Player.Teleport(foot.ToUnity() + Vector3.up * 0.1f);
+                yield return null;
+                var path = new UnityEngine.AI.NavMeshPath();
+                const int areas = UnityEngine.AI.NavMesh.AllAreas;
+                bool connected = false;
+                deadline = Time.realtimeSinceStartup + P(20f);
+                do
+                {
+                    connected = UnityEngine.AI.NavMesh.SamplePosition(foot.ToUnity(), out var start, 1.2f, areas) &&
+                        UnityEngine.AI.NavMesh.SamplePosition(landing.ToUnity(), out var end, 1.2f, areas) &&
+                        end.position.y - start.position.y > 2.5f &&
+                        UnityEngine.AI.NavMesh.CalculatePath(start.position, end.position, areas, path) &&
+                        path.status == UnityEngine.AI.NavMeshPathStatus.PathComplete;
+                    if (!connected) yield return null;
+                } while (!connected && Time.realtimeSinceStartup < deadline);
+                Check(connected, $"Cedar Rise stair at {x:0.0} m connects both occupied floors on the NavMesh");
+            }
+            Vec3 viewpoint = home.ToWorld(-4f, home.Plan.Depth * 0.5f + 14f, 0);
+            gc.TeleportTo(layout.Ground(viewpoint.X, viewpoint.Z).ToUnity(), home.Plan.Name, false);
+            yield return null;
+            deadline = Time.realtimeSinceStartup + P(45f);
+            while (gc.Teleporting && Time.realtimeSinceStartup < deadline) yield return null;
+            gc.CameraRig.Look(home.Yaw + 180f, -7f);
+            yield return Seconds(1f);
+            AimAt(gc, home.ToWorld(0f, home.Plan.Depth * 0.5f, 1).ToUnity());
+            yield return Seconds(2f);
+            yield return Capture("99u_cedar_rise_pair");
+        }
+
         /// <summary>
-        /// A waypoint at a distant town: the way there by road is planned in the background, drawn on the
-        /// world map and the minimap, and the HUD names the next turn.
+        /// Follows the first section of the Millbrook highway with the production vehicle and terrain streamer.
         /// </summary>
+        private IEnumerator BasinHighwayDrive(GameController gc)
+        {
+            GameSession session = gc.Session;
+            WorldLayout layout = session.World.Layout;
+            // The arterial leaving Greater Millbrook. Sample the road the terrain generator graded.
+            RoadPath road = layout.Roads.Take(layout.FixedRoadCount)
+                .FirstOrDefault(r => r.Paved && !r.Rail && r.Width == 14f && r.Points.Count > 1 &&
+                    Vec3.DistanceXZ(r.Points[0], new Vec3(2047f, 0f, 572f)) < 2f);
+            Check(road != null, "Located the Millbrook to Kesselmouth highway");
+            if (road == null) yield break;
+            float distance = 0f;
+            var path = new List<Vector3>();
+            for (int i = 1; i < road.Points.Count && distance < 1550f; i++)
+            {
+                distance += Vec3.DistanceXZ(road.Points[i - 1], road.Points[i]);
+                if (distance > 120f) path.Add(road.Points[i].ToUnity().ToWorld());
+            }
+            if (path.Count < 2) { Check(false, "Highway has enough graded points for the drive"); yield break; }
+            Vector3 from = path[0], forward = (path[1] - from).normalized;
+            Vec3 ground = layout.Ground(from.x, from.z);
+            gc.TeleportTo(ground.ToUnity(), "Millbrook highway", false);
+            yield return null;
+            float deadline = Time.realtimeSinceStartup + P(90f);
+            while ((gc.Teleporting || !gc.TerrainTiles.IsReadyAt(ground.ToUnity())) && Time.realtimeSinceStartup < deadline) yield return null;
+            var def = session.Content.Vehicle("sedan");
+            var car = VehicleService.Create(session.World, session.Content, def, ground, Mathf.Atan2(forward.x, forward.z) * Mathf.Rad2Deg);
+            car.Fuel = def.FuelCapacity;
+            car.KeyInIgnition = true;
+            session.World.AddVehicle(car);
+            VehicleView view = null;
+            deadline = Time.realtimeSinceStartup + P(10f);
+            while ((view = gc.Sync.VehicleViewOf(car.Id)) == null && Time.realtimeSinceStartup < deadline) yield return null;
+            Check(view != null, "A test sedan streamed onto the highway");
+            if (view == null) yield break;
+            StandAndLook(gc, Ground(gc, view.transform.position - view.transform.right * 2.5f), view.transform.position + Vector3.up);
+            yield return Seconds(1f);
+            gc.EnterVehicle(view);
+            yield return UntilSeated(gc);
+            OpResult ignition = session.Vehicles.ToggleEngine();
+            Check(ignition.Ok && gc.Player.Vehicle == view, $"Entered the highway sedan and started its engine ({ignition.Message})");
+            if (!ignition.Ok || gc.Player.Vehicle != view) yield break;
+            yield return DriveRoute(gc, view, path.ToArray(), 68f, P(160f), "90h_highway_drive", true);
+            Vector3 end = view.transform.position.ToWorld();
+            float travelled = Vector3.Distance(Flat(from), Flat(end));
+            float remaining = Vector3.Distance(Flat(end), Flat(path[path.Count - 1]));
+            float groundGap = end.y - layout.HeightAt(end.x, end.z);
+            Check(travelled > 1200f && remaining < 22f && groundGap > -2f && groundGap < 4f && car.Fuel < def.FuelCapacity,
+                $"Drove {travelled:0} m across highway sectors to within {remaining:0} m of the endpoint, chassis {groundGap:0.00} m above terrain, {car.Fuel:0.0} L remaining, body {car.Body:0}%");
+            Vector3 laneAhead = (path[path.Count - 1] - path[path.Count - 2]).normalized;
+            Check(gc.TerrainTiles.IsReadyAt(end.FromWorld() + laneAhead * 100f),
+                "The detailed road tile is resident 100 m beyond the stopped sedan");
+            yield return Capture("90j_highway_arrival");
+        }
+
         private IEnumerator RoadRoute(GameController gc, WorldLayout l)
         {
             Vec3 me = gc.Player.transform.position.ToSim();
@@ -398,7 +574,7 @@ namespace Afterfall.Presentation
                 string prefix = plan.Id + ":f" + target + ":";
                 int things = gc.Session.World.Structures.Values.Count(st => st.SeedKey.StartsWith(prefix, System.StringComparison.Ordinal));
                 int planned = plan.Fixtures.Count(f => f.Floor == target);
-                bool standing = UnityEngine.AI.NavMesh.SamplePosition(pos, out UnityEngine.AI.NavMeshHit liftHit, 1.5f, UnityEngine.AI.NavMesh.AllAreas) || gc.Player.IsGrounded;
+                bool standing = gc.Player.IsGrounded;
                 // From the lift, a path along the floor to its corridor (or its first room).
                 PlanRoom hallway = plan.Rooms.Where(x => x.Floor == target && x.Name.Contains("corridor")).FirstOrDefault()
                     ?? plan.Rooms.Where(x => x.Floor == target && !x.Name.Contains("stair hall")).FirstOrDefault();
@@ -407,9 +583,22 @@ namespace Afterfall.Presentation
                 {
                     Vec3 hw = tower.ToWorld((hallway.X0 + hallway.X1) * 0.5f, (hallway.Z0 + hallway.Z1) * 0.5f, target);
                     var navPath = new UnityEngine.AI.NavMeshPath();
-                    bool end = UnityEngine.AI.NavMesh.SamplePosition(hw.ToUnity(), out UnityEngine.AI.NavMeshHit endHit, 1.5f, UnityEngine.AI.NavMesh.AllAreas);
-                    UnityEngine.AI.NavMesh.CalculatePath(liftHit.position, endHit.position, UnityEngine.AI.NavMesh.AllAreas, navPath);
-                    path = $"{navPath.status} to the {hallway.Name.Substring(hallway.Name.IndexOf('·') + 1).Trim()}" + (end ? "" : " (not on the NavMesh)");
+                    const int areas = UnityEngine.AI.NavMesh.AllAreas;
+                    float navStart = Time.realtimeSinceStartup;
+                    do
+                    {
+                        bool landing = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out var liftHit, 1.5f, areas);
+                        bool corridor = UnityEngine.AI.NavMesh.SamplePosition(hw.ToUnity(), out var endHit, 1.5f, areas);
+                        standing |= landing;
+                        if (landing && corridor && UnityEngine.AI.NavMesh.CalculatePath(liftHit.position, endHit.position, areas, navPath) &&
+                            navPath.status == UnityEngine.AI.NavMeshPathStatus.PathComplete)
+                        {
+                            path = $"PathComplete to the {hallway.Name.Substring(hallway.Name.IndexOf('·') + 1).Trim()} after {Time.realtimeSinceStartup - navStart:0.0} s";
+                            break;
+                        }
+                        path = $"No complete path (lift mapped {landing}, corridor mapped {corridor})";
+                        yield return Seconds(0.2f);
+                    } while (Time.realtimeSinceStartup - navStart < P(12f));
                 }
                 Check(at == target && things == planned && things > 0 && standing && path.StartsWith("PathComplete", System.StringComparison.Ordinal),
                     $"Took the lift to floor {target} of {plan.Floors - 1}: on floor {at} ({pos.ToSim().Y - tower.Origin.Y:0.0} m up), standing there {standing}, {things} of {planned} doors and furnishings in the world, path {path}; the floor holds {string.Join(", ", plan.Rooms.Where(x => x.Floor == target).Select(x => x.Name.Substring(x.Name.IndexOf('·') + 1).Trim()).Distinct().Take(5))}");
@@ -465,6 +654,32 @@ namespace Afterfall.Presentation
                 Check(inHome != null && inHome.Plan.Id == home.Plan.Id,
                     $"Inside {home.Plan.Name} ({home.Plan.Floors} floors: {string.Join(", ", home.Plan.Rooms.Select(x => x.Name.Substring(x.Name.IndexOf('·') + 1).Trim()).Distinct().Take(6))})");
                 yield return Capture("99t9_city_house");
+                Vec3 street = home.ToWorld(0, home.Plan.Depth * 0.5f + 8f, 0);
+                gc.TeleportTo(l.Ground(street.X, street.Z).ToUnity(), "Residential frontage", false);
+                yield return null;
+                wait = Time.realtimeSinceStartup + P(45f);
+                while (gc.Teleporting && Time.realtimeSinceStartup < wait) yield return null;
+                gc.CameraRig.Look(home.Yaw + 180f, -16f);
+                yield return Seconds(1.5f);
+                yield return Capture("99ta_residential_frontage");
+            }
+            var semi = l.GeneratedChunks.SelectMany(c => c.Blocks)
+                .Where(b => b.Kind == "city_semi" && (b.Variant & 3) == 3)
+                .OrderBy(b => b.Position.X).ThenBy(b => b.Position.Z).FirstOrDefault();
+            if (semi != null)
+            {
+                var reference = BuildingPlans.PlaceCityBlock(semi);
+                Vec3 street = reference.ToWorld(-8f, reference.Plan.Depth * 0.5f + 18f, 0);
+                gc.TeleportTo(l.Ground(street.X, street.Z).ToUnity(), reference.Plan.Name, false);
+                yield return null;
+                wait = Time.realtimeSinceStartup + P(45f);
+                while (gc.Teleporting && Time.realtimeSinceStartup < wait) yield return null;
+                Vector3 eave = reference.Origin.ToUnity() + Vector3.up * (reference.Plan.TotalHeight - 0.7f);
+                gc.CameraRig.Look(reference.Yaw + 180f, -10f);
+                yield return Seconds(1f);
+                AimAt(gc, eave);
+                yield return Seconds(2f);
+                yield return Capture("99tb_semi_gables");
             }
         }
     }

@@ -50,7 +50,7 @@ namespace Afterfall.Presentation
             yield return Seconds(0.3f);
             // A fridge is heavy: the heaviest things carried wait in the crate until it is set down.
             ItemDefinition item = s.Content.Items.Get("kitchen_fridge");
-            List<ItemAmount> left = MakeRoom(s, bag, town.Crate.Storage, item.Weight + 2f);
+            List<ItemAmount> left = MakeRoom(s, bag, town.Crate.Storage, item.Weight + 2f, 3);
             Grant(bag, "kitchen_fridge", 1);
             OpResult set = gc.Build.FromItemAt(s.Content.Building(FurnitureRules.BuildingOf(item.Furniture)), SlotOf(bag, "kitchen_fridge"), Ground(gc, at), yaw,
                 out Structure fridge);
@@ -77,7 +77,12 @@ namespace Afterfall.Presentation
             yield return Capture("21f_a_fridge_on_the_grid");
 
             // Emptied, it is packed up whole and its cable comes away with it.
-            InventoryTransfers.TryTransfer(fridge.Storage, bag, "bread", fridge.Storage.Count("bread"));
+            // Return the contents to the settlement crate before lifting the appliance.
+            for (int i = 0; i < fridge.Storage.SlotCount; i++)
+            {
+                var stack = fridge.Storage.GetSlot(i);
+                if (!stack.IsEmpty) InventoryTransfers.TryTransferSlot(fridge.Storage, i, town.Crate.Storage, stack.Quantity);
+            }
             OpResult packed = s.Construction.PackUp(fridge, bag);
             Check(packed.Ok && bag.Count("kitchen_fridge") == 1 && !s.World.PowerLinks.Any(l => l.Involves(fridge.Id)),
                 $"Emptied, the fridge is packed up with its cable ({packed.Message})");

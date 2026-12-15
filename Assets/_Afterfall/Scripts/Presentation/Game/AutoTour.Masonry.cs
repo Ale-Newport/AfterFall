@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
             foreach (KeyValuePair<string, int> kv in bag.Totals()) before[kv.Key] = kv.Value;
 
             Structure foundation = null;
-            yield return Construct(gc, "foundation", town.Site + new Vector3(12f, 0f, -26f), x => foundation = x);
+            yield return Construct(gc, "foundation", town.Site + new Vector3(12f, 0f, -31f), x => foundation = x);
             if (foundation == null) yield break;
             Vector3 c = foundation.Position.ToUnity();
             Structure hearth = null, pot = null, door = null, glazed = null, roof = null;

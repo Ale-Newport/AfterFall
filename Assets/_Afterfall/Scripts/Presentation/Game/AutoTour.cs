@@ -121,9 +121,38 @@ namespace Afterfall.Presentation
             yield return Seconds(2f);
             yield return Capture("02_start_camp");
             if (Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-tour-perf") >= 0) yield return PerfAttribution(gc);
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), OnlyBasinFlag) >= 0)
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-tour-vehicle-parts") >= 0)
             {
-                yield return BasinScene(gc);
+                yield return VehiclePartsScene(gc);
+                Check(SaveFolderSnapshot() == playerSaves, "Vehicle-parts tour preserved the player's saves");
+                Finish();
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-tour-effects") >= 0)
+            {
+                yield return EffectLoad(gc);
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-tour-profiles") >= 0)
+                {
+                    int previous = QualitySettings.GetQualityLevel();
+                    try
+                    {
+                        for (int i = 0; i < QualitySettings.names.Length; i++)
+                        {
+                            QualitySettings.SetQualityLevel(i, true);
+                            yield return Seconds(2f);
+                            yield return MeasureFrames($"camp graphics {QualitySettings.names[i]}", 4f);
+                        }
+                    }
+                    finally { QualitySettings.SetQualityLevel(previous, true); }
+                }
+                Check(SaveFolderSnapshot() == playerSaves, "Effects tour preserved the player's saves");
+                Finish();
+                yield break;
+            }
+            bool driveOnly = Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-tour-drive") >= 0;
+            if (driveOnly || Array.IndexOf(Environment.GetCommandLineArgs(), "-afterfall-tour-cedar") >= 0 || Array.IndexOf(Environment.GetCommandLineArgs(), OnlyBasinFlag) >= 0)
+            {
+                yield return BasinScene(gc, driveOnly);
                 Check(SaveFolderSnapshot() == playerSaves, $"The tour left the player's save folder untouched ({GameBootstrap.SaveDirectory})");
                 Finish();
                 yield break;
@@ -459,6 +488,11 @@ namespace Afterfall.Presentation
             yield return Use(gc, plotA, () => s.PlantCrop(plotA.Id), "plant by hand");
             yield return Use(gc, plotA, () => s.WaterCrop(plotA.Id), "water by hand");
 
+            // Finish the settled machines' output queues before assigning the recruit to building and farming.
+            // Both machines already demonstrated powered production above. Further gear/ingot hauling
+            // competes with the construction deliveries that this part of the tour measures.
+            if (shop.Enabled) s.ToggleEnabled(shop.Id);
+            if (furnace != null && furnace.Enabled) s.ToggleEnabled(furnace.Id);
             Time.timeScale = 4f;
             float start = Time.realtimeSinceStartup;
             float nextLog = start;
@@ -493,6 +527,9 @@ namespace Afterfall.Presentation
             while (Time.realtimeSinceStartup - start < P(30f) && crate.Storage.Count("potato") == 0) yield return Seconds(0.5f);
             Time.timeScale = 1f;
             Check(crate.Storage.Count("potato") > 0, $"The colonist harvested the ripe bed into the crate ({crate.Storage.Count("potato")} potatoes)");
+
+            if (!shop.Enabled) s.ToggleEnabled(shop.Id);
+            if (furnace != null && !furnace.Enabled) s.ToggleEnabled(furnace.Id);
 
             // Comforts in the crate: a deck of cards, a toothbrush and a plate cheer the colonist (games, washing, tableware),
             // and a television does only while the settlement has power.
@@ -1313,13 +1350,16 @@ namespace Afterfall.Presentation
                     if (bag.GetSlot(i).ItemId == "matchbox") bag.TakeFromSlot(i, 1);
                 yield return Seconds(1.5f);
                 Check(fire.Heater.Lit && s.Player.FeltTemperatureC > 10f, $"The campfire burns ({fire.Heater.Status}) and warms the survivor to {s.Player.FeltTemperatureC:0} °C");
+                // Recipe outputs can wait indefinitely in a full backpack. Stow the settlement gear before cooking.
+                var kitchenGear = MakeRoom(s, bag, town.Crate.Storage, 12f, 12);
                 Grant(bag, "potato", 1);
                 OpResult cook = s.Craft("bake_potato");
                 // The recipe takes 6 s of game time; wait for it rather than for a fixed real time.
-                float bake = Time.realtimeSinceStartup + P(14f);
-                while (Time.realtimeSinceStartup < bake && bag.Count("baked_potato") == 0) yield return null;
+                float bake = Time.realtimeSinceStartup + P(90f);
+                while (cook.Ok && s.Player.Crafting.Jobs.Count > 0 && Time.realtimeSinceStartup < bake && bag.Count("baked_potato") == 0) yield return null;
                 Check(cook.Ok && bag.Count("baked_potato") > 0, $"A potato bakes over the fire ({cook.Message})");
                 yield return KitchenScene(gc, fire);
+                foreach (ItemAmount item in kitchenGear) InventoryTransfers.TryTransfer(town.Crate.Storage, bag, item.ItemId, item.Quantity);
                 SkipTo(gc, 21.0);
                 StandAndLook(gc, fire.Position.ToUnity() + new Vector3(-4f, 0f, -3f), fire.Position.ToUnity());
                 yield return Seconds(1.5f);
@@ -1419,20 +1459,107 @@ namespace Afterfall.Presentation
             gc.Session.Zombies.Spawn(p.ToSim(), archetype, gc.Session.Rng);
         }
 
-        private IEnumerator MeasureFrames(string label, float seconds)
+        private IEnumerator EffectLoad(GameController gc)
         {
-            var ms = new List<float>();
+            SkipTo(gc, 15.5);
+            yield return Seconds(2f);
+            Transform camera = gc.CameraRig.Camera.transform;
+            Vector3 centre = camera.position + camera.forward * 3f;
+            yield return MeasureFrames("quiet camp before effects", 4f);
+            int initial = Effekseer.EffekseerSystem.restInstanceCount;
+            Check(WorldEffects.Smoke(centre, camera.position, 1f) && WorldEffects.Sparks(centre, camera.position),
+                "Furnace smoke and embers both acquired particle handles");
+            Check(!WorldEffects.Smoke(centre + Vector3.up * 120f, camera.position, 1f),
+                "Distant exhaust was culled");
+            yield return Seconds(0.22f);
+            yield return Capture("02e_smoke_and_embers");
+            int accepted = 0;
+            float next = 0f;
+            yield return MeasureFrames("camp with repeated pooled effects", 4f, () =>
+            {
+                if (Time.unscaledTime < next) return;
+                next = Time.unscaledTime + 0.1f;
+                for (int i = -2; i <= 2; i++)
+                {
+                    Vector3 source = centre + camera.right * (i * 0.7f);
+                    if (WorldEffects.Smoke(source, camera.position, 1f)) accepted++;
+                    if (WorldEffects.Sparks(source, camera.position)) accepted++;
+                }
+            });
+            Line($"Effects stress accepted {accepted} bursts in four seconds, {Effekseer.EffekseerSystem.restInstanceCount} free particle instances after emission");
+            yield return Seconds(3f);
+            int recovered = Effekseer.EffekseerSystem.restInstanceCount;
+            Check(accepted > 0 && recovered >= initial, $"Particle capacity recovered from the stress run ({initial} before, {recovered} free after)");
+        }
+
+        private List<float> _wallFrames;
+        private double _lastWallFrame;
+
+        private void BeginFrameSample(List<float> samples)
+        {
+            _wallFrames = samples;
+            _lastWallFrame = double.NaN;
+        }
+
+        private void Update()
+        {
+            if (_wallFrames == null) return;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (!double.IsNaN(_lastWallFrame)) _wallFrames.Add((float)((now - _lastWallFrame) * 1000.0));
+            _lastWallFrame = now;
+        }
+
+        private IEnumerator MeasureFrames(string label, float seconds, Action frameAction = null)
+        {
+            var ms = new List<float>(1024);
+            var cpu = new List<double>(1024);
+            var gpu = new List<double>(1024);
+            var main = new List<double>(1024);
+            var timing = new FrameTiming[1];
+            using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
+            using var triangles = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
+            using var gcAlloc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+            using var gfx = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "Gfx Used Memory");
+            long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
             float start = Time.realtimeSinceStartup, end = start + seconds;
+            BeginFrameSample(ms);
             while (Time.realtimeSinceStartup < end)
             {
                 yield return null;
-                ms.Add(Time.unscaledDeltaTime * 1000f);
+                frameAction?.Invoke();
+                FrameTimingManager.CaptureFrameTimings();
+                if (FrameTimingManager.GetLatestTimings(1, timing) == 1)
+                {
+                    if (timing[0].cpuFrameTime > 0) cpu.Add(timing[0].cpuFrameTime);
+                    if (timing[0].gpuFrameTime > 0) gpu.Add(timing[0].gpuFrameTime);
+                    if (timing[0].cpuMainThreadFrameTime > 0) main.Add(timing[0].cpuMainThreadFrameTime);
+                }
             }
+            _wallFrames = null;
             ms.Sort();
             if (ms.Count == 0) yield break;
-            // The frame rate by the wall clock too: on Metal the delta can report the display's interval while frames run slower.
+            // Each interval spans two Update calls, including frames spent waiting on the render thread.
             float fps = ms.Count / Mathf.Max(0.001f, Time.realtimeSinceStartup - start);
-            Line($"Frame time at {label}: avg {ms.Average():0.0} ms, p95 {ms[(int)(ms.Count * 0.95f)]:0.0} ms, worst {ms[ms.Count - 1]:0.0} ms over {ms.Count} frames ({fps:0} fps by the clock)");
+            Line($"Wall frame time at {label}: avg {ms.Average():0.0} ms, p95 {ms[(int)(ms.Count * 0.95f)]:0.0} ms, p50 {ms[ms.Count / 2]:0.0} ms, p99 {ms[(int)(ms.Count * 0.99f)]:0.0} ms, worst {ms[ms.Count - 1]:0.0} ms over {ms.Count} frames ({fps:0} fps by the clock)");
+            string Counter(Unity.Profiling.ProfilerRecorder counter) => counter.Valid && counter.Count > 0 ? counter.LastValue.ToString() : "unavailable";
+            long mainBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
+            string allocation = mainBytes > 0 ? $"{mainBytes / Mathf.Max(1, ms.Count)} bytes/frame" : "unavailable";
+            ulong textureBytes = Texture.currentTextureMemory;
+            long driverBytes = UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver();
+            string driver = driverBytes > 0 ? $"{driverBytes / 1048576} MiB" : "unavailable";
+            Line($"Memory at {label}: main-thread managed allocation {allocation}, current textures {textureBytes / 1048576} MiB, graphics driver {driver}");
+            Line($"Last frame at {label}: draw calls {Counter(draws)}, triangles {Counter(triangles)}, GC bytes {Counter(gcAlloc)}, graphics bytes {Counter(gfx)}");
+            var bodies = FindObjectsByType<Rigidbody>(FindObjectsSortMode.None);
+            var agents = FindObjectsByType<UnityEngine.AI.NavMeshAgent>(FindObjectsSortMode.None);
+            var session = _boot.Game?.Session;
+            if (session != null)
+            {
+                double simulation = session.Scheduler.Entries.Sum(e => e.AverageTickMs / e.Interval);
+                Line($"Systems at {label}: {bodies.Count(b => !b.isKinematic && !b.IsSleeping())} awake bodies, {agents.Length} active agent components, simulation {simulation:0.00} ms per simulated second");
+            }
+            string Mean(List<double> samples) => samples.Count > 0 ? samples.Average().ToString("0.00") : "unavailable";
+            Line($"Timing at {label} (ms): CPU {Mean(cpu)}, main thread {Mean(main)}, GPU {Mean(gpu)}; " +
+                $"Unity allocated {UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() / 1048576} MiB");
         }
 
         /// <summary>Waits until the survivor's <paramref name="action"/> reaches its contact moment (at most 4 s).</summary>

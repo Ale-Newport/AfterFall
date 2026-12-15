@@ -1,7 +1,6 @@
 using System.Collections;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
-using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
@@ -35,9 +34,8 @@ namespace Afterfall.Presentation
             yield return Capture("21c3_cooking_a_stew");
             int pots = bag.Count("pot_of_stew");
             OpResult cooking = s.Craft(stew);
-            RecipeDefinition r = s.Content.Recipe(stew);
-            float until = Time.realtimeSinceStartup + P((r != null ? r.Duration : 20f) + 8f);
-            while (Time.realtimeSinceStartup < until && bag.Count("pot_of_stew") == pots) yield return null;
+            float until = Time.realtimeSinceStartup + P(120f);
+            while (cooking.Ok && s.Player.Crafting.Jobs.Count > 0 && Time.realtimeSinceStartup < until && bag.Count("pot_of_stew") == pots) yield return null;
             gc.Ui.CloseWindow();
             Check(cooking.Ok && bag.Count("pot_of_stew") == pots + 1 && bag.Count("wooden_spoon") > had[5],
                 $"A beef stew cooked in a pot over the campfire, stirred with a wooden spoon ({cooking.Message})");
@@ -47,9 +45,8 @@ namespace Afterfall.Presentation
             int bowls = bag.Count("stew_bowl"), emptyPots = bag.Count("pot");
             const string serve = "serve_pot_of_stew_bowl";
             OpResult served = s.Craft(serve);
-            RecipeDefinition sr = s.Content.Recipe(serve);
-            until = Time.realtimeSinceStartup + P((sr != null ? sr.Duration : 3f) + 6f);
-            while (Time.realtimeSinceStartup < until && bag.Count("stew_bowl") == bowls) yield return null;
+            until = Time.realtimeSinceStartup + P(90f);
+            while (served.Ok && s.Player.Crafting.Jobs.Count > 0 && Time.realtimeSinceStartup < until && bag.Count("stew_bowl") == bowls) yield return null;
             Check(served.Ok && bag.Count("stew_bowl") == bowls + 2 && bag.Count("pot") == emptyPots + 1,
                 $"The stew was served into two bowls and the pot came back ({served.Message})");
             var details = new InventoryWindow(gc.Ui, gc, false);

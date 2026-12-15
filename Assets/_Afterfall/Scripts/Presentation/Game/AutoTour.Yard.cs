@@ -75,10 +75,11 @@ namespace Afterfall.Presentation
         /// Leaves the heaviest stacks the survivor carries in <paramref name="store"/> until the bag has room for
         /// <paramref name="kg"/> more, as a survivor would before lifting something heavy; returns what was left there.
         /// </summary>
-        private static List<ItemAmount> MakeRoom(GameSession s, Inventory bag, Inventory store, float kg)
+        private static List<ItemAmount> MakeRoom(GameSession s, Inventory bag, Inventory store, float kg, int freeSlots = 0)
         {
             var left = new List<ItemAmount>();
-            while (bag.MaxWeight > 0f && bag.TotalWeight + kg > bag.MaxWeight)
+            while ((bag.MaxWeight > 0f && bag.TotalWeight + kg > bag.MaxWeight) ||
+                (freeSlots > 0 && Enumerable.Range(0, bag.SlotCount).Count(i => bag.GetSlot(i).IsEmpty) < freeSlots))
             {
                 int heaviest = -1;
                 float most = 0f;

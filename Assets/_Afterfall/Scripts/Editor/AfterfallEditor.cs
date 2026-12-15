@@ -197,6 +197,8 @@ namespace Afterfall.EditorTools
                 Fail("Content validation failed; build aborted.");
                 return;
             }
+            string directory = System.Environment.GetEnvironmentVariable("AFTERFALL_BUILD_DIRECTORY");
+            if (!string.IsNullOrWhiteSpace(directory)) path = Path.Combine(directory, Path.GetFileName(path));
             var options = new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),

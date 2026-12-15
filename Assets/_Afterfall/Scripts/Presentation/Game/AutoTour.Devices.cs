@@ -89,7 +89,7 @@ namespace Afterfall.Presentation
             Grant(bag, "flame_trap_sensor", 1);
             Vector3 trapAt = Ground(gc, spot + forward * 8f);
             OpResult set = gc.Build.FromItemAt(s.Content.Building(DeviceRules.PlacedDevice), SlotOf(bag, "flame_trap_sensor"), trapAt, 0f, out Structure trap);
-            StandAndLook(gc, trapAt - forward * 13f - side * 2f, trapAt + Vector3.up * 0.8f);
+            StandAndLook(gc, Ground(gc, trapAt - forward * 28f - side * 2f), trapAt + Vector3.up * 0.8f);
             yield return Seconds(DeviceRules.ArmSeconds + 0.5f);
             Vec3 trapLure = Ground(gc, trapAt + forward * 3f).ToSim(), walkerFrom = default;
             ZombieState walker = null;
