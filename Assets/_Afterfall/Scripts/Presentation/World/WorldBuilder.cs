@@ -21,11 +21,26 @@ namespace Afterfall.Presentation
         /// <summary>Splat map resolution (texels across the whole map).</summary>
         public const int SplatResolution = 1024;
 
-        private static TerrainLayer[] _layers, _cityLayers;
+        private static TerrainLayer[] _layers, _basinLayers, _cityLayers;
         private const int PavingLayer = TerrainSurfaces.Count, RoadPaintLayer = PavingLayer + 1;
         private static Task<LayerPixels[]> _pendingLayers;
         private static Material _terrainMaterial, _waterMaterial;
         private static Texture2D _ripples;
+
+        private static TerrainLayer AuthoredLayer(string material, float metres)
+        {
+            string path = $"Materials/{material}/{material}_";
+            return new TerrainLayer
+            {
+                name = material,
+                diffuseTexture = Resources.Load<Texture2D>(path + "albedo"),
+                normalMapTexture = Resources.Load<Texture2D>(path + "normal"),
+                maskMapTexture = Resources.Load<Texture2D>(path + "metal_smoothness"),
+                maskMapRemapMin = new Vector4(0f, 1f, 0.5f, 0f),
+                maskMapRemapMax = new Vector4(1f, 1f, 0.5f, 1f),
+                tileSize = Vector2.one * metres
+            };
+        }
 
         /// <summary>Side of one terrain tile in metres (heights at 1 m, splat at 0.5 m).</summary>
         public const float TileSize = 512f;
@@ -68,21 +83,19 @@ namespace Afterfall.Presentation
                 _pendingLayers = null;
                 UploadLayers(pixels.Result);
             }
-            if (weights.Layers > TerrainSurfaces.Count && (_cityLayers == null || _cityLayers[0] != _layers[0]))
+            bool inBasin = layout.Version == 3 && (tx >= 4 || tz >= 4);
+            if (inBasin && (_basinLayers == null || _basinLayers[0] != _layers[0]))
+            {
+                _basinLayers = (TerrainLayer[])_layers.Clone();
+                _basinLayers[TerrainSurfaces.Asphalt] = AuthoredLayer("HighwayAsphalt", 5.5f);
+                _basinLayers[TerrainSurfaces.Dirt] = AuthoredLayer("BasinEarth", 2.7f);
+            }
+            var baseLayers = inBasin ? _basinLayers : _layers;
+            if (weights.Layers > TerrainSurfaces.Count && (_cityLayers == null || _cityLayers[TerrainSurfaces.Asphalt] != baseLayers[TerrainSurfaces.Asphalt]))
             {
                 _cityLayers = new TerrainLayer[RoadPaintLayer + 1];
-                Array.Copy(_layers, _cityLayers, _layers.Length);
-                const string path = "Materials/KesselPaving/KesselPaving_";
-                _cityLayers[PavingLayer] = new TerrainLayer
-                {
-                    name = "Kesselmouth paving",
-                    diffuseTexture = Resources.Load<Texture2D>(path + "albedo"),
-                    normalMapTexture = Resources.Load<Texture2D>(path + "normal"),
-                    maskMapTexture = Resources.Load<Texture2D>(path + "metal_smoothness"),
-                    maskMapRemapMin = new Vector4(0f, 1f, 0.5f, 0f),
-                    maskMapRemapMax = new Vector4(1f, 1f, 0.5f, 1f),
-                    tileSize = new Vector2(2.4f, 2.4f)
-                };
+                Array.Copy(baseLayers, _cityLayers, baseLayers.Length);
+                _cityLayers[PavingLayer] = AuthoredLayer("KesselPaving", 2.4f);
                 _cityLayers[RoadPaintLayer] = new TerrainLayer
                 {
                     name = "Worn road paint", diffuseTexture = Texture2D.whiteTexture,
@@ -90,7 +103,7 @@ namespace Afterfall.Presentation
                     tileSize = Vector2.one
                 };
             }
-            data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? _cityLayers : _layers;
+            data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? _cityLayers : baseLayers;
             weights.CopyTo(data);
 
             GameObject go = Terrain.CreateTerrainGameObject(data);

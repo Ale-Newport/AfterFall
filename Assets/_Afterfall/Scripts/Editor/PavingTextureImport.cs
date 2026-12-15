@@ -7,7 +7,10 @@ namespace Afterfall.EditorTools
     {
         private void OnPreprocessTexture()
         {
-            if (!assetPath.StartsWith("Assets/_Afterfall/Resources/Materials/KesselPaving/", StringComparison.Ordinal)) return;
+            const string root = "Assets/_Afterfall/Resources/Materials/";
+            if (!assetPath.StartsWith(root + "KesselPaving/", StringComparison.Ordinal) &&
+                !assetPath.StartsWith(root + "HighwayAsphalt/", StringComparison.Ordinal) &&
+                !assetPath.StartsWith(root + "BasinEarth/", StringComparison.Ordinal)) return;
             var texture = (TextureImporter)assetImporter;
             texture.textureType = assetPath.EndsWith("_normal.png", StringComparison.Ordinal)
                 ? TextureImporterType.NormalMap : TextureImporterType.Default;
