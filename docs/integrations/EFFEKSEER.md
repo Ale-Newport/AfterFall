@@ -1,0 +1,7 @@
+# Effekseer vehicle impacts
+
+The official EffekseerForUnity 1.80.8 release supplies the MIT-licensed runtime, editor importer, shaders, native desktop plugins and URP renderer feature in `Assets/Effekseer`. Both project renderers include the feature. The player uses the Unity renderer with the raster render-graph pass. The upstream stereo renderer requires Unity's VR module to compile. [Official Unity integration](https://github.com/effekseer/EffekseerForUnity)
+
+`WorldEffects.Impact` handles a visual request from a vehicle contact in presentation space. PhysX and the vehicle domain still determine the crash and damage. One original effect emits up to 18 grit sprites from a shared texture, fades them over their lifetime and scales the burst with the impact. Requests outside the profile distance (40–100 m) or with fewer than 24 free instances are culled. The global pool allows 512 instances and 512 squares. Distortion and depth sampling are disabled for this effect.
+
+Edit `ImpactDust.efkproj` and its soft alpha sprite in Resources/Effects. Unity's Effekseer importer compiles the project to the adjacent effect asset. Save assets after reimport. The tour fires the effect, checks its returned handle and takes a screenshot. The macOS library runs on the development Apple silicon player. Windows x64 and Linux x64 plugins are present. Those players need separate verification. The package contains no mobile runtime binaries.

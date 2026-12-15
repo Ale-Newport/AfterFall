@@ -120,6 +120,7 @@ namespace Afterfall.Presentation
             _wheelRight = m.WheelRight;
             MeasureMounts(m);
 
+            _rb = gameObject.AddComponent<Rigidbody>();
             float[] zs = { Def.WheelFrontZ, Def.WheelFrontZ, Def.WheelRearZ, Def.WheelRearZ };
             float[] xs = { -Def.WheelHalfTrack, Def.WheelHalfTrack, -Def.WheelHalfTrack, Def.WheelHalfTrack };
             for (int i = 0; i < 4; i++)
@@ -166,7 +167,6 @@ namespace Afterfall.Presentation
             Seat.SetParent(transform, false);
             Seat.localPosition = m.Seat;
 
-            _rb = gameObject.AddComponent<Rigidbody>();
             _rb.mass = Def.Mass;
             _rb.linearDamping = 0.05f;
             _rb.angularDamping = 0.6f;
@@ -380,6 +380,7 @@ namespace Afterfall.Presentation
             if (speed < 6f || _crashCooldown > 0f) return;
             _crashCooldown = 0.6f;
             _gc.Session.Vehicles.ReportCrash(Id, speed);
+            WorldEffects.Impact(c.GetContact(0).point, _gc.CameraRig.Camera.transform.position, speed / 20f);
             if (Driven) _gc.CameraRig.Shake(Mathf.Clamp01(speed / 20f));
             _gc.Audio?.PlayAt("swing", c.GetContact(0).point, Mathf.Clamp01(speed / 15f));
         }

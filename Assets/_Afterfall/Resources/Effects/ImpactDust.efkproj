@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<EffekseerProject>
+  <Root><Name>Impact dust</Name><Children><Node>
+    <Name>Road grit</Name>
+    <CommonValues>
+      <MaxGeneration><Value>18</Value></MaxGeneration>
+      <Life><Center>28</Center><Max>38</Max><Min>18</Min></Life>
+      <GenerationTime><Center>0.25</Center><Max>0.25</Max><Min>0.25</Min></GenerationTime>
+    </CommonValues>
+    <LocationValues><Type>1</Type><PVA>
+      <Velocity>
+        <X><Max>0.055</Max><Min>-0.055</Min></X>
+        <Y><Center>0.035</Center><Max>0.06</Max><Min>0.01</Min></Y>
+        <Z><Max>0.055</Max><Min>-0.055</Min></Z>
+      </Velocity>
+      <Acceleration><Y><Center>-0.0014</Center><Max>-0.0014</Max><Min>-0.0014</Min></Y></Acceleration>
+    </PVA></LocationValues>
+    <ScalingValues><Type>3</Type><SinglePVA>
+      <Scale><Center>0.09</Center><Max>0.15</Max><Min>0.035</Min></Scale>
+    </SinglePVA></ScalingValues>
+    <RendererCommonValues><ColorTexture>Grit.png</ColorTexture><FadeOutType>1</FadeOutType><FadeOut><Frame>16</Frame></FadeOut></RendererCommonValues>
+    <DrawingValues><Type>2</Type><Sprite><ColorAll_Fixed><R>158</R><G>144</G><B>122</B><A>155</A></ColorAll_Fixed></Sprite></DrawingValues>
+    <Children/>
+  </Node></Children></Root>
+  <ToolVersion>1.43</ToolVersion><Version>3</Version><StartFrame>0</StartFrame><EndFrame>60</EndFrame><IsLoop>False</IsLoop>
+</EffekseerProject>

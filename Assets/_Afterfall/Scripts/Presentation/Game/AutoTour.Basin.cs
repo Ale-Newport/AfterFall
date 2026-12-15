@@ -39,6 +39,10 @@ namespace Afterfall.Presentation
             yield return Seconds(3f);
             yield return Capture("90_basin_start");
             yield return MeasureFrames("basin start (Millbrook)", 4f);
+            Vector3 grit = gc.Player.transform.position + Vector3.up * 0.8f + gc.Player.transform.right * 1.1f;
+            Check(WorldEffects.Impact(grit, gc.CameraRig.Camera.transform.position, 1f), "Impact dust acquired a handle from the particle pool");
+            yield return Seconds(0.18f);
+            yield return Capture("90a_basin_impact_dust");
 
             var stops = new (string Name, float X, float Z, float Yaw, float Pitch)[]
             {
