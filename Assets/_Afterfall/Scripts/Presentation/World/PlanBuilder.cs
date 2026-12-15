@@ -140,7 +140,7 @@ namespace Afterfall.Presentation
             }
 
             /// <summary>The material itself (main thread: it may be made now).</summary>
-            public Material Resolve() => Facade
+            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Facade
                 ? MaterialLibrary.Facade(Surface, Tint)
                 : MaterialLibrary.Surface(Surface, Tint, float.IsNaN(Smooth) ? (float?)null : Smooth, float.IsNaN(Metal) ? (float?)null : Metal, true, 1f, 0f, null, false);
 
@@ -647,6 +647,12 @@ namespace Afterfall.Presentation
         private static void Roof(PlanKit kit, BuildingPlan p)
         {
             float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
+            if (p.PitchedRoof)
+            {
+                Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
+                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, p.FacadeTint, true);
+                return;
+            }
             MeshBuilder tar = kit[Concrete];
             tar.Color = new Color(0.55f, 0.55f, 0.55f, 0.9f);
             tar.Box(new Vector3(0f, y + 0.02f, 0f), new Vector3(p.Width - 0.5f, 0.04f, p.Depth - 0.5f));
@@ -706,7 +712,9 @@ namespace Afterfall.Presentation
                 case "sofa":
                 {
                     M cloth = d.Variant == 0 ? Fabric : FabricOf(d.Variant);
-                    Box(cloth, new Vector3(0f, 0.22f, 0f), new Vector3(2.0f, 0.44f, 0.85f), 0.06f);
+                    Box(cloth, new Vector3(0f, 0.19f, 0f), new Vector3(1.96f, 0.29f, 0.80f), 0.04f, 0.84f);
+                    for (int i = -1; i <= 1; i++)
+                        Box(cloth, new Vector3(i * 0.55f, 0.38f, 0.055f), new Vector3(0.54f, 0.17f, 0.71f), 0.04f);
                     Box(cloth, new Vector3(0f, 0.6f, -0.33f), new Vector3(2.0f, 0.5f, 0.2f), 0.06f, 0.9f);
                     Box(cloth, new Vector3(-0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
                     Box(cloth, new Vector3(0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
@@ -738,6 +746,13 @@ namespace Afterfall.Presentation
                     Box(Porcelain, new Vector3(0f, 0.89f, 0f), new Vector3(1.84f, 0.04f, 0.64f), 0.005f, 0.85f);
                     Box(Steel, new Vector3(0.4f, 0.92f, 0f), new Vector3(0.5f, 0.02f, 0.4f), 0f, 0.9f);
                     Box(Wood, new Vector3(0f, 1.75f, -0.12f), new Vector3(1.8f, 0.7f, 0.35f), 0.01f, 0.9f);
+                    for (int i = -1; i <= 1; i++)
+                    {
+                        Box(Wood, new Vector3(i * 0.59f, 0.45f, 0.305f), new Vector3(0.565f, 0.73f, 0.022f));
+                        Box(Steel, new Vector3(i * 0.59f, 0.74f, 0.33f), new Vector3(0.15f, 0.018f, 0.035f));
+                    }
+                    Box(Steel, new Vector3(0.4f, 1.03f, -0.19f), new Vector3(0.036f, 0.23f, 0.036f));
+                    Box(Steel, new Vector3(0.4f, 1.14f, -0.12f), new Vector3(0.036f, 0.036f, 0.17f));
                     break;
                 case "desk":
                     Box(Wood, new Vector3(0f, 0.73f, 0f), new Vector3(1.4f, 0.04f, 0.7f), 0.005f, 0.85f + 0.03f * (d.Variant % 4));

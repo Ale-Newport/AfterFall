@@ -35,6 +35,8 @@ namespace Afterfall.Domain.World
             public int Tint;
 
             public bool Lift;
+            public bool PitchedRoof => Kind == "city_terrace" || Kind == "city_semi";
+            public bool HippedRoof => Kind == "city_semi";
 
             /// <summary>Height of the roof's top (the parapet's top is <see cref="ParapetHeight"/> above).</summary>
             public float RoofY => 0.15f + Floors * FloorHeight;
@@ -178,7 +180,7 @@ namespace Afterfall.Domain.World
             var p = new BuildingPlan
             {
                 Id = id, Name = name, Width = s.Width, Depth = s.Depth, Floors = s.Floors, FloorHeight = s.FloorHeight,
-                Facade = s.Facade, FacadeTint = s.Tint, Lift = s.Lift
+                Facade = s.Facade, FacadeTint = s.Tint, Lift = s.Lift, PitchedRoof = s.PitchedRoof, HippedRoof = s.HippedRoof
             };
             bool shops = (variant & 8) != 0;
             // What each floor is.

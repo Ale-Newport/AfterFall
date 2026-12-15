@@ -147,6 +147,11 @@ namespace Afterfall.Presentation
                     }
                 }
             }
+            if (s.PitchedRoof)
+            {
+                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], s.Width, s.Depth, top, s.HippedRoof, s.Tint, true);
+                return;
+            }
             // The roof: membrane, coping on the parapet, and some plant.
             MeshBuilder roof = kit[Roofing];
             roof.Color = Color.white;
@@ -308,6 +313,7 @@ namespace Afterfall.Presentation
                 mb.Color = Tone(PlanBuilder.FacadeTint(shape.Facade, shape.Tint), 0.72f);
                 float h = shape.TotalHeight;
                 mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
+                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, shape.Tint, false);
             }
             return prep;
         }

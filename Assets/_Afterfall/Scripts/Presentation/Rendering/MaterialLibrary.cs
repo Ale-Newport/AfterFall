@@ -121,6 +121,16 @@ namespace Afterfall.Presentation
 
         public static void SetEmission(Material m, Color emission) => m.SetColor(EmissionColor, emission);
 
+        public static Material WindowGlass()
+        {
+            const string key = "window glass";
+            if (Cache.TryGetValue(key, out Material glass)) return glass;
+            glass = new Material(Base(ref _transparent, "AfterfallTransparent", true)) { name = key, enableInstancing = true };
+            SetColor(glass, new Color(0.64f, 0.75f, 0.72f, 0.19f));
+            glass.SetFloat(Smoothness, 0.86f);
+            return Cache[key] = glass;
+        }
+
         public static Material Ghost(Color color)
         {
             string key = $"ghost:{ColorUtility.ToHtmlStringRGBA(color)}";

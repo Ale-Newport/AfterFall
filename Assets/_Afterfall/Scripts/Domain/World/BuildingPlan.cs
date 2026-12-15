@@ -120,6 +120,7 @@ namespace Afterfall.Domain.World
         /// <summary>The outer walls' finish: "brick" (the default), "render", "concrete", "stone" or "corrugated"; and its colour variant.</summary>
         public string Facade = "brick";
         public int FacadeTint;
+        public bool PitchedRoof, HippedRoof;
 
         /// <summary>A lift serves every floor (city buildings of five floors or more).</summary>
         public bool Lift;

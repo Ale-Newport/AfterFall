@@ -1032,6 +1032,8 @@ namespace Afterfall.Presentation
             b.Window(2, 0.3f, 1.1f, 0.95f, 2.1f, PickFill(b.Seed, 4, 0.3f, 0.25f));
             b.Window(3, 0.3f, 1.0f, 1.0f, 2.0f, PickFill(b.Seed, 5, 0.3f, 0.25f));
             Spawn(t, b, kit => HouseExtras(kit, b, v));
+            CottageDividers(b, (center, size) => ColliderBox(t, "Partition", center, size));
+            ColliderBox(t, "Bed", new Vector3(1.48f, b.FloorY + 0.29f, -b.HalfZ + b.Th + 1.10f), new Vector3(1.08f, 0.58f, 1.98f));
         }
 
         private static void HouseExtras(PropKit kit, Building b, int v)
@@ -1118,9 +1120,30 @@ namespace Afterfall.Presentation
             HouseInterior(kit, b, v);
         }
 
+        // Open doorways into the kitchen and bedroom face the living room. Both walls and collision use
+        // these spans so the older kitchen, fridge, toolbox and wardrobe locations remain reachable.
+        private static void CottageDividers(Building b, Action<Vector3, Vector3> panel)
+        {
+            float rear = -b.HalfZ + b.Th, side = b.HalfX - b.Th;
+            float height = b.H - b.FloorY - 0.1f, y = b.FloorY + height * 0.5f;
+            const float partition = 0.12f, bedroomFront = 0.45f, kitchenFront = -0.68f;
+            panel(new Vector3(0f, y, (rear + bedroomFront) * 0.5f), new Vector3(partition, height, bedroomFront - rear));
+            panel(new Vector3((-side - 1.8f) * 0.5f, y, kitchenFront), new Vector3(side - 1.8f, height, partition));
+            panel(new Vector3(0.23f, y, bedroomFront), new Vector3(0.46f, height, partition));
+            panel(new Vector3((side + 2.22f) * 0.5f, y, bedroomFront), new Vector3(side - 2.22f, height, partition));
+        }
+
         private static void HouseInterior(PropKit kit, Building b, int v)
         {
             float fy = b.FloorY;
+            CottageDividers(b, (center, size) => kit[b.Inner].Box(center, size));
+            // The bed stands clear of the east-wall wardrobe and the doorway. Its head faces the rear wall.
+            var bed = new Vector3(1.48f, fy, -b.HalfZ + b.Th + 1.10f);
+            kit[b.Trim].Box(bed + Vector3.up * 0.20f, new Vector3(1.08f, 0.38f, 1.98f));
+            MeshBuilder linen = kit[Mat(Surface.Fabric, new Color(0.73f, 0.70f, 0.61f))];
+            linen.Box(bed + Vector3.up * 0.48f, new Vector3(1.05f, 0.18f, 1.93f), null, 0.04f);
+            linen.Box(bed + new Vector3(0f, 0.61f, -0.67f), new Vector3(0.77f, 0.13f, 0.38f), null, 0.045f);
+            kit[Mat(Surface.Fabric, HouseAccent[v])].Box(bed + new Vector3(0f, 0.58f, 0.31f), new Vector3(1.07f, 0.06f, 1.28f));
             MeshBuilder rug = kit[Mat(Surface.Fabric, new Color(0.45f, 0.22f, 0.18f))];
             rug.Color = Tone(0.9f);
             rug.Box(new Vector3(-1.0f, fy + 0.006f, 0.7f), new Vector3(2.2f, 0.012f, 1.5f), Quaternion.Euler(0f, 7f + v * 3f, 0f));
