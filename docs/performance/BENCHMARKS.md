@@ -88,7 +88,7 @@ A second 1080p standalone effects tour submitted 260 bursts in four seconds and 
 
 ## Measurement limits
 
-The city still spends several thousand draw calls per view in dense districts. The census found substantial footprint repetition. The three authored material families and the three effects cover a subset of the requested visual library. The Windows x64 player cross-build includes the native effect plugin. Runtime evidence here comes from macOS. Full route coverage, player-tested Windows timing, low-end graphics profiles and sustained city driving remain separate acceptance criteria.
+The city still spends several thousand draw calls per view in dense districts. The census found substantial footprint repetition. The three authored material families and the three effects cover a subset of the requested visual library. The Windows x64 player includes the native effect plugin. The performance measurements here come from macOS. Full route coverage, Windows hardware timing, low-end graphics profiles and sustained city driving remain separate acceptance criteria.
 
 
 ## Save compatibility and cost
@@ -126,3 +126,39 @@ A focused vehicle-parts visit reproduced the moving-door error after the fuel te
 Running the settlement and basin players together produced 30 failed checks in the settlement/region tour and eight in the basin tour. Both reported zero Unity errors. The basin player timed out on four destination arrivals, missed the station, flats and supermarket interiors, and could not find its reference house. The settlement run included blocked cooking outputs, late or missed movement, vehicle and animation checks and a region load timeout. These runs exceed the single-player workload. The results record real failure modes when the machine is saturated.
 
 The next standalone build reserves backpack room for cooking outputs, empties the fridge into the settlement crate before packing it and samples one wall interval per update. The final door-only run and the Lantern Avenue visit each finished with zero failed checks and zero Unity errors.
+
+## Isolated settlement and region regression
+
+The macOS validation build completed the entire settlement and Greater Millbrook regression on its own. It produced 139 gameplay captures, zero failed checks and zero Unity errors. The player opened and tracked the sedan door, cooked and served the stew, packed the empty fridge, put Mara to bed, climbed the apartment stairs and drove through Ashford. The new recorder sampled the monotonic interval between Update calls.
+
+| Stage | Frames | Mean ms | P50 ms | P95 ms | P99 ms | Maximum ms | Clock FPS |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| start camp | 596 | 8.4 | 8.3 | 10.1 | 12.1 | 17.2 | 119 |
+| strategic view | 306 | 9.8 | 8.4 | 27.8 | 36.0 | 41.0 | 102 |
+| rain at the settlement | 130 | 23.1 | 20.5 | 42.8 | 44.3 | 44.5 | 43 |
+| settlement at night | 141 | 21.3 | 20.6 | 40.3 | 43.9 | 45.3 | 47 |
+| region start camp | 189 | 21.0 | 20.5 | 43.0 | 44.7 | 44.8 | 47 |
+| Ashford (town, river, bridge) | 151 | 26.2 | 25.6 | 43.7 | 48.3 | 53.6 | 38 |
+| Eastgate District | 109 | 27.4 | 28.5 | 42.3 | 43.9 | 45.0 | 36 |
+| Pinecrest | 251 | 11.9 | 8.4 | 30.2 | 42.1 | 54.8 | 83 |
+| Northgate Research Station | 360 | 8.3 | 8.3 | 9.0 | 9.2 | 9.3 | 120 |
+
+## Repeatability of basin travel
+
+After the streamer began prioritising the destination tile, a separate 1080p macOS player drove 1,426 m of the Millbrook highway. It stopped 11 m from the endpoint with 100% body condition and ground loaded 100 m ahead. The 8,948 update intervals had a median of 8.4 ms, P95 of 9.9 ms and P99 of 19.1 ms. The earlier isolated drive recorded 17.9, 38.6 and 50.1 ms respectively. These individual runs do not establish a consistent speedup.
+
+Two isolated basin tours with destination-tile priority showed substantially different city behaviour. The first reached all ten geographical stops, found complete routes on both upper tower floors and recorded 875 MiB allocated in the settled tower. The survivor routine check failed on that run. In the repeat the survivor went back to searching Kingsmoor and travelled 3.1 m. Six checks failed across the terraced district, tower and route planner. One update in the Old Quarter lasted 8.57 s, and a four-second native process sample during this tour recorded a 1.9 GB physical footprint with a 2.3 GB peak. Most of the sampled managed stack lacked method names. Unity allocations and process footprint measure different memory.
+
+The macOS player from `3600ff4` reached all ten geographical stops, opened the station locker with line of sight, reached Salt Tower floor 59 with a complete corridor path and restored 658 vehicles. It produced 34 captures and logged zero Unity errors. Three checks failed. Sefton Court's sector had been generated but its ground paint missed the 60-second teleport deadline. The survivor missed the Salt Tower entrance check, and the navigation mesh on floor 30 was unavailable during its check. Old Quarter recorded 12.0 ms median and 21.6 ms P99 across 250 updates. The settled tower recorded 54.8 ms median and 441.2 ms P99 across 26 updates with 787 MiB allocated in Unity.
+
+In an isolated .NET Release probe of cold sector (73, 60), eight threads simultaneously requested the same 513 × 513 height grid. Before `a586b8d`, both trials generated eight full grids and took 67 and 60 ms. Afterwards each trial generated one grid and took 30 and 35 ms. One-reader control runs took 29–43 ms. The shared grid contained the same sample height, 14.5 m. This measures only height generation. Generating the terrain's painted control map is separate work.
+
+The first isolated macOS basin tour on `a586b8d` completed all ten geographical stops with 35 screenshots, zero failed checks and zero Unity errors. Sefton Court's stair hall contained all 47 fittings. The survivor entered Salt Tower, stood on floors 30 and 59, and found a complete navigation path from each lift landing to its corridor. P50/P99 update intervals were 8.4/14.9 ms in Old Quarter, 8.3/17.2 ms in the terraces, 11.4/17.0 ms in Docklands and 8.6/39.2 ms in the settled tower. Unity reported 833 MiB allocated there. Saving and restoring the visited world preserved 783 vehicles and took 207 ms and 7.21 s respectively.
+
+A second isolated run on the same build reached all ten stops and again produced 35 screenshots and zero Unity errors. It reached Sefton Court and the middle-floor corridor, but two Salt Tower checks failed. The survivor opened the street door and remained outside during the walking check. On floor 59 all 38 planned doors and furnishings and the physical floor were present, but the test could not find a navigation path to the corridor. Old Quarter P50/P99 was 14.3/41.6 ms and the settled tower was 22.4/44.8 ms with 935 MiB allocated. The save restored 809 vehicles. Both runs exercised the same route and seed. Streaming and simulation timing can change which nearby sectors and entities become active.
+
+## Windows player validation
+
+The Windows x64 player from `3600ff4` loaded a new basin and visited 5–7 Lantern Avenue using the Microsoft Basic Render Driver (Direct3D 11, 800 × 450). It opened the two independent front doors and validated both private stairways between the occupied floors. The run produced seven screenshots, zero failed gameplay checks and zero Unity errors. The runner verified the ZIP SHA-256 before launching. [Windows run](https://github.com/Ale-Newport/AfterFall/actions/runs/49520936597) · [Windows gameplay capture](../media/reconstruction/cedar-rise-windows.png)
+
+The Windows player from `a586b8d` physically drove the sedan 1,418 m on the Millbrook highway. It stopped within 2 m of its target with 44.9 L of fuel and 100% body condition. The detailed ground extended at least 100 m beyond the car. The run produced eight screenshots, zero failed checks and zero Unity errors. The software renderer recorded a median of 834 ms between updates over 496 driving frames. A Windows GPU is still needed for hardware frame-time measurements. [Windows driving run](https://github.com/Ale-Newport/AfterFall/actions/runs/49525825866) · [Arrival capture](../media/reconstruction/highway-windows.png)
