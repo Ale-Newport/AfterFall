@@ -51,6 +51,15 @@ namespace Afterfall.Presentation
         /// <summary>Counts tiles built, so the NavMesh window knows to take in new ground.</summary>
         public int Version { get; private set; }
         public int PaintingTiles { get; private set; }
+        public int TileRevision { get; private set; }
+
+        // One texel per sector lets the horizon mesh yield only where detailed ground is resident.
+        public void CopyLoadedTiles(byte[] mask)
+        {
+            System.Array.Clear(mask, 0, mask.Length);
+            foreach (var pair in _tiles)
+                if (pair.Value.Terrain != null) mask[pair.Key] = byte.MaxValue;
+        }
 
         public void Initialize(GameController gc, WorldLayout layout, int seed, Transform root)
         {
@@ -137,6 +146,7 @@ namespace Afterfall.Presentation
             t.Painting = null;
             t.Terrain = WorldBuilder.BuildTile(_layout, t.X, t.Z, w, _root);
             Version++;
+            TileRevision++;
             _gc.MarkNavDirty(new Rect(t.X * WorldBuilder.TileSize, t.Z * WorldBuilder.TileSize, WorldBuilder.TileSize, WorldBuilder.TileSize));
         }
 
@@ -209,7 +219,11 @@ namespace Afterfall.Presentation
                 Destroy(t.Terrain.gameObject);
                 _tiles.Remove(k);
             }
-            if (_drop.Count > 0) Stitch();
+            if (_drop.Count > 0)
+            {
+                TileRevision++;
+                Stitch();
+            }
         }
 
         private static float Flat(Vector3 d) => Mathf.Sqrt(d.x * d.x + d.z * d.z);

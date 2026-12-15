@@ -31,7 +31,7 @@ namespace Afterfall.Presentation
             public bool Dirty;
 
             /// <summary>Counts detailed meshes put in place (the city buildings wait for theirs before going).</summary>
-            public int Version;
+            public int Version, RemainingProps;
         }
 
         /// <summary>The plan ids of the buildings standing for real in a chunk (left out of its merged mesh).</summary>
@@ -51,9 +51,15 @@ namespace Afterfall.Presentation
         private BasinWorld _basin;
         private Transform _root;
         private readonly Dictionary<long, View> _views = new Dictionary<long, View>();
-        private readonly Queue<(long Key, PropPlacement Prop)> _propQueue = new Queue<(long, PropPlacement)>();
+        private readonly List<(long Key, GameObject Owner, PropPlacement Prop)> _propQueue = new List<(long, GameObject, PropPlacement)>();
+        private Vector3 _propFocus;
         private float _scan;
         private GameObject _far;
+        private Mesh _farMesh;
+        private Material _horizon;
+        private Texture2D _loadedTiles;
+        private byte[] _loadedTilePixels;
+        private int _tileRevision = -1;
         private Vector3 _farCenter = new Vector3(float.NaN, 0, 0);
         private Task<(Vector3[] V, Color[] C, int[] T)> _farTask;
         private Vector3 _farTaskCenter;
@@ -110,15 +116,15 @@ namespace Afterfall.Presentation
                 break;
             }
             // A chunk's buildings are obstacles (and floors) for the NavMesh once they all stand.
-            if (_propQueue.Count == 0 && _navProps.Count > 0)
-            {
-                foreach (long k in _navProps) MarkNavDirty(k);
-                _navProps.Clear();
-            }
+            float propDeadline = Time.realtimeSinceStartup + 0.003f;
             for (int i = 0; i < 6 && _propQueue.Count > 0; i++)
             {
-                (long key, PropPlacement p) = _propQueue.Dequeue();
-                if (!_views.TryGetValue(key, out View v) || v.Props == null) continue;
+                if (i > 0 && Time.realtimeSinceStartup >= propDeadline) break;
+                int last = _propQueue.Count - 1;
+                (long key, GameObject owner, PropPlacement p) = _propQueue[last];
+                _propQueue.RemoveAt(last);
+                if (!_views.TryGetValue(key, out View v) || v.Props == null || v.Props != owner) continue;
+                if (--v.RemainingProps == 0) MarkNavDirty(key);
                 GameObject go = PropBuilder.Build(p);
                 if (go == null) continue;
                 go.transform.SetParent(v.Props.transform, false); // world coordinates as local ones under the anchor
@@ -144,6 +150,7 @@ namespace Afterfall.Presentation
             _layout.IntegrateReady(6);
 
             int detailed = 0, sky = 0, props = 0;
+            bool addedProps = false;
             ForChunks(f, SkylineDrop, (x, z, d) =>
             {
                 ChunkContent c = _layout.GetChunk(x, z);
@@ -153,8 +160,9 @@ namespace Afterfall.Presentation
                 {
                     v.Props = new GameObject($"Props {x},{z}");
                     v.Props.transform.SetParent(_root, false);
-                    foreach (PropPlacement p in c.Props) _propQueue.Enqueue((c.Key, p));
-                    _navProps.Add(c.Key);
+                    v.RemainingProps = c.Props.Count;
+                    foreach (PropPlacement p in c.Props) _propQueue.Add((c.Key, v.Props, p));
+                    addedProps = true;
                 }
                 if (c.Blocks.Count > 0 && v.Pending == null)
                 {
@@ -172,6 +180,18 @@ namespace Afterfall.Presentation
                     }
                 }
             });
+
+            if (_propQueue.Count > 0 && (addedProps || (f - _propFocus).sqrMagnitude > 64f * 64f))
+            {
+                _propFocus = f;
+                float Distance(PropPlacement p)
+                {
+                    float dx = p.Position.X - f.x, dz = p.Position.Z - f.z;
+                    return dx * dx + dz * dz;
+                }
+                // Pop the nearest prop first so the walls at an arrival point precede distant scenery.
+                _propQueue.Sort((a, b) => Distance(b.Prop).CompareTo(Distance(a.Prop)));
+            }
 
             var drop = new List<long>();
             foreach (var kv in _views)
@@ -206,7 +226,6 @@ namespace Afterfall.Presentation
             PropChunks = props;
         }
 
-        private readonly HashSet<long> _navProps = new HashSet<long>();
 
         /// <summary>Destroys a built chunk mesh object and its meshes (they are made per chunk, not shared).</summary>
         private static void DestroyMeshes(GameObject go)
@@ -251,14 +270,25 @@ namespace Afterfall.Presentation
             {
                 (Vector3[] v, Color[] c, int[] t) = _farTask.Result;
                 _farTask = null;
-                if (_far != null) Destroy(_far.GetComponent<MeshFilter>().sharedMesh);
+                if (_far != null) Destroy(_farMesh);
                 else
                 {
                     _far = new GameObject("Far terrain");
                     _far.transform.SetParent(_root, false);
                     _far.AddComponent<MeshFilter>();
                     var r = _far.AddComponent<MeshRenderer>();
-                    r.sharedMaterial = MaterialLibrary.Surface(Art.Surface.Plain, Color.white, 0.05f);
+                    int side = WorldBuilder.TilesAcross(_layout);
+                    _loadedTiles = new Texture2D(side, side, TextureFormat.R8, false, true)
+                    {
+                        name = "Resident terrain sectors",
+                        filterMode = FilterMode.Point,
+                        wrapMode = TextureWrapMode.Clamp
+                    };
+                    _loadedTilePixels = new byte[side * side];
+                    _horizon = new Material(Resources.Load<Shader>("BasinHorizon"));
+                    _horizon.SetFloat("_InverseWorldSize", 1f / _layout.Size);
+                    _horizon.SetTexture("_LoadedTiles", _loadedTiles);
+                    r.sharedMaterial = _horizon;
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 }
                 var mesh = new Mesh { name = "Far terrain", indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -267,8 +297,17 @@ namespace Afterfall.Presentation
                 mesh.triangles = t;
                 mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
+                _farMesh = mesh;
                 _far.GetComponent<MeshFilter>().sharedMesh = mesh;
                 _farCenter = _farTaskCenter;
+            }
+            var tiles = _gc.TerrainTiles;
+            if (_loadedTiles != null && tiles != null && _tileRevision != tiles.TileRevision)
+            {
+                tiles.CopyLoadedTiles(_loadedTilePixels);
+                _loadedTiles.SetPixelData(_loadedTilePixels, 0);
+                _loadedTiles.Apply(false, false);
+                _tileRevision = tiles.TileRevision;
             }
             if (_farTask != null) return;
             if (!float.IsNaN(_farCenter.x) && Mathf.Abs(f.x - _farCenter.x) < FarRecenter && Mathf.Abs(f.z - _farCenter.z) < FarRecenter) return;
@@ -277,6 +316,13 @@ namespace Afterfall.Presentation
             WorldLayout layout = _layout;
             BasinWorld basin = _basin;
             _farTask = Task.Run(() => BuildFar(layout, basin, centre));
+        }
+
+        private void OnDestroy()
+        {
+            if (_farMesh != null) Destroy(_farMesh);
+            if (_horizon != null) Destroy(_horizon);
+            if (_loadedTiles != null) Destroy(_loadedTiles);
         }
 
         /// <summary>The far-terrain grid: map heights lowered under the detailed tiles, vertex colours by biome.</summary>
