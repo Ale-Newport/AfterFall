@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
@@ -70,6 +72,44 @@ namespace Afterfall.Tests
             Assert.AreEqual(target + 1, layout.PendingChunks);
             for (int x = 0; x <= target; x++) layout.EnsureChunk(x, 0);
             Assert.AreEqual(0, layout.PendingChunks);
+        }
+
+        [Test]
+        public void Basin_ConcurrentHeightReaders_ShareTheColdBuildAndCanRetryAFailure()
+        {
+            var layout = WorldGenerator.Generate(Seed, 3);
+            var source = new CountingHeightSource(layout.Chunks);
+            var heights = new TiledHeightField(source, layout.ChunksAcross, layout.MaxHeight);
+            Assert.Throws<InvalidOperationException>(() => heights.Tile(73, 60));
+            Assert.IsFalse(heights.IsCached(73, 60));
+            const int readers = 8;
+            using (var start = new Barrier(readers))
+            {
+                var tasks = Enumerable.Range(0, readers).Select(_ => Task.Factory.StartNew(() =>
+                {
+                    if (!start.SignalAndWait(TimeSpan.FromSeconds(15))) throw new TimeoutException();
+                    return heights.Tile(73, 60);
+                }, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default)).ToArray();
+                Task.WaitAll(tasks);
+                Assert.IsTrue(tasks.All(t => ReferenceEquals(tasks[0].Result, t.Result)));
+            }
+            Assert.AreEqual(2, source.Calls, "One failed attempt and one shared retry");
+            Assert.AreEqual(1, heights.TilesBuilt);
+        }
+
+        private sealed class CountingHeightSource : IChunkSource
+        {
+            private readonly IChunkSource _inner;
+            public int Calls;
+            public CountingHeightSource(IChunkSource inner) => _inner = inner;
+            public float CoarseHeight(float x, float z) => _inner.CoarseHeight(x, z);
+            public float MapHeight(float x, float z) => _inner.MapHeight(x, z);
+            public void Populate(WorldLayout layout, ChunkContent chunk) => _inner.Populate(layout, chunk);
+            public void BuildTile(int x, int z, int resolution, float cell, float[] heights)
+            {
+                if (Interlocked.Increment(ref Calls) == 1) throw new InvalidOperationException("First build failed");
+                _inner.BuildTile(x, z, resolution, cell, heights);
+            }
         }
 
         private static void TravelTo(GameSession s, float x, float z, int seconds = 3)

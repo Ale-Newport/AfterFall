@@ -80,6 +80,7 @@ namespace Afterfall.Domain.World
         private readonly int _tiles;
         private readonly int _capacity;
         private readonly Dictionary<long, float[]> _cache = new Dictionary<long, float[]>();
+        private readonly Dictionary<long, Lazy<float[]>> _building = new Dictionary<long, Lazy<float[]>>();
         private readonly LinkedList<long> _order = new LinkedList<long>();
         private readonly Dictionary<long, LinkedListNode<long>> _nodes = new Dictionary<long, LinkedListNode<long>>();
         private readonly object _lock = new object();
@@ -128,6 +129,7 @@ namespace Afterfall.Domain.World
             long key = ((long)tx << 32) ^ (uint)tz;
             if (_lastOwner == this && _lastKey == key && _lastTile != null) return _lastTile;
             float[] tile;
+            Lazy<float[]> pending = null;
             lock (_lock)
             {
                 if (_cache.TryGetValue(key, out tile))
@@ -136,34 +138,48 @@ namespace Afterfall.Domain.World
                     _order.Remove(n);
                     _order.AddFirst(n);
                 }
-            }
-            if (tile == null)
-            {
-                tile = new float[TileRes * TileRes];
-                _source.BuildTile(tx, tz, TileRes, 1f, tile);
-                lock (_lock)
+                else if (!_building.TryGetValue(key, out pending))
                 {
-                    if (_cache.TryGetValue(key, out float[] other)) tile = other; // another thread made it meanwhile
-                    else
-                    {
-                        _cache[key] = tile;
-                        _nodes[key] = _order.AddFirst(key);
-                        TilesBuilt++;
-                        while (_cache.Count > _capacity)
-                        {
-                            long old = _order.Last.Value;
-                            _order.RemoveLast();
-                            _nodes.Remove(old);
-                            _cache.Remove(old);
-                        }
-                    }
+                    pending = NewBuild(key, tx, tz);
+                    _building.Add(key, pending);
                 }
             }
+            if (tile == null) tile = pending.Value;
             _lastOwner = this;
             _lastKey = key;
             _lastTile = tile;
             return tile;
         }
+
+        // Allocate the shared factory only on a cache miss. Different tiles can build concurrently.
+        private Lazy<float[]> NewBuild(long key, int tx, int tz) => new Lazy<float[]>(() =>
+        {
+            try
+            {
+                var tile = new float[TileRes * TileRes];
+                _source.BuildTile(tx, tz, TileRes, 1f, tile);
+                lock (_lock)
+                {
+                    _cache.Add(key, tile);
+                    _nodes.Add(key, _order.AddFirst(key));
+                    TilesBuilt++;
+                    if (_cache.Count > _capacity)
+                    {
+                        long old = _order.Last.Value;
+                        _order.RemoveLast();
+                        _nodes.Remove(old);
+                        _cache.Remove(old);
+                    }
+                    _building.Remove(key);
+                }
+                return tile;
+            }
+            catch
+            {
+                lock (_lock) _building.Remove(key);
+                throw;
+            }
+        });
 
         /// <summary>Whether a tile is in the cache now (no work).</summary>
         public bool IsCached(int tx, int tz)
