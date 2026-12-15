@@ -83,10 +83,11 @@ namespace Afterfall.Presentation
             if (_gc.Session.World.Version != _version) Reconcile();
 
             float dt = Time.deltaTime;
+            Vector3 observer = _gc.CameraRig != null && _gc.CameraRig.Camera != null ? _gc.CameraRig.Camera.transform.position : _nodeFocus;
             foreach (KeyValuePair<EntityId, StructureView> kv in _structures)
                 if (_gc.Session.World.Structures.TryGetValue(kv.Key, out Structure s))
                 {
-                    kv.Value.RefreshVisualState(s, dt, s.Crop != null ? _gc.Session.Farming.PlanOf(s).Form : null);
+                    kv.Value.RefreshVisualState(s, dt, observer, s.Crop != null ? _gc.Session.Farming.PlanOf(s).Form : null);
                     kv.Value.RefreshPadlock(s, _gc.Session.Content.Items);
                     kv.Value.RefreshDevice(s, _gc.Session.Content, dt);
                     kv.Value.RefreshFurniture(s, _gc.Session.Content);

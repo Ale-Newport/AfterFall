@@ -188,7 +188,7 @@ namespace Afterfall.Presentation
         private Light _light, _fireLight;
         private Material _fireMat, _lampMat;
         private Vector3 _indicatorScale = Vector3.one, _fireScale = Vector3.one;
-        private float _vibe;
+        private float _vibe, _nextSmoke, _nextSparks;
         // A wall's finish as drawn, and the lining that shows it (FinishLinings).
         private string _finish = "";
         private GameObject _lining;
@@ -715,7 +715,7 @@ namespace Afterfall.Presentation
 
         /// <summary>Updates animated state (machine activity, lights) from the domain.</summary>
         /// <param name="cropForm">How the planted crop looks (<c>SeedStats.Form</c>); null for structures that grow nothing.</param>
-        public void RefreshVisualState(Structure s, float dt, string cropForm = null)
+        public void RefreshVisualState(Structure s, float dt, Vector3 observer, string cropForm = null)
         {
             if (s == null || !s.IsComplete) return;
             if ((s.Finish ?? "") != _finish) SetFinish(s.Finish ?? "");
@@ -739,6 +739,17 @@ namespace Afterfall.Presentation
             if (_fireMat != null && s.Machine != null)
             {
                 bool burning = s.Machine.FuelBurnRemaining > 0f && s.Machine.Status == MachineStatus.Working;
+                if (burning && Def.Visual == "furnace" && Time.time >= _nextSmoke)
+                {
+                    Vector3 flue = transform.TransformPoint(Vector3.up * Def.SizeY);
+                    WorldEffects.Smoke(flue, observer, 1.15f);
+                    _nextSmoke = Time.time + 0.36f;
+                    if (Time.time >= _nextSparks)
+                    {
+                        WorldEffects.Sparks(flue, observer);
+                        _nextSparks = Time.time + 2f + Mathf.Repeat(Id.Value * 0.37f, 1.5f);
+                    }
+                }
                 float flicker = burning ? 2.2f + Mathf.PerlinNoise(Time.time * 6f, Id.Value) * 1.4f : 0f;
                 MaterialLibrary.SetEmission(_fireMat, new Color(1f, 0.45f, 0.1f) * flicker);
                 if (_fireLight != null) _fireLight.intensity = burning ? flicker * 0.55f : Mathf.MoveTowards(_fireLight.intensity, 0f, dt * 2f);

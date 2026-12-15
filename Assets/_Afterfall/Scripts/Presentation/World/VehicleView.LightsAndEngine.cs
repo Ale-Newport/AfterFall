@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
         private Light _taillights;
         private AudioSource _engine;
         private bool _wasRunning;
-        private float _revs;
+        private float _revs, _nextExhaust;
 
         private void BuildLightsAndEngine()
         {
@@ -91,6 +91,12 @@ namespace Afterfall.Presentation
             _revs = Mathf.MoveTowards(_revs, target, dt * 1.8f);
             if (running)
             {
+                if (Time.time >= _nextExhaust && _gc.CameraRig != null && _gc.CameraRig.Camera != null)
+                {
+                    Vector3 tailpipe = transform.TransformPoint(new Vector3(-Def.SizeX * 0.3f, 0.32f, -Def.SizeZ * 0.5f));
+                    WorldEffects.Smoke(tailpipe, _gc.CameraRig.Camera.transform.position, 0.43f + _revs * 0.22f);
+                    _nextExhaust = Time.time + Mathf.Lerp(0.55f, 0.28f, _revs);
+                }
                 if (!_engine.isPlaying) _engine.Play();
                 bool atv = Def.Category == VehicleCategory.Atv;
                 _engine.pitch = (atv ? 1.35f : 1f) * (0.75f + _revs * 1.6f);
