@@ -1,0 +1,23 @@
+AFTERFALL tour 2026-12-15 11:07:33, Unity 6000.3.28f1, Microsoft Basic Render Driver (Direct3D11), 800x450
+Captured 01_main_menu
+Captured 01b_new_game
+Captured 01c_load_game
+Captured 01d_settings
+Captured 01e_controls
+New game ready in 4.0 s
+Tour patience: real-time budgets x25
+NavMesh ready: True after 6.6 s
+Captured 02_start_camp
+— The Kessel Basin (world version 3) —
+A new game in The Kessel Basin: 66 km across, 8 chunks generated, 4 seeded, 3841 nodes, 243 structures, 53 infected
+Basin load: playable after 22.6 s
+Located the Millbrook to Kesselmouth highway
+A test sedan streamed onto the highway
+Entered the highway sedan and started its engine (The engine starts.)
+Captured 90h_highway_drive
+Driving in sedan: 496 frames, p50 834.0 ms, p95 1231.6 ms, p99 1656.3 ms
+Drove 1418 m across highway sectors to within 2 m of the endpoint, chassis -0.05 m above terrain, 44.9 L remaining, body 100%
+The detailed road tile is resident 100 m beyond the stopped sedan
+Captured 90j_highway_arrival
+The tour left the player's save folder untouched (C:/Users/runneradmin/AppData/LocalLow/Afterfall/AFTERFALL\Saves)
+Errors logged: 0

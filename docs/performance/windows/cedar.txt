@@ -1,0 +1,22 @@
+AFTERFALL tour 2026-12-15 10:40:14, Unity 6000.3.28f1, Microsoft Basic Render Driver (Direct3D11), 800x450
+Captured 01_main_menu
+Captured 01b_new_game
+Captured 01c_load_game
+Captured 01d_settings
+Captured 01e_controls
+New game ready in 3.9 s
+Tour patience: real-time budgets x25
+NavMesh ready: True after 6.5 s
+Captured 02_start_camp
+— The Kessel Basin (world version 3) —
+A new game in The Kessel Basin: 66 km across, 8 chunks generated, 4 seeded, 3841 nodes, 243 structures, 53 infected
+Basin load: playable after 22.4 s
+Cedar Rise generated a two-dwelling suburban parcel
+5–7 Lantern Avenue has two street doors and two private stairs
+Opened the independent front door at -4.9 m (Entrance Door opened.)
+Opened the independent front door at 2.6 m (Entrance Door opened.)
+Cedar Rise stair at -7.0 m connects both occupied floors on the NavMesh
+Cedar Rise stair at 0.9 m connects both occupied floors on the NavMesh
+Captured 99u_cedar_rise_pair
+The tour left the player's save folder untouched (C:/Users/runneradmin/AppData/LocalLow/Afterfall/AFTERFALL\Saves)
+Errors logged: 0

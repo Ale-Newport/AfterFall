@@ -1,0 +1,609 @@
+AFTERFALL tour 2026-12-15 09:46:58, Unity 6000.3.28f1, Microsoft Basic Render Driver (Direct3D11), 800x450
+Captured 01_main_menu
+Captured 01b_new_game
+Captured 01c_load_game
+Captured 01d_settings
+Captured 01e_controls
+New game ready in 4.9 s
+Tour patience: real-time budgets x25
+NavMesh ready: True after 8.2 s
+Captured 02_start_camp
+Wall frame time at start camp: avg 1086.1 ms, p95 1100.5 ms, p50 1091.8 ms, p99 1100.5 ms, worst 1100.5 ms over 4 frames (1 fps by the clock)
+Memory at start camp: main-thread managed allocation unavailable, current textures 174 MiB, graphics driver unavailable
+Last frame at start camp: draw calls 3217, triangles 2223495, GC bytes unavailable, graphics bytes unavailable
+Systems at start camp: 0 awake bodies, 14 active agent components, simulation 8.51 ms per simulated second
+Timing at start camp (ms): CPU 1083.29, main thread 433.04, GPU 1083.68; Unity allocated 248 MiB
+Quality 'High', pipeline 'PC_RPAsset', main light shadows True, shadow distance 120, cascades 4
+Sun: enabled True, intensity 2.05, shadows Soft, rotation (17.61, 232.61, 0.00)
+Captured 02b_midday
+Captured 02e_hand_on_the_branch_pile
+FAIL: Harvest branch pile: wood 0 -> 2; stepped from 0.7 m to 0.3 m, the hand on the pile at the contact moment (82 cm from it 0.15 m up, the palm 49° from down)
+Captured 03_inventory_crafting
+Captured 04_build_menu
+Placement preview for foundation: has position True, valid True
+Captured 05_placement_ghost
+Captured 06_infected
+The survivor lived through the infected scene (health 100)
+Captured 07_strategic_view
+Wall frame time at strategic view: avg 564.1 ms, p95 575.2 ms, p50 563.1 ms, p99 575.2 ms, worst 575.2 ms over 5 frames (1 fps by the clock)
+Memory at strategic view: main-thread managed allocation unavailable, current textures 272 MiB, graphics driver unavailable
+Last frame at strategic view: draw calls 761, triangles 558070, GC bytes unavailable, graphics bytes unavailable
+Systems at strategic view: 0 awake bodies, 5 active agent components, simulation 1.39 ms per simulated second
+Timing at strategic view (ms): CPU 563.37, main thread 191.26, GPU 562.60; Unity allocated 257 MiB
+Captured 07b_strategic_unexplored
+Fog of war: active True, visible True, shader Universal Render Pipeline/Unlit, queue 3000, layer Default
+Settlement site near Mara Voss at (233, 131)
+Built Bedroll at (234, 131) (6 work steps)
+Built Storage Crate at (238, 131) (6 work steps)
+Built Workbench at (234, 135) (8 work steps)
+Iron ore at a workbench unlocks Metalworking
+Built Stone Furnace at (239, 136) (12 work steps)
+Furnace: Working, 2 ingots smelted (68.0 s at 4x)
+Captured 09_furnace_window
+A generator schematic plus smelted ingots unlock Electricity
+Built Diesel Generator at (228, 133) (16 work steps)
+Built Machine Workshop at (231, 133) (16 work steps)
+Built Electric Lamp at (231, 135) (4 work steps)
+Seeds unlock Agriculture
+Built Planter Bed at (236, 126) (6 work steps)
+Built Planter Bed at (241, 126) (6 work steps)
+The workshop connected itself to the generator
+Captured 08_base_built
+Workshop without generator fuel: MissingPower (No power: generator out of fuel or off)
+Powered workshop: Working, 12 gears machined; generator: Running — 500 W of 2000 W
+Captured 10_workshop_window
+Captured 11_settlement_strategic
+Generator switched off: workshop MissingPower (No power: generator out of fuel or off)
+Captured 12_power_outage
+Generator back on: workshop Working
+farm house door: floor y 19.42, ground outside 19.42; NavMesh inside True (y 19.63), outside True (y 19.52); path PathComplete via (248.2, 19.63, 125.6) → (249.8, 19.52, 123.7); straight line clear; inside (248.2, 125.6), outside (249.8, 123.7), door (248.8, 124.9) NavMesh True; in the opening:
+Recruit Mara Voss: Mara Voss joined you. (survivor 1.6 m away)
+Planned a second crate for the colonist to build
+  Mara Voss: Moving "Store Iron Ingot from Stone Furnace" at (248, 122) y 19.5 (ground 19.4), target (239, 136); path PathComplete, pending False, remaining Infinity m, speed 2.6, stopped False
+  Mara Voss: Moving "Deliver 6 Wooden Planks to Storage Crate blueprint" at (237, 131) y 19.5 (ground 19.4), target (231, 128); path PathComplete, pending True, remaining 0.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Deliver 6 Nails to Storage Crate blueprint" at (237, 131) y 19.5 (ground 19.4), target (231, 128); path PathComplete, pending False, remaining 8.1 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Iron Ingot from Stone Furnace" at (237, 136) y 19.4 (ground 19.4), target (238, 131); path PathComplete, pending True, remaining 0.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Gear from Machine Workshop" at (237, 131) y 19.5 (ground 19.4), target (231, 133); path PathComplete, pending False, remaining 7.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Gear from Machine Workshop" at (237, 131) y 19.5 (ground 19.4), target (231, 133); path PathComplete, pending False, remaining 7.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Gear from Machine Workshop" at (237, 131) y 19.5 (ground 19.4), target (231, 133); path PathComplete, pending False, remaining 7.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Gear from Machine Workshop" at (237, 131) y 19.5 (ground 19.4), target (231, 133); path PathComplete, pending False, remaining 7.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Gear from Machine Workshop" at (237, 131) y 19.5 (ground 19.4), target (231, 133); path PathComplete, pending False, remaining 7.0 m, speed 0.0, stopped False
+  Mara Voss: Moving "Store Gear from Machine Workshop" at (237, 131) y 19.5 (ground 19.4), target (231, 133); path PathComplete, pending False, remaining 7.0 m, speed 0.0, stopped False
+  Mara Voss: Idle "Idle — no work available" at (237, 131) y 19.5 (ground 19.4), target none; path PathComplete, pending False, remaining 0.0 m, speed 0.0, stopped True
+  Mara Voss: Moving "Put away Seed Potatoes" at (235, 128) y 19.5 (ground 19.4), target (238, 131); path PathComplete, pending False, remaining 4.0 m, speed 3.2, stopped False
+  Mara Voss: Moving "Plant Planter Bed" at (246, 131) y 19.5 (ground 19.4), target (241, 126); path PathComplete, pending False, remaining 8.0 m, speed 3.2, stopped False
+  Mara Voss: Moving "Put away Empty Bottle" at (241, 126) y 19.5 (ground 19.4), target (238, 131); path PathComplete, pending False, remaining 8.3 m, speed 0.0, stopped False
+  Mara Voss: Working "Build Storage Crate" at (231, 128) y 19.4 (ground 19.4), target none; path PathComplete, pending False, remaining 0.0 m, speed 0.0, stopped True
+Captured 13_colonist_at_work
+The colonist hauled the planks and nails and built the crate (215 s at 4x)
+The colonist planted and watered the second bed (water 99)
+Mara Voss: Idle, "Idle — no work available"
+The colonist harvested the ripe bed into the crate (5 potatoes)
+Captured 14_colony_panel
+Comforts in the crate cheer Mara Voss: games for the evenings +3, things to wash and groom with +3, plates and cutlery +2
+The television in the crate cheers Mara Voss only with power: the settlement has power, and 'a screen to watch in the evenings' is among the reasons
+Mara Voss's morale: 61 (content), heading for 79: found a home +10, well fed +6, warm +4, alone -4, games for the evenings +3, things to wash and groom with +3, a screen to watch in the evenings +3, a bed in the open +2, plates and cutlery +2
+Captured 15_crops
+Granted for the settlement: 1 card_deck, 1 charcoal, 1 circuit_board, 4 cloth, 10 copper_wire, 22 fiber, 27 iron_ingot, 6 iron_ore, 7 mechanical_parts, 12 nails, 30 planks, 1 plate, 1 schematic_generator, 14 scrap_metal, 2 seed_potato, 18 stone, 1 toothbrush, 1 tv, 3 water_bottle, 11 wood
+Built Wooden Foundation at (230, 86) (8 work steps)
+Built Wooden Wall at (231, 86) (6 work steps)
+Built Wooden Wall at (228, 86) (6 work steps)
+Built Wooden Wall at (230, 87) (6 work steps)
+Built Doorway at (230, 84) (6 work steps)
+Built Wooden Roof at (230, 86) (8 work steps)
+Shelter: 3 walls and a doorway snapped to the foundation, a roof on top
+Agents can walk into the shelter through the doorway
+Captured 16_shelter
+Built Log Barricade at (230, 84) (10 work steps)
+The barricade seals the doorway
+  infected: Idle at (230, 72), 13.5 m from the survivor, health 60, stall 0.0 s, breaching nothing; no view
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 1.2 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 2.4 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 3.7 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 4.9 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 6.2 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 7.4 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 8.7 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 72), 13.6 m from the survivor, health 60, stall 9.9 s, breaching nothing; path PathComplete, remaining 0.0 m, speed 0.0
+  infected: Chase at (225, 72), 14.2 m from the survivor, health 60, stall 11.2 s, breaching nothing; path PathPartial, remaining Infinity m, speed 3.1
+  infected: Chase at (226, 82), 5.0 m from the survivor, health 60, stall 0.1 s, breaching nothing; path PathPartial, remaining Infinity m, speed 3.1
+  infected: Chase at (228, 89), 4.1 m from the survivor, health 60, stall 0.7 s, breaching nothing; path PathPartial, remaining 2.3 m, speed 3.1
+  infected: Chase at (230, 87), 2.0 m from the survivor, health 60, stall 0.6 s, breaching nothing; path PathPartial, remaining 0.0 m, speed 0.0
+  infected: Chase at (230, 87), 2.0 m from the survivor, health 60, stall 1.9 s, breaching nothing; path PathPartial, remaining 0.0 m, speed 0.0
+The infected battered the shelter (Wooden Wall 282/300, infected Chase)
+Captured 17_breach
+Repair with a hammer: Wooden Wall repaired.
+Demolish the barricade: Log Barricade demolished. (wood 2 -> 5)
+Killed the infected with a stone axe after it came through the doorway (5 swings, survivor health 100)
+  infected: Idle at (225, 124), 38.8 m from the survivor, health 60, stall 0.0 s, breaching nothing; no view
+  Mara Voss: Idle "Idle — no work available" at (230, 128) y 19.4 (ground 19.4), target none; path PathComplete, pending False, remaining 0.0 m, speed 0.0, stopped False
+  infected: Chase at (225, 124), 38.8 m from the survivor, health 60, stall 0.4 s, breaching nothing; path PathComplete, remaining 7.2 m, speed 0.0
+  Mara Voss: Moving "Fleeing from the infected!" at (230, 128) y 19.4 (ground 19.4), target (234, 131); path PathComplete, pending True, remaining 0.0 m, speed 0.0, stopped False
+Mara Voss flees from an infected that comes for her (infected Chase, her health 100)
+Mara Voss ate from the crate when hungry (hunger 20 -> 82, potatoes 5 -> 5)
+Mara Voss ate the bowl of stew, a hot meal, and kept the bowl (0 -> 1 bowls)
+Built Bedroll at (230, 135) (3 work steps)
+Recruit Eli Brandt: Eli Brandt joined you.
+  Eli Brandt: Idle "Joined the settlement" at (406, 304) y 24.0 (ground 23.8), target none; path PathComplete, pending False, remaining 0.0 m, speed 0.0, stopped False
+  Eli Brandt: Moving "Heading to the settlement" at (393, 311) y 23.5 (ground 23.5), target (230, 135); path PathComplete, pending False, remaining Infinity m, speed 3.2, stopped False
+  Eli Brandt: Moving "Heading to the settlement" at (341, 287) y 23.9 (ground 23.8), target (230, 135); path PathComplete, pending False, remaining Infinity m, speed 3.2, stopped False
+  Eli Brandt: Moving "Heading to the settlement" at (295, 245) y 21.9 (ground 21.8), target (230, 135); path PathComplete, pending False, remaining Infinity m, speed 3.2, stopped False
+  Eli Brandt: Moving "Heading to the settlement" at (263, 190) y 19.7 (ground 19.5), target (230, 135); path PathComplete, pending False, remaining 65.4 m, speed 3.2, stopped False
+Eli Brandt walked 245 m across the valley to the settlement (71 s at 4x)
+Captured 18_two_colonists
+Machining gears unlocked Water Works
+Built Electric Water Pump at (147, 109) (8 work steps)
+Built Diesel Generator at (150, 109) (8 work steps)
+Built Planter Bed at (151, 111) (3 work steps)
+The pump connected itself to its generator
+The powered pump filled 1 bottles (Working: Pump Clean Water 100%)
+The pump irrigates the planter bed 3.9 m away (water 100)
+Captured 19_pump_outpost
+Captured 19b_a_bottle_filled_at_the_lake
+Filled a Canteen at the lake from the backpack, crouched to the water
+Tablets made the lake water safe without a fire: Dropped 1 tablet into the canteen: the water is safe to drink (9 left).
+Built Power Pole at (219, 133) (3 work steps)
+Built Electric Lamp at (210, 133) (2 work steps)
+A power pole carries the generator's grid to a lamp 18 m away
+Cutting the cable isolates the lamp: Cable removed.
+Reconnecting the cable: Cable connected.
+Built Battery Bank at (229, 134) (5 work steps)
+Built Machine Workshop at (229, 136) (8 work steps)
+Built Machine Workshop at (225, 135) (8 work steps)
+The battery bank and three workshops share the generator's grid
+Surplus generator power charged the battery (62 kJ)
+Generator off at night: the battery runs the three workshops (3/3 powered) and the lamp is shed first (Insufficient power: shed by priority (1500 W available, 1560 W demanded))
+Captured 20_power_shedding
+Generator back on: everything powered (workshops: Working/Powered, Working/Powered, Working/Powered; lamp: Powered; generator enabled True, Running — 2000 W of 2000 W, fuel 1 items, buffer 437 kJ)
+Captured 20b_gathering_area
+A colonist fetched the axe, chopped in the gathering area and brought logs (0 -> 16) and the axe back to the crate (1 in the settlement)
+Built Tilled Plot at (232, 137) (12 work steps)
+Broke ground for a tilled plot with a garden hoe and no materials (hoe 478 -> 477)
+Fertilised the plot, planted cabbage and sprayed it from the inventory (planted 'cabbage_seed', fertilised True, sprayed True; )
+Mulched the plot with a bag of grass cuttings and kept the rubbish bag (): "Cabbage growing 0% · soil water 100% · fertilised · mulched · sprayed  · [Hold X] Demolish"
+The fertilised cabbage grew (2.06% in 2 s) and gave 3 cabbages with the spray's extra one (Harvested 3 Cabbage and 2 seed(s).)
+Captured 20d_tilled_plot_wheat
+Wheat grew in the plot as grain and the scythe cut the full harvest: 6 sheaves (Harvested 6 Wheat Sheaf with the Scythe and 1 seed(s).)
+Captured 20e_crafting_needs_a_saw
+Captured 20e2_with_a_saw_it_can_be_made
+A cutting board needs a saw (Needs a saw (carried, or in storage within reach)); with one it was made and the saw wore (376 -> 375)
+Captured 20f_a_dull_knife_and_a_whetstone
+Captured 20g_sharpening_a_knife
+A dull kitchen knife was sharpened on a whetstone (158 -> 297 of 396)
+A compass in the backpack gives the heading under the minimap (Heading 075° E)
+Captured 20h_casting_a_line
+Fishing from the far shore: refused without a hook (The fishing rod needs a hook or a lure on its line.); with a hook, chum and a bobber a Largemouth Bass bit in 2 cast(s) (Cast with the fishing rod, fishing hook, bobber and chum for bait: caught a largemouth bass.)
+A tent was pitched (Pitched the tent.), dry inside, and a sleeping bag laid out beside it (Laid out the sleeping bag.)
+Resting on the sleeping bag makes it the respawn point (Respawn point set. You will wake up here.)
+Captured 20i_camp_by_the_lake
+A snare was set (Set the snare.), baited with a carrot, and in four days caught a Dead Rabbit (the bait taken)
+Captured 20j_a_catch_in_the_snare
+Packed up the snare, the sleeping bag and the tent; each came back whole, with the catch (Packed up the snare. Packed up the sleeping bag. Packed up the tent.)
+Built Wooden Foundation at (246, 100) (4 work steps)
+Built Brick Fireplace at (246, 100) (8 work steps)
+Built Clay Pot Planter at (245, 99) (2 work steps)
+Built Brick Wall at (246, 101) (8 work steps)
+Built Brick Wall at (247, 100) (8 work steps)
+Built Glazed Window Wall at (244, 100) (4 work steps)
+Built Doorway at (246, 98) (3 work steps)
+Built Tiled Roof at (246, 100) (6 work steps)
+A brick house: 2 brick walls, a glazed window, a doorway and a tiled roof on a foundation (a brick wall takes 700 damage, a wooden one 300)
+The tiled roof shelters the room under it
+Captured 20k_a_brick_house
+FAIL: Potatoes planted in a clay pot indoors and watered by hand (Something is already growing here. Watered the clay pot planter.)
+The brick fireplace burns indoors (You light the brick fireplace with the Lighter.): the far corner is 26 °C warmer, and it cooks like a campfire (True)
+Captured 20l_fire_in_the_hearth
+Built Quern at (250, 99) (5 work steps)
+The quern milled ten wheat sheaves into flour (Crafting Flour (wheat sheaf))
+Built Sandbag Wall at (244, 93) (6 work steps)
+Built Barbed Wire Fence at (250, 93) (5 work steps)
+A sandbag wall and a barbed wire fence stand without a foundation; a folding barricade was set up from the backpack (Set up the folding barricade.)
+Captured 20m_sandbags_wire_and_a_barricade
+The folding barricade folded up again (Packed up the folding barricade.)
+Built Wooden Foundation at (254, 100) (4 work steps)
+Built Wooden Wall at (254, 101) (3 work steps)
+Built Brick Wall at (255, 100) (8 work steps)
+Built Window Wall at (252, 100) (3 work steps)
+Built Doorway at (254, 98) (3 work steps)
+From inside the room, the wall was papered in stripes (wallpaper_stripe), the brick wall plastered (plaster) and the window wall painted cream (paint_light)
+The plaster filled the brick wall's cracks (580 -> 700/700)
+The paste and plaster buckets came back empty (2 buckets)
+Each finished wall shows its lining on the inside face
+Captured 20n_papered_plastered_and_painted
+Built Diesel Generator at (264, 115) (8 work steps)
+Pumped up (35%) and with three wheels changed, the tyres are sound (100%)
+A new front door, door glass and a windshield: body 73%, the smashed window replaced
+Vented brakes (3120 N·m) and a quiet muffler (heard 17 m away)
+Fitted: hood ornament, light bar, quiet muffler, vented brakes
+The charger clipped on and plugged into the generator: battery 13.7% -> 32.0% (300 W drawn)
+The light bar stands on the roof and flashes (on); the ornament stands on the hood (yes)
+Captured 20o_a_sedan_refitted
+Hurt: bleeding from 2 wounds · glass in a wound · a broken bone; the survivor limps (speed ×0.60)
+The glass came out with tweezers and the cut is dressed: Glass cut on the right hand: dressed, not healing
+The gash is cleaned, stitched and dressed: Deep gash on the left forearm: stitched, dressed, clean, healing (74 % to go)
+The leg is splinted: the survivor walks better (speed ×0.85)
+No wound is bleeding: 3 wounds healing
+Captured 20p_a_wounds_treated
+Built Storage Crate at (214, 109) (3 work steps)
+Built Storage Crate at (217, 109) (3 work steps)
+Padlocked a crate: its key, labelled "padlock 1", is in the backpack, and the settlement keeps out of it
+A combination padlock on the second crate: code 300, which the settlement knows
+Cut a copy of the key from a blank with a file: Cut a copy of the key to padlock 1.
+Each padlock hangs on its crate's front
+Captured 20q_two_padlocked_crates
+Bolt cutters cut the keyed padlock off: the crate is open and the padlock ruined
+The radio picks up the emergency broadcast: Overcast within the hour
+Called out on the ham radio with the handset raised: only static (car battery at 98 %)
+Blew the whistle with it raised to the lips: a blast the infected hear 45 m away
+A portable generator set up from the backpack (Set up the portable generator.)
+Captured 20r_a_generator_set_up
+The generator packed away again (Packed up the portable generator.)
+Captured 20s_a_smoke_bomb
+Threw a smoke bomb from the hand: it lay 9 m away and then poured out smoke the infected cannot see through
+Captured 20s_b_choking_in_smoke
+FAIL: Walked into the smoke bare-faced: coughed and lost 11 stamina in 2 s; with a gas mask on breathed clean, its filter 100 % left
+Captured 20t_a_pipe_bomb_goes_off
+Threw a pipe bomb by an infected with its back turned, its fuse burning: the blast killed it 0.6 m away, survivor health 8
+Captured 20u_a_flame_trap_burning
+Set down a flame trap with a sensor: the infected that came to a noise over it set it off and burned (dead; one turned to Chase 2.9 m from the trap and was taken away); survivor health 8
+FAIL: Put out the flame trap's fire with a fire extinguisher pointed at it (the flame trap was not burning)
+Set off a noise maker 20 m away with a radio trigger held out: a racket the infected hear 60 m away
+The alarm clock is drawn at 49 % across and 40 % up the capture, 7.3 m off
+Captured 20w_an_alarm_clock_ringing
+Set down an alarm clock: it rang, a lure for the infected, stopped, and was picked up to set again
+Captured 20x_a_photograph_taken
+Took a photograph with a camera raised to the eye: a print to keep, 23 shots left on the roll
+Set down an armchair, a round table, a kitchen chair and a potted fern from the backpack, up to 11 m from the settlement's crate
+Captured 20y_furniture_at_the_settlement
+Each piece stands at its own size, the 4 solid ones walked round (4 of 4 as they should be)
+The furniture cheers Mara Voss: somewhere to sit down +2, a table to eat at +2, green things growing about the place +1
+Packed the potted fern up again: Packed up the potted fern.
+Built Wooden Foundation at (234, 124) (4 work steps)
+Built Wooden Wall at (234, 125) (3 work steps)
+Hung a seascape, an oval mirror and a mounted stag skull on a wall by aiming at it
+A poster aimed at the wall from 7 m off is not hung: Too far away (7 m > 4 m).
+Each hangs flush on the wall, facing out, at its own size and height (seascape_painting 1 cm, oval_mirror 1 cm, mounted_stag_skull -3 cm)
+Captured 20z_pictures_on_the_wall
+The pictures cheer Mara Voss: decorations about the place +2, pictures on the walls +2
+Took the painting down again: Took down the seascape.
+Set down an arched headstone, a birdbath and a wheelie bin by the settlement
+The wheelie bin is solid and named for what it is: "Wheelie Bin  · [Hold X] Pack up"
+Captured 20zb_a_headstone_a_birdbath_and_a_bin
+The headstone gives Mara Voss a place to remember the dead: well fed +6, food in store +5, warm +4, a night's sleep in a bed +4, company +3, games for the evenings +3, things to wash and groom with +3, a screen to watch in the evenings +3, a bed in the open +2, decorations about the place +2, plates and cutlery +2, a place to remember the dead +1
+Set down a birch dresser with its mirror and a steel locker by the settlement
+The dresser holds 8 stacks and the planks put in it, and is the settlement's: "[E] Open Birch Dresser with Mirror  · [Hold X] Pack up"
+Captured 20zc_a_dresser_and_a_locker
+Packing up the dresser is refused while it holds the planks (Empty the birch dresser with mirror first.) and done once it is emptied (Packed up the birch dresser with mirror.)
+Captured 21a_rain
+Wall frame time at rain at the settlement: avg 863.7 ms, p95 878.7 ms, p50 867.5 ms, p99 878.7 ms, worst 878.7 ms over 3 frames (1 fps by the clock)
+Memory at rain at the settlement: main-thread managed allocation unavailable, current textures 448 MiB, graphics driver unavailable
+Last frame at rain at the settlement: draw calls 2386, triangles 2029161, GC bytes unavailable, graphics bytes unavailable
+Systems at rain at the settlement: 2 awake bodies, 5 active agent components, simulation 2.51 ms per simulated second
+Timing at rain at the settlement (ms): CPU 844.18, main thread 420.91, GPU 846.88; Unity allocated 293 MiB
+Rain falls (0.60) and waters the planter bed in the open (soil water 100.0)
+Captured 21a2_an_umbrella_in_the_rain
+An umbrella held up in the rain keeps its chill off: 17.1 °C felt without it, 18.6 °C under it, held open over the head
+Captured 21b_lightning_strike
+A first strike damages the exposed Electric Lamp (40/80)
+A second strike broke the exposed Electric Lamp without destroying it (1/80; Broken — repair it with a hammer)
+Repaired with a hammer, the Electric Lamp works again (80/80; Off (daylight))
+Built Lightning Rod at (212, 133) (4 work steps)
+Captured 21c_lightning_rod
+The lightning rod took 9 strikes; 0 hit structures within its 18 m
+A cold snap brings frost (-2 °C, the survivor feels -2 °C in the open)
+Built Campfire at (243, 121) (3 work steps)
+The new campfire is laid with wood but not lit: it takes a flame (Out — add logs or charcoal, then light it)
+Captured 21c2_lighting_the_campfire
+The survivor crouched and lit the campfire with matches (1 box left)
+The campfire burns (Burning — about 5.8 h of fuel) and warms the survivor to 20 °C
+A potato bakes over the fire (Crafting Baked Potato)
+Captured 21c3_cooking_a_stew
+A beef stew cooked in a pot over the campfire, stirred with a wooden spoon (Crafting Pot of Stew (Beef))
+The stew was served into two bowls and the pot came back (Crafting Serve Pot of Stew into bowls)
+Captured 21c4_two_bowls_of_stew
+A sealed tin is refused without an opener (The canned Chili is sealed: open it with a tin opener or a knife.) and eaten with a tin opener (Opened it with the tin opener. Ate canned Chili.)
+Captured 21d_cold_snap_campfire
+Set down a lantern post and a floor lamp by the settlement's generator
+The post is wired to the grid and the floor lamp to the post (True), and both are lit at 21.2 h (post: Powered; floor lamp: Powered; generator Running — 160 W of 2000 W)
+The post is named for itself: "[E] Switch off Lantern Post — Powered  · [Hold X] Pack up"
+Captured 21e_lamps_at_night
+Switched off, the floor lamp goes dark (Switched off); both are packed up with their cables (Packed up the lantern post. Packed up the floor lamp.)
+Set down a kitchen fridge by the settlement's generator
+The fridge is wired to the grid and cold with bread in it (Powered; drawing 150 W; generator Running — 210 W of 2000 W)
+The fridge says it is cold: "[E] Open Kitchen Fridge — cold  · [Hold X] Pack up"
+Captured 21f_a_fridge_on_the_grid
+Emptied, the fridge is packed up with its cable (Packed up the kitchen fridge.)
+Set down a kitchen range by the settlement's generator
+Set down a brazier beside it, unlit
+The range is wired to the grid and has power while the survivor stands at it: "[E] Use Kitchen Range — powered  · [Hold X] Pack up" (Powered; drawing 1200 W; generator Running — 1260 W of 2000 W)
+A potato bakes on the range (Crafting Baked Potato)
+The brazier is lit and burns: "[E] Tend Brazier — Burning — about 1.7 h of fuel  · [Hold X] Pack up" (You light the brazier with the Matches.)
+Captured 21g_a_range_and_a_brazier
+Burning, the brazier stays (Put the brazier out first.); put out, both are packed up, the range with its cable and the brazier with its logs (Packed up the kitchen range. Packed up the brazier.)
+Set down a porcelain toilet and a kitchen sink by the settlement's crate
+With no water pump running near the crate the washroom cheers nobody (True); packed up again (2 of 2)
+Set down a steel locker, the toilet and the sink by the lake pump
+By the powered pump 11 m away Mara Voss counts 'a washroom with running water'
+Captured 21h_a_washroom_with_running_water
+Packed the locker, the toilet and the sink up again (3 of 3)
+Set down an arcade cabinet, a bass drum and a guitar amplifier by the settlement's crate
+With the generator running Mara Voss counts 'an arcade machine or a jukebox to play', 'an instrument to play in the evenings', 'a stage set up with amplifiers' (counts an arcade machine or a jukebox to play, an instrument to play in the evenings, a stage set up with amplifiers)
+Captured 21i_an_arcade_and_a_band_corner
+Packed the arcade cabinet, the drum and the amplifier up again (3 of 3)
+Set down a folding cot, a drip stand and a medical scale by the settlement's crate
+The cot is a bed the survivor rests on: "[E] Folding Camp Cot: rest — set respawn point  · [Hold X] Pack up" (Respawn point set. You will wake up here.)
+Mara Voss counts 'a sickbay with proper equipment'
+Captured 21j_a_cot_and_a_sickbay
+Packed the cot, the drip stand and the scale up again (3 of 3)
+Set down a bench grinder by the settlement's generator
+Set down a key cutting machine by the settlement's generator
+The grinder and the key cutter are wired to the grid and have power while the survivor stands at them: "[E] Use Bench Grinder — powered  · [Hold X] Pack up" (drawing 370 W and 250 W)
+Held a dull axe to the grinder's wheel with no whetstone carried: 60 % sharp ()
+Captured 21k_a_bench_grinder_and_a_key_cutter
+Cut a copy of a key from a blank on the key cutter with no file: Cut a copy of the key to tour workshop on the key cutting machine.
+Packed the grinder and the key cutter up again (2 of 2)
+Set down a raised plant bed by the settlement's crate, a plot to grow a crop in
+Planted a seed potato in the raised bed and watered it; with the crop in it, it stays (Something grows in the raised plant bed: harvest it first.): "Potato growing 0% · soil water 100%  · [Hold X] Pack up"
+Captured 21l_potatoes_in_a_raised_bed
+Harvested 5 potatoes from the raised bed and packed it up again, empty (Harvested 5 Potato and 1 seed(s). Packed up the raised plant bed.)
+Sheep graze out in the world (3 of them)
+Daisy the sheep grazes at Dawson Farm on the NavMesh, its fleece 99 % grown: "[E] Lead Daisy the sheep (a leash) · [R] Shear (99 % fleece)"
+Captured 21m_sheep_grazing_by_the_farm
+Clipped a leash to Daisy's collar: You clip the leash to Daisy's collar: Daisy follows you.
+Walked off with Daisy on the lead: it follows 1.5 m behind (Following)
+Captured 21m_sheep_on_the_lead
+Let Daisy off the lead by the settlement's crate (10 m away, at the settlement: True): You let Daisy off the lead: Daisy is the settlement's now. Set down feed and water near here.
+Set down a feed bag (12 feeds) and a water dish by the pen
+Poured two bottles of water into the dish (1000 ml): "[E] Pour water in the water dish — 1000/1600 ml  · [Hold X] Pack up"
+Captured 21m_sheep_at_the_feed_bag
+Hungry, Daisy ate from the feed bag (11 feeds left)
+Thirsty, Daisy drank from the water dish (600 ml left)
+Mara Voss is glad of animals to look after at the settlement
+Tied a bow tie on Daisy: Mara Voss is proud of a prize animal in a bow tie ()
+Captured 21m_prize_sheep_in_a_bow_tie
+Sheared Daisy with the electric shears: 5 wool, a tenth of the batteries spent ("[E] Lead Daisy the sheep (a leash) · [R] Shear (100 % fleece) · fed 99 % · water 99 % · [Hold X] Untie the bow tie")
+Captured 21m_sheep_shorn_for_wool
+Untied the bow tie and packed up the feed bag and the dish (You untie the animal bow tie from Daisy.)
+A torch switched on at night lights 12 m around the survivor (shown True, 12 m)
+Captured 23_torch_at_night
+The pistol is equipped and loaded by hand (15/15 9 mm Rounds; Equipped Pistol.)
+Captured 23b_pistol_shot
+Shot an infected with the pistol by torchlight: 3 shots, 12/15 9 mm Rounds left, heard 45 m away, survivor health 8
+Captured 23c_infected_down
+The light key switches the torch off again (lights 0 m, shown False)
+At night Mara Voss sleeps in her bed (Resting: Sleeping)
+Captured 21_night_at_base
+Wall frame time at settlement at night: avg 840.6 ms, p95 854.5 ms, p50 847.3 ms, p99 854.5 ms, worst 854.5 ms over 3 frames (1 fps by the clock)
+Memory at settlement at night: main-thread managed allocation unavailable, current textures 448 MiB, graphics driver unavailable
+Last frame at settlement at night: draw calls 2451, triangles 2014279, GC bytes unavailable, graphics bytes unavailable
+Systems at settlement at night: 2 awake bodies, 5 active agent components, simulation 2.92 ms per simulated second
+Timing at settlement at night (ms): CPU 846.54, main thread 426.85, GPU 837.79; Unity allocated 304 MiB
+The survivor died
+Captured 22_death_screen
+All 12 carried items were dropped where the survivor fell
+Respawn: You wake up, sore but alive.
+Captured 23_belongings_beacon
+Respawned 113 m from the belongings
+Recovered the belongings: Picked up 12 item(s).
+The pause menu pauses the simulation
+Captured 24_pause_menu
+Closing the pause menu resumes the simulation
+Captured 25_f3_overlay
+Save and reload: OK (structures 115/115, colonists recruited 2, crop planted True, workshop recipe kept True, power link kept True, battery charge kept True)
+Captured 26_after_reload
+— World map and minimap —
+The map was drawn from the world layout (1024×1024 px for 512 m)
+Survival shows only discovered places on the map (3 of 7); unexplored land is under fog (24% explored)
+Captured 40_world_map
+Clicked the map to set a waypoint at the distant workshop: Waypoint set: Hartley's Workshop, 255 m away.
+Right-click placed a custom marker
+The player marker sits at the survivor's position on the map (727, 492 in a 1454×984 view)
+Captured 41_world_map_zoomed
+Facing the waypoint, its marker is drawn over it on screen
+Walking toward the waypoint: 255 m → 61 m
+Captured 42_minimap_and_waypoint
+Facing away, the waypoint marker is pinned to the screen edge
+Captured 43_minimap_rotating
+— Millbrook Apartments (three floors, doors, keys) —
+The building's 35 doors and furniture exist as world structures
+Captured 50_apartments_exterior
+The closed entrance door blocks the NavMesh
+Agents cannot walk in through the closed entrance
+Captured 50b_hand_on_the_entrance_door
+Opened the entrance: the hand was on the knob at the contact moment (0 cm), the palm toward the door within 2°
+With the entrance open, agents can walk from the street up both flights to the second floor (PathComplete)
+Captured 51_apartment_stair_hall
+Captured 51a_hand_on_the_stair_rail
+Walked up the first flight to the first floor (height 3.39 m, floor at 3.35 m)
+FAIL: Held the handrail going up (left hand, held for 9 frames, at worst 1 cm from the rail and the palm 0° from down)
+Walked up the second flight to the second floor (height 6.59 m)
+The survivor is in the Stair hall on floor 2
+Flat 3 is locked: Locked. It needs the key to Millbrook Apartments · Flat 3.
+Opened the corner shop's door
+Captured 52a_hand_on_the_counter
+Opened the shop counter: stepped from 1.3 m to 0.6 m, the hand on it 1.03 m up at the contact moment (5 cm, the palm 0° from down)
+Then searching the shop counter while its window is open
+Captured 52_shop_counter_key
+FAIL: Found the key to Millbrook Apartments · Flat 3 behind the shop counter (Take all; the hand reached in for it)
+Captured 52b_hand_on_the_shelf
+Opened the shop's shelf: stepped from 1.4 m to 0.6 m, the hand on it 1.00 m up at the contact moment (4 cm, the palm 0° from down)
+Then searching the shop's shelf while its window is open
+Unlocked and opened flat 3: Unlocked Millbrook Apartments · Flat 3 with its key and opened the door.
+Captured 53_flat3_study
+The study's desk can be searched from inside the flat
+Locked flat 3 again with its key
+  the infected noticed the survivor: Chase
+An infected battered the closed bedroom door until it broke (18/220)
+The broken door no longer blocks the way
+Captured 54_broken_door
+At the foot of the silo's ladder ([E] Climb the ladder) the survivor gets on it
+Captured 55a_climbing_the_silo_ladder
+Captured 55b_top_of_the_silo_ladder
+  worst hand left at 0.00 m up: hold (0.15, 1.52, 0.03), palm at (0.10, 1.52, 0.07), shoulder (0.29, 1.28, 0.24); worst palm left at 7.42 m up: wanted (-0.85, -0.16, -0.49), got (-0.92, -0.35, -0.16); worst foot right at 4.42 m up: mark (-0.11, 4.83, 0.19), ankle (-0.10, 4.83, 0.19) (ladder frame: x along the rungs, y up, z out)
+FAIL: Climbed the silo's ladder hand over hand (45 frames on the rungs; at worst the hands 6 cm from their rungs, palms 22° off, the ankles 1 cm from their marks; while taking hold, 1 of 1 frames had a hand more than 6 cm off)
+Stepped off onto the landing at the top (9.04 m up, the landing at 9.00 m; standing on it: True)
+Captured 55c_on_the_silo_landing
+On the landing ([E] Climb down the ladder) the survivor gets back on the ladder
+FAIL: Climbed back down and stepped off at the foot (0.04 m above the ground, 1.53 m from the foot)
+— Vehicles —
+The sedan stands at (190, 318): fuel 22/45 L · engine 82% · body 71% · tyres 88% · battery 76%
+Captured 60_sedan_locked
+The sedan is locked without its key: Locked. It needs the key to Blue sedan · MB-2187, or a smashed window.
+Found the key to Blue sedan · MB-2187 in flat 2's kitchen
+Unlocked the sedan with its key and got in: the survivor sits at the wheel
+Captured 61_in_the_sedan
+Both hands are on the steering wheel's rim (left 1.8 cm, right 1.7 cm from their grips), palms toward the wheel (off by 0° and 0°)
+Captured 61b_hands_on_the_wheel
+Started the engine: The engine starts.
+Captured 62_driving_on_the_road
+Driving in sedan: 1672 frames, p50 879.5 ms, p95 920.2 ms, p99 1473.6 ms
+FAIL: Drove 51 m (odometer 72 m) along the road toward the gas station; fuel 22.00 → 21.87 L; upright 1.00
+FAIL: Driving burned fuel and ran up the odometer
+The survivor rode along with the car
+The engine is heard while it runs; by day the headlights stay off
+At night the running car's headlights and tail lights are on
+The light switch turns them off
+Captured 62b_headlights_at_night
+Parked and got out beside the car at (179, 267); the engine is off
+Locked the sedan with its key
+Captured 63_parked_at_the_gas_station
+— Vehicle parts and fuel —
+  at door contact: IK target (296.94, 22.66, 243.52) weight 1.00, shoulder (296.97, 23.09, 243.76), act target (296.94, 22.66, 243.52) has True, physical handle (296.94, 22.66, 243.52)
+Captured 66a_hand_on_the_door_handle
+FAIL: Opened the cream sedan's driver door: stepped from 1.1 m to 0.5 m of the handle, the hand on it at the contact moment (1 cm, the palm toward the door within 21°) and riding it as the door swings (69 cm, palm within 128°)
+Captured 66_sedan_driver_door_open
+Opened the glovebox through the open front door
+Captured 67_glovebox_window
+Its key was in the glovebox and is now in the backpack (Cream sedan · R9-0072)
+Closing the glovebox window ends the search
+Opened the trunk lid: You lift the trunk lid.
+Captured 68_sedan_trunk_open
+Captured 68b_trunk_window
+Took the empty jerrycan from the trunk
+Opened the hood: You pull the release and prop the hood open.
+Captured 69_sedan_hood_open
+Captured 70_pump_filling_jerrycan
+The pump fills the jerrycan over time (8.4 L after 7 s at 1.2 L/s)
+The station's tank gave exactly what the can took (531.4 -> 523.0 L)
+The survivor holds the nozzle while it pumps
+Closing the pump window stops the pump
+Captured 71_pouring_the_jerrycan
+Poured 3.6 L from the jerrycan into the tank (0.4 -> 4.0 L), the can tipped at the filler
+Shut the hood, trunk, glovebox and door
+A burnt-out wreck reads as scrap and needs a deliberate hold: Burnt-Out Wreck — burnt out, not a working vehicle · [Hold E] Salvage for scrap  — faster with hammer
+Captured 72_burnt_out_wreck
+A tap of E on the wreck takes nothing
+FAIL: Holding E for 2.5 s salvaged scrap (0 -> 0)
+After a reload the sedan is where it was parked ((180, 268)), with 21.87 L, locked, and the key in the backpack
+Got into the unlocked pickup; without a key it will not start: No key. Find its key, or hotwire it (screwdriver and copper wire).
+Hotwired the pickup after 1 attempt(s): You get the ignition to turn over without a key (68% chance). It will start from now on.
+The hotwired pickup starts without a key
+Captured 64_hotwired_pickup
+Driving in pickup: 24 frames, p50 1032.7 ms, p95 1067.6 ms, p99 1068.1 ms
+Drove the pickup into an infected and ran it down (pickup body 56%, drove 38 m)
+The quad bike starts with the key left in its ignition
+Captured 65_quad_bike
+Driving in atv: 12 frames, p50 887.4 ms, p95 1752.2 ms, p99 1752.2 ms
+Rode the quad bike 24 m (fuel 2.50 L left)
+— Towing —
+Captured 64b_a_dead_car_on_a_tow_chain
+Hitched the sedan with an empty tank behind the pickup with a heavy chain (the chain left the backpack; the sedan is pulled, not driven)
+Driving in pickup: 23 frames, p50 888.0 ms, p95 1034.4 ms, p99 1042.1 ms
+Captured 64c_towed_along_the_road
+Drove the pickup along the road towing the sedan: it was pulled 57 m, the chain 3.3 m between them, upright 1.00, its tank still empty; the pickup burned 0.011 L
+Unhitched the chain at the pickup's back: it is back in the backpack and the sedan stands free
+— Creative and developer mode —
+Survival refuses free flight without developer tools (Free flight needs Creative mode or developer tools (F6).)
+Survival refuses item spawning without developer tools
+Captured 30_creative_locked
+Captured 30b_creative_controls
+F6 → Controls lists 38 functions with their live keys (free flight: F7), marking 6 that need Creative or developer tools
+F1 opens the help window with the same live controls reference
+Captured 30c_help_controls
+Developer tools enabled; the save is labelled "Survival · developer tools"
+The item browser lists every registered item (3506 of 3506)
+Searching "axe" finds 23 items
+Selected the metal axe in the browser
+Captured 31_creative_item_browser
+Spawned a metal axe into the backpack: Spawned 1 Iron Axe into the backpack.
+Spawned 40 planks on the ground: Spawned 40 Wooden Planks on the ground.
+Spawned 25 nails into the supply crate: Spawned 25 Nails into Supply Crate.
+Captured 32_creative_world_tab
+Free flight on: Free flight on — WASD, Space/Ctrl up/down, Shift boost, wheel speed (24 m/s). F7 to land.
+The survivor's body is hidden in flight, so no walking or running animation plays
+Captured 33_free_flight
+Flew 197 m to within 34 m of Hartley's Workshop in 19.2 s (top speed 159 m/s); frames median 367.1 ms, worst 750.5 ms
+The simulation knows the survivor is flying
+Flying over unexplored land does not reveal it
+Still no body animation in flight
+Landed: Landed.
+Back on safe ground at (393, 269) (y 23.0, terrain 23.0), body visible, nothing overlapping
+Captured 34_landed_at_workshop
+Teleported to Old Quarry: (296, 452), standing clear
+Captured 35_teleport_quarry
+"Back" returned to (393, 269) (was (393, 269))
+Bookmarked the workshop yard
+Switched to Creative mode
+Creative: a generator (still locked by technology) was built instantly at (402, 269)
+Creative building used no materials
+Creative: a barricade built instantly
+Captured 36_creative_build
+Creative mode keeps the survivor unharmed
+Captured 38_creative_vehicles
+Spawned a pickup from the creative panel on clear ground 7 m ahead, upright, with its key: Spawned a pickup truck (its key is in your backpack).
+Captured 39_spawned_pickup
+Captured 37_diagnostics
+The save is labelled "Creative" in the load list
+Back to Survival; the save stays marked "Survival · developer tools"
+— Greater Millbrook (world version 2) —
+A new game in Greater Millbrook: 2048 m across, 371 props, 12772 trees, rocks and plants, 640 containers, 97 infected
+Region load: playable after 20.0 s, NavMesh window baked after 25.0 s
+The NavMesh is baked in a 512 m window around the survivor, not across all 2048 m
+Only nearby nodes have views: 784 of 12772
+Terrain streams in tiles: 4 of 16 loaded at the start
+World map overview 2048×2048 px
+Wall frame time at region start camp: avg 854.2 ms, p95 867.0 ms, p50 862.0 ms, p99 867.0 ms, worst 867.0 ms over 4 frames (1 fps by the clock)
+Memory at region start camp: main-thread managed allocation unavailable, current textures 513 MiB, graphics driver unavailable
+Last frame at region start camp: draw calls 2540, triangles 1525508, GC bytes unavailable, graphics bytes unavailable
+Systems at region start camp: 0 awake bodies, 14 active agent components, simulation 5.47 ms per simulated second
+Timing at region start camp (ms): CPU 857.96, main thread 14.96, GPU 857.47; Unity allocated 379 MiB
+Teleported to the west end of the Ashford bridge (978, 465)
+Captured 80_region_ashford_bridge
+The NavMesh runs over the bridge deck (47.9 m, 21.9 m above the river bed)
+Agents can walk across the bridge from bank to bank (west bank (978, 465) y 47.9 on NavMesh True, east bank (1051, 478) y 47.9 on NavMesh True; west→deck PathComplete, deck→east PathComplete; NavMesh window at (976, 464))
+Node views followed the survivor: 558 near Ashford
+Wall frame time at Ashford (town, river, bridge): avg 1002.6 ms, p95 1010.8 ms, p50 999.1 ms, p99 1010.8 ms, worst 1010.8 ms over 3 frames (1 fps by the clock)
+Memory at Ashford (town, river, bridge): main-thread managed allocation unavailable, current textures 609 MiB, graphics driver unavailable
+Last frame at Ashford (town, river, bridge): draw calls 10027, triangles 3512879, GC bytes unavailable, graphics bytes unavailable
+Systems at Ashford (town, river, bridge): 2 awake bodies, 20 active agent components, simulation 5.39 ms per simulated second
+Timing at Ashford (town, river, bridge) (ms): CPU 1005.61, main thread 502.05, GPU 1001.27; Unity allocated 490 MiB
+The Ashford pickup is parked on a town street
+Started the Ashford pickup: The engine starts.
+Captured 81_region_driving_over_the_bridge
+Driving in pickup: 1545 frames, p50 1135.0 ms, p95 1174.3 ms, p99 1188.7 ms
+FAIL: Drove over the bridge on its deck (lowest 340282300000000000000000000000000000000.0 m, deck 47.9 m)
+FAIL: Reached the east bank (953, 461) upright, 44 m from the start
+At Eastgate District (1660, 465): terrain ready, 9 tiles loaded, 204 node views
+Captured 82_region_eastgate
+Wall frame time at Eastgate District: avg 993.4 ms, p95 1007.6 ms, p50 1007.6 ms, p99 1007.6 ms, worst 1007.6 ms over 2 frames (1 fps by the clock)
+Memory at Eastgate District: main-thread managed allocation unavailable, current textures 593 MiB, graphics driver unavailable
+Last frame at Eastgate District: draw calls 6983, triangles 2728716, GC bytes unavailable, graphics bytes unavailable
+Systems at Eastgate District: 1 awake bodies, 23 active agent components, simulation 5.13 ms per simulated second
+Timing at Eastgate District (ms): CPU 994.53, main thread 666.63, GPU 1001.42; Unity allocated 470 MiB
+At Pinecrest (520, 1578): terrain ready, 11 tiles loaded, 1120 node views
+Captured 82_region_pinecrest
+Wall frame time at Pinecrest: avg 1057.9 ms, p95 1058.7 ms, p50 1058.7 ms, p99 1058.7 ms, worst 1058.7 ms over 2 frames (1 fps by the clock)
+Memory at Pinecrest: main-thread managed allocation unavailable, current textures 625 MiB, graphics driver unavailable
+Last frame at Pinecrest: draw calls 2092, triangles 1377513, GC bytes unavailable, graphics bytes unavailable
+Systems at Pinecrest: 1 awake bodies, 9 active agent components, simulation 5.35 ms per simulated second
+Timing at Pinecrest (ms): CPU 1044.09, main thread 695.28, GPU 1049.69; Unity allocated 511 MiB
+At Northgate Research Station (1820, 1758): terrain ready, 8 tiles loaded, 508 node views
+Captured 82_region_research
+Wall frame time at Northgate Research Station: avg 919.3 ms, p95 928.1 ms, p50 921.9 ms, p99 928.1 ms, worst 928.1 ms over 3 frames (1 fps by the clock)
+Memory at Northgate Research Station: main-thread managed allocation unavailable, current textures 577 MiB, graphics driver unavailable
+Last frame at Northgate Research Station: draw calls 1010, triangles 825704, GC bytes unavailable, graphics bytes unavailable
+Systems at Northgate Research Station: 0 awake bodies, 11 active agent components, simulation 5.46 ms per simulated second
+Timing at Northgate Research Station (ms): CPU 914.18, main thread 464.92, GPU 918.89; Unity allocated 455 MiB
+Visited places are discovered on the map (5 so far)
+The tour left the player's save folder untouched (C:/Users/runneradmin/AppData/LocalLow/Afterfall/AFTERFALL\Saves)
+Errors logged: 0
