@@ -285,21 +285,28 @@ namespace Afterfall.Presentation
             yield return Capture("99s0_basin_town_survivor");
 
             // Stepping away: they go back to their day around their hideout, on the NavMesh.
-            Vector3 back = gc.Player.transform.position - to.normalized * 18f;
+            Vector3 away = Flat(gc.Player.transform.position - survivor.Position.ToUnity());
+            if (away.sqrMagnitude < 0.01f) away = Vector3.forward;
+            Vector3 back = survivor.Position.ToUnity() + away.normalized * 18f;
             back.y = gc.GroundHeight(back) + 0.1f;
             gc.Player.Teleport(back);
             Vec3 hideout = survivor.Anchor;
             float furthest = 0f;
             var doing = new HashSet<string>();
-            until = Time.realtimeSinceStartup + P(10f);
+            // The rebuilt town NavMesh can finish after the conversation. Observe the routine once the agent has a mesh.
+            until = Time.realtimeSinceStartup + P(60f);
+            ColonistView view = null;
+            bool routine = false;
+            double begun = gc.Session.World.Clock.ElapsedSeconds;
             while (Time.realtimeSinceStartup < until)
             {
                 furthest = Mathf.Max(furthest, Vec3.DistanceXZ(survivor.Position, hideout));
                 doing.Add(survivor.Status);
+                routine = doing.Any(d => d != "Talking to you" && d != "Waiting to be found");
+                view = gc.Sync.ColonistViewOf(survivor.Id);
+                if (view != null && view.OnNavMesh && routine && gc.Session.World.Clock.ElapsedSeconds - begun >= 10.0) break;
                 yield return null;
             }
-            ColonistView view = gc.Sync.ColonistViewOf(survivor.Id);
-            bool routine = doing.Any(d => d != "Talking to you" && d != "Waiting to be found");
             Check(survivor.Anchored && view != null && view.OnNavMesh && routine && furthest <= Afterfall.Domain.Colony.ColonySystem.RoutineRadius + 1.5f,
                 $"Left alone, {survivor.Name} goes about their day on the NavMesh ({string.Join(", ", doing)}; up to {furthest:0.0} m from their hideout)");
         }
