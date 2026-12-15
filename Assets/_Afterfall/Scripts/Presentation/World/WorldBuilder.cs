@@ -12,21 +12,17 @@ namespace Afterfall.Presentation
     /// Builds the static scene for a world layout: Unity Terrain (heights + splat painting),
     /// lake, map boundary and procedural point-of-interest buildings. Everything is derived
     /// from the deterministic domain layout, so a save only needs the seed to rebuild it.
-    /// <para>The ground uses eight full-colour layers with normal maps (<see cref="TerrainSurfaces"/>).
+    /// <para>The ground uses shared full-colour layers with normal maps (<see cref="TerrainSurfaces"/>).
     /// The splat is painted at 0.5 m from noise, slope, height, roads, points of interest and the
-    /// objects standing on the ground (needle skirts under trees, trodden dirt around buildings), and
-    /// a coarse colour map of the result is published for the ground cover shader.</para>
+    /// objects standing on the ground (needle skirts under trees and trodden dirt around buildings).</para>
     /// </summary>
     public static class WorldBuilder
     {
         /// <summary>Splat map resolution (texels across the whole map).</summary>
         public const int SplatResolution = 1024;
 
-
-
-
         private static TerrainLayer[] _layers, _cityLayers;
-        private const int PavingLayer = TerrainSurfaces.Count;
+        private const int PavingLayer = TerrainSurfaces.Count, RoadPaintLayer = PavingLayer + 1;
         private static Task<LayerPixels[]> _pendingLayers;
         private static Material _terrainMaterial, _waterMaterial;
         private static Texture2D _ripples;
@@ -74,7 +70,7 @@ namespace Afterfall.Presentation
             }
             if (weights.Layers > TerrainSurfaces.Count && (_cityLayers == null || _cityLayers[0] != _layers[0]))
             {
-                _cityLayers = new TerrainLayer[TerrainSurfaces.Count + 1];
+                _cityLayers = new TerrainLayer[RoadPaintLayer + 1];
                 Array.Copy(_layers, _cityLayers, _layers.Length);
                 const string path = "Materials/KesselPaving/KesselPaving_";
                 _cityLayers[PavingLayer] = new TerrainLayer
@@ -87,12 +83,19 @@ namespace Afterfall.Presentation
                     maskMapRemapMax = new Vector4(1f, 1f, 0.5f, 1f),
                     tileSize = new Vector2(2.4f, 2.4f)
                 };
+                _cityLayers[RoadPaintLayer] = new TerrainLayer
+                {
+                    name = "Worn road paint", diffuseTexture = Texture2D.whiteTexture,
+                    diffuseRemapMax = new Vector4(0.72f, 0.69f, 0.58f, 0.22f),
+                    tileSize = Vector2.one
+                };
             }
             data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? _cityLayers : _layers;
             weights.CopyTo(data);
 
             GameObject go = Terrain.CreateTerrainGameObject(data);
             go.name = $"Terrain {tx},{tz}";
+            go.AddComponent<RuntimeTerrainTile>().Initialize(data);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(tx * TileSize, 0f, tz * TileSize);
             go.layer = Layers.Terrain;
@@ -209,6 +212,7 @@ namespace Afterfall.Presentation
         {
             public float Ax, Az, Bx, Bz, HalfWidth;
             public bool Paved, Rail, HasPavements;
+            public float StartDistance, Length, StreetLength;
         }
 
         /// <summary>Soft masks stamped around objects on the ground, at splat resolution.</summary>
@@ -398,14 +402,22 @@ namespace Afterfall.Presentation
             var f = new TileFeatures();
             var segments = new List<Segment>();
             foreach (RoadPath r in layout.Roads)
+            {
+                float streetLength = 0f, along = 0f;
+                if (r.HasPavements)
+                    for (int i = 1; i < r.Points.Count; i++) streetLength += Vec3.DistanceXZ(r.Points[i - 1], r.Points[i]);
                 for (int i = 0; i + 1 < r.Points.Count; i++)
                 {
                     Vec3 a = r.Points[i], b = r.Points[i + 1];
+                    float start = along;
+                    float length = r.HasPavements ? Vec3.DistanceXZ(a, b) : 0f;
+                    along += length;
                     // Only segments that reach this tile matter.
                     float m = r.Width * 0.5f + 12f;
                     if (Mathf.Max(a.X, b.X) < ox - m || Mathf.Min(a.X, b.X) > ox + size + m || Mathf.Max(a.Z, b.Z) < oz - m || Mathf.Min(a.Z, b.Z) > oz + size + m) continue;
-                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements });
+                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StartDistance = start, Length = length, StreetLength = streetLength });
                 }
+            }
             f.Segments = segments.ToArray();
             if (layout.IsChunked)
             {
@@ -438,7 +450,7 @@ namespace Afterfall.Presentation
         public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features)
         {
             int res = SplatResolution;
-            int layers = Array.Exists(features.Segments, s => s.HasPavements) ? TerrainSurfaces.Count + 1 : TerrainSurfaces.Count;
+            int layers = Array.Exists(features.Segments, s => s.HasPavements) ? RoadPaintLayer + 1 : TerrainSurfaces.Count;
             var map = new GroundWeights(res, layers, ox, oz, size);
             float cell = size / (res - 1);
             Stamps stamps = BuildStamps(features, seed, ox, oz, size);
@@ -539,6 +551,7 @@ namespace Afterfall.Presentation
         {
             float best = float.MaxValue;
             int bi = -1;
+            float nearestT = 0f;
             for (int i = 0; i < segs.Length; i++)
             {
                 Segment s = segs[i];
@@ -551,6 +564,7 @@ namespace Afterfall.Presentation
                 {
                     best = d;
                     bi = i;
+                    nearestT = t;
                 }
             }
             if (bi < 0) return;
@@ -564,6 +578,18 @@ namespace Afterfall.Presentation
                 float width = r.HalfWidth >= 5.5f ? 2.8f : 1.8f;
                 Over(w, PavingLayer, Smooth(half + width + 0.25f, half + width - 0.2f, dist));
                 Over(w, TerrainSurfaces.Asphalt, Smooth(half + 0.18f, half - 0.18f, dist));
+                if (half >= 5.5f && dist < half - 0.5f)
+                {
+                    float along = r.StartDistance + nearestT * r.Length;
+                    float fromJunction = Mathf.Min(along, r.StreetLength - along);
+                    float wear = 0.70f + n4 * 0.22f;
+                    // Zebra crossings stop at the kerb. Leave junctions clear and carry the dash phase
+                    // across the curved midpoint of the street, including when it spans two terrain tiles.
+                    if (fromJunction > 9f && fromJunction < 11.8f)
+                        Over(w, RoadPaintLayer, wear * Smooth(0.48f, 0.12f, Mathf.Abs(Mathf.Repeat(dist + 0.6f, 1.2f) - 0.6f)));
+                    else if (fromJunction > 14f && Mathf.Repeat(along, 9f) < 3f)
+                        Over(w, RoadPaintLayer, wear * 0.57f * Smooth(0.46f, 0.03f, dist));
+                }
                 return;
             }
 
@@ -821,8 +847,7 @@ namespace Afterfall.Presentation
     }
 
     /// <summary>
-    /// The terrain's splat weights as bytes (layer-interleaved, row 0 at z = 0), kept on the CPU so
-    /// ground cover can read them without allocating. Each texel's weights sum to about 255.
+    /// Temporary splat weights for one terrain upload (layer-interleaved, row 0 at z = 0).
     /// </summary>
     public sealed class GroundWeights
     {

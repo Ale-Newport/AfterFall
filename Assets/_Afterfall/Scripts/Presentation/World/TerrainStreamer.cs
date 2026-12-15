@@ -181,6 +181,12 @@ namespace Afterfall.Presentation
                 if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z);
             };
             ForTilesNear(survivor, LoadRadius, load);
+            var vehicle = _gc.Player.Vehicle;
+            if (vehicle != null && Mathf.Abs(vehicle.ForwardSpeed) > 10f)
+            {
+                Vector3 ahead = survivor + vehicle.transform.forward * Mathf.Clamp(vehicle.ForwardSpeed * 6f, -240f, 240f);
+                ForTilesNear(ahead, LoadRadius, load);
+            }
             if (Flat(p - survivor) > 50f) ForTilesNear(p, LoadRadius, load);
             _drop.Clear();
             foreach (KeyValuePair<int, Tile> kv in _tiles)
@@ -200,9 +206,7 @@ namespace Afterfall.Presentation
             foreach (int k in _drop)
             {
                 Tile t = _tiles[k];
-                TerrainData data = t.Terrain.terrainData;
                 Destroy(t.Terrain.gameObject);
-                Destroy(data);
                 _tiles.Remove(k);
             }
             if (_drop.Count > 0) Stitch();

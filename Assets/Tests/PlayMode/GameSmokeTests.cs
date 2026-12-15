@@ -28,6 +28,34 @@ namespace Afterfall.Tests.PlayMode
             _mouse = InputSystem.AddDevice<Mouse>();
         }
 
+        [UnityTest]
+        public IEnumerator StreamingReleasesRuntimeControlTexturesAndKeepsSharedLayers()
+        {
+            var layers = Enumerable.Range(0, 9).Select(i => new TerrainLayer()).ToArray();
+            try
+            {
+                var unmanaged = new TerrainData { alphamapResolution = 64, terrainLayers = layers };
+                var control = unmanaged.alphamapTextures;
+                Object.Destroy(unmanaged);
+                yield return null;
+                yield return null;
+                Debug.Log($"[Terrain lifetime] {control.Count(texture => texture != null)} of {control.Length} control maps survive destruction of TerrainData alone");
+                foreach (var texture in control) if (texture != null) Object.Destroy(texture);
+                var owned = new TerrainData { alphamapResolution = 64, terrainLayers = layers };
+                var maps = owned.alphamapTextures;
+                Assert.AreEqual(3, maps.Length);
+                var tile = Terrain.CreateTerrainGameObject(owned);
+                tile.AddComponent<RuntimeTerrainTile>().Initialize(owned);
+                Object.Destroy(tile);
+                yield return null;
+                yield return null;
+                Assert.IsTrue(owned == null);
+                Assert.IsTrue(maps.All(texture => texture == null));
+                Assert.IsTrue(layers.All(layer => layer != null));
+            }
+            finally { foreach (var layer in layers) Object.Destroy(layer); }
+        }
+
         [Test]
         public void TreesUseBakedCrownsAndKeepATrunkCollider()
         {

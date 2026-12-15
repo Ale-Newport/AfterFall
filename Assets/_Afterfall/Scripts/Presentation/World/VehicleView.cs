@@ -36,7 +36,8 @@ namespace Afterfall.Presentation
         private float _hoodAngle, _lidAngle, _gateAngle, _gloveAngle;
         private float[] _doorSpanFront = new float[0], _doorSpanBack = new float[0];
         private Vector3 _wheelLeft, _wheelRight;
-        private bool _settled;
+        private bool _settled, _waitingForTerrain;
+        private Vector3 _waitingOffset;
 
         public VehicleDefinition Def { get; private set; }
         public Transform Seat { get; private set; }
@@ -217,6 +218,7 @@ namespace Afterfall.Presentation
         /// <summary>Puts the body at a saved or moved transform (loading, creative moves).</summary>
         public void Place(Vec3 position, float yaw)
         {
+            _waitingForTerrain = false;
             _rb.position = position.ToUnity() + Vector3.up * 0.05f;
             _rb.rotation = Quaternion.Euler(0f, yaw, 0f);
             transform.SetPositionAndRotation(_rb.position, _rb.rotation);
@@ -237,7 +239,12 @@ namespace Afterfall.Presentation
             float dist = Vector3.Distance(_gc.Player.transform.position, transform.position);
             UpdateTowState(v);
             // A towed vehicle is pulled where the domain puts it (FixedUpdate), never by its own wheels.
-            SetActivePhysics(!Towed && (driven || dist < ActiveRange));
+            if (_waitingForTerrain && _gc.TerrainTiles != null)
+                _waitingForTerrain = !_gc.TerrainTiles.IsReadyAt(transform.position + _waitingOffset);
+            bool active = !Towed && (driven || dist < ActiveRange) && !_waitingForTerrain;
+            if (active && _rb.isKinematic && _gc.TerrainTiles != null)
+                active = _gc.TerrainTiles.IsReadyAt(transform.position);
+            SetActivePhysics(active);
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
 
@@ -309,6 +316,22 @@ namespace Afterfall.Presentation
             }
             if (_rb == null || _rb.isKinematic || _gc == null || _gc.Player == null || _gc.Session == null || !_gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState v)) return;
             bool driven = Driven;
+            if (driven && _gc.TerrainTiles != null && _rb.linearVelocity.sqrMagnitude > 1f)
+            {
+                Vector3 velocity = _rb.linearVelocity;
+                Vector3 lead = new Vector3(velocity.x, 0f, velocity.z);
+                Vector3 probe = lead * Time.fixedDeltaTime + lead.normalized * (Def.SizeZ * 0.5f + 1f);
+                if (!_gc.TerrainTiles.IsReadyAt(transform.position + probe))
+                {
+                    _waitingOffset = probe;
+                    _waitingForTerrain = true;
+                    _gc.TerrainTiles.Prefetch(transform.position + probe);
+                    _rb.linearVelocity = Vector3.zero;
+                    _rb.angularVelocity = Vector3.zero;
+                    SetActivePhysics(false);
+                    return;
+                }
+            }
             float fwd = ForwardSpeed;
             float motor = 0f, brake = 0f, steer = 0f;
             // The fitted brakes bite harder or softer than the vehicle's own.
