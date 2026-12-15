@@ -1,5 +1,7 @@
 // Renders AFTERFALL's procedural art to PNG without Unity, so textures and icons can be reviewed headlessly.
 //
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- census <outdir> [basin seed]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- survey <outdir> [basin seed]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- textures <outdir> [filter]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- icons <outdir> [filter]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- all <outdir>
@@ -34,7 +36,7 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|map|all> <outdir> [filter | seed] [world version]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|all> <outdir> [filter | seed] [world version]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
@@ -44,6 +46,11 @@ internal static class Program
         if (mode == "icons" || mode == "all") Icons(outDir, filter);
         if (mode == "map" || mode == "all") Map(outDir, filter, args.Length > 3 ? args[3] : null);
         if (mode == "items" || mode == "all") ItemModels(outDir, filter);
+        if (mode == "survey" || mode == "census")
+        {
+            int seed = filter == null ? 20261107 : int.Parse(filter, System.Globalization.CultureInfo.InvariantCulture);
+            return mode == "survey" ? BasinSurvey.Write(outDir, seed) : BasinCensus.Write(outDir, seed);
+        }
         if (mode == "catalog") return Catalog(outDir);
         Console.WriteLine("Wrote previews to " + outDir);
         return 0;

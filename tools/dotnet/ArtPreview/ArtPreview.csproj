@@ -15,6 +15,8 @@
   <ItemGroup>
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/Art/**/*.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="BasinCensus.cs" />
+    <Compile Include="BasinSurvey.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- The map is drawn from the engine-independent world layout. -->
