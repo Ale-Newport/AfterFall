@@ -15,6 +15,7 @@ namespace Afterfall.Presentation
         // so the crown never slides off its trunk.
         private const float PineWind = 0.22f, BirchWind = 0.32f;
 
+        private static readonly Mesh[] CrownLods = new Mesh[8];
         private static readonly Color BarkTint = new Color(0.36f, 0.29f, 0.23f);
         private static readonly Color BirchTint = new Color(0.86f, 0.85f, 0.8f);
 
@@ -132,7 +133,21 @@ namespace Afterfall.Presentation
                 ? MaterialLibrary.Surface(Art.Surface.Foliage, new Color(0.44f, 0.52f, 0.26f), tileScale: 0.4f, wind: BirchWind)
                 : MaterialLibrary.Surface(Art.Surface.Needles, new Color(0.25f, 0.34f, 0.21f), tileScale: 0.5f, wind: PineWind);
             trunk = Shapes.Mesh(root, "Trunk", tree[0], bark, Vector3.zero);
-            Shapes.Mesh(root, "Crown", tree[1], crown, Vector3.zero);
+            var canopy = Shapes.Mesh(root, "Crown", tree[1], crown, Vector3.zero);
+            int index = (birch ? 4 : 0) + v;
+            if (CrownLods[index] == null)
+                CrownLods[index] = Resources.Load<Mesh>("MeshLOD/" + (birch ? "BirchCrown" : "PineCrown") + v);
+            if (CrownLods[index] != null)
+            {
+                var reduced = Shapes.Mesh(canopy.transform, "Distant crown", CrownLods[index], crown, Vector3.zero);
+                var group = canopy.AddComponent<LODGroup>();
+                group.SetLODs(new[]
+                {
+                    new LOD(0.16f, new Renderer[] { canopy.GetComponent<Renderer>() }),
+                    new LOD(0f, new Renderer[] { reduced.GetComponent<Renderer>() })
+                });
+                group.RecalculateBounds();
+            }
             TrunkCollider(trunk, radius, 2.6f);
             Collider(root, new Vector3(0, 2.5f, 0), new Vector3(1.2f, 4f, 1.2f), true);
         }

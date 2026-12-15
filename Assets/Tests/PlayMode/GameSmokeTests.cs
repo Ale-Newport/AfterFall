@@ -28,6 +28,30 @@ namespace Afterfall.Tests.PlayMode
             _mouse = InputSystem.AddDevice<Mouse>();
         }
 
+        [Test]
+        public void TreesUseBakedCrownsAndKeepATrunkCollider()
+        {
+            foreach (string species in new[] { "pine", "birch" })
+                for (int variant = 0; variant < 4; variant++)
+                {
+                    var root = new GameObject("Tree LOD test");
+                    try
+                    {
+                        NodeVisuals.Build(root.transform, new ResourceNodeDefinition { Visual = "tree_" + species },
+                            new ResourceNodeState { Id = new Afterfall.Core.EntityId(variant + 4) });
+                        var group = root.GetComponentInChildren<LODGroup>();
+                        Assert.IsNotNull(group);
+                        var levels = group.GetLODs();
+                        Assert.AreEqual(2, levels.Length);
+                        var high = levels[0].renderers.Single().GetComponent<MeshFilter>().sharedMesh;
+                        var low = levels[1].renderers.Single().GetComponent<MeshFilter>().sharedMesh;
+                        Assert.Less(low.triangles.Length, high.triangles.Length);
+                        Assert.IsNotNull(root.GetComponentInChildren<CapsuleCollider>());
+                    }
+                    finally { Object.DestroyImmediate(root); }
+                }
+        }
+
         private static IEnumerator StartGame(int seed)
         {
             SceneManager.LoadScene(MainScene);
