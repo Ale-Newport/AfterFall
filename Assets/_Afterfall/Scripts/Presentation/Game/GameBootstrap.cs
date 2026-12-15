@@ -31,6 +31,7 @@ namespace Afterfall.Presentation
             Application.targetFrameRate = 120;
             QualitySettings.vSyncCount = 1;
             Settings = AppSettings.Load();
+            ApplyQuality();
             AudioListener.volume = Settings.MasterVolume;
             Input = new GameInput();
             // A scripted tour or the gallery saves and autosaves into its own folder, never next to the player's saves.
@@ -135,8 +136,15 @@ namespace Afterfall.Presentation
             Cursor.visible = true;
         }
 
+        private void ApplyQuality()
+        {
+            int level = System.Array.IndexOf(QualitySettings.names, Settings.GraphicsQuality);
+            if (level >= 0 && level != QualitySettings.GetQualityLevel()) QualitySettings.SetQualityLevel(level, true);
+        }
+
         public void ApplySettings()
         {
+            ApplyQuality();
             Ui.ApplyScale(Settings.UiScale);
             AudioListener.volume = Settings.MasterVolume;
             if (_game != null && _game.CameraRig != null) _game.CameraRig.ApplySettings(Settings);

@@ -241,6 +241,8 @@ namespace Afterfall.Presentation.UI
             AppSettings s = ui.App.Settings;
             Root = UiKit.Div("window", "window-center");
             Root.Add(UiKit.Text("Settings", "title"));
+            var quality = Root.Put(new DropdownField("Graphics quality", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel()));
+            quality.RegisterValueChangedCallback(e => { s.GraphicsQuality = e.newValue; Apply(); });
             var sens = Root.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { value = s.MouseSensitivity });
             sens.RegisterValueChangedCallback(e => { s.MouseSensitivity = e.newValue; Apply(); });
             var fov = Root.Put(new Slider("Field of view", 40f, 80f) { value = s.FieldOfView });

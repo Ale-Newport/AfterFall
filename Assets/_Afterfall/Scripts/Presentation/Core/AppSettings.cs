@@ -23,6 +23,7 @@ namespace Afterfall.Presentation
     {
         private const string Prefix = "afterfall.settings.";
 
+        public string GraphicsQuality = "";
         public float MouseSensitivity = 1f;
         public bool InvertY;
         public float UiScale = 1f;
@@ -46,6 +47,7 @@ namespace Afterfall.Presentation
         {
             var s = new AppSettings
             {
+                GraphicsQuality = PlayerPrefs.GetString(Prefix + "quality", ""),
                 MouseSensitivity = PlayerPrefs.GetFloat(Prefix + "sensitivity", 1f),
                 InvertY = PlayerPrefs.GetInt(Prefix + "invertY", 0) == 1,
                 UiScale = PlayerPrefs.GetFloat(Prefix + "uiScale", 1f),
@@ -66,6 +68,7 @@ namespace Afterfall.Presentation
         public void Save()
         {
             Clamp();
+            PlayerPrefs.SetString(Prefix + "quality", GraphicsQuality);
             PlayerPrefs.SetFloat(Prefix + "sensitivity", MouseSensitivity);
             PlayerPrefs.SetInt(Prefix + "invertY", InvertY ? 1 : 0);
             PlayerPrefs.SetFloat(Prefix + "uiScale", UiScale);
