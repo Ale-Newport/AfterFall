@@ -184,3 +184,20 @@ Record results, issues and timings (time to first construction, time to first ma
 - No in-engine verification yet: rendering, physics feel, NavMesh baking time, UI layout and scaling, and performance in builds.
 - There are no UI automation tests; UI is covered only indirectly by the PlayMode smoke tests.
 - The threat director's spawn validity uses distance as a proxy for "out of sight"; it does not check the camera frustum.
+
+## Reconstruction player checks
+
+Run the built player with `-afterfall-tour <new-output-directory>` and one of these mode switches. For matching desktop captures add `-screen-width 1920 -screen-height 1080 -screen-fullscreen 0`. Each mode uses a private tour-save directory.
+
+| Switch | Workload |
+|---|---|
+| `-afterfall-tour-basin` | Seeded 64 km basin, streaming, station sight lines, upper-floor navigation, cottage rooms and save round trip |
+| `-afterfall-tour-cedar` | Opens both street doors of a paired Cedar Rise house, probes the two independent stairs and captures the frontage |
+| `-afterfall-tour-vehicle-parts` | Isolated gas-station vehicle parts, door grip, key, fuel transfer and salvage checks |
+| `-afterfall-tour-drive` | A 1.4 km wheel-physics drive along the highway leaving Greater Millbrook, with fuel and an endpoint check |
+| `-afterfall-tour-effects` | Stationary baseline, pooled smoke and ember stress, distance culling and capacity recovery |
+| `-afterfall-tour-effects -afterfall-tour-profiles` | The effects workload followed by a steady sample on each of the four graphics profiles |
+
+Results appear in `tour-report.txt`. A line beginning with `FAIL` marks an unsuccessful gameplay check. The separate error total counts Unity errors. Save, physics, animation and full-basin census benchmarks have reproducible commands in their [performance](performance/BENCHMARKS.md) and [world](world/WORLD_MASTER_PLAN.md) reports.
+
+New frame-time measurements use the monotonic interval between successive Unity Update callbacks. This includes pauses during streaming or player-loop work. Older reports used Unity's unscaled delta and list the independently measured clock FPS where available. The driver and flight recorders also measure each update while waypoint logic and screenshot captures are active.

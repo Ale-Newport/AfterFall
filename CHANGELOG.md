@@ -5,6 +5,15 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 ## [Unreleased]
 
 ### Added
+
+- New Kessel Basin games use four suburban parcel profiles. Wider houses have separate entrances and stairs for each dwelling. Existing basin saves regenerate their previous streets.
+
+
+- Kesselmouth has tiled pavements, pitched residential roofs, see-through windows, and additional kitchen and living-room details. Rural cottages have separate kitchen and bedroom spaces around their existing inventories.
+- Four graphics profiles, forked pine boughs and shared foliage LODs. Pooled grit accompanies vehicle impacts, tailpipes emit exhaust and working furnaces vent smoke and embers.
+- Basin highways and earth use authored terrain materials. Tiles release their generated control textures after use. The horizon mesh masks loaded terrain sectors and buildings near the survivor get priority when their chunk streams in.
+- Compact saves preserve the original schema and canonical checksum. Offline tools census every basin sector and benchmark Jolt, PhysX, ozz and Unity Animator. [Performance and verification](docs/performance/BENCHMARKS.md)
+
 - **Vehicle parts.** Every door, the trunk (or the pickup's bed and the quad's rack), the glovebox, the hood and the fuel filler is its own interaction: doors open and close separately from getting in, unlock with the vehicle's key and stay as left in the save; the trunk and glovebox have their own inventories with slot and weight limits; the hood opens onto the engine bay and its repairs. Doors, lids and hoods swing open on their hinges (docs/VEHICLE_SYSTEM.md).
 - **Gas station pumps.** Each station holds its own diesel. At the pump (E), fill a vehicle within the hose's reach or a jerrycan; fuel flows over time with a progress bar and sound, stops when either side is full or empty, and explains why it cannot start. Jerrycans hold partial amounts and can be poured into a filler or siphoned from a tank (F).
 - **Parked cars around the world.** Recognisable cars along the region's roads, on the basin's streets and country roads and at the valley's gas station are real vehicles (fuel, condition, locks, parts), seeded once, also in older saves.

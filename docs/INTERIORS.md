@@ -30,3 +30,7 @@ Doorways are at least 1.6 m wide and stairs at most 35°, so the baked NavMesh c
 
 ## Not done yet
 Basements, balconies, fire escapes, irregular (non-rectangular) rooms, furniture footprints in the checks (furniture is checked by its position, not its size), and cutting away the floors above the survivor for a higher camera.
+
+## Village cottages and urban homes
+
+The same rural house shell now contains a living room, a kitchen and a bedroom with physical partitions. Kesselmouth residences have glazed windows and a pitched roof shared with their distant shell. [Room layout and inventory compatibility](world/INTERIOR_GENERATION.md)

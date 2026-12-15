@@ -199,6 +199,7 @@ With Unity installed and licensed, `tools/run-unity-checks.sh` runs the same sui
 - [docs/PROGRESS.md](docs/PROGRESS.md): what is done, verified, partial or missing
 - [docs/TESTING.md](docs/TESTING.md) and [docs/CONTENT_PIPELINE.md](docs/CONTENT_PIPELINE.md)
 - [docs/decisions/](docs/decisions/): architecture decision records
+- Kessel Basin reconstruction — [playable changes and map tooling](docs/world/WORLD_MASTER_PLAN.md), [coverage survey](docs/world/COVERAGE.md), [performance comparison](docs/performance/BENCHMARKS.md)
 - World expansion: [audit](docs/WORLD_EXPANSION_AUDIT.md), [roadmap](docs/WORLD_EXPANSION_ROADMAP.md), [progress](docs/WORLD_EXPANSION_PROGRESS.md), [world generation](docs/WORLD_GENERATION.md), [vehicles](docs/VEHICLE_SYSTEM.md), [map](docs/MAP_SYSTEM.md), [creative and debug mode](docs/CREATIVE_DEBUG_MODE.md), [character pipeline](docs/CHARACTER_PIPELINE.md), [interiors](docs/INTERIORS.md), [animation](docs/ANIMATION.md), [controls](docs/CONTROLS.md), [realism overhaul playtest](docs/PLAYTEST_REALISM_OVERHAUL.md)
 - [docs/ASSET_LICENSES.md](docs/ASSET_LICENSES.md), [docs/ASSET_PROVENANCE.md](docs/ASSET_PROVENANCE.md) and [CHANGELOG.md](CHANGELOG.md)
 

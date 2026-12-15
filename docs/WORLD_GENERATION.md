@@ -159,3 +159,9 @@ A key is the item `key` with a **tag**: `ItemStack.Tag` names the lock it opens 
 - Far-distance trees (impostors beyond 260 m), so forests stay visible from the air.
 - More plans (houses with upper floors, an office block, a supermarket), and plans described as data rather than code.
 - Player-built doors that fit the doorway piece.
+
+## Reconstruction and coverage
+
+The version-three generator now produces reproducible coverage reports, tests placed room graphs, and uses seeded FastNoise Lite fields for soil and rock paint beyond Greater Millbrook. Run the survey and census against the production generator. [World master plan](world/WORLD_MASTER_PLAN.md)
+
+Kesselmouth's suburban rows now use parcel revision 1 in new games. The layout varies frontage and depth along streets, opening paired dwellings only where both stairs and doors fit. See [building generation](world/BUILDING_GENERATION.md) for existing-save behaviour and the two survey revisions.

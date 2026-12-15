@@ -118,3 +118,9 @@ Every inventory has its own `EntityId` and is registered in `WorldState` with it
 ## Performance
 
 Headless measurement (`PerformanceTests`, Apple M2 Max, .NET 10): a busy settlement with 76 structures (40 machines plus generators) and 26 infected simulates at about **0.007 ms per 60 Hz frame** after caching the sorted structure list (it was 0.03 ms before); machine ticks average 0.06 ms at 4 Hz. In-engine rendering and physics costs have **not** been measured yet. Known optimisation target: the machine automation and colony planner neighbour searches are O(n²) over structures (use a spatial grid at larger scales).
+
+## Reconstruction integrations
+
+Presentation owns streamed splat weights, screen-relative foliage LOD and the Effekseer pool. PhysX remains authoritative for vehicles. Jolt and ozz run in separate benchmark processes. Source graphs, mesh bakes and native comparison drivers live under tools. [Streaming](world/STREAMING.md) · [Physics comparison](integrations/JOLT_PHYSICS.md) · [Animation comparison](integrations/OZZ_ANIMATION.md)
+
+New basin worlds persist `GameSettings.BasinParcelRevision` independently of their geographic version. New-game creation selects the current revision. Restore and layout reconstruction use the saved value, which defaults to zero for older save files.

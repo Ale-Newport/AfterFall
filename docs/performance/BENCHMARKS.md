@@ -1,0 +1,118 @@
+# Reconstruction benchmarks
+
+Apple M2 Max, 64 GiB unified memory, Metal, Unity 6000.3.28f1, built macOS player at 1920 × 1080, seed 20261107. The baseline uses commit `9264695`. The first reconstruction run adds new assets, four graphics profiles and terrain CPU-buffer release. The revised percentiles come from the ownership-fix build with the new asphalt, soil and prop streaming order. The table reports observed values on a display paced near 120 Hz. Tests and builds overlapped parts of these runs. Small frame-time differences cannot establish a causal speedup.
+
+| Tour stop | Original P95 ms | First reconstruction P95 ms | Revised P50 ms | Revised P95 ms | Revised P99 ms | Revised max ms | Revised clock FPS | First allocated MiB | Revised allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| basin start (Millbrook) | 9.3 | 9.3 | 8.3 | 16.3 | 16.8 | 17.1 | 112 | 375 | 375 |
+| Kesselmouth, Old Quarter | 8.6 | 8.4 | 8.3 | 16.6 | 16.7 | 16.8 | 114 | 681 | 584 |
+| Kesselmouth, terraced streets | 8.7 | 8.4 | 8.3 | 9.4 | 16.7 | 16.8 | 114 | 1096 | 715 |
+| Kesselmouth, Docklands | 16.6 | 9.0 | 8.3 | 16.7 | 16.8 | 17.7 | 106 | 1288 | 705 |
+| the Aldwater in the city | 16.7 | 9.3 | 8.3 | 16.7 | 17.5 | 21.5 | 93 | 1655 | 771 |
+| the Greyspine (snow) | 8.7 | 9.0 | 8.3 | 8.4 | 9.1 | 16.7 | 120 | 1712 | 612 |
+| the High Moor | 8.4 | 8.4 | 8.3 | 9.3 | 16.7 | 16.7 | 117 | 1944 | 667 |
+| the Lake District | 9.3 | 9.0 | 8.3 | 9.3 | 9.3 | 13.1 | 119 | 2206 | 703 |
+| the Scar | 8.4 | 9.1 | 8.3 | 9.3 | 9.3 | 9.3 | 120 | 2443 | 665 |
+| the southern coast | 8.5 | 8.3 | 8.3 | 9.1 | 9.3 | 17.2 | 120 | 2625 | 605 |
+| Harrowgate | 8.6 | 8.3 | 8.3 | 9.3 | 16.7 | 16.8 | 118 | 2778 | 597 |
+| inside a tower (lift down and its floors built) | 16.7 | 9.2 | 8.3 | 8.3 | 8.3 | 8.3 | 43 | 3771 | 937 |
+| inside a tower (settled) | 16.7 | 9.1 | 8.3 | 8.3 | 8.3 | 8.3 | 44 | 3770 | 937 |
+
+## Terrain lifetime and rendering
+
+A PlayMode regression found that destroying a TerrainData alone left all three generated control textures alive. Destroying the tile now releases those textures alongside its data. Shared TerrainLayers survive and can be reused by the next tile. During the first reconstruction tour, Unity allocation increased from 375 MiB at Millbrook to 3,770 MiB inside the settled tower. The first ownership-fix run measured 912 MiB at that tower. That run shared the machine with another game player and failed the station interaction check once. It still verified a NavMesh path from the rural living room to both the kitchen and bedroom.
+
+These are Unity allocations at specific waypoints. Driver memory, process RSS and a long-session plateau need separate measurement. The number of detailed city chunks and painted tiles present at the instant of each sample can vary. The later run with the three authored terrain materials reached the same settled tower at 937 MiB. The station correctly blocked the desk through the wall. The top-floor lift reached floor 59 and seeded all 38 fittings, but its corridor path was unavailable at the fixed sample time. A subsequent run confirmed the floor-59 corridor path and 38 fixtures, and ended at 935 MiB of Unity allocation. On that run the Kingsmoor survivor check failed. The following values are from Unity FrameTimingManager. Draw calls and triangle counts come from the last available ProfilerRecorder frame, so one frame may differ from the period summarized by the CPU and GPU columns.
+
+| Scene | Mean CPU ms | Mean main thread ms | Mean GPU ms | Draw calls | Triangles | Awake rigidbodies | Active agent components |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| basin start (Millbrook) | 8.92 | 5.88 | 5.43 | 5,998 | 4,206,708 | 0 | 13 |
+| Kesselmouth, Old Quarter | 8.82 | 6.04 | 5.66 | 4,211 | 2,312,066 | 0 | 1 |
+| Kesselmouth, terraced streets | 8.81 | 6.55 | 5.58 | 3,919 | 2,997,937 | 1 | 0 |
+| Kesselmouth, Docklands | 9.50 | 8.15 | 5.83 | 4,863 | 3,294,438 | 3 | 3 |
+| the Aldwater in the city | 10.78 | 8.87 | 6.22 | 5,359 | 3,582,256 | 0 | 2 |
+| the Greyspine (snow) | 8.38 | 8.29 | 4.85 | 442 | 376,093 | 0 | 0 |
+| the High Moor | 8.55 | 5.27 | 4.84 | 472 | 461,773 | 0 | 0 |
+| the Lake District | 8.40 | 3.80 | 5.33 | 2,082 | 1,869,253 | 0 | 0 |
+| the Scar | 8.38 | 3.46 | 5.06 | 496 | 480,799 | 0 | 0 |
+| the southern coast | 8.39 | 7.50 | 4.79 | unavailable | unavailable | 0 | 0 |
+| Harrowgate | 8.53 | 6.28 | 5.52 | 2,637 | 1,140,836 | 0 | 2 |
+| inside a tower (lift down and its floors built) | 23.16 | 20.22 | 6.63 | 6,065 | 3,356,903 | 0 | 2 |
+| inside a tower (settled) | 22.78 | 19.90 | 7.12 | 6,065 | 3,356,903 | 0 | 2 |
+
+The release player did not expose per-frame GC bytes or graphics-memory bytes through the available recorders. A zero draw count on a visible scene is reported as unavailable. Simulation scheduler time and physics activity vary with location.
+
+- Basin load: playable after 9.4 s
+- Basin streaming: 665 height tiles made (160 cached), 558 chunks generated, 160 seeded, 112 nodes and 2858 structures in the world, 704 infected
+- Basin save round-trip preserved seeded sectors and 724 vehicles
+- Basin save serialization 35586.8 ms, restore 8873.7 ms (in memory)
+- A save after crossing the basin is 6011 KB
+
+## Driving and effects
+
+A scripted sedan followed 1,426 m of the graded road between Greater Millbrook and Kesselmouth, braking 11 m from the final waypoint. Wheel physics, steering, fuel and terrain colliders remained active. Setup placed the car on the highway. The first run, under concurrent GPU and CPU load, recorded P50 16.9 ms, P95 297.9 ms and P99 526.6 ms across 1,925 frames. The arrival image showed the coarse terrain crossing a section of road ahead of the car. The run demonstrated traversal and identified a streaming defect. It does not establish smooth frame delivery at every boundary.
+
+A second drive covered 1,427 m and finished 12 m from the waypoint. A one-byte-per-sector mask now removes coarse geometry wherever the detailed tile has loaded. The road remained visible through the former seam and the tile 100 m ahead was resident. P50 was 34.3 ms, P95 109.3 ms and P99 824.9 ms across 1,814 frames, while editor tests ran on the same machine. Both captures below show the approach after braking.
+
+| Original horizon | Masked horizon |
+|---|---|
+| ![Coarse terrain covers the highway](../media/reconstruction/highway.jpg) | ![Detailed highway continues through the loaded tiles](../media/reconstruction/highway-after.jpg) |
+
+The rural paint experiment ran two builds in sequence at 1080p. A rural terrain tile now paints 512² texels in place of 1,024², reducing samples and byte-weight storage by 75%. The collision heightmap and material texture tiling remain at their original resolution. The legacy region and paved urban crossings retain 1,024² paint. Overlapping editor and census work varied during the pair, so these measurements include machine load.
+
+| Highway run | Distance | Recorded frames | P50 ms | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|---:|
+| 1,024² control | 1,427 m | 1,617 | 35.4 | 134.2 | 1,125.1 |
+| 512² rural paint | 1,426 m | 9,008 | 8.3 | 9.3 | 17.2 |
+
+Both runs reached the same waypoint with the next detailed tile present and zero Unity errors. Earlier percentiles here and in the scene tables used Unity’s unscaled delta. On Metal this sometimes reported the display interval when the wall clock measured slower frames. The arrival image still showed injury and body damage after the drive, which led to a separate investigation of collision speed. The chassis had treated tangential contact speed as impact speed. With the normal component used for collisions, the same 1,426 m run ended with the body at 100%, the driver at full health and fuel at 44.9 L. [Rural gameplay capture](../media/reconstruction/highway-rural.jpg)
+
+The four-second effects test accepted 250 smoke and ember bursts, exhausted the 512-particle pool and recovered all capacity after release. P95 was 9.5 ms both at the quiet camp and under load. See the linked integration reports for GPU timing, CPU workload comparisons and reproduction commands.
+
+[Original baseline](BASELINE.md) · [Effekseer](../integrations/EFFEKSEER.md) · [Jolt and PhysX](../integrations/JOLT_PHYSICS.md) · [ozz and Unity](../integrations/OZZ_ANIMATION.md) · [Mesh bake](../integrations/MESHOPTIMIZER.md)
+
+## Graphics settings at the camp
+
+A second 1080p standalone effects tour submitted 260 bursts in four seconds and recovered all 512 pool slots. It then settled each quality level for two seconds and recorded four seconds of gameplay from the same campsite. Streaming and editor activity overlapped parts of the run. Texture memory comes from Unity's current texture counter. Draws and triangles describe the final sampled frame.
+
+| Profile | P50 ms | P95 ms | P99 ms | Main-thread ms | GPU ms | Textures MiB | Draw calls | Triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Low | 8.3 | 33.1 | 41.7 | 10.15 | 3.60 | 166 | 1,159 | 887,282 |
+| Medium | 24.2 | 41.6 | 42.6 | 22.39 | 5.72 | 236 | 2,346 | 1,779,498 |
+| High | 25.1 | 41.8 | 50.0 | 24.80 | 6.20 | 253 | 2,967 | 2,154,367 |
+| Ultra | 25.0 | 41.7 | 106.0 | 26.85 | 6.20 | 271 | 3,493 | 2,466,944 |
+
+## Measurement limits
+
+The city still spends several thousand draw calls per view in dense districts. The census found substantial footprint repetition. The three authored material families and the three effects cover a subset of the requested visual library. The Windows x64 player cross-build includes the native effect plugin. Runtime evidence here comes from macOS. Full route coverage, player-tested Windows timing, low-end graphics profiles and sustained city driving remain separate acceptance criteria.
+
+
+## Save compatibility and cost
+
+The batch editor loaded a pre-change basin autosave with 992 structures. Each measurement saved the same restored world to memory and restored that output. The benchmark checked seeded sector IDs and counts of structures and vehicles after each restore. The figures below are the median of three timed repeats after one warmup.
+
+| Writer | JSON characters | Serialize ms | Restore ms |
+|---|---:|---:|---:|
+| Original indented envelope | 3,088,619 | 311.3 | 7209.7 |
+| Compact envelope and streaming checksum | 1,639,167 | 168.1 | 7282.7 |
+
+The new writer emits the same JSON envelope fields and canonical SHA-256 checksum. It hashes the parsed number tokens and writes the compact payload directly. Both generations use the same reader and schema. Restoring the basin still takes over seven seconds on this fixture. To repeat, set `AFTERFALL_BENCHMARK_SAVE` to a disposable tour save and run the batch editor with `-executeMethod Afterfall.EditorTools.SaveBenchmarks.Run`. It reads the source save without writing it.
+
+
+## Settlement and vehicle regression tour
+
+The December 15 1080p standalone tour exercised construction, settlement jobs, weather, fuel, animals, vehicles, the apartment and the region bridge. The first reconstruction pass recorded ten unsuccessful checks. A second full run passed the previously failing colonist, masonry, device and parking checks, and ended with three unsuccessful checks and zero Unity errors. The three remaining checks concerned the palm on the moving sedan door, the amount pumped into a can, and the amount poured into the tank. The fuel checks used a real-time wait during a simulation-time transfer. The following are observed samples from that second run, which shared the machine with editor tests.
+
+| Stage | Mean ms | P50 ms | P95 ms | P99 ms | Maximum ms | Clock FPS |
+|---|---:|---:|---:|---:|---:|---:|
+| start camp | 8.6 | 8.3 | 9.4 | 15.7 | 16.6 | 117 |
+| strategic view | 10.6 | 8.3 | 26.0 | 41.4 | 44.0 | 93 |
+| rain at the settlement | 35.0 | 24.9 | 125.4 | 377.7 | 377.7 | 30 |
+| settlement at night | 8.4 | 8.4 | 8.4 | 8.4 | 8.4 | 101 |
+| region start camp | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 | 35 |
+| Ashford (town, river, bridge) | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 | 43 |
+| Eastgate District | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 | 51 |
+| Pinecrest | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 | 36 |
+| Northgate Research Station | 8.3 | 8.3 | 8.3 | 8.3 | 8.3 | 37 |
+
+A focused vehicle-parts visit reproduced the moving-door error after the fuel tests passed. A second visit still measured 13 cm at first contact. Increasing the allowed lean for the low handle and solving the skinned hand pose through the same iterative correction used for climbing brought the contact gap to 2 cm. The grip stayed within 1 cm during the swing, with the palm at 20° and 31° respectively. The packaged game pumped fuel into the can and poured 3.6 L back into the tank.
