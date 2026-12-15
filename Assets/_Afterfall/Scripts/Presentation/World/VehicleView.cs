@@ -14,6 +14,7 @@ namespace Afterfall.Presentation
     /// telemetry, resting place) and what it hits (crashes, the infected). Far from the survivor
     /// the body is kinematic and still.
     /// </summary>
+    [DefaultExecutionOrder(-10)] // Update moving door handles before character animation samples their poses.
     public sealed partial class VehicleView : EntityView, IInteractable
     {
         private const float ActiveRange = 90f;
@@ -400,12 +401,17 @@ namespace Afterfall.Presentation
                 }
                 return;
             }
-            if (speed < 6f || _crashCooldown > 0f) return;
+            if (speed < 6f || _crashCooldown > 0f || c.contactCount == 0) return;
+            // A fast car can brush the highway along its tangent. Only motion into the contact delivers a hit.
+            float impactSpeed = 0f;
+            for (int i = 0; i < c.contactCount; i++)
+                impactSpeed = Mathf.Max(impactSpeed, Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(i).normal)));
+            if (impactSpeed < 6f) return;
             _crashCooldown = 0.6f;
-            _gc.Session.Vehicles.ReportCrash(Id, speed);
-            WorldEffects.Impact(c.GetContact(0).point, _gc.CameraRig.Camera.transform.position, speed / 20f);
-            if (Driven) _gc.CameraRig.Shake(Mathf.Clamp01(speed / 20f));
-            _gc.Audio?.PlayAt("swing", c.GetContact(0).point, Mathf.Clamp01(speed / 15f));
+            _gc.Session.Vehicles.ReportCrash(Id, impactSpeed);
+            WorldEffects.Impact(c.GetContact(0).point, _gc.CameraRig.Camera.transform.position, impactSpeed / 20f);
+            if (Driven) _gc.CameraRig.Shake(Mathf.Clamp01(impactSpeed / 20f));
+            _gc.Audio?.PlayAt("swing", c.GetContact(0).point, Mathf.Clamp01(impactSpeed / 15f));
         }
 
         private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)

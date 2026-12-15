@@ -170,11 +170,17 @@ namespace Afterfall.Presentation
             // Upload at most one finished tile per frame; uploading is the costly main-thread part.
             Tile ready = null;
             int painting = 0;
+            Vector3 focus = Time.unscaledTime < _holdUntil ? _hold : survivor;
+            float nearest = float.PositiveInfinity;
             foreach (Tile t in _tiles.Values)
             {
                 if (t.Painting == null) continue;
                 painting++;
-                if (ready == null && t.Painting.IsCompleted) ready = t;
+                if (!t.Painting.IsCompleted) continue;
+                float dx = (t.X + 0.5f) * WorldBuilder.TileSize - focus.x;
+                float dz = (t.Z + 0.5f) * WorldBuilder.TileSize - focus.z;
+                float distance = dx * dx + dz * dz;
+                if (distance < nearest) { nearest = distance; ready = t; }
             }
             PaintingTiles = painting;
             if (ready != null)
