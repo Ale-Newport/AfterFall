@@ -13,7 +13,9 @@ internal static class BasinCensus
         public readonly Dictionary<string, int> Buildings = new Dictionary<string, int>();
         public readonly Dictionary<(string Kind, float Width, float Depth, int Floors), int> Massing =
             new Dictionary<(string, float, float, int), int>();
-        public int Floors, Props, Nodes, Containers, Fixtures, Cars, EmptyLand, Multistorey;
+        public int Floors, Props, Nodes, Containers, Fixtures, Cars, EmptyLand, Multistorey, Land, BuiltSectors;
+        public int Plans, ValidPlans, ValidMultistorey, AccessibleRooms, Rooms, Furnished;
+        public readonly List<string> InvalidExamples = new List<string>();
     }
 
     private static readonly HashSet<string> CottageKinds = new HashSet<string>
@@ -63,6 +65,28 @@ internal static class BasinCensus
                 row.Cars += chunk.Vehicles.Count;
                 bool water = world.CoarseWaterAt(chunk.MinX + 256, chunk.MinZ + 256, out _);
                 if (!water && buildings + chunk.Props.Count + chunk.Nodes.Count + chunk.Fixtures.Count + chunk.Vehicles.Count + chunk.Containers.Count + chunk.Streets.Count == 0) row.EmptyLand++;
+                if (!water) row.Land++;
+                if (buildings > 0) row.BuiltSectors++;
+                if (x % 8 == 4 && z % 8 == 4)
+                {
+                    var plans = chunk.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)).GroupBy(b => b.Kind)
+                        .Select(g => BuildingPlans.PlaceCityBlock(g.First()).Plan).Concat(chunk.Plans.Select(p => p.Plan));
+                    foreach (var plan in plans)
+                    {
+                        var issues = BuildingPlanValidator.Check(plan);
+                        row.Plans++;
+                        if (issues.Count == 0)
+                        {
+                            row.ValidPlans++;
+                            if (plan.Floors > 1) row.ValidMultistorey++;
+                        }
+                        else if (row.InvalidExamples.Count < 3) row.InvalidExamples.Add($"{plan.Id} — {issues[0]}");
+                        var graph = BuildingPlanValidator.Graph(plan);
+                        row.Rooms += graph.Rooms.Count;
+                        row.AccessibleRooms += graph.Reachable(graph.Outside).Count - 1;
+                        if (plan.Fixtures.Count + plan.Decor.Count > 0) row.Furnished++;
+                    }
+                }
                 int index = ((side - 1 - z) * side + x) * 4;
                 pixels[index] = buildings > 0 ? (byte)Math.Min(255, 110 + buildings) : (byte)31;
                 pixels[index + 1] = buildings > 0 ? (byte)130 : (byte)Math.Min(175, 48 + chunk.Nodes.Count / 3);
@@ -81,6 +105,11 @@ internal static class BasinCensus
         var common = massing.First();
         report.WriteLine($"\nThe generator placed {totals.Sum(g => g.Sum(k => k.Value)):N0} buildings with an enterable representation, including {rows.Sum(r => r.Multistorey):N0} multi-storey placements and {rows.Sum(r => r.Floors):N0} floors. Each placement counts once, including terraces containing several units. Footprint, family and floor count distinguish {massing.Length:N0} combinations. The commonest is {common.Key.Kind}, {common.Key.Width:F1} × {common.Key.Depth:F1} m, {common.Key.Floors} floors, repeated {common.Sum(k => k.Value):N0} times. Colours, names and seeds do not contribute to this measure.");
         report.WriteLine($"\nGenerated sectors contain {rows.Sum(r => r.Nodes):N0} harvestable nodes, {rows.Sum(r => r.Cars):N0} vehicle seeds, {rows.Sum(r => r.Containers):N0} container seeds and {rows.Sum(r => r.Fixtures):N0} fixture seeds. City-block interiors materialize on approach and are excluded from those seed counts. {rows.Sum(r => r.EmptyLand):N0} land-centred sectors contained no local props, nodes, fixtures, vehicles, containers or streets. Fixed highways, waterways and terrain are global features excluded from that last count.");
+        int land = rows.Sum(r => r.Land), empty = rows.Sum(r => r.EmptyLand);
+        int placed = rows.Sum(r => r.Buildings.Values.Sum());
+        report.WriteLine($"\n{rows.Sum(r => r.BuiltSectors):N0} sectors contain at least one building. Of {land:N0} land-centred sectors, {100.0 * empty / land:F1}% lack the local contents counted above. The dominant massing accounts for {100.0 * common.Sum(k => k.Value) / placed:F1}% of all placements. The requested architectural-diversity criterion fails on this measure.");
+        report.WriteLine($"\n## Spatial sample of interiors\n\nWithin each 8 × 8 sector square, the census checks the first city block of every family and every authored plan in the sector at offset (4, 4). Of {rows.Sum(r => r.Plans):N0} actual placed plans, {rows.Sum(r => r.ValidPlans):N0} passed the validator, including {rows.Sum(r => r.ValidMultistorey):N0} multi-storey plans. The room graphs connect {rows.Sum(r => r.AccessibleRooms):N0} of {rows.Sum(r => r.Rooms):N0} rooms to an entrance. {rows.Sum(r => r.Furnished):N0} plans contain fixtures or dressing. This systematic sample complements the named-POI survey.");
+        foreach (string issue in rows.SelectMany(r => r.InvalidExamples).Take(12)) report.WriteLine($"\n- {issue}");
         report.WriteLine("\n![Population by 512 m sector](population.png)\n\nNorth is up. Ochre pixels contain buildings, with red intensity increasing with their count. Green increases with harvestable-node density. Blue marks water at the sector centre. The accompanying coverage survey tests routes and a bounded sample of interior room graphs. This census measures generation and repetition; it does not certify navigation or visibility in every placement.");
         return 0;
     }
