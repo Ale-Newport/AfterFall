@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.20)
+project(AfterfallPhysicsScenes LANGUAGES CXX)
+find_package(Jolt CONFIG REQUIRED)
+add_executable(afterfall_scenes main.cpp)
+target_compile_features(afterfall_scenes PRIVATE cxx_std_17)
+target_link_libraries(afterfall_scenes PRIVATE Jolt::Jolt)
