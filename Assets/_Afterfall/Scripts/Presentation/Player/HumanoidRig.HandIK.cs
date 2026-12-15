@@ -177,7 +177,7 @@ namespace Afterfall.Presentation
                 _skin.Sync();
                 Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
-                int passes = _climbing ? 5 : 2;
+                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : 2;
                 for (int i = 0; any && i < passes; i++)
                 {
                     aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
@@ -248,7 +248,16 @@ namespace Afterfall.Presentation
             if (Quaternion.Angle(fk, desired) < 0.5f) return;
             // On a ladder's rungs the arm is solved overhead, where its own roll can leave the hand facing the wrong way
             // round: the hand may turn all the way to its grip there.
-            TurnHand(fore, wrist, Quaternion.RotateTowards(fk, desired, _climbing ? 180f : MaxHandTurn));
+            if (right && _act == BodyAction.OpenDoor && hold.Oriented)
+            {
+                // Seat the palm against the moving handle first. Use the remaining turn for finger alignment.
+                Vector3 palm = PalmLocal(right);
+                Quaternion palmFirst = Quaternion.FromToRotation(fk * palm, desired * palm) * fk;
+                Quaternion aligned = Quaternion.RotateTowards(fk, palmFirst, MaxHandTurn);
+                float remaining = Mathf.Max(0f, MaxHandTurn - Quaternion.Angle(fk, aligned));
+                TurnHand(fore, wrist, Quaternion.RotateTowards(aligned, desired, remaining));
+            }
+            else TurnHand(fore, wrist, Quaternion.RotateTowards(fk, desired, _climbing ? 180f : MaxHandTurn));
         }
 
         /// <summary>The wrist rotation that points the fingers along <paramref name="fingers"/> with the palm toward <paramref name="palm"/>.</summary>
@@ -304,7 +313,7 @@ namespace Afterfall.Presentation
             Quaternion full = Quaternion.FromToRotation(a, target - pivot);
             full.ToAngleAxis(out float angle, out Vector3 axis);
             if (angle < 0.01f || float.IsNaN(axis.x)) return;
-            float limit = right && _act == BodyAction.PickUp ? MaxPickLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
+            float limit = right && (_act == BodyAction.PickUp || _act == BodyAction.OpenDoor) ? MaxPickLean : (right ? _railDrivesR : _railDrivesL) ? MaxRailLean : MaxReachLean;
             float max = Mathf.Min(angle, limit);
             // The smallest bend that brings the shoulder within reach (the distance falls as the bend grows).
             float lo = 0f, hi = max;

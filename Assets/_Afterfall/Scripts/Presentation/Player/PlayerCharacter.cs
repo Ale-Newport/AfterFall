@@ -170,7 +170,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
-        private const float HandleStandOff = 0.5f;
+        private const float HandleStandOff = 0.45f;
 
         /// <summary>How far from something on the ground the survivor stands to pick it up (squatting, the hand reaches down in front of the feet).</summary>
         private const float PickStandOff = 0.3f;
