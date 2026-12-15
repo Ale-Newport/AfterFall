@@ -143,6 +143,8 @@ The macOS validation build completed the entire settlement and Greater Millbrook
 | Pinecrest | 251 | 11.9 | 8.4 | 30.2 | 42.1 | 54.8 | 83 |
 | Northgate Research Station | 360 | 8.3 | 8.3 | 9.0 | 9.2 | 9.3 | 120 |
 
+The shipping macOS build from `a586b8d` repeated the full settlement and Greater Millbrook tour at 1920 × 1080 with 139 captures, zero failed gameplay checks and zero Unity errors. In this repeat the start camp recorded an 8.4 ms median and 12.4 ms P99 across 591 updates. Ashford recorded an 8.3 ms median and 9.5 ms P99 across 479 updates.
+
 ## Repeatability of basin travel
 
 After the streamer began prioritising the destination tile, a separate 1080p macOS player drove 1,426 m of the Millbrook highway. It stopped 11 m from the endpoint with 100% body condition and ground loaded 100 m ahead. The 8,948 update intervals had a median of 8.4 ms, P95 of 9.9 ms and P99 of 19.1 ms. The earlier isolated drive recorded 17.9, 38.6 and 50.1 ms respectively. These individual runs do not establish a consistent speedup.
@@ -155,7 +157,7 @@ In an isolated .NET Release probe of cold sector (73, 60), eight threads simulta
 
 The first isolated macOS basin tour on `a586b8d` completed all ten geographical stops with 35 screenshots, zero failed checks and zero Unity errors. Sefton Court's stair hall contained all 47 fittings. The survivor entered Salt Tower, stood on floors 30 and 59, and found a complete navigation path from each lift landing to its corridor. P50/P99 update intervals were 8.4/14.9 ms in Old Quarter, 8.3/17.2 ms in the terraces, 11.4/17.0 ms in Docklands and 8.6/39.2 ms in the settled tower. Unity reported 833 MiB allocated there. Saving and restoring the visited world preserved 783 vehicles and took 207 ms and 7.21 s respectively.
 
-A second isolated run on the same build reached all ten stops and again produced 35 screenshots and zero Unity errors. It reached Sefton Court and the middle-floor corridor, but two Salt Tower checks failed. The survivor opened the street door and remained outside during the walking check. On floor 59 all 38 planned doors and furnishings and the physical floor were present, but the test could not find a navigation path to the corridor. Old Quarter P50/P99 was 14.3/41.6 ms and the settled tower was 22.4/44.8 ms with 935 MiB allocated. The save restored 809 vehicles. Both runs exercised the same route and seed. Streaming and simulation timing can change which nearby sectors and entities become active.
+A second isolated run on the same build reached all ten stops and again produced 35 screenshots and zero Unity errors. It reached Sefton Court and the middle-floor corridor, but two Salt Tower checks failed. The survivor opened the street door and remained outside during the walking check. On floor 59 all 38 planned doors and furnishings and the physical floor were present, but the test could not find a navigation path to the corridor. Old Quarter P50/P99 was 14.3/41.6 ms and the settled tower was 22.4/44.8 ms with 935 MiB allocated. The save restored 809 vehicles. Both runs exercised the same route and seed. Streaming and simulation timing can change which nearby sectors and entities become active. The paired captures show the hall on the first run and the survivor upright on the exterior threshold with the door visibly open on the second. [Inside the hall](../media/reconstruction/salt-tower-entered.jpg) · [At the threshold](../media/reconstruction/salt-tower-threshold.jpg)
 
 ## Windows player validation
 
