@@ -63,11 +63,20 @@ namespace Afterfall.Presentation
             Color emi = emission ?? UnityEngine.Color.black;
             string key = $"srf:{surface.Key}:{ColorUtility.ToHtmlStringRGBA(tint)}:{sm:0.00}:{me:0.00}:{(objectSpace ? 1 : 0)}:{tileScale:0.###}:{wind:0.##}:{ColorUtility.ToHtmlStringRGBA(emi)}:{(doubleSided ? 1 : 0)}";
             if (Cache.TryGetValue(key, out Material m)) return m;
-            ProceduralTextures.Pair maps = ProceduralTextures.Get(surface);
+            bool authored = surface == Art.CitySurfaces.ArcadeCeramic || surface == Art.CitySurfaces.QuayBrick;
+            string root = "Materials/" + surface.Key + "/" + surface.Key;
+            Texture2D colour = authored ? Resources.Load<Texture2D>(root + "_albedo") : null;
+            Texture2D normal = authored ? Resources.Load<Texture2D>(root + "_normal") : null;
+            if (colour == null || normal == null)
+            {
+                ProceduralTextures.Pair maps = ProceduralTextures.Get(surface);
+                colour = maps.Albedo;
+                normal = maps.Detail;
+            }
             m = new Material(Base(ref _surface, "AfterfallSurface", false)) { name = key, enableInstancing = true };
             SetColor(m, tint);
-            m.SetTexture(BaseMap, maps.Albedo);
-            m.SetTexture(BumpMap, maps.Detail);
+            m.SetTexture(BaseMap, colour);
+            m.SetTexture(BumpMap, normal);
             float tiling = 1f / Mathf.Max(0.01f, surface.TileMeters * tileScale);
             m.SetTextureScale(BaseMap, new Vector2(tiling, tiling));
             m.SetFloat(BumpScale, surface.NormalStrength);

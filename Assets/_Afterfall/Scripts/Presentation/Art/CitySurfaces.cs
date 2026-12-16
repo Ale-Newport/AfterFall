@@ -3,6 +3,9 @@ namespace Afterfall.Presentation.Art
     /// <summary>Surfaces of the city's buildings: facades whose window grid matches the real buildings (see TextureSynth.Facade), and interior floors.</summary>
     public static class CitySurfaces
     {
+        public static readonly Surface ArcadeCeramic = new Surface("ArcadeCeramic", 3.2f, TextureSynth.FloorTiles, 0.36f, 0, 0.65f, 0);
+        public static readonly Surface QuayBrick = new Surface("QuayBrick", 1.8f, TextureSynth.FloorTiles, 0.15f, 0, 0.8f, 0);
+
         public const float BayMeters = 3.6f;
         public static readonly Surface FacadeBrick = new Surface("city_facade_brick", BayMeters, TextureSynth.FacadeBrick, 0.2f, 0f, 0.8f, 0.6f, 512);
         public static readonly Surface FacadeRender = new Surface("city_facade_render", BayMeters, TextureSynth.FacadeRender, 0.2f, 0f, 0.6f, 0.5f, 512);

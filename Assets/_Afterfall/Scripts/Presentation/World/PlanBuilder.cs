@@ -274,7 +274,9 @@ namespace Afterfall.Presentation
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             void Span(float y0, float y1)
             {
-                MeshBuilder f = kit[FacadeKey(p)];
+                // A corrugated warehouse has no window-grid texture. Its unbuilt shell shares
+                // the real wall material until the streamed floor replaces it.
+                MeshBuilder f = kit[FacadeWalls(p) ? FacadeKey(p) : WallMaterial(p)];
                 f.Color = FacadeTint(p.Facade, p.FacadeTint);
                 float ow = BuildingPlans.BayOffset(p.Width), od = BuildingPlans.BayOffset(p.Depth);
                 f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.forward, -ow);
@@ -442,7 +444,11 @@ namespace Afterfall.Presentation
             {
                 if (only >= 0 && room.Floor != only) continue;
                 Rect area = Rect.MinMaxRect(Mathf.Min(room.X0, room.X1), Mathf.Min(room.Z0, room.Z1), Mathf.Max(room.X0, room.X1), Mathf.Max(room.Z0, room.Z1));
-                M finish = room.Finish == "tiles" ? Tiles : room.Finish == "concrete" ? Concrete : room.Finish == "carpet" ? Carpet(room.Floor + (int)(room.X0 * 7f)) : room.Finish == "lino" ? Lino : Planks;
+                if (p.Use != Programme.Standard && (room.Name == "Corridor" || room.Name == "Concourse") &&
+                    p.Use != Programme.Flats && p.Use != Programme.Store && p.Use != Programme.Hotel && p.Use != Programme.Hostel && p.Use != Programme.Pub)
+                    Wayfinding(kit, p, room);
+                M finish = room.Finish == "tiles" && p.Use != Programme.Standard ? Mat(CitySurfaces.ArcadeCeramic, Color.white) :
+                    room.Finish == "tiles" ? Tiles : room.Finish == "concrete" ? Concrete : room.Finish == "carpet" ? Carpet(room.Floor + (int)(room.X0 * 7f)) : room.Finish == "lino" ? Lino : Planks;
                 MeshBuilder fb = kit[finish];
                 fb.Color = new Color(1f, 1f, 1f, 0.9f);
                 float y = p.FloorY(room.Floor);
@@ -673,8 +679,116 @@ namespace Afterfall.Presentation
             kit[Brick].Box(new Vector3(-6.2f, y + 1.1f, -1.5f), new Vector3(3.0f, 2.2f, 3.0f), null, Bevel);
         }
 
+        // Five columns per glyph. Combine adjacent pixels into flat strips in the existing
+        // mesh so a concourse needs neither a canvas per shop nor a font load on the worker.
+        private static readonly byte[,] LetterColumns =
+        {
+            {126, 9, 9, 9, 126}, {127,73,73,73,54}, {62,65,65,65,34}, {127,65,65,34,28},
+            {127,73,73,73,65}, {127,9,9,9,1}, {62,65,73,73,122}, {127,8,8,8,127},
+            {65,65,127,65,65}, {32,64,65,63,1}, {127,8,20,34,65}, {127,64,64,64,64},
+            {127,2,12,2,127}, {127,4,8,16,127}, {62,65,65,65,62}, {127,9,9,9,6},
+            {62,65,81,33,94}, {127,9,25,41,70}, {38,73,73,73,50}, {1,1,127,1,1},
+            {63,64,64,64,63}, {31,32,64,32,31}, {127,32,24,32,127}, {99,20,8,20,99},
+            {3,4,120,4,3}, {97,81,73,69,67}
+        };
+
+        private static void Lettering(PlanKit kit, string title, Vector3 centre, Vector3 facing, float pitch)
+        {
+            MeshBuilder b = kit[Porcelain];
+            Vector3 right = Vector3.Cross(facing, Vector3.up) * pitch;
+            string label = title.ToUpperInvariant().Replace('É', 'E');
+            Color white = new Color(1f, .98f, .89f);
+            for (int i = 0; i < label.Length; i++)
+            {
+                int index = label[i] - 'A';
+                if (index < 0 || index >= 26) continue;
+                for (int x = 0; x < 5; x++)
+                {
+                    int column = LetterColumns[index, x];
+                    for (int y = 0; y < 7; y++)
+                    {
+                        if ((column & (1 << y)) == 0) continue;
+                        int bottom = y;
+                        while (bottom < 6 && (column & (1 << (bottom + 1))) != 0) bottom++;
+                        Vector3 a = centre + right * (i * 6 + x - label.Length * 3 + .5f) + Vector3.up * ((3.5f - y) * pitch);
+                        Vector3 down = Vector3.down * (pitch * (bottom - y + 1));
+                        PropGeo.Quad(b, a, a + right, a + right + down, a + down, facing, white, white, white, white);
+                        y = bottom;
+                    }
+                }
+            }
+        }
+
+        private static void Wayfinding(PlanKit kit, BuildingPlan p, PlanRoom hall)
+        {
+            MeshBuilder panels = kit[Trim];
+            float y = p.FloorY(hall.Floor);
+            foreach (PlanRoom room in p.Rooms)
+            {
+                if (room.Floor != hall.Floor || room.X0 < hall.X0 - .01f) continue;
+                int side = Mathf.Abs(room.Z0 - hall.Z1) < .01f ? 1 : Mathf.Abs(room.Z1 - hall.Z0) < .01f ? -1 : 0;
+                if (side == 0) continue;
+                float x = (room.X0 + room.X1) * .5f, z = side > 0 ? room.Z0 : room.Z1;
+                Vector3 inward = Vector3.back * side;
+                Vector3 panel = new Vector3(x, y + 2.77f, z) + inward * .14f;
+                Color tint = room.Name == "Pharmacy" || room.Name == "Treatment" ? new Color(.05f,.43f,.33f) :
+                    p.Use == Programme.Terminal ? new Color(.07f, .15f, .27f) :
+                    p.Use == Programme.MarketHall && side > 0 ? new Color(.58f, .21f, .08f) : new Color(.08f, .25f, .32f);
+                panels.Color = tint;
+                panels.Box(panel, new Vector3(room.X1 - room.X0 - .12f, .61f, .12f), null, .012f);
+                Lettering(kit, room.Name, panel + inward * .067f, inward, .049f);
+                foreach (int dir in new[] { -1, 1 })
+                {
+                    panels.Color = tint;
+                    panels.Box(new Vector3(x + dir * 1.08f, y + 1.23f, z) + inward * .097f, new Vector3(.17f, 2.46f, .05f));
+                    float span = (room.X1 - room.X0) / 2 - 1.22f;
+                    panels.Box(new Vector3(x + dir * (1.2f + span / 2), y + .97f, z) + inward * .09f, new Vector3(span, .085f, .04f));
+                }
+                Vector3 light = new Vector3(x, y + p.FloorHeight - p.SlabThickness - .11f, z) + inward * .65f;
+                panels.Color = new Color(.4f,.43f,.45f);
+                panels.Box(light, new Vector3(2.55f, .12f, .32f));
+                MeshBuilder diffuser = kit[Porcelain];
+                diffuser.Color = new Color(1f, 1f, .96f);
+                diffuser.Box(light - Vector3.up * .09f, new Vector3(2.44f, .085f, .28f));
+            }
+        }
+
+
         private static void Entrance(PlanKit kit, BuildingPlan p)
         {
+            if (p.Use != Programme.Standard && p.Use != Programme.Flats)
+            {
+                // A continuous lintel above shopfronts and a recessed band of public-building colour.
+                float half = p.Width * .5f, front = p.Depth * .5f, y = p.FloorY(0);
+                bool civic = p.Use == Programme.Hospital || p.Use == Programme.Clinic;
+                bool arcade = p.Use == Programme.MarketHall || p.Use == Programme.Store || p.Use == Programme.Pub;
+                Color colour = civic ? new Color(.09f, .42f, .43f) : arcade ? new Color(.54f, .21f, .10f) :
+                    p.Use == Programme.FireStation ? new Color(.65f, .09f, .04f) : new Color(.12f, .24f, .37f);
+                MeshBuilder trim = kit[Trim];
+                trim.Color = colour;
+                trim.Box(new Vector3(0, y + 3.12f, front + .14f), new Vector3(p.Width + .15f, .35f, .35f), null, .025f);
+                Lettering(kit, p.Name, new Vector3(0, y + 3.12f, front + .325f), Vector3.forward, .037f);
+                MeshBuilder facing = kit[Mat(CitySurfaces.QuayBrick, Color.white)];
+                facing.Color = Color.white;
+                for (float x = -half; x <= half + .01f; x += BuildingPlans.CityBay)
+                {
+                    facing.Box(new Vector3(x, y + 1.46f, front + .12f), new Vector3(.39f, 2.92f, .3f), null, .015f);
+                    if (arcade && x + BuildingPlans.CityBay <= half + .01f)
+                    {
+                        float centre = x + BuildingPlans.CityBay / 2;
+                        trim.Box(new Vector3(centre, y + 2.92f, front + .94f), new Vector3(3.6f, .09f, 1.9f));
+                        trim.Box(new Vector3(centre, y + 2.82f, front + 1.87f), new Vector3(3.6f, .2f, .08f));
+                    }
+                }
+                if (civic)
+                {
+                    trim.Box(new Vector3(half, y + 3.95f, front + .68f), new Vector3(.16f, 1.48f, 1.48f));
+                    MeshBuilder plate = kit[Porcelain];
+                    plate.Color = Color.white;
+                    plate.Box(new Vector3(half, y + 3.95f, front + .68f), new Vector3(.19f, 1.05f, .3f));
+                    plate.Box(new Vector3(half, y + 3.95f, front + .68f), new Vector3(.19f, .3f, 1.05f));
+                }
+            }
             // A small concrete canopy and step over the front door(s) on the ground floor.
             foreach (PlanWall w in p.Walls)
             {
@@ -985,31 +1099,8 @@ namespace Afterfall.Presentation
             foreach (PlanDecor d in p.Decor)
             {
                 if (only >= 0 && d.Floor != only) continue;
-                Vector3 size;
-                switch (d.Kind)
-                {
-                    case "armchair": size = new Vector3(0.9f, 0.85f, 0.85f); break;
-                    case "kitchen": size = new Vector3(1.8f, 0.9f, 0.6f); break;
-                    case "desk": size = new Vector3(1.4f, 0.75f, 0.7f); break;
-                    case "bathtub": size = new Vector3(1.7f, 0.6f, 0.75f); break;
-                    case "pew": size = new Vector3(3.4f, 0.9f, 0.55f); break;
-                    case "altar": size = new Vector3(2.2f, 1.0f, 0.9f); break;
-                    case "pallet": size = new Vector3(1.2f, 1.1f, 1.0f); break;
-                    case "plant": size = new Vector3(0.5f, 1.2f, 0.5f); break;
-                    case "sofa": size = new Vector3(2.0f, 0.85f, 0.85f); break;
-                    case "table": size = new Vector3(1.4f, 0.75f, 0.8f); break;
-                    case "dining": size = new Vector3(1.4f, 0.75f, 1.9f); break;
-                    case "washer": size = new Vector3(0.6f, 0.86f, 0.6f); break;
-                    case "shop_rack": size = new Vector3(2.4f, 1.5f, 0.7f); break;
-                    case "bench": size = new Vector3(1.6f, 0.47f, 0.42f); break;
-                    case "mailboxes": size = new Vector3(1.2f, 1.6f, 0.3f); break;
-                    case "toilet": size = new Vector3(0.42f, 0.72f, 0.66f); break;
-                    case "nightstand": size = new Vector3(0.45f, 0.54f, 0.4f); break;
-                    case "tv": size = new Vector3(1.4f, 0.5f, 0.4f); break;
-                    case "coffee_table": size = new Vector3(1.0f, 0.45f, 0.55f); break;
-                    case "sideboard": size = new Vector3(1.6f, 0.8f, 0.45f); break;
-                    default: continue;
-                }
+                if (!d.TryVolume(out var bounds)) continue;
+                Vector3 size = new Vector3(bounds.X, bounds.Y, bounds.Z);
                 boxes.Rotate(boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size), Quaternion.Euler(0f, d.Yaw, 0f));
             }
             return boxes;

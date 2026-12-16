@@ -1,0 +1,281 @@
+{
+  "contract": "basin3.2/plan2/catalogue2/yorkshire-20261118-v1",
+  "credits": [
+    "© OpenStreetMap contributors",
+    "Overture Maps Foundation",
+    "Microsoft ML Buildings",
+    "Material Maker, see tools/materials/LICENSE-Material-Maker.md"
+  ],
+  "files": [
+    {
+      "path": "tools/materials/ArcadeCeramic.ptex",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "Modified floor2 source graph",
+      "sha256": "796d22d6a8912076a01d1895ba51fdc8ef79988755fc1ef9a42098d9765bd639",
+      "bytes": 4278
+    },
+    {
+      "path": "Assets/_Afterfall/Resources/Materials/ArcadeCeramic/ArcadeCeramic_albedo.png",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "AfterfallSurface albedo",
+      "sha256": "ff36e024294c5726486341cce1298d7d60d470397f6e53d4f00a9bc38fdd92ab",
+      "bytes": 247773
+    },
+    {
+      "path": "Assets/_Afterfall/Resources/Materials/ArcadeCeramic/ArcadeCeramic_metal_smoothness.png",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "Smoothness reference for scalar",
+      "sha256": "6a82e050719a7511f46dab3d3573ea6048bfbeed5e1dc5b04a7d8c5b1cdc6c8c",
+      "bytes": 66488
+    },
+    {
+      "path": "Assets/_Afterfall/Resources/Materials/ArcadeCeramic/ArcadeCeramic_normal.png",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "AfterfallSurface normal",
+      "sha256": "489d2f42a80f79c67fc40a7a5872069b9d1904cd1cdf7ccde9e40fa187d8d9d0",
+      "bytes": 2700
+    },
+    {
+      "path": "tools/materials/QuayBrick.ptex",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "Modified floor2 source graph",
+      "sha256": "07e16726e4349ab2d6d169d707881a585dfd297a5926a3191e24be8352117709",
+      "bytes": 4282
+    },
+    {
+      "path": "Assets/_Afterfall/Resources/Materials/QuayBrick/QuayBrick_albedo.png",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "AfterfallSurface albedo",
+      "sha256": "033f21696f7f2403ef9c4841efd53bda7cc6076076dc1d2d38dca5b064bd00b8",
+      "bytes": 340110
+    },
+    {
+      "path": "Assets/_Afterfall/Resources/Materials/QuayBrick/QuayBrick_metal_smoothness.png",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "Smoothness reference for scalar",
+      "sha256": "76247f93213e7e92d3c35234227b586f2d405c94544acdf6c8f24d6cbfa69fa9",
+      "bytes": 93618
+    },
+    {
+      "path": "Assets/_Afterfall/Resources/Materials/QuayBrick/QuayBrick_normal.png",
+      "version": "1.8",
+      "source": "https://github.com/RodZill4/material-maker",
+      "license": "MIT",
+      "purpose": "AfterfallSurface normal",
+      "sha256": "0291956025d411cbb6213f491a705246479baac6531340abd276f5b7838a7fb1",
+      "bytes": 3547
+    },
+    {
+      "path": "Assets/_Afterfall/Scripts/Domain/World/BasinAtlas.Data.cs",
+      "version": "yorkshire-20261118-v1",
+      "source": "tools/geography/extracts/sources.json",
+      "license": "ODbL-1.0",
+      "purpose": "Compiled road edges and fitted envelopes",
+      "sha256": "3a2409642fe226affe390a7a168007b513b8644f3ec94ea91377d5aa40977559",
+      "bytes": 148527
+    },
+    {
+      "path": "tools/geography/extracts/market.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen market extract",
+      "sha256": "534b8a5cde76d0b4e76cf5dcf9a73f355ae258f37093e76a16c5d925250df6dc",
+      "bytes": 30955
+    },
+    {
+      "path": "tools/geography/extracts/market.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen market extract",
+      "sha256": "b1525ae461b7afff48ae704c077e179ff244c4f9846f841966c681a53b13e323",
+      "bytes": 878
+    },
+    {
+      "path": "tools/geography/extracts/market.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0907,53.9554,-1.0847,53.959",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen market extract",
+      "sha256": "34e63884648e877883cc2d31c9299a9a7d79aeaab9a44c1b2c8e8872db8877ea",
+      "bytes": 12185
+    },
+    {
+      "path": "tools/geography/extracts/row.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen row extract",
+      "sha256": "5add3a88d6607ee884a9c9967c6b6250196916f7a9cc58e7cc7196ae868c62ff",
+      "bytes": 36029
+    },
+    {
+      "path": "tools/geography/extracts/row.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen row extract",
+      "sha256": "6731668a37f6a3ed10d77860e21c7ba693c377a061571ffa58564d1d699c1798",
+      "bytes": 22
+    },
+    {
+      "path": "tools/geography/extracts/row.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0916,53.9446,-1.0856,53.9482",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen row extract",
+      "sha256": "70450e134ac8549fc3c46dae15c7b90d0d0b5953816d378a4c4bc7978d282350",
+      "bytes": 3898
+    },
+    {
+      "path": "tools/geography/extracts/garden.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen garden extract",
+      "sha256": "a0349dc0da1b96b52ab9772233b7e189aee3e487b5e01cce5f393545e816af35",
+      "bytes": 46172
+    },
+    {
+      "path": "tools/geography/extracts/garden.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen garden extract",
+      "sha256": "6731668a37f6a3ed10d77860e21c7ba693c377a061571ffa58564d1d699c1798",
+      "bytes": 22
+    },
+    {
+      "path": "tools/geography/extracts/garden.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0586,53.9664,-1.0526,53.97",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen garden extract",
+      "sha256": "e96d8eae3ac48d4822d9d46d9c9cccdb96287e6d1d711660fa50d347afbaed9c",
+      "bytes": 6067
+    },
+    {
+      "path": "tools/geography/extracts/green.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen green extract",
+      "sha256": "e6966e53408bafe3f1b2b9822adb9ff649778eacb45c9f0b42c24fa5f37a6ce1",
+      "bytes": 36702
+    },
+    {
+      "path": "tools/geography/extracts/green.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen green extract",
+      "sha256": "6731668a37f6a3ed10d77860e21c7ba693c377a061571ffa58564d1d699c1798",
+      "bytes": 22
+    },
+    {
+      "path": "tools/geography/extracts/green.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0769,54.0149,-1.0709,54.0185",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen green extract",
+      "sha256": "1025918db778a8ba8f4239c935642d2346bd08206408d8439588edbe861ac2a9",
+      "bytes": 8231
+    },
+    {
+      "path": "tools/geography/extracts/works.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen works extract",
+      "sha256": "2639224371eb69113e12629daf8642ec9e484dd61edc533d3cb8824d9e1b2a34",
+      "bytes": 10650
+    },
+    {
+      "path": "tools/geography/extracts/works.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen works extract",
+      "sha256": "6731668a37f6a3ed10d77860e21c7ba693c377a061571ffa58564d1d699c1798",
+      "bytes": 22
+    },
+    {
+      "path": "tools/geography/extracts/works.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.1025,53.9857,-1.0965,53.9893",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen works extract",
+      "sha256": "6c15cebaf688831d545f3492fc3e955a46bff29d4861827359ce6185bcdd29a2",
+      "bytes": 7453
+    },
+    {
+      "path": "tools/geography/extracts/quay.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen quay extract",
+      "sha256": "9caf160c8eb05476156c5fe2a77eef7a74cb13c18aeceadc6c996ee4859f3197",
+      "bytes": 24999
+    },
+    {
+      "path": "tools/geography/extracts/quay.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen quay extract",
+      "sha256": "6731668a37f6a3ed10d77860e21c7ba693c377a061571ffa58564d1d699c1798",
+      "bytes": 22
+    },
+    {
+      "path": "tools/geography/extracts/quay.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-0.6243,54.4858,-0.6183,54.4894",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen quay extract",
+      "sha256": "452c87c4232db89d0d8c81c9cf7db3ed9a2a5e52f9178a8533f6862cbc5c74b4",
+      "bytes": 7114
+    },
+    {
+      "path": "tools/geography/extracts/fields.building.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen fields extract",
+      "sha256": "5290c1fd58e592fdcc6f0647af684be56d5d628ba61476c2048e959c8f99b317",
+      "bytes": 371
+    },
+    {
+      "path": "tools/geography/extracts/fields.building_part.gz",
+      "version": "2026-11-18.0",
+      "source": "https://stac.overturemaps.org/2026-11-18.0/catalog.json",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen fields extract",
+      "sha256": "6731668a37f6a3ed10d77860e21c7ba693c377a061571ffa58564d1d699c1798",
+      "bytes": 22
+    },
+    {
+      "path": "tools/geography/extracts/fields.osm.gz",
+      "version": "2026-12-16",
+      "source": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.1936,53.9231,-1.1876,53.9267",
+      "license": "ODbL-1.0",
+      "purpose": "Frozen fields extract",
+      "sha256": "ad7afae0137e1d254f49306bef8107a5b10c53d80e70727cfdc183b4f1f8292e",
+      "bytes": 414
+    }
+  ]
+}
