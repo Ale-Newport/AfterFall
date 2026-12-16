@@ -9,3 +9,7 @@ The cottage bed is static furniture. The city's multi-storey houses use their or
 The basin player tour found complete NavMesh paths from the Millbrook cottage living room to both the kitchen and bedroom. [Cottage gameplay capture](../media/reconstruction/cottage.jpg) · [City frontage](../media/reconstruction/frontage.jpg)
 
 At 5–7 Lantern Avenue, the packaged player walked between the street entrances, opened both doors independently, and found a complete NavMesh route up each dwelling's own staircase. The garden paths use separate slabs from the two front steps. [Cedar Rise gameplay capture](../media/reconstruction/cedar-rise.jpg)
+
+## Street access and furnishing inspection
+
+PlanDecor.TryVolume owns the local dimensions of twenty solid decoration types formerly declared in PlanBuilder. The Unity collider and the offline floor viewer use these values. A ring in the viewer marks a candidate standing point 50 cm ahead of the front edge. Rings do not certify clearance. Orange points are keyed structures. A decorative oven or a medical bed does not implement additional gameplay beyond the linked definition. Public programmes use the existing storage, rest and door rules. The household simulation, occupied area solver for all fixtures and appliance interactions remain partial.

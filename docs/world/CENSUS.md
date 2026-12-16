@@ -1,43 +1,73 @@
 # Whole-basin generation census
 
-Seed 20261107, world version 3, parcel revision 1. The production chunk source generated all 16,384 sectors offline. Four workers read the same regional plan. Sector contents were counted and discarded. The player continues to stream only its surroundings.
+Seed 20261107, world version 3, parcel revision 2. The production chunk source generated all 16,384 sectors offline. Four workers read the same regional plan. Sector contents were counted and discarded. The player continues to stream only its surroundings.
 
 | Building family | Placements |
 |---|---:|
-| city_semi | 403,878 |
-| city_midrise | 217,687 |
-| city_terrace | 215,060 |
-| house | 42,715 |
-| shop | 8,595 |
-| city_shed | 7,733 |
-| city_tower | 5,540 |
-| city_church | 3,828 |
-| clinic | 2,160 |
-| flats | 1,147 |
-| warehouse | 702 |
-| garage | 452 |
-| supermarket | 81 |
-| shack | 38 |
+| city_semi | 354,891 |
+| city_midrise | 224,605 |
+| city_terrace | 204,868 |
+| house | 39,513 |
+| shop | 8,024 |
+| city_shed | 7,386 |
+| city_tower | 5,424 |
+| city_church | 3,716 |
+| clinic | 2,058 |
+| flats | 1,140 |
+| warehouse | 675 |
+| garage | 443 |
+| supermarket | 80 |
+| shack | 39 |
 | station | 23 |
-| barn | 13 |
+| barn | 15 |
 | apartments | 3 |
 
-The generator placed 909,655 buildings with an enterable representation, including 843,315 multi-storey placements and 2,606,214 floors. Each placement counts once, including terraces containing several units. Footprint, family and floor count distinguish 1,723 combinations. The commonest is city_semi, 10.8 × 10.8 m, 2 floors, repeated 121,775 times. Colours, names and seeds do not contribute to this measure.
+The generator placed 852,903 building placements, including 790,931 multi-storey placements and 2,494,679 floors. Each placement counts once, including terraces containing several units. Footprint, family and floor count distinguish 1,800 combinations. The commonest is city_semi, 10.8 × 10.8 m, 2 floors, repeated 43,483 times. Colours, names and seeds do not contribute to this measure.
 
 | Suburban footprint (width × depth) | Placements |
 |---|---:|
-| 10.8 × 10.8 m | 121,775 |
-| 14.4 × 9.0 m | 109,036 |
-| 16.2 × 12.6 m | 87,630 |
-| 18.0 × 10.8 m | 85,437 |
+| 10.8 × 10.8 m | 43,483 |
+| 16.2 × 12.6 m | 31,277 |
+| 18.0 × 10.8 m | 30,019 |
+| 14.4 × 9.0 m | 25,990 |
+| 10.8 × 12.6 m | 13,562 |
+| 12.6 × 10.8 m | 13,053 |
+| 10.8 × 14.4 m | 13,053 |
+| 14.4 × 10.8 m | 12,427 |
+| 12.6 × 12.6 m | 12,380 |
+| 12.6 × 14.4 m | 12,021 |
+| 10.8 × 16.2 m | 11,969 |
+| 14.4 × 12.6 m | 11,678 |
+| 16.2 × 10.8 m | 10,933 |
+| 12.6 × 16.2 m | 10,707 |
+| 14.4 × 14.4 m | 10,418 |
+| 14.4 × 16.2 m | 9,937 |
+| 16.2 × 14.4 m | 9,681 |
+| 18.0 × 12.6 m | 9,459 |
+| 19.8 × 10.8 m | 9,428 |
+| 19.8 × 12.6 m | 9,334 |
+| 18.0 × 14.4 m | 9,104 |
+| 16.2 × 16.2 m | 9,044 |
+| 19.8 × 14.4 m | 8,775 |
+| 18.0 × 16.2 m | 8,730 |
+| 19.8 × 16.2 m | 8,378 |
+| 12.6 × 9.0 m | 13 |
+| 10.8 × 9.0 m | 11 |
+| 9.0 × 10.8 m | 11 |
+| 9.0 × 9.0 m | 7 |
+| 16.2 × 9.0 m | 4 |
+| 9.0 × 12.6 m | 2 |
+| 14.4 × 19.8 m | 1 |
+| 9.0 × 14.4 m | 1 |
+| 10.8 × 18.0 m | 1 |
 
-Generated sectors contain 3,320,911 harvestable nodes, 34,018 vehicle seeds, 142,613 container seeds and 74,857 fixture seeds. City-block interiors materialize on approach and are excluded from those seed counts. 392 land-centred sectors contained no local props, nodes, fixtures, vehicles, containers or streets. Fixed highways, waterways and terrain are global features excluded from that last count.
+Generated sectors contain 3,308,407 harvestable nodes, 32,561 vehicle seeds, 132,514 container seeds and 74,473 fixture seeds. City-block interiors materialize on approach and are excluded from those seed counts. 392 land-centred sectors contained no local props, nodes, fixtures, vehicles, containers or streets. Fixed highways, waterways and terrain are global features excluded from that last count.
 
-4,451 sectors contain at least one building. Of 14,590 land-centred sectors, 2.7% lack the local contents counted above. The dominant massing accounts for 13.4% of all placements. The requested architectural-diversity criterion fails on this measure.
+4,498 sectors contain at least one building. Of 14,590 land-centred sectors, 2.7% lack the local contents counted above. The dominant massing accounts for 5.1% of all placements. This coarse grouping excludes interiors. Run the diversity survey for room graphs and openings.
 
 ## Spatial sample of interiors
 
-Within each 8 × 8 sector square, the census checks the first city block of every family and every authored plan in the sector at offset (4, 4). Of 129 actual placed plans, 129 passed the validator, including 96 multi-storey plans. The room graphs connect 2,198 of 2,198 rooms to an entrance. 129 plans contain fixtures or dressing. This systematic sample complements the named-POI survey.
+Within each 8 × 8 sector square, the census checks the first city block of every family and every authored plan in the sector at offset (4, 4). Of 171 actual placed plans, 171 passed the validator, including 139 multi-storey plans. The room graphs connect 2,778 of 2,778 rooms to an entrance. 171 plans contain fixtures or dressing. This systematic sample complements the named-POI survey.
 
 ![Population by 512 m sector](population.png)
 

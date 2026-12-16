@@ -6,6 +6,8 @@ New games select the combined generator, geography, catalogue and data contract 
 
 The [Yorkshire compiler](../tools/geography/README.md) supplies seven bounded district graphs. All 233 fitted envelopes per seed passed BuildingPlanValidator and frontage-to-source checks for 20261107, 737 and 47317. The highway graph excludes foot-only edges. A frontage point on a road alone cannot prove that a player can walk to the door.
 
+Revision 2 adds Weavers Cross, Westford Civic Square, Briar Depot and Kessel Regional Airfield. Conditional arterial infill pairs homes with street retail and upstairs flats. [Census](world/CENSUS.md) covers all 16,384 sectors of seed 20261107. [Structural sampling](world/DIVERSITY.md) validated 22,871 actual plans and produced 2,638 combined signatures. The most frequent envelope now occurs on 5.1% of placements. [Streaming](world/STREAMING.md) includes far descriptor eviction and a test preserving an opened door through three reloads.
+
 ## Kessel Basin reconstruction, December 15, 2026
 
 The production version-three world retains its original settlement, vehicle and inventory keys. Millbrook cottages now have a furnished bedroom and a separate kitchen reachable from the living room. Kesselmouth houses carry roof silhouettes into the skyline and use transparent glazing. The street painter adds pavements, centre lines and crossings. Rural highway and soil materials and eight foliage LOD meshes run through reproducible offline authoring tools.

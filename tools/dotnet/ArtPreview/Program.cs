@@ -37,7 +37,7 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|all> <outdir> [filter | seed] [world version]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|atlas|all> <outdir> [filter | seed] [world version]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
@@ -47,7 +47,7 @@ internal static class Program
         if (mode == "icons" || mode == "all") Icons(outDir, filter);
         if (mode == "map" || mode == "all") Map(outDir, filter, args.Length > 3 ? args[3] : null);
         if (mode == "items" || mode == "all") ItemModels(outDir, filter);
-        if (mode == "survey" || mode == "census")
+        if (mode == "survey" || mode == "census" || mode == "diversity" || mode == "atlas")
         {
             int seed = filter == null ? 20261107 : int.Parse(filter, System.Globalization.CultureInfo.InvariantCulture);
             int revision = args.Length > 3 ? int.Parse(args[3], System.Globalization.CultureInfo.InvariantCulture) : WorldGenerator.CurrentBasinParcelRevision;
@@ -56,6 +56,8 @@ internal static class Program
                 Console.Error.WriteLine("Unsupported basin parcel revision.");
                 return 2;
             }
+            if (mode == "atlas") return AtlasInspection.Write(outDir, seed, revision);
+            if (mode == "diversity") return Diversity.Write(outDir, seed, revision);
             return mode == "survey" ? BasinSurvey.Write(outDir, seed, revision) : BasinCensus.Write(outDir, seed, revision);
         }
         if (mode == "catalog") return Catalog(outDir);

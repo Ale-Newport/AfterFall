@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AFTERFALL · Kessel Basin</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#122523;color:#e9ebdc;font:15px system-ui}header,main,footer{max-width:1640px;margin:auto;padding:18px 3vw}header{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #3b5049;gap:15px;flex-wrap:wrap}strong{letter-spacing:.16em}small,footer{color:#b5c7be}a{color:inherit}main{display:grid;grid-template-columns:1.1fr 1fr;gap:2vw}section{min-width:0}select,input{max-width:100%;border:1px solid #547068;color:inherit;background:#1a3431;border-radius:6px;padding:10px;font:inherit}input{min-width:0;flex:1}label{display:flex;align-items:center;gap:12px}h2{font-size:23px;margin:0}p{line-height:1.5;margin:10px 0;overflow-wrap:anywhere}svg{display:block;width:100%;border-radius:5px;margin:12px 0}#map{background:#d5d9bb}#plan{background:#eee9dc}#map rect:hover{fill:#eda35d;cursor:pointer}#line{display:flex;justify-content:space-between;align-items:center;gap:10px}code{color:#efbf80;overflow-wrap:anywhere}footer{font-size:13px;border-top:1px solid #39544e}button{font:inherit;background:#efbc7c;border:0;padding:10px;border-radius:6px}#info{min-height:46px}#lookup{display:flex;gap:8px}#lookup input{width:260px}#plan text{pointer-events:none}#plan .room:hover{fill:#efd3a4}#legend{display:flex;flex-wrap:wrap;gap:15px}b{font-weight:550}@media(max-width:850px){main{display:block}section{margin-top:20px}}
+</style>
+<header><div><strong>AFTERFALL</strong>　Kessel Basin　<small id="meta"></small></div>
+<form id="lookup"><input id="key" placeholder="ID del plano" aria-label="ID del plano"><button>Localizar</button></form></header>
+<main><section><label>Distrito <select id="area"></select></label><svg id="map" viewBox="0 0 512 512" aria-label="Calles y edificios"></svg><p id="caption"></p>
+<small>Selecciona una huella para abrir su plano. El norte queda arriba. Cada sector mide 512 × 512 m.</small></section>
+<section><div id="line"><h2 id="name"></h2><select id="level" aria-label="Planta"></select></div>
+<svg id="plan" viewBox="-15 -15 30 30" aria-label="Plano de planta"></svg>
+<div id="legend"><b style="color:#ffb370">● Interacción</b><b style="color:#99bfaf">● Decoración　◌ Frente de uso</b><b>▥ Escalera</b><b style="color:#8fcae1">━ Ventana</b></div>
+<p id="info"></p><code id="id"></code><p id="source"></p></section></main>
+<footer>Geometría del generador de producción. Las entradas indican posiciones de inspección. La navegación física se comprueba en el juego. Datos © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://docs.overturemaps.org/attribution/">Overture Maps Foundation</a> y Microsoft ML Buildings · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a></footer>
+<script>
+const data=/*ATLAS*/, $=id=>document.getElementById(id)
+let area,building
+const text=(id,value)=>$(id).textContent=value
+function add(parent,tag,attributes,title){
+ const el=document.createElementNS("http://www.w3.org/2000/svg",tag)
+ for(const [k,v] of Object.entries(attributes))el.setAttribute(k,v)
+ parent.append(el)
+ if(title){add(el,'title',{}).textContent=title;el.onpointerenter=()=>text('info',title);el.onclick=()=>text('info',title)}
+ return el
+}
+function district(i,b=0){
+ area=data.areas[i];$('area').value=i
+ const map=$('map');map.replaceChildren()
+ for(const r of area.roads)add(map,'polyline',{points:r.path.map(p=>p.join(',')).join(' '),fill:'none',stroke:r.w<=3?'#f8f0d8':'#818985','stroke-width':r.w,'stroke-linecap':'round'})
+ area.buildings.forEach((p,j)=>{
+ const rect=add(map,'rect',{id:'site'+j,x:-p.w/2,y:-p.d/2,width:p.w,height:p.d,transform:'translate('+p.x+' '+p.z+') rotate('+p.angle+')',fill:'#405856',stroke:'#f3f4dd','stroke-width':.65},p.name+' · '+p.kind)
+ rect.onclick=()=>select(j)
+ })
+ text('caption','Sector '+area.cx+' / '+area.cz+'　·　'+area.buildings.length+' edificios estudiados　·　'+area.roads.length+' tramos y accesos')
+ select(b)
+}
+function select(index){
+ building=area.buildings[index]
+ area.buildings.forEach((b,j)=>$('site'+j).setAttribute('fill',j===index?'#c74e26':b.floors>=4?'#274140':'#677973'))
+ $('level').replaceChildren()
+ if(building)for(let f=0;f<building.floors;f++)$('level').add(new Option(f?'Planta '+f:'Planta baja',f))
+ text('name',building?building.name:'Campos y caminos')
+ text('id',building?.id||'')
+ text('source',building?(building.source?'Manzana '+building.block+' · OSM '+building.way+' · Overture '+building.source:'Proyecto local · '+building.kind):'')
+ floor()
+}
+function floor(){
+ const b=building, f=Number($('level').value), plan=$('plan')
+ plan.replaceChildren()
+ if(!b){text('info','Sin huellas edificables en el recorte.');return}
+ const span=Math.max(b.w,b.d)+2
+ plan.setAttribute('viewBox',[-span/2,-span/2,span,span].join(' '))
+ text('info',b.w.toFixed(1)+' × '+b.d.toFixed(1)+' m　·　'+b.rooms.filter(r=>r.f===f).length+' estancias　·　Acceso X, Z '+b.doors.map(d=>d.map(v=>v.toFixed(1)).join(', ')).join(' / '))
+ const rooms=b.rooms.filter(r=>r.f===f)
+ for(const r of rooms)add(plan,'rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:/hall|corridor|concourse/i.test(r.label)?'#d5ccad':'#f8f5eb',class:'room'},r.label+' → '+r.links.join(', '))
+ for(const w of b.walls.filter(w=>w.f===f)){
+ add(plan,'line',{x1:w.x,y1:w.y,x2:w.xx,y2:w.yy,stroke:'#203738','stroke-width':w.w})
+ for(const gap of w.openings){
+ const dx=gap.horizontal?gap.len/2:0, dy=gap.horizontal?0:gap.len/2
+ add(plan,'line',{x1:gap.x-dx,y1:gap.y-dy,x2:gap.x+dx,y2:gap.y+dy,stroke:gap.door?'#f5eee0':'#4097b5','stroke-width':w.w+.05})
+ }}
+ for(const s of b.stairs.filter(s=>s.f===f))for(let j=0;j<14;j++)add(plan,'rect',{x:s.x,y:s.y+j*s.h/14,width:s.w,height:s.h/18,fill:'#778887'})
+ for(const v of b.clearance.filter(d=>d.f===f)){
+ add(plan,'rect',{x:-v.w/2,y:-v.h/2,width:v.w,height:v.h,transform:'translate('+v.x+' '+v.y+') rotate('+v.a+')',fill:'#a5c4b8',stroke:'#548a76','stroke-width':.035})
+ add(plan,'circle',{cx:v.ux,cy:v.uy,r:.35,fill:'none',stroke:'#548a76','stroke-width':.045,'stroke-dasharray':'.12,.08'})
+ }
+ for(const o of b.objects.filter(o=>o.f===f))add(plan,'circle',{cx:o.x,cy:o.y,r:o.key ? .18 : .13,fill:o.key?'#c35a21':'#548a76'},o.label+' '+o.key)
+ for(const r of rooms){
+ const label=r.label.split(' · ').pop()
+ add(plan,'text',{x:r.x+r.w/2,y:r.y+r.h/2,fill:'#25413e','text-anchor':'middle','font-size':Math.min(.45,r.w*1.65/label.length),'font-weight':550}).textContent=label
+ }
+}
+text('meta','Semilla '+data.seed+' · revisión '+data.revision)
+data.areas.forEach((a,i)=>$('area').add(new Option(a.name,i)))
+$('area').onchange=e=>district(+e.target.value)
+$('level').onchange=floor
+$('lookup').onsubmit=e=>{e.preventDefault();for(const [i,a] of data.areas.entries()){const b=a.buildings.findIndex(x=>x.id===$('key').value.trim());if(b>=0)return district(i,b)}text('info','Este ID queda fuera de los distritos incluidos.')}
+district(Math.max(0,data.areas.findIndex(a=>a.name==='Weavers Cross')))
+</script></html>

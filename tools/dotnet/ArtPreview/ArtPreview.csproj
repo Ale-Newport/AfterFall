@@ -16,6 +16,9 @@
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/Art/**/*.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="BasinCensus.cs" />
+    <Compile Include="Diversity.cs" />
+    <Compile Include="AtlasInspection.cs" />
+    <None Update="Atlas.html" CopyToOutputDirectory="PreserveNewest" />
     <Compile Include="BasinSurvey.cs" />
   </ItemGroup>
   <ItemGroup>

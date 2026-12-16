@@ -33,6 +33,20 @@ Baseline at dedb145, December 16, 2026. “Partial” means that further impleme
 | Community facilities and parks | Give public space a frontage and leave water corridors open | City parks, water tests | 93, 94 need street review |
 | Rural transition | Preserve open farmland and tracks | Biomes and villages | Harrowgate stop |
 
+## Inspect the eleven new districts
+
+Start a new version-three game in Creative and select a named district in the travel list. The new contract selects revision 2. Continue older games through Load to keep revision 0 or 1, including unrevealed areas. [Geographic input and licences](../../tools/geography/README.md) cover the frozen package.
+
+```sh
+dotnet build tools/dotnet/ArtPreview -c Release --no-restore
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll atlas Builds/Cartografia/Revision2 20261107 2
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll diversity Logs/astra-survey 20261107 2
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll census Logs/astra-survey 20261107 2
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll survey Logs/astra-survey 20261107 2
+```
+
+Open `Builds/Cartografia/Revision2/atlas.html` locally. Pick a district, select a footprint and change floors. The lookup accepts a plan ID from one of these districts. Door coordinates and provenance appear alongside the plan. Hover a room to see its links. The exported sector view includes only buildings of the selected district and the streets owned by its sector. The game supplies the surrounding world.
+
 ## Inspect the map
 
 ```sh
@@ -54,4 +68,4 @@ The original suburban layout repeated one 10.8 × 9 m footprint on 527,961 place
 
 The revised basin generated 909,655 placements. Its most common footprint appeared 121,775 times, or 13.4% of the total. The same systematic sample of 129 plans now contains 2,198 rooms, all reachable in the domain graph. The named-settlement sample covered 30 plans and 1,410 rooms. These checks cover the generator and its geometry. Street-level appearance, uninterrupted long-distance play and per-district navigation need additional physical visits.
 
-The next architectural milestone is a furnished city block with a mix of townhouses, shops and flats opening onto the same pavement. Check entry from the street, usable storage and travel between floors in the player before extending that template.
+Weavers Cross is the revision-two reference for the mixed block. The previous counts above apply to revision one.
