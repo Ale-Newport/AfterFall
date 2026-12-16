@@ -111,29 +111,41 @@ namespace Afterfall.Domain.World
                     }
                     switch (use)
                     {
-                        case "Kitchen": case "Pantry":
+                        case "Kitchen":
+                        case "Pantry":
                             Store("cold", "fridge", "fridge", left + .6f, flank, 90);
                             Store("food", "cabinet", "kitchen", right - .6f, flank, 270);
                             Decor(p, f, "kitchen", mid, back, face);
                             break;
-                        case "Washrooms": case "Changing":
+                        case "Washrooms":
+                        case "Changing":
                             Store("basin", "sink", "bathroom", left + .6f, flank, 90);
                             Decor(p, f, "toilet", left + 1.2f, back, face);
                             if (use == "Changing") Store("lockers", "locker", "wardrobe", right - .6f, flank, 270);
                             else Decor(p, f, "toilet", right - 1.2f, back, face);
                             break;
-                        case "Café": case "Dining": case "Restaurant": case "Break room":
+                        case "Café":
+                        case "Dining":
+                        case "Restaurant":
+                        case "Break room":
                             Decor(p, f, "dining", left + 2, flank, 0);
                             Decor(p, f, "dining", right - 2, back - sign * 1.7f, 90);
                             Store("bar", "counter", "counter", mid, back, face);
                             break;
-                        case "Bunks": case "Ward": case "Treatment": case "Clinic": case "Custody":
+                        case "Bunks":
+                        case "Ward":
+                        case "Treatment":
+                        case "Clinic":
+                        case "Custody":
                             Fixture(p, key + "bed", f, "bed_double", left + 1.5f, back - sign, face);
                             Store("drawer", "drawers", "general", right - .6f, flank, 270);
                             if (use == "Treatment" || use == "Ward" || use == "Clinic")
                                 Store("supplies", "medcab", "medical", right - .4f, back - sign, 270);
                             break;
-                        case "Waiting": case "Classroom": case "Council": case "Reading":
+                        case "Waiting":
+                        case "Classroom":
+                        case "Council":
+                        case "Reading":
                             for (int row = 0; row < 2; row++)
                                 foreach (float x in new[] { left + 1.6f, right - 1.6f })
                                 {
@@ -143,14 +155,25 @@ namespace Afterfall.Domain.World
                                 }
                             Store("reading", "bookshelf", "study", mid, back, face);
                             break;
-                        case "Loading": case "Equipment": case "Maintenance": case "Supply": case "Plant":
-                        case "Baggage": case "Stock":
+                        case "Loading":
+                        case "Equipment":
+                        case "Maintenance":
+                        case "Supply":
+                        case "Plant":
+                        case "Baggage":
+                        case "Stock":
                             Store("goods", "crate", "workshop", left + 1.4f, flank, 90);
                             Store("rack", "shelf", "store", mid, back, face);
                             Store("tools", "toolbox", "toolbox", right - 1f, flank, 270);
                             break;
-                        case "Electronics": case "Furniture": case "Outfitters": case "Bookshop": case "Grocer":
-                        case "Pharmacy": case "Hardware": case "Library":
+                        case "Electronics":
+                        case "Furniture":
+                        case "Outfitters":
+                        case "Bookshop":
+                        case "Grocer":
+                        case "Pharmacy":
+                        case "Hardware":
+                        case "Library":
                             Store("till", "counter", "counter", right - 1.6f, flank, 180 - face);
                             string table = use == "Pharmacy" ? "medical" : use == "Hardware" ? "workshop" :
                                 use == "Electronics" ? "electrical_minor" : use == "Outfitters" ? "wardrobe" :

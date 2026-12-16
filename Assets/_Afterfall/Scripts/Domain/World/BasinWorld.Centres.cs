@@ -38,8 +38,11 @@ namespace Afterfall.Domain.World
             Front(c, "kesselmouth", mid + along * 22, yaw, "midrise", 21.6f, 16.2f, 4, Programme.Flats, key + "flats");
             // The opposite side stays open as a communal green.
             Vec3 green = centre + inside * 7;
-            c.Props.Add(new PropPlacement { Kind = "city_park", Position = G(green.X, green.Z),
-                Size = new Vec3(36, 0, 22), Yaw = yaw });
+            c.Props.Add(new PropPlacement
+            {
+                Kind = "city_park", Position = G(green.X, green.Z),
+                Size = new Vec3(36, 0, 22), Yaw = yaw
+            });
             return true;
         }
 

@@ -56,9 +56,12 @@ namespace Afterfall.Domain.World
                             var area = new District { Id = (records == null ? "centre_" : "atlas_") + key, Centre = G(px, pz), Records = records };
                             _districts.Add(area);
                             // Arrivals stand on the perimeter pavement, clear of the fitted envelopes.
-                            _layout.Pois.Add(new PoiInfo { Id = area.Id, Kind = "district", Name = name,
+                            _layout.Pois.Add(new PoiInfo
+                            {
+                                Id = area.Id, Kind = "district", Name = name,
                                 Center = G(px, pz - Perimeter + 5f), Radius = 240, Risk = "Medium",
-                                Description = "A neighbourhood of Kesselmouth." });
+                                Description = "A neighbourhood of Kesselmouth."
+                            });
                             return;
                         }
             }
@@ -118,8 +121,11 @@ namespace Afterfall.Domain.World
         private void AddStreet(ChunkContent c, Vec3 a, Vec3 b, float width, string type, long way = 0, bool forward = false)
         {
             if (Vec3.DistanceXZ(a, b) < 0.09f) return;
-            var street = new RoadPath { Width = width, StreetClass = type, HasPavements = width >= 5f && (type == "collector" || way != 0),
-                SourceWay = way, OneWay = forward, Paved = type != "track" };
+            var street = new RoadPath
+            {
+                Width = width, StreetClass = type, HasPavements = width >= 5f && (type == "collector" || way != 0),
+                SourceWay = way, OneWay = forward, Paved = type != "track"
+            };
             street.Points.Add(G(a.X, a.Z));
             street.Points.Add(G(b.X, b.Z));
             c.Streets.Add(street);

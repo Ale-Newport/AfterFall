@@ -175,7 +175,7 @@ namespace Afterfall.Tests
                 Assert.AreEqual(roads, layout.Roads.Count);
                 Assert.AreEqual(bytes, layout.DescriptorBytes);
                 Assert.IsNull(layout.GetChunk(x, z));
-                var next = layout.EnsureChunk(x,z);
+                var next = layout.EnsureChunk(x, z);
                 var same = next.Blocks.Single(o => BuildingPlans.CityBlockPlanId(o) == placed.Plan.Id);
                 game.City.SeedFloors(BuildingPlans.PlaceCityBlock(same), 0, 0);
                 Assert.IsTrue(game.World.Structures.Values.Single(o => o.SeedKey == key).DoorOpen);

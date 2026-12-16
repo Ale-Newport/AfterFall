@@ -429,7 +429,7 @@ namespace Afterfall.Domain.World
                 // The skyline view can own a sector until its nearest corner is 3 km away.
                 if (distance > 3400f) candidates.Add((distance, entry.Key));
             }
-            candidates.Sort((a,b) => b.Distance != a.Distance ? b.Distance.CompareTo(a.Distance) : a.Key.CompareTo(b.Key));
+            candidates.Sort((a, b) => b.Distance != a.Distance ? b.Distance.CompareTo(a.Distance) : a.Key.CompareTo(b.Key));
             var removedPlans = new HashSet<PlacedPlan>();
             int removed = 0;
             foreach (var candidate in candidates)

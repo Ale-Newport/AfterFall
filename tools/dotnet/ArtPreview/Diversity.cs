@@ -35,7 +35,7 @@ internal static class Diversity
             {
                 var a = Rotate(x, z);
                 var b = Rotate(u, v);
-                return $"{f}:{Math.Min(a.X,b.X)},{Math.Min(a.Z,b.Z)},{Math.Max(a.X,b.X)},{Math.Max(a.Z,b.Z)}";
+                return $"{f}:{Math.Min(a.X, b.X)},{Math.Min(a.Z, b.Z)},{Math.Max(a.X, b.X)},{Math.Max(a.Z, b.Z)}";
             }
             var rooms = graph.Rooms.Select(r => Box(r.Floor, r.X0, r.Z0, r.X1, r.Z1)).Append("street").ToArray();
             var links = new List<string>();
@@ -44,7 +44,7 @@ internal static class Diversity
                 {
                     if (link.To <= i) continue;
                     string a = rooms[i], b = rooms[link.To];
-                    if (string.CompareOrdinal(a,b) > 0) (a,b) = (b,a);
+                    if (string.CompareOrdinal(a, b) > 0) (a, b) = (b, a);
                     links.Add(a + "/" + link.Via + "/" + b);
                 }
             string core = plan.Lift + "/" + Sorted(plan.Stairs.Select(s =>
@@ -53,7 +53,7 @@ internal static class Diversity
             string face = Hash(Sorted(plan.Walls.Where(w => w.Exterior).SelectMany(w => w.Openings.Select(o =>
             {
                 BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
-                return $"{w.Floor}/{o.Kind}/{Rotate(x,z)}/{Grid(o.Width)}";
+                return $"{w.Floor}/{o.Kind}/{Rotate(x, z)}/{Grid(o.Width)}";
             }))));
             layouts.Add(layout);
             faces.Add(face);
@@ -71,7 +71,7 @@ internal static class Diversity
         // A full spatial lattice, plus every imported district. Never integrate the world into the session.
         var sectors = new HashSet<(int X, int Z)>();
         for (int z = 1; z < world.ChunksAcross; z += 6)
-            for (int x = 1; x < world.ChunksAcross; x += 6) sectors.Add((x,z));
+            for (int x = 1; x < world.ChunksAcross; x += 6) sectors.Add((x, z));
         foreach (var p in world.Pois.Where(p => p.Id.StartsWith("atlas_", StringComparison.Ordinal) || p.Id.StartsWith("centre_", StringComparison.Ordinal)))
             sectors.Add((WorldLayout.ChunkOf(p.Center.X), WorldLayout.ChunkOf(p.Center.Z)));
         Parallel.ForEach(sectors, new ParallelOptions { MaxDegreeOfParallelism = 4 }, sector =>
@@ -89,15 +89,15 @@ internal static class Diversity
         var sorted = rows.OrderBy(r => r.Id, StringComparer.Ordinal).ToList();
         var valid = sorted.Where(r => r.Errors.Length == 0).ToList();
         if (sorted.Select(r => r.Id).Distinct().Count() != sorted.Count) throw new InvalidDataException("Duplicate placed plan");
-        using var csv = new StreamWriter(Path.Combine(directory,"signatures.tsv"));
+        using var csv = new StreamWriter(Path.Combine(directory, "signatures.tsv"));
         csv.WriteLine("plan\tfootprint\tlayout\tfacade\tcombined\trooms\tissues");
         foreach (var r in sorted) csv.WriteLine($"{r.Id}\t{r.Footprint}\t{r.Interior}\t{r.Facade}\t{r.Combined}\t{r.Rooms}\t{r.Errors}");
-        using var output = new StreamWriter(Path.Combine(directory,"DIVERSITY.md"));
+        using var output = new StreamWriter(Path.Combine(directory, "DIVERSITY.md"));
         void Log(string line) { Console.WriteLine(line); output.WriteLine(line); }
         var groups = valid.GroupBy(r => r.Combined).OrderByDescending(g => g.Count()).ToList();
         Log($"# Placed plans, seed {seed}, parcel revision {revision}\n");
         Log($"Sampled {sectors.Count} sectors at stride six from (1,1), plus imported and civic districts included in that total. " +
-            $"Validated {valid.Count} of {rows.Count} plans. Excluded {rows.Count-valid.Count} failures from all signature counts. " +
+            $"Validated {valid.Count} of {rows.Count} plans. Excluded {rows.Count - valid.Count} failures from all signature counts. " +
             "The legacy prop shells are outside this sample. Each placement counts once regardless of the number of dwellings.\n");
         Log($"Distinct footprints {valid.Select(v => v.Footprint).Distinct().Count()}, interiors {valid.Select(v => v.Interior).Distinct().Count()}, " +
             $"facades {valid.Select(v => v.Facade).Distinct().Count()}, combined {groups.Count}.\n");

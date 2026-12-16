@@ -246,7 +246,8 @@ namespace Afterfall.Domain.World
                         {
                             switch (p.Use)
                             {
-                                case Programme.Hotel: case Programme.Hostel:
+                                case Programme.Hotel:
+                                case Programme.Hostel:
                                     uses[f] = f == 0 ? FloorUse.Lobby : f == 1 ? FloorUse.Cafe : FloorUse.Hotel;
                                     break;
                                 case Programme.Pub: uses[f] = f == 0 ? FloorUse.Cafe : FloorUse.Flats; break;
