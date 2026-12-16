@@ -67,6 +67,12 @@ namespace Afterfall.Presentation.UI
             zoomRow.Add(UiKit.Btn("Whole map", FitAll, "btn--small"));
             _zoomInfo = side.Put(UiKit.Text("", "muted"));
             _cursorInfo = side.Put(UiKit.Text("", "muted"));
+            if (gc.Session.World.Settings.BasinParcelRevision >= 2)
+            {
+                side.Add(UiKit.Text("Map data © OpenStreetMap contributors, Overture Maps and Microsoft ML Buildings · ODbL 1.0", "muted", "wrap"));
+                side.Add(UiKit.Btn("Map sources and licences", () => Application.OpenURL(
+                    "https://github.com/Ale-Newport/AfterFall/tree/main/tools/geography"), "btn--small"));
+            }
 
             side.Add(UiKit.Text("Waypoint", "subtitle"));
             _waypointInfo = side.Put(UiKit.Text("", "wrap"));

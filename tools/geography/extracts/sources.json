@@ -1,0 +1,156 @@
+{
+  "market": {
+    "place": "York, Micklegate",
+    "bbox": [
+      -1.0907,
+      53.9554,
+      -1.0847,
+      53.959
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0907,53.9554,-1.0847,53.959",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "market.building.gz": "8c9396d71f52d5a0bd3a1d7b20e5979c3a75a3b73786af762575f0d66041877b",
+      "market.building_part.gz": "5d31cb12cf0eca8ae49f23019df88a71603ac0e24e0b354cb93f2b2b2f341429",
+      "market.osm.gz": "397dfc2d2698d37871dd44fafa1fc19edaf0c4d3e0ea889b043e19e2257ad273"
+    },
+    "extracts": {
+      "market.building.gz": "8c9396d71f52d5a0bd3a1d7b20e5979c3a75a3b73786af762575f0d66041877b",
+      "market.building_part.gz": "5d31cb12cf0eca8ae49f23019df88a71603ac0e24e0b354cb93f2b2b2f341429",
+      "market.osm.gz": "e182f1043911d3d157258f75c4a9513dd29b02d55957ade44967c93990a047cf"
+    }
+  },
+  "row": {
+    "place": "York, South Bank",
+    "bbox": [
+      -1.0916,
+      53.9446,
+      -1.0856,
+      53.9482
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0916,53.9446,-1.0856,53.9482",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "row.building.gz": "908994e7effc61e4a41460a3a1960f9ee4f3caf78b35afc7c2bef57d42d28a7c",
+      "row.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "row.osm.gz": "50339d7b5da1796d348e7b203f9e541039ea9352ffcfe724f49ad80e8970c220"
+    },
+    "extracts": {
+      "row.building.gz": "908994e7effc61e4a41460a3a1960f9ee4f3caf78b35afc7c2bef57d42d28a7c",
+      "row.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "row.osm.gz": "feec9b8a367f9f85b3d0743ddb7ccf989965755eb8e1deec63d7fec0834f2301"
+    }
+  },
+  "garden": {
+    "place": "York, Heworth",
+    "bbox": [
+      -1.0586,
+      53.9664,
+      -1.0526,
+      53.97
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0586,53.9664,-1.0526,53.97",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "garden.building.gz": "f31017e8f7b3959cacedcc7a48580862a5011117c675b5ca51eb046495e7abd9",
+      "garden.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "garden.osm.gz": "68b2da252ea0f9542fe956b2961d159efbbdc6966014f8de5ac18ff1e575f90a"
+    },
+    "extracts": {
+      "garden.building.gz": "f31017e8f7b3959cacedcc7a48580862a5011117c675b5ca51eb046495e7abd9",
+      "garden.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "garden.osm.gz": "45154a2ea555e349e8879cc6b607fd80225a55cf9244efe6cb5d642379e4c4b3"
+    }
+  },
+  "green": {
+    "place": "Haxby",
+    "bbox": [
+      -1.0769,
+      54.0149,
+      -1.0709,
+      54.0185
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.0769,54.0149,-1.0709,54.0185",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "green.building.gz": "f31e0eb17b7257dd5ffd54e3d9d4e87b243401181cecdc2d65c1eabed7713cbe",
+      "green.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "green.osm.gz": "512ff0558999f473ccb14ceca397bc290045c30bf9fc68ba1c9f2f698626a1a3"
+    },
+    "extracts": {
+      "green.building.gz": "f31e0eb17b7257dd5ffd54e3d9d4e87b243401181cecdc2d65c1eabed7713cbe",
+      "green.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "green.osm.gz": "028a3e57fef92f888045c2528168a694d42e9b76fc93a375f2395e2e08f2c580"
+    }
+  },
+  "works": {
+    "place": "York, Clifton Moor",
+    "bbox": [
+      -1.1025,
+      53.9857,
+      -1.0965,
+      53.9893
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.1025,53.9857,-1.0965,53.9893",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "works.building.gz": "0de1317c6056c5f87287efafe0b63fcdfd9fff7c7f4509b07d826805e1ff80ca",
+      "works.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "works.osm.gz": "b47919aba6ca87e08ce18f3c531330e1043a22b76b71f56a58a8f05367228f60"
+    },
+    "extracts": {
+      "works.building.gz": "0de1317c6056c5f87287efafe0b63fcdfd9fff7c7f4509b07d826805e1ff80ca",
+      "works.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "works.osm.gz": "7ecd300570d8cbae0305f0a097b7d4a79135065d20082bfc8b18f040a27ec7d7"
+    }
+  },
+  "quay": {
+    "place": "Whitby, West Cliff",
+    "bbox": [
+      -0.6243,
+      54.4858,
+      -0.6183,
+      54.4894
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-0.6243,54.4858,-0.6183,54.4894",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "quay.building.gz": "114b7c1fdb49322caca4be76dfc46da6065b6a7a6ffc4f711b04acd90819f733",
+      "quay.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "quay.osm.gz": "edefa3e2fd2ac5b925d00d83a896602a3453eb41da79b3e860796761c0b1dde2"
+    },
+    "extracts": {
+      "quay.building.gz": "114b7c1fdb49322caca4be76dfc46da6065b6a7a6ffc4f711b04acd90819f733",
+      "quay.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "quay.osm.gz": "2c4ac02056f4b4420b781c42f730edfa595447d3137c6ef2403ba6fb598bf291"
+    }
+  },
+  "fields": {
+    "place": "Askham Richard",
+    "bbox": [
+      -1.1936,
+      53.9231,
+      -1.1876,
+      53.9267
+    ],
+    "osm": "https://api.openstreetmap.org/api/0.6/map?bbox=-1.1936,53.9231,-1.1876,53.9267",
+    "date": "2026-12-16",
+    "release": "2026-11-18.0",
+    "sha256": {
+      "fields.building.gz": "c52ab32fab30b642bc881075c8abeb051c1ac10742ab2f84b72a50fbdcec9c24",
+      "fields.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fields.osm.gz": "c87b6787ba39c6d8d911d668180b5e024e2e5ff639d137cada9703ed1832e0dc"
+    },
+    "extracts": {
+      "fields.building.gz": "c52ab32fab30b642bc881075c8abeb051c1ac10742ab2f84b72a50fbdcec9c24",
+      "fields.building_part.gz": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "fields.osm.gz": "5ea90b5c91bec9ff4984be17fa948c6943a292324623ba6149dc1cdfe54372dc"
+    }
+  }
+}

@@ -153,6 +153,7 @@ namespace Afterfall.Domain.World
         {
             public int A, B;
             public float Length, Cost;
+            public bool OneWay;
 
             /// <summary>Part of the world's fixed road network (not a street of a generated chunk).</summary>
             public bool Major;
@@ -195,7 +196,7 @@ namespace Afterfall.Domain.World
             for (int r = 0; r < roads.Count; r++)
             {
                 RoadPath road = roads[r];
-                if (road.Rail || road.Points.Count < 2) continue;
+                if (road.Rail || road.FootOnly || road.Points.Count < 2) continue;
                 for (int i = 0; i + 1 < road.Points.Count; i++)
                 {
                     Vec3 a = road.Points[i], b = road.Points[i + 1];
@@ -280,7 +281,7 @@ namespace Afterfall.Domain.World
                 {
                     int n = net.NodeFor(chain[k].P);
                     if (n == prev) continue;
-                    net.AddEdge(prev, n, s.Factor, s.Major);
+                    net.AddEdge(prev, n, s.Factor, s.Major, roads[s.Road].OneWay);
                     prev = n;
                 }
             }
@@ -288,14 +289,14 @@ namespace Afterfall.Domain.World
             return net;
         }
 
-        private void AddEdge(int a, int b, float factor, bool major)
+        private void AddEdge(int a, int b, float factor, bool major, bool oneWay = false)
         {
             if (a == b) return;
             foreach (int e in _adjacent[a])
                 if (_edges[e].A == b || _edges[e].B == b) return;
             float length = Vec3.DistanceXZ(_nodes[a], _nodes[b]);
             int id = _edges.Count;
-            _edges.Add(new Edge { A = a, B = b, Length = length, Cost = length * factor, Major = major });
+            _edges.Add(new Edge { A = a, B = b, Length = length, Cost = length * factor, Major = major, OneWay = oneWay });
             _adjacent[a].Add(id);
             _adjacent[b].Add(id);
             Insert(_edgeGrid, _nodes[a], _nodes[b], 0f, id);
@@ -443,6 +444,7 @@ namespace Afterfall.Domain.World
                     for (int j = 0; j < goals.Count; j++)
                     {
                         if (starts[i].Edge != goals[j].Edge) continue;
+                        if (_edges[starts[i].Edge].OneWay && starts[i].T > goals[j].T) continue;
                         float c = (starts[i].Distance + goals[j].Distance) * OffRoadFactor + Math.Abs(goals[j].T - starts[i].T) * _edges[starts[i].Edge].Cost;
                         if (c >= best) continue;
                         best = c;
@@ -535,7 +537,7 @@ namespace Afterfall.Domain.World
                     if (!finish.TryGetValue(node, out (float Cost, int Access) had) || c < had.Cost) finish[node] = (c, j);
                 }
                 Finish(g.A, off + goals[j].T * g.Cost);
-                Finish(g.B, off + (1f - goals[j].T) * g.Cost);
+                if (!g.OneWay || goals[j].T == 1f) Finish(g.B, off + (1f - goals[j].T) * g.Cost);
             }
             var open = new MinHeap();
             int[] seeds = seededBy;
@@ -550,7 +552,7 @@ namespace Afterfall.Domain.World
                     seeds[node] = i;
                     open.Push(c + Vec3.DistanceXZ(_nodes[node], to), node);
                 }
-                Seed(s.A, off + starts[i].T * s.Cost);
+                if (!s.OneWay || starts[i].T == 0f) Seed(s.A, off + starts[i].T * s.Cost);
                 Seed(s.B, off + (1f - starts[i].T) * s.Cost);
             }
             while (open.Count > 0)
@@ -569,6 +571,7 @@ namespace Afterfall.Domain.World
                 foreach (int e in _adjacent[node])
                 {
                     Edge ed = _edges[e];
+                    if (ed.OneWay && ed.B == node) continue;
                     int other = ed.A == node ? ed.B : ed.A;
                     if (closed[other]) continue;
                     float c = here + ed.Cost;

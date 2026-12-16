@@ -87,6 +87,7 @@ namespace Afterfall.Domain.World
             DefineRoads();
             _layout.IndexWater();
             DefineStations();
+            if (_parcelRevision >= 2) DefineAtlas();
             CopyRegion(new ChunkContent(0, 0)); // builds the per-chunk buckets now, so worker threads only read them
         }
 

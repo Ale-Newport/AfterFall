@@ -13,7 +13,7 @@ Baseline at dedb145, December 16, 2026. “Partial” means that further impleme
 | 1–2 Repository and audit | Sufficient | main, Unity 6000.3.28f1, URP 17.3.0, AI Navigation 2.0.14, Input 1.19.0, Newtonsoft 3.2.2. Release player matches the asset tree. |
 | 3 Town12 | Absent | See reference matrix below. No Unreal content imported. |
 | 4 Region | Partial | BasinWorld.DefinePlaces, CityDistricts and GenerateRegion retain the named settlements, Greater Millbrook and landscapes. Local service demand and transit links need work. |
-| 5 Geographic data | Absent | No source geometry on the legacy grid. |
+| 5 Geographic data | Absent | Revision 2 adds [seven recuts](../../tools/geography/README.md) to the legacy grid. Three seeds validated. Physical inspection is separate. |
 | 6–7 Streets and land | Partial | BasinWorld.City solves warped 104 m cells, rings and radial roads. Repeated rows, gaps, no cadastral boundaries. Rail stations use sampled track positions. |
 | 8–10 Building and furniture | Partial | ShapeOf and PlaceCityBlock already build accessible plans on demand. The comment about a few enterable facades is obsolete. Legacy PropBuilder cottages have separate geometry. Door clearance and use areas need physical checks. |
 | 11 Special uses | Partial | Flats, station, supermarket, shop, warehouse, church, clinic and hotel floors exist at differing detail. No verified hospital, mall, airport, civic or emergency programme. |

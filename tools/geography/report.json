@@ -1,0 +1,84 @@
+{
+  "market": {
+    "grade_separated": 35,
+    "blocks": 25,
+    "edges": 450,
+    "parts": 5,
+    "source": 133,
+    "boundary_or_small": 47,
+    "ancillary": 2,
+    "duplicates": 1,
+    "placed": 27,
+    "reduced": 11,
+    "shape_or_access": 6,
+    "clusters": 65,
+    "no_fit": 32
+  },
+  "row": {
+    "blocks": 40,
+    "edges": 131,
+    "source": 291,
+    "boundary_or_small": 59,
+    "ancillary": 51,
+    "placed": 31,
+    "reduced": 7,
+    "shape_or_access": 1,
+    "clusters": 115,
+    "no_fit": 83
+  },
+  "garden": {
+    "blocks": 13,
+    "edges": 197,
+    "source": 357,
+    "boundary_or_small": 84,
+    "ancillary": 5,
+    "placed": 61,
+    "reduced": 1,
+    "clusters": 185,
+    "no_fit": 124
+  },
+  "green": {
+    "grade_separated": 1,
+    "blocks": 15,
+    "edges": 314,
+    "source": 263,
+    "boundary_or_small": 77,
+    "ancillary": 6,
+    "placed": 52,
+    "reduced": 4,
+    "clusters": 170,
+    "no_fit": 118
+  },
+  "works": {
+    "blocks": 23,
+    "edges": 281,
+    "source": 67,
+    "boundary_or_small": 25,
+    "placed": 33,
+    "reduced": 2,
+    "clusters": 41,
+    "no_fit": 8
+  },
+  "quay": {
+    "grade_separated": 5,
+    "blocks": 21,
+    "edges": 230,
+    "source": 157,
+    "boundary_or_small": 40,
+    "ancillary": 1,
+    "placed": 29,
+    "reduced": 4,
+    "shape_or_access": 1,
+    "clusters": 97,
+    "no_fit": 67
+  },
+  "fields": {
+    "blocks": 2,
+    "edges": 9,
+    "source": 1,
+    "boundary_or_small": 1,
+    "clusters": 0,
+    "no_fit": 0
+  },
+  "sha256": "3a2409642fe226affe390a7a168007b513b8644f3ec94ea91377d5aa40977559"
+}

@@ -178,6 +178,9 @@ namespace Afterfall.Domain.World
         /// <summary>For planned multi-storey buildings: the <see cref="BuildingPlan"/> id the shell is built from.</summary>
         public string PlanId { get; set; } = "";
 
+        /// <summary>Provenance of a fitted envelope. Other building generators leave it unset.</summary>
+        public FrontageParcel Parcel { get; set; }
+
         /// <summary>Tilt in degrees, positive when the +Z end is higher (bridges between banks of different height).</summary>
         public float Pitch { get; set; }
     }
@@ -190,6 +193,11 @@ namespace Afterfall.Domain.World
         /// <summary>A railway line (ballast and track) rather than a road.</summary>
         public bool Rail { get; set; }
         public bool HasPavements { get; set; }
+        public string StreetClass { get; set; } = "";
+        public long SourceWay { get; set; }
+        public bool OneWay { get; set; }
+        public bool FootOnly => StreetClass == "footway" || StreetClass == "pedestrian" ||
+            StreetClass == "path" || StreetClass == "cycleway" || StreetClass == "entrance";
     }
 
     /// <summary>A river: a centre line whose points carry the water surface height (falling downstream) and a width.</summary>

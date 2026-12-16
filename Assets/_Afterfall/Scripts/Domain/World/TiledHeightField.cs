@@ -55,7 +55,7 @@ namespace Afterfall.Domain.World
         public List<RoadPath> Streets { get; } = new List<RoadPath>();
         public List<PlacedPlan> Plans { get; } = new List<PlacedPlan>();
 
-        /// <summary>Simple city buildings (blocks, terraces, towers) drawn merged per chunk, never entered.</summary>
+        /// <summary>City descriptors merged at distance and materialised as individual buildings near the player.</summary>
         public List<PropPlacement> Blocks { get; } = new List<PropPlacement>();
 
         public static long ChunkKey(int x, int z) => ((long)x << 32) ^ (uint)z;

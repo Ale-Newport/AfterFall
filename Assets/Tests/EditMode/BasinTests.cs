@@ -79,6 +79,38 @@ namespace Afterfall.Tests
             Assert.Throws<SaveCorruptException>(() => WorldStateMapper.FromDto(dto, TestSupport.Content, new List<string>()));
         }
 
+        [TestCase(Seed)]
+        [TestCase(737)]
+        [TestCase(47317)]
+        public void Basin_Atlas_FitsOneOwnerWithReachableFrontages(int seed)
+        {
+            var layout = WorldGenerator.Generate(seed, 3);
+            var districts = layout.Pois.Where(p => p.Id.StartsWith("atlas_", StringComparison.Ordinal)).ToList();
+            Assert.AreEqual(7, districts.Count);
+            var plans = new HashSet<string>();
+            var errors = new List<string>();
+            foreach (var poi in districts)
+            {
+                var chunk = layout.EnsureChunk(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z));
+                var buildings = chunk.Blocks.Where(b => b.Parcel != null).ToList();
+                TestContext.WriteLine($"{poi.Name} {chunk.X},{chunk.Z}: {buildings.Count} fitted buildings");
+                Assert.IsTrue(chunk.Streets.Any(r => r.SourceWay != 0));
+                foreach (var b in buildings)
+                {
+                    var plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                    Assert.IsTrue(plans.Add(plan.Id));
+                    Assert.AreEqual(poi.Id, b.PoiId);
+                    Assert.IsFalse(layout.CoarseWaterAt(b.Position.X, b.Position.Z, out _));
+                    Assert.IsTrue(chunk.Streets.Any(r => r.SourceWay == b.Parcel.FrontageWay &&
+                        WorldLayout.DistanceToSegmentXZ(b.Parcel.Access.X, b.Parcel.Access.Z, r.Points[0], r.Points[1], out _) < 0.02f));
+                    foreach (string error in BuildingPlanValidator.Check(plan)) errors.Add($"{plan.Id} {error}");
+                }
+            }
+            Assert.AreEqual(233, plans.Count);
+            Assert.AreEqual(0, errors.Count, string.Join("\n", errors.Take(6)));
+            Assert.IsFalse(WorldGenerator.Generate(seed, 3, 1).Pois.Any(p => p.Id.StartsWith("atlas_", StringComparison.Ordinal)));
+        }
+
         [Test]
         public void Basin_FullStreamingQueue_ReservesOneRequestForTheDestination()
         {

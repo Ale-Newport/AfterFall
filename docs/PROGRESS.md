@@ -4,6 +4,8 @@
 
 New games select the combined generator, geography, catalogue and data contract in GameSettings. The save envelope remains schema 1. Missing revisions still mean zero. The mapper checks package compatibility before rebuilding any chunks. Four Release tests passed for Cedar Rise, older and unseen sectors, reversed load order and invalid content. See the [acceptance ledger](world/WORLD_MASTER_PLAN.md). The previous reconstruction numbers below describe revision 1.
 
+The [Yorkshire compiler](../tools/geography/README.md) supplies seven bounded district graphs. All 233 fitted envelopes per seed passed BuildingPlanValidator and frontage-to-source checks for 20261107, 737 and 47317. The highway graph excludes foot-only edges. A frontage point on a road alone cannot prove that a player can walk to the door.
+
 ## Kessel Basin reconstruction, December 15, 2026
 
 The production version-three world retains its original settlement, vehicle and inventory keys. Millbrook cottages now have a furnished bedroom and a separate kitchen reachable from the living room. Kesselmouth houses carry roof silhouettes into the skyline and use transparent glazing. The street painter adds pavements, centre lines and crossings. Rural highway and soil materials and eight foliage LOD meshes run through reproducible offline authoring tools.

@@ -10,7 +10,7 @@ namespace Afterfall.Domain.World
     /// city's, and block size grows from ~75 m in the centre to ~125 m in the suburbs. Because the
     /// fields are defined everywhere, every chunk builds the blocks whose centres it holds and they
     /// always meet their neighbours. Each block is towers, mansion blocks, terraces, semi-detached
-    /// houses, docks or a park, by density and district; a few buildings per block can be entered.
+    /// houses, docks or a park, by density and district; close buildings materialise from their plans.
     /// </summary>
     public sealed partial class BasinWorld
     {
@@ -112,6 +112,8 @@ namespace Afterfall.Domain.World
             Street(layout, c, p00, p10, bi, bj, true, arterialV);
             Street(layout, c, p00, p01, bi, bj, false, arterialU);
 
+            // Leave the imported street network and its perimeter clear, including neighbouring owners.
+            if (_parcelRevision >= 2 && Reserved(centre, 315f)) return;
             bool wet = OverWater(centre.X, centre.Z, 30f) || OverWater(p00.X, p00.Z, 6f) || OverWater(p10.X, p10.Z, 6f) || OverWater(p11.X, p11.Z, 6f) || OverWater(p01.X, p01.Z, 6f);
             if (wet) return;
             if (NearRoadExcept(centre.X, centre.Z, 18f)) return; // a ring road or avenue cuts through: leave it open
@@ -293,6 +295,7 @@ namespace Afterfall.Domain.World
             r.Points.Add(G(a.X, a.Z));
             r.Points.Add(G(m.X, m.Z));
             r.Points.Add(G(b.X, b.Z));
+            if (_parcelRevision >= 2 && ClipAtAtlas(c, r)) return;
             c.Streets.Add(r);
         }
 
