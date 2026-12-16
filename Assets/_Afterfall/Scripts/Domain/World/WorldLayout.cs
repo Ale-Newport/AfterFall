@@ -196,6 +196,7 @@ namespace Afterfall.Domain.World
         public string StreetClass { get; set; } = "";
         public long SourceWay { get; set; }
         public bool OneWay { get; set; }
+        public bool Airside => StreetClass == "runway" || StreetClass == "taxiway" || StreetClass == "apron";
         public bool FootOnly => StreetClass == "footway" || StreetClass == "pedestrian" ||
             StreetClass == "path" || StreetClass == "cycleway" || StreetClass == "entrance";
     }
@@ -393,6 +394,68 @@ namespace Afterfall.Domain.World
         public int ChunkVersion { get; private set; }
 
         private int _fixedRoads = -1;
+        public const int DefaultDescriptorLimit = 224;
+        public const long DefaultDescriptorBytes = 48L * 1024 * 1024;
+        public long DescriptorBytes { get; private set; }
+        public int EvictedChunks { get; private set; }
+
+        // Accounting weights include collection overhead and ordinary seed strings. This is a budget
+        // estimate for immutable descriptors only. It is not a measurement of the process heap.
+        private static long Estimate(ChunkContent c)
+        {
+            long bytes = 1024L + (c.Blocks.Count + c.Props.Count) * 192L + c.Nodes.Count * 144L +
+                (c.Containers.Count + c.Fixtures.Count + c.Vehicles.Count + c.Survivors.Count + c.Animals.Count) * 384L +
+                c.ZombieSpawns.Count * 16L;
+            foreach (var road in c.Streets) bytes += 160 + road.Points.Count * 16;
+            foreach (var placed in c.Plans)
+            {
+                var p = placed.Plan;
+                bytes += 1024 + p.Walls.Count * 256L + p.Fixtures.Count * 448L +
+                    (p.Rooms.Count + p.Decor.Count + p.Stairs.Count + p.Holes.Count + p.Rails.Count) * 144L;
+            }
+            return bytes;
+        }
+
+        /// <summary>Release far derived data on the main thread. Active windows outrank the soft limits.</summary>
+        public int TrimDescriptors(Vec3 player, Vec3 camera, int limit = DefaultDescriptorLimit, long bytes = DefaultDescriptorBytes)
+        {
+            if (!IsChunked || (_chunks.Count <= limit && DescriptorBytes <= bytes)) return 0;
+            var candidates = new List<(float Distance, long Key)>();
+            foreach (var entry in _chunks)
+            {
+                ChunkContent c = entry.Value;
+                var centre = new Vec3(c.MinX + ChunkSize / 2, 0, c.MinZ + ChunkSize / 2);
+                float distance = Math.Min(Vec3.DistanceXZ(centre, player), Vec3.DistanceXZ(centre, camera));
+                // The skyline view can own a sector until its nearest corner is 3 km away.
+                if (distance > 3400f) candidates.Add((distance, entry.Key));
+            }
+            candidates.Sort((a,b) => b.Distance != a.Distance ? b.Distance.CompareTo(a.Distance) : a.Key.CompareTo(b.Key));
+            var removedPlans = new HashSet<PlacedPlan>();
+            int removed = 0;
+            foreach (var candidate in candidates)
+            {
+                if (_chunks.Count <= limit * 3 / 4 && DescriptorBytes <= bytes * 3 / 4) break;
+                ChunkContent c = _chunks[candidate.Key];
+                foreach (var p in c.Plans) removedPlans.Add(p);
+                DescriptorBytes -= Estimate(c);
+                _chunks.Remove(candidate.Key);
+                removed++;
+            }
+            if (removed == 0) return 0;
+            // Active city interiors are inserted independently by CityInteriors. Preserve those references.
+            Plans.RemoveAll(removedPlans.Contains);
+            Props.Clear();
+            Nodes.Clear();
+            Containers.Clear();
+            Fixtures.Clear();
+            Vehicles.Clear();
+            ZombieSpawnPoints.Clear();
+            Roads.RemoveRange(_fixedRoads, Roads.Count - _fixedRoads);
+            foreach (ChunkContent c in _chunks.Values) AppendDescriptors(c);
+            EvictedChunks += removed;
+            ChunkVersion++;
+            return removed;
+        }
 
         /// <summary>How many of <see cref="Roads"/> are the world's fixed roads; the streets of generated chunks follow them.</summary>
         public int FixedRoadCount => _fixedRoads < 0 ? Roads.Count : _fixedRoads;
@@ -482,6 +545,15 @@ namespace Afterfall.Domain.World
             long key = c.Key;
             if (_chunks.TryGetValue(key, out ChunkContent existing)) return existing;
             _chunks[key] = c;
+            DescriptorBytes += Estimate(c);
+            AppendDescriptors(c);
+            Plans.AddRange(c.Plans);
+            ChunkVersion++;
+            return c;
+        }
+
+        private void AppendDescriptors(ChunkContent c)
+        {
             Props.AddRange(c.Props);
             Nodes.AddRange(c.Nodes);
             Containers.AddRange(c.Containers);
@@ -490,9 +562,6 @@ namespace Afterfall.Domain.World
             ZombieSpawnPoints.AddRange(c.ZombieSpawns);
             if (_fixedRoads < 0) _fixedRoads = Roads.Count;
             Roads.AddRange(c.Streets);
-            Plans.AddRange(c.Plans);
-            ChunkVersion++;
-            return c;
         }
 
         /// <summary>Height for maps: a cached coarse grid in a chunked world, the real height otherwise.</summary>

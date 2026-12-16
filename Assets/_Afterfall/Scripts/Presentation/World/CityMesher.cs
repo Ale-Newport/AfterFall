@@ -178,7 +178,7 @@ namespace Afterfall.Presentation
         /// </summary>
         private static void StreetFurniture(Kit kit, RoadPath r, Vector3 origin)
         {
-            if (r.FootOnly || (r.SourceWay != 0 && !r.HasPavements)) return;
+            if (r.Airside || r.FootOnly || (r.SourceWay != 0 && !r.HasPavements)) return;
             bool main = r.Width >= 11f;
             int n = 0;
             for (int s = 0; s + 1 < r.Points.Count; s++)

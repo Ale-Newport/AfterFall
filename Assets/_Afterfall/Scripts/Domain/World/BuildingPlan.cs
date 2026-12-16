@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Afterfall.Core;
 
 namespace Afterfall.Domain.World
 {
@@ -101,6 +102,42 @@ namespace Afterfall.Domain.World
 
         /// <summary>Colour variant (fabrics, plants, wood) so the same furniture differs from room to room.</summary>
         public int Variant;
+
+        /// <summary>Dimensions in the local furniture frame. Wall and surface dressing has no collision volume.</summary>
+        public bool TryVolume(out Vec3 size)
+        {
+            switch (Kind)
+            {
+                case "armchair": size = new Vec3(0.9f, 0.85f, 0.85f); return true;
+                case "kitchen": size = new Vec3(1.8f, 0.9f, 0.6f); return true;
+                case "desk": size = new Vec3(1.4f, 0.75f, 0.7f); return true;
+                case "bathtub": size = new Vec3(1.7f, 0.6f, 0.75f); return true;
+                case "pew": size = new Vec3(3.4f, 0.9f, 0.55f); return true;
+                case "altar": size = new Vec3(2.2f, 1.0f, 0.9f); return true;
+                case "pallet": size = new Vec3(1.2f, 1.1f, 1.0f); return true;
+                case "plant": size = new Vec3(0.5f, 1.2f, 0.5f); return true;
+                case "sofa": size = new Vec3(2.0f, 0.85f, 0.85f); return true;
+                case "table": size = new Vec3(1.4f, 0.75f, 0.8f); return true;
+                case "dining": size = new Vec3(1.4f, 0.75f, 1.9f); return true;
+                case "washer": size = new Vec3(0.6f, 0.86f, 0.6f); return true;
+                case "shop_rack": size = new Vec3(2.4f, 1.5f, 0.7f); return true;
+                case "bench": size = new Vec3(1.6f, 0.47f, 0.42f); return true;
+                case "mailboxes": size = new Vec3(1.2f, 1.6f, 0.3f); return true;
+                case "toilet": size = new Vec3(0.42f, 0.72f, 0.66f); return true;
+                case "nightstand": size = new Vec3(0.45f, 0.54f, 0.4f); return true;
+                case "tv": size = new Vec3(1.4f, 0.5f, 0.4f); return true;
+                case "coffee_table": size = new Vec3(1.0f, 0.45f, 0.55f); return true;
+                case "sideboard": size = new Vec3(1.6f, 0.8f, 0.45f); return true;
+                default: size = default; return false;
+            }
+        }
+
+        /// <summary>Standing point 50 cm beyond the front of a free-standing furnishing.</summary>
+        public Vec3 UsePoint()
+        {
+            TryVolume(out Vec3 size);
+            return new Vec3(X, 0, Z) + WorldGenerator.Rotate(new Vec3(0, 0, size.Z * .5f + .5f), Yaw);
+        }
     }
 
     /// <summary>
@@ -118,6 +155,7 @@ namespace Afterfall.Domain.World
         public float FloorHeight = 3.2f;
 
         /// <summary>The outer walls' finish: "brick" (the default), "render", "concrete", "stone" or "corrugated"; and its colour variant.</summary>
+        public Programme Use;
         public string Facade = "brick";
         public int FacadeTint;
         public bool PitchedRoof, HippedRoof;

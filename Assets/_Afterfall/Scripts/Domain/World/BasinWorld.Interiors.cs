@@ -209,6 +209,7 @@ namespace Afterfall.Domain.World
             for (int i = 0; i < c.Blocks.Count; i++)
             {
                 PropPlacement b = c.Blocks[i];
+                if (b.Variant >= 16) continue; // Programme-specific interiors have an assigned street frontage.
                 string uid = $"{(int)Math.Round(b.Position.X)}_{(int)Math.Round(b.Position.Z)}";
                 BuildingPlan plan = null;
                 if (b.Kind == "city_midrise" && b.Size.X >= 16.5f && b.Size.Z >= 12f && flats < 1 && rng.NextFloat() < 0.03f)

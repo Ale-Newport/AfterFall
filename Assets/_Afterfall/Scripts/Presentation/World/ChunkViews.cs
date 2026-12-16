@@ -89,12 +89,16 @@ namespace Afterfall.Presentation
             return v;
         }
 
+        [SerializeField, Range(0.5f, 6f)] private float integrationBudgetMs = 1.8f;
+
         private void Update()
         {
             if (_gc == null || _layout == null) return;
             Vector3 f = Focus();
+            _gc.Session.Streaming.ViewFocus = new Vec3(f.x, f.y, f.z);
             UpdateFar(f);
 
+            float propDeadline = Time.realtimeSinceStartup + integrationBudgetMs / 1000f;
             // Finish at most one prepared city chunk, then a few props, per frame.
             foreach (var kv in _views)
             {
@@ -116,10 +120,9 @@ namespace Afterfall.Presentation
                 break;
             }
             // A chunk's buildings are obstacles (and floors) for the NavMesh once they all stand.
-            float propDeadline = Time.realtimeSinceStartup + 0.003f;
             for (int i = 0; i < 6 && _propQueue.Count > 0; i++)
             {
-                if (i > 0 && Time.realtimeSinceStartup >= propDeadline) break;
+                if (Time.realtimeSinceStartup >= propDeadline) break;
                 int last = _propQueue.Count - 1;
                 (long key, GameObject owner, PropPlacement p) = _propQueue[last];
                 _propQueue.RemoveAt(last);

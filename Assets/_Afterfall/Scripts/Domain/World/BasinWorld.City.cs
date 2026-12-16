@@ -118,6 +118,14 @@ namespace Afterfall.Domain.World
             if (wet) return;
             if (NearRoadExcept(centre.X, centre.Z, 18f)) return; // a ring road or avenue cuts through: leave it open
 
+            if (_parcelRevision >= 2 && density > 0.18f && density < 0.6f && (arterialU || arterialV) &&
+                Mod(bi * 7 + bj * 13, 4) == 1)
+            {
+                Vec3 end = arterialV ? p10 : p01;
+                Vec3 back = arterialV ? p01 : p10;
+                if (MixedFrontage(c, p00, end, back, centre, bi, bj)) return;
+            }
+
             // Dense blocks are halved by a lane (alternating direction), like the small blocks of an old centre.
             if (density > 0.6f)
             {
@@ -221,6 +229,12 @@ namespace Afterfall.Domain.World
                             depth = pattern == 0 ? 10.9f : pattern == 1 ? 9.1f : pattern == 2 ? 12.7f : 10.9f;
                         }
                         else { depth = 8.5f; unit = 11f; }
+                        if (_parcelRevision >= 2 && e >= 1)
+                        {
+                            var plots = DeterministicRandom.Derive(_seed, $"garden:{(int)a.X}:{(int)a.Z}:{e}");
+                            unit = 10.9f + 1.8f * plots.Range(0, 6);
+                            depth = 10.9f + 1.8f * plots.Range(0, 4);
+                        }
                         break;
                 }
                 float setback = streetHalf + (kind == "semis" ? 4.5f : 0.4f);

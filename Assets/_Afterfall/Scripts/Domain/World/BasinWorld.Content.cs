@@ -188,6 +188,9 @@ namespace Afterfall.Domain.World
         private void PopulateVillage(WorldLayout layout, ChunkContent c, Village v, DeterministicRandom rng, ref int containerIndex)
         {
             int count = v.Kind == "town" ? 26 : v.Kind == "village" ? 14 : v.Kind == "outpost" ? 7 : 6;
+            int population = v.Kind == "town" ? (v.Id == "kingsmoor" ? 3200 : 3900) :
+                v.Kind == "village" ? (v.Id == "dunmere" || v.Id == "saltcombe" ? 950 : 650) : 180;
+            if (_parcelRevision >= 2) count = Math.Min(40, 6 + population / 80);
             var placed = new List<(Vec3 P, float R)>();
             int ci = containerIndex;
             for (int attempt = 0; attempt < count * 8 && placed.Count < count; attempt++)
@@ -202,6 +205,14 @@ namespace Afterfall.Domain.World
                 else if (v.Kind == "hamlet") { kind = roll < 0.6f ? "house" : roll < 0.85f ? "barn" : "shack"; }
                 else if (v.Kind == "town") { kind = roll < 0.55f ? "house" : roll < 0.75f ? "shop" : roll < 0.83f ? "clinic" : roll < 0.93f ? "garage" : "warehouse"; }
                 else { kind = roll < 0.65f ? "house" : roll < 0.8f ? "shop" : roll < 0.9f ? "barn" : "garage"; }
+                if (_parcelRevision >= 2)
+                {
+                    int service = placed.Count;
+                    if (population >= 650 && service == 0) kind = "shop";
+                    else if (population >= 900 && service == 1) kind = "clinic";
+                    else if (population >= 3000 && service == 2) kind = "garage";
+                    else if ((v.Id == "oxley" || v.Id == "hightor") && service == 1) kind = "barn";
+                }
                 size = SizeOf(kind);
                 float r = Math.Max(size.X, size.Z) * 0.5f + 2f;
                 bool clash = false;
@@ -210,6 +221,32 @@ namespace Afterfall.Domain.World
                 if (clash || NearRoad(x, z, r + 2f) || OverWater(x, z)) continue;
                 // Face the village centre (and so its square).
                 float yaw = (float)(Math.Atan2(v.Center.X - x, v.Center.Z - z) * 180.0 / Math.PI);
+                if (_parcelRevision >= 2)
+                {
+                    Vec3 road = v.Center;
+                    float distance = float.MaxValue;
+                    var point = new Vec3(x, 0, z);
+                    foreach (int id in SegsNear(point, v.Center, new HashSet<int>()))
+                    {
+                        Seg seg = _segs[id];
+                        if (seg.Rail) continue;
+                        float gap = WorldLayout.DistanceToSegmentXZ(x, z, seg.A, seg.B, out float t);
+                        if (gap >= distance) continue;
+                        distance = gap;
+                        road = Vec3.Lerp(seg.A, seg.B, t);
+                    }
+                    bool blocked = false;
+                    foreach (var neighbour in placed)
+                        if (WorldLayout.DistanceToSegmentXZ(neighbour.P.X, neighbour.P.Z, point, road, out _) < neighbour.R)
+                            blocked = true;
+                    foreach (RoadPath access in c.Streets)
+                        if (access.StreetClass == "entrance" &&
+                            WorldLayout.DistanceToSegmentXZ(x, z, access.Points[0], access.Points[1], out _) < r) blocked = true;
+                    if (blocked || Vec3.DistanceXZ(point, road) < size.Z * .5f + 1f) continue;
+                    yaw = EdgeYaw(point, road);
+                    Vec3 door = point + WorldGenerator.Rotate(new Vec3(0, 0, size.Z * .5f), yaw);
+                    AddStreet(c, door, road, 1.8f, "entrance");
+                }
                 placed.Add((new Vec3(x, 0, z), r));
                 c.Props.Add(new PropPlacement { Kind = kind, Position = layout.Ground(x, z), Yaw = yaw, Size = size, PoiId = v.Id, Variant = rng.Range(0, 4) });
                 foreach (WorldGenerator.ContainerSpec spec in WorldGenerator.ContainersFor(kind, rng))

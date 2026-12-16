@@ -112,6 +112,72 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Basin_PublicCentres_UseRealPlansFixturesAndIndependentFrontDoors()
+        {
+            var layout = WorldGenerator.Generate(Seed, 3);
+            var programmes = new HashSet<Programme>();
+            var keys = new HashSet<string>();
+            var issues = new List<string>();
+            foreach (var poi in layout.Pois.Where(p => p.Id.StartsWith("centre_", StringComparison.Ordinal)))
+            {
+                var c = layout.EnsureChunk(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z));
+                foreach (var b in c.Blocks.Where(b => b.PoiId == poi.Id))
+                {
+                    var p = BuildingPlans.PlaceCityBlock(b).Plan;
+                    programmes.Add(p.Use);
+                    issues.AddRange(BuildingPlanValidator.Check(p));
+                    foreach (var fixture in p.Fixtures)
+                    {
+                        Assert.IsTrue(keys.Add(fixture.Key), fixture.Key);
+                        Assert.NotNull(TestSupport.Content.Building(fixture.DefId), fixture.DefId);
+                        if (fixture.LootTable.Length > 0) Assert.IsTrue(TestSupport.Content.LootTables.ContainsKey(fixture.LootTable), fixture.LootTable);
+                    }
+                    Assert.IsTrue(p.Fixtures.Any(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal)), p.Id);
+                }
+                if (poi.Id == "centre_air") Assert.IsTrue(c.Streets.Any(r => r.StreetClass == "runway" && !r.HasPavements));
+            }
+            CollectionAssert.AreEquivalent(Enum.GetValues(typeof(Programme)), programmes);
+            Assert.AreEqual(0, issues.Count, string.Join("\n", issues.Take(8)));
+        }
+
+        [Test]
+        public void Basin_EvictionDropsOnlyDerivedDataAndRecreatesIdenticalFixtures()
+        {
+            var game = NewBasinGame();
+            var layout = game.World.Layout;
+            var player = game.World.Player.Position;
+            var poi = layout.Pois.Single(p => p.Id == "centre_cross");
+            int x = WorldLayout.ChunkOf(poi.Center.X), z = WorldLayout.ChunkOf(poi.Center.Z);
+            int roads = layout.Roads.Count;
+            long bytes = layout.DescriptorBytes;
+            var c = layout.EnsureChunk(x, z);
+            var b = c.Blocks.First(o => (o.Variant >> 4) == (int)Programme.Store);
+            var placed = BuildingPlans.PlaceCityBlock(b);
+            game.City.Activate(placed);
+            game.City.SeedFloors(placed, 0, 0);
+            string key = placed.Plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal)).Key;
+            var door = game.World.Structures.Values.Single(o => o.SeedKey == key);
+            game.World.Player.Position = door.Position + new Vec3(0, 0, 1);
+            var opened = game.ToggleDoor(door.Id);
+            Assert.IsTrue(opened.Ok, opened.Message);
+            Assert.IsTrue(door.DoorOpen);
+            game.World.Player.Position = player;
+            game.City.Deactivate(placed.Plan.Id);
+            Assert.AreEqual(0, layout.TrimDescriptors(player, poi.Center, 1, 1), "Protect the camera");
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual(1, layout.TrimDescriptors(player, player, 1, 1));
+                Assert.AreEqual(roads, layout.Roads.Count);
+                Assert.AreEqual(bytes, layout.DescriptorBytes);
+                Assert.IsNull(layout.GetChunk(x, z));
+                var next = layout.EnsureChunk(x,z);
+                var same = next.Blocks.Single(o => BuildingPlans.CityBlockPlanId(o) == placed.Plan.Id);
+                game.City.SeedFloors(BuildingPlans.PlaceCityBlock(same), 0, 0);
+                Assert.IsTrue(game.World.Structures.Values.Single(o => o.SeedKey == key).DoorOpen);
+            }
+        }
+
+        [Test]
         public void Basin_FullStreamingQueue_ReservesOneRequestForTheDestination()
         {
             var layout = WorldGenerator.Generate(Seed, 3);

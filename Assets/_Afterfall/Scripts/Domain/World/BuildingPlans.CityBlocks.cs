@@ -159,7 +159,7 @@ namespace Afterfall.Domain.World
 
         // ------------------------------------------------------------------ generation
 
-        private enum FloorUse { Lobby, Offices, Flats, Hotel, Shop, Cafe, HouseGround, HouseUpper, Warehouse, Nave }
+        private enum FloorUse { Public, Lobby, Offices, Flats, Hotel, Shop, Cafe, HouseGround, HouseUpper, Warehouse, Nave }
 
         private static readonly string[] Streets = { "Albany", "Bishop's", "Carver", "Dalton", "Elm", "Foundry", "Granary", "Harbour", "Iron", "King's", "Lantern", "Mercer", "North", "Orchard", "Pilgrim", "Queen's", "Rope", "Salt", "Tanner", "Union", "Vine", "Weaver" };
 
@@ -183,6 +183,11 @@ namespace Afterfall.Domain.World
                 Facade = s.Facade, FacadeTint = s.Tint, Lift = s.Lift, PitchedRoof = s.PitchedRoof, HippedRoof = s.HippedRoof
             };
             bool shops = (variant & 8) != 0;
+            if (kind == "city_midrise" && (variant >> 4) > 0 && (variant >> 4) < ProgrammeNames.Length)
+            {
+                p.Use = (Programme)(variant >> 4);
+                p.Name = street + " " + ProgrammeNames[(int)p.Use];
+            }
             // What each floor is.
             var uses = new FloorUse[s.Floors];
             int towerKind = rng.Range(0, 3); // offices, flats or a hotel above the lobby
@@ -197,6 +202,20 @@ namespace Afterfall.Domain.World
                         else uses[f] = f == 1 ? FloorUse.Cafe : FloorUse.Hotel;
                         break;
                     case "city_midrise":
+                        if (p.Use != Programme.Standard)
+                        {
+                            switch (p.Use)
+                            {
+                                case Programme.Hotel: case Programme.Hostel:
+                                    uses[f] = f == 0 ? FloorUse.Lobby : f == 1 ? FloorUse.Cafe : FloorUse.Hotel;
+                                    break;
+                                case Programme.Pub: uses[f] = f == 0 ? FloorUse.Cafe : FloorUse.Flats; break;
+                                case Programme.Store: uses[f] = f == 0 ? FloorUse.Shop : FloorUse.Flats; break;
+                                case Programme.Flats: uses[f] = FloorUse.Flats; break;
+                                default: uses[f] = FloorUse.Public; break;
+                            }
+                            break;
+                        }
                         uses[f] = f == 0 ? (shops || rng.NextFloat() < 0.4f ? (rng.NextFloat() < 0.35f ? FloorUse.Cafe : FloorUse.Shop) : FloorUse.Flats) : FloorUse.Flats;
                         break;
                     case "city_terrace":
@@ -382,6 +401,7 @@ namespace Afterfall.Domain.World
                 string finish = palette[rng.Range(0, palette.Length)];
                 switch (use)
                 {
+                    case FloorUse.Public: PublicFloor(p, f, core, ex0, xb, inZ); break;
                     case FloorUse.Lobby: Lobby(p, f, core, ex0, xb, inZ, rng); break;
                     case FloorUse.Shop: ShopFloor(p, f, core, ex0, xb, inZ, rng, false); break;
                     case FloorUse.Cafe: ShopFloor(p, f, core, ex0, xb, inZ, rng, true); break;

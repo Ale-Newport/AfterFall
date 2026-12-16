@@ -196,7 +196,7 @@ namespace Afterfall.Domain.World
             for (int r = 0; r < roads.Count; r++)
             {
                 RoadPath road = roads[r];
-                if (road.Rail || road.FootOnly || road.Points.Count < 2) continue;
+                if (road.Rail || road.Airside || road.FootOnly || road.Points.Count < 2) continue;
                 for (int i = 0; i + 1 < road.Points.Count; i++)
                 {
                     Vec3 a = road.Points[i], b = road.Points[i + 1];

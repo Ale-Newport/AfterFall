@@ -41,6 +41,10 @@ namespace Afterfall.Services
         /// <summary>Chunks whose resource nodes are in the world now.</summary>
         public int ActiveChunks => _nodesActive.Count;
 
+        /// <summary>A strategic or flight camera can stream a separate window.</summary>
+        public Vec3? ViewFocus { get; set; }
+        private Vec3? _lastPosition;
+
         private readonly HashSet<long> _vehiclesChecked = new HashSet<long>();
         private readonly HashSet<long> _survivorsChecked = new HashSet<long>();
         private readonly HashSet<long> _animalsChecked = new HashSet<long>();
@@ -59,6 +63,7 @@ namespace Afterfall.Services
                 _pruneTimer = PruneInterval;
                 PruneFittings(p);
                 _session.City.Prune(p);
+                Layout.TrimDescriptors(p, ViewFocus ?? p);
             }
         }
 
@@ -69,7 +74,19 @@ namespace Afterfall.Services
         {
             WorldLayout l = Layout;
             l.IntegrateReady(16);
-            if (!now) ForChunks(p, PrefetchRadius, (x, z) => l.RequestChunk(x, z));
+            if (!now)
+            {
+                Vec3 travel = p - (_lastPosition ?? p);
+                float distance = Vec3.DistanceXZ(p, _lastPosition ?? p);
+                if (distance > 4f && distance < 150f)
+                {
+                    // Aim two seconds ahead without starving the immediate destination.
+                    Vec3 ahead = p + travel * 4f;
+                    l.RequestChunk(WorldLayout.ChunkOf(ahead.X), WorldLayout.ChunkOf(ahead.Z));
+                }
+                ForChunks(p, PrefetchRadius, (x, z) => l.RequestChunk(x, z));
+            }
+            _lastPosition = p;
             ForChunks(p, SeedRadius, (x, z) =>
             {
                 if (!now && !l.HasChunk(x, z)) return; // its worker will finish soon (never generate during play)

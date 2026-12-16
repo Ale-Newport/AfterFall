@@ -36,6 +36,11 @@ namespace Afterfall.Domain.World
             Place("quay", "Beacon Terrace", BasinAtlas.Quay, 51700, 32100);
             Place("fields", "Mill Pastures", BasinAtlas.Fields, 30100, 17500);
 
+            Place("cross", "Weavers Cross", null, 36700, 32500);
+            Place("civic", "Westford Civic Square", null, 34300, 29300);
+            Place("depot", "Briar Depot", null, 47900, 31800);
+            Place("air", "Kessel Regional Airfield", null, 31600, 20000);
+
             void Place(string key, string name, string[] records, int x, int z)
             {
                 // Choose one owner, independently of the order in which the player discovers districts.
@@ -48,7 +53,7 @@ namespace Afterfall.Domain.World
                             float pz = (WorldLayout.ChunkOf(z) + j + 0.5f) * WorldLayout.ChunkSize;
                             if (CityMask(px, pz) < 0.98f || Reserved(new Vec3(px, 0, pz), 800)) continue;
                             if (!ClearSite(px, pz)) continue;
-                            var area = new District { Id = "atlas_" + key, Centre = G(px, pz), Records = records };
+                            var area = new District { Id = (records == null ? "centre_" : "atlas_") + key, Centre = G(px, pz), Records = records };
                             _districts.Add(area);
                             // Arrivals stand on the perimeter pavement, clear of the fitted envelopes.
                             _layout.Pois.Add(new PoiInfo { Id = area.Id, Kind = "district", Name = name,
@@ -113,7 +118,7 @@ namespace Afterfall.Domain.World
         private void AddStreet(ChunkContent c, Vec3 a, Vec3 b, float width, string type, long way = 0, bool forward = false)
         {
             if (Vec3.DistanceXZ(a, b) < 0.09f) return;
-            var street = new RoadPath { Width = width, StreetClass = type, HasPavements = width >= 5f,
+            var street = new RoadPath { Width = width, StreetClass = type, HasPavements = width >= 5f && (type == "collector" || way != 0),
                 SourceWay = way, OneWay = forward, Paved = type != "track" };
             street.Points.Add(G(a.X, a.Z));
             street.Points.Add(G(b.X, b.Z));
@@ -131,6 +136,11 @@ namespace Afterfall.Domain.World
                     float rim = side * Perimeter;
                     AddStreet(c, At(-Perimeter, rim), At(Perimeter, rim), 8, "collector");
                     AddStreet(c, At(rim, -Perimeter), At(rim, Perimeter), 8, "collector");
+                }
+                if (d.Records == null)
+                {
+                    PopulateCentre(c, d);
+                    continue;
                 }
                 foreach (string row in d.Records)
                 {
