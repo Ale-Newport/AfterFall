@@ -4,6 +4,35 @@ Kessel Basin is the authoritative version-three world. Greater Millbrook occupie
 
 Use the residential streets near (33,300, 33,900) and the city house selected by the basin tour as visual references. Use Millbrook’s 8 × 6 m cottages as the small-building reference. Harrowgate shares those cottages, while Kesselmouth also uses terraces, semis, mansion blocks, docks and towers. The city includes playable lifts, floor-specific inventories and a skyline.
 
+## Revision 2 acceptance ledger
+
+Baseline at dedb145, December 16, 2026. “Partial” means that further implementation or verification is required. The numbered rows track the reconstruction brief.
+
+| Scope | Baseline | Production evidence and outstanding checks |
+|---|---|---|
+| 1–2 Repository and audit | Sufficient | main, Unity 6000.3.28f1, URP 17.3.0, AI Navigation 2.0.14, Input 1.19.0, Newtonsoft 3.2.2. Release player matches the asset tree. |
+| 3 Town12 | Absent | See reference matrix below. No Unreal content imported. |
+| 4 Region | Partial | BasinWorld.DefinePlaces, CityDistricts and GenerateRegion retain the named settlements, Greater Millbrook and landscapes. Local service demand and transit links need work. |
+| 5 Geographic data | Absent | No source geometry on the legacy grid. |
+| 6–7 Streets and land | Partial | BasinWorld.City solves warped 104 m cells, rings and radial roads. Repeated rows, gaps, no cadastral boundaries. Rail stations use sampled track positions. |
+| 8–10 Building and furniture | Partial | ShapeOf and PlaceCityBlock already build accessible plans on demand. The comment about a few enterable facades is obsolete. Legacy PropBuilder cottages have separate geometry. Door clearance and use areas need physical checks. |
+| 11 Special uses | Partial | Flats, station, supermarket, shop, warehouse, church, clinic and hotel floors exist at differing detail. No verified hospital, mall, airport, civic or emergency programme. |
+| 12 Diversity | Absent | Earlier massing counts omit room graph equivalence. |
+| 13 Art | Partial | Shared MeshFactory and MaterialLibrary, repeated facade bays. |
+| 14 Persistence | Partial | WorldStateMapper and SaveService preserve mutable entities. Added revision gate and unseen-chunk tests. |
+| 15 Streaming | Partial | Terrain, local NavMesh and CityInteriors stream. WorldLayout.Integrate retains descriptors and aggregate lists. |
+| 16 Integrations | Partial | [Noise](../integrations/FASTNOISE.md), [surfaces](../integrations/MATERIAL_MAKER.md), [LOD](../integrations/MESHOPTIMIZER.md), [effects](../integrations/EFFEKSEER.md) ship. Retain PhysX and character playback. [Jolt](../integrations/JOLT_PHYSICS.md) and [ozz](../integrations/OZZ_ANIMATION.md) lack end-to-end parity evidence. |
+| 17–19 Inspection, validation, delivery | Partial | ArtPreview, AutoTour and tests exist. Keep domain validation, NavMesh and actual travel separate. |
+
+[CARLA Town12](https://carla.readthedocs.io/en/latest/map_town12/) and [project](https://github.com/carla-simulator/carla) inform exterior organisation. The game designs its own interiors.
+
+| Observed feature | Adaptation | Existing implementation | Baseline capture under Logs/astra-baseline |
+|---|---|---|---|
+| Ring highway and urban connectors | Reserve major routes before infill | BasinWorld road index | Road tour required |
+| Dense centre to low-rise streets | Mixed frontages within the road hierarchy | Density and block fields | 91, 92 |
+| Community facilities and parks | Give public space a frontage and leave water corridors open | City parks, water tests | 93, 94 need street review |
+| Rural transition | Preserve open farmland and tracks | Biomes and villages | Harrowgate stop |
+
 ## Inspect the map
 
 ```sh

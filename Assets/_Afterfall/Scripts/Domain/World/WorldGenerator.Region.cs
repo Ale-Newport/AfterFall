@@ -17,7 +17,7 @@ namespace Afterfall.Domain.World
     {
         public const float RegionSize = 2048f;
         public const float RegionMaxHeight = 220f;
-        public const int CurrentBasinParcelRevision = 1;
+        public const int CurrentBasinParcelRevision = 2;
 
         /// <summary>The layout for a world version (1 = valley, 2 = region, 3 = the 64 km basin).</summary>
         public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision) => version >= 3 ? GenerateBasin(seed, basinParcelRevision) : version == 2 ? GenerateRegion(seed) : Generate(seed);
@@ -28,6 +28,8 @@ namespace Afterfall.Domain.World
         /// </summary>
         public static WorldLayout GenerateBasin(int seed, int parcelRevision = CurrentBasinParcelRevision)
         {
+            if (parcelRevision < 0 || parcelRevision > CurrentBasinParcelRevision)
+                throw new ArgumentOutOfRangeException(nameof(parcelRevision));
             WorldLayout region = GenerateRegion(seed);
             var l = new WorldLayout
             {

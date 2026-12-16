@@ -237,6 +237,12 @@ namespace Afterfall.Persistence
         {
             var clock = new SimulationClock(dto.DayLengthSeconds, dto.ElapsedSeconds, dto.StartTimeOfDay);
             GameSettings settings = dto.Settings ?? GameSettings.FromPreset(DifficultyPreset.Survival);
+            if (settings.WorldVersion == 3)
+            {
+                string expected = GameSettings.ContentForRevision(settings.BasinParcelRevision);
+                if (expected == null || expected != settings.BasinContent)
+                    throw new SaveCorruptException($"Unsupported basin revision {settings.BasinParcelRevision} or package '{settings.BasinContent}'.");
+            }
             WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision);
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
             w.Rng.State = dto.RngState;

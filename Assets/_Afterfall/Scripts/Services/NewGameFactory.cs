@@ -13,7 +13,11 @@ namespace Afterfall.Services
         public static GameSession Create(ContentDatabase content, int seed, GameSettings settings)
         {
             settings = settings ?? GameSettings.FromPreset(DifficultyPreset.Survival);
-            if (settings.WorldVersion >= 3) settings.BasinParcelRevision = WorldGenerator.CurrentBasinParcelRevision;
+            if (settings.WorldVersion == 3)
+            {
+                settings.BasinParcelRevision = WorldGenerator.CurrentBasinParcelRevision;
+                settings.BasinContent = GameSettings.ContentForRevision(settings.BasinParcelRevision);
+            }
             WorldLayout layout = WorldGenerator.Generate(seed, settings.WorldVersion, settings.BasinParcelRevision);
             var world = new WorldState(seed, settings, new SimulationClock(settings.DayLengthMinutes * 60.0), new IdAllocator(), layout.Size);
             ItemClock.Now = world.Clock.GameHours; // loot placed below is dated in this game's time

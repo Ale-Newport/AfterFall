@@ -1,5 +1,11 @@
 # Reconstruction benchmarks
 
+## December 16 reference
+
+Release arm64, Apple M2 Max, 64 GiB unified memory, Metal, 1920 × 1080. The packaged player at a586b8d matches dedb145 under Assets, Packages and ProjectSettings. Run with `-afterfall-tour "$PWD/Logs/astra-baseline" -afterfall-tour-basin -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-baseline.log"`. Wall p50/p95/p99 in ms at Millbrook 12.2/23.0/35.5 (306 frames), Old Quarter 12.9/21.4/36.0 (213), terraced streets 107.4/265.1/348.5 (24). At the latter stop CPU 135.06 ms, GPU 9.08 ms and Unity allocated 537 MiB. This pass included stalls and concurrent tool activity. Avoid inferring steady state from short stops.
+
+## Prior reconstruction
+
 Apple M2 Max, 64 GiB unified memory, Metal, Unity 6000.3.28f1, built macOS player at 1920 × 1080, seed 20261107. The baseline uses commit `9264695`. The first reconstruction run adds new assets, four graphics profiles and terrain CPU-buffer release. The revised percentiles come from the ownership-fix build with the new asphalt, soil and prop streaming order. The table reports observed values on a display paced near 120 Hz. Tests and builds overlapped parts of these runs. Small frame-time differences cannot establish a causal speedup.
 
 | Tour stop | Original P95 ms | First reconstruction P95 ms | Revised P50 ms | Revised P95 ms | Revised P99 ms | Revised max ms | Revised clock FPS | First allocated MiB | Revised allocated MiB |

@@ -58,6 +58,27 @@ namespace Afterfall.Tests
             Assert.GreaterOrEqual(widths.Count(w => w >= 14.4f), 2);
         }
 
+        [TestCase(0)]
+        [TestCase(1)]
+        [TestCase(2)]
+        public void Basin_ParcelContract_AppliesToUnseenSectorsAndRejectsUnknownPackages(int revision)
+        {
+            var dto = WorldStateMapper.ToDto(NewBasinGame().World);
+            dto.Settings.BasinParcelRevision = revision;
+            dto.Settings.BasinContent = GameSettings.ContentForRevision(revision);
+            var restored = WorldStateMapper.FromDto(dto, TestSupport.Content, new List<string>());
+            var expected = WorldGenerator.Generate(Seed, 3, revision);
+            string[] Keys(WorldLayout l, int x, int z) => l.EnsureChunk(x, z).Blocks
+                .Select(BuildingPlans.CityBlockPlanId).ToArray();
+            var a = Keys(expected, 53, 43);
+            var b = Keys(expected, 78, 58);
+            Assert.IsNotEmpty(a);
+            CollectionAssert.AreEqual(b, Keys(restored.Layout, 78, 58));
+            CollectionAssert.AreEqual(a, Keys(restored.Layout, 53, 43));
+            dto.Settings.BasinContent = "unknown";
+            Assert.Throws<SaveCorruptException>(() => WorldStateMapper.FromDto(dto, TestSupport.Content, new List<string>()));
+        }
+
         [Test]
         public void Basin_FullStreamingQueue_ReservesOneRequestForTheDestination()
         {

@@ -70,6 +70,19 @@ namespace Afterfall.Domain.World
         /// <summary>Persisted layout of Kesselmouth parcels. Saves predating this field deserialize as revision zero.</summary>
         public int BasinParcelRevision { get; set; }
 
+        /// <summary>Generator, regional plan, interior catalogue and offline data are one compatibility contract.</summary>
+        public string BasinContent { get; set; } = "";
+
+        public static string ContentForRevision(int revision)
+        {
+            switch (revision)
+            {
+                case 0: case 1: return ""; // The legacy generators do not consume external geography.
+                case 2: return "basin3.2/plan2/catalogue2/yorkshire-20261118-v1";
+                default: return null;
+            }
+        }
+
         // Methods rather than properties, so the save serializer does not write them.
         public bool IsCreative() => Mode == GameMode.Creative;
 
