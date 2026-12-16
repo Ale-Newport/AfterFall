@@ -36,15 +36,15 @@ A parcel is inferred from block, access line and envelope. The observed polygons
 
 ## Full map and linked floor plans
 
-Run from the repository root. The cartography tool targets world 3, parcel revision 2 and seed 20261107. Its fixed legend and census check accompany that dataset. It consumes the production assembly. The GIS and rendering dependencies stay outside Unity. The tested macOS environment uses .NET 10, clang++, pkg-config, Cairo 1.18.4, libpng 1.6.59, Python 3.12, numpy 2.3.5 and Pillow 13.0.0. The poster uses the Mac system fonts Avenir Next and Georgia Italic. Use a scratch directory on a local disk for sector rows and the 4096² relief grid.
+Run from the repository root. The cartography tool targets world 3, parcel revision 3 and seed 20261107. The release count and legend read the export metadata. It consumes the production assembly. The GIS and rendering dependencies stay outside Unity. The tested macOS environment uses .NET 10, clang++, pkg-config, Cairo 1.18.4, libpng 1.6.59, Python 3.12, numpy 2.3.5 and Pillow 13.0.0. The poster uses the Mac system fonts Avenir Next and Georgia Italic. Use a scratch directory on a local disk for sector rows and the 4096² relief grid.
 
 ```sh
 root="$PWD"
 tool="$root/tools/geography/cartography"
-out="$root/Builds/Cartografia/Revision2"
+out="$root/Builds/Cartografia/Revision3"
 work=$(mktemp -d)
 dotnet build tools/dotnet/ArtPreview -c Release
-dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll atlas "$out" 20261107 2
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll atlas "$out" 20261107 3
 dotnet build "$tool/Carto.csproj" -c Release -p:NuGetAudit=false
 cd "$work"
 dotnet "$tool/bin/Release/net10.0/Carto.dll"
@@ -55,7 +55,7 @@ cd "$root"
 
 Open Kessel-Basin-zoom.html with a current browser supporting DecompressionStream. Keep atlas.html beside it. The map stores building centres at 1/16 m, local dimensions to 1 cm, angles to 0.01° and all road vertices as floats. It draws individual footprints at street scale. Only the 445 envelopes in the eleven inspected districts have deep links into floor plans. Kessel-Basin.jpg labels the region. The 16K PNG is an unlabelled map layer at 4 m per pixel. Distribute the attribution at the top of this file with the raw layer. Neither static raster resolves the smallest structures as well as the zoom viewer.
 
-The extremes command finds the most populated 512 m square by actual footprint centres, with ties south first, then west. It chooses a city building near the centre for player review. It bounds the possible number of room records by bay width, strip count and floor count, expands every qualifying tower and compares the results with the 580-room sample minimum. The two addresses for the player are written to extremes.txt in the scratch directory. Room records include circulation and treat some partitioned flats as single units.
+The extremes command finds the most populated 512 m square by actual footprint centres, with ties south first, then west. It chooses a city building near the centre for player review. It bounds the possible number of room records by bay width, strip count and floor count, expands every qualifying tower and compares the results with the 1,100-room lower bound confirmed in the sample. The two addresses for the player are written to extremes.txt in the scratch directory. Room records include circulation and treat some partitioned flats as single units.
 
 ## Street and footprint checks
 
@@ -65,14 +65,17 @@ Run these additional commands in the shell from the map export. The first comman
 cd "$work"
 dotnet "$tool/bin/Release/net10.0/Carto.dll" retention
 /private/tmp/af-geo/bin/python "$tool/screen.py"
+cp screen.csv inset.csv
+cp screen.json inset.json
+/private/tmp/af-geo/bin/python "$tool/screen.py" --full
 python3 "$tool/review.py" "$out"
 cd "$root"
 ```
 
 `retention.csv` records descriptor pressure after loading the four extreme destinations and a distant square. [Benchmarks](../../docs/performance/BENCHMARKS.md) distinguish this test from the player tour. `overlaps.csv` records contacts between oriented rectangles and intersection areas in square metres. `screen.csv` records candidates and flags at X east and Z north in metres. `screen.json` counts each building once per filter. Open `Kessel-Basin-revision.html` locally to check individual sites against the production export.
 
-The index uses the first 17 building kinds in the revision 2 export. Shrink each side of the oriented envelope by 30 cm, then test contacts with other shrunken envelopes. Test the same rectangles against half-width corridors around street, rail and river polylines, and against the lake disks. The distance check uses the nearest road centreline. It ignores entrances, access rights and paths shorter than a mapping segment. This screen has no vertical information. It cannot establish a blocked entrance, an impassable bridge or an actual 3D collision. See the [regional findings](../../docs/world/WORLD_MASTER_PLAN.md#placement-review).
+The index uses the first 17 building kinds in the revision 3 export. The default test shrinks each edge by 30 cm for continuity with the previous report. The --full pass uses the entire envelope. Both passes read unquantized production coordinates. Use --pairs-only to check building contacts independently of the network. Test the same rectangles against half-width corridors around street, rail and river polylines, and against the lake disks. The distance check uses the nearest road centreline. It ignores entrances, access rights and paths shorter than a mapping segment. This screen has no vertical information. It cannot establish a blocked entrance, an impassable bridge or an actual 3D collision. See the [regional findings](../../docs/world/WORLD_MASTER_PLAN.md#placement-review).
 
 ## Settlement comparisons
 
-With Node.js, Playwright 1.62.1 available to Node and a local Chrome installation, run `node tools/geography/cartography/centres.cjs Builds/Cartografia/Revision2` after rendering the zoom map. The script opens the file locally and uses its existing spatial index, road renderer and coordinates. It exports `Kessel-Basin-centros.png` and `centres.csv` beside the viewer. Use the same map attribution when distributing the sheet or figures. [Read the results](../../docs/world/CITY_GENERATION.md#settlement-comparisons).
+With Node.js, Playwright 1.62.1 available to Node and a local Chrome installation, run `node tools/geography/cartography/centres.cjs Builds/Cartografia/Revision3` after rendering the zoom map. The script opens the file locally and uses its existing spatial index, road renderer and coordinates. It exports `Kessel-Basin-centros.png` and `centres.csv` beside the viewer. Use the same map attribution when distributing the sheet or figures. [Read the results](../../docs/world/CITY_GENERATION.md#settlement-comparisons).

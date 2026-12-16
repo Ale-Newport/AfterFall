@@ -1,4 +1,4 @@
-"""Audit versioned inputs and shipped exports used by revision two. Run at the repository root."""
+"""Audit versioned inputs and shipped exports used by the active basin contract. Run at the repository root."""
 from hashlib import sha256
 from pathlib import Path
 import json
@@ -30,7 +30,8 @@ for key, meta in json.loads((ROOT / "tools/geography/extracts/sources.json").rea
                 meta["osm"] if osm else "https://stac.overturemaps.org/" + meta["release"] + "/catalog.json",
                 "ODbL-1.0", "Frozen " + key + " extract")
 
-out = dict(contract="basin3.2/plan2/catalogue2/yorkshire-20261118-v1",
+out = dict(contract="basin3.3/plan3/catalogue3/yorkshire-20261118-v1",
+           previous="basin3.2/plan2/catalogue2/yorkshire-20261118-v1",
            credits=["© OpenStreetMap contributors", "Overture Maps Foundation", "Microsoft ML Buildings",
                     "Material Maker, see tools/materials/LICENSE-Material-Maker.md"],
            files=files)

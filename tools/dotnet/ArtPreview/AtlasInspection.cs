@@ -35,7 +35,7 @@ internal static class AtlasInspection
                     w = plan.Width, d = plan.Depth, floors = plan.Floors,
                     rooms = plan.Rooms.Select((r, i) => new
                     {
-                        f = r.Floor, label = r.Name, x = r.X0, y = -r.Z1,
+                        f = r.Floor, label = r.Name, profile = r.Household, purpose = r.Function, x = r.X0, y = -r.Z1,
                         w = r.X1 - r.X0, h = r.Z1 - r.Z0, links = graph.Links[i].Select(n => n.To == graph.Outside ? "Street" : graph.Rooms[n.To].Name)
                     }),
                     walls = plan.Walls.Select(r => new
@@ -52,7 +52,13 @@ internal static class AtlasInspection
                         o.TryVolume(out var size);
                         var point = o.UsePoint();
                         return new { f = o.Floor, x = o.X, y = -o.Z, a = o.Yaw, w = size.X, h = size.Z, ux = point.X, uy = -point.Z };
-                    }),
+                    }).Concat(plan.Fixtures.Where(o => !o.DefId.StartsWith("door", StringComparison.Ordinal)).Select(o =>
+                    {
+                        var size = FurnitureBox.Dimensions(o.DefId);
+                        int side = (int)Math.Round(o.Yaw / 90) & 3;
+                        var point = FurnitureBox.Body(o.X, o.Z, size.Width, size.Depth, side).Approach(side);
+                        return new { f = o.Floor, x = o.X, y = -o.Z, a = o.Yaw, w = size.Width, h = size.Depth, ux = point.X, uy = -point.Z };
+                    })),
                     objects = plan.Fixtures.Select(o => new { f = o.Floor, x = o.X, y = -o.Z, label = o.DefId, key = o.Key })
                         .Concat(plan.Decor.Select(o => new { f = o.Floor, x = o.X, y = -o.Z, label = o.Kind, key = "" })),
                     stairs = plan.Stairs.Select(t => new { f = t.FromFloor, x = t.X0, w = t.X1 - t.X0, y = -Math.Max(t.ZStart, t.ZEnd), h = Math.Abs(t.ZEnd - t.ZStart) })

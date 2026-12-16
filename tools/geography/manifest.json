@@ -1,5 +1,6 @@
 {
-  "contract": "basin3.2/plan2/catalogue2/yorkshire-20261118-v1",
+  "contract": "basin3.3/plan3/catalogue3/yorkshire-20261118-v1",
+  "previous": "basin3.2/plan2/catalogue2/yorkshire-20261118-v1",
   "credits": [
     "© OpenStreetMap contributors",
     "Overture Maps Foundation",

@@ -35,7 +35,7 @@ async function exportCentres(folder) {
             label('A F T E R F A L L     /     C A R T O G R A F Í A     0 2', 56, 58, 24, 700, '#9b4f33');
             label('Kessel Basin', 54, 148, 84, 700);
             label('24 centros urbanos y rurales   /   400 × 400 m por vista   /   Norte arriba', 56, 203, 33);
-            label('Mundo 3   ·   R2   ·   20261107', 2054, 66, 31, 600);
+            label('Mundo 3   ·   '+document.querySelector('aside').textContent.match(/Mundo 3 · (R\d+)/)[1]+'   ·   20261107', 2054, 66, 31, 600);
             label('50 m', 2316, 201, 27, 700);
             ctx.fillRect(2425, 183, 75, 9);
             ordered.length = 0; // Each caption goes below its tile, clear of the geometry.

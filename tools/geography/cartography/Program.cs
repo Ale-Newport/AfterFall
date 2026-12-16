@@ -2,7 +2,9 @@ using Afterfall.Domain.World;
 using Afterfall.Core;
 using System.Text.Json;
 using System.Collections.Concurrent;
-var w = WorldGenerator.Generate(20261107, 3, 2);
+const int seed = 20261107;
+const int revision = WorldGenerator.CurrentBasinParcelRevision;
+var w = WorldGenerator.Generate(seed, 3, revision);
 if (args.Length == 1 && args[0] == "extremes")
 {
     Extremes.Write(w);
@@ -13,7 +15,8 @@ if (args.Length == 1 && args[0] == "retention")
     Retention.Check(w);
     return;
 }
-if (args.Length != 0) throw new ArgumentException("Use no arguments for a full export, extremes or retention.");
+bool parcelsOnly = args.Length == 1 && args[0] == "parcels";
+if (!parcelsOnly && args.Length != 0) throw new ArgumentException("Use no arguments for a full export, or parcels, extremes or retention.");
 var basin = (BasinWorld)w.Chunks;
 var kinds = new[] { "house", "clinic", "shop", "garage", "warehouse", "shack", "barn", "city_semi", "city_midrise", "city_terrace", "city_shed", "city_tower", "city_church", "flats", "supermarket", "station", "apartments", "city_park", "canopy", "tent", "silo", "transformer", "platform", "bridge", "townhouse", "store", "office", "school", "hall", "church" };
 static void road(BinaryWriter f, List<Vec3> line, float width, int type)
@@ -77,6 +80,8 @@ var opts = new ParallelOptions { MaxDegreeOfParallelism = 3 };
     File.WriteAllBytes("trees", forests.Select(v => (byte)Math.Min(v, 255)).ToArray());
     File.WriteAllText("props.json", JsonSerializer.Serialize(stats)); Console.WriteLine($"Finished: {builds} buildings");
 }
+File.WriteAllText("export.json", JsonSerializer.Serialize(new { seed, revision, buildings = builds, sectors = w.ChunksAcross * w.ChunksAcross }));
+if (parcelsOnly) return;
 const int width = 4096;
 var data = new byte[width * width * 12];
 _ = basin.MapBiome(0, 0); _ = w.MapHeightAt(0, 0);

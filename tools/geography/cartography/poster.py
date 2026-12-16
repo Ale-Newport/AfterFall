@@ -2,6 +2,9 @@ from PIL import Image,ImageDraw,ImageFont
 import json,os,math
 from pathlib import Path
 out=Path.cwd()
+meta=json.loads(Path('export.json').read_text())
+total=f"{meta['buildings']:,}".replace(',','.')
+revision=meta['revision']
 mapimg=Image.open("base.png")
 mapimg.save('base.jpg',quality=93,subsampling=0)
 N=4096
@@ -84,12 +87,12 @@ for x,t,c in [(112,'Carretera','#e1a34d'),(535,'Calle local','#ffffff'),(918,'Ca
  if t=='Ferrocarril':
   for i in range(0,60,25):d.line((x+i,v,x+i+12,v),fill=paper,width=7)
  txt(x+90,v,t,38,ink,2)
-txt(4208,y+24,'852.903 edificios  ·  16.384 sectores',41,ink,2,'rm')
+txt(4208,y+24,f'{total} edificios  ·  16.384 sectores',41,ink,2,'rm')
 for i in range(4):
  x=3708+i*125
  d.rectangle((x,y+98,x+125,y+121),outline=ink,width=2,fill=ink if i%2==0 else paper)
 for i in [0,2,4]:txt(3708+i*125,y+157,str(i*2)+(' km' if i==4 else ''),31,ink,2,'mm')
-txt(112,canvas.height-30,'R2    /    © OpenStreetMap contributors · Overture Maps Foundation · Microsoft ML Buildings    /    ODbL 1.0    /    openstreetmap.org/copyright',26,muted,0,'lm')
+txt(112,canvas.height-30,f'R{revision}    /    © OpenStreetMap contributors · Overture Maps Foundation · Microsoft ML Buildings    /    ODbL 1.0    /    openstreetmap.org/copyright',26,muted,0,'lm')
 canvas.save(out/'Kessel-Basin.jpg',quality=95,subsampling=0)
 canvas.thumbnail((1310,1450),Image.Resampling.LANCZOS)
 canvas.save('proof.jpg',quality=91)

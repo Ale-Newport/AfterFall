@@ -53,7 +53,7 @@ function floor(){
  plan.setAttribute('viewBox',[-span/2,-span/2,span,span].join(' '))
  text('info',b.w.toFixed(1)+' × '+b.d.toFixed(1)+' m　·　'+b.rooms.filter(r=>r.f===f).length+' estancias　·　Acceso X, Z '+b.doors.map(d=>d.map(v=>v.toFixed(1)).join(', ')).join(' / '))
  const rooms=b.rooms.filter(r=>r.f===f)
- for(const r of rooms)add(plan,'rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:/hall|corridor|concourse/i.test(r.label)?'#d5ccad':'#f8f5eb',class:'room'},r.label+' → '+r.links.join(', '))
+ for(const r of rooms)add(plan,'rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:/hall|corridor|concourse/i.test(r.label)?'#d5ccad':'#f8f5eb',class:'room'},r.label+(r.profile?' · '+r.profile:'')+' → '+r.links.join(', '))
  for(const w of b.walls.filter(w=>w.f===f)){
  add(plan,'line',{x1:w.x,y1:w.y,x2:w.xx,y2:w.yy,stroke:'#203738','stroke-width':w.w})
  for(const gap of w.openings){

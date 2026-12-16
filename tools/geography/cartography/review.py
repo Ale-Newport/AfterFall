@@ -27,7 +27,12 @@ def main(directory):
     document = document.replace('function draw(){', """
 const candidates=MARKS, groups=GROUPS;
 let review=[], position=0;
-for(const [i,name] of groups.entries())$('category').add(new Option(name,i));
+for(const [i,name] of groups.entries()){
+ const count=candidates.filter(p=>p[2]&(1<<i)).length;
+ $('category').add(new Option(name+' ('+count.toLocaleString('es-ES')+')',i));
+}
+const first=groups.findIndex((_,i)=>candidates.some(p=>p[2]&(1<<i)));
+if(first>=0)$('category').value=first;
 function inspectSite(){
  if(!review.length){$('counter').textContent='Sin incidencias';requestAnimationFrame(draw);return}
  position=(position+review.length)%review.length;

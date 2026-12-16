@@ -10,7 +10,11 @@ internal static class Extremes
         var candidates = new HashSet<(int X, int Z)>();
         int total = 0, towers = 0, nonTowerCap = 0;
         // The diversity sample supplies a verified lower bound. Check it again before publishing.
-        const int threshold = 580;
+        const int threshold = 1100;
+        // A residential strip can contribute three rooms per 6.65 m unit on either side,
+        // with a hall, a corridor and a conservative allowance for partially filled ends.
+        static int Bound(int floors, float width, float depth) =>
+            floors * (6 + 2 * (int)Math.Ceiling(Math.Max(width, depth) / 2.1f));
         for (int row = 0; row < 128; row++)
         {
             using var r = new BinaryReader(File.OpenRead($"houses{row:D3}"));
@@ -23,9 +27,7 @@ internal static class Extremes
                 if (kind >= 17) continue;
                 total++;
                 counts[x, z]++;
-                // Units subdivides a strip at most once per 3.6 m bay. Allow an extra end unit
-                // per side, a corridor and a hall. Two house cores can also divide the same depth.
-                int cap = floors * (4 + 2 * (int)Math.Ceiling(Math.Max(width, depth) / 3.3f));
+                int cap = Bound(floors, width, depth);
                 if (kind != 11)
                 {
                     if (kind >= 7 && kind <= 12) nonTowerCap = Math.Max(nonTowerCap, cap);
@@ -36,7 +38,8 @@ internal static class Extremes
                 for (int i = Math.Max(0, x - 1); i <= Math.Min(127, x + 1); i++) candidates.Add((i, row));
             }
         }
-        if (total != 852903 || towers != 5424 || nonTowerCap >= threshold)
+        using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText("export.json"));
+        if (total != manifest.RootElement.GetProperty("buildings").GetInt32() || towers == 0 || nonTowerCap >= threshold)
             throw new InvalidDataException($"Census mismatch {total} {towers} {nonTowerCap}.");
         int dx = 0, dz = 0;
         for (int z = 0; z < 128; z++)
@@ -55,7 +58,7 @@ internal static class Extremes
             foreach (var b in c.Blocks.Where(b => b.Kind == "city_tower"))
             {
                 var shape = BuildingPlans.ShapeOf(b);
-                if (shape.Floors * (4 + 2 * Math.Ceiling(Math.Max(shape.Width, shape.Depth) / 3.3)) < threshold) continue;
+                if (Bound(shape.Floors, shape.Width, shape.Depth) < threshold) continue;
                 var plan = BuildingPlans.PlaceCityBlock(b).Plan;
                 results.Add((plan.Rooms.Count, plan.Id));
             }

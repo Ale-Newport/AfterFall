@@ -44,11 +44,12 @@ def screen():
         raise ValueError('Export is incomplete')
     rows = np.concatenate([np.fromfile(f, dtype='<f4').reshape(-1, 7) for f in files])
     rows = rows[rows.view('<i4')[:, 5] < 17]
-    if len(rows) != 852903:
+    expected = json.loads(Path('export.json').read_text())['buildings'] if Path('export.json').exists() else 852903
+    if len(rows) != expected:
         raise ValueError('Unexpected placement count')
     names = json.loads(Path('kinds.json').read_text())
     kinds = rows.view('<i4')[:, 5]
-    indexed = shp.STRtree(envelopes(rows, .30))
+    indexed = shp.STRtree(envelopes(rows, 0 if "--full" in sys.argv else .30))
     flags = np.zeros((len(rows), 6), dtype=bool)
     pairs = 0
     with Path('overlaps.csv').open('w', newline='') as output:

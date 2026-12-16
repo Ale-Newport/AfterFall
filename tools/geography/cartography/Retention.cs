@@ -10,8 +10,8 @@ internal static class Retention
     {
         var ids = File.ReadAllLines("extremes.txt");
         var destinations = new[] {
-            ids[0], "cb|city_midrise|31488_20179.8|28.8|11.7|21.6|134",
-            ids[1], "cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16"
+            ids[0], "cb|city_midrise|31488_20179.8|28.8|11.7|21.6|134|3",
+            ids[1], "cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16|3"
         };
         var expected = new Dictionary<string, string>();
         var owners = new HashSet<(int X, int Z)>();

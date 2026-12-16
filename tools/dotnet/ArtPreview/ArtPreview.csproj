@@ -17,6 +17,7 @@
     <Compile Include="Program.cs" />
     <Compile Include="BasinCensus.cs" />
     <Compile Include="Diversity.cs" />
+    <Compile Include="FurnitureAudit.cs" />
     <Compile Include="PlanCost.cs" />
     <Compile Include="AtlasInspection.cs" />
     <None Update="Atlas.html" CopyToOutputDirectory="PreserveNewest" />

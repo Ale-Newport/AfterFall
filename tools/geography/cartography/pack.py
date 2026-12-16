@@ -5,8 +5,10 @@ def save(b,n):
 rows=np.concatenate([np.fromfile(f,dtype='f4').reshape(-1,7) for f in sorted(glob.glob('houses???'))])
 k=rows.view('i4')[:,5]
 total=int(np.count_nonzero(k<17))
-if total!=852903 or len(glob.glob("houses???"))!=128:
- raise ValueError(f"Expected 852903 buildings across 128 rows, found {total}")
+import json
+expected=json.loads(Path('export.json').read_text())['buildings']
+if total!=expected or len(glob.glob("houses???"))!=128:
+ raise ValueError(f"Expected {expected} buildings across 128 rows, found {total}")
 print('buildings',total)
 order=np.lexsort((rows[:,0],np.floor(rows[:,1]/512),np.floor(rows[:,0]/512)))
 a=rows[order]

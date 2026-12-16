@@ -18,7 +18,7 @@ p{margin:10px 0 0;color:#536568;font-size:12px;line-height:1.5}#controls{top:16p
 <main><canvas aria-label="Mapa de Kessel Basin. Usa los controles de zoom o la rueda del ratón."></canvas>
 <aside><details open><summary>Leyenda</summary>
 <ul><li><i style="--c:#985537"></i>Viviendas y granjas</li><li><i style="--c:#304651"></i>Bloques y torres</li><li><i style="--c:#b24434"></i>Comercio y servicios</li><li><i style="--c:#626d74"></i>Naves y garajes</li><li><i class="line" style="--c:#f4be65"></i>Carreteras</li><li><i class="line" style="--c:#ffffff"></i>Calles locales</li><li><i class="line" style="--c:#f7e4b6"></i>Caminos</li><li><i style="--c:repeating-linear-gradient(90deg,#203e49 0 5px,#fff 5px 9px);height:5px;border-block:1px solid #203e49"></i>Ferrocarril</li><li><i style="--c:#8bb08a"></i>Bosques y parques</li><li><i style="--c:#548fa7"></i>Agua</li></ul>
-<div id="tip">Amplía y pulsa un edificio para ver su tipo, sus plantas y sus coordenadas.</div><p>Norte arriba<br>Semilla 20261107 · Mundo 3 · R2<br>© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>, <a href='https://docs.overturemaps.org/attribution/'>Overture Maps</a> y Microsoft ML Buildings · ODbL 1.0</p></details></aside>
+<div id="tip">Amplía y pulsa un edificio para ver su tipo, sus plantas y sus coordenadas.</div><p>Norte arriba<br>Semilla 20261107 · Mundo 3 · R@@revision@@<br>© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>, <a href='https://docs.overturemaps.org/attribution/'>Overture Maps</a> y Microsoft ML Buildings · ODbL 1.0</p></details></aside>
 <div id="controls" class="box"><button id="plus" title="Acercar" aria-label="Acercar">+</button><button id="minus" title="Alejar" aria-label="Alejar">−</button></div>
 <div id="scale" class="box"><span id="metric"></span><div id="bar"></div></div><div id="info" hidden><button id="close" aria-label="Cerrar">×</button><strong id="name"></strong><p id="description"></p><a id="inside" hidden>Ver el plano y las plantas ↗</a></div></main>
 <script>
@@ -185,7 +185,7 @@ async function startViewer(){
  for(let j=0;j<count;j++){let x=ways[o+3+j*2],y=ways[o+4+j*2];xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}
  range(xmin,ymin,xmax,ymax,b=>lines[b].push(o));o+=3+count*2;
  }
- ready=true;$('status').textContent='852.903 edificios · 16.384 sectores';refresh()
+ ready=true;$('status').textContent='@@total@@ edificios · 16.384 sectores';refresh()
 }
 startViewer().catch(e=>{$('status').textContent='Abre el mapa en un navegador actualizado';console.error(e)});
 </script>
