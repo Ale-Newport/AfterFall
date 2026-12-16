@@ -203,3 +203,16 @@ Results appear in `tour-report.txt`. A line beginning with `FAIL` marks an unsuc
 New frame-time measurements use the monotonic interval between successive Unity Update callbacks. This includes pauses during streaming or player-loop work. Older reports used Unity's unscaled delta and list the independently measured clock FPS where available. The driver and flight recorders also measure each update while waypoint logic and screenshot captures are active.
 
 The Windows player workflow accepts a draft release tag, an optional package identifier and a tour selection. The default runs the original full regression. Select `cedar` to exercise both entrances and stairways at Lantern Avenue, `drive` for the physical highway route or `basin` for the geographical tour. The workflow checks the ZIP checksum, extracts it using native PowerShell and retains the report and screenshots on the run.
+
+## Revision 2 player checks
+
+Run these on the built Mac player, from the project root. Keep each report in its own directory. The flag for the atlas selects ten visits, including two returns, followed by a continuous Creative flight. The drive uses a spawned sedan and the normal physics controller. The basin comparison visits the same scripted stops as revision 1.
+
+```sh
+APP=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+"$APP" -afterfall-tour "$PWD/Logs/astra-release" -afterfall-tour-basin -afterfall-tour-atlas -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-release.log"
+"$APP" -afterfall-tour "$PWD/Logs/astra-drive" -afterfall-tour-drive -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-drive.log"
+"$APP" -afterfall-tour "$PWD/Logs/astra-basin2" -afterfall-tour-basin -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-basin2.log"
+```
+
+Read each tour-report.txt for FAIL lines as well as the error count. Entrance visits teleport to the street, open a door via the session within range, then use controller movement. The test checks building membership, floor and the local NavMesh. It exercises the same ID lookup as Creative in a worker. It does not type into the panel. A successful deserialisation only checks the set of seeded floor keys here.

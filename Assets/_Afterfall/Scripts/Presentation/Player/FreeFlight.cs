@@ -152,8 +152,10 @@ namespace Afterfall.Presentation
             Vector3 p = transform.position + _velocity * dt;
             WorldLayout layout = _gc.Session.World.Layout;
             const float edge = 4f;
-            p.x = Mathf.Clamp(p.x, edge, layout.Size - edge);
-            p.z = Mathf.Clamp(p.z, edge, layout.Size - edge);
+            // Negative local coordinates are normal after a basin origin shift.
+            Vector3 origin = Conversions.Origin;
+            p.x = Mathf.Clamp(p.x, edge - origin.x, layout.Size - edge - origin.x);
+            p.z = Mathf.Clamp(p.z, edge - origin.z, layout.Size - edge - origin.z);
             // No-clip through buildings and trees, but never below the ground or into the sky's far plane.
             p.y = Mathf.Clamp(p.y, layout.HeightAt(p.x + Conversions.Origin.x, p.z + Conversions.Origin.z) + 0.6f, layout.MaxHeight + 600f);
             transform.position = p;

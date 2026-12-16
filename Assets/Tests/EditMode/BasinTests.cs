@@ -153,6 +153,11 @@ namespace Afterfall.Tests
             var c = layout.EnsureChunk(x, z);
             var b = c.Blocks.First(o => (o.Variant >> 4) == (int)Programme.Store);
             var placed = BuildingPlans.PlaceCityBlock(b);
+            int before = layout.GeneratedChunkCount;
+            Assert.AreEqual(placed.Plan.Id, BuildingPlans.LocateCityBlock(layout, placed.Plan.Id)?.Plan.Id);
+            Assert.IsNull(BuildingPlans.LocateCityBlock(layout, "cb|city_tower|NaN_0|1|2|3|0"));
+            Assert.IsNull(BuildingPlans.LocateCityBlock(layout, "cb|city_tower|0_0|1|2|3|999"));
+            Assert.AreEqual(before, layout.GeneratedChunkCount);
             game.City.Activate(placed);
             game.City.SeedFloors(placed, 0, 0);
             string key = placed.Plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal)).Key;

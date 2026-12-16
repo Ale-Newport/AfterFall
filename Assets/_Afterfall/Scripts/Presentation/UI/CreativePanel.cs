@@ -261,6 +261,16 @@ namespace Afterfall.Presentation.UI
 
             var right = cols.Put(UiKit.Div("col", "creative-col", "grow"));
             right.Add(UiKit.Text("Teleport", "subtitle"));
+            if (_gc.Session.World.Layout.IsChunked)
+            {
+                var lookup = right.Put(UiKit.Div("row"));
+                var id = lookup.Put(new TextField { label = "Building ID", maxLength = 180 });
+                id.style.flexGrow = 1;
+                lookup.Add(UiKit.Btn("Find entrance", () =>
+                {
+                    if (_gc.Session.Creative.Enabled && !_finding) _gc.StartCoroutine(FindEntrance((id.value ?? "").Trim()));
+                }, "btn--small"));
+            }
             var scroll = right.Put(new ScrollView());
             scroll.AddToClassList("creative-destinations");
             _destinations = scroll.contentContainer;
@@ -568,6 +578,28 @@ namespace Afterfall.Presentation.UI
         private static HashSet<string> Ids(string csv) => new HashSet<string>(IdList(csv), StringComparer.Ordinal);
 
         // ------------------------------------------------------------ world
+
+        private bool _finding;
+
+        private System.Collections.IEnumerator FindEntrance(string id)
+        {
+            _finding = true;
+            var layout = _gc.Session.World.Layout;
+            var search = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, id));
+            while (!search.IsCompleted) yield return null;
+            _finding = false;
+            if (_gc.Session.World.Layout != layout || Root.panel == null || Root.resolvedStyle.display == DisplayStyle.None) yield break;
+            if (search.IsFaulted) Debug.LogException(search.Exception);
+            PlacedPlan placed = search.IsFaulted ? null : search.Result;
+            var door = placed?.Plan.Fixtures.FirstOrDefault(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal));
+            if (door == null)
+            {
+                _gc.Toast("No matching building. Check the seed, revision and plan ID.", Severity.Warning);
+                yield break;
+            }
+            Vec3 street = placed.ToWorld(door.X, door.Z + 2.4f, 0);
+            Teleport(street.ToUnity(), placed.Plan.Name);
+        }
 
         private void RebuildDestinations()
         {

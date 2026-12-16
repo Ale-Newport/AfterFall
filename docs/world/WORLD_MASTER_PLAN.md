@@ -47,6 +47,8 @@ dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll survey Logs/as
 
 Open `Builds/Cartografia/Revision2/atlas.html` locally. Pick a district, select a footprint and change floors. The lookup accepts a plan ID from one of these districts. Door coordinates and provenance appear alongside the plan. Hover a room to see its links. The exported sector view includes only buildings of the selected district and the streets owned by its sector. The game supplies the surrounding world.
 
+In Creative, open World and paste a city plan ID into Building ID. Select Find entrance. For seed 20261107 and revision 2 try `cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16` at Granary Arcade. The query regenerates possible owner sectors without publishing them and compares the key with an actual placement. Travel uses the ordinary terrain and collision readiness checks. A different seed can contain the same ID at the same address.
+
 ## Inspect the map
 
 ```sh

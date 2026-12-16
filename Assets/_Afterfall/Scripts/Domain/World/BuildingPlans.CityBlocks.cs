@@ -113,6 +113,44 @@ namespace Afterfall.Domain.World
         public static string CityBlockPlanId(PropPlacement b) =>
             $"{CityBlockKind}|{b.Kind}|{F(b.Position.X)}_{F(b.Position.Z)}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}";
 
+        /// <summary>Resolve an inspector id against the actual owner. Never generate a building from unchecked dimensions.</summary>
+        public static PlacedPlan LocateCityBlock(WorldLayout layout, string id)
+        {
+            if (layout == null || !layout.IsChunked || string.IsNullOrEmpty(id) || id.Length > 180) return null;
+            string[] parts = id.Split('|');
+            if (parts.Length != 7 || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
+            string[] position = parts[2].Split('_');
+            bool Read(string text, out float result) =>
+                float.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out result) &&
+                result >= 0 && result < layout.Size;
+            if (position.Length != 2 || !Read(position[0], out float x) || !Read(position[1], out float z) ||
+                !Read(parts[3], out float width) || !Read(parts[4], out float height) || !Read(parts[5], out float depth) ||
+                !int.TryParse(parts[6], NumberStyles.None, CultureInfo.InvariantCulture, out int variant)) return null;
+
+            // Blocks belong to the sector containing the block centre, which can be across a seam.
+            // Build private descriptors here so an inspector request cannot mutate residency from a worker.
+            int cx = WorldLayout.ChunkOf(x), cz = WorldLayout.ChunkOf(z);
+            for (int ring = 0; ring <= 1; ring++)
+                for (int i = cx - ring; i <= cx + ring; i++)
+                    for (int j = cz - ring; j <= cz + ring; j++)
+                    {
+                        if (ring == 1 && i == cx && j == cz) continue;
+                        if (i < 0 || j < 0 || i >= layout.ChunksAcross || j >= layout.ChunksAcross) continue;
+                        var c = new ChunkContent(i, j);
+                        layout.Chunks.Populate(layout, c);
+                        foreach (PropPlacement b in c.Blocks)
+                        {
+                            // Mono formats large world positions with fewer significant digits than desktop .NET.
+                            if (b.Kind != parts[1] || b.Variant != variant ||
+                                Math.Abs(b.Position.X - x) > .02f || Math.Abs(b.Position.Z - z) > .02f ||
+                                Math.Abs(b.Size.X - width) > .002f || Math.Abs(b.Size.Y - height) > .002f ||
+                                Math.Abs(b.Size.Z - depth) > .002f) continue;
+                            return PlaceCityBlock(b);
+                        }
+                    }
+            return null;
+        }
+
         /// <summary>The building of a city block, placed: centred on the block, its front on the block's front line.</summary>
         public static PlacedPlan PlaceCityBlock(PropPlacement b)
         {

@@ -36,6 +36,11 @@ namespace Afterfall.Presentation
             SkipTo(gc, 15.5);
             Check(l.IsChunked && Mathf.Approximately(l.Size, 65536f), $"A new game in {l.RegionName}: {l.Size / 1000f:0} km across, {l.GeneratedChunkCount} chunks generated, {s.World.SeededChunks.Count} seeded, {s.World.ResourceNodes.Count} nodes, {s.World.Structures.Count} structures, {s.World.Zombies.Count} infected");
             Line($"Basin load: playable after {loaded:0.0} s");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-atlas") >= 0)
+            {
+                yield return AtlasTour(gc);
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cedar") >= 0)
             {
                 yield return CedarRiseHomes(gc);
@@ -328,6 +333,136 @@ namespace Afterfall.Presentation
                 }
             }
             return heading;
+        }
+
+        /// <summary>Revision two street access and repeat arrivals in the packaged player.</summary>
+        private IEnumerator AtlasTour(GameController gc)
+        {
+            var layout = gc.Session.World.Layout;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            Line($"Atlas {gc.Session.World.Settings.BasinContent} {Screen.width}x{Screen.height} quality {QualitySettings.names[QualitySettings.GetQualityLevel()]} vsync {QualitySettings.vSyncCount} cap {Application.targetFrameRate}");
+            var destinations = new (string Id, Programme Use)[]
+            {
+                ("centre_cross", Programme.MarketHall), ("centre_cross", Programme.Store),
+                ("centre_cross", Programme.Standard), ("centre_cross", Programme.Flats),
+                ("atlas_market", Programme.Standard), ("centre_air", Programme.Terminal),
+                ("centre_civic", Programme.Hospital), ("centre_depot", Programme.FireStation),
+                ("centre_cross", Programme.MarketHall), ("centre_air", Programme.Terminal)
+            };
+            int index = 0;
+            foreach (var stop in destinations)
+            {
+                var poi = layout.Pois.FirstOrDefault(p => p.Id == stop.Id);
+                Check(poi != null, $"Located {stop.Id} on the map");
+                if (poi == null) continue;
+                var c = layout.EnsureChunk(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z));
+                var block = c.Blocks.FirstOrDefault(b => b.PoiId == stop.Id && (b.Variant >> 4) == (int)stop.Use &&
+                    (stop.Use != Programme.Standard || b.Kind == "city_terrace" || b.Parcel != null));
+                if (block == null) { Check(false, $"Missing {stop.Use}"); continue; }
+                PlacedPlan placed = BuildingPlans.PlaceCityBlock(block);
+                var plan = placed.Plan;
+                if (index == 0)
+                {
+                    var lookup = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, plan.Id));
+                    while (!lookup.IsCompleted) yield return null;
+                    Check(lookup.Result?.Plan.Id == plan.Id, "Inspector resolved the arcade entrance from its production ID");
+                }
+                string shot = $"atlas_{++index:00}_{stop.Id}_{stop.Use}";
+                var door = plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
+                Vec3 street = placed.ToWorld(door.X, door.Z + 3.2f, 0);
+                gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), plan.Name, false);
+                yield return null;
+                float until = Time.realtimeSinceStartup + P(80f);
+                while (Time.realtimeSinceStartup < until && (gc.Teleporting || gc.NavBaking ||
+                    !gc.Session.World.Structures.Values.Any(o => o.SeedKey == door.Key))) yield return null;
+                yield return Seconds(1f);
+                Check(!gc.Teleporting && gc.IsWorldReadyAt(gc.Player.transform.position),
+                    $"Ground at {poi.Name} {plan.Id}, {plan.Rooms.Count} rooms, {plan.Fixtures.Count} fixtures, sector {c.X},{c.Z}, {layout.GeneratedChunkCount} live, {layout.DescriptorBytes} estimated bytes, {layout.EvictedChunks} evictions");
+                gc.CameraRig.Look(placed.Yaw + 154f, -12f);
+                yield return Seconds(1f);
+                yield return Capture(shot + "_street");
+                var entry = gc.Session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == door.Key);
+                if (entry == null) { Check(false, "Door did not materialise"); continue; }
+                if (!entry.DoorOpen) gc.Session.ToggleDoor(entry.Id);
+                Check(entry.DoorOpen, "Street door open " + plan.Name);
+                yield return Seconds(1f);
+                Vec3 goal = placed.ToWorld(door.X, door.Z - 1.8f, 0);
+                until = Time.realtimeSinceStartup + P(12f);
+                while (Time.realtimeSinceStartup < until)
+                {
+                    Vector3 delta = Flat(goal.ToUnity()) - Flat(gc.Player.transform.position);
+                    if (delta.sqrMagnitude < 0.55f) break;
+                    gc.CameraRig.Look(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 4);
+                    gc.Player.SetScriptedMove(Vector2.up, false);
+                    yield return null;
+                }
+                gc.Player.SetScriptedMove(Vector2.zero, false);
+                yield return Seconds(0.6f);
+                var inside = gc.CityBuildings.BuildingAt(gc.Player.transform.position + Vector3.up * .2f, out int floor);
+                bool mapped = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out _, 1.4f, UnityEngine.AI.NavMesh.AllAreas);
+                Check(inside?.Plan.Id == plan.Id && floor == 0 && mapped, $"Walked in {plan.Name}, floor {floor}, on NavMesh {mapped}");
+                if (plan.Rooms.Any(r => r.Floor == 0 && (r.Name == "Concourse" || r.Name == "Corridor")) &&
+                    (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall || stop.Use == Programme.Hospital ||
+                     stop.Use == Programme.FireStation))
+                {
+                    foreach (float x in new[] { door.X, door.X + 4.5f })
+                    {
+                        Vec3 step = placed.ToWorld(x, 0, 0);
+                        until = Time.realtimeSinceStartup + P(10f);
+                        while (Time.realtimeSinceStartup < until)
+                        {
+                            Vector3 delta = Flat(step.ToUnity()) - Flat(gc.Player.transform.position);
+                            if (delta.sqrMagnitude < .18f) break;
+                            gc.CameraRig.Look(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 4f);
+                            gc.Player.SetScriptedMove(Vector2.up, false);
+                            yield return null;
+                        }
+                        gc.Player.SetScriptedMove(Vector2.zero, false);
+                        yield return null;
+                    }
+                    placed.ToPlan(gc.Player.transform.position.ToSim(), out float px, out float pz, out _);
+                    PlanRoom actual = plan.RoomAt(0, px, pz);
+                    Check(actual != null && (actual.Name == "Concourse" || actual.Name == "Corridor"),
+                        $"Reached {actual?.Name} in {plan.Name} via the public hall");
+                    gc.CameraRig.Look(placed.Yaw + 90f, 6f);
+                }
+                else gc.CameraRig.Look(OpenestView(gc), 7f);
+                yield return Seconds(.6f);
+                yield return Capture(shot + "_hall");
+                if (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall)
+                    yield return MeasureFrames(shot, 4f);
+            }
+            var save = Afterfall.Persistence.SaveSerializer.Serialize(gc.Session.World, "atlas", 1);
+            var restored = Afterfall.Persistence.SaveSerializer.Deserialize(save, gc.Session.Content, new List<string>());
+            Check(restored.SeededFloors.SetEquals(gc.Session.World.SeededFloors), "Atlas seeded floor keys survived restore");
+            gc.Session.Creative.EnableDeveloperTools();
+            var flight = gc.Player.Flight;
+            Check(flight.SetActive(true, out string reason), "Flight from air terminal " + reason);
+            if (!flight.Active) yield break;
+            Vector3 start = gc.Player.transform.position.ToWorld();
+            int shifts = gc.OriginShifts;
+            flight.SetSpeed(95);
+            flight.SetScriptedInput(Vector3.up, false);
+            float end = Time.realtimeSinceStartup + P(20);
+            while (gc.Player.transform.position.ToWorld().y < start.y + 260 && Time.realtimeSinceStartup < end) yield return null;
+            flight.SetScriptedInput(Vector3.zero, false);
+            gc.CameraRig.Look(0, 62);
+            yield return Seconds(1f);
+            yield return Capture("atlas_airfield_above");
+            gc.CameraRig.Look(270, 0);
+            yield return Seconds(1f);
+            flight.SetSpeed(170);
+            flight.SetScriptedInput(Vector3.forward, false);
+            end = Time.realtimeSinceStartup + P(100);
+            while (start.x - gc.Player.transform.position.ToWorld().x < 2700 && Time.realtimeSinceStartup < end) yield return null;
+            flight.SetScriptedInput(Vector3.zero, false);
+            yield return Seconds(2);
+            Vector3 finish = gc.Player.transform.position.ToWorld();
+            Check(start.x - finish.x >= 2200 && gc.OriginShifts > shifts,
+                $"Westbound flight {start.x-finish.x:0} m, {gc.OriginShifts-shifts} origin shifts, {layout.GeneratedChunkCount} sectors, {layout.DescriptorBytes} estimated bytes, {layout.EvictedChunks} evictions");
+            gc.CameraRig.Look(255, 36);
+            yield return Capture("atlas_flight_west");
         }
 
         /// <summary>Two occupied dwellings in one Cedar Rise parcel, with separate doors and stairs.</summary>
