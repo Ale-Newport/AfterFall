@@ -206,16 +206,25 @@ The Windows player workflow accepts a draft release tag, an optional package ide
 
 ## Revision 2 player checks
 
-Run these on the built Mac player, from the project root. Keep each report in its own directory. The flag for the atlas selects ten visits, including two returns, followed by a continuous Creative flight. The drive uses a spawned sedan and the normal physics controller. The basin comparison visits the same scripted stops as revision 1.
+From the project root on the licensed Mac, compile the player and use the following editor commands separately. Exit any interactive editor in this checkout before launching another. Use `open Builds/macOS/AFTERFALL.app` for normal play. Choose Kessel Basin, seed 20261107, Creative. [Visit Granary Arcade by ID](world/WORLD_MASTER_PLAN.md#inspect-the-eleven-new-districts).
+
+```sh
+UNITY=/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity
+"$UNITY" -batchmode -projectPath "$PWD" -quit -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacOS -logFile "$PWD/Logs/astra-candidate-build.log"
+"$UNITY" -batchmode -job-worker-count 2 -projectPath "$PWD" -runTests -testPlatform EditMode -testFilter 'Basin_BaggageRoom|Basin_PublicCentres|Basin_Atlas|Basin_Eviction|Basin_ParcelContract|Basin_CedarRise' -testResults "$PWD/Logs/astra-verify-edit.xml" -logFile "$PWD/Logs/astra-verify-edit.log"
+"$UNITY" -batchmode -job-worker-count 2 -projectPath "$PWD" -runTests -testPlatform PlayMode -testResults "$PWD/Logs/astra-isolated-play.xml" -logFile "$PWD/Logs/astra-isolated-play.log"
+```
+
+Run the tours on the built Mac player, from the project root. Keep each report in its own directory. The flag for the atlas selects ten visits, including two returns, followed by a continuous Creative flight. The drive uses a spawned sedan and the normal physics controller. The basin comparison visits the same scripted stops as revision 1.
 
 ```sh
 APP=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
 "$APP" -afterfall-tour "$PWD/Logs/astra-release" -afterfall-tour-basin -afterfall-tour-atlas -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-release.log"
 "$APP" -afterfall-tour "$PWD/Logs/astra-drive" -afterfall-tour-drive -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-drive.log"
-"$APP" -afterfall-tour "$PWD/Logs/astra-basin2" -afterfall-tour-basin -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-basin2.log"
+"$APP" -afterfall-tour "$PWD/Logs/astra-regional" -afterfall-tour-basin -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-regional.log"
 ```
 
-Read each tour-report.txt for FAIL lines as well as the error count. Entrance visits teleport to the street, open a door via the session within range, then use controller movement. The test checks building membership, floor and the local NavMesh. It exercises the same ID lookup as Creative in a worker. It does not type into the panel. A successful deserialisation only checks the set of seeded floor keys here.
+Use a fresh output name such as `astra-regional-repeat` for each rerun. Read each tour-report.txt for FAIL lines as well as the error count. Entrance visits teleport to the street, open a door via the session within range, then use controller movement. The test checks building membership, floor and the local NavMesh. It exercises the same ID lookup as Creative in a worker. It does not type into the panel. A successful deserialisation only checks the set of seeded floor keys here.
 
 ### Suite and high-density checks
 

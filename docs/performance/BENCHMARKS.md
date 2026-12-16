@@ -30,6 +30,51 @@ In fresh .NET 10 Release processes, run `dotnet tools/dotnet/ArtPreview/bin/Rele
 
 Both produced 9,363 rooms and 33,628 fixtures, SHA-256 `F1D6759CB06F3838B72207A23630CA45E02785587CC877A4923C0D3BBE81CF1D`. Allocation fell 55.7%. Wall times varied with host contention and say little about end-to-end frame time.
 
+### Repeated regional itinerary
+
+Release comparison with the same player script, preset, hardware, seed and 1920 × 1080 resolution. Times in milliseconds. The frame cap was only explicitly disabled on the separate atlas runs. The ten regional viewpoints share coordinates and camera targets. Residential address selection depends on loaded sectors. Do not infer a causal speedup from these short observations under varying host load.
+
+| Stage | Rev 1 p95 | Rev 2 p50 / p95 / p99 | Max | Frames | CPU / GPU | Allocated MiB |
+|---|---:|---|---:|---:|---|---:|
+| basin start (Millbrook) | 23.0 | 8.7 / 24.6 / 72.7 | 142.3 | 318 | 12.49 / 5.33 | 369 |
+| Kesselmouth, Old Quarter | 21.4 | 15.8 / 50.3 / 137.9 | 184.0 | 143 | 20.95 / 5.81 | 415 |
+| Kesselmouth, terraced streets | 265.1 | 8.9 / 49.9 / 117.6 | 234.8 | 175 | 17.09 / 5.54 | 565 |
+| Kesselmouth, Docklands | 294.7 | 8.6 / 47.4 / 131.8 | 161.7 | 195 | 15.43 / 5.28 | 620 |
+| the Aldwater in the city | 1166.2 | 8.6 / 45.0 / 83.4 | 126.0 | 195 | 15.60 / 5.44 | 635 |
+| the Greyspine (snow) | 145.1 | 8.8 / 61.8 / 142.0 | 218.6 | 163 | 18.75 / 4.86 | 475 |
+| the High Moor | 1303.3 | 8.7 / 42.2 / 67.4 | 99.5 | 208 | 14.59 / 5.22 | 494 |
+| the Lake District | 123.6 | 9.4 / 49.2 / 69.4 | 142.6 | 177 | 16.85 / 5.96 | 541 |
+| the Scar | 223.7 | 8.4 / 15.6 / 18.8 | 25.5 | 332 | 9.06 / 4.97 | 492 |
+| the southern coast | 832.8 | 8.5 / 17.3 / 24.7 | 28.8 | 306 | 9.91 / 5.24 | 481 |
+| Harrowgate | 185.3 | 8.5 / 15.5 / 18.7 | 31.7 | 314 | 9.58 / 5.18 | 475 |
+| inside a tower (lift down and its floors built) | 363.6 | 25.7 / 250.3 / 368.6 | 368.6 | 51 | 60.43 / 4.34 | 726 |
+| inside a tower (settled) | 1835.4 | 9.2 / 32.7 / 91.3 | 93.3 | 207 | 15.70 / 5.16 | 736 |
+
+[Regional comparison](../media/reconstruction/regional-r1-r2.jpg) with revision 1 on the left and revision 2 on the right. From the top, map, Old Quarter, terraces, Docklands, Salt Tower entrance, floor 59, city dwelling and Millbrook cottage. The starting cottage capture is obscured. Lighting varies with elapsed game time. The [district sheet](../media/reconstruction/centres-r2.jpg) is a cartographic comparison.
+
+The regional run in Logs/astra-regional reached the hall and corridors on Salt Tower floors 30 and 59, walked through 49–57 Tanner Row, found kitchen and bedroom routes in the legacy cottage, and restored seeded sectors and 649 vehicles. Serialisation took 146.9 ms and in-memory restore took 7,913.3 ms. An earlier run lost the cottage after evicting its owning sector. The tour now requests those sectors again. The latest regional run in this table had one failed guard and zero Unity errors. A concurrent editor test had created a temporary slot in the shared player folder. PlayMode now uses a unique editor cache folder. The isolated rerun passed all nine tests with matching player file checksums before and after. The concurrent extreme tour also passed its guard.
+
+A second full run in Logs/astra-regional-repeat reached all ten stops on the same build and captured 35 images. No gameplay assertion failed and the tour reported zero Unity errors. The save-folder guard passed. The original baseline had missed distant trees, tower entry and the floor 59 path. All three passed on this repeat, including 271 distant tree cells in 28 chunks. The basin became playable in 20.4 s. The in-memory round trip preserved seeded sectors and 716 vehicles, with 372.6 ms to serialise and 11,311.3 ms to restore. Counts vary with streamed sectors. Old Quarter p50/p95/p99 was 8.7/47.2/137.6 ms over 186 frames, terraces 8.4/17.6/45.2 ms over 287, Docklands 8.9/53.9/142.9 ms over 172 and the settled tower 16.2/38.2/75.7 ms over 161 with 880 MiB allocated. The raw log contains thread finalisation and interrupted icon warm-up warnings at shutdown. The process exited with status zero.
+
+### Peak destinations and re-entry
+
+Mac Release, 1920 × 1080 High, VSync off, uncapped, four seconds per destination, concurrent editor activity. [Street captures and highway drive](../media/reconstruction/extremes-r2.jpg). The upper four images follow the first loop in order. The final two show the sedan test. The 512 m square (59,60) holds 280 building centres. A bound on possible rooms reduced the tower search to 1,470 plans across 80 candidate sectors. The maximum found was 1,044 room records across 54 floors. The desktop exporter and the Unity runtime differed by about 1 mm on two tower dimensions. Lookup resolves to the placed key using a tolerance of 2 cm for coordinates and 2 mm for dimensions. No byte-identical cross-runtime result is implied.
+
+| Destination | Frames | Wall p50 / p95 / p99 ms | Max ms | CPU / GPU ms | Unity MiB | Sectors | Estimated bytes |
+|---|---:|---|---:|---|---:|---:|---:|
+| Tower 1 | 464 | 5.1 / 28.7 / 37.4 | 65.4 | 8.55 / 3.61 | 359 | 23 | 2,369,008 |
+| Airport terminal 1 | 512 | 4.1 / 25.1 / 48.4 | 111.9 | 7.83 / 3.74 | 388 | 65 | 5,459,312 |
+| Densest square 1 | 419 | 5.2 / 27.7 / 79.3 | 1072.3 | 9.16 / 4.13 | 521 | 103 | 9,669,456 |
+| Granary Arcade 1 | 356 | 4.3 / 37.3 / 111.8 | 237.8 | 11.69 / 3.91 | 534 | 125 | 12,226,176 |
+| Tower 2 | 334 | 5.1 / 30.5 / 107.0 | 504.1 | 11.99 / 3.78 | 531 | 148 | 15,376,336 |
+| Airport terminal 2 | 373 | 4.0 / 40.0 / 137.0 | 189.1 | 10.74 / 4.09 | 572 | 154 | 15,713,376 |
+| Densest square 2 | 220 | 6.0 / 27.8 / 161.9 | 1482.3 | 18.15 / 4.37 | 581 | 173 | 17,014,032 |
+| Granary Arcade 2 | 402 | 5.2 / 26.2 / 90.4 | 212.6 | 9.75 / 3.88 | 566 | 187 | 18,857,680 |
+
+The player opened each street entrance, crossed it with controller movement and found the expected building, floor zero and a nearby NavMesh sample on all eight visits. This did not exercise every floor. The player stayed below its descriptor targets, with zero evictions during these visits. Allocation rose between loops. The separate flight above demonstrated ordinary eviction.
+
+A separate [Release .NET pressure check](../../tools/geography/README.md#street-and-footprint-checks) requested a 3 × 3 neighbourhood around each destination and 225 sectors around (15,15) before calling TrimDescriptors once. All four cycles started the trim with 261 owners and 11,310,160 estimated bytes. All four removed 93 sectors including all four stops and retained 168 sectors and 4,957,456 estimated bytes. On each of three re-entries the room count and SHA-256 of the ordered fixture keys matched at all four addresses. This exercised the default sector cap. It did not saturate the 48 MiB estimate, measure the Unity heap or prove a long-term memory plateau.
+
 ## Prior reconstruction
 
 Apple M2 Max, 64 GiB unified memory, Metal, Unity 6000.3.28f1, built macOS player at 1920 × 1080, seed 20261107. The baseline uses commit `9264695`. The first reconstruction run adds new assets, four graphics profiles and terrain CPU-buffer release. The revised percentiles come from the ownership-fix build with the new asphalt, soil and prop streaming order. The table reports observed values on a display paced near 120 Hz. Tests and builds overlapped parts of these runs. Small frame-time differences cannot establish a causal speedup.
