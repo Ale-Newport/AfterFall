@@ -90,3 +90,17 @@ The dedicated player tour reaches public doors via scripted character motion. It
 | Baggage, Union Air Terminal | Moved supply crate, same room |
 
 All twelve scripted entries, including a return to the grocer, matched their expected room and a nearby navigation surface. The survivor collected food at the shop. An empty baggage crate moved in the terminal and the view position matched its entity. The second visit to the shop took another item. The inventory round-trip test is independent. Furnishing remains sparse, several uses share the same shelves or desks and the tests cover one selected ground-floor room per address.
+
+### Placement review
+
+The [map screen](../../tools/geography/README.md#street-and-footprint-checks) covered all 852,903 building placements, seed 20261107, revision 2. It found 10,690 envelope pairs involving 18,264 buildings. Of these pairs, 9,082 had more than 1 m² in common after the inset and 5,780 had more than 10 m². The full list includes 4,764 church / midrise pairs and 4,195 pairs of semis. Inspect the church at (35505.47, 37625.68) and midrise at (35514.09, 37626.64) first. They share 156.754 m² in projection. Review the late church placement in BasinWorld.City.Fill and the corners of paired housing before changing the next content contract.
+
+| Additional screen | Distinct buildings |
+|---|---:|
+| Paved corridor | 67,651 |
+| Unpaved corridor | 6 |
+| Rail corridor | 51 |
+| River or lake | 62 |
+| Road axis farther than 50 m | 24,464 |
+
+Flags overlap. Terraced rows account for 62,303 paved candidates. In Fill, the first nominal centre is only setback + depth + 1.5 m from a junction even for a row that can extend 21.6 m to either side of that centre. The reservation needs to account for the full half-width of the first unit and the intersecting street. Check road cross sections, grade, door offsets and actual wall colliders before classifying the conflicts. No placements were deleted by the screen. Existing IDs and saves are unchanged. Continuity of rail, road grades, operating freight connections and complete parcel access remain unverified.

@@ -56,3 +56,19 @@ cd "$root"
 Open Kessel-Basin-zoom.html with a current browser supporting DecompressionStream. Keep atlas.html beside it. The map stores building centres at 1/16 m, local dimensions to 1 cm, angles to 0.01° and all road vertices as floats. It draws individual footprints at street scale. Only the 445 envelopes in the eleven inspected districts have deep links into floor plans. Kessel-Basin.jpg labels the region. The 16K PNG is an unlabelled map layer at 4 m per pixel. Distribute the attribution at the top of this file with the raw layer. Neither static raster resolves the smallest structures as well as the zoom viewer.
 
 The extremes command finds the most populated 512 m square by actual footprint centres, with ties south first, then west. It chooses a city building near the centre for player review. It bounds the possible number of room records by bay width, strip count and floor count, expands every qualifying tower and compares the results with the 580-room sample minimum. The two addresses for the player are written to extremes.txt in the scratch directory. Room records include circulation and treat some partitioned flats as single units.
+
+## Street and footprint checks
+
+Run these additional commands in the shell from the map export. The first command uses the .NET simulation. The second uses the pinned geography environment and reads the complete raw map. The third builds a separate local inspection view with six filters and previous and next buttons. Keep the attribution with the results.
+
+```sh
+cd "$work"
+dotnet "$tool/bin/Release/net10.0/Carto.dll" retention
+/private/tmp/af-geo/bin/python "$tool/screen.py"
+python3 "$tool/review.py" "$out"
+cd "$root"
+```
+
+`retention.csv` records descriptor pressure after loading the four extreme destinations and a distant square. [Benchmarks](../../docs/performance/BENCHMARKS.md) distinguish this test from the player tour. `overlaps.csv` records contacts between oriented rectangles and intersection areas in square metres. `screen.csv` records candidates and flags at X east and Z north in metres. `screen.json` counts each building once per filter. Open `Kessel-Basin-revision.html` locally to check individual sites against the production export.
+
+The index uses the first 17 building kinds in the revision 2 export. Shrink each side of the oriented envelope by 30 cm, then test contacts with other shrunken envelopes. Test the same rectangles against half-width corridors around street, rail and river polylines, and against the lake disks. The distance check uses the nearest road centreline. It ignores entrances, access rights and paths shorter than a mapping segment. This screen has no vertical information. It cannot establish a blocked entrance, an impassable bridge or an actual 3D collision. See the [regional findings](../../docs/world/WORLD_MASTER_PLAN.md#placement-review).

@@ -8,7 +8,12 @@ if (args.Length == 1 && args[0] == "extremes")
     Extremes.Write(w);
     return;
 }
-if (args.Length != 0) throw new ArgumentException("Use no arguments for a full export or extremes for inspection.");
+if (args.Length == 1 && args[0] == "retention")
+{
+    Retention.Check(w);
+    return;
+}
+if (args.Length != 0) throw new ArgumentException("Use no arguments for a full export, extremes or retention.");
 var basin = (BasinWorld)w.Chunks;
 var kinds = new[] { "house", "clinic", "shop", "garage", "warehouse", "shack", "barn", "city_semi", "city_midrise", "city_terrace", "city_shed", "city_tower", "city_church", "flats", "supermarket", "station", "apartments", "city_park", "canopy", "tent", "silo", "transformer", "platform", "bridge", "townhouse", "store", "office", "school", "hall", "church" };
 static void road(BinaryWriter f, List<Vec3> line, float width, int type)
