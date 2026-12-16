@@ -814,6 +814,55 @@ namespace Afterfall.Services
 
         // ================================================================== inventories & machines
 
+        /// <summary>Only loose storage in an authored suite. Built-in shelving stays on its wall.</summary>
+        public static bool CanSlide(Structure s) => s?.Storage != null && s.SeedKey != null &&
+            s.SeedKey.StartsWith("cb|", StringComparison.Ordinal) && s.SeedKey.Contains(":suite") &&
+            (s.DefId == "loot_crate" || s.DefId == "loot_drawers" || s.DefId == "loot_locker");
+
+        public const float SlideMetres = .65f;
+
+        /// <summary>Slide along the facing wall. The player supplies a swept collision check in Unity.</summary>
+        public OpResult SlideStorage(EntityId inventory, int direction, Func<Vec3, Vec3, bool> pathClear)
+        {
+            if ((direction != -1 && direction != 1) || pathClear == null ||
+                !World.Structures.TryGetValue(World.OwnerOf(inventory), out Structure s) || !CanSlide(s) ||
+                s.Storage.Id != inventory || !s.IsComplete || s.Health <= 0)
+                return OpResult.Fail("fixed", "This fixture cannot move.");
+            if (!CanAccess(inventory, out string reason)) return OpResult.Fail("access", reason);
+            if (!s.Storage.IsEmpty || s.StorageLocked) return OpResult.Fail("full", "Empty and unlock the container first.");
+            var room = World.Layout.RoomAt(s.Position, out PlacedPlan building);
+            if (room == null || !s.SeedKey.StartsWith(building.Plan.Id + ":", StringComparison.Ordinal) ||
+                World.Layout.RoomAt(Player.Position, out _) != room || Vec3.DistanceXZ(s.Position, Player.Position) > 2.5f)
+                return OpResult.Fail("reach", "Stand beside it in the same room.");
+
+            Vec3 to = s.Position + WorldGenerator.Rotate(new Vec3(direction * SlideMetres, 0, 0), s.Yaw);
+            var def = Content.Building(s.DefId);
+            // These public suites are rectangular. Both back corners and a usable strip in front
+            // must stay inside the same room. Check physical furniture and occupants in presentation.
+            foreach (float x in new[] { -def.SizeX * .5f, def.SizeX * .5f })
+                foreach (float z in new[] { -def.SizeZ * .5f, def.SizeZ * .5f + .8f })
+                {
+                    Vec3 pt = to + WorldGenerator.Rotate(new Vec3(x, 0, z), s.Yaw);
+                    if (World.Layout.RoomAt(pt, out _) != room)
+                        return OpResult.Fail("edge", "Keep the furniture and its access space inside the room.");
+                }
+            foreach (var other in World.StructuresNear(to, 3))
+            {
+                if (other.Id == s.Id || Math.Abs(other.Position.Y - to.Y) > 1.6f) continue;
+                bool opening = Content.Building(other.DefId)?.IsDoor == true;
+                float clearance = FootprintRadius(s) + (opening ? 1.6f : FootprintRadius(other)) + .1f;
+                if (Vec3.DistanceXZ(other.Position, to) < clearance)
+                    return OpResult.Fail("blocked", "Leave the doorway and adjacent furniture clear.");
+            }
+            if (!pathClear(s.Position, to)) return OpResult.Fail("blocked", "There is something in the way.");
+            World.StructureGrid.Remove(s.Id, s.Position);
+            s.Position = to;
+            World.StructureGrid.Add(s.Id, to);
+            s.Touched = true;
+            World.MarkChanged();
+            return OpResult.Success("Moved furniture.");
+        }
+
         /// <summary>Whether the player is physically close enough to access an inventory.</summary>
         public bool CanAccess(EntityId inventoryId, out string reason)
         {

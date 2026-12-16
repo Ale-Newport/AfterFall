@@ -899,6 +899,14 @@ namespace Afterfall.Presentation.UI
             var head = left.Put(UiKit.Div("row"));
             head.Add(UiKit.Text(title, "subtitle"));
             head.Add(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
+            if (gc.Session.World.Structures.TryGetValue(gc.Session.World.OwnerOf(inventoryId), out Structure piece)
+                && Afterfall.Services.GameSession.CanSlide(piece))
+            {
+                var row = left.Put(UiKit.Div("row"));
+                row.Add(UiKit.Text("Empty to move", "muted"));
+                row.Add(UiKit.Btn("Slide left", () => Report(Slide(Gc, _inventoryId, 1)), "btn--small"));
+                row.Add(UiKit.Btn("Slide right", () => Report(Slide(Gc, _inventoryId, -1)), "btn--small"));
+            }
             _containerSlots = Grid(left, inv?.SlotCount ?? 0, 0, (s, e) => Move(_inventoryId, Gc.Session.Player.Inventory.Id, s.Index, e.shiftKey));
             var right = body.Put(UiKit.Div("col"));
             right.style.marginLeft = 24;
@@ -906,6 +914,33 @@ namespace Afterfall.Presentation.UI
             right.Add(UiKit.Text("Backpack", "subtitle"));
             _bagSlots = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => Move(Gc.Session.Player.Inventory.Id, _inventoryId, s.Index, e.shiftKey));
             _status = Root.Put(UiKit.Text("", "muted"));
+        }
+
+        internal static OpResult Slide(GameController gc, EntityId inventory, int direction)
+        {
+            var world = gc.Session.World;
+            var owner = world.OwnerOf(inventory);
+            var view = gc.Sync.StructureViewOf(owner);
+            if (view == null || !world.Structures.TryGetValue(owner, out var fixture))
+                return OpResult.Fail("missing", "That furniture is no longer nearby.");
+            bool Clear(Vec3 from, Vec3 to)
+            {
+                var def = view.Def;
+                var middle = Vec3.Lerp(from, to, .5f).ToUnity() + Vector3.up * (def.SizeY * .5f);
+                var half = new Vector3((def.SizeX + Afterfall.Services.GameSession.SlideMetres) * .5f,
+                    def.SizeY * .5f - .06f, def.SizeZ * .5f);
+                foreach (var hit in Physics.OverlapBox(middle, half, view.transform.rotation, ~0, QueryTriggerInteraction.Ignore))
+                    if (!hit.transform.IsChildOf(view.transform)) return false;
+                return true;
+            }
+            var result = gc.Session.SlideStorage(inventory, direction, Clear);
+            if (result.Ok)
+            {
+                view.transform.position = fixture.Position.ToUnity();
+                Physics.SyncTransforms();
+                gc.MarkNavDirty(new Rect(fixture.Position.X - 2, fixture.Position.Z - 2, 4, 4));
+            }
+            return result;
         }
 
         private void Move(EntityId from, EntityId to, int slot, bool half)

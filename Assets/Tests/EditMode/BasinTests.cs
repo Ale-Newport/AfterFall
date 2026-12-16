@@ -183,6 +183,62 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Basin_BaggageRoom_PreservesMovedDamagedStorageAndDoorAcrossReentry()
+        {
+            var game = NewBasinGame();
+            var world = game.World;
+            var layout = world.Layout;
+            var spawn = world.Player.Position;
+            var poi = layout.Pois.Single(p => p.Id == "centre_air");
+            int x = WorldLayout.ChunkOf(poi.Center.X), z = WorldLayout.ChunkOf(poi.Center.Z);
+            var block = layout.EnsureChunk(x, z).Blocks.Single(b => (b.Variant >> 4) == (int)Programme.Terminal);
+            var placed = BuildingPlans.PlaceCityBlock(block);
+            game.City.Activate(placed);
+            game.City.SeedFloors(placed, 0, 0);
+            string prefix = placed.Plan.Id + ":f0:suite2:";
+            var door = world.Structures.Values.Single(o => o.SeedKey == prefix + "door");
+            var piece = world.Structures.Values.Single(o => o.SeedKey == prefix + "goods");
+            var bag = piece.Storage;
+            Assert.IsTrue(GameSession.CanSlide(piece));
+            Assert.IsFalse(game.SlideStorage(bag.Id, 1, (_, __) => true).Ok);
+            world.Player.Position = door.Position + new Vec3(0, 0, 1f);
+            Assert.IsTrue(game.ToggleDoor(door.Id).Ok);
+            world.Player.Position = piece.Position + WorldGenerator.Rotate(new Vec3(0, 0, 1.5f), piece.Yaw);
+            if (bag.IsEmpty) Assert.IsTrue(bag.TryAdd("planks", 1));
+            Assert.IsFalse(game.SlideStorage(bag.Id, 1, (_, __) => true).Ok);
+            for (int i = 0; i < bag.SlotCount; i++)
+            {
+                var stack = bag.GetSlot(i);
+                if (!stack.IsEmpty) Assert.IsTrue(bag.TryRemove(stack.ItemId, stack.Quantity));
+            }
+            Vec3 original = piece.Position;
+            Assert.IsFalse(game.SlideStorage(bag.Id, 1, (_, __) => false).Ok);
+            Assert.AreEqual(original, piece.Position);
+            var result = game.SlideStorage(bag.Id, -1, (_, __) => true);
+            Assert.IsTrue(result.Ok, result.Message);
+            Assert.AreEqual(GameSession.SlideMetres, Vec3.DistanceXZ(original, piece.Position), .006f);
+            piece.Health -= 17;
+            world.Player.Position = spawn;
+            game.City.Deactivate(placed.Plan.Id);
+            game.City.Prune(spawn);
+            Assert.IsTrue(layout.TrimDescriptors(spawn, spawn, 1, 1) > 0);
+            Assert.IsNull(layout.GetChunk(x, z));
+            var restored = SaveSerializer.Deserialize(SaveSerializer.Serialize(world, "storage", 1), TestSupport.Content, new List<string>());
+            var resumed = new GameSession(TestSupport.Content, restored);
+            var returned = BuildingPlans.LocateCityBlock(restored.Layout, placed.Plan.Id);
+            resumed.City.Activate(returned);
+            Assert.AreEqual(0, resumed.City.SeedFloors(returned, 0, 0));
+            var moved = restored.Structures.Values.Single(o => o.SeedKey == piece.SeedKey);
+            Assert.AreEqual(piece.Id, moved.Id);
+            Assert.AreEqual(bag.Id, moved.Storage.Id);
+            Assert.IsTrue(moved.Storage.IsEmpty);
+            Assert.AreEqual(piece.Health, moved.Health);
+            Assert.Less(Vec3.DistanceXZ(moved.Position, piece.Position), .02f);
+            Assert.IsTrue(restored.Structures[door.Id].DoorOpen);
+            Assert.IsTrue(restored.StructuresNear(moved.Position, .2f).Contains(moved));
+        }
+
+        [Test]
         public void Basin_FullStreamingQueue_ReservesOneRequestForTheDestination()
         {
             var layout = WorldGenerator.Generate(Seed, 3);
