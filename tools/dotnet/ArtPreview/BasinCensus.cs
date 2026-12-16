@@ -21,6 +21,8 @@ internal static class BasinCensus
     private static readonly HashSet<string> CottageKinds = new HashSet<string>
         { "house", "clinic", "shop", "garage", "warehouse", "shack", "barn" };
 
+    internal static bool Standalone(string kind) => CottageKinds.Contains(kind);
+
     public static int Write(string directory, int seed, int revision)
     {
         var world = WorldGenerator.Generate(seed, 3, revision);
@@ -57,7 +59,7 @@ internal static class BasinCensus
                     string kind = plan.Id.Split('|')[0];
                     Count(kind.EndsWith("_apartments", StringComparison.Ordinal) ? "apartments" : kind, plan.Width, plan.Depth, plan.Floors);
                 }
-                foreach (var p in chunk.Props.Where(p => CottageKinds.Contains(p.Kind))) Count(p.Kind, p.Size.X, p.Size.Z, 1);
+                foreach (var p in chunk.Props.Where(p => Standalone(p.Kind))) Count(p.Kind, p.Size.X, p.Size.Z, 1);
                 row.Props += chunk.Props.Count;
                 row.Nodes += chunk.Nodes.Count;
                 row.Containers += chunk.Containers.Count;

@@ -37,7 +37,7 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|all> <outdir> [filter | seed] [world version]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
@@ -57,7 +57,9 @@ internal static class Program
                 Console.Error.WriteLine("Unsupported basin parcel revision.");
                 return 2;
             }
-            if (mode == "furniture") return FurnitureAudit.Write(outDir, seed, revision, args.Length > 4 && args[4] == "centres");
+            if (mode == "furniture" && args.Length > 4 && (args[4] == "other" || args[4] == "region"))
+                return FurnitureAudit.OtherBuildings(outDir, seed, revision, args[4] == "region");
+            if (mode == "furniture") return FurnitureAudit.Write(outDir, seed, revision, args.Length > 4 ? args[4] : "sample");
             if (mode == "atlas") return AtlasInspection.Write(outDir, seed, revision);
             if (mode == "diversity") return Diversity.Write(outDir, seed, revision);
             return mode == "survey" ? BasinSurvey.Write(outDir, seed, revision) : BasinCensus.Write(outDir, seed, revision);
