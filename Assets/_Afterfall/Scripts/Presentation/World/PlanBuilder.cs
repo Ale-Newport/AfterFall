@@ -889,6 +889,56 @@ namespace Afterfall.Presentation
                     leaves.Box(o + r * new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.7f, 0.55f), r, 0.2f);
                     break;
                 }
+                case "reading":
+                    Box(Wood, new Vector3(0, .74f, -.28f), new Vector3(1.5f, .06f, .79f));
+                    foreach (float x in new[] { -.65f, .65f })
+                        Box(Steel, new Vector3(x, .36f, -.28f), new Vector3(.048f, .72f, .7f), .004f);
+                    for (int n = 0; n < 2; n++)
+                    {
+                        float x = n == 0 ? -.36f : .36f;
+                        Chair(Box, new Vector3(x, 0, .43f), 180f);
+                        Box(FabricOf((n + d.Variant) % 6 + 1), new Vector3(x, .797f, -.26f), new Vector3(.29f, .054f, .36f));
+                        Box(Porcelain, new Vector3(x, .826f, -.26f), new Vector3(.26f, .008f, .33f), .002f);
+                    }
+                    Box(Steel, new Vector3(0, .85f, -.51f), new Vector3(.12f, .16f, .12f));
+                    break;
+                case "display":
+                    foreach (float x in new[] { -.735f, .735f })
+                        Box(Steel, new Vector3(x, .66f, 0), new Vector3(.044f, 1.32f, .66f));
+                    for (int level = 0; level < 4; level++)
+                    {
+                        float y0 = .145f + level * .31f;
+                        Box(Wood, new Vector3(0, y0, 0), new Vector3(1.45f, .045f, .64f));
+                        for (int n = 0; n < 6; n++)
+                        {
+                            if ((n * 3 + level + d.Variant) % 7 == 0) continue;
+                            float height = .115f + .04f * ((n + level) % 4);
+                            float x = -.58f + n * .232f;
+                            Box(FabricOf((level + n / 2 + d.Variant) % 6 + 1),
+                                new Vector3(x, y0 + .023f + height / 2, .045f), new Vector3(.21f, height, .39f));
+                            Box(Porcelain, new Vector3(x, y0 + .085f, .244f), new Vector3(.13f, .045f, .008f), 0);
+                        }
+                    }
+                    break;
+                case "workbench":
+                case "trolley":
+                {
+                    bool cart = d.Kind == "trolley";
+                    float hx = cart ? .45f : .785f, hz = cart ? .25f : .36f;
+                    foreach (float x in new[] { -hx + .05f, hx - .05f })
+                        foreach (float z in new[] { -hz + .05f, hz - .05f })
+                        {
+                            Box(Steel, new Vector3(x, .45f, z), new Vector3(.043f, .86f, .043f));
+                            if (cart) Box(Trim, new Vector3(x, .047f, z), new Vector3(.082f, .094f, .082f), .032f, .3f);
+                        }
+                    foreach (float top in new[] { .22f, .83f })
+                        Box(cart ? Porcelain : Wood, new Vector3(0, top, 0), new Vector3(2 * hx, .055f, 2 * hz));
+                    Box(cart ? Porcelain : Steel, new Vector3(-hx * .4f, .945f, 0),
+                        new Vector3(hx * .74f, .17f, hz * 1.4f), .01f, cart ? .92f : .42f);
+                    Box(FabricOf(d.Variant + 1), new Vector3(.44f * hx, .905f, 0), new Vector3(.31f, .09f, .22f));
+                    Box(FabricOf(d.Variant + 1), new Vector3(0, .366f, 0), new Vector3(hx, .235f, hz * 1.32f));
+                    break;
+                }
                 case "prep":
                     Box(Wood, new Vector3(0, .43f, 0), new Vector3(1.8f, .86f, .6f));
                     Box(Porcelain, new Vector3(0, .89f, 0), new Vector3(1.81f, .05f, .62f));

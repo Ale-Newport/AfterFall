@@ -118,6 +118,10 @@ namespace Afterfall.Domain.World
                 case "desk": size = new Vec3(1.4f, 0.75f, 0.7f); return true;
                 case "shower": size = new Vec3(.9f, 2.1f, .9f); return true;
                 case "bathtub": size = new Vec3(1.7f, 0.6f, 0.75f); return true;
+                case "display": size = new Vec3(1.55f, 1.37f, .68f); return true;
+                case "reading": size = new Vec3(1.52f, 1.05f, 1.48f); return true;
+                case "workbench": size = new Vec3(1.6f, 1.2f, .76f); return true;
+                case "trolley": size = new Vec3(.94f, 1.06f, .54f); return true;
                 case "pew": size = new Vec3(3.4f, 0.9f, 0.55f); return true;
                 case "altar": size = new Vec3(2.2f, 1.0f, 0.9f); return true;
                 case "pallet": size = new Vec3(1.2f, 1.1f, 1.0f); return true;

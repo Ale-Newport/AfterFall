@@ -73,6 +73,25 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Basin_RevisionThree_PublicFittingsRespectDoorsAndServiceAreas()
+        {
+            var layout = WorldGenerator.Generate(Seed, 3, 3);
+            var kinds = new HashSet<string>();
+            foreach (var poi in layout.Pois.Where(p => p.Id.StartsWith("centre_", StringComparison.Ordinal)))
+            {
+                var c = layout.EnsureChunk(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z));
+                foreach (var b in c.Blocks.Where(o => o.PoiId == poi.Id && (o.Variant >> 4) != 0))
+                {
+                    var plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                    foreach (var d in plan.Decor) kinds.Add(d.Kind);
+                    foreach (var room in plan.Rooms.Where(r => r.Function == "suite"))
+                        Assert.IsEmpty(RoomInspection.Check(plan, room), plan.Id + " " + room.Name);
+                }
+            }
+            CollectionAssert.IsSubsetOf(new[] { "reading", "display", "workbench", "trolley" }, kinds);
+        }
+
+        [Test]
         public void Basin_RevisionThree_GridIdentitySurvivesSubCentimetreVariation()
         {
             var site = new PropPlacement

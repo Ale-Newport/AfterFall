@@ -222,6 +222,79 @@ namespace Afterfall.Domain.World
                     case "Custody": Add("toilet", 3); break;
                     default: Add("loot_cabinet", 1, "office"); Add("armchair", 3); break;
                 }
+                ArrangeSuite(use);
+            }
+
+            private void ArrangeSuite(string use)
+            {
+                // A central route to the counter, stock or rear window stays free. Try islands
+                // at two depths, taking the earlier fixtures and their access sides into account.
+                float axis = (_room.X0 + _room.X1) * .5f;
+                int sign = _room.Z0 > 0 ? 1 : -1;
+                float threshold = sign > 0 ? _room.Z0 : _room.Z1;
+                bool Island(string item, int bank, float distance, float offset)
+                {
+                    int side = bank < 0 ? 1 : 3;
+                    float z = threshold + distance * sign;
+                    return At(item, side, axis + bank * offset, z) ||
+                        At(item, side, axis + bank * (offset + .45f), z);
+                }
+                for (int bank = -1; bank <= 1; bank += 2)
+                {
+                    switch (use)
+                    {
+                        case "Grocer":
+                        case "Pharmacy":
+                        case "Electronics":
+                        case "Hardware":
+                        case "Outfitters":
+                        case "Bookshop":
+                            // The left wall carries the three selectable display bays.
+                            if (bank > 0) Island("display", bank, 4.85f, 1.65f);
+                            break;
+                        case "Classroom":
+                        case "Council":
+                        case "Library":
+                        case "Reading":
+                            Island("reading", bank, 3f, 1.9f);
+                            Island("reading", bank, 5.6f, 1.9f);
+                            break;
+                        case "Treatment":
+                        case "Clinic":
+                        case "Ward":
+                        case "Consulting":
+                            Island("trolley", bank, 3.9f, 1.48f);
+                            Island("armchair", bank, 1.8f, 1.7f);
+                            break;
+                        case "Reception":
+                        case "Waiting":
+                        case "Tickets":
+                        case "Break room":
+                            Island("bench", bank, 3.75f, 1.65f);
+                            Island("plant", bank, 5.5f, 1.7f);
+                            break;
+                        case "Loading":
+                        case "Equipment":
+                        case "Plant":
+                        case "Stock":
+                        case "Maintenance":
+                        case "Supply":
+                            Island("workbench", bank, 4.8f, 1.6f);
+                            break;
+                        case "Café":
+                        case "Dining":
+                        case "Restaurant":
+                            Island("dining", bank, 4.15f, 2.1f);
+                            break;
+                        case "Office":
+                        case "Records":
+                        case "Staff":
+                        case "Interview":
+                        case "Nurses":
+                            Island("reading", bank, 3.8f, 1.95f);
+                            break;
+                    }
+                }
             }
 
             public void Workplace(string use)
