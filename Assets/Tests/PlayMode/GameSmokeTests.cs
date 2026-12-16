@@ -109,6 +109,23 @@ namespace Afterfall.Tests.PlayMode
         private static GameController Game => Object.FindAnyObjectByType<GameBootstrap>().Game;
 
         [UnityTest]
+        public IEnumerator Teleport_ReportsArrivalOnlyForTheRequestThatLanded()
+        {
+            yield return StartGame(4321);
+            var gc = Game;
+            yield return new WaitForFixedUpdate();
+            int arrivals = 0;
+            Vector3 camp = gc.Player.transform.position;
+            Assert.IsTrue(gc.IsWorldReadyAt(camp));
+            yield return gc.TeleportTo(camp, "Camp", false, 0f, () => arrivals++);
+            Assert.AreEqual(1, arrivals);
+            gc.Session.Creative.EnableDeveloperTools();
+            yield return gc.TeleportTo(new Vector3(-500, 0, -500), "Off map", true, 0f, () => arrivals++);
+            Assert.IsFalse(gc.Teleporting);
+            Assert.AreEqual(1, arrivals, "A resident origin tile cannot certify a rejected destination");
+        }
+
+        [UnityTest]
         public IEnumerator NewGame_BuildsCoherentWorld()
         {
             yield return StartGame(4321);

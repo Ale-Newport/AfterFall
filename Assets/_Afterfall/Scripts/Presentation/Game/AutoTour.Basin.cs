@@ -75,10 +75,14 @@ namespace Afterfall.Presentation
             int shot = 0;
             foreach ((string name, float x, float z, float yaw, float pitch) in stops)
             {
-                gc.TeleportTo(new Vec3(x, l.HeightAt(x, z), z).ToUnity(), name, false);
-                yield return null;
-                float tp = Time.realtimeSinceStartup + P(60f);
-                while (gc.Teleporting && Time.realtimeSinceStartup < tp) yield return null;
+                bool arrived = false;
+                yield return gc.TeleportTo(new Vec3(x, l.HeightAt(x, z), z).ToUnity(), name, false, P(60f), () => arrived = true);
+                if (!arrived)
+                {
+                    Check(false, $"Could not reach {name} at {x},{z}");
+                    shot++;
+                    continue;
+                }
                 // Let streaming catch up: terrain, chunks, the city's meshes and the NavMesh.
                 float settle = Time.realtimeSinceStartup + P(25f);
                 yield return Seconds(2f);
@@ -398,8 +402,9 @@ namespace Afterfall.Presentation
                 string shot = $"atlas_{++index:00}_{stop.Id}_{stop.Use}";
                 var door = plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
                 Vec3 street = placed.ToWorld(door.X, door.Z + 3.2f, 0);
-                gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), plan.Name, false);
-                yield return null;
+                bool arrived = false;
+                yield return gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), plan.Name, false, P(60f), () => arrived = true);
+                if (!AtEntrance(gc, arrived, street, plan.Id)) continue;
                 float until = Time.realtimeSinceStartup + P(80f);
                 while (Time.realtimeSinceStartup < until && (gc.Teleporting || gc.NavBaking ||
                     !gc.Session.World.Structures.Values.Any(o => o.SeedKey == door.Key))) yield return null;
@@ -601,6 +606,16 @@ namespace Afterfall.Presentation
             Check(result.Ok && storage.Count(item) == before - 1, $"Collected {item} at {shelf.SeedKey} ({result.Message})");
         }
 
+        private bool AtEntrance(GameController gc, bool arrived, Vec3 street, string id)
+        {
+            // SafeGround may move the player by up to 40 m. Reproject after any origin shift.
+            Vector3 here = gc.Player.transform.position;
+            if (arrived && gc.IsWorldReadyAt(here) && Flat(here - street.ToUnity()).sqrMagnitude <= 41f * 41f)
+                return true;
+            Check(false, $"Could not reach {id} at {street.X},{street.Z} from {Fmt(here.ToWorld())}");
+            return false;
+        }
+
         private IEnumerator ExtremeVisits(GameController gc, string largest, string densest)
         {
             var world = gc.Session.World;
@@ -617,14 +632,15 @@ namespace Afterfall.Presentation
                 var plan = placed.Plan;
                 var door = plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
                 Vec3 street = placed.ToWorld(door.X, door.Z + 3, 0);
-                gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), plan.Name, false);
-                yield return null;
+                string shot = $"stress_{++stop:00}";
+                bool arrived = false;
+                yield return gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), plan.Name, false, P(60f), () => arrived = true);
+                if (!AtEntrance(gc, arrived, street, plan.Id)) continue;
                 float deadline = Time.realtimeSinceStartup + P(120);
                 while (Time.realtimeSinceStartup < deadline && (gc.Teleporting || gc.NavBaking ||
                     !world.Structures.Values.Any(o => o.SeedKey == door.Key))) yield return null;
                 gc.CameraRig.Look(placed.Yaw + 164f, -18f);
                 yield return Seconds(1f);
-                string shot = $"stress_{++stop:00}";
                 yield return Capture(shot + "_street");
                 var entry = world.Structures.Values.FirstOrDefault(o => o.SeedKey == door.Key);
                 if (entry == null) { Check(false, "Unloaded " + plan.Id); continue; }

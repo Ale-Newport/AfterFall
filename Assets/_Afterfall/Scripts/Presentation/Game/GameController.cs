@@ -910,17 +910,19 @@ namespace Afterfall.Presentation
         /// <summary>
         /// Teleports the survivor (developer tools): waits until the destination is ready, then lands
         /// on safe ground near it (a building's floor, never its roof). While flying, the flight
-        /// camera moves there instead, 25 m above the ground.
+        /// camera moves there instead, 25 m above the ground. Await the returned coroutine to
+        /// observe completion. Only a successful move invokes the per-request arrival callback.
         /// </summary>
-        public void TeleportTo(Vector3 target, string label, bool recordHistory = true)
+        public Coroutine TeleportTo(Vector3 target, string label, bool recordHistory = true,
+            float loadSeconds = 60f, System.Action onArrival = null)
         {
-            StartCoroutine(TeleportRoutine(target, label, recordHistory));
+            return StartCoroutine(TeleportRoutine(target, label, recordHistory, loadSeconds, onArrival));
         }
 
         /// <summary>Set while a teleport waits for its destination (the tour waits on it).</summary>
         public bool Teleporting { get; private set; }
 
-        private IEnumerator TeleportRoutine(Vector3 target, string label, bool recordHistory)
+        private IEnumerator TeleportRoutine(Vector3 target, string label, bool recordHistory, float loadSeconds, System.Action onArrival)
         {
             if (recordHistory)
             {
@@ -933,7 +935,7 @@ namespace Afterfall.Presentation
             }
             Teleporting = true;
             Vector3 worldTarget = target.ToWorld();
-            float timeout = Time.realtimeSinceStartup + 60f;
+            float timeout = Time.realtimeSinceStartup + loadSeconds;
             // In a chunked world the destination's chunk is generated first (on a worker), then its tile painted.
             while (!IsWorldReadyAt(worldTarget.FromWorld()) && Time.realtimeSinceStartup < timeout)
             {
@@ -955,6 +957,7 @@ namespace Afterfall.Presentation
                 Player.Flight.MoveTo(new Vector3(target.x, Mathf.Max(target.y, ground) + 25f, target.z));
                 Teleporting = false;
                 Toast($"Flew to {label}.", Severity.Info);
+                onArrival?.Invoke();
                 yield break;
             }
             if (!SafeGround.TryFind(this, target, ground + 300f, 40f, out Vector3 spot))
@@ -968,6 +971,7 @@ namespace Afterfall.Presentation
             Session.ReportPlayerTransform(spot.ToSim(), Session.Player.Yaw, new Afterfall.Domain.World.PlayerActivity());
             Teleporting = false;
             Toast($"Teleported to {label}.", Severity.Info);
+            onArrival?.Invoke();
         }
 
         /// <summary>Returns to where the last teleport started.</summary>
