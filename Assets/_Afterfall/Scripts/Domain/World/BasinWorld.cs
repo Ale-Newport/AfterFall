@@ -370,9 +370,11 @@ namespace Afterfall.Domain.World
                 Road(9f, true, 14000, 9000, 25000, 7000, 35000, 8500, 45000, 10500, 53000, 12000, 56000, 9000),
                 Road(9f, true, 40000, 30000, 40500, 38000, 40000, 44000, 40000, 50000, 36000, 54000, 31000, 55000),
                 Road(8f, true, 40000, 50000, 45000, 51000, 50500, 51500, 55000, 50000, 57000, 44000, 55000, 36000, 50000, 28000),
-                Road(7f, false, 520, 1620, 1500, 4500, 3500, 9000, 5000, 15000, 6500, 22000, 8000, 28000, 10500, 34000, 14500, 37000),
+                Road(7f, false, _parcelRevision >= 3 ? 526.5f : 520, _parcelRevision >= 3 ? 1652.26f : 1620, 1500, 4500, 3500, 9000, 5000, 15000, 6500, 22000, 8000, 28000, 10500, 34000, 14500, 37000),
                 Road(8f, true, 6500, 22000, 12000, 21000, 19000, 22000),
-                Road(6f, false, 1450, 225, 5000, 2600, 9000, 4500, 12000, 5500),
+                _parcelRevision >= 3
+                    ? Road(6f, false, 1450, 225, 1530, 330, 1830, 380, 1990, 425, 5000, 2600, 9000, 4500, 12000, 5500)
+                    : Road(6f, false, 1450, 225, 5000, 2600, 9000, 4500, 12000, 5500),
                 Road(8f, true, 45000, 10500, 50000, 15000, 53000, 19000, 52000, 24000, 50000, 28000),
                 Road(8f, true, 21500, 27000, 27000, 18000, 35000, 8500)
             };
@@ -498,7 +500,7 @@ namespace Afterfall.Domain.World
             {
                 int id = _segs.Count;
                 _segs.Add(new Seg { A = r.Points[i], B = r.Points[i + 1], HA = anchors[i], HB = anchors[i + 1], Half = r.Width * 0.5f, Rail = r.Rail, Paved = r.Paved });
-                AddToIndex(_segIndex, SegCell, r.Points[i], r.Points[i + 1], r.Width * 0.5f + 12f, id);
+                AddToIndex(_segIndex, SegCell, r.Points[i], r.Points[i + 1], r.Width * 0.5f + (_parcelRevision >= 3 ? 42f : 12f), id);
             }
             foreach ((Vec3 p, float yaw, float length) in bridgesHere)
             {

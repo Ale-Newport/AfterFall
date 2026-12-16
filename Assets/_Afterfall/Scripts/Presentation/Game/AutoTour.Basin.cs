@@ -356,6 +356,7 @@ namespace Afterfall.Presentation
                 yield break;
             }
             bool suites = System.Array.IndexOf(args, "-afterfall-tour-suites") >= 0;
+            bool homes = System.Array.IndexOf(args, "-afterfall-tour-homes") >= 0;
             var destinations = new (string Id, Programme Use)[]
             {
                 ("centre_cross", Programme.MarketHall), ("centre_cross", Programme.Store),
@@ -374,6 +375,8 @@ namespace Afterfall.Presentation
                     ("centre_depot", Programme.Works), ("centre_depot", Programme.Barracks),
                     ("centre_air", Programme.Terminal), ("centre_cross", Programme.MarketHall)
                 };
+            if (homes)
+                destinations = new (string, Programme)[] { ("centre_cross", Programme.Standard), ("centre_cross", Programme.Flats) };
             int index = 0;
             foreach (var stop in destinations)
             {
@@ -390,7 +393,7 @@ namespace Afterfall.Presentation
                 {
                     var lookup = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, plan.Id));
                     while (!lookup.IsCompleted) yield return null;
-                    Check(lookup.Result?.Plan.Id == plan.Id, "Inspector resolved the arcade entrance from its production ID");
+                    Check(lookup.Result?.Plan.Id == plan.Id, "Inspector resolved the building entrance from its production ID");
                 }
                 string shot = $"atlas_{++index:00}_{stop.Id}_{stop.Use}";
                 var door = plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
@@ -454,14 +457,15 @@ namespace Afterfall.Presentation
                 else gc.CameraRig.Look(OpenestView(gc), 7f);
                 yield return Seconds(.6f);
                 yield return Capture(shot + "_hall");
-                if (suites) yield return VisitSuite(gc, placed, shot);
+                if (homes) yield return VisitHome(gc, placed, door, shot);
+                else if (suites) yield return VisitSuite(gc, placed, shot);
                 else if (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall)
                     yield return MeasureFrames(shot, 4f);
             }
             var save = Afterfall.Persistence.SaveSerializer.Serialize(gc.Session.World, "atlas", 1);
             var restored = Afterfall.Persistence.SaveSerializer.Deserialize(save, gc.Session.Content, new List<string>());
             Check(restored.SeededFloors.SetEquals(gc.Session.World.SeededFloors), "Atlas seeded floor keys survived restore");
-            if (suites) yield break;
+            if (suites || homes) yield break;
             gc.Session.Creative.EnableDeveloperTools();
             var flight = gc.Player.Flight;
             Check(flight.SetActive(true, out string reason), "Flight from air terminal " + reason);
@@ -491,20 +495,47 @@ namespace Afterfall.Presentation
             yield return Capture("atlas_flight_west");
         }
 
-        private IEnumerator WalkPlanPoint(GameController gc, PlacedPlan placed, float x, float z)
+        private IEnumerator WalkPlanPoint(GameController gc, PlacedPlan placed, float x, float z, bool align = false)
         {
             Vec3 target = placed.ToWorld(x, z, 0);
             float deadline = Time.realtimeSinceStartup + P(12f);
             while (Time.realtimeSinceStartup < deadline)
             {
                 Vector3 delta = Flat(target.ToUnity()) - Flat(gc.Player.transform.position);
-                if (delta.sqrMagnitude < .14f) break;
+                if (delta.sqrMagnitude < (align ? .025f : .14f)) break;
                 gc.CameraRig.Look(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 4f);
-                gc.Player.SetScriptedMove(Vector2.up, false);
+                gc.Player.SetScriptedMove(align ? Vector2.up * Mathf.Clamp(delta.magnitude * .7f, .24f, 1) : Vector2.up, false);
                 yield return null;
             }
             gc.Player.SetScriptedMove(Vector2.zero, false);
             yield return Seconds(.35f);
+        }
+
+        private IEnumerator VisitHome(GameController gc, PlacedPlan placed, PlanFixture front, string shot)
+        {
+            var plan = placed.Plan;
+            bool flat = plan.Use == Programme.Flats;
+            var door = plan.Fixtures.FirstOrDefault(f => f.Floor == 0 && !f.Locked && f.DefId == "door_interior" &&
+                f.Key.Contains("door:") && (flat || plan.RoomAt(0, f.X + 1.15f, f.Z)?.Function == "kitchen-diner"));
+            if (door == null) { Check(false, "No unlocked dwelling in " + plan.Name); yield break; }
+            yield return WalkPlanPoint(gc, placed, front.X, flat ? 0 : door.Z, true);
+            if (flat) yield return WalkPlanPoint(gc, placed, door.X, 0, true);
+            placed.ToPlan(gc.Player.transform.position.ToSim(), out float px, out float pz, out _);
+            Line($"At {px:F2},{pz:F2} approaching {door.Key} at {door.X:F2},{door.Z:F2}");
+            var entry = gc.Session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == door.Key);
+            if (entry != null && !entry.DoorOpen) gc.Session.ToggleDoor(entry.Id);
+            if (entry == null || !entry.DoorOpen) { Check(false, "Could not open " + door.Key); yield break; }
+            yield return Seconds(.7f);
+            yield return WalkPlanPoint(gc, placed, flat ? door.X : door.X + 1.15f,
+                flat ? door.Z + Mathf.Sign(door.Z) * 1.4f : door.Z, true);
+            placed.ToPlan(gc.Player.transform.position.ToSim(), out float x, out float z, out _);
+            var room = plan.RoomAt(0, x, z);
+            bool mapped = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out _, 1.2f, UnityEngine.AI.NavMesh.AllAreas);
+            bool kitchen = flat ? room?.Function == "living kitchen" || room?.Function == "studio" : room?.Function == "kitchen-diner";
+            Check(kitchen && mapped, $"Home {plan.Id} entered {room?.Name} at {x:F2},{z:F2}, on NavMesh {mapped}");
+            gc.CameraRig.Look(placed.Yaw + (flat ? door.Z > 0 ? 16 : 164 : 109), 14);
+            yield return Seconds(.7f);
+            yield return Capture(shot + "_kitchen");
         }
 
         private IEnumerator VisitSuite(GameController gc, PlacedPlan placed, string shot)
@@ -575,8 +606,8 @@ namespace Afterfall.Presentation
             var world = gc.Session.World;
             var layout = world.Layout;
             int stop = 0;
-            const string arcade = "cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16";
-            const string terminal = "cb|city_midrise|31488_20179.8|28.8|11.7|21.6|134";
+            const string arcade = "cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16|3";
+            const string terminal = "cb|city_midrise|31488_20179.8|28.8|11.7|21.6|134|3";
             foreach (var id in new[] { largest, terminal, densest, arcade, largest, terminal, densest, arcade })
             {
                 var lookup = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, id));

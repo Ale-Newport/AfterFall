@@ -98,6 +98,7 @@ namespace Afterfall.Domain.World
                     Door(wall, mid - x0, 1.8f, 2.3f);
                     Fixture(p, key + "door", f, "door_interior", mid, sign * hall, side == 0 ? 0 : 180);
                     Room(p, f, use, left, z0, right, z1, use == "Library" || use == "Office" ? "planks" : "tiles");
+                    if (p.InteriorRevision == 3) p.Rooms[p.Rooms.Count - 1].Function = "suite";
                     float back = sign * (inZ - 0.6f);
                     float face = side == 0 ? 180f : 0f;
                     float flank = sign * (hall + 2.4f);
@@ -185,6 +186,8 @@ namespace Afterfall.Domain.World
                             break;
                         default: Desk(); break;
                     }
+                    if (p.InteriorRevision == 3)
+                        new RoomFit(p, p.Rooms[p.Rooms.Count - 1], key + "extra:").Supply(use);
                     left = right;
                 }
             }

@@ -135,9 +135,12 @@ namespace Afterfall.Domain.World
             if (c.MinX >= BlockSize || c.MinZ >= BlockSize)
             {
                 PopulateCity(layout, c, rng, ref nodeIndex, ref containerIndex);
+                if (_parcelRevision >= 3) LocalServices(c, ref containerIndex);
                 PopulateNature(layout, c, rng, Node);
                 PopulateInteriors(layout, c);
                 if (_parcelRevision >= 2) PopulateAtlas(c);
+                if (_parcelRevision >= 3)
+                    foreach (PropPlacement building in c.Blocks) building.InteriorRevision = 3;
             }
         }
 
@@ -218,7 +221,7 @@ namespace Afterfall.Domain.World
                 bool clash = false;
                 foreach ((Vec3 p, float pr) in placed)
                     if (Vec3.DistanceXZ(p, new Vec3(x, 0, z)) < r + pr + 3f) clash = true;
-                if (clash || NearRoad(x, z, r + 2f) || OverWater(x, z)) continue;
+                if (clash || NearRoad(x, z, r + 2f) || OverWater(x, z, _parcelRevision >= 3 ? r + 1f : 4f)) continue;
                 // Face the village centre (and so its square).
                 float yaw = (float)(Math.Atan2(v.Center.X - x, v.Center.Z - z) * 180.0 / Math.PI);
                 if (_parcelRevision >= 2)
@@ -245,11 +248,15 @@ namespace Afterfall.Domain.World
                     if (blocked || Vec3.DistanceXZ(point, road) < size.Z * .5f + 1f) continue;
                     yaw = EdgeYaw(point, road);
                     Vec3 door = point + WorldGenerator.Rotate(new Vec3(0, 0, size.Z * .5f), yaw);
+                    // As in the imported districts, keep the round end outside the wall.
+                    if (_parcelRevision >= 3) door = Vec3.Lerp(door, road, .96f / Vec3.DistanceXZ(door, road));
                     AddStreet(c, door, road, 1.8f, "entrance");
                 }
                 placed.Add((new Vec3(x, 0, z), r));
-                c.Props.Add(new PropPlacement { Kind = kind, Position = layout.Ground(x, z), Yaw = yaw, Size = size, PoiId = v.Id, Variant = rng.Range(0, 4) });
-                foreach (WorldGenerator.ContainerSpec spec in WorldGenerator.ContainersFor(kind, rng))
+                int variant = rng.Range(0, 4);
+                c.Props.Add(new PropPlacement { Kind = kind, Position = layout.Ground(x, z), Yaw = yaw, Size = size, PoiId = v.Id, Variant = variant });
+                var fittings = _parcelRevision >= 3 ? SmallFittings(kind, variant, rng) : WorldGenerator.ContainersFor(kind, rng);
+                foreach (WorldGenerator.ContainerSpec spec in fittings)
                 {
                     Vec3 off = WorldGenerator.Rotate(new Vec3(spec.X, 0, spec.Z), yaw);
                     c.Containers.Add(new ContainerSeed { Key = $"c{c.X}_{c.Z}:k{ci++}", DefId = spec.Def, LootTable = spec.Table, Position = layout.Ground(x + off.X, z + off.Z), Yaw = yaw + spec.Yaw, PoiId = v.Id });

@@ -86,8 +86,9 @@ namespace Afterfall.Domain.World
                 Site(-60, 64, 0, Programme.Hotel, 6);
                 Site(45, 10, 180, Programme.Pub);
                 Site(88, 10, 180, Programme.Hostel);
-                Road(-98, 41, -22, 41, 6, "service");
-                Road(-98, 41, -98, 0, 6, "service");
+                float lane = _parcelRevision >= 3 ? 36.8f : 41;
+                Road(-98, lane, -22, lane, 6, "service");
+                Road(-98, lane, -98, 0, 6, "service");
             }
             else if (d.Id == "centre_civic")
             {

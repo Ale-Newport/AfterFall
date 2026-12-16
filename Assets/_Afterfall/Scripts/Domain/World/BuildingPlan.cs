@@ -67,6 +67,10 @@ namespace Afterfall.Domain.World
 
         /// <summary>"tiles", "planks" or "concrete".</summary>
         public string Finish = "planks";
+
+        // Stable household brief and programme for auditing generated rooms. Not mutable save data.
+        public string Household = "";
+        public string Function = "";
     }
 
     /// <summary>
@@ -109,8 +113,10 @@ namespace Afterfall.Domain.World
             switch (Kind)
             {
                 case "armchair": size = new Vec3(0.9f, 0.85f, 0.85f); return true;
+                case "prep":
                 case "kitchen": size = new Vec3(1.8f, 0.9f, 0.6f); return true;
                 case "desk": size = new Vec3(1.4f, 0.75f, 0.7f); return true;
+                case "shower": size = new Vec3(.9f, 2.1f, .9f); return true;
                 case "bathtub": size = new Vec3(1.7f, 0.6f, 0.75f); return true;
                 case "pew": size = new Vec3(3.4f, 0.9f, 0.55f); return true;
                 case "altar": size = new Vec3(2.2f, 1.0f, 0.9f); return true;
@@ -156,6 +162,7 @@ namespace Afterfall.Domain.World
 
         /// <summary>The outer walls' finish: "brick" (the default), "render", "concrete", "stone" or "corrugated"; and its colour variant.</summary>
         public Programme Use;
+        public int InteriorRevision;
         public string Facade = "brick";
         public int FacadeTint;
         public bool PitchedRoof, HippedRoof;

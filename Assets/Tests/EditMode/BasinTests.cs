@@ -58,9 +58,95 @@ namespace Afterfall.Tests
             Assert.GreaterOrEqual(widths.Count(w => w >= 14.4f), 2);
         }
 
+        [Test]
+        public void Basin_RevisionThree_MeasuresAllInteractiveFurnitureAgainstCatalogue()
+        {
+            foreach (string id in new[] { "stove", "bed", "bed_double", "loot_counter", "loot_shelf", "loot_drawers",
+                "loot_cabinet", "loot_wardrobe", "loot_fridge", "loot_locker", "loot_medcab", "loot_sink",
+                "loot_bookshelf", "loot_desk", "loot_crate", "loot_toolbox" })
+            {
+                var definition = TestSupport.Content.Building(id);
+                var size = FurnitureBox.Dimensions(id);
+                Assert.AreEqual(definition.SizeX, size.Width, .001f, id);
+                Assert.AreEqual(definition.SizeZ, size.Depth, .001f, id);
+            }
+        }
+
+        [Test]
+        public void Basin_RevisionThree_GridIdentitySurvivesSubCentimetreVariation()
+        {
+            var site = new PropPlacement
+            {
+                Kind = "city_tower",
+                PoiId = "kesselmouth",
+                InteriorRevision = 3,
+                Position = new Vec3(38710.832f, 0, 32330.35f),
+                Size = new Vec3(34.2f, 217, 32.4f)
+            };
+            var before = BuildingPlans.CityBlockPlanId(site);
+            site.Position = new Vec3(38710.84f, 0, 32330.35f);
+            Assert.AreEqual(before, BuildingPlans.CityBlockPlanId(site));
+            site.InteriorRevision = 0;
+            Assert.AreNotEqual(before, BuildingPlans.CityBlockPlanId(site));
+        }
+
+        [Test]
+        public void Basin_RevisionThree_CompactKitchensKeepWorkSurfacesAndDoorwayClear()
+        {
+            var layout = WorldGenerator.Generate(Seed, 3, 3);
+            int inspected = 0;
+            // Outlying residential blocks in the fixed census, away from the tower district.
+            foreach (var (x, z) in new[] { (45, 43), (74, 30) })
+            {
+                var c = layout.EnsureChunk(x, z);
+                foreach (var home in c.Props.Where(p => p.Kind == "house" && p.PoiId == "kesselmouth"))
+                {
+                    var kitchen = new PlanRoom { X0 = -3.8f, X1 = -.06f, Z0 = -2.8f, Z1 = -.74f, Function = "kitchen-diner" };
+                    var plan = new BuildingPlan();
+                    foreach (var item in c.Containers)
+                    {
+                        Vec3 at = WorldGenerator.Rotate(item.Position - home.Position, -home.Yaw);
+                        if (at.X < -4 || at.X > 0 || at.Z < -3 || at.Z > -.68f) continue;
+                        plan.Fixtures.Add(new PlanFixture { DefId = item.DefId, X = at.X, Z = at.Z, Yaw = item.Yaw - home.Yaw });
+                    }
+                    Assert.IsEmpty(RoomInspection.Check(plan, kitchen), $"Compact kitchen in sector {x},{z}");
+                    inspected++;
+                }
+            }
+            Assert.GreaterOrEqual(inspected, 16);
+        }
+
+        [TestCase(Seed)]
+        [TestCase(737)]
+        public void Basin_RevisionThree_DwellingsHaveIndependentBathroomsAndClearFurniture(int seed)
+        {
+            var layout = WorldGenerator.Generate(seed, 3, 3);
+            var cross = layout.Pois.Single(p => p.Id == "centre_cross");
+            var c = layout.EnsureChunk(WorldLayout.ChunkOf(cross.Center.X), WorldLayout.ChunkOf(cross.Center.Z));
+            var b = c.Blocks.First(o => o.PoiId == cross.Id && (o.Variant >> 4) == (int)Programme.Flats);
+            var p = BuildingPlans.PlaceCityBlock(b).Plan;
+            Assert.IsTrue(p.Id.EndsWith("|3", StringComparison.Ordinal));
+            Assert.IsNull(BuildingPlans.LocateCityBlock(layout, p.Id.Substring(0, p.Id.Length - 2)));
+            Assert.Greater(p.Rooms.Count(r => r.Function == "bedroom"), 0);
+            Assert.AreEqual(p.Rooms.Count(r => r.Function == "living kitchen" || r.Function == "studio"),
+                p.Rooms.Count(r => r.Function == "bathroom"));
+            foreach (var door in p.Fixtures.Where(f => f.DefId == "door_interior" && f.Key.Contains(":door:")))
+                Assert.AreEqual(door.Z > 0 ? 0f : 180f, door.Yaw, "open away from the common corridor");
+            Assert.IsEmpty(BuildingPlanValidator.Check(p));
+            foreach (var r in p.Rooms.Where(r => r.Function.Length > 0))
+                Assert.IsEmpty(RoomInspection.Check(p, r), p.Id + " " + r.Name);
+            // Corrupt a private test plan, never the cached descriptor shared across worlds.
+            var test = new BuildingPlan();
+            var room = new PlanRoom { X1 = 5, Z1 = 5, Function = "utility" };
+            test.Decor.Add(new PlanDecor { Kind = "washer", X = 1, Z = 1 });
+            test.Fixtures.Add(new PlanFixture { DefId = "loot_sink", X = 1, Z = 1 });
+            Assert.IsTrue(RoomInspection.Check(test, room).Any(issue => issue.Contains("overlaps")));
+        }
+
         [TestCase(0)]
         [TestCase(1)]
         [TestCase(2)]
+        [TestCase(3)]
         public void Basin_ParcelContract_AppliesToUnseenSectorsAndRejectsUnknownPackages(int revision)
         {
             var dto = WorldStateMapper.ToDto(NewBasinGame().World);
@@ -647,17 +733,21 @@ namespace Afterfall.Tests
             Assert.IsNotNull(w.Layout.RoomAt(inside + new Vec3(0, 0.1f, 0), out PlacedPlan at));
             Assert.AreEqual(pp.Plan.Id, at.Plan.Id);
 
-            // Loot a container on floor 3, remember one on floor 1.
+            // Loot floor 3. The first floor may be a café whose counters rolled no loot.
+            // Preserve a non-empty reference from another seeded, untouched floor.
             Structure looted = w.Structures.Values.First(st => st.SeedKey.StartsWith(pp.Plan.Id + ":f3:", StringComparison.Ordinal) && st.Storage != null && !st.Storage.IsEmpty);
             ItemStack item = Enumerable.Range(0, looted.Storage.SlotCount).Select(looted.Storage.GetSlot).First(x => !x.IsEmpty);
             looted.Storage.TryRemove(item.ItemId, 1);
-            Structure kept = w.Structures.Values.First(st => st.SeedKey.StartsWith(pp.Plan.Id + ":f1:", StringComparison.Ordinal) && st.Storage != null && !st.Storage.IsEmpty);
+            Structure kept = w.Structures.Values.Where(st => st.Storage != null && !st.Storage.IsEmpty)
+                .First(st => st.SeedKey.StartsWith(pp.Plan.Id + ":f1:", StringComparison.Ordinal) ||
+                    st.SeedKey.StartsWith(pp.Plan.Id + ":f2:", StringComparison.Ordinal));
+            int untouched = kept.SeedKey.StartsWith(pp.Plan.Id + ":f1:", StringComparison.Ordinal) ? 1 : 2;
             string keptKey = kept.SeedKey;
             string Loot(Structure st) => string.Join(",", Enumerable.Range(0, st.Storage.SlotCount).Select(st.Storage.GetSlot).Where(x => !x.IsEmpty).Select(x => $"{x.ItemId}x{x.Quantity}{x.Tag}").OrderBy(x => x, StringComparer.Ordinal));
             string keptLoot = Loot(kept);
 
             TravelTo(s, 20000f, 30250f, 12);
-            Assert.IsFalse(w.SeededFloors.Contains(CityInteriors.FloorKey(pp.Plan.Id, 1)), "an untouched floor far away is dropped");
+            Assert.IsFalse(w.SeededFloors.Contains(CityInteriors.FloorKey(pp.Plan.Id, untouched)), "an untouched floor far away is dropped");
             Assert.IsFalse(w.HasStructureKey(keptKey));
             Assert.IsTrue(w.SeededFloors.Contains(CityInteriors.FloorKey(pp.Plan.Id, 3)), "the looted floor is kept");
             Assert.IsTrue(w.Structures.ContainsKey(looted.Id));

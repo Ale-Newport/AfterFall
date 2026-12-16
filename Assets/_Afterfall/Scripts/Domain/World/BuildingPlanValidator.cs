@@ -297,6 +297,8 @@ namespace Afterfall.Domain.World
             foreach (PlanRoom r in p.Rooms)
             {
                 string n = r.Name.ToLowerInvariant();
+                if (r.Function.Length != 0)
+                    foreach (string issue in RoomInspection.Check(p, r)) Fail($"{r.Name} on floor {r.Floor} {issue}");
                 if (n.Contains("bedroom") && !Has(p, r, "bed")) Fail($"{r.Name} on floor {r.Floor} has no bed");
                 if (n.Contains("bathroom") && !Has(p, r, "toilet")) Fail($"{r.Name} on floor {r.Floor} has no toilet");
                 if (n.Contains("kitchen") && !Has(p, r, "stove") && !Has(p, r, "kitchen") && !Has(p, r, "fridge") && !Has(p, r, "counter"))

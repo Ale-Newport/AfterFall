@@ -79,6 +79,7 @@ namespace Afterfall.Domain.World
             {
                 case 0: case 1: return ""; // The legacy generators do not consume external geography.
                 case 2: return "basin3.2/plan2/catalogue2/yorkshire-20261118-v1";
+                case 3: return "basin3.3/plan3/catalogue3/yorkshire-20261118-v1";
                 default: return null;
             }
         }

@@ -21,6 +21,16 @@ namespace Afterfall.Domain.World
         {
             float mask = CityMask(x, z);
             if (mask <= 0f) return 0f;
+            if (_parcelRevision >= 3)
+            {
+                // Leave room for the village approaches, including lots owned by adjacent sectors.
+                foreach (Village place in _villages)
+                {
+                    float dx = x - place.Center.X, dz = z - place.Center.Z;
+                    if (Math.Abs(dx) > 1000 || Math.Abs(dz) > 1000) continue;
+                    mask *= S(255f, 740f, (float)Math.Sqrt(dx * dx + dz * dz) - place.Radius);
+                }
+            }
             float d = Vec3.DistanceXZ(new Vec3(x, 0, z), CityCenter) / CityRadius;
             float core = 1f - S(0f, 1f, d);
             return mask * Math.Max(0f, Math.Min(1f, 0.12f + core * 0.95f + Noise.Fbm(_seed + 501, x * 0.0004f, z * 0.0004f, 3) * 0.25f));
@@ -47,6 +57,12 @@ namespace Afterfall.Domain.World
 
         private Vec3 Solve(float u, float v, Vec3 guess, out bool ok)
         {
+            // The same junction must have the same coordinates from either owner, including seams.
+            if (_parcelRevision >= 3)
+            {
+                float co = (float)Math.Cos(CityAngle), si = (float)Math.Sin(CityAngle);
+                guess = new Vec3((u * co + v * si) * GridSpacing, 0, (v * co - u * si) * GridSpacing);
+            }
             float x = guess.X, z = guess.Z;
             ok = false;
             for (int it = 0; it < 10; it++)
@@ -118,7 +134,19 @@ namespace Afterfall.Domain.World
             if (wet) return;
             if (NearRoadExcept(centre.X, centre.Z, 18f)) return; // a ring road or avenue cuts through: leave it open
 
-            if (_parcelRevision >= 2 && density > 0.18f && density < 0.6f && (arterialU || arterialV) &&
+            if (_parcelRevision >= 3)
+            {
+                // At the city fringe a plot may have no neighbour to own its far street.
+                // Reuse exactly the same solved edge and arterial class as that neighbour.
+                Vec3 north = Solve(bi + .5f, bj + 1.5f, centre);
+                Vec3 east = Solve(bi + 1.5f, bj + .5f, centre);
+                if (CityDensity(north.X, north.Z) < .08f)
+                    Street(layout, c, p01, p11, bi, bj + 1, true, Mod(bj + 1, 6) == 0);
+                if (CityDensity(east.X, east.Z) < .08f)
+                    Street(layout, c, p10, p11, bi + 1, bj, false, Mod(bi + 1, 6) == 0);
+                DivideFrontages(c, bi, bj, centre, p00, p10, p11, p01, density, rng, ref ni);
+            }
+            else if (_parcelRevision >= 2 && density > 0.18f && density < 0.6f && (arterialU || arterialV) &&
                 Mod(bi * 7 + bj * 13, 4) == 1)
             {
                 Vec3 end = arterialV ? p10 : p01;
@@ -127,7 +155,7 @@ namespace Afterfall.Domain.World
             }
 
             // Dense blocks are halved by a lane (alternating direction), like the small blocks of an old centre.
-            if (density > 0.6f)
+            if (_parcelRevision < 3 && density > 0.6f)
             {
                 bool splitU = Mod(bi + bj, 2) == 0;
                 Vec3 m0 = splitU ? Solve(bi + 0.5f, bj, centre) : Solve(bi, bj + 0.5f, centre);
@@ -142,7 +170,7 @@ namespace Afterfall.Domain.World
                 Fill(layout, c, rng, a, density, arterialU, arterialV, ref ni, ref ci);
                 Fill(layout, c, rng, b, density, arterialU, arterialV, ref ni, ref ci);
             }
-            else Fill(layout, c, rng, new[] { p00, p10, p11, p01 }, density, arterialU, arterialV, ref ni, ref ci);
+            else if (_parcelRevision < 3) Fill(layout, c, rng, new[] { p00, p10, p11, p01 }, density, arterialU, arterialV, ref ni, ref ci);
 
             if (rng.NextFloat() < 0.025f)
             {
@@ -301,7 +329,7 @@ namespace Afterfall.Domain.World
         private void Street(WorldLayout layout, ChunkContent c, Vec3 a, Vec3 b, int bi, int bj, bool alongU, bool arterial)
         {
             Vec3 mid = Vec3.Lerp(a, b, 0.5f);
-            if (CityDensity(mid.X, mid.Z) < 0.1f) return;
+            if (_parcelRevision < 3 && CityDensity(mid.X, mid.Z) < .1f) return;
             if (OverWater(a.X, a.Z, 2f) || OverWater(b.X, b.Z, 2f) || OverWater(mid.X, mid.Z, 2f)) return;
             var r = new RoadPath { Width = arterial ? 12f : 8f, Paved = true, HasPavements = true };
             // Three points along the curved edge (the middle one solved on the fields).

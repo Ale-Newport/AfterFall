@@ -17,7 +17,7 @@ namespace Afterfall.Domain.World
     {
         public const float RegionSize = 2048f;
         public const float RegionMaxHeight = 220f;
-        public const int CurrentBasinParcelRevision = 2;
+        public const int CurrentBasinParcelRevision = 3;
 
         /// <summary>The layout for a world version (1 = valley, 2 = region, 3 = the 64 km basin).</summary>
         public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision) => version >= 3 ? GenerateBasin(seed, basinParcelRevision) : version == 2 ? GenerateRegion(seed) : Generate(seed);
@@ -30,7 +30,7 @@ namespace Afterfall.Domain.World
         {
             if (parcelRevision < 0 || parcelRevision > CurrentBasinParcelRevision)
                 throw new ArgumentOutOfRangeException(nameof(parcelRevision));
-            WorldLayout region = GenerateRegion(seed);
+            WorldLayout region = GenerateRegion(seed, parcelRevision >= 3);
             var l = new WorldLayout
             {
                 Version = 3,
@@ -69,7 +69,9 @@ namespace Afterfall.Domain.World
             public int Variant;
         }
 
-        public static WorldLayout GenerateRegion(int seed)
+        public static WorldLayout GenerateRegion(int seed) => GenerateRegion(seed, false);
+
+        private static WorldLayout GenerateRegion(int seed, bool refit)
         {
             var l = new WorldLayout
             {
@@ -82,7 +84,7 @@ namespace Afterfall.Domain.World
             DefinePois(l);
             DefineRegionPois(l);
             DefineRoads(l);
-            DefineRegionRoads(l);
+            DefineRegionRoads(l, refit);
             DefineRivers(l);
             DefineRail(l);
             // Lots kept clear in the towns: the apartment blocks and where vehicles are parked.
@@ -94,8 +96,8 @@ namespace Afterfall.Domain.World
                 Reserved(1712f, 628f, 8f, 8f)
             };
             var rng = DeterministicRandom.Derive(seed, "region:towns");
-            PlanTown(l, rng, parcels, "ashford", 860f, 400f, 6, 5, 48f, 40f, "residential");
-            PlanTown(l, rng, parcels, "eastgate", 1500f, 470f, 5, 4, 64f, 52f, "industrial");
+            PlanTown(l, rng, parcels, "ashford", 860f, 400f, 6, 5, 48f, 40f, "residential", refit);
+            PlanTown(l, rng, parcels, "eastgate", 1500f, 470f, 5, 4, 64f, 52f, "industrial", refit);
             AddBridges(l);
             l.Height = BuildRegionTerrain(seed, l);
             ProjectRoadsToGround(l);
@@ -168,14 +170,14 @@ namespace Afterfall.Domain.World
             l.Pois.Add(new PoiInfo { Id = "lodge", Name = "Thornwood Lodge", Kind = "lodge", Center = new Vec3(705, 0, 895), Radius = 30, Risk = "Low", Description = "A hunting lodge deep in the Thornwood." });
         }
 
-        private static void DefineRegionRoads(WorldLayout l)
+        private static void DefineRegionRoads(WorldLayout l, bool refit)
         {
             // The valley's main road leaves east as the highway: Ashford, Eastgate and on.
             var highway = new RoadPath { Width = 9f, Paved = true };
             AddPoints(highway, 512, 352, 600, 368, 700, 392, 800, 420, 900, 446, 960, 462, 1050, 478, 1140, 486, 1260, 505, 1400, 528, 1540, 548, 1660, 560, 1800, 566, 1920, 570, 2047, 572);
             l.Roads.Add(highway);
             var mountain = new RoadPath { Width = 6f, Paved = false };
-            AddPoints(mountain, 318, 388, 360, 470, 430, 560, 470, 680, 440, 820, 500, 960, 470, 1100, 540, 1240, 500, 1380, 560, 1500, 520, 1620);
+            AddPoints(mountain, 318, 388, 360, 470, 430, 560, 470, 680, 440, 820, 500, 960, 470, 1100, 540, 1240, 500, 1380, 560, 1500, refit ? 537 : 520, refit ? 1590.555f : 1620);
             l.Roads.Add(mountain);
             var lodge = new RoadPath { Width = 5f, Paved = false };
             AddPoints(lodge, 440, 820, 560, 860, 690, 893);
@@ -184,7 +186,8 @@ namespace Afterfall.Domain.World
             AddPoints(river, 960, 560, 1000, 720, 1030, 900, 1060, 1080, 1100, 1250, 1130, 1360);
             l.Roads.Add(river);
             var research = new RoadPath { Width = 6f, Paved = false };
-            AddPoints(research, 1130, 1360, 1080, 1430, 1090, 1520, 1200, 1600, 1400, 1650, 1600, 1720, 1820, 1790);
+            AddPoints(research, 1130, 1360, 1080, 1430, 1090, 1520, 1200, 1600, 1400, 1650, 1600, 1720, 1820, refit ? 1750 : 1790);
+            if (refit) AddPoints(research, 1820, 1778);
             l.Roads.Add(research);
             var miller = new RoadPath { Width = 5f, Paved = false };
             AddPoints(miller, 1400, 528, 1430, 360, 1450, 225);
@@ -580,7 +583,7 @@ namespace Afterfall.Domain.World
         /// A grid town: streets every block, and parcels along both sides of each street facing it,
         /// leaving out anything in the river, on another road or too close to a planned building.
         /// </summary>
-        private static void PlanTown(WorldLayout l, DeterministicRandom rng, List<Parcel> parcels, string poi, float x0, float z0, int blocksX, int blocksZ, float bw, float bd, string district)
+        private static void PlanTown(WorldLayout l, DeterministicRandom rng, List<Parcel> parcels, string poi, float x0, float z0, int blocksX, int blocksZ, float bw, float bd, string district, bool refit)
         {
             float x1 = x0 + blocksX * bw, z1 = z0 + blocksZ * bd;
             var streets = new List<RoadPath>();
@@ -621,11 +624,12 @@ namespace Afterfall.Domain.World
                         Vec3 c = a + dir * t + side * (s * setback);
                         // Buildings face the street: their front (+Z) points back across it.
                         float yaw = (float)(Math.Atan2(-side.X * s, -side.Z * s) * 180.0 / Math.PI);
-                        float clearance = Math.Max(size.X, size.Z) * 0.5f + 1f;
+                        float Radius(Vec3 s) => (refit ? (float)Math.Sqrt(s.X * s.X + s.Z * s.Z) : Math.Max(s.X, s.Z)) * .5f;
+                        float clearance = Radius(size) + 1f;
                         if (NearWater(l, c.X, c.Z, clearance + 20f) || NearOtherRoad(l, c.X, c.Z, clearance + 1f, street)) continue;
                         bool overlaps = false;
                         foreach (Parcel p in parcels)
-                            if (Vec3.DistanceXZ(new Vec3(p.X, 0, p.Z), c) < clearance + Math.Max(p.Size.X, p.Size.Z) * 0.5f + 1.5f) overlaps = true;
+                            if (Vec3.DistanceXZ(new Vec3(p.X, 0, p.Z), c) < clearance + Radius(p.Size) + 1.5f) overlaps = true;
                         if (overlaps || c.X < 20f || c.Z < 20f || c.X > RegionSize - 20f || c.Z > RegionSize - 20f) continue;
                         parcels.Add(new Parcel { Poi = poi, Kind = kind, X = c.X, Z = c.Z, Yaw = yaw, Size = size, Variant = variant });
                         placed++;

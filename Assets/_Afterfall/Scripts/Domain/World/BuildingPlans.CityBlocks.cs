@@ -110,15 +110,22 @@ namespace Afterfall.Domain.World
             Math.Round(x, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture) + "_" + Math.Round(z, MidpointRounding.AwayFromZero).ToString("0", CultureInfo.InvariantCulture);
 
         /// <summary>The plan id of a city block's building: everything needed to make it again.</summary>
-        public static string CityBlockPlanId(PropPlacement b) =>
-            $"{CityBlockKind}|{b.Kind}|{F(b.Position.X)}_{F(b.Position.Z)}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}";
+        public static string CityBlockPlanId(PropPlacement b)
+        {
+            // The warped grid can vary by a few millimetres across math libraries. Use the
+            // metre cell for identity only. PlacedPlan still uses the full-precision transform.
+            bool grid = b.InteriorRevision == 3 && b.PoiId == "kesselmouth";
+            string location = grid ? U(b.Position.X, b.Position.Z) : F(b.Position.X) + "_" + F(b.Position.Z);
+            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.InteriorRevision == 3 ? "|3" : "");
+        }
 
         /// <summary>Resolve an inspector id against the actual owner. Never generate a building from unchecked dimensions.</summary>
         public static PlacedPlan LocateCityBlock(WorldLayout layout, string id)
         {
             if (layout == null || !layout.IsChunked || string.IsNullOrEmpty(id) || id.Length > 180) return null;
             string[] parts = id.Split('|');
-            if (parts.Length != 7 || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
+            bool revised = parts.Length == 8 && parts[7] == "3";
+            if ((!revised && parts.Length != 7) || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
             string[] position = parts[2].Split('_');
             bool Read(string text, out float result) =>
                 float.TryParse(text, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out result) &&
@@ -140,8 +147,14 @@ namespace Afterfall.Domain.World
                         layout.Chunks.Populate(layout, c);
                         foreach (PropPlacement b in c.Blocks)
                         {
-                            // Mono formats large world positions with fewer significant digits than desktop .NET.
-                            if (b.Kind != parts[1] || b.Variant != variant ||
+                            // Resolve a grid key against a real, regenerated parcel. Do not
+                            // accept arbitrary nearby coordinates as identities.
+                            if (revised && b.PoiId == "kesselmouth")
+                            {
+                                if (b.InteriorRevision == 3 && CityBlockPlanId(b) == id) return PlaceCityBlock(b);
+                                continue;
+                            }
+                            if (b.Kind != parts[1] || b.Variant != variant || (b.InteriorRevision == 3) != revised ||
                                 Math.Abs(b.Position.X - x) > .02f || Math.Abs(b.Position.Z - z) > .02f ||
                                 Math.Abs(b.Size.X - width) > .002f || Math.Abs(b.Size.Y - height) > .002f ||
                                 Math.Abs(b.Size.Z - depth) > .002f) continue;
@@ -181,7 +194,7 @@ namespace Afterfall.Domain.World
             }
             if (parts.Length < 7) return null;
             float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture));
+            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && parts[7] == "3");
             lock (CityCache)
             {
                 // A concurrent inspection may have published the same plan during generation.
@@ -203,7 +216,7 @@ namespace Afterfall.Domain.World
 
         private static readonly string[] Streets = { "Albany", "Bishop's", "Carver", "Dalton", "Elm", "Foundry", "Granary", "Harbour", "Iron", "King's", "Lantern", "Mercer", "North", "Orchard", "Pilgrim", "Queen's", "Rope", "Salt", "Tanner", "Union", "Vine", "Weaver" };
 
-        private static BuildingPlan MakeCityBuilding(string id, string kind, float sizeX, float sizeY, float sizeZ, int variant)
+        private static BuildingPlan MakeCityBuilding(string id, string kind, float sizeX, float sizeY, float sizeZ, int variant, bool revised)
         {
             CityShape s = ShapeOf(kind, sizeX, sizeY, sizeZ, variant);
             var rng = DeterministicRandom.Derive(9091, id);
@@ -219,7 +232,7 @@ namespace Afterfall.Domain.World
             };
             var p = new BuildingPlan
             {
-                Id = id, Name = name, Width = s.Width, Depth = s.Depth, Floors = s.Floors, FloorHeight = s.FloorHeight,
+                Id = id, InteriorRevision = revised ? 3 : 0, Name = name, Width = s.Width, Depth = s.Depth, Floors = s.Floors, FloorHeight = s.FloorHeight,
                 Facade = s.Facade, FacadeTint = s.Tint, Lift = s.Lift, PitchedRoof = s.PitchedRoof, HippedRoof = s.HippedRoof
             };
             bool shops = (variant & 8) != 0;
@@ -390,6 +403,8 @@ namespace Afterfall.Domain.World
                     for (int f = 0; f < p.Floors; f++) Wall(p, f, edges[i], -inZ, edges[i], inZ, Part, false);
                 var own = (FloorUse[])uses.Clone();
                 if (i > 0 && own[0] == FloorUse.Shop) own[0] = FloorUse.HouseGround; // the corner shop is at the end of the row
+                if (p.InteriorRevision == 3 && houses != null && own[0] == FloorUse.Shop)
+                    for (int floor = 1; floor < own.Length; floor++) own[floor] = FloorUse.Flats;
                 string house = houses != null && count > 1 ? $"No. {number + 2 * i}" : "";
                 Section(p, own, rng, fronts, xa, xb, count > 1 ? $"h{i}:" : "", house, houses != null);
             }
@@ -525,12 +540,14 @@ namespace Afterfall.Domain.World
             bool home = use == FloorUse.HouseGround || use == FloorUse.HouseUpper;
             float ew = inX - ex0, ed = 2f * inZ;
             var units = new List<(float X0, float Z0, float X1, float Z1, float DoorX, float DoorZ, float DoorYaw, bool Corridor)>();
-            if (!home && ew >= 10.5f && ed >= 12f)
+            bool fitted = p.InteriorRevision == 3 && (use == FloorUse.Flats || use == FloorUse.Hotel);
+            if (!home && ew >= 10.5f && ed >= (fitted ? 13f : 12f))
             {
                 // A spine corridor across the floor on the bay line nearest the middle.
                 float zc = -hz + offZ + CityBay * (float)Math.Round((hz - offZ) / CityBay);
                 if (zc - 0.9f - (-inZ) < 4f) zc += CityBay;
                 if (inZ - (zc + 0.9f) < 4f) zc -= CityBay;
+                if (fitted) zc = 0;
                 PlanWall north = Wall(p, f, ex0, zc + 0.9f, inX, zc + 0.9f, Part, false);
                 PlanWall south = Wall(p, f, ex0, zc - 0.9f, inX, zc - 0.9f, Part, false);
                 Door(core, zc + inZ, 1.6f, 2.3f); // open doorway from the stair hall
@@ -541,17 +558,21 @@ namespace Afterfall.Domain.World
                     float z0 = side ? zc + 0.9f : -inZ, z1 = side ? inZ : zc - 0.9f;
                     // Units across the strip, on bay lines.
                     int bays = use == FloorUse.Hotel ? 1 : use == FloorUse.Offices ? (side ? 99 : 2) : 2 + rng.Range(0, 2);
+                    if (fitted && use == FloorUse.Hotel) bays = 2;
                     float x = ex0;
                     while (x < inX - 1f)
                     {
                         float target = x + bays * CityBay - 0.2f;
                         float next = -hx + offX + CityBay * (float)Math.Ceiling((target - (-hx + offX)) / CityBay - 1e-3);
-                        if (inX - next < CityBay * 0.9f) next = inX; // no sliver at the end
+                        if (inX - next < (fitted ? 6.65f : CityBay * 0.9f)) next = inX; // no sliver at the end
                         next = Math.Min(next, inX);
                         if (next < inX) Wall(p, f, next, side ? zc + 0.9f : -inZ, next, side ? inZ : zc - 0.9f, Part, false);
-                        float dx = (x + next) * 0.5f + (next - x > 4.5f ? -(next - x) * 0.25f : 0f);
+                        float dx = fitted ? x + 1.55f : (x + next) * 0.5f + (next - x > 4.5f ? -(next - x) * 0.25f : 0f);
                         Door(wall, dx - ex0, 1.6f, 2.3f);
-                        units.Add((x, z0, next, z1, dx, side ? zc + 0.9f : zc - 0.9f, 0f, true));
+                        // The rotating leaf keeps its physical collider. Swing into the unit
+                        // on both sides, leaving the 1.8 m common corridor open.
+                        float yaw = p.InteriorRevision == 3 && !side ? 180f : 0f;
+                        units.Add((x, z0, next, z1, dx, side ? zc + 0.9f : zc - 0.9f, yaw, true));
                         x = next;
                     }
                 }
@@ -561,15 +582,18 @@ namespace Afterfall.Domain.World
                 // Rooms in a row along the walkway, each with a door in the core wall (in a house, near the
                 // room's front end, leaving its middle free for furniture).
                 int bays = use == FloorUse.Hotel || home ? 1 : 2;
+                if (fitted) bays = 2;
                 float z = -inZ;
                 while (z < inZ - 1f)
                 {
-                    float target = z + bays * CityBay - 0.2f;
+                    int span = bays;
+                    if (p.InteriorRevision == 3 && home && inZ - z > 10.3f && rng.NextFloat() < .35f) span++;
+                    float target = z + span * CityBay - 0.2f;
                     float next = -hz + offZ + CityBay * (float)Math.Ceiling((target - (-hz + offZ)) / CityBay - 1e-3);
-                    if (inZ - next < CityBay * 0.9f) next = inZ;
+                    if (inZ - next < (fitted ? 6.65f : CityBay * 0.9f)) next = inZ;
                     next = Math.Min(next, inZ);
                     if (next < inZ) Wall(p, f, ex0, next, inX, next, Part, false);
-                    float dz = home ? next - 1.0f : (z + next) * 0.5f;
+                    float dz = fitted ? next - 1.55f : home ? next - 1.0f : (z + next) * 0.5f;
                     Door(core, dz + inZ, 1.6f, 2.3f);
                     units.Add((ex0, z, inX, next, ex0 - Part * 0.5f, dz, 90f, false));
                     z = next;
@@ -596,17 +620,33 @@ namespace Afterfall.Domain.World
                 // A whole-building copy and Contains scan used to dominate tall residential blocks.
                 int fixturesBefore = p.Fixtures.Count;
                 int decorBefore = p.Decor.Count;
-                switch (use)
+                if (p.InteriorRevision == 3 && use == FloorUse.Offices)
                 {
-                    case FloorUse.Offices: room = OfficeUnit(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
-                    case FloorUse.Hotel: room = HotelRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, rng); break;
-                    case FloorUse.HouseGround: room = HouseGroundRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
-                    case FloorUse.HouseUpper: room = HouseUpperRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
-                    default: room = Flat(p, f, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, rng); break;
+                    Room(p, f, label + " · Office " + unit, u.X0, u.Z0, u.X1, u.Z1, finish);
+                    new RoomFit(p, p.Rooms[p.Rooms.Count - 1], $"f{f}:{tag}office{i}:").Workplace("office");
                 }
-                ClearDoorways(p, f, fixturesBefore, decorBefore);
-                string title = use == FloorUse.Flats ? $"Flat {unit} · {room}" : use == FloorUse.Hotel ? $"Room {unit}" : room;
-                Room(p, f, $"{label} · {title}", u.X0, u.Z0, u.X1, u.Z1, room == "kitchen-diner" || room == "bathroom" ? "tiles" : finish);
+                else if (p.InteriorRevision == 3 && (home || fitted))
+                {
+                    string key = $"f{f}:{tag}unit{i}:";
+                    if (home)
+                        FurnishHouseRoom(p, f, label, tag, key, u.X0, u.Z0, u.X1, u.Z1, i, finish);
+                    else
+                        ApartmentRooms(p, f, label, unit, tag, key, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, use == FloorUse.Hotel, finish);
+                }
+                else
+                {
+                    switch (use)
+                    {
+                        case FloorUse.Offices: room = OfficeUnit(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
+                        case FloorUse.Hotel: room = HotelRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, rng); break;
+                        case FloorUse.HouseGround: room = HouseGroundRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
+                        case FloorUse.HouseUpper: room = HouseUpperRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
+                        default: room = Flat(p, f, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, rng); break;
+                    }
+                    ClearDoorways(p, f, fixturesBefore, decorBefore);
+                    string title = use == FloorUse.Flats ? $"Flat {unit} · {room}" : use == FloorUse.Hotel ? $"Room {unit}" : room;
+                    Room(p, f, $"{label} · {title}", u.X0, u.Z0, u.X1, u.Z1, room == "kitchen-diner" || room == "bathroom" ? "tiles" : finish);
+                }
                 if (!door.Locked)
                     for (int j = fixturesBefore; j < p.Fixtures.Count; j++)
                     {
@@ -883,6 +923,11 @@ namespace Afterfall.Domain.World
         {
             Door(core, inZ + inZ - 1.6f, 1.6f, 2.3f); // from the entrance hall into the lobby, near the front
             Room(p, f, "Lobby", ex0, -inZ, inX, inZ, "tiles");
+            if (p.InteriorRevision == 3)
+            {
+                new RoomFit(p, p.Rooms[p.Rooms.Count - 1], "f0:").Workplace("lobby");
+                return;
+            }
             float cx = (ex0 + inX) * 0.5f;
             Container(p, $"f{f}:reception", f, "loot_counter", "counter", cx, inZ - 3.2f, 180f);
             Decor(p, f, "sofa", cx - 2.2f, 0f, 90f, rng.Range(0, 6));
@@ -897,6 +942,11 @@ namespace Afterfall.Domain.World
         {
             Door(core, inZ + inZ - 1.6f, 1.6f, 2.3f);
             Room(p, f, cafe ? "Café" : "Shop", ex0, -inZ, inX, inZ, cafe ? "planks" : "tiles");
+            if (p.InteriorRevision == 3)
+            {
+                new RoomFit(p, p.Rooms[p.Rooms.Count - 1], "f0:").Workplace(cafe ? "café" : "shop");
+                return;
+            }
             float cx = (ex0 + inX) * 0.5f;
             Container(p, $"f{f}:till", f, "loot_counter", "counter", cx, inZ - 2.4f, 180f);
             if (cafe)
@@ -926,6 +976,12 @@ namespace Afterfall.Domain.World
             Door(front, hx - 2f, 1.6f, 2.3f);
             Fixture(p, "f0:door:entrance", 0, "door_entrance", -2f, hz - Ext * 0.5f, 0f);
             Room(p, 0, "Warehouse floor", -inX, -inZ, inX, inZ, "concrete");
+            if (p.InteriorRevision == 3)
+            {
+                new RoomFit(p, p.Rooms[p.Rooms.Count - 1], "f0:").Workplace("warehouse");
+                Windows(p, 0, 3.2f, 4.2f);
+                return;
+            }
             int k = 0;
             for (float z = -inZ + 1.6f; z < inZ - 3f; z += 3f)
                 for (float x = -inX + 1.6f; x < inX - 1.6f; x += 3.2f)
@@ -947,6 +1003,12 @@ namespace Afterfall.Domain.World
             Door(front, hx, 1.6f, 2.3f);
             Fixture(p, "f0:door:entrance", 0, "door_entrance", 0f, hz - Ext * 0.5f, 0f);
             Room(p, 0, "Nave", -inX, -inZ, inX, inZ, "tiles");
+            if (p.InteriorRevision == 3)
+            {
+                new RoomFit(p, p.Rooms[p.Rooms.Count - 1], "f0:").Workplace("nave");
+                Windows(p, 0, 2.2f, 6.5f);
+                return;
+            }
             for (float z = inZ - 3f; z > -inZ + 5f; z -= 1.6f)
             {
                 Decor(p, 0, "pew", -inX * 0.5f - 0.3f, z, 0f);

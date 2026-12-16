@@ -183,6 +183,9 @@ namespace Afterfall.Domain.World
                     };
                     c.Blocks.Add(bld);
                     Vec3 doorstep = centre + WorldGenerator.Rotate(new Vec3(0, 0, V(9) * 0.5f), yaw);
+                    // A round path cap needs clearance along the facade normal even when
+                    // its road connection runs at a shallow angle to the wall.
+                    if (_parcelRevision >= 3) doorstep += WorldGenerator.Rotate(new Vec3(0, 0, .96f), yaw);
                     AddStreet(c, doorstep, access, 1.8f, "entrance");
                 }
             }
