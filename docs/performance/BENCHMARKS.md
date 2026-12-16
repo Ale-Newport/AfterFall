@@ -4,6 +4,32 @@
 
 Release arm64, Apple M2 Max, 64 GiB unified memory, Metal, 1920 × 1080. The packaged player at a586b8d matches dedb145 under Assets, Packages and ProjectSettings. Run with `-afterfall-tour "$PWD/Logs/astra-baseline" -afterfall-tour-basin -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-baseline.log"`. Wall p50/p95/p99 in ms at Millbrook 12.2/23.0/35.5 (306 frames), Old Quarter 12.9/21.4/36.0 (213), terraced streets 107.4/265.1/348.5 (24). At the latter stop CPU 135.06 ms, GPU 9.08 ms and Unity allocated 537 MiB. This pass included stalls and concurrent tool activity. Avoid inferring steady state from short stops.
 
+## Revision 2 player, December 16
+
+Mac Release at cb0f621, same seed 20261107, Metal, M2 Max 64 GiB, High 1920 × 1080, clear weather, unmodified player save folder. The atlas tour sets VSync off and targetFrameRate to -1. Other processes were using substantial CPU time. Four-second windows include integration stalls. CPU and GPU come from Unity's frame timing API. Allocated memory is Unity's counter, without adding textures or other overlapping unified-memory categories. No driver memory or per-frame managed byte counter was available in these runs.
+
+| Stop | Frames | Wall p50 / p95 / p99 ms | Worst ms | CPU / GPU ms | Allocated MiB |
+|---|---:|---|---:|---|---:|
+| Arcade | 625 | 4.3 / 14.7 / 26.4 | 140.0 | 6.40 / 3.54 | 510 |
+| Air terminal | 581 | 4.0 / 17.1 / 47.0 | 193.2 | 6.88 / 3.87 | 512 |
+| Arcade return | 480 | 5.6 / 16.0 / 83.4 | 256.1 | 8.43 / 4.20 | 677 |
+| Air terminal return | 571 | 4.8 / 15.9 / 43.8 | 95.5 | 6.98 / 3.65 | 654 |
+
+The initial basin became playable in 11.0 s. Ten ground-floor entries and six public corridor checks passed. The second air terminal visit held 214 sectors with 25,783,472 estimated descriptor bytes. A continuous westbound developer flight covered 2,726 m with one origin shift. It ended at 199 live sectors, 20,416,592 estimated descriptor bytes and 60 cumulative evictions. The soft limits are 224 sectors and 48 MiB, protecting a 3.4 km neighbourhood. These are estimates for the derived sector cache. Total allocation grew between visits. Longer runs are needed to establish a plateau.
+
+A separate highway drive used the standard display settings. The sedan moved 1,427 m, stopped 11 m from its target and loaded terrain 100 m ahead. The 4,281 driving frames measured 9.4 / 50.5 / 108.2 ms at p50 / p95 / p99. Sustained 60 FPS remains an open goal. [Reproduction commands](../TESTING.md#revision-2-player-checks).
+
+### Tower generation
+
+In fresh .NET 10 Release processes, run `dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll plan-cost Logs/astra-survey` after the diversity export. The most populated sampled tower warms up the generator. Measure the next 24 by room count, in order, in a single thread. Exclude file I/O and JSON encoding. The fixture loop now scans the appended suffix of the list after doorway repairs. The output digest covers rooms, fixtures, loot tables, keys, locks, decoration and plan IDs in order.
+
+| Version | Managed allocation, bytes | Lower median ms | p95 ms |
+|---|---:|---:|---:|
+| cb0f621 domain | 82,602,040 | 680.22 | 2105.96 |
+| Suffix scan | 36,567,664 | 29.52 | 139.76 |
+
+Both produced 9,363 rooms and 33,628 fixtures, SHA-256 `F1D6759CB06F3838B72207A23630CA45E02785587CC877A4923C0D3BBE81CF1D`. Allocation fell 55.7%. Wall times varied with host contention and say little about end-to-end frame time.
+
 ## Prior reconstruction
 
 Apple M2 Max, 64 GiB unified memory, Metal, Unity 6000.3.28f1, built macOS player at 1920 × 1080, seed 20261107. The baseline uses commit `9264695`. The first reconstruction run adds new assets, four graphics profiles and terrain CPU-buffer release. The revised percentiles come from the ownership-fix build with the new asphalt, soil and prop streaming order. The table reports observed values on a display paced near 120 Hz. Tests and builds overlapped parts of these runs. Small frame-time differences cannot establish a causal speedup.

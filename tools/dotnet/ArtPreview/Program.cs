@@ -37,12 +37,13 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|atlas|all> <outdir> [filter | seed] [world version]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|plan-cost|atlas|all> <outdir> [filter | seed] [world version]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
         string filter = args.Length > 2 ? args[2] : null;
         Directory.CreateDirectory(outDir);
+        if (mode == "plan-cost") return PlanCost.Write(outDir);
         if (mode == "textures" || mode == "all") Textures(outDir, filter);
         if (mode == "icons" || mode == "all") Icons(outDir, filter);
         if (mode == "map" || mode == "all") Map(outDir, filter, args.Length > 3 ? args[3] : null);

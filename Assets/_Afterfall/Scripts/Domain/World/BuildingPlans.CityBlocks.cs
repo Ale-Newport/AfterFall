@@ -184,6 +184,8 @@ namespace Afterfall.Domain.World
             BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture));
             lock (CityCache)
             {
+                // A concurrent inspection may have published the same plan during generation.
+                if (CityCache.TryGetValue(id, out BuildingPlan published)) return published;
                 CityCache[id] = plan;
                 CityCacheOrder.AddLast(id);
                 while (CityCacheOrder.Count > 48)
@@ -589,7 +591,9 @@ namespace Afterfall.Domain.World
                     door.Locked = true;
                     locked.Add(door);
                 }
-                var before = new List<PlanFixture>(p.Fixtures);
+                // Furnishing appends a suffix. Door clearance only removes items in that suffix.
+                // A whole-building copy and Contains scan used to dominate tall residential blocks.
+                int fixturesBefore = p.Fixtures.Count;
                 int decorBefore = p.Decor.Count;
                 switch (use)
                 {
@@ -599,12 +603,15 @@ namespace Afterfall.Domain.World
                     case FloorUse.HouseUpper: room = HouseUpperRoom(p, f, u.X0, u.Z0, u.X1, u.Z1, i, rng); break;
                     default: room = Flat(p, f, u.X0, u.Z0, u.X1, u.Z1, u.Corridor, rng); break;
                 }
-                ClearDoorways(p, f, before.Count, decorBefore);
+                ClearDoorways(p, f, fixturesBefore, decorBefore);
                 string title = use == FloorUse.Flats ? $"Flat {unit} · {room}" : use == FloorUse.Hotel ? $"Room {unit}" : room;
                 Room(p, f, $"{label} · {title}", u.X0, u.Z0, u.X1, u.Z1, room == "kitchen-diner" || room == "bathroom" ? "tiles" : finish);
                 if (!door.Locked)
-                    foreach (PlanFixture fx in p.Fixtures)
-                        if (!before.Contains(fx) && !string.IsNullOrEmpty(fx.LootTable)) keyHolders.Add(fx);
+                    for (int j = fixturesBefore; j < p.Fixtures.Count; j++)
+                    {
+                        PlanFixture fx = p.Fixtures[j];
+                        if (!string.IsNullOrEmpty(fx.LootTable)) keyHolders.Add(fx);
+                    }
                 i++;
             }
             // Each key lies in an open unit on the same floor; with no open unit to hold them, nothing is locked.
@@ -622,7 +629,10 @@ namespace Afterfall.Domain.World
         /// <summary>Removes furniture added since the given counts that would stand in a doorway on the floor.</summary>
         private static void ClearDoorways(BuildingPlan p, int floor, int fixturesFrom, int decorFrom)
         {
-            var doors = p.Fixtures.FindAll(x => x.Floor == floor && x.DefId.StartsWith("door", StringComparison.Ordinal));
+            var doors = new List<PlanFixture>();
+            // A second house core can start again at floor zero. Keep doors from both units.
+            foreach (PlanFixture fx in p.Fixtures)
+                if (fx.Floor == floor && fx.DefId.StartsWith("door", StringComparison.Ordinal)) doors.Add(fx);
             bool Near(float x, float z)
             {
                 foreach (PlanFixture d in doors)
