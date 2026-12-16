@@ -4,6 +4,18 @@ Kessel Basin is the authoritative version-three world. Greater Millbrook occupie
 
 Use the residential streets near (33,300, 33,900) and the city house selected by the basin tour as visual references. Use Millbrook’s 8 × 6 m cottages as the small-building reference. Harrowgate shares those cottages, while Kesselmouth also uses terraces, semis, mansion blocks, docks and towers. The city includes playable lifts, floor-specific inventories and a skyline.
 
+## Revision 3 acceptance ledger
+
+| Area | Evidence | Limit |
+|---|---|---|
+| Identity and persistence | World version 3 and revision-specific plan addresses. The mapper keeps old contracts. The suite includes unseen sectors, damage, inventory and floor eviction. | The release does not migrate old parcel positions into a new layout. |
+| Geography and streets | [Generation](BUILDING_GENERATION.md), [map reproduction](../../tools/geography/README.md) and [coverage](COVERAGE.md). | Seven imported districts. The rest is authored or procedural. Distances to lines do not establish connected pedestrian or vehicle routes. |
+| Variety | [Structural sample](DIVERSITY.md) and [census](CENSUS.md). | Combined signatures count snapped footprints, room structure and elevations, independent of the colour palette. Repeated forms remain. |
+| Furnishing | [Room checks](INTERIOR_GENERATION.md) and the district floor atlas. | All city plans were expanded for one seed. The remaining seeds are sampled. Small standalone buildings and authored regional rooms have separate checks. |
+| Live player | [Player evidence](../performance/BENCHMARKS.md). | The automated tour uses scripted movement with developer relocation between sites. No claim of a complete unassisted campaign or physical access to every floor. |
+| Standalone buildings | 57,656 original shell placements and 1,378 regional plans. The independent furniture checks found and resolved 5,495 obstructed supply crates. | These houses still lack a complete independent bathroom. The old bed and some furniture are static. |
+| Outstanding scope | The previous ledger still identifies limits on public services, airfield, vehicle routes, exterior art, asset integration and long-distance streaming. | Town12 content, comprehensive parcel-level geography, exhaustive furniture reachability and an end-to-end performance target remain open. |
+
 ## Revision 2 acceptance ledger
 
 Baseline at dedb145, December 16, 2026. “Partial” means that further implementation or verification is required. The numbered rows track the reconstruction brief.
@@ -33,28 +45,32 @@ Baseline at dedb145, December 16, 2026. “Partial” means that further impleme
 | Community facilities and parks | Give public space a frontage and leave water corridors open | City parks, water tests | 93, 94 need street review |
 | Rural transition | Preserve open farmland and tracks | Biomes and villages | Harrowgate stop |
 
-## Inspect the eleven new districts
+## Inspect revision 3
 
-Start a new version-three game in Creative and select a named district in the travel list. The new contract selects revision 2. Continue older games through Load to keep revision 0 or 1, including unrevealed areas. [Geographic input and licences](../../tools/geography/README.md) cover the frozen package.
+Start a new version-three game in Creative and select a named district in the travel list. The current contract selects revision 3. Continue older games through Load to keep revision 0, 1 or 2, including unrevealed areas. [Geographic input and licences](../../tools/geography/README.md) cover the frozen package.
 
 ```sh
 dotnet build tools/dotnet/ArtPreview -c Release --no-restore
-dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll atlas Builds/Cartografia/Revision2 20261107 2
-dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll diversity Logs/astra-survey 20261107 2
-dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll census Logs/astra-survey 20261107 2
-dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll survey Logs/astra-survey 20261107 2
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll atlas Builds/Cartografia/Revision3 20261107 3
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll diversity Logs/r3-delivery 20261107 3
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll census Logs/r3-delivery 20261107 3
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll survey Logs/r3-delivery 20261107 3
 ```
 
-Open `Builds/Cartografia/Revision2/atlas.html` locally. Pick a district, select a footprint and change floors. The lookup accepts a plan ID from one of these districts. Door coordinates and provenance appear alongside the plan. Hover a room to see its links. The exported sector view includes only buildings of the selected district and the streets owned by its sector. The game supplies the surrounding world.
+Open `Builds/Cartografia/Revision3/atlas.html` locally. Pick a district, select a footprint and change floors. The lookup accepts a plan ID from one of these districts. Door coordinates and provenance appear alongside the plan. Hover a room to see its links. The exported sector view includes only buildings of the selected district and the streets owned by its sector. The game supplies the surrounding world.
 
-In Creative, open World and paste a city plan ID into Building ID. Select Find entrance. For seed 20261107 and revision 2 try `cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16` at Granary Arcade. The query regenerates possible owner sectors without publishing them and compares the key with an actual placement. Travel uses the ordinary terrain and collision readiness checks. A different seed can contain the same ID at the same address.
+In Creative, open World and paste a city plan ID into Building ID. Select Find entrance. For seed 20261107 and revision 3 try `cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16|3` at Tanner Arcade. The query regenerates possible owner sectors without publishing them and compares the key with an actual placement. Travel uses the ordinary terrain and collision readiness checks. A different seed can contain the same ID at the same address.
+
+### Build and run on macOS
+
+Run `tools/run-unity-checks.sh playmode editmode build` with the licensed Unity 6000.3.28f1 editor. The macOS build method uses BuildOptions.None. Run the player from this checkout with `open Builds/macOS/AFTERFALL.app`. See the [recorded player commands](../performance/BENCHMARKS.md) for the home, public-room and stress routes. The tests in `dotnet test tools/dotnet/AfterfallSim.Tests/AfterfallSim.Tests.csproj -c Release` exercise the independent C# simulation.
 
 ## Inspect the map
 
 ```sh
 dotnet run -c Release --project tools/dotnet/ArtPreview -- map /tmp/afterfall-map 20261107 3
-dotnet run -c Release --project tools/dotnet/ArtPreview -- survey /tmp/afterfall-map 20261107
-dotnet run -c Release --project tools/dotnet/ArtPreview -- census /tmp/afterfall-map 20261107
+dotnet run -c Release --project tools/dotnet/ArtPreview -- survey /tmp/afterfall-map 20261107 3
+dotnet run -c Release --project tools/dotnet/ArtPreview -- census /tmp/afterfall-map 20261107 3
 ```
 
 The survey checks every named POI-centre sector and plans sampled from those sectors. The census streams through the full generator and counts structural repetition without retaining every sector simultaneously. The playable tour also tests a smaller set of actual NavMesh positions and building interiors. A test sedan travelled 1,427 m along the Millbrook arterial using wheel physics and crossed sector boundaries. A continuous drive between all settlements remains open.

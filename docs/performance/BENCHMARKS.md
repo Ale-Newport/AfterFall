@@ -1,5 +1,87 @@
 # Reconstruction benchmarks
 
+## Revision 3 residential traversal, December 16
+
+Seed 20261107 in a new world, High 1920 × 1080, standalone macOS arm64, Metal on Apple M2 Max with 64 GiB. The player visits the Weavers Cross terrace first, then Tanner Court. The test relocates to the approach between destinations, moves by scripted input, toggles seeded doors through the session and checks the room under the player against NavMesh sampling. These are acceptance checks of controller movement and room identity. The tour bypasses manual interaction targeting.
+
+The first attempt missed a kitchen door because the script assumed its Z coordinate was negative. Looking up the room on the far side fixed the selection. The next attempt found that a south-side apartment door swung into the corridor. The door moved the player to (−6.74, −0.44) in plan coordinates. After the hinge correction, 152 Weaver Row reached its kitchen at (−4.29, 0.80) and Tanner Court reached Flat 0C at (−5.58, −2.16). Both floor-zero checks sampled the NavMesh. Seeded floor keys survived serialization and restore. There were no logged errors. The pass preceded a 6 cm cooker adjustment in small village shells and the grid address change. Neither changes these two district plans.
+
+[Exteriors, revision 2 on the left and revision 3 on the right](../media/reconstruction/r2-r3-weavers.jpg) use the same seed, player, quality, resolution and street stops. The game clocks differ slightly. [Revision 3 dwelling entries and furnished rooms](../media/reconstruction/r3-residential.jpg) show the terrace above the apartment block.
+
+```sh
+player=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+"$player" -afterfall-tour "$PWD/Logs/astra-r3-doors" -afterfall-tour-basin -afterfall-tour-atlas -afterfall-tour-homes -afterfall-tour-patience 2 -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-r3-doors.log"
+```
+
+## Revision 3 stress selection and identity
+
+The first cross-runtime visit at (38710.83, 32330.35) reproduced a desktop tower as a 1,048-room plan in Unity instead of 1,342. The last centimetre of the position differed and the layout RNG used that text as its seed. The grid now rounds only the identifier to a metre. In the new census, 4,856 qualifying tower plans in 120 sectors were expanded using the conservative room-count bound. The maximum was 1,368 rooms at `cb|city_tower|40622_28508|37.8|217|28.8|7|3`. The released Unity player resolved that exact key and room count. The most populated 512 m square by footprint centre was (81, 95), with 345 buildings. The street stop there is `cb|city_semi|41725_48903|21.6|7.8|12.6|5|3`.
+
+The separate descriptor retention check regenerated the tower, terminal, dense sector and arcade over four cycles. Each cycle held 261 descriptors with 11,768,528 estimated bytes before trimming. It evicted 93 and retained 168 with 4,957,456 estimated bytes. All four destination owners were absent after trimming. Regenerated hashes matched. These are descriptor estimates only. Managed and native player memory include other allocations.
+
+The release player used Unity 6000.3.28f1, Metal, High at 1920 × 1080 and seed 20261107. Concurrent encoding and test processes caused substantial CPU contention during this measurement. Use the measurements as a record of this run only. The first tower visit reported a 330.6 ms p95 over 32 frames, 110.13 ms main thread, 6.07 ms GPU and 406 MiB allocated by Unity.
+
+```sh
+tower='cb|city_tower|40622_28508|37.8|217|28.8|7|3'
+dense='cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+player=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+"$player" -afterfall-tour "$PWD/Logs/astra-r3-grid-extremes" -afterfall-tour-basin -afterfall-tour-atlas -afterfall-tour-extremes "$tower" "$dense" -afterfall-tour-patience 2 -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-r3-grid-extremes.log"
+```
+
+### Measurements from the grid address retest
+
+The two cycles in Logs/astra-r3-grid-extremes ran on the 6cd5fb0 game code before the extra public furniture. All eight ground-floor checks reported the expected plan and a mapped position. Peak live descriptor count was 199, with 25,328,592 estimated bytes at stop 8 and zero player-side evictions. The standalone retention test above deliberately applied much higher pressure. The first arcade visit yielded no frame sample in the log.
+
+| Destination | Visit | Frames | Median ms | p95 ms | Worst ms |
+|---|---:|---:|---:|---:|---:|
+| Largest tower | 1 | 32 | 91.1 | 330.6 | 483.7 |
+| Airport | 1 | 76 | 8.2 | 256.3 | 336.0 |
+| Densest square | 1 | 19 | 102.1 | 1660.4 | 1660.4 |
+| Arcade | 1 | — | — | — | — |
+| Largest tower | 2 | 8 | 277.3 | 762.8 | 762.8 |
+| Airport | 2 | 38 | 22.4 | 421.9 | 494.4 |
+| Densest square | 2 | 7 | 462.1 | 1073.6 | 1073.6 |
+| Arcade | 2 | 20 | 188.1 | 473.5 | 532.3 |
+
+These short captures include stalls and very few frames at some stops. They do not support a performance improvement over revision 2. Repeat under controlled load before attributing a regression to any one subsystem.
+
+## Street comparisons and public rooms, December 16
+
+[Old Quarter and terraced streets in Kesselmouth](../media/reconstruction/r2-r3-kesselmouth.jpg) show revision 2 on the left and revision 3 on the right. The street tour uses the same 20261107 seed, 1920 × 1080 player, High preset and camera stops. On the 6cd5fb0 player, the 58 frames at Millbrook had a median of 55.1 ms and a p95 of 168.9 ms. At Old Quarter those measurements were 53.5 ms and 294.9 ms over 30 frames. The next stop at (33300, 33900) yielded a screenshot but too few frames to report. The Docklands teleport timed out and the regional run was stopped. The repeated residential test in Logs/astra-r3-grid-homes also stopped after both kitchen captures. The restore evidence comes from the completed residential run above.
+
+Logs/astra-r3-suites recorded twelve successful ground-floor room checks in eleven buildings, including a return to the grocer. The player transferred an empty bottle and later canned food, emptied and moved a baggage crate, checked the collider and compared seeded floor keys after serialization and restore. Each room check matched the expected address, room name and a nearby NavMesh sample. These were scripted walks from individual approaches. This run preceded the extra 228 pieces of public furniture. It did not exercise every floor or use manual targeting.
+
+The first repeat with those pieces (7ed6d8d, Logs/astra-r3-public) timed out on both initial transfers. Terrain painting was still running when the controller cancelled travel after 60 seconds. At Tanner Arcade, the old test accepted a resident tile at the starting camp as evidence of arrival and subsequently reported a missing door. The screenshot shows the camp and is excluded. Concurrent machine load exceeded 400 on the one-minute average. These timeouts are real failures under that load. They do not establish that the destination door was absent.
+
+The updated test waits for the transfer coroutine, requires its own success notification and checks the player against the entrance in the current floating origin. It grants the terrain stage 60 seconds times the tour patience factor. Ordinary travel still uses 60 seconds. A rejected destination must not inherit a previous successful transfer.
+
+```sh
+player=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+"$player" -afterfall-tour "$PWD/Logs/astra-r3-regional" -afterfall-tour-basin -afterfall-tour-patience 2 -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-r3-regional.log"
+"$player" -afterfall-tour "$PWD/Logs/astra-r3-arrival" -afterfall-tour-basin -afterfall-tour-atlas -afterfall-tour-suites -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-r3-arrival.log"
+```
+
+### Verification of the arrival fix
+
+Unity 6000.3.28f1 passed 479 EditMode tests and 10 PlayMode tests, including a successful teleport followed by an invalid destination in the same game. The standalone .NET suite passed 479 tests. Many of the EditMode and .NET cases exercise the same code. The macOS arm64 player at cc67a49 built successfully and passed archive integrity and SHA-256 verification. These measurements preceded the small-building revisions in Greater Millbrook and the clinic desk move. The player used three Unity job workers during the repeat.
+
+Logs/astra-r3-arrival completed all 12 ground-floor visits with zero failed checks and zero logged errors. There were 43 captures. The player reported the expected room and sampled the NavMesh at each visit. It transferred an empty bottle and canned food at the two market stops. The baggage crate was emptied and moved with the collider aligned. The restored set of seeded floor keys matched. Even with these successful visits, ordinary travel on an overloaded machine can still time out before terrain is resident.
+
+The [final public-room sheet](../media/reconstruction/r3-public.jpg) shows, left to right, the grocer and clinic, hospital and library, council and school, interview and maintenance rooms, workshop and barracks, then airport baggage and the movable crate. Public functions share wall, window and flooring designs. Some rooms still have very similar equipment.
+
+[Reading room and treatment room before and after furnishing](../media/reconstruction/r3-equipment.jpg) compare the original suite run on the left with the corrected arrival run on the right. The same entrance and camera stage show more tables, chairs and books at Rope Library, and two carts in the treatment room at King's Hospital. The clock advanced differently across runs. The regional comparison still shows similar high-rise shapes, repeating window grids and little detail at ground level. Variation in plan signatures does not capture these limitations.
+
+### Greater Millbrook and clinic retest
+
+The [Millbrook cottage](../media/reconstruction/r3-millbrook.jpg) in the updated arm64 build uses the same seed, display size and quality. The basin load screen cleared after 15 seconds. The test sampled the NavMesh inside the entrance and found complete paths to the kitchen at (−1.10, −1.43) and bedroom at (2.47, −0.38) in local coordinates. The tour moved directly to the interior camera positions for the two photographs. The bedroom view showed the wardrobe prompt and the kitchen view showed the cooker and sink next to the fridge. This test bypassed the exterior lock. It logged no errors and left the normal save directory untouched.
+
+```sh
+player=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+"$player" -afterfall-tour "$PWD/Logs/astra-r3-millbrook" -afterfall-tour-basin -afterfall-tour-cottage -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-r3-millbrook.log"
+```
+
+The final macOS build at 764a09c passed its integrity check. The local archive AFTERFALL-Kessel-r3-764a09c-macOS.zip has SHA-256 `0f6fd8f8eae9926efcfc49b0500545859492fa56c86e4c5212c58a714f79acc6`. The final .NET run passed 481 tests with zero skipped. Nine selected EditMode tests passed after the clinic and Greater Millbrook changes. The earlier complete EditMode and PlayMode runs and the 12 public-room visits preceded those two inventory changes. The two checks on smaller buildings and the different scopes of city room validation appear in [interior generation](../world/INTERIOR_GENERATION.md).
+
 ## December 16 reference
 
 Release arm64, Apple M2 Max, 64 GiB unified memory, Metal, 1920 × 1080. The packaged player at a586b8d matches dedb145 under Assets, Packages and ProjectSettings. Run with `-afterfall-tour "$PWD/Logs/astra-baseline" -afterfall-tour-basin -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-baseline.log"`. Wall p50/p95/p99 in ms at Millbrook 12.2/23.0/35.5 (306 frames), Old Quarter 12.9/21.4/36.0 (213), terraced streets 107.4/265.1/348.5 (24). At the latter stop CPU 135.06 ms, GPU 9.08 ms and Unity allocated 537 MiB. This pass included stalls and concurrent tool activity. Avoid inferring steady state from short stops.

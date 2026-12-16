@@ -1,5 +1,17 @@
 # Progress log
 
+## December 16, 2026 · Basin revision 3
+
+The [generator](world/BUILDING_GENERATION.md) reserves rotated footprints, both segments of curved street edges, junction clearances and station approaches before accepting infill. The current production world has 1,057,875 building placements. The independent full-footprint pass found zero projected building pairs, paved or dirt route contacts, rail contacts or river/lake contacts. Two distance flags remain in the [coverage report](world/COVERAGE.md). This is a two-dimensional screen, with no coastline or physics test.
+
+[Revision 3 interiors](world/INTERIOR_GENERATION.md) include partitioned apartments, individual bathrooms, household-specific furnishing, public equipment schedules, shops and work areas. New city plan keys carry a revision suffix. Warped grid parcels use a metre identity while keeping the original transform. Older saves select their original contract.
+
+The [494-sector sample](world/DIVERSITY.md) validated 28,140 plans with 10,652 footprint and layout pairs, or 11,730 signatures including facades. The full seed 20261107 run expanded all 998,841 city plans and checked 24,850,207 furnished rooms. Separate samples of seeds 737 and 47317 checked 701,634 and 634,040 rooms. None failed the stationary tests. These figures exclude circulation and older standalone shell programs. The [residential player checks](performance/BENCHMARKS.md) cover two actual dwelling entries. Other limits remain in the [acceptance ledger](world/WORLD_MASTER_PLAN.md).
+
+The player at cc67a49 completed twelve ground-floor visits at eleven public and commercial buildings, including the return to Tanner Arcade, the inventory transfers and the airport crate move. That player verifies arrival before the tour records a street or entrance. The public furniture change was 7ed6d8d. Revision 3 began at 6cd5fb0, then gained 228 public-area furniture pieces without changing any room partitions or interactive fixture keys. The offline tools at d7ca333 export a zoomable map, a 16K image, a 24-centre contact sheet and a floor browser with 445 addresses in 11 districts. Use [the cartography instructions](../tools/geography/README.md) for reproduction.
+
+The macOS release at 764a09c passed the cottage run and all 481 .NET tests passed. The regional pass checked 59,034 buildings. Moving the desk 36 cm cleared the use area of the storage crate in 5,495 small clinics. The last Greater Millbrook pass checked all 208 buildings in its 16 sectors, including 109 original houses, shops and clinics with upgraded equipment. The [cottage test](performance/BENCHMARKS.md) found paths from the living room to the kitchen and bedroom. The remaining limits include incomplete services in older shells, repeated public-room layouts and long frame stalls.
+
 ## December 16, 2026 · Basin revision 2
 
 New games select the combined generator, geography, catalogue and data contract in GameSettings. The save envelope remains schema 1. Missing revisions still mean zero. The mapper checks package compatibility before rebuilding any chunks. Four Release tests passed for Cedar Rise, older and unseen sectors, reversed load order and invalid content. See the [acceptance ledger](world/WORLD_MASTER_PLAN.md). The previous reconstruction numbers below describe revision 1.

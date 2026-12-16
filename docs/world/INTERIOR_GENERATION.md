@@ -1,5 +1,58 @@
 # Interior generation
 
+## Revision 3 room fitting
+
+Every new city plan is generated from its saved address. A terrace or semi has an independent stair core and a stable household profile for each home. A flat has a living kitchen, a separate wet room and, where its bay has enough space, a separate bedroom. The smaller unit combines living and sleeping in a studio. Hotel rooms have their own bathroom. Partitions, door openings, door structures, locks and storage keys are in the same plan. Corridor doors swing inward on both sides, since the open leaf retains its collider.
+
+The fitter reserves the 0.85 m threshold on each side of a doorway, the oriented footprint of each solid item, and a 0.76 m square in front of a usable item. Two people may use the same space at different times. A cabinet cannot occupy that space. These rectangles check stationary clearance. They do not establish the full sweep of a leaf, reachability from all other points, or a continuous Unity path. A small bathroom has a shower tray with a screen, a basin and a toilet along one wall. In the larger rooms, the fitter tries a bath first. House kitchens have a service wall and, where space permits, a freestanding dining table and a separate worktop.
+
+Public suites keep their scheduled counters, displays and keys. The fitter accounts for these pieces before adding equipment such as ward storage, kitchen fixtures, classroom shelving or station benches. A second pass tries two banks of room-specific furniture while keeping a path down the middle. The district atlas contains 126 shared reading tables, 48 wheeled clinical carts, 46 workbenches and eight additional retail displays. These pieces have visual geometry and collision. The interactive inventory remains in the original desks, cabinets, shelving and other seeded containers. Standalone shops, cafés, offices, warehouses, lobbies and naves use the same reservation system. The single-storey cottage, shop and clinic shells in villages and small infill sites retain the earlier rendering path. Their new fittings are added to the chunk seed list in deterministic order. New games use the same equipment list in Greater Millbrook. Existing cupboards and appliances move along the service wall to fit the sink and cooker. Original items retain their source index, definition and loot table. The service station keeps its toolbox on the right and puts the sales counter on the left. Extra items use a separate key beginning with `r:c3:`, anchored to the first original item in the same building.
+
+An early compatibility check compared r:c50 in revision 2 with r:c50 in revision 3. The road refit changes the original parcel sequence before furniture placement, so those indices refer to different objects. The revised test obtains the unmodified Greater Millbrook list from GenerateBasinRegion for each respective contract. It verifies every original key, definition, loot table and POI. It also checks the earlier positions for revision 2, the absence of additional items there and the separate keys for additions in revision 3. Load continues to select the saved revision. A new layout never replaces an old save's parcel list.
+
+RoomInspection reads back positions from the finished plan. The spatial test checks furniture intersections, boundaries, thresholds, standing room and required items by use. Public suites have the spatial checks and a nonempty check. Decorative details without a volume, stair halls, landings, concourses, corridors, standalone prop shells and pre-authored regional plans are outside the room-level furniture report. The broader BuildingPlanValidator also checks connectivity, stairs and openings. Neither report proves a physical tour of the entire basin.
+
+```sh
+dotnet build tools/dotnet/ArtPreview -c Release
+a=tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll
+dotnet "$a" furniture Logs/r3-delivery 20261107 3
+dotnet "$a" furniture Logs/r3-all-rooms 20261107 3 full
+dotnet "$a" furniture Logs/r3-other-final 20261107 3 other
+dotnet "$a" furniture Logs/r3-region 20261107 3 region
+dotnet "$a" diversity Logs/r3-delivery 20261107 3
+python3 tools/geography/cartography/frequencies.py Logs/r3-delivery
+dotnet "$a" survey Logs/r3-delivery 20261107 3
+dotnet "$a" census Logs/r3-delivery 20261107 3
+```
+
+The default scope samples 494 sectors. Use `centres` to check just the eleven district owners or `full` to expand every city building in the world. The latter reports every 512 completed sectors and discards each plan after use. Each failing room appears in furniture-errors.tsv with address, floor, size and reason. Missing all fitted rooms in a city building counts as a failure. The command exits nonzero on a failed check.
+
+The `other` scope runs BuildingPlanValidator on the authored regional plans. It also checks inventory seeds for every freestanding house, clinic, shop, garage, warehouse, barn and shack. It pools Greater Millbrook seeds before matching because a seed and its building may straddle a sector boundary. For each local envelope, the audit projects the item centres and orientations into the building frame. It checks missing inventory, envelope containment, pairs of solid items and blocked use areas, with 1 cm tolerance for round trips through the world coordinate system. The result separates houses, shops and clinics by the presence of a core set of fittings. Earlier kits remain a distinct count. These checks do not model the full Unity mesh, hand-placed partitions, decorative objects, windows or door swings. See other-buildings.tsv and other-issues.tsv.
+
+The offline floor atlas shows interactive footprints in addition to static decor and reports the household profile on hover.
+
+### Small buildings and regional checks
+
+The first pass found 5,495 conflicts in small clinics. In local coordinates the original desk extended to x = 2.75 m, overlapping the supply crate use area starting at 2.56 m. Its new centre at 1.69 m puts the edge at 2.39 m. The equipment identifiers, rotation and inventory order stay unchanged. A test checks a 10 cm margin at actual Harrowgate clinics.
+
+The `region` mode limits the same audit to Greater Millbrook. It covered the 16 sectors affected by the final inventory additions. All 208 buildings passed, including the 73 houses, 30 shops and six clinics which lacked the full kit. It found three authored plans, four barns, 27 garages, 30 shacks and 35 warehouses in the same area. These numbers are included in the regional and small-building population, so do not add them twice.
+
+The complete second `other` run, after the desk adjustment, checked 59,034 buildings with zero issues. It still classified the original 109 as earlier kits. The last `region` run above replaces those results for the 16 affected sectors. The two checks cover 1,378 regional plans and 57,656 standalone buildings. No changes to the city plan generator followed the [full city furniture audit](DIVERSITY.md).
+
+| Standalone type | Count | Inventory checked |
+|---|---:|---|
+| House | 20,528 | Cupboard, refrigerator, sink, stove and wardrobe |
+| Shop | 30,661 | Shelving, counter and storage crate |
+| Clinic | 5,501 | Medical storage, sink and desk |
+| Garage | 357 | Inventory presence and placement |
+| Warehouse | 558 | Inventory presence and placement |
+| Barn | 15 | Inventory presence and placement |
+| Shack | 36 | Inventory presence and placement |
+
+A successful inventory check does not certify that a cottage has a separate bathroom. The simple shells continue to use their own partitions and fixtures. The specialised public suites have no exhaustive activity checklist. A single room visit cannot establish usability of every furnishing.
+
+## Previous interior work
+
 City interiors use the existing placed plan, including floor-relative room bounds, wall openings, fixtures and stable inventory keys. A close floor builds in slices and instantiates only the fittings needed nearby. The living-room reference now uses separately shaped sofa cushions, and the kitchen counters have visible cabinet details. Transparent panes show the building across the street while retaining the window collision.
 
 An 8 × 6 m legacy cottage now has an open living and entrance area in front, a kitchen behind the west partition, and a bedroom behind the east partition. Doorway spans exceed 1.6 m. Render geometry and collision come from the same measured divider spans. A bed fits beside the existing wardrobe position. Kitchen cupboards, refrigerator, wardrobe or toolbox retain their original inventory identities.

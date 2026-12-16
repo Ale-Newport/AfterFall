@@ -1,5 +1,17 @@
 # Building generation
 
+## Revision 3
+
+New games use basin3.3/plan3/catalogue3/yorkshire-20261118-v1. Revisions zero through two retain their own generation branches. The current city plan key ends in `|3`. Warped Kesselmouth grid blocks use their metre cell for the coordinates in that key. The mesh, terrain, physics and map still use the unrounded centre. The fixed districts and imported frontages retain their own coordinates. This reduces seed changes near centimetre boundaries across runtimes. Points very close to a half-metre boundary still require cross-platform testing. Both reconstruction from a key and location by the inspector validate the format. The current save envelope still stores the selected basin contract.
+
+In the generated grid, one field coordinate has one solver start independent of the asking sector. A street edge is a pair of line segments. A parcel must clear the inward half-planes of both, including the station and split-lane exclusions. A separating-axis test then checks previously reserved oriented plots in the same development. The principal street gets its corner first. The second street can use the remaining frontage. Empty frontage remains empty when no admissible width and depth fit. Mixed-use rows reserve all three shapes before publishing any. Kesselmouth's small retail units and cottages replace a subset of reserved building sites with a smaller footprint, keeping the street edge fixed.
+
+At the low-density fringe a block supplies a missing north or east street when the next block has no owner. Imported parcel paths start outside the facade along its normal to account for the round end of the pavement brush. The generator preserves the imported access endpoint. The map diagnostic uses the plan origin and the actual snapped footprint instead of the parcel dimensions.
+
+See the [reconstruction ledger](WORLD_MASTER_PLAN.md) for limits and [cartography tools](../../tools/geography/README.md) for a repeatable independent screen.
+
+## Earlier revisions
+
 `BuildingPlans.ShapeOf` resolves a city parcel's size, floor count, facade and roof family before a full plan exists. Terraces have a slate gable and suburban semis a tiled hip. The semi’s frontage can carry a plain hip, a cross gable on either side, or a pair spanning both dwellings. Gable vents and paired chimney pots use the existing material batches. The skyline uses the same ridge geometry. Nearby roofs include masonry chimney stacks. Commercial and tall blocks retain flat roofs and plant. Generated plan IDs continue to encode the original kind, position, dimensions and variant.
 
 `BuildingPlanValidator.Check` in the domain checks openings, room connectivity, stairs, clearance and fittings. Run the EditMode suite to exercise generated archetypes, and use ArtPreview's survey to check placed samples at a named seed. Window appearance, roof slopes and NavMesh baking also need player verification. The census counts massing by dimensions and floor count separately from colour. [Survey](COVERAGE.md) · [Interior generation](INTERIOR_GENERATION.md)

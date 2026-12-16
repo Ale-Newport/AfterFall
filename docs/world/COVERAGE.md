@@ -1,6 +1,6 @@
 # Kessel Basin coverage, seed 20261107
 
-World version 3, parcel revision 2, spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.
+World version 3, parcel revision 3, spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.
 
 | Dominant class | Centre samples | Approx. km² |
 |---|---:|---:|
@@ -18,7 +18,7 @@ World version 3, parcel revision 2, spans 65,536 m on each side, or 4,294.97 km�
 | Urban influence | 4697 | 1231.3 |
 | Water | 1794 | 470.3 |
 
-The fixed road graph has 23495 nodes and 23575 edges before local street streaming. Routes below start at the player spawn. Off-road distance includes endpoint connectors. A routed path still needs road-surface and bridge collision testing in the player.
+The fixed road graph has 23491 nodes and 23568 edges before local street streaming. Routes below start at the player spawn. Off-road distance includes endpoint connectors. A routed path still needs road-surface and bridge collision testing in the player.
 
 | POI type | Count |
 |---|---:|
@@ -49,12 +49,12 @@ The fixed road graph has 23495 nodes and 23575 edges before local street streami
 | Settlement | Route km | Off-road km | Direct fallback |
 |---|---:|---:|---|
 | Ashford | 0.96 | 0.07 | False |
-| Pinecrest | 1.66 | 0.05 | False |
+| Pinecrest | 1.66 | 0.08 | False |
 | Harrowgate | 16.91 | 0.05 | False |
 | Oxley | 28.09 | 0.05 | False |
 | Stonebridge | 31.05 | 0.05 | False |
 | Ashby Cross | 46.32 | 0.05 | False |
-| Cragholm | 22.97 | 0.05 | False |
+| Cragholm | 22.99 | 0.05 | False |
 | Redrock | 13.24 | 0.05 | False |
 | High Tor | 82.39 | 0.05 | False |
 | Kingsmoor | 71.64 | 0.05 | False |
@@ -71,42 +71,42 @@ Each distinct POI-centre chunk is generated once. Props include infrastructure a
 | Chunk | POIs | Props | City buildings | Authored plans | Seeded containers |
 |---|---|---:|---:|---:|---:|
 | 0, 0 | Survivor's Clearing, Millbrook, Route 9 Gas Station, Hartley's Workshop, Ridge Substation, Old Quarry, Dawson Farm | 61 | 0 | 1 | 31 |
-| 1, 0 | Ashford | 33 | 0 | 0 | 83 |
-| 3, 1 | Eastgate District | 106 | 0 | 1 | 176 |
+| 1, 0 | Ashford | 29 | 0 | 0 | 70 |
+| 3, 1 | Eastgate District | 84 | 0 | 1 | 116 |
 | 1, 3 | Pinecrest | 6 | 0 | 0 | 10 |
 | 2, 2 | Kessel Reservoir | 0 | 0 | 0 | 0 |
 | 3, 3 | Northgate Research Station | 10 | 0 | 0 | 6 |
-| 2, 0 | Miller Farm | 40 | 0 | 0 | 91 |
-| 3, 0 | Coldwater Farm | 35 | 0 | 0 | 90 |
-| 1, 1 | Thornwood Lodge | 23 | 0 | 1 | 57 |
-| 27, 17 | Harrowgate | 40 | 0 | 0 | 103 |
-| 48, 13 | Oxley | 14 | 0 | 0 | 35 |
-| 37, 42 | Stonebridge | 14 | 0 | 0 | 35 |
-| 52, 35 | Ashby Cross | 28 | 173 | 0 | 68 |
-| 12, 42 | Cragholm | 14 | 0 | 0 | 36 |
+| 2, 0 | Miller Farm | 34 | 0 | 0 | 81 |
+| 3, 0 | Coldwater Farm | 28 | 0 | 0 | 68 |
+| 1, 1 | Thornwood Lodge | 20 | 0 | 1 | 47 |
+| 27, 17 | Harrowgate | 40 | 0 | 0 | 201 |
+| 48, 13 | Oxley | 14 | 0 | 0 | 59 |
+| 37, 42 | Stonebridge | 14 | 0 | 0 | 71 |
+| 52, 35 | Ashby Cross | 14 | 0 | 0 | 76 |
+| 12, 42 | Cragholm | 14 | 0 | 0 | 65 |
 | 23, 10 | Redrock | 8 | 0 | 0 | 14 |
-| 60, 107 | High Tor | 8 | 0 | 0 | 15 |
-| 78, 97 | Kingsmoor | 66 | 194 | 0 | 131 |
-| 98, 100 | Dunmere | 17 | 0 | 0 | 48 |
-| 111, 85 | Gullhaven | 14 | 0 | 0 | 37 |
-| 109, 17 | Saltcombe | 17 | 0 | 0 | 47 |
-| 103, 37 | Fenwick | 25 | 162 | 0 | 41 |
-| 78, 58 | Kesselmouth | 14 | 39 | 0 | 39 |
-| 78, 59 | Old Quarter | 62 | 50 | 0 | 60 |
-| 102, 56 | Docklands | 32 | 165 | 0 | 22 |
-| 59, 59 | Westford | 11 | 234 | 1 | 25 |
-| 77, 75 | Northfield | 20 | 224 | 0 | 52 |
-| 79, 46 | Southbank | 16 | 227 | 1 | 40 |
-| 91, 67 | Eastholm | 24 | 147 | 1 | 19 |
+| 60, 107 | High Tor | 8 | 0 | 0 | 31 |
+| 78, 97 | Kingsmoor | 54 | 0 | 0 | 208 |
+| 98, 100 | Dunmere | 17 | 0 | 0 | 82 |
+| 111, 85 | Gullhaven | 14 | 0 | 0 | 67 |
+| 109, 17 | Saltcombe | 17 | 0 | 0 | 81 |
+| 103, 37 | Fenwick | 8 | 0 | 0 | 28 |
+| 78, 58 | Kesselmouth | 4 | 63 | 1 | 10 |
+| 78, 59 | Old Quarter | 51 | 76 | 1 | 40 |
+| 102, 56 | Docklands | 23 | 183 | 0 | 0 |
+| 59, 59 | Westford | 20 | 270 | 1 | 95 |
+| 77, 75 | Northfield | 9 | 302 | 1 | 40 |
+| 79, 46 | Southbank | 20 | 279 | 1 | 95 |
+| 91, 67 | Eastholm | 27 | 206 | 1 | 55 |
 | 67, 73 | Brookmere, Holly Green | 0 | 52 | 0 | 0 |
-| 53, 43 | Cedar Rise | 18 | 176 | 0 | 36 |
-| 86, 80 | Hollin Heath | 21 | 3 | 0 | 0 |
+| 53, 43 | Cedar Rise | 4 | 212 | 0 | 6 |
+| 86, 80 | Hollin Heath | 21 | 0 | 0 | 0 |
 | 11, 70 | The Greyspine | 0 | 0 | 0 | 0 |
 | 58, 109 | The High Moor | 0 | 0 | 0 | 0 |
 | 99, 107 | The Lake District | 0 | 0 | 0 | 0 |
 | 21, 12 | The Scar | 0 | 0 | 0 | 0 |
 | 37, 85 | The Thornwood | 0 | 0 | 0 | 0 |
-| 105, 39 | Estuary Marshes | 18 | 184 | 0 | 30 |
+| 105, 39 | Estuary Marshes | 20 | 236 | 0 | 76 |
 | 76, 61 | Minster Gate | 0 | 27 | 0 | 0 |
 | 64, 65 | Copper Row | 0 | 31 | 0 | 0 |
 | 54, 44 | Willow Gardens | 0 | 61 | 0 | 0 |
@@ -118,18 +118,36 @@ Each distinct POI-centre chunk is generated once. Props include infrastructure a
 | 93, 62 | Briar Depot | 0 | 69 | 0 | 0 |
 | 61, 39 | Kessel Regional Airfield | 0 | 5 | 0 | 0 |
 
-The sampled chunks contain 2423 city-block buildings across 6 structural families and 334 distinct family/footprint/floor-count combinations. Colour is excluded. This metric counts repeated massing and cannot establish visual variety on its own.
+The sampled chunks contain 2272 city-block buildings across 6 structural families and 640 distinct family/footprint/floor-count combinations. Colour is excluded. This metric counts repeated massing and cannot establish visual variety on its own.
 
-- city_church — 11 buildings
+- city_church — 15 buildings
 
-- city_midrise — 828 buildings
+- city_midrise — 1018 buildings
 
-- city_semi — 877 buildings
+- city_semi — 405 buildings
 
 - city_shed — 37 buildings
 
-- city_terrace — 581 buildings
+- city_terrace — 658 buildings
 
-- city_tower — 89 buildings
+- city_tower — 139 buildings
 
-Of 60 inspected plans, 60 passed all domain checks, including 51 multi-storey plans. 1945 of 1945 rooms connect to the outside in the plan graph. 60 inspected plans include fixtures or decoration. Physics, dynamic locks, NavMesh clearance, and chunks outside these POIs require independent checks.
+Of 56 inspected plans, 56 passed all domain checks, including 45 multi-storey plans. 2076 of 2076 rooms connect to the outside in the plan graph. 56 inspected plans include fixtures or decoration. Physics, dynamic locks, NavMesh clearance, and chunks outside these POIs require independent checks.
+
+## Independent plan-view screen
+
+The screen reads all 128 unquantized rows before building the spatial index. It counts pairs of intersecting oriented rectangles and distinct buildings touching the buffered network or lying more than 50 m from a mapped street or path. The 30 cm inset maintains comparability with revision 2. The second pass preserves each rectangle in full.
+
+| Measure | R2, 30 cm inset | R3, 30 cm inset | R3, entire footprint |
+|---|---:|---:|---:|
+| Buildings | 852,903 | 1,057,875 | 1,057,875 |
+| Pairs of buildings | 10,690 | 0 | 0 |
+| Paved route | 67,651 | 0 | 0 |
+| Unpaved route | 6 | 0 | 0 |
+| Railway | 51 | 0 | 0 |
+| River or lake | 62 | 0 | 0 |
+| More than 50 m from a mapped line | 24,464 | 2 | 2 |
+
+The two distance flags are apartments at (206.00, 322.00), 52.00 m from the nearest mapped line, and a semi at (28952.22, 42682.89), 54.27 m from the nearest line. Inspect both in Kessel-Basin-revision.html. Distance measures the nearest part of a building footprint to a line, including pedestrian access. It does not measure the path from a door to the connected road graph. The test omits eaves, entrance steps, furniture, trees, height differences, terrain slope, coastline and physics colliders. Raw placement rows match byte for byte before and after correcting the rural pavement caps.
+
+See the [census](CENSUS.md) for full-world placement counts, the [structural report](DIVERSITY.md) for the 494-sector sample and the [player log](../performance/BENCHMARKS.md) for physical traversal. A room-graph edge can be present even when the open door's collider interferes with the player.
