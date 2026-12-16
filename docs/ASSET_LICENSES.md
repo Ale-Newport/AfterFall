@@ -1,6 +1,6 @@
 # Asset sources and licenses
 
-AFTERFALL's only third-party art is its **human characters**: fourteen skinned models made from MakeHuman's CC0 system assets, and seven **motion-captured clips** converted from the CMU Graphics Lab Motion Capture Database (below). Every other mesh, texture and material colour in the game is produced procedurally by project code at runtime.
+The game uses procedural meshes and textures, fourteen skinned characters derived from MakeHuman system assets, seven CMU motion captures, offline-authored materials and a frozen geographic database. See the reconstruction entries for exceptions to the project licence.
 
 "Project license" below means the [MIT License](../LICENSE).
 
@@ -36,3 +36,9 @@ Rules:
 ## Reconstruction dependencies
 
 FastNoise Lite v1.1.1 is vendored under MIT with its source header. EffekseerForUnity 1.80.8 is vendored under MIT with its license and includes native desktop plugins. The Material Maker 1.8 pavement derives from the MIT floor2 graph. The asphalt and soil derive from dry_earth. The notice accompanies all three editable graphs. The grit texture, impact dust, smoke and ember effects are project-authored. The meshoptimizer 1.3, Jolt 5.7.0 and ozz 0.17.0 tools are external MIT-licensed development dependencies. The reduced crowns and forked pine boughs derive from the project’s procedural art and the motion conversion uses the project’s existing CMU controls. [Material pipeline](integrations/MATERIAL_MAKER.md) · [Effects](integrations/EFFEKSEER.md) · [Foliage](integrations/MESHOPTIMIZER.md)
+
+### Revision two
+
+[Material Maker](https://github.com/RodZill4/material-maker) 1.8 by RodZill4 and contributors supplies the floor2 graph used to author ArcadeCeramic and QuayBrick. The [source graphs and MIT notice](../tools/materials) accompany the albedo, normal and metallic/smoothness exports. [Material workflow](integrations/MATERIAL_MAKER.md).
+
+The [geographic data](../tools/geography/README.md) and derived street and building database are distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) and Microsoft ML Buildings. The [manifest](../tools/geography/manifest.json) covers the revision-two source extracts, compiled placement tables, graphs and material files. The [compiler report](../tools/geography/report.json) records filtering and fitting. CARLA Town12 informed design only.

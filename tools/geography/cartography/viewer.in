@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kessel Basin · Mapa de AFTERFALL</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#18343a;background:#e7e9e3;font:14px -apple-system,BlinkMacSystemFont,Arial,sans-serif;overflow:hidden}header{background:#142f37;color:#fffbee;height:78px;padding:0 24px;display:flex;gap:22px;align-items:center;justify-content:space-between}
+small{font-size:10px;letter-spacing:3px;font-weight:750;color:#efbe75}h1{font-size:25px;letter-spacing:-.8px;margin:2px 0 0}nav{display:flex;gap:10px;align-items:center}select,button{cursor:pointer;border:0;color:#16373e;background:#fffcf4;font:inherit;font-weight:600;padding:11px 16px;border-radius:6px}select{max-width:230px}button:hover{background:#e0eadf}button:focus-visible,select:focus-visible{outline:3px solid #d79845}main{position:absolute;inset:78px 0 0}canvas{width:100%;height:100%;display:block;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+aside,.box,#info{position:absolute;background:#fffcf4;box-shadow:0 1px 10px #122e3725;border:1px solid #18343a20;border-radius:9px}aside{left:16px;top:16px;padding:16px;width:202px}summary{cursor:pointer;font-size:13px;font-weight:700}
+ul{padding:0;list-style:none;line-height:2.15;font-size:13px;margin:10px 0}
+li{display:flex;align-items:center;gap:10px}i{display:block;width:16px;height:11px;background:var(--c);border-radius:1px}i.line{height:5px;outline:1px solid #a78d69}
+p{margin:10px 0 0;color:#536568;font-size:12px;line-height:1.5}#controls{top:16px;right:16px;display:grid;overflow:hidden}#controls button{font-size:22px;border-radius:0;width:45px;height:45px;padding:0}#controls button+button{border-top:1px solid #ddd}#scale{right:16px;bottom:16px;padding:10px 14px;font-size:12px;text-align:center;pointer-events:none}#bar{border:2px solid #204046;border-top:0;height:6px;margin:4px auto 0}#info{bottom:16px;left:16px;padding:13px 36px 13px 15px;max-width:min(335px,65%)}#close{position:absolute;right:3px;top:4px;padding:4px 8px;font-size:17px}#info p{margin:5px 0 0}#status{color:#c1d9d4;font-size:13px;margin-right:10px}#tip{font-size:12px;color:#4a6567;line-height:1.5;border-top:1px solid #ddd9cb;padding-top:10px}
+@media(max-width:900px){#status{display:none}header{padding:0 13px;gap:8px}nav{gap:6px}h1{font-size:20px}select,nav button{font-size:12px;padding:10px 8px}select{max-width:146px}aside{padding:10px;width:auto;max-width:190px;left:8px;top:8px}#controls{right:8px;top:8px}#scale{right:8px;bottom:8px}#info{left:8px;bottom:8px}#bar{max-width:68px}}
+@media(max-width:500px){header{height:65px}main{top:65px}h1{font-size:17px}small{font-size:8px}select{max-width:120px}#full{padding:10px 7px}#info{font-size:13px}}
+</style>
+<header><div><small>AFTERFALL</small><h1>Kessel Basin</h1></div>
+<nav><span id="status">Cargando cartografía…</span><select id="places" aria-label="Ir a un lugar"><option value="">Ir a un lugar…</option></select><button id="full">Mapa completo</button></nav></header>
+<main><canvas aria-label="Mapa de Kessel Basin. Usa los controles de zoom o la rueda del ratón."></canvas>
+<aside><details open><summary>Leyenda</summary>
+<ul><li><i style="--c:#985537"></i>Viviendas y granjas</li><li><i style="--c:#304651"></i>Bloques y torres</li><li><i style="--c:#b24434"></i>Comercio y servicios</li><li><i style="--c:#626d74"></i>Naves y garajes</li><li><i class="line" style="--c:#f4be65"></i>Carreteras</li><li><i class="line" style="--c:#ffffff"></i>Calles locales</li><li><i class="line" style="--c:#f7e4b6"></i>Caminos</li><li><i style="--c:repeating-linear-gradient(90deg,#203e49 0 5px,#fff 5px 9px);height:5px;border-block:1px solid #203e49"></i>Ferrocarril</li><li><i style="--c:#8bb08a"></i>Bosques y parques</li><li><i style="--c:#548fa7"></i>Agua</li></ul>
+<div id="tip">Amplía y pulsa un edificio para ver su tipo, sus plantas y sus coordenadas.</div><p>Norte arriba<br>Semilla 20261107 · Mundo 3 · R2<br>© <a href='https://www.openstreetmap.org/copyright'>OpenStreetMap</a>, <a href='https://docs.overturemaps.org/attribution/'>Overture Maps</a> y Microsoft ML Buildings · ODbL 1.0</p></details></aside>
+<div id="controls" class="box"><button id="plus" title="Acercar" aria-label="Acercar">+</button><button id="minus" title="Alejar" aria-label="Alejar">−</button></div>
+<div id="scale" class="box"><span id="metric"></span><div id="bar"></div></div><div id="info" hidden><button id="close" aria-label="Cerrar">×</button><strong id="name"></strong><p id="description"></p><a id="inside" hidden>Ver el plano y las plantas ↗</a></div></main>
+<script>
+const $=id=>document.getElementById(id);
+const places=@@labels@@, lakes=@@lakes@@;
+const addressIndex=new Map(@@addresses@@.map(b=>[Math.round(b.x*2)+','+Math.round(b.y*2),b]));
+function address(i){
+ const x=X(i),y=Y(i);
+ for(const dx of [0,-1,1])for(const dy of [0,-1,1]){
+  const a=addressIndex.get((Math.round(x*2)+dx)+','+(Math.round(y*2)+dy));
+  if(a&&Math.abs(a.x-x)<.08&&Math.abs(a.y-y)<.08)return a;
+ }
+}
+const map=document.querySelector('canvas'),g=map.getContext('2d',{alpha:false});
+const base=new Image(), land=new Image(),size=65536;
+const labels=['Casa','Clínica','Tienda','Garaje','Almacén','Cabaña','Granero','Vivienda suburbana','Edificio de varias plantas','Casas adosadas','Nave','Torre','Iglesia','Apartamentos','Supermercado','Estación','Apartamentos','Parque','Marquesina','Tienda de campaña','Silo','Transformador','Andén','Puente'];
+const colors=['#985537','#b24434','#b24434','#626d74','#626d74','#985537','#985537','#985537','#394853','#985537','#626d74','#132939','#b24434','#394853','#b24434','#b24434','#394853','#91b58a','#8c7e68','#8c7e68','#8c7e68','#8c7e68','#8c7e68','#8c7e68'];
+let W,H,fit,s=0,cx=32768,cy=32768,dpr,verts,floors,ways,ready=false,selected=-1,scheduled=false;
+const bins=Array.from({length:16384},()=>[]),lines=Array.from({length:16384},()=>[]);
+const clamp=(x,min,max)=>Math.max(min,Math.min(max,x)),tile=n=>clamp(Math.floor(n/512),0,127);
+function range(x0,y0,x1,y1,fn){
+ for(let j=tile(y0);j<=tile(y1);j++)for(let i=tile(x0);i<=tile(x1);i++)fn(j*128+i);
+}
+const X=i=>verts[i*6]/16+(verts[i*6+5]&15)*4096,Y=i=>verts[i*6+1]/16+((verts[i*6+5]>>4)&15)*4096,kind=i=>verts[i*6+5]>>8;
+const number=n=>n.toLocaleString('es-ES',{maximumFractionDigits:1});
+function draw(){
+ scheduled=false;
+ const x0=cx-W/2/s,y0=cy-H/2/s,x1=x0+W/s,y1=y0+H/s;
+ g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle='#e5e9e3';g.fillRect(0,0,W,H);
+ g.save();g.translate(-x0*s,-y0*s);g.scale(s,s);g.beginPath();g.rect(0,0,size,size);g.clip();
+ const vector=ready&&s>=Math.max(.145,Math.max(W,H)/13500);
+ const image=vector?land:base;
+ if(image.naturalWidth)g.drawImage(image,0,0,size,size);
+ if(vector){
+ const groups=Array.from({length:6},()=>[]),found=new Set(),visible=[];
+ range(x0-180,y0-180,x1+180,y1+180,b=>{
+ for(const off of lines[b])if(!found.has(off)){found.add(off);groups[ways[off]].push(off)}
+ for(const i of bins[b])if(X(i)>=x0-180&&X(i)<=x1+180&&Y(i)>=y0-180&&Y(i)<=y1+180)visible.push(i);
+ });
+ g.lineJoin='round';g.lineCap='round';
+ function roads(k,outer,inner,min){
+ for(const pass of outer?[0,1]:[1]){
+  g.strokeStyle=pass?inner:outer;
+  if(k===5&&pass){g.setLineDash([9,9]);g.lineCap='butt'}
+  for(const off of groups[k]){
+   g.lineWidth=Math.max(ways[off+1],min/s)+(pass?0:Math.max(1.5,1.4/s));
+   g.beginPath();g.moveTo(ways[off+3],ways[off+4]);
+   for(let j=1;j<ways[off+2];j++)g.lineTo(ways[off+3+j*2],ways[off+4+j*2]);
+   g.stroke();
+  }
+  if(k===5)g.setLineDash([]);
+ }
+ }
+ roads(0,null,'#508fa5',1.5);
+ for(const l of lakes){g.fillStyle='#609fb4';g.beginPath();g.arc(l.x,l.y,l.r,0,2*Math.PI);g.fill()}
+ function box(i){
+ const a=verts[i*6+4]*Math.PI/18000,co=Math.cos(a),si=Math.sin(a),w=verts[i*6+2]/100,d=verts[i*6+3]/100;
+ g.save();g.translate(X(i),Y(i));g.rotate(a);g.fillStyle=i===selected?'#ffd046':colors[kind(i)];g.fillRect(-w/2,-d/2,w,d);
+ if(kind(i)!==17&&s>.23){
+ g.strokeStyle=i===selected?'#092732':'rgba(43,34,27,.58)';g.lineWidth=(i===selected?2.5:Math.min(1.4,s*.85))/s;g.strokeRect(-w/2,-d/2,w,d);}
+ g.restore();
+ }
+ for(const i of visible)if(kind(i)===17)box(i);
+ roads(1,'#b69b76','#f7e4b6',1.1);roads(2,'#b69b76','#f7e4b6',1.1);roads(3,'#baafa0','#fffdf7',1);
+ roads(4,'#926437','#f4be65',2.6);roads(5,'#334646','#fff6e1',1.1);
+ for(const i of visible)if(kind(i)!==17&&kind(i)!==23)box(i);
+ }
+ g.restore();
+ const rects=[];
+ for(const p of ordered){
+  const main=['city','town','village','hamlet','outpost','residential'].includes(p.kind),region=['moor','marsh','badlands','mountains','forest','lakes'].includes(p.kind);
+  if(!main&&!region&&p.kind!=='district'&&s<.13)continue;
+  if(region&&s>.09)continue;
+  if(p.kind==='district'&&s<.013)continue;
+  const x=(p.x-x0)*s,y=(p.y-y0)*s;
+  if(x<0||y<0||x>W||y>H)continue;
+  const fs=p.kind==='city'?19:region?15:main?13:12;
+  g.font=region?'italic 15px Georgia':(main?'bold ':'600 ')+fs+'px Arial';
+  const name=p.kind==='city'?p.n.toUpperCase():p.n;
+  const half=g.measureText(name).width/2+4,ty=y-13,tx=clamp(x,half+4,W-half-4);
+  const r=[tx-half,ty-fs-3,tx+half,ty+10];
+  if(ty-fs<0||rects.some(b=>r[0]<b[2]&&r[2]>b[0]&&r[1]<b[3]&&r[3]>b[1]))continue;
+  rects.push(r);g.lineJoin='round';g.lineWidth=3.6;g.strokeStyle='#fffaf0';g.fillStyle='#17343d';g.textAlign='center';g.textBaseline='bottom';g.strokeText(name,tx,ty);g.fillText(name,tx,ty);
+  if(!region){g.beginPath();g.arc(x,y,main?3:2.1,0,Math.PI*2);g.stroke();g.fill()}
+ }
+ let unit=innerWidth<=900?68:106,v=unit/s,q=10**Math.floor(Math.log10(v)),m=q*(v/q>=5?5:v/q>=2?2:1);
+ $('bar').style.width=m*s+'px';$('metric').textContent=m>=1000?number(m/1000)+' km':number(m)+' m';
+}
+function refresh(){
+ cx=clamp(cx,0,size);cy=clamp(cy,0,size);
+ if(s<=fit*1.0001){cx=cy=32768}
+ if(!scheduled){scheduled=true;requestAnimationFrame(draw)}
+}
+function reset(){s=fit;cx=cy=32768;$('places').value='';clearSelection();refresh()}
+function resize(){
+ if(innerWidth<=900)document.querySelector("details").open=false;
+ W=map.clientWidth;H=map.clientHeight;dpr=Math.min(devicePixelRatio,2);
+ map.width=Math.round(W*dpr);map.height=Math.round(H*dpr);
+ const world=!s||s===fit;fit=Math.min(W-14,H-14)/size;
+ if(world)s=fit;else s=Math.max(fit,s);refresh();
+}
+function zoom(x,y,k){
+ let ns=clamp(s*k,fit,14);
+ cx+=(x-W/2)*(1/s-1/ns);cy+=(y-H/2)*(1/s-1/ns);s=ns;refresh()
+}
+function clearSelection(){selected=-1;$('info').hidden=true;refresh()}
+function select(x,y){
+ if(!ready)return;
+ if(s<Math.max(.145,Math.max(W,H)/13500)){cx+=(x-W/2)/s;cy+=(y-H/2)/s;s*=2.5;refresh();return}
+ const wx=cx+(x-W/2)/s,wy=cy+(y-H/2)/s;
+ let hit=-1;
+ range(wx-180,wy-180,wx+180,wy+180,b=>{for(const i of bins[b]){
+ const dx=wx-X(i),dy=wy-Y(i),a=verts[i*6+4]*Math.PI/18000,co=Math.cos(a),si=Math.sin(a);
+ if(Math.abs(dx*co+dy*si)<=verts[i*6+2]/200&&Math.abs(-dx*si+dy*co)<=verts[i*6+3]/200&&(hit<0||kind(i)<17))hit=i;
+ }});
+ if(hit<0){clearSelection();return}
+ selected=hit;
+ const k=kind(hit);$('info').hidden=false;const building=address(hit);
+ $('inside').hidden=!building;
+ if(building)$('inside').href='atlas.html?id='+encodeURIComponent(building.id);
+ $('name').textContent=(building?building.name:labels[k])+(k<17?' · '+floors[hit]+(floors[hit]===1?' planta':' plantas'):'');
+ $('description').textContent=number(verts[hit*6+2]/100)+' × '+number(verts[hit*6+3]/100)+' m  ·  X '+number(X(hit))+'  Z '+number(size-Y(hit));refresh();
+}
+const pointers=new Map();let start=null,drag=false;
+function xy(e){const r=map.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}
+map.onwheel=e=>{e.preventDefault();zoom(...xy(e),Math.exp(-clamp(e.deltaY,-350,350)*.0032))};
+map.onpointerdown=e=>{const p=xy(e);map.setPointerCapture(e.pointerId);pointers.set(e.pointerId,p);start=p;drag=pointers.size>1};
+map.onpointermove=e=>{
+ if(!pointers.has(e.pointerId))return;
+ const old=pointers.get(e.pointerId),p=xy(e);pointers.set(e.pointerId,p);
+ if(Math.hypot(p[0]-start[0],p[1]-start[1])>3)drag=true;
+ if(pointers.size===1){cx-=(p[0]-old[0])/s;cy-=(p[1]-old[1])/s;refresh()}
+ else{const b=Array.from(pointers.entries()).find(([id])=>id!==e.pointerId)[1];zoom(b[0],b[1],Math.hypot(p[0]-b[0],p[1]-b[1])/Math.max(1,Math.hypot(old[0]-b[0],old[1]-b[1])))}
+};
+map.onpointerup=e=>{pointers.delete(e.pointerId);if(!drag)select(...xy(e))};
+map.onpointercancel=e=>pointers.delete(e.pointerId);
+$('plus').onclick=()=>zoom(W/2,H/2,2);$('minus').onclick=()=>zoom(W/2,H/2,.5);
+$('full').onclick=reset;$('close').onclick=clearSelection;
+places.sort((a,b)=>a.n.localeCompare(b.n,'es'));
+const ordered=places.slice().sort((a,b)=>rank(a)-rank(b));
+function rank(p){return ({city:1,residential:2,town:3,village:4,outpost:5,hamlet:5,district:6})[p.kind]||7}
+places.forEach((p,i)=>$('places').add(new Option(p.n,i)));
+$('places').onchange=e=>{
+ if(e.target.value===''){reset();return}
+ const p=places[e.target.value];cx=p.x;cy=p.y;
+ s=Math.max(fit,Math.min(W,H)/(['forest','mountains','lakes','badlands','moor','marsh'].includes(p.kind)?16000:p.kind==='city'?3200:p.kind==='district'?1050:650));clearSelection();if(innerWidth<900)document.querySelector('details').open=false;refresh()
+};
+addEventListener('resize',resize);resize();
+async function extract(s){
+ const raw=atob(s),buf=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)buf[i]=raw.charCodeAt(i);
+ return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
+}
+async function startViewer(){
+ base.src='data:image/jpeg;base64,@@base@@';land.src='data:image/jpeg;base64,@@ground@@';
+ await base.decode();refresh();await land.decode();
+ const b=await extract('@@build@@'),n=b.byteLength/13;
+ verts=new Uint16Array(b,0,n*6);floors=new Uint8Array(b,n*12,n);
+ for(let i=0;i<n;i++)bins[tile(Y(i))*128+tile(X(i))].push(i);
+ const r=await extract('@@paths@@');ways=new Float32Array(r);const ints=new Int32Array(r);
+ for(let o=0;o<ways.length;){
+ let k=ints[o],count=ints[o+2];ways[o]=k;ways[o+2]=count;
+ let xmin=Infinity,xmax=-Infinity,ymin=Infinity,ymax=-Infinity;
+ for(let j=0;j<count;j++){let x=ways[o+3+j*2],y=ways[o+4+j*2];xmin=Math.min(xmin,x);xmax=Math.max(xmax,x);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y)}
+ range(xmin,ymin,xmax,ymax,b=>lines[b].push(o));o+=3+count*2;
+ }
+ ready=true;$('status').textContent='852.903 edificios · 16.384 sectores';refresh()
+}
+startViewer().catch(e=>{$('status').textContent='Abre el mapa en un navegador actualizado';console.error(e)});
+</script>
+</html>

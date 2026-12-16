@@ -33,14 +33,20 @@ internal static class AtlasInspection
                     source = b.Parcel?.SourceBuildings, block = b.Parcel?.Block, way = b.Parcel?.FrontageWay,
                     x = placed.Origin.X - c.MinX, z = c.MinZ + 512 - placed.Origin.Z, angle = b.Yaw, doors,
                     w = plan.Width, d = plan.Depth, floors = plan.Floors,
-                    rooms = plan.Rooms.Select((r, i) => new { f = r.Floor, label = r.Name, x = r.X0, y = -r.Z1,
-                        w = r.X1 - r.X0, h = r.Z1 - r.Z0, links = graph.Links[i].Select(n => n.To == graph.Outside ? "Street" : graph.Rooms[n.To].Name) }),
-                    walls = plan.Walls.Select(r => new { f = r.Floor, x = r.X0, y = -r.Z0, xx = r.X1, yy = -r.Z1, w = r.Thickness,
+                    rooms = plan.Rooms.Select((r, i) => new
+                    {
+                        f = r.Floor, label = r.Name, x = r.X0, y = -r.Z1,
+                        w = r.X1 - r.X0, h = r.Z1 - r.Z0, links = graph.Links[i].Select(n => n.To == graph.Outside ? "Street" : graph.Rooms[n.To].Name)
+                    }),
+                    walls = plan.Walls.Select(r => new
+                    {
+                        f = r.Floor, x = r.X0, y = -r.Z0, xx = r.X1, yy = -r.Z1, w = r.Thickness,
                         openings = r.Openings.Select(o =>
                         {
                             BuildingPlanValidator.OpeningCentre(r, o, out float x, out float z);
                             return new { x, y = -z, len = o.Width, horizontal = r.AlongX, door = o.Kind == PlanOpeningKind.Door };
-                        }) }),
+                        })
+                    }),
                     clearance = plan.Decor.Where(o => o.TryVolume(out _)).Select(o =>
                     {
                         o.TryVolume(out var size);
@@ -49,11 +55,16 @@ internal static class AtlasInspection
                     }),
                     objects = plan.Fixtures.Select(o => new { f = o.Floor, x = o.X, y = -o.Z, label = o.DefId, key = o.Key })
                         .Concat(plan.Decor.Select(o => new { f = o.Floor, x = o.X, y = -o.Z, label = o.Kind, key = "" })),
-                    stairs = plan.Stairs.Select(t => new { f = t.FromFloor, x = t.X0, w = t.X1 - t.X0, y = -Math.Max(t.ZStart,t.ZEnd), h = Math.Abs(t.ZEnd-t.ZStart) })
+                    stairs = plan.Stairs.Select(t => new { f = t.FromFloor, x = t.X0, w = t.X1 - t.X0, y = -Math.Max(t.ZStart, t.ZEnd), h = Math.Abs(t.ZEnd - t.ZStart) })
                 };
             });
             return new { name = p.Name, cx = c.X, cz = c.Z, roads, buildings };
-        });
+        }).ToArray();
+        var index = areas.SelectMany(a => a.buildings.Select(b => new
+        {
+            b.id, b.name, b.kind, x = b.x + a.cx * 512, y = b.z + (127 - a.cz) * 512
+        }));
+        File.WriteAllText(Path.Combine(directory, "addresses.json"), JsonSerializer.Serialize(index));
         string html = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Atlas.html"));
         File.WriteAllText(Path.Combine(directory, "atlas.html"), html.Replace("/*ATLAS*/", JsonSerializer.Serialize(new { seed, revision, areas })));
         return 0;

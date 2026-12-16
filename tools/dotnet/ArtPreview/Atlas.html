@@ -77,4 +77,9 @@ $('area').onchange=e=>district(+e.target.value)
 $('level').onchange=floor
 $('lookup').onsubmit=e=>{e.preventDefault();for(const [i,a] of data.areas.entries()){const b=a.buildings.findIndex(x=>x.id===$('key').value.trim());if(b>=0)return district(i,b)}text('info','Este ID queda fuera de los distritos incluidos.')}
 district(Math.max(0,data.areas.findIndex(a=>a.name==='Weavers Cross')))
+function followAddress(){
+ const id=new URLSearchParams(location.search).get('id')
+ if(id){$('key').value=id;$('lookup').requestSubmit()}
+}
+followAddress()
 </script></html>

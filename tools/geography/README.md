@@ -33,3 +33,26 @@ Only when preparing a **new** package, run the following with a new empty cache 
 [OSMnx](https://osmnx.readthedocs.io/en/stable/) ([source](https://github.com/gboeing/osmnx)) reads the OSM street graph. Retain directed ground-level edges, skip duplicate reverse edges, preserve restriction and grade tags in the source and reject bridges and tunnels from this flat infill. Ground vehicle edges form blocks by polygonisation. OSM is the sole street authority. The [Overture transport model](https://docs.overturemaps.org/guides/transportation/) would duplicate the same network here. No extra transport geometry is merged. [Overture buildings](https://docs.overturemaps.org/guides/buildings/) and parts from the [pinned release](https://docs.overturemaps.org/getting-data/) are the sole building source. Parts supply floor estimates, never separate placements. Intersections above 85% of the smaller polygon count as duplicates. Multipart components and holes participate in fitting. Joined terraces can yield one design with multiple staircases.
 
 A parcel is inferred from block, access line and envelope. The observed polygons stay in the extracts. The playable footprint is a rectangular fit oriented towards a nearby edge, quantised down in 1.8 m increments and checked against road buffers, previous buildings and approaches. It may extend beyond the polygon by up to 28% of the fitted area. Reject narrow or obstructed sites after four attempts. Floors use observed counts, inferred heights or a district default. Uses, internal walls, furniture, street collectors and entrances are game designs. The player does not reconstruct actual private homes. Pedestrian connections represent approaches to a frontage, with no guarantee of a baked route to each door. One-way affects vehicle routing. Access tags and turn restrictions are not fully enforced. These source areas inform seven neighbourhoods within the basin, leaving the remainder procedural.
+
+## Full map and linked floor plans
+
+Run from the repository root. The cartography tool targets world 3, parcel revision 2 and seed 20261107. Its fixed legend and census check accompany that dataset. It consumes the production assembly. The GIS and rendering dependencies stay outside Unity. The tested macOS environment uses .NET 10, clang++, pkg-config, Cairo 1.18.4, libpng 1.6.59, Python 3.12, numpy 2.3.5 and Pillow 13.0.0. The poster uses the Mac system fonts Avenir Next and Georgia Italic. Use a scratch directory on a local disk for sector rows and the 4096² relief grid.
+
+```sh
+root="$PWD"
+tool="$root/tools/geography/cartography"
+out="$root/Builds/Cartografia/Revision2"
+work=$(mktemp -d)
+dotnet build tools/dotnet/ArtPreview -c Release
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll atlas "$out" 20261107 2
+dotnet build "$tool/Carto.csproj" -c Release -p:NuGetAudit=false
+cd "$work"
+dotnet "$tool/bin/Release/net10.0/Carto.dll"
+dotnet "$tool/bin/Release/net10.0/Carto.dll" extremes
+sh "$tool/render.sh" "$out"
+cd "$root"
+```
+
+Open Kessel-Basin-zoom.html with a current browser supporting DecompressionStream. Keep atlas.html beside it. The map stores building centres at 1/16 m, local dimensions to 1 cm, angles to 0.01° and all road vertices as floats. It draws individual footprints at street scale. Only the 445 envelopes in the eleven inspected districts have deep links into floor plans. Kessel-Basin.jpg labels the region. The 16K PNG is an unlabelled map layer at 4 m per pixel. Distribute the attribution at the top of this file with the raw layer. Neither static raster resolves the smallest structures as well as the zoom viewer.
+
+The extremes command finds the most populated 512 m square by actual footprint centres, with ties south first, then west. It chooses a city building near the centre for player review. It bounds the possible number of room records by bay width, strip count and floor count, expands every qualifying tower and compares the results with the 580-room sample minimum. The two addresses for the player are written to extremes.txt in the scratch directory. Room records include circulation and treat some partitioned flats as single units.
