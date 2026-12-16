@@ -9,7 +9,7 @@ The EditMode test sources in `Assets/Tests/EditMode` are pure NUnit. `tools/dotn
 dotnet test tools/dotnet/AfterfallSim.Tests/AfterfallSim.Tests.csproj
 ```
 
-Requirements: .NET SDK 10 (`brew install dotnet`). On macOS Homebrew installs you may need `export DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`. CI runs this on every push to `main` (`.github/workflows/simulation-tests.yml`).
+Requirements: .NET SDK 10 (`brew install dotnet`). On macOS Homebrew installs you may need `export DOTNET_ROOT=/opt/homebrew/opt/dotnet/libexec`. CI runs this on every push to `main` (`.github/workflows/ci.yml`).
 
 | Suite | Covers |
 |---|---|
@@ -216,3 +216,15 @@ APP=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
 ```
 
 Read each tour-report.txt for FAIL lines as well as the error count. Entrance visits teleport to the street, open a door via the session within range, then use controller movement. The test checks building membership, floor and the local NavMesh. It exercises the same ID lookup as Creative in a worker. It does not type into the panel. A successful deserialisation only checks the set of seeded floor keys here.
+
+### Suite and high-density checks
+
+Run with the same Mac executable as the other revision-two checks. The suite tour uses scripted controller movement between entrance, corridor and public room. It transfers loot via the inventory API and calls the container window's slide operation in the terminal. The extreme tour takes two city IDs generated from the [regional cartography export](../tools/geography/README.md#full-map-and-linked-floor-plans). It alternates the tower, terminal, dense square and arcade twice.
+
+```sh
+APP=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+"$APP" -afterfall-tour "$PWD/Logs/astra-suites" -afterfall-tour-basin -afterfall-tour-atlas -afterfall-tour-suites -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-suites.log"
+tower=$(sed -n 1p "$work/extremes.txt")
+dense=$(sed -n 2p "$work/extremes.txt")
+"$APP" -afterfall-tour "$PWD/Logs/astra-extremes" -afterfall-tour-basin -afterfall-tour-atlas -afterfall-tour-extremes "$tower" "$dense" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-extremes.log"
+```

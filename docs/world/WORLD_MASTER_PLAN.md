@@ -12,17 +12,17 @@ Baseline at dedb145, December 16, 2026. “Partial” means that further impleme
 |---|---|---|
 | 1–2 Repository and audit | Sufficient | main, Unity 6000.3.28f1, URP 17.3.0, AI Navigation 2.0.14, Input 1.19.0, Newtonsoft 3.2.2. Release player matches the asset tree. |
 | 3 Town12 | Absent | See reference matrix below. No Unreal content imported. |
-| 4 Region | Partial | BasinWorld.DefinePlaces, CityDistricts and GenerateRegion retain the named settlements, Greater Millbrook and landscapes. Local service demand and transit links need work. |
+| 4 Region | Partial | BasinWorld.DefinePlaces, CityDistricts and GenerateRegion retain the named settlements, Greater Millbrook and landscapes. The population rules extend village services. Complete settlement budgets, service catchments and freight links remain open. |
 | 5 Geographic data | Absent | Revision 2 adds [seven recuts](../../tools/geography/README.md) to the legacy grid. Three seeds validated. Physical inspection is separate. |
-| 6–7 Streets and land | Partial | BasinWorld.City solves warped 104 m cells, rings and radial roads. Repeated rows, gaps, no cadastral boundaries. Rail stations use sampled track positions. |
-| 8–10 Building and furniture | Partial | ShapeOf and PlaceCityBlock already build accessible plans on demand. The comment about a few enterable facades is obsolete. Legacy PropBuilder cottages have separate geometry. Door clearance and use areas need physical checks. |
-| 11 Special uses | Partial | Flats, station, supermarket, shop, warehouse, church, clinic and hotel floors exist at differing detail. No verified hospital, mall, airport, civic or emergency programme. |
-| 12 Diversity | Absent | Earlier massing counts omit room graph equivalence. |
-| 13 Art | Partial | Shared MeshFactory and MaterialLibrary, repeated facade bays. |
-| 14 Persistence | Partial | WorldStateMapper and SaveService preserve mutable entities. Added revision gate and unseen-chunk tests. |
-| 15 Streaming | Partial | Terrain, local NavMesh and CityInteriors stream. WorldLayout.Integrate retains descriptors and aggregate lists. |
+| 6–7 Streets and land | Partial | BasinWorld.City solves warped 104 m cells, rings and radial roads. Revision 2 adds mixed-use frontages, inferred parcels, fitted streets and airside lanes. Repeated rows, gaps and missing cadastral boundaries remain. Rail stations use sampled track positions. |
+| 8–10 Building and furniture | Partial | ShapeOf and PlaceCityBlock already build accessible plans on demand. The comment about a few enterable facades is obsolete. Legacy PropBuilder cottages have separate geometry. Door clearance and use areas need wider physical checks. Most envelopes are rectangular. Shared room modules and legacy cottages still require work. |
+| 11 Special uses | Partial | Flats, station, supermarket, shop, warehouse, church, clinic and hotel floors exist at differing detail. Revision 2 adds distinct floor schedules at four centres. The [street and hall sheet](../media/reconstruction/atlas-r2.jpg) shows the common corridor and frontage kit. Specialised vehicle bays, baggage systems, full campus layouts and freight functions remain incomplete. |
+| 12 Diversity | Absent | The [sample](DIVERSITY.md) now groups placed room graphs, massing and facades. Household profiles and full family coverage remain open. |
+| 13 Art | Partial | Shared MeshFactory and MaterialLibrary, two authored surfaces, lettering, lights and repeated facade bays. |
+| 14 Persistence | Partial | WorldStateMapper and SaveService preserve mutable entities. Added revision gate, unseen-chunk tests and a round trip for an emptied, damaged and relocated baggage crate and an opened door. |
+| 15 Streaming | Partial | Terrain, local NavMesh and CityInteriors stream. WorldLayout now trims derived descriptors and aggregate lists. [Measurements](../performance/BENCHMARKS.md) still show stalls and rising total allocation. |
 | 16 Integrations | Partial | [Noise](../integrations/FASTNOISE.md), [surfaces](../integrations/MATERIAL_MAKER.md), [LOD](../integrations/MESHOPTIMIZER.md), [effects](../integrations/EFFEKSEER.md) ship. Retain PhysX and character playback. [Jolt](../integrations/JOLT_PHYSICS.md) and [ozz](../integrations/OZZ_ANIMATION.md) lack end-to-end parity evidence. |
-| 17–19 Inspection, validation, delivery | Partial | ArtPreview, AutoTour and tests exist. Keep domain validation, NavMesh and actual travel separate. |
+| 17–19 Inspection, validation, delivery | Partial | The [district inspector](../media/reconstruction/atlas-plans.jpg), full regional map, ID lookup, movement tours and save tests have distinct scopes. Continuous travel across every settlement is unverified. |
 
 [CARLA Town12](https://carla.readthedocs.io/en/latest/map_town12/) and [project](https://github.com/carla-simulator/carla) inform exterior organisation. The game designs its own interiors.
 
@@ -62,7 +62,7 @@ The survey checks every named POI-centre sector and plans sampled from those sec
 [Whole-basin census](CENSUS.md) · [Coverage and settlement routes](COVERAGE.md) · [City generation](CITY_GENERATION.md) · [Buildings](BUILDING_GENERATION.md) · [Streaming](STREAMING.md)
 
 
-## Measured coverage and remaining work
+## Revision 1 reference
 
 The basin has one named city, nine urban districts, three towns, eight villages and two hamlets. At 512 m centre-sample resolution, urban influence covers about 1,231 km². The other classifications include 470 km² of water and about 2,589 km² of land outside that urban classification, plus the 4 km² legacy region. These are biome classifications and include parks, streets and agricultural parcels.
 
@@ -70,4 +70,23 @@ The original suburban layout repeated one 10.8 × 9 m footprint on 527,961 place
 
 The revised basin generated 909,655 placements. Its most common footprint appeared 121,775 times, or 13.4% of the total. The same systematic sample of 129 plans now contains 2,198 rooms, all reachable in the domain graph. The named-settlement sample covered 30 plans and 1,410 rooms. These checks cover the generator and its geometry. Street-level appearance, uninterrupted long-distance play and per-district navigation need additional physical visits.
 
-Weavers Cross is the revision-two reference for the mixed block. The previous counts above apply to revision one.
+## Revision 2 reference
+
+Use Weavers Cross for the mixed block, Minster Gate for fitted geometry and Kessel Regional Airfield for airside roads. [Current census](CENSUS.md) counts 852,903 placements and 2,494,679 floors. Twenty district markers include the eleven new ones. The [linked regional export](../../tools/geography/README.md#full-map-and-linked-floor-plans) uses the same placement stream.
+
+The dedicated player tour reaches public doors via scripted character motion. It prepares each visit with a street teleport and uses session calls for interactions. A door check, a ground-floor NavMesh sample and a floor-plan graph each test different things. The reports do not certify every residence or every route. See [test instructions](../TESTING.md#revision-2-player-checks).
+
+### Inside public rooms
+
+[Player captures](../media/reconstruction/suites-r2.jpg) from the suites tour, read by row.
+
+| Left | Right |
+|---|---|
+| Grocer, Granary Arcade | Reception, Vine Clinic |
+| Treatment, King's Hospital | Reading, Lantern Library |
+| Council, Mercer Town Hall | Dining, Iron School |
+| Interview, Albany Police Station | Maintenance, King's Fire Station |
+| Loading, Bishop's Workshops | Reception, Harbour Barracks |
+| Baggage, Union Air Terminal | Moved supply crate, same room |
+
+All twelve scripted entries, including a return to the grocer, matched their expected room and a nearby navigation surface. The survivor collected food at the shop. An empty baggage crate moved in the terminal and the view position matched its entity. The second visit to the shop took another item. The inventory round-trip test is independent. Furnishing remains sparse, several uses share the same shelves or desks and the tests cover one selected ground-floor room per address.

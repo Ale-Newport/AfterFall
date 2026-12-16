@@ -137,8 +137,13 @@ namespace Afterfall.Presentation
 
         private IEnumerator CottageVisit(GameController gc, WorldLayout layout)
         {
+            // The starting sectors can have been evicted during the regional circuit.
+            // Resolve this fixed destination without depending on the current cache contents.
+            for (int z = 0; z < 4; z++)
+                for (int x = 0; x < 4; x++) layout.EnsureChunk(x, z);
             var home = layout.Props.Where(p => p.Kind == "house" && p.PoiId == "millbrook")
-                .OrderBy(p => p.Position.X).First();
+                .OrderBy(p => p.Position.X).ThenBy(p => p.Position.Z).FirstOrDefault();
+            if (home == null) { Check(false, "Missing Millbrook cottage after loading Greater Millbrook"); yield break; }
             var turn = Quaternion.Euler(0f, home.Yaw, 0f);
             Vector3 Point(float x, float z) => home.Position.ToUnity() + turn * new Vector3(x, 0.2f, z);
             gc.TeleportTo(Point(1.4f, 4.4f), "Millbrook cottage", false);
@@ -342,6 +347,15 @@ namespace Afterfall.Presentation
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
             Line($"Atlas {gc.Session.World.Settings.BasinContent} {Screen.width}x{Screen.height} quality {QualitySettings.names[QualitySettings.GetQualityLevel()]} vsync {QualitySettings.vSyncCount} cap {Application.targetFrameRate}");
+            string[] args = System.Environment.GetCommandLineArgs();
+            int extremes = System.Array.IndexOf(args, "-afterfall-tour-extremes");
+            if (extremes >= 0)
+            {
+                if (extremes + 2 >= args.Length) { Check(false, "Supply a tower and neighbourhood ID"); yield break; }
+                yield return ExtremeVisits(gc, args[extremes + 1], args[extremes + 2]);
+                yield break;
+            }
+            bool suites = System.Array.IndexOf(args, "-afterfall-tour-suites") >= 0;
             var destinations = new (string Id, Programme Use)[]
             {
                 ("centre_cross", Programme.MarketHall), ("centre_cross", Programme.Store),
@@ -350,6 +364,16 @@ namespace Afterfall.Presentation
                 ("centre_civic", Programme.Hospital), ("centre_depot", Programme.FireStation),
                 ("centre_cross", Programme.MarketHall), ("centre_air", Programme.Terminal)
             };
+            if (suites)
+                destinations = new (string, Programme)[]
+                {
+                    ("centre_cross", Programme.MarketHall), ("centre_civic", Programme.Clinic),
+                    ("centre_civic", Programme.Hospital), ("centre_civic", Programme.Library),
+                    ("centre_civic", Programme.TownHall), ("centre_civic", Programme.School),
+                    ("centre_civic", Programme.PoliceStation), ("centre_depot", Programme.FireStation),
+                    ("centre_depot", Programme.Works), ("centre_depot", Programme.Barracks),
+                    ("centre_air", Programme.Terminal), ("centre_cross", Programme.MarketHall)
+                };
             int index = 0;
             foreach (var stop in destinations)
             {
@@ -403,7 +427,7 @@ namespace Afterfall.Presentation
                 bool mapped = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out _, 1.4f, UnityEngine.AI.NavMesh.AllAreas);
                 Check(inside?.Plan.Id == plan.Id && floor == 0 && mapped, $"Walked in {plan.Name}, floor {floor}, on NavMesh {mapped}");
                 if (plan.Rooms.Any(r => r.Floor == 0 && (r.Name == "Concourse" || r.Name == "Corridor")) &&
-                    (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall || stop.Use == Programme.Hospital ||
+                    (suites || stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall || stop.Use == Programme.Hospital ||
                      stop.Use == Programme.FireStation))
                 {
                     foreach (float x in new[] { door.X, door.X + 4.5f })
@@ -430,12 +454,14 @@ namespace Afterfall.Presentation
                 else gc.CameraRig.Look(OpenestView(gc), 7f);
                 yield return Seconds(.6f);
                 yield return Capture(shot + "_hall");
-                if (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall)
+                if (suites) yield return VisitSuite(gc, placed, shot);
+                else if (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall)
                     yield return MeasureFrames(shot, 4f);
             }
             var save = Afterfall.Persistence.SaveSerializer.Serialize(gc.Session.World, "atlas", 1);
             var restored = Afterfall.Persistence.SaveSerializer.Deserialize(save, gc.Session.Content, new List<string>());
             Check(restored.SeededFloors.SetEquals(gc.Session.World.SeededFloors), "Atlas seeded floor keys survived restore");
+            if (suites) yield break;
             gc.Session.Creative.EnableDeveloperTools();
             var flight = gc.Player.Flight;
             Check(flight.SetActive(true, out string reason), "Flight from air terminal " + reason);
@@ -463,6 +489,123 @@ namespace Afterfall.Presentation
                 $"Westbound flight {start.x-finish.x:0} m, {gc.OriginShifts-shifts} origin shifts, {layout.GeneratedChunkCount} sectors, {layout.DescriptorBytes} estimated bytes, {layout.EvictedChunks} evictions");
             gc.CameraRig.Look(255, 36);
             yield return Capture("atlas_flight_west");
+        }
+
+        private IEnumerator WalkPlanPoint(GameController gc, PlacedPlan placed, float x, float z)
+        {
+            Vec3 target = placed.ToWorld(x, z, 0);
+            float deadline = Time.realtimeSinceStartup + P(12f);
+            while (Time.realtimeSinceStartup < deadline)
+            {
+                Vector3 delta = Flat(target.ToUnity()) - Flat(gc.Player.transform.position);
+                if (delta.sqrMagnitude < .14f) break;
+                gc.CameraRig.Look(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 4f);
+                gc.Player.SetScriptedMove(Vector2.up, false);
+                yield return null;
+            }
+            gc.Player.SetScriptedMove(Vector2.zero, false);
+            yield return Seconds(.35f);
+        }
+
+        private IEnumerator VisitSuite(GameController gc, PlacedPlan placed, string shot)
+        {
+            BuildingPlan plan = placed.Plan;
+            int index = plan.Use == Programme.Hospital ? 4 : plan.Use == Programme.Terminal ? 2 :
+                plan.Use == Programme.School || plan.Use == Programme.Library ? 1 :
+                plan.Use == Programme.FireStation || plan.Use == Programme.TownHall ? 2 :
+                plan.Use == Programme.PoliceStation ? 2 : 0;
+            string prefix = $"{plan.Id}:f0:suite{index}:";
+            PlanFixture door = plan.Fixtures.FirstOrDefault(f => f.Key == prefix + "door");
+            if (door == null) { Check(false, "No suite door in " + plan.Name); yield break; }
+            yield return WalkPlanPoint(gc, placed, door.X, 0);
+            var session = gc.Session;
+            var entry = session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == door.Key);
+            if (entry != null && !entry.DoorOpen) session.ToggleDoor(entry.Id);
+            if (entry == null || !entry.DoorOpen) { Check(false, "Could not open " + door.Key); yield break; }
+            yield return Seconds(.7f);
+            float inside = door.Z + Mathf.Sign(door.Z) * 2.2f;
+            yield return WalkPlanPoint(gc, placed, door.X, inside);
+            placed.ToPlan(gc.Player.transform.position.ToSim(), out float x, out float z, out _);
+            var expected = plan.RoomAt(0, door.X, inside);
+            var current = plan.RoomAt(0, x, z);
+            bool mapped = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out _, 1.4f, UnityEngine.AI.NavMesh.AllAreas);
+            Check(expected != null && current == expected && mapped, $"Suite {plan.Name} expected {expected?.Name}, entered {current?.Name}, on NavMesh {mapped}");
+            gc.CameraRig.Look(placed.Yaw + (door.Z > 0 ? -15f : 165f), 12f);
+            yield return Seconds(.6f);
+            yield return Capture(shot + "_suite");
+            if (current != expected) yield break;
+            if (plan.Use == Programme.Terminal)
+            {
+                var crate = session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == prefix + "goods");
+                if (crate?.Storage == null) { Check(false, "No baggage crate"); yield break; }
+                var area = plan.Fixtures.Single(f => f.Key == crate.SeedKey);
+                yield return WalkPlanPoint(gc, placed, area.X + 1.5f, area.Z);
+                if (!crate.Storage.IsEmpty) session.TakeAll(crate.Storage.Id);
+                Vec3 beforeSlide = crate.Position;
+                var move = Afterfall.Presentation.UI.ContainerWindow.Slide(gc, crate.Storage.Id, -1);
+                var view = gc.Sync.StructureViewOf(crate.Id);
+                bool aligned = view != null && Vector3.Distance(view.transform.position, crate.Position.ToUnity()) < .02f;
+                Check(move.Ok && aligned && Vec3.DistanceXZ(beforeSlide, crate.Position) > .6f,
+                    $"Baggage crate empty {crate.Storage.IsEmpty}, colliders aligned {aligned}, {move.Message}");
+                gc.CameraRig.Look(placed.Yaw - 90, 30);
+                yield return Seconds(.7f);
+                yield return Capture(shot + "_baggage");
+                yield break;
+            }
+            if (plan.Use != Programme.MarketHall) yield break;
+
+            var shelves = session.World.Structures.Values.Where(o => o.SeedKey.StartsWith(prefix, System.StringComparison.Ordinal)
+                && o.Storage != null && !o.Storage.IsEmpty).OrderBy(o => o.SeedKey, System.StringComparer.Ordinal);
+            var shelf = shelves.FirstOrDefault();
+            if (shelf == null) { Line("No stocked fixture on this visit"); yield break; }
+            var fixture = plan.Fixtures.First(f => f.Key == shelf.SeedKey);
+            float approach = fixture.X + Mathf.Sign(door.X - fixture.X) * 1.3f;
+            yield return WalkPlanPoint(gc, placed, door.X, fixture.Z);
+            yield return WalkPlanPoint(gc, placed, approach, fixture.Z);
+            var storage = shelf.Storage;
+            int slot = Enumerable.Range(0, storage.SlotCount).First(i => !storage.GetSlot(i).IsEmpty);
+            string item = storage.GetSlot(slot).ItemId;
+            int before = storage.Count(item);
+            var result = session.Transfer(storage.Id, slot, session.Player.Inventory.Id, 1);
+            Check(result.Ok && storage.Count(item) == before - 1, $"Collected {item} at {shelf.SeedKey} ({result.Message})");
+        }
+
+        private IEnumerator ExtremeVisits(GameController gc, string largest, string densest)
+        {
+            var world = gc.Session.World;
+            var layout = world.Layout;
+            int stop = 0;
+            const string arcade = "cb|city_midrise|37060_32532.8|28.8|18.9|21.6|16";
+            const string terminal = "cb|city_midrise|31488_20179.8|28.8|11.7|21.6|134";
+            foreach (var id in new[] { largest, terminal, densest, arcade, largest, terminal, densest, arcade })
+            {
+                var lookup = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, id));
+                while (!lookup.IsCompleted) yield return null;
+                var placed = lookup.Result;
+                if (placed == null) { Check(false, "Missing placement " + id); continue; }
+                var plan = placed.Plan;
+                var door = plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
+                Vec3 street = placed.ToWorld(door.X, door.Z + 3, 0);
+                gc.TeleportTo(layout.Ground(street.X, street.Z).ToUnity(), plan.Name, false);
+                yield return null;
+                float deadline = Time.realtimeSinceStartup + P(120);
+                while (Time.realtimeSinceStartup < deadline && (gc.Teleporting || gc.NavBaking ||
+                    !world.Structures.Values.Any(o => o.SeedKey == door.Key))) yield return null;
+                gc.CameraRig.Look(placed.Yaw + 164f, -18f);
+                yield return Seconds(1f);
+                string shot = $"stress_{++stop:00}";
+                yield return Capture(shot + "_street");
+                var entry = world.Structures.Values.FirstOrDefault(o => o.SeedKey == door.Key);
+                if (entry == null) { Check(false, "Unloaded " + plan.Id); continue; }
+                if (!entry.DoorOpen) gc.Session.ToggleDoor(entry.Id);
+                yield return Seconds(.8f);
+                yield return WalkPlanPoint(gc, placed, door.X, door.Z - 2);
+                var actual = gc.CityBuildings.BuildingAt(gc.Player.transform.position + Vector3.up * .2f, out int at);
+                bool mapped = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out _, 1.4f, UnityEngine.AI.NavMesh.AllAreas);
+                Check(actual?.Plan.Id == plan.Id && at == 0 && mapped && entry.DoorOpen,
+                    $"Stress {shot} {plan.Id} {plan.Rooms.Count} rooms, floor {at}, mapped {mapped}, {layout.GeneratedChunkCount} live, {layout.DescriptorBytes} estimated bytes, {layout.EvictedChunks} evictions");
+                yield return MeasureFrames(shot, 4f);
+            }
         }
 
         /// <summary>Two occupied dwellings in one Cedar Rise parcel, with separate doors and stairs.</summary>
@@ -775,15 +918,21 @@ namespace Afterfall.Presentation
             if (house != null)
             {
                 PlacedPlan home = BuildingPlans.PlaceCityBlock(house);
-                Vec3 inside = home.ToWorld(home.Plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal)).X, home.Plan.Depth * 0.5f - 2.2f, 0);
-                gc.TeleportTo(inside.ToUnity(), home.Plan.Name, false);
+                var entrance = home.Plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
+                Vec3 outsideHome = home.ToWorld(entrance.X, entrance.Z + 3f, 0);
+                gc.TeleportTo(l.Ground(outsideHome.X, outsideHome.Z).ToUnity(), home.Plan.Name, false);
                 yield return null;
-                wait = Time.realtimeSinceStartup + P(60f);
-                while (gc.Teleporting && Time.realtimeSinceStartup < wait) yield return null;
-                wait = Time.realtimeSinceStartup + P(20f);
-                while (gc.CityBuildings.BuildingAt(gc.Player.transform.position + Vector3.up * 0.2f, out _) == null && Time.realtimeSinceStartup < wait) yield return null;
-                yield return Seconds(3f);
+                wait = Time.realtimeSinceStartup + P(90f);
+                while (Time.realtimeSinceStartup < wait && (gc.Teleporting || gc.NavBaking ||
+                    !gc.Session.World.Structures.Values.Any(o => o.SeedKey == entrance.Key))) yield return null;
+                var streetDoor = gc.Session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == entrance.Key);
+                if (streetDoor != null && !streetDoor.DoorOpen) gc.Session.ToggleDoor(streetDoor.Id);
+                yield return Seconds(1f);
+                yield return WalkPlanPoint(gc, home, entrance.X, entrance.Z - 1.8f);
                 PlacedPlan inHome = gc.CityBuildings.BuildingAt(gc.Player.transform.position + Vector3.up * 0.2f, out int hf);
+                Check(streetDoor != null && streetDoor.DoorOpen && inHome?.Plan.Id == home.Plan.Id && hf == 0,
+                    $"Walked through the street door at {home.Plan.Name}, {home.Plan.Id}, floor {hf}");
+                // This next photograph stages the camera in the living area, separately from the walk.
                 PlanRoom living = home.Plan.Rooms.Where(x => x.Floor == 0 && !x.Name.Contains("hall")).OrderByDescending(x => System.Math.Abs((x.X1 - x.X0) * (x.Z1 - x.Z0))).FirstOrDefault();
                 if (living != null)
                 {
@@ -793,7 +942,8 @@ namespace Afterfall.Presentation
                     gc.CameraRig.Look(OpenestView(gc), 14f);
                 }
                 yield return Seconds(1.5f);
-                Check(inHome != null && inHome.Plan.Id == home.Plan.Id,
+                var staged = gc.CityBuildings.BuildingAt(gc.Player.transform.position + Vector3.up * .2f, out int stagedFloor);
+                Check(staged?.Plan.Id == home.Plan.Id && stagedFloor == 0,
                     $"Inside {home.Plan.Name} ({home.Plan.Floors} floors: {string.Join(", ", home.Plan.Rooms.Select(x => x.Name.Substring(x.Name.IndexOf('·') + 1).Trim()).Distinct().Take(6))})");
                 yield return Capture("99t9_city_house");
                 Vec3 street = home.ToWorld(0, home.Plan.Depth * 0.5f + 8f, 0);

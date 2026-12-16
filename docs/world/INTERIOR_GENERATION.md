@@ -13,3 +13,9 @@ At 5–7 Lantern Avenue, the packaged player walked between the street entrances
 ## Street access and furnishing inspection
 
 PlanDecor.TryVolume owns the local dimensions of twenty solid decoration types formerly declared in PlanBuilder. The Unity collider and the offline floor viewer use these values. A ring in the viewer marks a candidate standing point 50 cm ahead of the front edge. Rings do not certify clearance. Orange points are keyed structures. A decorative oven or a medical bed does not implement additional gameplay beyond the linked definition. Public programmes use the existing storage, rest and door rules. The household simulation, occupied area solver for all fixtures and appliance interactions remain partial.
+
+## Moving loose storage
+
+Containers from suite schedules can expose **Slide left** and **Slide right** in the inventory window. Empty and unlock a supply crate, chest of drawers or locker first. Stand in the same room within 2.5 m. Each move translates 0.65 m along the face, preserves yaw, verifies the room corners and a 0.8 m approach strip, and checks nearby doors and fixtures. The Unity caller checks the swept box before moving the view and marking the local navigation region dirty.
+
+SlideStorage preserves the inventory owner and entity key. It updates StructureGrid and the mutable position. The immutable floor plan retains the original position. A touched floor stays seeded after deactivation. Basin_BaggageRoom_PreservesMovedDamagedStorageAndDoorAcrossReentry tests a blocked move, an accepted move, a 17-point health change, an opened door, eviction, save and reload. This test supplies the collision query and injects damage. Other placed furniture, loose dressing and built-in retail shelves keep their existing interaction rules.
