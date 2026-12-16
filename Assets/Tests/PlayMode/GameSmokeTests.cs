@@ -24,8 +24,19 @@ namespace Afterfall.Tests.PlayMode
         public override void Setup()
         {
             base.Setup();
+#if UNITY_EDITOR
+            GameBootstrap.PlayModeSaveRoot = Path.Combine(Application.temporaryCachePath, "AfterfallSmoke", System.Guid.NewGuid().ToString("N"));
+#endif
             _keyboard = InputSystem.AddDevice<Keyboard>();
             _mouse = InputSystem.AddDevice<Mouse>();
+        }
+
+        public override void TearDown()
+        {
+#if UNITY_EDITOR
+            GameBootstrap.PlayModeSaveRoot = null;
+#endif
+            base.TearDown();
         }
 
         [UnityTest]
@@ -170,8 +181,12 @@ namespace Afterfall.Tests.PlayMode
             gc.Player.Teleport(target);
             yield return null;
             yield return null;
-            gc.Save("playmode_test");
             GameBootstrap boot = Object.FindAnyObjectByType<GameBootstrap>();
+#if UNITY_EDITOR
+            Assert.AreNotEqual(Path.GetFullPath(GameBootstrap.SaveDirectory), Path.GetFullPath(boot.Saves.Store.Directory));
+            StringAssert.StartsWith(Path.GetFullPath(Application.temporaryCachePath), Path.GetFullPath(boot.Saves.Store.Directory));
+#endif
+            gc.Save("playmode_test");
             boot.LoadGame("playmode_test");
             float timeout = Time.realtimeSinceStartup + 90f;
             while ((boot.Game == null || boot.Game == gc || !boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;

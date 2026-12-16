@@ -26,6 +26,11 @@ namespace Afterfall.Presentation
 
         public static string SaveDirectory => Path.Combine(Application.persistentDataPath, "Saves");
 
+#if UNITY_EDITOR
+        // The editor and standalone Mac player can share a persistentDataPath.
+        public static string PlayModeSaveRoot { private get; set; }
+#endif
+
         private void Awake()
         {
             Application.targetFrameRate = 120;
@@ -36,6 +41,9 @@ namespace Afterfall.Presentation
             Input = new GameInput();
             // A scripted tour or the gallery saves and autosaves into its own folder, never next to the player's saves.
             string tourDir = AutoTour.RequestedDirectory() ?? ModelGallery.RequestedDirectory();
+#if UNITY_EDITOR
+            tourDir ??= PlayModeSaveRoot;
+#endif
             Saves = new SaveService(new SaveFileStore(tourDir != null ? Path.Combine(tourDir, "Saves") : SaveDirectory));
             Content = LoadContent(out string error);
             ContentError = error;
