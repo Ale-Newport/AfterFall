@@ -22,3 +22,40 @@ A further mixed row is eligible on one in four arterial blocks between 0.18 and 
 | Hamlets and outpost | 180 | 8 | Local farm or outpost mix |
 
 The catchment drives a placement budget. Actual counts depend on clearance. Rural house doors face a nearby road or the square. The generator tests driveway centre lines against earlier plots, and subsequent plots against driveways. Greater Millbrook keeps its existing generators. This is a planning assumption, not an NPC count or a settlement census.
+
+## Settlement comparisons
+
+[Twenty-four views at one scale](../media/reconstruction/centres-r2.jpg) · [Reproduce the measurements](../../tools/geography/README.md#settlement-comparisons)
+
+World 3 revision 2, seed 20261107. Each square covers 16 hectares centred on a named point. Include a placement when its centre is in the square. Count an entire terrace once. Sum the widths times depths of all included envelopes, including overlaps. Multiply by floor counts for estimated gross floor area. This includes corridors and ignores cutouts. It is unsuitable for estimating residential capacity. The roles below describe the regional plan. They do not establish that every service operates.
+
+| Centre | Role | Buildings | Per ha | Footprint m² | Floor area m² | Tallest in floors |
+|---|---|---:|---:|---:|---:|---:|
+| Kesselmouth | Metropolitan core | 45 | 2.81 | 17,460 | 661,517 | 60 |
+| Old Quarter | Historic centre | 46 | 2.88 | 17,114 | 729,580 | 59 |
+| Docklands | Port and industry | 115 | 7.19 | 30,831 | 77,050 | 3 |
+| Weavers Cross | Street retail and flats | 66 | 4.13 | 21,494 | 79,360 | 7 |
+| Millbrook | Legacy settlement | 10 | 0.63 | 710 | 1,094 | 3 |
+| Ashford | River crossing | 101 | 6.31 | 6,078 | 6,462 | 3 |
+| Eastgate District | Industry | 121 | 7.56 | 15,838 | 16,222 | 3 |
+| Pinecrest | Legacy village | 10 | 0.63 | 472 | 472 | 1 |
+| Harrowgate | Market and repair | 40 | 2.50 | 2,786 | 2,786 | 1 |
+| Kingsmoor | Lakes road junction | 142 | 8.88 | 21,111 | 39,608 | 2 |
+| Stonebridge | Foothill junction | 14 | 0.88 | 842 | 842 | 1 |
+| Ashby Cross | Crossroads | 104 | 6.50 | 17,369 | 35,629 | 4 |
+| Oxley | Agriculture | 14 | 0.88 | 1,064 | 1,064 | 1 |
+| High Tor | Upland farms | 8 | 0.50 | 564 | 564 | 1 |
+| Cragholm | Mountain valley | 14 | 0.88 | 1,048 | 1,048 | 1 |
+| Redrock | Outpost | 8 | 0.50 | 674 | 674 | 1 |
+| Dunmere | Lakeside services | 17 | 1.06 | 1,228 | 1,228 | 1 |
+| Gullhaven | Fishing | 14 | 0.88 | 912 | 912 | 1 |
+| Saltcombe | Harbour | 17 | 1.06 | 1,238 | 1,238 | 1 |
+| Fenwick | Estuary hamlet | 124 | 7.75 | 20,717 | 41,667 | 4 |
+| Holly Green | Village infill | 57 | 3.56 | 16,316 | 63,490 | 7 |
+| Westford Civic Square | Civic and health | 70 | 4.38 | 21,966 | 80,127 | 7 |
+| Briar Depot | Workshops | 62 | 3.88 | 18,950 | 66,169 | 6 |
+| Kessel Regional Airfield | Regional aviation | 34 | 2.13 | 10,808 | 25,407 | 5 |
+
+The city extends into the samples around Kingsmoor, Ashby Cross and Fenwick. All three exceed the separate settlement budgets. For example, Fenwick targets eight lots but its window includes 124 buildings. Reserve settlement edges across neighbouring sectors in a future content revision. Old Quarter still resembles the metropolitan core in height and massing. Four new districts use similar frontages. The airfield window includes nearby city blocks beyond its five designated buildings. The narrow windows exclude the outskirts of larger centres. Neither these counts nor the service budgets describe an actual NPC population.
+
+Cartography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) and Microsoft ML Buildings. [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
