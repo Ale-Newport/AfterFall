@@ -59,6 +59,75 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Basin_RevisionThree_RegionalKitsKeepOriginalStorageKeys()
+        {
+            Dictionary<string, ContainerSeed> Inventory(int revision)
+            {
+                var world = WorldGenerator.Generate(Seed, 3, revision);
+                var result = new Dictionary<string, ContainerSeed>();
+                int side = WorldLayout.ChunkOf(BasinWorld.BlockSize);
+                for (int z = 0; z < side; z++)
+                    for (int x = 0; x < side; x++)
+                        foreach (var item in world.EnsureChunk(x, z).Containers)
+                            if (item.Key.StartsWith("r:c", StringComparison.Ordinal))
+                                result.Add(item.Key, item);
+                return result;
+            }
+            // The road refit changed the parcel list. Each contract owns its own source indices.
+            List<ContainerSeed> Additions(int revision)
+            {
+                var source = WorldGenerator.GenerateBasinRegion(Seed, revision).Containers;
+                var fitted = Inventory(revision);
+                Assert.IsNotEmpty(source);
+                for (int i = 0; i < source.Count; i++)
+                {
+                    string key = "r:c" + i;
+                    var current = fitted[key];
+                    Assert.AreEqual(source[i].DefId, current.DefId, key);
+                    Assert.AreEqual(source[i].LootTable, current.LootTable, key);
+                    Assert.AreEqual(source[i].PoiId, current.PoiId, key);
+                    if (revision < 3) Assert.AreEqual(source[i].Position, current.Position, key);
+                    fitted.Remove(key);
+                }
+                return fitted.Values.ToList();
+            }
+            Assert.IsEmpty(Additions(2));
+            var additions = Additions(3);
+            Assert.IsTrue(additions.All(c => c.Key.StartsWith("r:c3:", StringComparison.Ordinal)));
+            Assert.IsTrue(additions.Any(c => c.PoiId == "gas" && c.DefId == "loot_counter"));
+            Assert.IsTrue(additions.Any(c => c.PoiId == "millbrook" && c.DefId == "loot_desk"));
+            Assert.AreEqual(4, additions.Count(c => c.PoiId == "millbrook" && c.DefId == "stove"));
+        }
+
+        [Test]
+        public void Basin_RevisionThree_ClinicDeskKeepsTheSupplyCrateAccessible()
+        {
+            var world = WorldGenerator.Generate(Seed, 3, 3);
+            var sector = world.EnsureChunk(WorldLayout.ChunkOf(14050), WorldLayout.ChunkOf(8880));
+            var clinics = sector.Props.Where(p => p.Kind == "clinic").ToArray();
+            Assert.IsNotEmpty(clinics);
+            foreach (var clinic in clinics)
+            {
+                var bodies = new Dictionary<string, FurnitureBox>();
+                var uses = new Dictionary<string, FurnitureBox>();
+                foreach (var item in sector.Containers)
+                {
+                    Vec3 p = WorldGenerator.Rotate(item.Position - clinic.Position, -clinic.Yaw);
+                    if (Math.Abs(p.X) >= clinic.Size.X / 2 || Math.Abs(p.Z) >= clinic.Size.Z / 2) continue;
+                    var (width, depth) = FurnitureBox.Dimensions(item.DefId);
+                    int side = (int)Math.Round((item.Yaw - clinic.Yaw) / 90) & 3;
+                    var box = FurnitureBox.Body(p.X, p.Z, width, depth, side);
+                    bodies[item.DefId] = box;
+                    uses[item.DefId] = box.Approach(side);
+                }
+                var desk = bodies["loot_desk"];
+                Assert.IsFalse(desk.Hits(uses["loot_crate"], .1f));
+                Assert.IsFalse(desk.Hits(bodies["loot_sink"], .1f));
+                Assert.IsFalse(uses["loot_desk"].Hits(bodies["loot_crate"]));
+            }
+        }
+
+        [Test]
         public void Basin_RevisionThree_MeasuresAllInteractiveFurnitureAgainstCatalogue()
         {
             foreach (string id in new[] { "stove", "bed", "bed_double", "loot_counter", "loot_shelf", "loot_drawers",

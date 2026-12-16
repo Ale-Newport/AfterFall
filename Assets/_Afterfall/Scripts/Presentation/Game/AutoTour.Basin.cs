@@ -41,6 +41,11 @@ namespace Afterfall.Presentation
                 yield return AtlasTour(gc);
                 yield break;
             }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cottage") >= 0)
+            {
+                yield return CottageVisit(gc, l);
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cedar") >= 0)
             {
                 yield return CedarRiseHomes(gc);
@@ -150,10 +155,10 @@ namespace Afterfall.Presentation
             if (home == null) { Check(false, "Missing Millbrook cottage after loading Greater Millbrook"); yield break; }
             var turn = Quaternion.Euler(0f, home.Yaw, 0f);
             Vector3 Point(float x, float z) => home.Position.ToUnity() + turn * new Vector3(x, 0.2f, z);
-            gc.TeleportTo(Point(1.4f, 4.4f), "Millbrook cottage", false);
-            yield return null;
+            bool arrived = false;
+            yield return gc.TeleportTo(Point(1.4f, 4.4f), "Millbrook cottage", false, P(60f), () => arrived = true);
+            if (!arrived) { Check(false, "Could not reach Millbrook cottage"); yield break; }
             float deadline = Time.realtimeSinceStartup + P(45f);
-            while (gc.Teleporting && Time.realtimeSinceStartup < deadline) yield return null;
             yield return Seconds(2f);
             while (gc.NavBaking && Time.realtimeSinceStartup < deadline) yield return null;
             // Start inside the entrance. The outside door remains under its existing lock and interaction rules.
@@ -172,6 +177,10 @@ namespace Afterfall.Presentation
             gc.CameraRig.Look(home.Yaw + 180f, 14f);
             yield return Seconds(1.2f);
             yield return Capture("99z1_cottage_bedroom");
+            gc.Player.Teleport(Point(-1.04f, 1.32f));
+            gc.CameraRig.Look(home.Yaw + 195f, 19f);
+            yield return Seconds(1.2f);
+            yield return Capture("99z2_cottage_kitchen");
         }
 
         /// <summary>Inside the city's buildings: the central station, a block of flats and a supermarket.</summary>

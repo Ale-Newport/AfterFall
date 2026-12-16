@@ -165,10 +165,11 @@ namespace Afterfall.Domain.World
                     n.Key = "r:n" + i;
                     Bucket(n.Position).Nodes.Add(n);
                 }
-                for (int i = 0; i < _region.Containers.Count; i++)
+                List<ContainerSeed> supplies = _parcelRevision >= 3 ? RegionalFittings() : _region.Containers;
+                for (int i = 0; i < supplies.Count; i++)
                 {
-                    ContainerSeed s = _region.Containers[i];
-                    s.Key = "r:c" + i;
+                    ContainerSeed s = supplies[i];
+                    if (i < _region.Containers.Count) s.Key = "r:c" + i;
                     Bucket(s.Position).Containers.Add(s);
                 }
                 foreach (FixtureSeed f in _region.Fixtures) Bucket(f.Position).Fixtures.Add(f);

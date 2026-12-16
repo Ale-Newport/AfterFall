@@ -28,9 +28,7 @@ namespace Afterfall.Domain.World
         /// </summary>
         public static WorldLayout GenerateBasin(int seed, int parcelRevision = CurrentBasinParcelRevision)
         {
-            if (parcelRevision < 0 || parcelRevision > CurrentBasinParcelRevision)
-                throw new ArgumentOutOfRangeException(nameof(parcelRevision));
-            WorldLayout region = GenerateRegion(seed, parcelRevision >= 3);
+            WorldLayout region = GenerateBasinRegion(seed, parcelRevision);
             var l = new WorldLayout
             {
                 Version = 3,
@@ -67,6 +65,14 @@ namespace Afterfall.Domain.World
             public float X, Z, Yaw;
             public Vec3 Size;
             public int Variant;
+        }
+
+        /// <summary>Authoritative Greater Millbrook inputs before the basin assigns storage keys and adds fittings.</summary>
+        public static WorldLayout GenerateBasinRegion(int seed, int parcelRevision)
+        {
+            if (parcelRevision < 0 || parcelRevision > CurrentBasinParcelRevision)
+                throw new ArgumentOutOfRangeException(nameof(parcelRevision));
+            return GenerateRegion(seed, parcelRevision >= 3);
         }
 
         public static WorldLayout GenerateRegion(int seed) => GenerateRegion(seed, false);

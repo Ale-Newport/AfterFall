@@ -26,7 +26,8 @@ namespace Afterfall.Domain.World
             if (kind == "clinic")
             {
                 yield return new WorldGenerator.ContainerSpec("loot_sink", "bathroom", .42f, -3.18f, 0);
-                yield return new WorldGenerator.ContainerSpec("loot_desk", "office", 2.05f, -3.15f, 0);
+                // The crate faces left. Keep its use area (x >= 2.56) free of the desk.
+                yield return new WorldGenerator.ContainerSpec("loot_desk", "office", 1.69f, -3.15f, 0);
             }
             if (kind == "shop")
             {
@@ -36,6 +37,55 @@ namespace Afterfall.Domain.World
                 yield return new WorldGenerator.ContainerSpec(display, stock, 3.04f, -2.42f, 0);
                 yield return new WorldGenerator.ContainerSpec("loot_crate", stock, -4.04f, -.39f, 90);
             }
+        }
+
+        // Keep each original item at its index so its r:c key and loot survive. New fittings
+        // have a separate key anchored to the first inventory item in the same building.
+        private List<ContainerSeed> RegionalFittings()
+        {
+            var supplies = new List<ContainerSeed>(_region.Containers);
+            foreach (var b in _region.Props)
+            {
+                if (b.Kind != "house" && b.Kind != "shop" && b.Kind != "clinic") continue;
+                int anchor = -1;
+                var existing = new Dictionary<string, int>();
+                for (int i = 0; i < _region.Containers.Count; i++)
+                {
+                    var item = _region.Containers[i];
+                    if (item.PoiId != b.PoiId) continue;
+                    Vec3 p = WorldGenerator.Rotate(item.Position - b.Position, -b.Yaw);
+                    if (Math.Abs(p.X) > b.Size.X * .5f || Math.Abs(p.Z) > b.Size.Z * .5f) continue;
+                    if (anchor == -1) anchor = i;
+                    existing[item.DefId] = i;
+                }
+                if (anchor == -1) continue;
+                var random = DeterministicRandom.Derive(_seed, $"regional-fittings:{anchor}");
+                foreach (var spec in SmallFittings(b.Kind, b.Variant, random))
+                {
+                    // Regional clinics and shops have hand-placed pairs of cabinets and shelves.
+                    // Only the cottages need a new service wall to make space for appliances.
+                    bool replace = existing.TryGetValue(spec.Def, out int index);
+                    if (replace && b.Kind != "house") continue;
+                    float x = spec.X, z = spec.Z, yaw = spec.Yaw;
+                    if (b.PoiId == "gas" && spec.Def == "loot_counter")
+                    {
+                        // The original toolbox occupies the right wall.
+                        x = -3.6f;
+                        z = 1.5f;
+                        yaw = 90f;
+                    }
+                    Vec3 at = b.Position + WorldGenerator.Rotate(new Vec3(x, 0f, z), b.Yaw);
+                    var fitted = new ContainerSeed
+                    {
+                        Key = $"r:c3:{anchor}:{spec.Def}", Position = _region.Ground(at.X, at.Z),
+                        Yaw = b.Yaw + yaw, DefId = spec.Def, PoiId = b.PoiId,
+                        LootTable = replace ? supplies[index].LootTable : spec.Table
+                    };
+                    if (replace) supplies[index] = fitted;
+                    else supplies.Add(fitted);
+                }
+            }
+            return supplies;
         }
 
         // Small shops and workshops retain their own legacy loot and persistence model.
