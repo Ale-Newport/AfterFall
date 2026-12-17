@@ -271,7 +271,27 @@ APP="$unpacked/AFTERFALL.app/Contents/MacOS/AFTERFALL"
 tour_basin dec17-archive -afterfall-tour-cottage
 tour_basin dec17-archive-drive -afterfall-tour-drive
 tour_basin dec17-archive-flight -afterfall-tour-atlas
+tour_basin dec17-archive-air -afterfall-tour-atlas
+tour_basin dec17-archive-suites -afterfall-tour-atlas -afterfall-tour-suites
+tour_basin dec17-archive-diag -afterfall-tour-atlas -afterfall-tour-suites -diag-job-temp-memory-leak-validation
+tour_basin dec17-archive-homes -afterfall-tour-atlas -afterfall-tour-homes
 ```
+
+The [travel notes](performance/BENCHMARKS.md#packaged-player-and-continuous-travel) distinguish the two flights. The offline gallery uses the second flight, `dec17-archive-air`, and the first service-building tour. Check the player logs separately for `JobTempAlloc`. Internal engine warnings can appear outside the tour report.
+
+To rebuild the gallery, prepare the comparison captures with the older `764a09c` player and the same settings. Run the following in the same shell after the current visits. The saved older ZIP stays in the local builds directory. A fresh checkout needs the previous build or those baseline captures. Use Node.js and ImageMagick 7 with the `magick` executable on the path.
+
+```sh
+previous=$(mktemp -d)
+ditto -x -k Builds/macOS/AFTERFALL-Kessel-r3-764a09c-macOS.zip "$previous"
+APP="$previous/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+tour_basin dec17-before -afterfall-tour-atlas -afterfall-tour-extremes 'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+APP="$unpacked/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+mkdir -p Builds/Cartografia
+node tools/geography/cartography/visits.cjs Logs/dec17 Builds/Cartografia/Recorrido-ASTRA3.html
+```
+
+Open the resulting HTML offline. Each view retains the full player frame. In the facade section the first two images have a comparison slider. The generator checks the two plan addresses, display settings, content versions and saved tour reports before writing the file. The game clock and streaming progress can differ between the two captures.
 
 Run the inventory and geometry checks outside Unity. The atlas, raw export and both independent map screens are described in [cartography](../tools/geography/README.md).
 

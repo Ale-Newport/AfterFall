@@ -1,0 +1,61 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Kessel Basin · Recorrido de ASTRA 3</title>
+<style>
+*{box-sizing:border-box}html{color-scheme:dark;scroll-padding-top:76px}body{background:#141c20;color:#f4f1e9;margin:0;font:16px/1.5 -apple-system,BlinkMacSystemFont,Arial,sans-serif}main,header,nav div{margin:auto;width:min(1500px,93%)}
+header{padding:44px 0 25px}header div,.head,.bar{display:flex;align-items:center;gap:18px}
+.mast{justify-content:space-between;letter-spacing:.16em;color:#eabb6c;font:700 13px ui-monospace,monospace}
+h1{font-size:clamp(44px,6vw,85px);letter-spacing:-.055em;margin:22px 0 5px;line-height:1.1;font-weight:700}p{color:#bbc6c7;max-width:830px;margin:8px 0 21px}header p{margin:12px 0}
+.mast span{color:#a2b1b3;font-weight:500;letter-spacing:.06em}
+nav{background:#1b282d;border-block:1px solid #354347;position:sticky;top:0;z-index:1}nav div{display:flex;gap:26px;overflow-x:auto}a{font-weight:600;color:inherit;text-decoration:none;font-size:14px;white-space:nowrap;padding:16px 0 14px;border-bottom:3px solid transparent}a:hover,a.current{border-color:#eabb6c;color:#eabb6c}
+section{padding:37px 0 8px}
+.head span,b{font:13px ui-monospace,monospace;color:#edbf72}
+.head span{border:1px solid #8f744f;padding:4px 8px;border-radius:3px}h2{font-size:clamp(26px,3vw,36px);letter-spacing:-.032em;line-height:1.22;margin:0}
+.grid{display:grid;gap:20px 16px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid:has(>:last-child:nth-child(4)){grid-template-columns:repeat(2,minmax(0,1fr))}button{font:inherit;cursor:pointer;color:inherit;border:0;background:none;padding:0}
+.shot{text-align:left;border:1px solid #394649;background:#1b272c;border-radius:6px;overflow:hidden}
+.shot:hover,button:focus-visible{border-color:#f3cc89}
+.shot img{display:block;width:100%;height:auto}
+.shot span{display:block;font-size:14px;font-weight:600;padding:12px 14px}b{margin-right:12px}footer{margin:32px 0 52px;padding-top:18px;border-top:1px solid #394649;color:#9eaeaf;font-size:13px}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:10px;background:#0d1214;color:#f4f1e9}dialog[open]{display:flex;flex-direction:column;justify-content:center}dialog img{min-height:0;object-fit:contain;width:100%;height:calc(100% - 60px)}
+.bar{padding:8px;justify-content:space-between}
+.bar button{padding:6px 14px;border:1px solid #657374;border-radius:4px}
+.bar span{flex:1;font-size:14px}
+@media(max-width:1020px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:660px){header{padding:24px 0 12px}
+.grid,.grid:has(>:last-child:nth-child(4)){grid-template-columns:1fr}
+.mast{font-size:11px}
+.bar{gap:7px}
+.bar button{padding:5px 9px}
+.bar span{font-size:12px}nav div{gap:15px}section{padding-top:25px}
+.head{gap:12px}p{font-size:14px}}
+.shot em{float:right;color:#eabb6c;font-size:12px;font-style:normal}
+.frame{display:grid;flex:1 1 auto;min-height:0;position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.frame img{grid-area:1/1;width:100%;height:100%;object-fit:contain;min-width:0}
+.frame img#old{clip-path:inset(0 calc(100% - var(--cut,50%)) 0 0)}
+#splitter{position:absolute;top:0;bottom:0;left:var(--cut,50%);width:2px;background:#efbf66;box-shadow:0 0 4px #0007}
+#compare:not([hidden]){display:flex;align-items:center;justify-content:center;gap:12px;width:min(860px,100%);margin:10px auto 2px;font-size:14px;color:#eabb6c}
+#slider{flex:1;accent-color:#efbf66}
+</style>
+<header><div class="mast">AFTERFALL <span>ASTRA 3 · 20261107</span></div><h1>Kessel Basin</h1><p>%COUNT% vistas del juego en macOS a 1920 × 1080. Abre una imagen para ampliarla. Usa las flechas para pasar de una imagen a otra. En Fachadas puedes comparar las dos versiones.</p></header>
+<nav aria-label="Recorridos"><div>%NAV%</div></nav><main>%PANELS%<footer>Partida de supervivencia · Versión 3 · cottages1 · Gráficos en alto<br>Las pruebas de acceso aisladas retiran a los enemigos de sus partidas temporales. Se conserva la interfaz de las capturas originales.</footer></main>
+<dialog aria-label="Captura ampliada"><div class="frame"><img id="view" alt=""><img id="old" alt="Versión anterior" hidden><div id="splitter" hidden></div></div><div id="compare" hidden><label for="slider">Antes</label><input id="slider" type="range" value="50" min="0" max="100" aria-label="Comparar fachadas"><label for="slider">Ahora</label></div><div class="bar"><span aria-live="polite" id="caption"></span><button aria-label="Anterior" id="prev">←</button><button aria-label="Siguiente" id="next">→</button><button id="close">Cerrar</button></div></dialog>
+<script>
+
+const $=id=>document.getElementById(id),dialog=document.querySelector('dialog'),pics=[...document.querySelectorAll('.shot img')];let index=0;
+$('slider').oninput=()=>dialog.style.setProperty('--cut',$('slider').value+'%');
+function show(i){
+ index=(i+pics.length)%pics.length;
+ const p=pics[index];
+ $('compare').hidden=$('splitter').hidden=$('old').hidden=!p.dataset.before;
+ if(p.dataset.before){
+  $('old').src=p.dataset.before;
+  $('slider').value=50;
+  $('slider').oninput();
+ }else $('old').removeAttribute('src');
+ $('view').src=p.src;
+ $('view').alt=p.alt;
+ $('caption').textContent=(index+1)+' / '+pics.length+'   ·   '+p.alt;
+ if(!dialog.open){dialog.showModal();document.body.style.overflow='hidden'}
+}
+pics.forEach((p,i)=>p.parentNode.onclick=()=>show(i));$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);$('close').onclick=()=>dialog.close();
+dialog.onclose=()=>{document.body.style.overflow='';$('view').removeAttribute('src')};dialog.onkeydown=e=>{if(e.target===$('slider'))return;if(e.key==='ArrowLeft')show(index-1);if(e.key==='ArrowRight')show(index+1)};
+const tabs=[...document.querySelectorAll('nav a')];function scrollTab(){let i=0;tabs.forEach((a,j)=>{if(document.querySelector(a.hash).getBoundingClientRect().top<122)i=j});tabs.forEach((a,j)=>a.classList.toggle('current',i===j))}addEventListener('scroll',scrollTab,{passive:true});scrollTab();
+</script></html>

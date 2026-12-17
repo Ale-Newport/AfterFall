@@ -10,6 +10,8 @@ Both .NET and Unity EditMode passed 483 tests. PlayMode passed 13, including bot
 
 The [packaged player](performance/BENCHMARKS.md#packaged-player-and-continuous-travel) repeated the bathroom check, drove 1,426 m and passed ten ground-floor visits twice. The first westbound flight fell short at 2,097 m. The repeat travelled 2,727 m across one origin shift. The [connected road survey](world/COVERAGE.md#proximity-to-the-road-network-at-spawn) found 37 detached segments. The offline review map locates all 37. Every building envelope was within 50 m of a line in the spawn component under both planar projections.
 
+The packaged [service-building tour](performance/BENCHMARKS.md#packaged-visits-to-service-buildings) reached the expected room on all twelve visits. Unity issued two temporary allocation warnings. A separate diagnostic run reproduced the warning. The offline gallery at `Builds/Cartografia/Recorrido-ASTRA3.html` includes 55 full-frame views and two street comparisons. It is also in the cartography ZIP.
+
 [Commands](TESTING.md#december-17-cottage-access-and-streaming-checks) and [benchmarks](performance/BENCHMARKS.md) cover the player and the independent census. The world [ledger](world/WORLD_MASTER_PLAN.md) keeps remaining limits visible. No Windows or Linux player measurement was made for this package.
 
 ## December 16, 2026 · Basin revision 3

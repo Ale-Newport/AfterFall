@@ -88,6 +88,14 @@ The atlas visits placed the survivor outside each building, then used controller
 
 The 224-sector and 48 MiB descriptor limits are soft. The first pass exceeded the count at both samples. The repeat finished inside both targets. Unity allocation at the second arcade stop reached 621 and 670 MiB, respectively, on these longer routes. The 502 MiB maximum above applies only to the eight-stop stress route. None of these samples establishes a long-term memory plateau.
 
+### Packaged visits to service buildings
+
+The `dec17-archive-suites` tour on the same player completed twelve ground-floor visits to eleven buildings. The survivor went through the street door and a public hall, opened an internal door and reached the expected suite on the navigation mesh at every stop. These checks involved a grocer, clinic reception, hospital treatment room, reading room, council chamber, school dining room, police interview room, fire station maintenance room, loading area, barracks reception and baggage room. The final stop returned to the grocer. Each approach started with relocation to the street.
+
+The player collected an empty bottle, emptied and moved a baggage crate with the view aligned to the entity, and collected canned food on return. The session restored the same seeded floor keys. The tour checked one selected room per building and used direct commands for interactions. The largest sampled sector count was 245 at the airfield. The last stop had 218 live sectors, 31,622,768 estimated descriptor bytes and 145 evictions.
+
+The Unity log reported two late temporary job allocations, each released at six frames against a four-frame limit. The messages appeared before the fire station and workshops. The ordinary tour error count was zero. The [diagnostic command](../TESTING.md#december-17-cottage-access-and-streaming-checks) completed all twelve visits, repeated both transfers and the baggage move, and reproduced one warning between the clinic and hospital. Neither the release log nor standard output included an allocation stack. Attribution and sustained memory growth remain unresolved. The gallery's checks on tour reports cannot detect internal Unity messages outside those reports.
+
 ## Revision 3 residential traversal, December 16
 
 Seed 20261107 in a new world, High 1920 × 1080, standalone macOS arm64, Metal on Apple M2 Max with 64 GiB. The player visits the Weavers Cross terrace first, then Tanner Court. The test relocates to the approach between destinations, moves by scripted input, toggles seeded doors through the session and checks the room under the player against NavMesh sampling. These are acceptance checks of controller movement and room identity. The tour bypasses manual interaction targeting.
