@@ -341,6 +341,8 @@ python3 tools/geography/cartography/timing.py Logs/links-baseline.log Logs/links
 
 The comparison accepts one or more complete player logs. It checks the reported Unity version, device, workers, graphics settings, order, building keys, room counts, floor and navigation hits. The basin tour fixes the seed and survival mode in the new game. Each measurement window has its own frame count, P95, P99 and maximum. The summary takes the median of the eight values in each timing column. The last columns count engine messages in the full logs. A log can pass the movement checks and still contain warnings.
 
+Use the labels `visible-drive` and `visible-stress` with the two road commands above to reproduce the subsequent rendered retry. A transfer timeout followed by a missing vehicle fails the drive, even if Unity logs no engine errors.
+
 For the gameplay-only checks on a locked Mac, use the same executable and working directory. In the shell function above add `-batchmode` immediately after `"$player"`. Use separate labels, as below.
 
 ```sh
