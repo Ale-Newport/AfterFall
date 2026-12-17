@@ -196,17 +196,18 @@ namespace Afterfall.Presentation
         {
             Vector3 p0 = new Vector3(a.x, y0, a.z), p1 = new Vector3(b.x, y0, b.z), p2 = new Vector3(b.x, y1, b.z), p3 = new Vector3(a.x, y1, a.z);
             float len = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(b.x, 0f, b.z));
-            var uv = new[] { new Vector2(u0, y0 - vBase), new Vector2(u0 + len, y0 - vBase), new Vector2(u0 + len, y1 - vBase), new Vector2(u0, y1 - vBase) };
-            Vector3[] q = { p0, p1, p2, p3 };
-            Vector3 n = Vector3.Cross(p1 - p0, p3 - p0);
-            int[] order = Vector3.Dot(Matrix.MultiplyVector(n), Matrix.MultiplyVector(outward)) >= 0f ? new[] { 0, 1, 2, 0, 2, 3 } : new[] { 0, 2, 1, 0, 3, 2 };
-            int start = _v.Count;
-            for (int k = 0; k < 4; k++)
+            int start = VertexCount;
+            void Corner(Vector3 point, float u)
             {
-                Vertex(q[k], outward);
-                _uv[_uv.Count - 1] = uv[k];
+                Vertex(point, outward);
+                _uv[_uv.Count - 1] = new Vector2(u, point.y - vBase);
             }
-            foreach (int k in order) _t.Add(start + k);
+            Corner(p0, u0);
+            Corner(p1, u0 + len);
+            Corner(p2, u0 + len);
+            Corner(p3, u0);
+            Vector3 n = Vector3.Cross(p1 - p0, p3 - p0);
+            QuadIndices(start, Vector3.Dot(n, outward) < 0f);
             _hasUV = true;
         }
 
@@ -261,6 +262,35 @@ namespace Afterfall.Presentation
             }
         }
 
+        private void QuadIndices(int first, bool flip)
+        {
+            if (flip)
+            {
+                Triangle(first, first + 2, first + 1);
+                Triangle(first, first + 3, first + 2);
+            }
+            else
+            {
+                Triangle(first, first + 1, first + 2);
+                Triangle(first, first + 2, first + 3);
+            }
+        }
+
+        // Box faces are planar. Share the diagonal's two vertices, retain hard edges
+        // and avoid allocating an array for each face in a merged city mesh.
+        private void BoxFace(Vector3 a, Vector3 b, Vector3 c, Vector3 d)
+        {
+            Vector3 n = Vector3.Cross(b - a, c - a);
+            if (n.sqrMagnitude < 1e-24f) return;
+            bool flip = Vector3.Dot(n, a) < 0f;
+            n = Unit(flip ? -n : n, Vector3.up);
+            int start = Vertex(a, n);
+            Vertex(b, n);
+            Vertex(c, n);
+            Vertex(d, n);
+            QuadIndices(start, flip);
+        }
+
         /// <summary>A box centred on <paramref name="center"/>; <paramref name="bevel"/> chamfers every edge (metres).</summary>
         public void Box(Vector3 center, Vector3 size, Quaternion? rotation = null, float bevel = 0f)
         {
@@ -268,16 +298,15 @@ namespace Afterfall.Presentation
             Matrix = saved * Matrix4x4.TRS(center, rotation ?? Quaternion.identity, Vector3.one);
             Vector3 h = size * 0.5f;
             float b = Mathf.Clamp(bevel, 0f, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * 0.95f);
-            Vector3 o = Vector3.zero;
             if (b <= 0f)
             {
                 Vector3 p(int x, int y, int z) => new Vector3(x * h.x, y * h.y, z * h.z);
-                Face(o, p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), p(1, -1, 1));
-                Face(o, p(-1, -1, -1), p(-1, 1, -1), p(-1, 1, 1), p(-1, -1, 1));
-                Face(o, p(-1, 1, -1), p(1, 1, -1), p(1, 1, 1), p(-1, 1, 1));
-                Face(o, p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1));
-                Face(o, p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1));
-                Face(o, p(-1, -1, -1), p(1, -1, -1), p(1, 1, -1), p(-1, 1, -1));
+                BoxFace(p(1, -1, -1), p(1, 1, -1), p(1, 1, 1), p(1, -1, 1));
+                BoxFace(p(-1, -1, -1), p(-1, 1, -1), p(-1, 1, 1), p(-1, -1, 1));
+                BoxFace(p(-1, 1, -1), p(1, 1, -1), p(1, 1, 1), p(-1, 1, 1));
+                BoxFace(p(-1, -1, -1), p(1, -1, -1), p(1, -1, 1), p(-1, -1, 1));
+                BoxFace(p(-1, -1, 1), p(1, -1, 1), p(1, 1, 1), p(-1, 1, 1));
+                BoxFace(p(-1, -1, -1), p(1, -1, -1), p(1, 1, -1), p(-1, 1, -1));
             }
             else
             {
@@ -287,13 +316,9 @@ namespace Afterfall.Presentation
                 {
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        var poly = new Vector3[4];
-                        for (int k = 0; k < 4; k++)
-                        {
-                            float u = (k == 0 || k == 3) ? -1f : 1f, w = k < 2 ? -1f : 1f;
-                            poly[k] = Axis(axis, s * h[axis], u * i[(axis + 1) % 3], w * i[(axis + 2) % 3]);
-                        }
-                        Face(o, poly);
+                        float u = i[(axis + 1) % 3], w = i[(axis + 2) % 3], plane = s * h[axis];
+                        BoxFace(Axis(axis, plane, -u, -w), Axis(axis, plane, u, -w),
+                            Axis(axis, plane, u, w), Axis(axis, plane, -u, w));
                     }
                 }
                 // Edge chamfers between two faces, and corner triangles.
@@ -313,14 +338,20 @@ namespace Afterfall.Presentation
                                 v[a2] = s2 * (onA1 ? i[a2] : h[a2]);
                                 return v;
                             }
-                            Face(o, e(-i[axis], true), e(i[axis], true), e(i[axis], false), e(-i[axis], false));
+                            BoxFace(e(-i[axis], true), e(i[axis], true), e(i[axis], false), e(-i[axis], false));
                         }
                     }
                 }
                 for (int sx = -1; sx <= 1; sx += 2)
                     for (int sy = -1; sy <= 1; sy += 2)
                         for (int sz = -1; sz <= 1; sz += 2)
-                            Face(o, new Vector3(sx * h.x, sy * i.y, sz * i.z), new Vector3(sx * i.x, sy * h.y, sz * i.z), new Vector3(sx * i.x, sy * i.y, sz * h.z));
+                        {
+                            var a = new Vector3(sx * h.x, sy * i.y, sz * i.z);
+                            var y = new Vector3(sx * i.x, sy * h.y, sz * i.z);
+                            var z = new Vector3(sx * i.x, sy * i.y, sz * h.z);
+                            if (sx * sy * sz > 0) Tri(a, y, z);
+                            else Tri(a, z, y);
+                        }
             }
             Matrix = saved;
         }
@@ -535,8 +566,7 @@ namespace Afterfall.Presentation
             m.SetNormals(_n);
             m.SetColors(_c);
             if (_hasUV) m.SetUVs(0, _uv);
-            m.SetTriangles(_t, 0);
-            m.RecalculateBounds();
+            m.SetTriangles(_t, 0, calculateBounds: true);
             return m;
         }
 

@@ -1,0 +1,117 @@
+using System;
+using Afterfall.Domain.World;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>Street finishes derived from the address. Shared by the skyline, the merged
+    /// street and the open building. No simulation randomness or per-house materials.</summary>
+    internal static class Frontage
+    {
+        private static readonly Color[] Brick =
+        {
+            new Color(.69f,.31f,.22f), new Color(.89f,.69f,.43f), new Color(.49f,.31f,.27f), new Color(.75f,.45f,.31f),
+            new Color(.87f,.80f,.65f), new Color(.53f,.24f,.19f), new Color(.71f,.58f,.42f), new Color(.55f,.45f,.39f)
+        };
+        private static readonly Color[] Render =
+        {
+            new Color(.96f,.92f,.83f), new Color(.90f,.70f,.43f), new Color(.58f,.73f,.78f), new Color(.88f,.62f,.52f),
+            new Color(.59f,.72f,.60f), new Color(.94f,.90f,.88f), new Color(.77f,.67f,.54f), new Color(.64f,.64f,.69f)
+        };
+        private static readonly Color[] Masonry =
+        {
+            new Color(.87f,.83f,.75f), new Color(.56f,.60f,.62f), new Color(.77f,.67f,.53f), new Color(.69f,.70f,.65f)
+        };
+        private static readonly Color[] Joinery =
+        {
+            new Color(.15f,.40f,.37f), new Color(.68f,.28f,.14f), new Color(.19f,.31f,.48f), new Color(.75f,.57f,.28f),
+            new Color(.41f,.22f,.19f), new Color(.41f,.46f,.29f), new Color(.75f,.69f,.57f), new Color(.23f,.26f,.29f)
+        };
+
+        internal static Color Finish(string facade, int style)
+        {
+            switch (facade)
+            {
+                case "brick": return Brick[style & 7];
+                case "render": return Render[style & 7];
+                case "concrete": return Masonry[style & 3];
+                case "stone": return Color.Lerp(Masonry[style & 3], new Color(.91f,.84f,.68f), .27f);
+                default: return new Color(.70f, .72f, .70f);
+            }
+        }
+
+        internal static Color Trim(int style) => Joinery[(style >> 3) & 7];
+
+        private static int Mix(int x, int z, int variant)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 73856093 ^ z * 19349663 ^ variant * 83492791);
+                h = (h ^ (h >> 16)) * 0x7feb352dU;
+                return (int)(h ^ (h >> 15));
+            }
+        }
+
+        internal static int Style(PropPlacement b)
+        {
+            bool grid = b.InteriorRevision == 3 && b.PoiId == "kesselmouth";
+            int Cell(float v) => (int)Math.Round(grid ? v : Math.Round((double)v, 3), MidpointRounding.AwayFromZero);
+            return Mix(Cell(b.Position.X), Cell(b.Position.Z), b.Variant & 7);
+        }
+
+        internal static int Style(BuildingPlan p)
+        {
+            if (!p.Id.StartsWith("cb|", StringComparison.Ordinal)) return p.FacadeTint;
+            // The same location field as CityBlockPlanId, including the fractional coordinates
+            // of authored blocks. Avoid splitting a string for each individual opening.
+            int start = p.Id.IndexOf('|', 3) + 1;
+            int Cell(int at)
+            {
+                int n = 0;
+                while (at < p.Id.Length && p.Id[at] >= '0' && p.Id[at] <= '9')
+                    n = n * 10 + p.Id[at++] - '0';
+                if (at + 1 < p.Id.Length && p.Id[at] == '.' && p.Id[at + 1] >= '5') n++;
+                return n;
+            }
+            return Mix(Cell(start), Cell(p.Id.IndexOf('_', start) + 1), p.FacadeTint);
+        }
+
+        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false)
+        {
+            float x = width * .5f, z = depth * .5f;
+            int profile = (style >> 6) & 3;
+            Color trim = Trim(style);
+            m.Color = trim;
+            if (!pitched && floors >= 10)
+            {
+                // Stepped mechanical penthouses, set back from the perimeter and above the lift.
+                float h = 3.2f + profile * 1.1f;
+                float side = Mathf.Min(width, depth) * .34f;
+                m.Box(Vector3.up * (top + h * .5f - .95f), new Vector3(side, h, side));
+                if (profile > 0)
+                {
+                    m.Color = Color.Lerp(trim, Color.white, .32f);
+                    m.Box(Vector3.up * (top + h - .4f), new Vector3(side * .74f, 1.1f, side * .74f));
+                }
+            }
+            if (skyline || floors < 2) return;
+            m.Color = trim;
+            // Small profiles below the eaves and around the front corners do not span glazing.
+            float lip = pitched ? top - .91f : top - .18f;
+            if (profile != 2) m.Box(new Vector3(0, lip, z + .064f), new Vector3(width + .19f, .19f, .18f));
+            for (int side = -1; side <= 1; side += 2)
+            {
+                float u = side * (x - .13f);
+                if (profile != 0 || floors > 4)
+                    m.Box(new Vector3(u, lip * .5f, z + .055f), new Vector3(.25f, lip, .14f));
+                if (floors >= 5)
+                    m.Box(new Vector3(side * (x + .055f), lip * .5f, -z + .18f), new Vector3(.14f, lip, .35f));
+            }
+            if (floors >= 8 && profile >= 2)
+            {
+                for (int f = 4; f < floors; f += 5)
+                    m.Box(new Vector3(0f, .27f + f * BuildingPlans.CityFloorHeight, z + .09f), new Vector3(width, .19f, .23f));
+            }
+        }
+    }
+}

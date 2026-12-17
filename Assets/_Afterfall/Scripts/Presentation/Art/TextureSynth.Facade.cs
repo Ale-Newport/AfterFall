@@ -18,7 +18,7 @@ namespace Afterfall.Presentation.Art
         public static SurfaceMaps FacadeConcrete(int n) => Facade(n, 2);
         public static SurfaceMaps FacadeStone(int n) => Facade(n, 3);
 
-        private static SurfaceMaps Facade(int n, int style)
+        internal static SurfaceMaps Facade(int n, int style, bool windows = true)
         {
             var c = new Canvas(n);
             c.Each((i, u, v) =>
@@ -86,18 +86,18 @@ namespace Afterfall.Presentation.Art
 
                 // Lintel and sill around the window.
                 bool inX = u > WinL - 0.02f && u < WinR + 0.02f;
-                if (inX && v > WinT && v < WinT + 0.045f)
+                if (windows && inX && v > WinT && v < WinT + 0.045f)
                 {
                     r = g = b = 0.8f;
                     h = 0.8f;
                 }
-                if (u > WinL - 0.035f && u < WinR + 0.035f && v < WinB && v > WinB - 0.03f)
+                if (windows && u > WinL - 0.035f && u < WinR + 0.035f && v < WinB && v > WinB - 0.03f)
                 {
                     r = g = b = 0.84f;
                     h = 0.9f;
                 }
                 // The window: a light frame, a mullion and transom, dark glass with a sky sheen.
-                if (u > WinL && u < WinR && v > WinB && v < WinT)
+                if (windows && u > WinL && u < WinR && v > WinB && v < WinT)
                 {
                     float lu = (u - WinL) / (WinR - WinL), lv = (v - WinB) / (WinT - WinB);
                     bool frame = lu < 0.035f || lu > 0.965f || lv < 0.035f || lv > 0.965f || MathF.Abs(lu - 0.5f) < 0.016f || MathF.Abs(lv - 0.7f) < 0.014f;

@@ -5,6 +5,7 @@ using Afterfall.Core;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace Afterfall.Presentation
 {
@@ -36,6 +37,26 @@ namespace Afterfall.Presentation
             SkipTo(gc, 15.5);
             Check(l.IsChunked && Mathf.Approximately(l.Size, 65536f), $"A new game in {l.RegionName}: {l.Size / 1000f:0} km across, {l.GeneratedChunkCount} chunks generated, {s.World.SeededChunks.Count} seeded, {s.World.ResourceNodes.Count} nodes, {s.World.Structures.Count} structures, {s.World.Zombies.Count} infected");
             Line($"Basin load: playable after {loaded:0.0} s");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-access") >= 0)
+            {
+                // This measures pedestrian clearance. Keep combat out of this isolated
+                // tour without changing any gameplay settings or the timed stress route.
+                RemoveZombies(gc);
+                var mill = l.EnsureChunk(0, 0).Streets.Single(r => r.FootOnly && r.Points[0].X == 209f);
+                yield return WalkAccess(gc, "millbrook", mill.Points.AsEnumerable().Reverse().ToArray(), 0f);
+                var bank = l.EnsureChunk(56, 83);
+                var junction = new Vec3(29009.73f, 0, 42654.25f);
+                var route = bank.Streets.Where(r => r.FootOnly && Vec3.DistanceXZ(junction, r.Points[0]) < 1)
+                    .OrderBy(r => r.Points.Last().X).First();
+                var home = BuildingPlans.PlaceCityBlock(bank.Blocks.OrderBy(b =>
+                    Vec3.DistanceXZ(b.Position, new Vec3(28952.22f, 0, 42682.89f))).First());
+                var door = home.Plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", System.StringComparison.Ordinal));
+                var porch = home.ToWorld(door.X, door.Z + 2f, 0);
+                Line($"Riverbank target {home.Plan.Id}, doorstep {porch.X:F2},{porch.Z:F2}");
+                yield return WalkAccess(gc, "riverbank", route.Points.Concat(new[] { l.Ground(porch.X, porch.Z) }).ToArray(), home.Yaw + 180f);
+                CheckFrontages(l.EnsureChunk(81, 95));
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-atlas") >= 0)
             {
                 yield return AtlasTour(gc);
@@ -144,6 +165,88 @@ namespace Afterfall.Presentation
             yield return CottageVisit(gc, l);
         }
 
+        // Compare finishes only within one family, outside the timed route. Expanding these
+        // plans must never influence the streaming measurements in the separate stress tour.
+        private void CheckFrontages(ChunkContent sector)
+        {
+            int houses = 0, mismatches = 0;
+            var old = new HashSet<(string, int)>();
+            var finishes = new HashSet<(string, Color)>();
+            var combinations = new HashSet<(string, Color, Color, int)>();
+            foreach (var b in sector.Blocks)
+            {
+                if (b.Kind != "city_semi") continue;
+                var plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                int style = Frontage.Style(b);
+                if (Frontage.Style(plan) != style) mismatches++;
+                houses++;
+                old.Add((plan.Facade, plan.FacadeTint));
+                Color tone = Frontage.Finish(plan.Facade, style);
+                finishes.Add((plan.Facade, tone));
+                combinations.Add((plan.Facade, tone, Frontage.Trim(style), (style >> 8) & 3));
+            }
+            Check(houses > 0 && mismatches == 0 && finishes.Count > old.Count,
+                $"Frontages in sector {sector.X},{sector.Z}: {houses} semi blocks, {old.Count} original finishes, {finishes.Count} current finishes, " +
+                $"{combinations.Count} finish/trim/window combinations, {mismatches} mismatches between merged and live styles");
+        }
+
+        private IEnumerator WalkAccess(GameController gc, string name, Vec3[] stops, float heading)
+        {
+            bool arrived = false;
+            yield return gc.TeleportTo(stops[0].ToUnity(), name, false, P(60f), () => arrived = true);
+            if (!arrived) { Check(false, $"Could not reach {name} footpath"); yield break; }
+            RemoveZombies(gc);
+            gc.CameraRig.Look(heading, 4f);
+            yield return Seconds(3f);
+            yield return Capture($"walk_{name}_approach");
+            for (int i = 1; i < stops.Length; i++)
+            {
+                const int all = NavMesh.AllAreas;
+                var path = new NavMeshPath();
+                float deadline = Time.realtimeSinceStartup + P(25f);
+                bool Route() => !gc.NavBaking &&
+                    NavMesh.SamplePosition(gc.Player.transform.position, out var start, 1.5f, all) &&
+                    NavMesh.SamplePosition(stops[i].ToUnity(), out var end, 1.5f, all) &&
+                    NavMesh.CalculatePath(start.position, end.position, all, path) &&
+                    path.status == NavMeshPathStatus.PathComplete;
+                while (!Route() && Time.realtimeSinceStartup < deadline) yield return null;
+                bool valid = Route();
+                Check(valid, $"{name} footpath leg {i} has a complete navigation path");
+                if (!valid) yield break;
+                deadline = Time.realtimeSinceStartup + P(45f);
+                foreach (var corner in path.corners)
+                {
+                    while (Time.realtimeSinceStartup < deadline)
+                    {
+                        var delta = Flat(corner - gc.Player.transform.position);
+                        if (gc.Session.Player.Vitals.IsDead)
+                        {
+                            gc.Player.SetScriptedMove(Vector2.zero, false);
+                            Check(false, $"Survivor died on {name} leg {i}");
+                            yield break;
+                        }
+                        if (delta.sqrMagnitude < .15f) break;
+                        gc.CameraRig.Look(Mathf.Atan2(delta.x, delta.z) * Mathf.Rad2Deg, 4f);
+                        gc.Player.SetScriptedMove(Vector2.up, false);
+                        yield return null;
+                    }
+                }
+                gc.Player.SetScriptedMove(Vector2.zero, false);
+                float distance = Flat(gc.Player.transform.position - stops[i].ToUnity()).magnitude;
+                Check(distance < 1.6f, $"Walked {name} leg {i}, {distance:F2} m from target");
+                if (distance >= 1.6f) yield break;
+                if (i + 1 < stops.Length)
+                {
+                    gc.CameraRig.Look(heading + 21f, -6f);
+                    yield return Seconds(.8f);
+                    yield return Capture($"walk_{name}_street");
+                }
+            }
+            gc.CameraRig.Look(heading, 2f);
+            yield return Seconds(1f);
+            yield return Capture($"walk_{name}_door");
+        }
+
         private IEnumerator CottageVisit(GameController gc, WorldLayout layout)
         {
             // The starting sectors can have been evicted during the regional circuit.
@@ -158,10 +261,17 @@ namespace Afterfall.Presentation
             bool arrived = false;
             yield return gc.TeleportTo(Point(1.4f, 4.4f), "Millbrook cottage", false, P(60f), () => arrived = true);
             if (!arrived) { Check(false, "Could not reach Millbrook cottage"); yield break; }
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cottage") >= 0)
+                RemoveZombies(gc);
             float deadline = Time.realtimeSinceStartup + P(45f);
             yield return Seconds(2f);
             while (gc.NavBaking && Time.realtimeSinceStartup < deadline) yield return null;
-            // Start inside the entrance. The outside door remains under its existing lock and interaction rules.
+            IEnumerator Walk(float x, float z)
+            {
+                yield return WalkToPoint(gc, Point(x, z).ToSim(), true);
+                float gap = Flat(gc.Player.transform.position - Point(x, z)).magnitude;
+                Check(gap < .35f, $"Cottage walk to {x:F2},{z:F2}, {gap:F2} m from target");
+            }
             bool PathTo(float x, float z)
             {
                 const int all = UnityEngine.AI.NavMesh.AllAreas;
@@ -173,14 +283,56 @@ namespace Afterfall.Presentation
             }
             Check(PathTo(-1.1f, -1.43f), "Millbrook cottage kitchen is reachable from the living room on the NavMesh");
             Check(PathTo(2.47f, -0.38f), "Millbrook cottage bedroom is reachable from the living room on the NavMesh");
-            gc.Player.Teleport(Point(1.38f, 0.92f));
+            yield return Walk(1.38f, .92f);
             gc.CameraRig.Look(home.Yaw + 180f, 14f);
             yield return Seconds(1.2f);
             yield return Capture("99z1_cottage_bedroom");
-            gc.Player.Teleport(Point(-1.04f, 1.32f));
+            yield return Walk(-1.04f, 1.32f);
             gc.CameraRig.Look(home.Yaw + 195f, 19f);
             yield return Seconds(1.2f);
             yield return Capture("99z2_cottage_kitchen");
+            string key = CottageBathroom.Key(home);
+            var door = gc.Session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == key + ":door");
+            var sink = gc.Session.World.Structures.Values.FirstOrDefault(o => o.SeedKey == key + ":basin");
+            Check(door != null && sink?.Storage != null, "Millbrook bathroom has a real door and a basin with usable storage");
+            if (door == null || sink == null) yield break;
+            // Start on the latch side, clear of the moving door. Use the normal collision controller.
+            yield return Walk(-.5f, .19f);
+            if (!door.DoorOpen) gc.Session.ToggleDoor(door.Id);
+            yield return Seconds(1.2f);
+            Check(door.DoorOpen && PathTo(-2.36f, 1.08f), "Bathroom has a complete path from the living room");
+            yield return Walk(-.87f, .86f);
+            gc.CameraRig.Look(home.Yaw - 90f, 23f);
+            yield return Seconds(.55f);
+            yield return Capture("99z3_bathroom_doorway");
+            yield return Walk(-2.38f, .85f);
+            var local = Quaternion.Inverse(turn) * (gc.Player.transform.position - home.Position.ToUnity());
+            Check(local.x < -2.04f && local.x > -3f && local.z > .05f && local.z < 1.7f,
+                $"Walked into Millbrook bathroom at {local.x:F2},{local.z:F2}");
+            gc.CameraRig.Look(home.Yaw - 78f, 37f);
+            yield return Seconds(.7f);
+            yield return Capture("99z3_bathroom");
+            gc.CameraRig.Look(home.Yaw - 137f, 24f);
+            yield return Seconds(.65f);
+            yield return Capture("99z4_shower");
+            yield return Walk(-2.67f, 2.06f);
+            gc.CameraRig.Look(home.Yaw - 90f, 36f);
+            yield return Seconds(.65f);
+            yield return Capture("99z5_basin");
+            // Supply one test item, then exercise the normal inventory access and transfer checks.
+            int before = sink.Storage.Count("bandage");
+            var bag = gc.Session.Player.Inventory;
+            bool supplied = bag.TryAdd("bandage", 1);
+            int slot = Enumerable.Range(0, bag.SlotCount).FirstOrDefault(i => bag.GetSlot(i).ItemId == "bandage");
+            var transfer = gc.Session.Transfer(bag.Id, slot, sink.Storage.Id, 1);
+            Check(supplied && transfer.Ok && sink.Storage.Count("bandage") == before + 1,
+                $"Stored a bandage from beside the basin, prompt {gc.CurrentPrompt}, transfer {transfer.Message}");
+            var saved = Afterfall.Persistence.SaveSerializer.Serialize(gc.Session.World, "bathroom", 1);
+            var restored = Afterfall.Persistence.SaveSerializer.Deserialize(saved, gc.Session.Content, new List<string>());
+            Check(restored.Structures.Values.Single(o => o.SeedKey == key + ":door").DoorOpen &&
+                restored.Structures.Values.Single(o => o.SeedKey == key + ":basin").Id == sink.Id &&
+                restored.Structures[sink.Id].Storage.Count("bandage") == before + 1,
+                "Bathroom basin identity, bandage and open door survived restore");
         }
 
         /// <summary>Inside the city's buildings: the central station, a block of flats and a supermarket.</summary>
@@ -509,9 +661,11 @@ namespace Afterfall.Presentation
             yield return Capture("atlas_flight_west");
         }
 
-        private IEnumerator WalkPlanPoint(GameController gc, PlacedPlan placed, float x, float z, bool align = false)
+        private IEnumerator WalkPlanPoint(GameController gc, PlacedPlan placed, float x, float z, bool align = false) =>
+            WalkToPoint(gc, placed.ToWorld(x, z, 0), align);
+
+        private IEnumerator WalkToPoint(GameController gc, Vec3 target, bool align)
         {
-            Vec3 target = placed.ToWorld(x, z, 0);
             float deadline = Time.realtimeSinceStartup + P(12f);
             while (Time.realtimeSinceStartup < deadline)
             {

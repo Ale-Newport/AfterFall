@@ -235,19 +235,6 @@ namespace Afterfall.Presentation
 
         private static M FacadeKey(BuildingPlan p) => new M(CitySurfaces.FacadeOf(p.Facade), Color.white, null, null, true);
 
-        /// <summary>The facade's colour (a vertex colour) for a building's finish and tint, shared with the far views.</summary>
-        public static Color FacadeTint(string facade, int tint)
-        {
-            switch (facade)
-            {
-                case "brick": return new[] { new Color(0.78f, 0.42f, 0.32f), new Color(0.86f, 0.72f, 0.52f), new Color(0.62f, 0.44f, 0.34f), new Color(0.74f, 0.48f, 0.36f), new Color(0.92f, 0.88f, 0.8f), new Color(0.66f, 0.34f, 0.26f), new Color(0.8f, 0.62f, 0.46f), new Color(0.88f, 0.82f, 0.72f) }[tint & 7];
-                case "render": return new[] { new Color(0.95f, 0.93f, 0.86f), new Color(0.9f, 0.86f, 0.72f), new Color(0.82f, 0.88f, 0.9f), new Color(0.94f, 0.84f, 0.8f), new Color(0.86f, 0.9f, 0.82f), new Color(0.98f, 0.96f, 0.92f), new Color(0.9f, 0.8f, 0.68f), new Color(0.84f, 0.84f, 0.86f) }[tint & 7];
-                case "concrete": return new[] { new Color(0.86f, 0.86f, 0.84f), new Color(0.78f, 0.79f, 0.8f), new Color(0.9f, 0.88f, 0.82f), new Color(0.72f, 0.74f, 0.76f) }[tint & 3];
-                case "stone": return new[] { new Color(0.92f, 0.88f, 0.78f), new Color(0.84f, 0.82f, 0.78f), new Color(0.88f, 0.84f, 0.72f), new Color(0.8f, 0.8f, 0.8f) }[tint & 3];
-                default: return new Color(0.7f, 0.72f, 0.7f);
-            }
-        }
-
         /// <summary>The parts of a city building's outside, redrawn one at a time as floors come and go.</summary>
         public enum ShellPart
         {
@@ -277,7 +264,7 @@ namespace Afterfall.Presentation
                 // A corrugated warehouse has no window-grid texture. Its unbuilt shell shares
                 // the real wall material until the streamed floor replaces it.
                 MeshBuilder f = kit[FacadeWalls(p) ? FacadeKey(p) : WallMaterial(p)];
-                f.Color = FacadeTint(p.Facade, p.FacadeTint);
+                f.Color = Frontage.Finish(p.Facade, Frontage.Style(p));
                 float ow = BuildingPlans.BayOffset(p.Width), od = BuildingPlans.BayOffset(p.Depth);
                 f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.forward, -ow);
                 f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(hx, 0f, -hz), y0, y1, Vector3.back, -ow);
@@ -511,8 +498,8 @@ namespace Afterfall.Presentation
         /// <summary>The outer face of a city building's wall piece in its facade texture (UVs from the building's corner, up from its base).</summary>
         private static void FacadeFace(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc)
         {
-            MeshBuilder f = kit[FacadeKey(p)];
-            f.Color = FacadeTint(p.Facade, p.FacadeTint);
+            MeshBuilder f = kit[new M(CitySurfaces.FacadeOf(p.Facade, openings: true), Color.white, null, null, true)];
+            f.Color = Frontage.Finish(p.Facade, Frontage.Style(p));
             float o = Outward(w), face = w.Thickness * 0.5f + 0.004f;
             if (w.AlongX)
             {
@@ -572,6 +559,40 @@ namespace Afterfall.Presentation
                 var transom = new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1 - 0.45f, V1 = pc.V1 - 0.4f };
                 WallBox(w, transom, 0f, 0.06f, out c, out s);
                 trim.Box(c, s);
+                if (w.Exterior && w.AlongX && Outward(w) > 0 && FacadeWalls(p) && p.InteriorRevision == 3 &&
+                    (p.Use == Programme.Standard || p.Use == Programme.Flats))
+                {
+                    int style = Frontage.Style(p);
+                    int profile = (style >> 8) & 3;
+                    float z = w.Thickness * .5f;
+                    void Detail(float u, float width, float y, float height, float offset, float depth)
+                    {
+                        var part = new Piece { U0 = u - width / 2, U1 = u + width / 2, V0 = y - height / 2, V1 = y + height / 2 };
+                        WallBox(w, part, z + offset, depth, out var at, out var size);
+                        trim.Box(at, size);
+                    }
+                    trim.Color = Frontage.Trim(style);
+                    Detail(o.Center, o.Width + .36f, pc.V1 + .105f, .19f, .063f, .15f);
+                    if (profile == 0 || profile == 3)
+                    {
+                        // Louvered shutters stay on the masonry to either side of the opening.
+                        for (int side = -1; side <= 1; side += 2)
+                        {
+                            float u = o.Center + side * (o.Width * .5f + .23f);
+                            Detail(u, .32f, (pc.V0 + pc.V1) / 2, pc.V1 - pc.V0, .046f, .08f);
+                            for (int i = 1; i <= 5; i++)
+                                Detail(u, .285f, Mathf.Lerp(pc.V0, pc.V1, i / 6f), .047f, .099f, .038f);
+                        }
+                    }
+                    if (profile >= 2 && w.Floor > 0)
+                    {
+                        // Shallow Juliet guards outside upper sills.
+                        Detail(o.Center, o.Width + .28f, pc.V0 - .07f, .1f, .17f, .35f);
+                        Detail(o.Center, o.Width + .22f, pc.V0 + .43f, .05f, .31f, .048f);
+                        for (int i = 0; i <= 8; i++)
+                            Detail(Mathf.Lerp(pc.U0 - .08f, pc.U1 + .08f, i / 8f), .032f, pc.V0 + .2f, .46f, .31f, .032f);
+                    }
+                }
             }
             else
             {
@@ -653,10 +674,13 @@ namespace Afterfall.Presentation
         private static void Roof(PlanKit kit, BuildingPlan p)
         {
             float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
+            int style = Frontage.Style(p);
+            if (FacadeWalls(p))
+                Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof);
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
-                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, p.FacadeTint, true);
+                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
                 return;
             }
             MeshBuilder tar = kit[Concrete];
@@ -669,14 +693,15 @@ namespace Afterfall.Presentation
             coping.Box(new Vector3(0f, cy, -hz + 0.15f), new Vector3(p.Width + 0.04f, 0.06f, 0.38f));
             coping.Box(new Vector3(hx - 0.15f, cy, 0f), new Vector3(0.38f, 0.06f, p.Depth));
             coping.Box(new Vector3(-hx + 0.15f, cy, 0f), new Vector3(0.38f, 0.06f, p.Depth));
-            // Rooftop plant: an air handler, a water tank and a stair-hatch box.
+            // Keep all plant inside the parapet. On high rises the penthouse encloses it.
+            if (p.Floors >= 10 && FacadeWalls(p)) return;
             MeshBuilder steel = kit[Steel];
-            steel.Color = new Color(0.85f, 0.85f, 0.85f, 1f);
-            steel.Box(new Vector3(3.5f, y + 0.6f, -2f), new Vector3(2.2f, 1.2f, 1.4f), null, 0.03f);
-            steel.Box(new Vector3(3.5f, y + 1.25f, -2f), new Vector3(1.6f, 0.1f, 1f));
-            kit[Wood].Color = new Color(0.8f, 0.8f, 0.8f, 1f);
-            kit[Wood].Box(new Vector3(-2.5f, y + 1.3f, 2.5f), new Vector3(1.8f, 2.4f, 1.8f), null, 0.04f);
-            kit[Brick].Box(new Vector3(-6.2f, y + 1.1f, -1.5f), new Vector3(3.0f, 2.2f, 3.0f), null, Bevel);
+            steel.Color = new Color(.85f, .85f, .85f);
+            var plant = new Vector3(hx * .4f, y + .65f, -hz * .3f);
+            steel.Box(plant, new Vector3(2.2f, 1.3f, 1.5f), null, .03f);
+            steel.Box(plant + Vector3.up * .7f, new Vector3(1.6f, .1f, 1f));
+            kit[Wood].Color = new Color(.8f, .8f, .8f);
+            kit[Wood].Box(new Vector3(-hx * .35f, y + 1.2f, hz * .25f), new Vector3(2.4f, 2.4f, 2.4f), null, .04f);
         }
 
         // Five columns per glyph. Combine adjacent pixels into flat strips in the existing
@@ -689,7 +714,9 @@ namespace Afterfall.Presentation
             {127,2,12,2,127}, {127,4,8,16,127}, {62,65,65,65,62}, {127,9,9,9,6},
             {62,65,81,33,94}, {127,9,25,41,70}, {38,73,73,73,50}, {1,1,127,1,1},
             {63,64,64,64,63}, {31,32,64,32,31}, {127,32,24,32,127}, {99,20,8,20,99},
-            {3,4,120,4,3}, {97,81,73,69,67}
+            {3,4,120,4,3}, {97,81,73,69,67},
+            {62,81,73,69,62}, {0,66,127,64,0}, {66,97,81,73,70}, {33,65,69,75,49}, {24,20,18,127,16},
+            {39,69,69,69,57}, {60,74,73,73,48}, {1,113,9,5,3}, {54,73,73,73,54}, {6,73,73,41,30}
         };
 
         private static void Lettering(PlanKit kit, string title, Vector3 centre, Vector3 facing, float pitch)
@@ -700,8 +727,9 @@ namespace Afterfall.Presentation
             Color white = new Color(1f, .98f, .89f);
             for (int i = 0; i < label.Length; i++)
             {
-                int index = label[i] - 'A';
-                if (index < 0 || index >= 26) continue;
+                int index = label[i] >= '0' && label[i] <= '9' ? label[i] - '0' + 26 :
+                    label[i] >= 'A' && label[i] <= 'Z' ? label[i] - 'A' : -1;
+                if (index < 0) continue;
                 for (int x = 0; x < 5; x++)
                 {
                     int column = LetterColumns[index, x];
@@ -801,22 +829,34 @@ namespace Afterfall.Presentation
                     WallBox(w, canopy, outward * (w.Thickness * 0.5f + 0.6f), 1.2f, out Vector3 c, out Vector3 s);
                     kit[Concrete].Color = new Color(0.9f, 0.9f, 0.9f, 1f);
                     kit[Concrete].Box(c, s, null, 0.02f);
-                    if (p.PitchedRoof && p.InteriorRevision == 3)
+                    if (FacadeWalls(p) && p.InteriorRevision == 3 && (p.Use == Programme.Standard || p.Use == Programme.Flats))
                     {
                         // Painted timber fascia and pilasters stand outside the clear opening.
-                        int variation = (p.FacadeTint + Mathf.FloorToInt(o.Center / 3.6f)) & 3;
+                        int style = Frontage.Style(p);
                         var timber = kit[Trim];
-                        timber.Color = variation == 0 ? new Color(.11f, .29f, .28f) :
-                            variation == 1 ? new Color(.48f, .18f, .11f) :
-                            variation == 2 ? new Color(.18f, .24f, .35f) : new Color(.55f, .46f, .29f);
+                        timber.Color = Frontage.Trim(style + 8 * Mathf.FloorToInt(o.Center / 3.6f));
+                        canopy.V0 -= .105f;
+                        canopy.V1 += .06f;
                         WallBox(w, canopy, outward * (w.Thickness * .5f + 1.205f), .055f, out c, out s);
                         timber.Box(c, s, null, .007f);
+                        Vector3 normal = (w.AlongX ? Vector3.forward : Vector3.right) * outward;
+                        Lettering(kit, p.Name, c + normal * .033f, normal, Mathf.Min(.031f, 2.28f / (6 * p.Name.Length)));
+                        canopy.V0 += .105f;
                         for (int side = -1; side <= 1; side += 2)
                         {
                             float u = o.Center + side * (o.Width / 2 + .16f);
                             var jamb = new Piece { U0 = u - .085f, U1 = u + .085f, V0 = p.FloorY(0), V1 = canopy.V0 };
                             WallBox(w, jamb, outward * (w.Thickness * .5f + .08f), .16f, out c, out s);
                             timber.Box(c, s, null, .012f);
+                            if (side == 1)
+                            {
+                                var plate = new Piece { U0 = u - .074f, U1 = u + .074f, V0 = 1.15f, V1 = 1.5f };
+                                WallBox(w, plate, outward * (w.Thickness * .5f + .188f), .065f, out c, out s);
+                                kit[Steel].Color = new Color(.63f,.61f,.54f);
+                                kit[Steel].Box(c, s, null, .008f);
+                                for (int i = 0; i < 3; i++)
+                                    kit[Porcelain].Box(c + Vector3.up * (i * .06f - .1f) + normal * .034f, new Vector3(.032f,.032f,.032f));
+                            }
                             jamb.V1 = jamb.V0 + .36f;
                             jamb.U0 -= .03f;
                             jamb.U1 += .03f;

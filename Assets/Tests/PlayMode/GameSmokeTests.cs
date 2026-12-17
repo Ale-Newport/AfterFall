@@ -91,6 +91,61 @@ namespace Afterfall.Tests.PlayMode
                 }
         }
 
+        [TestCase(0f, 24, 12)]
+        [TestCase(.03f, 96, 44)]
+        public void BoxFacesShareOnlyCoplanarVertices(float bevel, int vertices, int triangles)
+        {
+            var builder = new MeshBuilder();
+            var centre = new Vector3(7, 2, -3);
+            builder.Box(centre, new Vector3(3, 2, 1), Quaternion.Euler(8, 72, 0), bevel);
+            var mesh = builder.Build("Planar boxes");
+            try
+            {
+                var points = mesh.vertices;
+                var normals = mesh.normals;
+                var indices = mesh.triangles;
+                Assert.AreEqual(vertices, points.Length);
+                Assert.AreEqual(triangles * 3, indices.Length);
+                for (int i = 0; i < indices.Length; i += 3)
+                {
+                    var a = points[indices[i]];
+                    var b = points[indices[i + 1]];
+                    var c = points[indices[i + 2]];
+                    var n = Vector3.Cross(b - a, c - a).normalized;
+                    Assert.Greater(Vector3.Dot(n, a - centre), 0f);
+                    Assert.Greater(Vector3.Dot(n, normals[indices[i]]), .999f);
+                }
+            }
+            finally { Object.DestroyImmediate(mesh); }
+        }
+
+        [Test]
+        public void CottageDistanceViewRetainsRoofAndPhysicalFittings()
+        {
+            for (int i = 0; i < 4; i++)
+            {
+                var house = PropBuilder.Build(new PropPlacement
+                {
+                    Kind = "house", Size = new Afterfall.Core.Vec3(8, 3, 6), InteriorRevision = 3, Variant = i
+                });
+                try
+                {
+                    var lod = house.GetComponent<LODGroup>();
+                    var levels = lod.GetLODs();
+                    Assert.AreEqual(2, levels.Length);
+                    var proxy = levels[1].renderers.Single().GetComponent<MeshFilter>().sharedMesh;
+                    Assert.Greater(proxy.bounds.max.y, 4.5f);
+                    Assert.Greater(levels[0].renderers.Length, 1);
+                    Assert.Less(proxy.vertexCount, levels[0].renderers.Sum(r => r.GetComponent<MeshFilter>().sharedMesh.vertexCount));
+                    lod.ForceLOD(1);
+                    var solids = house.GetComponentsInChildren<Collider>();
+                    Assert.IsTrue(solids.Any(c => c.enabled && c.name == "Shower screen"));
+                    Assert.IsTrue(solids.Any(c => c.enabled && c.name == "Toilet"));
+                }
+                finally { Object.DestroyImmediate(house); }
+            }
+        }
+
         private static IEnumerator StartGame(int seed)
         {
             SceneManager.LoadScene(MainScene);

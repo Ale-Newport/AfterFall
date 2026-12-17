@@ -50,6 +50,8 @@ namespace Afterfall.Presentation
         private WorldLayout _layout;
         private Transform _root;
         private readonly Dictionary<string, Entry> _entries = new Dictionary<string, Entry>();
+        private readonly HashSet<string> _near = new HashSet<string>();
+        private readonly List<string> _gone = new List<string>();
         private float _scan;
 
         public int Count => _entries.Count;
@@ -101,18 +103,27 @@ namespace Afterfall.Presentation
             if (_gc == null || !_gc.Running || _gc.Player == null) return;
             Vector3 me = _gc.Player.transform.position.ToWorld();
 
-            // Plans made on workers become buildings; one floor (or a shell) is built per frame.
-            bool built = false;
+            // Many plans can finish together after an arrival. Integrate the closest one first.
+            Entry ready = null;
+            float nearest = DropRadius;
             foreach (Entry e in _entries.Values)
             {
-                if (e.Planning != null && e.Planning.IsCompleted)
-                {
-                    e.Placed = e.Planning.Result;
-                    e.Planning = null;
-                    Create(e);
-                }
-                if (built || e.Root == null || e.Leaving) continue;
-                built = Step(e);
+                if (e.Leaving || e.Planning == null || !e.Planning.IsCompleted) continue;
+                float distance = Distance(me, e.Block);
+                if (distance >= nearest) continue;
+                nearest = distance;
+                ready = e;
+            }
+            if (ready != null)
+            {
+                ready.Placed = ready.Planning.Result;
+                ready.Planning = null;
+                Create(ready);
+            }
+            else
+            {
+                foreach (Entry e in _entries.Values)
+                    if (e.Root != null && !e.Leaving && Step(e)) break;
             }
 
             _scan -= Time.unscaledDeltaTime;
@@ -125,7 +136,8 @@ namespace Afterfall.Presentation
         {
             // Blocks near the survivor, in the chunks around them.
             int cx = WorldLayout.ChunkOf(me.x), cz = WorldLayout.ChunkOf(me.z);
-            var near = new HashSet<string>();
+            var near = _near;
+            near.Clear();
             for (int z = cz - 1; z <= cz + 1; z++)
                 for (int x = cx - 1; x <= cx + 1; x++)
                 {
@@ -133,6 +145,9 @@ namespace Afterfall.Presentation
                     if (c == null) continue;
                     foreach (PropPlacement b in c.Blocks)
                     {
+                        // Conservative even at 45 degrees. Skip the inverse rotation for distant parcels.
+                        float limit = DropRadius + (b.Size.X + b.Size.Z) * .5f;
+                        if (Mathf.Abs(me.x - b.Position.X) > limit || Mathf.Abs(me.z - b.Position.Z) > limit) continue;
                         if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
                         float d = Distance(me, b);
                         if (d > DropRadius) continue;
@@ -146,7 +161,8 @@ namespace Afterfall.Presentation
                     }
                 }
 
-            var gone = new List<string>();
+            var gone = _gone;
+            gone.Clear();
             foreach (Entry e in _entries.Values)
             {
                 if (!near.Contains(e.Id) && !e.Leaving)

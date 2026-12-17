@@ -341,6 +341,14 @@ namespace Afterfall.Presentation
             view.Def = def;
             view.BuiltComplete = s.IsComplete;
             view.CacheParts();
+            // Tiny seeded storage is behind walls for most of its 350 m lifetime. Only
+            // cull its renderers. Keep the inventory, collision and navigation unchanged.
+            if (!s.PlayerBuilt && s.DefId.StartsWith("loot_", System.StringComparison.Ordinal))
+            {
+                var lod = go.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(.016f, go.GetComponentsInChildren<Renderer>()) });
+                lod.RecalculateBounds();
+            }
             if (s.IsComplete && def.BlocksMovement && def.Category != BuildingCategory.WorldProp) AddObstacles(go, def);
             _structures[s.Id] = view;
         }

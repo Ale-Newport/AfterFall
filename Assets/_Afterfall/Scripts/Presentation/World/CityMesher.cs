@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
         {
             internal Kit Kit;
             internal MeshBuilder Sky;
-            internal readonly List<(Vector3 Pos, Quaternion Rot, Vector3 Size)> Colliders = new List<(Vector3, Quaternion, Vector3)>();
+            internal readonly List<(Vector3 Pos, Quaternion Rot, Vector3 Size, bool Enabled)> Colliders = new List<(Vector3, Quaternion, Vector3, bool)>();
             internal Vector3 Origin;
             internal string Name;
         }
@@ -100,21 +100,24 @@ namespace Afterfall.Presentation
             foreach (PropPlacement p in c.Blocks)
             {
                 if (!BuildingPlans.IsCityBlock(p.Kind)) continue;
-                if (exclude != null && exclude.Count > 0 && exclude.Contains(BuildingPlans.CityBlockPlanId(p))) continue;
+                // Retain the slot even when a real building replaces this proxy. The chunk's
+                // deterministic block order lets subsequent rebuilds reuse all physics objects.
+                bool draw = exclude == null || exclude.Count == 0 || !exclude.Contains(BuildingPlans.CityBlockPlanId(p));
                 BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(p);
                 Afterfall.Core.Vec3 o = BuildingPlans.CityOrigin(p, shape);
                 var pos = new Vector3(o.X, o.Y, o.Z) - prep.Origin;
                 Quaternion rot = Quaternion.Euler(0f, p.Yaw, 0f);
+                prep.Colliders.Add((pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth), draw));
+                if (!draw) continue;
                 kit.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
-                Exterior(kit, shape, p.Position.X * 7.1f + p.Position.Z * 3.3f);
-                prep.Colliders.Add((pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth)));
+                Exterior(kit, shape, Frontage.Style(p), p.Position.X * 7.1f + p.Position.Z * 3.3f);
             }
             foreach (RoadPath r in c.Streets) StreetFurniture(kit, r, prep.Origin);
             return prep;
         }
 
         /// <summary>A city building's outside in its own frame (origin at the middle of its base, front +Z).</summary>
-        private static void Exterior(Kit kit, BuildingPlans.CityShape s, float seedF)
+        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, float seedF)
         {
             int seed = Mathf.Abs((int)seedF);
             float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
@@ -122,7 +125,7 @@ namespace Afterfall.Presentation
             if (face != null)
             {
                 MeshBuilder f = kit[face];
-                f.Color = PlanBuilder.FacadeTint(s.Facade, s.Tint);
+                f.Color = Frontage.Finish(s.Facade, style);
                 float ow = BuildingPlans.BayOffset(s.Width), od = BuildingPlans.BayOffset(s.Depth);
                 f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), -0.75f, top, Vector3.forward, -ow);
                 f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(hx, 0f, -hz), -0.75f, top, Vector3.back, -ow);
@@ -147,9 +150,10 @@ namespace Afterfall.Presentation
                     }
                 }
             }
+            Frontage.Accents(kit[Wood], style, s.Width, s.Depth, top, s.Floors, s.PitchedRoof);
             if (s.PitchedRoof)
             {
-                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], s.Width, s.Depth, top, s.HippedRoof, s.Tint, true);
+                HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
                 return;
             }
             // The roof: membrane, coping on the parapet, and some plant.
@@ -162,13 +166,12 @@ namespace Afterfall.Presentation
             coping.Box(new Vector3(0f, top + 0.03f, -hz + 0.15f), new Vector3(s.Width + 0.04f, 0.06f, 0.36f));
             coping.Box(new Vector3(hx - 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
             coping.Box(new Vector3(-hx + 0.15f, top + 0.03f, 0f), new Vector3(0.36f, 0.06f, s.Depth));
-            if (s.Floors >= 3)
+            if (s.Floors >= 3 && s.Floors < 10)
             {
                 MeshBuilder m = kit[Paint];
                 m.Color = Tone(new Color(0.7f, 0.72f, 0.72f), 0.9f);
                 m.Box(new Vector3(hx * 0.4f, s.RoofY + 0.65f, -hz * 0.3f), new Vector3(2.2f, 1.3f, 1.5f));
                 m.Box(new Vector3(-hx * 0.35f, s.RoofY + 1.2f, hz * 0.25f), new Vector3(2.4f, 2.4f, 2.4f));
-                if (s.Floors >= 12) m.Box(new Vector3(0f, s.RoofY + 1.6f, 0f), new Vector3(Mathf.Min(6f, s.Width * 0.3f), 3.2f, Mathf.Min(6f, s.Depth * 0.3f)));
             }
         }
 
@@ -311,12 +314,55 @@ namespace Afterfall.Presentation
                 Afterfall.Core.Vec3 o = BuildingPlans.CityOrigin(p, shape);
                 var pos = new Vector3(o.X, o.Y, o.Z) - prep.Origin;
                 mb.Matrix = Matrix4x4.TRS(pos, Quaternion.Euler(0f, p.Yaw, 0f), Vector3.one);
-                mb.Color = Tone(PlanBuilder.FacadeTint(shape.Facade, shape.Tint), 0.72f);
+                int style = Frontage.Style(p);
+                mb.Color = Tone(Frontage.Finish(shape.Facade, style), 0.72f);
                 float h = shape.TotalHeight;
                 mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
-                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, shape.Tint, false);
+                if (shape.PitchedRoof) HouseRoof.Build(mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
+                else if (shape.Floors >= 10)
+                    Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true);
             }
             return prep;
+        }
+
+        // Separate lifetime from the meshes. Only the exclusions can change until this
+        // descriptor leaves the detail radius. Never detach the modifier from its children.
+        internal sealed class Obstacles
+        {
+            private readonly GameObject _root;
+            private readonly BoxCollider[] _boxes;
+
+            public Obstacles(Prepared prep, Transform parent)
+            {
+                _root = new GameObject("Block colliders");
+                _root.transform.SetParent(parent, false);
+                _root.transform.localPosition = prep.Origin;
+                Shapes.NotWalkable(_root);
+                _boxes = new BoxCollider[prep.Colliders.Count];
+                for (int i = 0; i < _boxes.Length; i++)
+                {
+                    var spec = prep.Colliders[i];
+                    var block = new GameObject("B");
+                    block.transform.SetParent(_root.transform, false);
+                    block.transform.SetLocalPositionAndRotation(spec.Pos, spec.Rot);
+                    var box = block.AddComponent<BoxCollider>();
+                    box.size = spec.Size;
+                    box.enabled = spec.Enabled;
+                    _boxes[i] = box;
+                }
+                Shapes.SetLayerRecursive(_root, Layers.Prop);
+            }
+
+            public void Apply(Prepared prep)
+            {
+                for (int i = 0; i < _boxes.Length; i++)
+                {
+                    bool active = prep.Colliders[i].Enabled;
+                    if (_boxes[i].enabled != active) _boxes[i].enabled = active;
+                }
+            }
+
+            public void Release() => Object.Destroy(_root);
         }
 
         /// <summary>Turns prepared geometry into meshes, renderers and colliders under <paramref name="parent"/> (main thread).</summary>
@@ -325,24 +371,7 @@ namespace Afterfall.Presentation
             var root = new GameObject(prep.Name);
             root.transform.SetParent(parent, false);
             root.transform.localPosition = prep.Origin; // under the world anchor
-            if (prep.Kit != null)
-            {
-                prep.Kit.Spawn(root.transform, "City", true);
-                if (prep.Colliders.Count > 0)
-                {
-                    var colliders = new GameObject("Colliders").transform;
-                    colliders.SetParent(root.transform, false);
-                    Shapes.NotWalkable(colliders.gameObject);
-                    foreach ((Vector3 pos, Quaternion rot, Vector3 size) in prep.Colliders)
-                    {
-                        var col = new GameObject("B");
-                        col.transform.SetParent(colliders, false);
-                        col.transform.localPosition = pos;
-                        col.transform.localRotation = rot;
-                        col.AddComponent<BoxCollider>().size = size;
-                    }
-                }
-            }
+            prep.Kit?.Spawn(root.transform, "City", true);
             if (prep.Sky != null && prep.Sky.VertexCount > 0) Shapes.Mesh(root.transform, "Skyline", prep.Sky.Build("skyline"), Skyline, Vector3.zero, null, false);
             Shapes.SetLayerRecursive(root, Layers.Prop);
             return root;

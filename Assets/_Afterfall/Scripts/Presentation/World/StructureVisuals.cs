@@ -29,7 +29,7 @@ namespace Afterfall.Presentation
         {
             Color color = Conversions.ParseColor(def.Color, new Color(0.6f, 0.55f, 0.48f));
             bool col = solidColliders && ghost == null;
-            int variant = ghost != null ? 0 : VariantAt(root.position);
+            int variant = ghost != null ? 0 : VariantAt(root.position.ToWorld());
             StructurePart[] parts = MeshFactory.StructureModel("structure:" + def.Id, ghost != null, variant, k => Model(k, def, color));
             Instantiate(root, parts, ghost);
             if (col) Colliders(root, def);

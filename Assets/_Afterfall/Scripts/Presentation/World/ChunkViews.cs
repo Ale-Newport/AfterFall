@@ -24,6 +24,7 @@ namespace Afterfall.Presentation
         private sealed class View
         {
             public GameObject Props, Detail, Skyline;
+            public CityMesher.Obstacles Obstacles;
             public Task<CityMesher.Prepared> Pending;
             public bool PendingDetail;
 
@@ -52,6 +53,11 @@ namespace Afterfall.Presentation
         private Transform _root;
         private readonly Dictionary<long, View> _views = new Dictionary<long, View>();
         private readonly List<(long Key, GameObject Owner, PropPlacement Prop)> _propQueue = new List<(long, GameObject, PropPlacement)>();
+        // A teleport can make several dozen descriptors eligible at once. Queue keys, never
+        // retain whole chunks here. Count both workers and completed meshes awaiting upload.
+        private const int MaxCityJobs = 3;
+        private int _cityJobs;
+        private readonly List<(float Distance, long Key)> _cityQueue = new List<(float, long)>();
         private Vector3 _propFocus;
         private float _scan;
         private GameObject _far;
@@ -106,11 +112,23 @@ namespace Afterfall.Presentation
                 if (v.Pending == null || !v.Pending.IsCompleted) continue;
                 CityMesher.Prepared prep = v.Pending.Result;
                 v.Pending = null;
+                _cityJobs--;
+                ChunkContent.FromKey(kv.Key, out int x, out int z);
+                if (Distance(f, x, z) > (v.PendingDetail ? CityDetailDrop : SkylineDrop)) continue;
                 if (v.PendingDetail)
                 {
+                    // A more recent exclusion list may have arrived while regenerating the
+                    // mesh. Never acknowledge the old version to a departing building.
+                    if (v.Dirty && v.Detail != null)
+                    {
+                        _cityQueue.Add((Distance(f, x, z), kv.Key));
+                        continue;
+                    }
                     // A rebuild replaces the old mesh only now that the new one is ready (no gap).
                     if (v.Detail != null) DestroyMeshes(v.Detail);
                     v.Detail = CityMesher.Finish(prep, _root);
+                    if (v.Obstacles == null) v.Obstacles = new CityMesher.Obstacles(prep, _root);
+                    else v.Obstacles.Apply(prep);
                     v.Version++;
                     MarkNavDirty(kv.Key);
                     if (v.Skyline != null) DestroyMeshes(v.Skyline);
@@ -135,9 +153,43 @@ namespace Afterfall.Presentation
             }
 
             _scan -= Time.unscaledDeltaTime;
-            if (_scan > 0f) return;
-            _scan = 0.4f;
-            Scan(f);
+            if (_scan <= 0f)
+            {
+                _scan = 0.4f;
+                Scan(f);
+            }
+            StartCityJobs(f);
+        }
+
+        private void StartCityJobs(Vector3 focus)
+        {
+            while (_cityJobs < MaxCityJobs && _cityQueue.Count != 0)
+            {
+                int last = _cityQueue.Count - 1;
+                long key = _cityQueue[last].Key;
+                _cityQueue.RemoveAt(last);
+                if (!_views.TryGetValue(key, out View v) || v.Pending != null) continue;
+                ChunkContent.FromKey(key, out int x, out int z);
+                float d = Distance(focus, x, z);
+                if (d >= SkylineRadius) continue;
+                ChunkContent c = _layout.GetChunk(x, z);
+                if (c == null) continue;
+                if (d < CityDetailRadius)
+                {
+                    if (v.Detail != null && !v.Dirty) continue;
+                    v.PendingDetail = true;
+                    v.Dirty = false;
+                    HashSet<string> skip = Excluded?.Invoke(key);
+                    v.Pending = Task.Run(() => CityMesher.PrepareDetailed(c, skip));
+                }
+                else
+                {
+                    if (v.Detail != null || v.Skyline != null) continue;
+                    v.PendingDetail = false;
+                    v.Pending = Task.Run(() => CityMesher.PrepareSkyline(c));
+                }
+                _cityJobs++;
+            }
         }
 
         private void Scan(Vector3 f)
@@ -152,6 +204,7 @@ namespace Afterfall.Presentation
                 });
             _layout.IntegrateReady(6);
 
+            _cityQueue.Clear();
             int detailed = 0, sky = 0, props = 0;
             bool addedProps = false;
             ForChunks(f, SkylineDrop, (x, z, d) =>
@@ -167,22 +220,11 @@ namespace Afterfall.Presentation
                     foreach (PropPlacement p in c.Props) _propQueue.Add((c.Key, v.Props, p));
                     addedProps = true;
                 }
-                if (c.Blocks.Count > 0 && v.Pending == null)
-                {
-                    if (d < CityDetailRadius && (v.Detail == null || v.Dirty))
-                    {
-                        v.PendingDetail = true;
-                        v.Dirty = false;
-                        HashSet<string> skip = Excluded != null ? new HashSet<string>(Excluded(c.Key)) : null;
-                        v.Pending = Task.Run(() => CityMesher.PrepareDetailed(c, skip));
-                    }
-                    else if (d >= CityDetailRadius && d < SkylineRadius && v.Detail == null && v.Skyline == null)
-                    {
-                        v.PendingDetail = false;
-                        v.Pending = Task.Run(() => CityMesher.PrepareSkyline(c));
-                    }
-                }
+                if (c.Blocks.Count == 0 || v.Pending != null || d >= SkylineRadius) return;
+                if (d < CityDetailRadius ? v.Detail == null || v.Dirty : v.Detail == null && v.Skyline == null)
+                    _cityQueue.Add((d, c.Key));
             });
+            _cityQueue.Sort((a, b) => b.Distance.CompareTo(a.Distance));
 
             if (_propQueue.Count > 0 && (addedProps || (f - _propFocus).sqrMagnitude > 64f * 64f))
             {
@@ -211,6 +253,8 @@ namespace Afterfall.Presentation
                 {
                     DestroyMeshes(v.Detail);
                     v.Detail = null;
+                    v.Obstacles.Release();
+                    v.Obstacles = null;
                 }
                 if (v.Skyline != null && (d > SkylineDrop || v.Detail != null))
                 {

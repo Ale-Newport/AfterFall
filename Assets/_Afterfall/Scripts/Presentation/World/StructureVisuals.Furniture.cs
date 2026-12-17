@@ -27,8 +27,21 @@ namespace Afterfall.Presentation
             k.Group("Leaf", new Vector3(x0, 0f, 0f));
             if (entrance)
             {
-                Color steel = Paint(new Color(0.34f, 0.4f, 0.42f));
+                Color steel = k.Variant == 0 ? Paint(.36f, .51f, .49f) :
+                    k.Variant == 1 ? Paint(.64f, .32f, .22f) :
+                    k.Variant == 2 ? Paint(.30f, .43f, .58f) : Paint(.61f, .51f, .34f);
                 k.Span(S.Paint, new Vector3(x0, 0.02f, -t * 0.5f), new Vector3(x1, h, t * 0.5f), steel, 0.008f);
+                // The kick plate and the two lower panels turn with the door.
+                for (int face = -1; face <= 1; face += 2)
+                {
+                    float z = face * (t * .5f + .006f);
+                    k.Span(S.Metal, new Vector3(x0 + .05f, .04f, z - .005f), new Vector3(x1 - .05f, .19f, z + .005f), T(.72f));
+                    for (int n = 0; n < 2; n++)
+                    {
+                        float l = x0 + .095f + n * w * .5f;
+                        k.Span(S.Paint, new Vector3(l, .29f, z - .011f), new Vector3(l + w * .5f - .19f, .85f, z + .011f), steel * 1.18f, .008f);
+                    }
+                }
                 // Wired-glass panel and a push bar.
                 k.Span(S.Glass, new Vector3(x0 + w * 0.25f, 1.15f, -t * 0.5f - 0.003f), new Vector3(x1 - w * 0.25f, h - 0.25f, t * 0.5f + 0.003f), T(0.9f));
                 k.Span(S.Metal, new Vector3(x0 + 0.12f, 0.98f, t * 0.5f), new Vector3(x1 - 0.1f, 1.04f, t * 0.5f + 0.06f), T(0.8f), 0.01f);

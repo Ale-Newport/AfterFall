@@ -489,15 +489,24 @@ namespace Afterfall.Presentation
             }
             var roads = Array.ConvertAll(candidates, list => list?.ToArray() ?? Array.Empty<Segment>());
 
-            Parallel.For(0, res, z =>
+            // TerrainStreamer already runs two background tiles. Limit each paint to
+            // two independent stripes so a teleport cannot fan out across the whole pool.
+            // Rows share neither weights nor writes. Each texel uses its original inputs.
+            const int stripes = 2;
+            Parallel.For(0, stripes, stripe =>
             {
                 var w = new float[layers];
-                for (int x = 0; x < res; x++)
+                int end = (stripe + 1) * res / stripes;
+                for (int z = stripe * res / stripes; z < end; z++)
                 {
-                    float wx = ox + x * cell, wz = oz + z * cell;
-                    Array.Clear(w, 0, layers);
-                    PaintTexel(layout, seed, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w);
-                    map.Set(x, z, w);
+                    float wz = oz + z * cell;
+                    for (int x = 0; x < res; x++)
+                    {
+                        float wx = ox + x * cell;
+                        Array.Clear(w, 0, layers);
+                        PaintTexel(layout, seed, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w);
+                        map.Set(x, z, w);
+                    }
                 }
             });
             return map;
