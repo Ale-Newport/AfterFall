@@ -380,6 +380,7 @@ namespace Afterfall.Presentation
             root.transform.localPosition = prep.Origin; // under the world anchor
             prep.Kit?.Spawn(root.transform, "City", true);
             if (prep.Sky != null && prep.Sky.VertexCount > 0) Shapes.Mesh(root.transform, "Skyline", prep.Sky.Build("skyline"), Skyline, Vector3.zero, null, false);
+            StreamedMeshes.TakeOwnership(root);
             Shapes.SetLayerRecursive(root, Layers.Prop);
             return root;
         }

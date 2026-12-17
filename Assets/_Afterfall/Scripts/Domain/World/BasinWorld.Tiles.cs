@@ -8,6 +8,30 @@ namespace Afterfall.Domain.World
     {
         private const int CoarseStep = 4;
 
+        // A tile reader can outlive a paint or an overview render. Share only scratch
+        // arrays here, never the heights returned to TiledHeightField. One owner per
+        // in-flight build, with at most two idle sets retained by this layout.
+        private sealed class TileScratch
+        {
+            public float[] Coarse, Rough, Done, Weight, Elevation;
+
+            public void ResetRoads(int count)
+            {
+                if (Done == null || Done.Length != count)
+                {
+                    Done = new float[count];
+                    Weight = new float[count];
+                    Elevation = new float[count];
+                    return;
+                }
+                Array.Clear(Done, 0, count);
+                Array.Clear(Weight, 0, count);
+                Array.Clear(Elevation, 0, count);
+            }
+        }
+
+        private readonly Stack<TileScratch> _tileScratch = new Stack<TileScratch>(2);
+
         /// <summary>
         /// Full-detail heights of one 512 m tile: the coarse ground on a 4 m grid, upsampled, with fine
         /// detail by biome (rocky in the mountains, none in the city), then village pads, roads, river
@@ -23,10 +47,30 @@ namespace Afterfall.Domain.World
                         heights[j * res + i] = _coast.Height(ox + i * cell, oz + j * cell);
                 return;
             }
+            TileScratch scratch;
+            lock (_tileScratch) scratch = _tileScratch.Count == 0 ? new TileScratch() : _tileScratch.Pop();
+            try
+            {
+                FillTile(ox, oz, res, cell, heights, scratch);
+            }
+            finally
+            {
+                lock (_tileScratch)
+                    if (_tileScratch.Count < 2) _tileScratch.Push(scratch);
+            }
+        }
+
+        private void FillTile(float ox, float oz, int res, float cell, float[] heights, TileScratch scratch)
+        {
             float size = (res - 1) * cell;
             int cres = (int)(size / CoarseStep) + 1;
-            var coarse = new float[cres * cres];
-            var rough = new float[cres * cres];
+            if (scratch.Coarse == null || scratch.Coarse.Length != cres * cres)
+            {
+                scratch.Coarse = new float[cres * cres];
+                scratch.Rough = new float[cres * cres];
+            }
+            var coarse = scratch.Coarse;
+            var rough = scratch.Rough;
             for (int j = 0; j < cres; j++)
                 for (int i = 0; i < cres; i++)
                 {
@@ -62,7 +106,7 @@ namespace Afterfall.Domain.World
             }
 
             StampPads(ox, oz, res, cell, heights);
-            float[] roadDone = StampRoads(ox, oz, res, cell, heights);
+            float[] roadDone = StampRoads(ox, oz, res, cell, heights, scratch);
             StampRivers(ox, oz, res, cell, heights, roadDone);
             StampLakes(ox, oz, res, cell, heights, roadDone);
             for (int i = 0; i < heights.Length; i++) heights[i] = Math.Max(0f, Math.Min(MaxHeight - 1f, heights[i]));
@@ -110,10 +154,9 @@ namespace Afterfall.Domain.World
         }
 
         /// <summary>Presses every road near the tile into the ground (heights averaged where roads meet); returns how firmly roads hold each cell.</summary>
-        private float[] StampRoads(float ox, float oz, int res, float cell, float[] h)
+        private float[] StampRoads(float ox, float oz, int res, float cell, float[] h, TileScratch scratch)
         {
             float size = (res - 1) * cell;
-            var done = new float[res * res];
             var seen = new HashSet<int>();
             int x0 = (int)Math.Floor((ox - 30f) / SegCell), x1 = (int)Math.Floor((ox + size + 30f) / SegCell);
             int z0 = (int)Math.Floor((oz - 30f) / SegCell), z1 = (int)Math.Floor((oz + size + 30f) / SegCell);
@@ -123,9 +166,10 @@ namespace Afterfall.Domain.World
                     if (_segIndex.TryGetValue(((long)xc << 32) ^ (uint)zc, out List<int> list))
                         foreach (int id in list)
                             if (seen.Add(id)) segs.Add(id);
-            if (segs.Count == 0) return done;
-            var sumW = new float[h.Length];
-            var sumWH = new float[h.Length];
+            if (segs.Count == 0) return null;
+            scratch.ResetRoads(res * res);
+            float[] done = scratch.Done;
+            float[] sumW = scratch.Weight, sumWH = scratch.Elevation;
             foreach (int id in segs)
             {
                 Seg s = _segs[id];
@@ -168,7 +212,7 @@ namespace Afterfall.Domain.World
                         {
                             if (InBlock(x, z)) return;
                             float d = WorldLayout.DistanceToSegmentXZ(x, z, s.A, s.B, out float t);
-                            if (d > reach || (d > half + 13f && roadDone[i] > 0.5f)) return;
+                            if (d > reach || (d > half + 13f && roadDone != null && roadDone[i] > 0.5f)) return;
                             float level = s.A.Y + (s.B.Y - s.A.Y) * t;
                             float bed = level - depth * S(half, half * 0.3f, d) - 0.4f;
                             float beyond = Math.Max(0f, d - half - 6f);
@@ -191,7 +235,7 @@ namespace Afterfall.Domain.World
                 ForCells(ox, oz, res, cell, lake.Center.X - reach, lake.Center.Z - reach, lake.Center.X + reach, lake.Center.Z + reach, (i, x, z) =>
                 {
                     float dist = Vec3.DistanceXZ(new Vec3(x, 0, z), lake.Center);
-                    if (dist > reach || (dist > lake.Radius + 8f && roadDone[i] > 0.5f)) return;
+                    if (dist > reach || (dist > lake.Radius + 8f && roadDone != null && roadDone[i] > 0.5f)) return;
                     float d = dist / lake.Radius;
                     float beyond = Math.Max(0f, dist - lake.Radius - 30f);
                     float target = d < 1f ? lake.Level - 0.6f - Math.Min(9f, lake.Radius * 0.012f) * (1f - d * d) : lake.Level + 0.5f + (dist - lake.Radius) * 0.25f + beyond * beyond * 0.02f;

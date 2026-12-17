@@ -342,11 +342,35 @@ namespace Afterfall.Presentation
             _surface.navMeshData.position = _worldRoot.position;
             var sw = System.Diagnostics.Stopwatch.StartNew();
             _navOp = UpdateNavigation();
-            SlowestNavStartMs = Mathf.Max(SlowestNavStartMs, (float)sw.Elapsed.TotalMilliseconds);
+            float ms = (float)sw.Elapsed.TotalMilliseconds;
+            SlowestNavStartMs = Mathf.Max(SlowestNavStartMs, ms);
+            RecordStreamingTime(ms);
         }
 
         /// <summary>The longest the main thread spent starting a NavMesh rebake (collecting its sources), in ms (performance checks).</summary>
         public float SlowestNavStartMs { get; set; }
+
+        // Spreading work within each streamer still allows all streamers to hit
+        // their limits in the same Update. Give navigation and ground priority.
+        private int _integrationFrame = -1;
+        private float _integrationMs;
+
+        internal void RecordStreamingTime(float milliseconds)
+        {
+            if (_integrationFrame != Time.frameCount)
+            {
+                _integrationFrame = Time.frameCount;
+                _integrationMs = 0;
+            }
+            _integrationMs += milliseconds;
+        }
+
+        internal bool DeferScenery(ref bool deferred)
+        {
+            // Never defer twice in a row, even during a continuous arrival burst.
+            deferred = !deferred && _integrationFrame == Time.frameCount && _integrationMs >= 1.5f;
+            return deferred;
+        }
 
         private void Subscribe()
         {

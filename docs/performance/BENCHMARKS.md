@@ -1,5 +1,66 @@
 # Reconstruction benchmarks
 
+## Frame pacing and scene changes
+
+December 17, 2026. The [reproduction steps](../TESTING.md#frame-pacing-and-editor-shutdown) use Unity 6000.3.28f1, macOS IL2CPP on Apple M2 Max, Metal, High at 1920 × 1080 windowed, three job workers, patience 2 and survival seed 20261107. Both ad hoc signed players start with a separate save directory. The control is a fresh run of d5b9146 on this machine. Earlier measurements below were taken under different host load.
+
+### Original basin
+
+Two circuits enter Foundry Tower, the terminal, a residential block and the market, using identical parcel 3 building keys, ground floors, room counts and navigation checks. P95 and P99 are medians of eight four-second windows. Worst is the single longest frame in those windows. Unity and texture memory are the largest samples in MiB. The floor, terrain and navigation start columns are cumulative maxima in ms and include work outside the windows. Load starts at the world switch.
+
+| Player | VSync / cap | Load s | P95 ms | P99 ms | Worst ms | Unity | Textures | Floor ms | Terrain ms | Nav ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| d5b9146 | 1 / 120 | 2.7 | 8.85 | 13.65 | 18.6 | 730 | 609 | 19.57 | 11.28 | 4.98 |
+| Intermediate | 1 / 120 | 8.1 | 8.70 | 8.90 | 30.7 | 625 | 609 | 5.05 | 11.61 | 3.95 |
+| Final | 1 / 120 | 4.5 | 12.35 | 15.45 | 32.7 | 625 | 609 | 11.39 | 6.91 | 6.17 |
+| d5b9146 repeat | 1 / 120 | 3.3 | 12.45 | 17.00 | 31.1 | 703 | 609 | 19.90 | 11.74 | 13.96 |
+| Final repeat | 1 / 120 | 4.8 | 9.20 | 12.15 | 20.5 | 629 | 609 | 10.80 | 7.79 | 3.60 |
+| d5b9146 | 0 / −1 | 2.8 | 3.65 | 4.85 | 24.7 | 761 | 609 | 10.43 | 12.49 | 7.20 |
+| Intermediate | 0 / −1 | 2.7 | 16.60 | 19.80 | 25.6 | 623 | 609 | 10.89 | 15.39 | 4.67 |
+| Final | 0 / −1 | 5.0 | 8.10 | 19.05 | 41.6 | 622 | 609 | 13.42 | 9.29 | 5.23 |
+| d5b9146 repeat | 0 / −1 | 3.3 | 11.15 | 19.05 | 24.9 | 703 | 609 | 4.97 | 13.88 | 4.13 |
+| Final repeat | 0 / −1 | 7.5 | 18.00 | 20.10 | 32.0 | 629 | 609 | 6.15 | 10.59 | 5.89 |
+
+The intermediate build still uploaded a whole height field at once. Its worst normal frame was at Foundry Tower on the first entry. Unity attributed its longest terrain stage to the height import. Stage peaks and frame peaks are independent measures. They can occur at different times.
+
+The first final run reduced the terrain peak by 39% with VSync and 26% uncapped. Peak sampled Unity memory fell by 105 and 139 MiB respectively. The texture counter did not change. Both loads were slower and the worst frames increased in both modes in this comparison. The 32.7 ms frame occurred at the terminal. In the uncapped tower window the longest frame was 41.6 ms and the largest interval from Update to LateUpdate was 39.01 ms. No single terrain step accounts for that interval. The one-minute load averages at launch for control and final were 5.99 and 10.77 in normal mode and 4.80 and 19.21 uncapped. The variation motivated consecutive control and final runs per mode.
+
+In the consecutive VSync pair the repeated final run improved median P99 by 4.85 ms and peak sampled memory by 74 MiB. Load increased by 1.5 seconds. The one-minute load average was 17.29 for the control and 15.95 for the final player at launch. It fell to 10.16 by the end of the latter run. This variation prevents attributing the whole difference to code changes.
+
+In the uncapped repeat, peak sampled Unity memory again fell by 74 MiB and the maximum terrain step fell from 13.88 to 10.59 ms. P99 increased by 1.05 ms, the maximum frame increased by 7.1 ms and initial loading took 4.2 seconds longer. The one-minute load averages at launch were 10.16 and 13.31 respectively. The repeat confirms reduced terrain integration peaks and sampled Unity memory in both modes. It does not establish a general improvement in frame time or startup.
+
+### Kessel Coast
+
+The coast1 world switch took 0.6 seconds in the control and intermediate runs and 0.7 seconds in the final run. The drive follows the same 1,814 m highway in a sedan. The road probe samples the detailed terrain 100 m ahead while travelling at 20 km/h or faster.
+
+| Player | Frames | P50 ms | P95 ms | P99 ms | Resident / probes |
+|---|---:|---:|---:|---:|---:|
+| d5b9146 | 18,154 | 8.4 | 9.0 | 10.2 | 17,873 / 17,873 |
+| Intermediate | 18,167 | 8.3 | 8.8 | 9.6 | 17,898 / 17,898 |
+| Final | 18,039 | 8.3 | 9.1 | 11.3 | 17,774 / 17,774 |
+
+All three runs reached within 1 m of the endpoint, retained 100% body condition and had the detailed sector 100 m beyond the stopped sedan. The final run's P99 was 1.1 ms higher than the control. These observations apply to the measured route.
+
+The four transport trips also applied 62 terrain tiles in each of the intermediate and final players. The largest measured stage fell from 12.97 ms to 5.45 ms. These functional checks overlapped with Unity Editor activity and are separate from the timed runs. The final application's [room and furniture checks](../world/COVERAGE.md#kessel-coast-coast1) returned the same results as d5b9146.
+
+### Allocation and fidelity checks
+
+A serial .NET probe used the production layout, a 160² warm-up and a 2,048² overview, then a 1,024² local map. The original basin used origin (40448, 28160), the coast (1024, 3072). GC.GetAllocatedBytesForCurrentThread measured the following deltas around Render. They cover that calling thread only.
+
+| Local raster | d5b9146 bytes | Revised bytes |
+|---|---:|---:|
+| Basin, first local render including height work | 65,520,368 | 23,653,096 |
+| Coast, first local render including height work | 19,990,288 | 19,990,288 |
+| Either, cached heights and reusable output on the revised path | 4,194,408 | 80 |
+
+SHA-256 matched for both local maps and 12 full height arrays across the two assemblies. The visual biome approximation on the original basin had mean absolute error 0.0000020 and maximum 0.0066686 over 411,588 normalized channel comparisons in six sectors. Discrete coastal ground cover is unchanged.
+
+### Process shutdown
+
+The Editor and the standalone application have different runtimes. A separate empty project with no scripts and an empty package manifest emitted three `may have been prematurely finalized` messages with three workers at exit on 6000.3.28f1. Two launches of the same control on 6000.3.31f1 emitted three and four. All three exited with code 0. The string is present in the Editor’s libmonobdwgc-2.0.dylib. The public [Unity Mono source](https://github.com/Unity-Technologies/mono/blob/unity-main/mono/utils/hazard-pointer.c#L175-L185) emits this warning on a missing thread ID. The reproduction isolates a path independent of game code. It cannot identify the origin of every individual thread. The project remains on the pinned release. No log filtering or engine modifications were applied.
+
+The final native build step recorded five thread warnings in the Editor. Focused EditMode recorded four and PlayMode recorded fourteen, including domain reload. There were no JobTempAlloc warnings in these Editor processes. All 18 reviewed standalone processes (ten district loops, three coastal drives, four coastal checks and one standard tour) reached shutdown with zero recorded tour errors, JobTempAlloc messages or early thread finalization warnings. This includes ten runs with the final player. The standard tour used 1600 × 900 and default worker settings. It exercises saves and scene changes, and is excluded from the paired frame results.
+
 ## Coastal traffic and interior access
 
 December 17, 2026. The [scripted runs](../TESTING.md#kessel-coast-and-native-player) use Unity 6000.3.28f1, macOS IL2CPP, Metal on Apple M2 Max, High at 1920 × 1080 windowed, three job workers and patience 2. All start from survival seed 20261107. The legacy route uses the original basin, parcel 3, cottages1/links1. Coast uses the 10,240 m coast1 survey. Each player process gets a separate save folder. The new runs use the same ad hoc signed application for both maps.

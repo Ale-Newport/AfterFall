@@ -237,9 +237,11 @@ namespace Afterfall.Domain.World
         /// With <paramref name="parallel"/> off it uses only the calling thread (the game renders on one
         /// low-priority thread so it never competes with the frame).
         /// </summary>
-        public static byte[] Render(WorldLayout layout, MapFeatures features, float x0, float z0, float x1, float z1, int width, int height, bool parallel = true, System.Threading.CancellationToken cancellation = default)
+        public static byte[] Render(WorldLayout layout, MapFeatures features, float x0, float z0, float x1, float z1, int width, int height, bool parallel = true, System.Threading.CancellationToken cancellation = default, byte[] reuse = null)
         {
-            var px = new byte[width * height * 4];
+            int bytes = checked(width * height * 4);
+            // A successful render writes every channel of every pixel before drawing features.
+            var px = reuse != null && reuse.Length == bytes ? reuse : new byte[bytes];
             float sx = (x1 - x0) / width, sz = (z1 - z0) / height;
             float water = layout.WaterLevel;
             float maxH = layout.MaxHeight;

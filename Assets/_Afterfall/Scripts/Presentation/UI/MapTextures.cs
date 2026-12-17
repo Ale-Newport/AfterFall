@@ -71,9 +71,21 @@ namespace Afterfall.Presentation.UI
 
         private volatile byte[] _detailPixels;
         private Vector2 _detailPending;
-        private bool _detailBusy;
+        private volatile bool _detailBusy;
+        private byte[] _detailSpare;
         private int _detailChunks = -1;
         private float _detailNext;
+
+        public static bool MovedBeyondDetail(Vec3 p, Vector2 origin, float size)
+        {
+            Vector2 centre = new Vector2(origin.x + DetailSize * 0.5f, origin.y + DetailSize * 0.5f);
+            // Near a map edge the clamped detail texture cannot be centred on the player.
+            // Compare reachable centres so a stationary player never requests the same map in a loop.
+            float half = DetailSize * .5f;
+            float cx = Mathf.Clamp(p.X, half, size - half);
+            float cz = Mathf.Clamp(p.Z, half, size - half);
+            return Mathf.Abs(cx - centre.x) > DetailRecenter || Mathf.Abs(cz - centre.y) > DetailRecenter;
+        }
 
         private void UpdateDetail()
         {
@@ -89,11 +101,11 @@ namespace Afterfall.Presentation.UI
                 Detail.SetPixelData(done, 0);
                 Detail.Apply(true, false);
                 DetailOrigin = _detailPending;
+                _detailSpare = done;
             }
             if (_detailBusy) return;
             Vec3 p = _world.Player.Position;
-            Vector2 centre = new Vector2(DetailOrigin.x + DetailSize * 0.5f, DetailOrigin.y + DetailSize * 0.5f);
-            bool moved = Detail == null || Mathf.Abs(p.X - centre.x) > DetailRecenter || Mathf.Abs(p.Z - centre.y) > DetailRecenter;
+            bool moved = Detail == null || MovedBeyondDetail(p, DetailOrigin, layout.Size);
             // Also redraw when new chunks near the survivor have been generated (their streets and buildings).
             if (!moved && (layout.ChunkVersion == _detailChunks || Time.realtimeSinceStartup < _detailNext)) return;
             _detailNext = Time.realtimeSinceStartup + 8f;
@@ -104,11 +116,13 @@ namespace Afterfall.Presentation.UI
             _detailPending = new Vector2(x0, z0);
             _detailBusy = true;
             int n = (int)DetailSize;
+            byte[] spare = _detailSpare;
+            _detailSpare = null;
             _detail = System.Threading.Tasks.Task.Run(() =>
             {
                 try
                 {
-                    _detailPixels = MapRasterizer.Render(layout, features, x0, z0, x0 + DetailSize, z0 + DetailSize, n, n, false, _stop.Token);
+                    _detailPixels = MapRasterizer.Render(layout, features, x0, z0, x0 + DetailSize, z0 + DetailSize, n, n, false, _stop.Token, spare);
                 }
                 catch (Exception e)
                 {

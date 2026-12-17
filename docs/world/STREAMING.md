@@ -1,5 +1,19 @@
 # World streaming
 
+## Frame pacing and resource lifetime
+
+A 513 × 513 terrain upload uses three 171-row calls to [SetHeightsDelayLOD](https://docs.unity3d.com/6000.3/Documentation/ScriptReference/TerrainData.SetHeightsDelayLOD.html) on separate frames. Each tile owns a row cursor and shares the main thread's temporary band. Other resolutions use one call. SyncHeightmap follows on its own frame. The streamer only publishes the renderer, collider and navigation update after all weights are present. Abandoning an upload discards the unpublished data.
+
+Terrain and navigation record elapsed main-thread time in the active frame. City chunks and interior construction can yield when 1.5 ms has already been spent on these tasks. Each can defer at most once in succession. Operations already in progress run to completion. The floor builder checks the clock after each mesh group and every four colliders, targeting 1.25 ms. It leaves activation, seeding and replacing the facade for the following frame. Until then the complete previous shell remains visible. This scheduling has no representation in a save.
+
+City detail and skyline meshes, individual floor and shell meshes, and far tree cells belong to their generated roots. StreamedMeshes uploads those meshes and releases their CPU copies. Physics uses separate colliders. Destruction of a root also releases the mesh objects on a scene change. A pending floor which has never been enabled needs explicit cancellation. Cached props and shared materials stay outside this ownership boundary.
+
+The local map hands its 4 MiB pixel buffer back to the next writer after Texture2D has copied the data. A cancelled render is never published. Recentering compares both coordinates to the reachable centre, which lies at least 512 m inside the world. An avatar standing against a boundary previously requested the same image after each upload.
+
+Four adjacent samples inside the same height tile share one lookup. The original sampler handles shared borders and out-of-bounds coordinates. The original basin keeps up to two idle sets of temporary relief and road accumulation arrays per layout. Road weights are cleared before reuse. A roadless sector needs no road arrays. Published height tiles never enter this pool.
+
+Outside the original 2 km region, terrain paint on the large basin interpolates broad biome weights on a 4 m grid using two rolling rows per worker. Height, slope, water, noise, roads, paint markings and stamps are still sampled at texel positions. The compact coast keeps its original discrete land cover. RGBA32 control textures receive packed pixels directly. Other formats retain Unity's channel conversion.
+
 ## Coastal terrain and scene lifetime
 
 At startup the loading coroutine polls prepared tiles and publishes one Unity stage per frame. A requested destination can start a dedicated paint without depending on queued facade tasks. Initial paints and destination paints avoid nested parallel work. Coastal control maps use 512 texels per side. The rasteriser indexes road candidates in 16-texel cells by their individual reach. The narrow-phase test observes the same limit. This matters near wide aprons. A separate retained layer set for the original region avoids recreating paving and paint as the player crosses the 2 km boundary.

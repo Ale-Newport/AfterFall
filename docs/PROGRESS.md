@@ -1,5 +1,17 @@
 # Progress log
 
+## December 17, 2026 · ASTRA 3 terrain uploads and scene cleanup
+
+[Frame pacing measurements](performance/BENCHMARKS.md#frame-pacing-and-scene-changes) compare the signed macOS build with d5b9146 at the same eight district entries and on the same coastal drive. The [streamer](world/STREAMING.md#frame-pacing-and-resource-lifetime) now spreads height imports across frames. It gives ground and navigation priority over new props and interiors. Generated meshes release CPU data and follow their owners through scene changes. The local map reuses its output and stops recentering against an unreachable position at world edges.
+
+In the consecutive VSync comparison the median per-stop P99 fell from 17.00 to 12.15 ms, maximum sampled Unity memory fell from 703 to 629 MiB, and initial loading increased from 3.3 to 4.8 seconds. The first comparison showed worse frame peaks in both modes. Frame delays remain, especially during district changes. The coast drive found detailed terrain at 100 m in all 17,774 eligible samples.
+
+The final macOS IL2CPP application is `Builds/macOS/ASTRA3-Fluid/AFTERFALL.app`. The matching locally signed ZIP has SHA-256 `fedb98245ae005781b4dc37061e6836f5b989091b2fc70fe6e2f97e1ca240f07`. Open `Mediciones.html` in that directory to inspect individual stops. New Game → Kessel Coast (10 km) → World seed 20261107 reproduces the drive. The original basin remains a separate selection. Save mapping, content IDs, the coastline, room plans and world version 3 are unchanged.
+
+Checks passed for 502 .NET cases, 11 selected Unity EditMode cases and all 25 PlayMode cases. The PlayMode suite compared every imported height at 513² and 257² against a one-shot upload. In the packaged coastal player the open-door capsule census reproduced the previous 49,137 room routes byte for byte, with 5,997 entrances across 3,407 buildings. Interaction rays reached 76,918 furniture colliders. These tests check physical reach with isolated plans. They do not use every furniture action with a live character. Bus, ferry, rail and air services moved and completed passenger and freight checks. A separate standard tour at 1600 × 900 recorded 139 captures and no errors. Two reloads retained the settlement and vehicle checks. The original save directory passed its before and after comparison.
+
+The Editor still emits a Mono thread finalization warning. The local `Unity-Mono-cierre.zip` contains empty reproductions with both 6000.3.28f1 and 6000.3.31f1. Neither the Editor installation nor the project version was changed. See [diagnostics and reproduction](TESTING.md#frame-pacing-and-editor-shutdown).
+
 ## December 17, 2026 · ASTRA 3 coastal traffic and access
 
 New Game → Kessel Coast (10 km) → World seed 20261107 → Start reproduces the compact world. Both landscapes stay on world version 3. Existing saves keep their original content IDs. The old basin retains its roads, cargo facilities and parcel layout. The scheduled vehicles and complete building census below apply to the coast.

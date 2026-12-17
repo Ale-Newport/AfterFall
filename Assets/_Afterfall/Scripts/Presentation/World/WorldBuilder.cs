@@ -580,15 +580,20 @@ namespace Afterfall.Presentation
             void Rows(int start, int end)
             {
                 var w = new float[layers];
+                // Each writer owns two rows. The coast has its own discrete land-cover cells.
+                var fields = layout.Chunks is BasinWorld basin && !basin.IsCoast &&
+                    (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && size == TileSize
+                    ? new PaintBiomes(basin, ox, oz) : null;
                 for (int z = start; z < end; z++)
                 {
                     if (abandoned?.Invoke() == true) return;
                     float wz = oz + z * cell;
+                    fields?.BeginRow(wz);
                     for (int x = 0; x < res; x++)
                     {
                         float wx = ox + x * cell;
                         Array.Clear(w, 0, layers);
-                        PaintTexel(layout, seed, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w);
+                        PaintTexel(layout, seed, roads[(z / block) * across + x / block], stamps, x, z, wx, wz, w, fields);
                         map.Set(x, z, w);
                     }
                 }
@@ -604,7 +609,73 @@ namespace Afterfall.Presentation
             return map;
         }
 
-        private static void PaintTexel(WorldLayout layout, int seed, Segment[] segs, Stamps stamps, int sx, int sz, float x, float z, float[] w)
+        /// <summary>
+        /// Interpolate the broad biome colours only. Relief, road edges, snow slope,
+        /// water, noise and surface stamps still use the original texel positions.
+        /// The 4 m lattice aligns on tile edges. Scratch stays on the paint worker.
+        /// </summary>
+        public sealed class PaintBiomes
+        {
+            private const int Step = 4, Cells = (int)TileSize / Step;
+            private readonly BasinWorld _basin;
+            private readonly float _x, _z;
+            private BiomeSample[] _lo = new BiomeSample[Cells + 1], _hi = new BiomeSample[Cells + 1];
+            private int _row = -2;
+            private float _tz;
+
+            public PaintBiomes(BasinWorld basin, float x, float z)
+            {
+                _basin = basin;
+                _x = x;
+                _z = z;
+            }
+
+            private void Fill(BiomeSample[] target, int row)
+            {
+                float z = _z + row * Step;
+                for (int i = 0; i <= Cells; i++) target[i] = _basin.Biome(_x + i * Step, z);
+            }
+
+            public void BeginRow(float z)
+            {
+                float f = Mathf.Clamp((z - _z) / Step, 0, Cells);
+                int row = Mathf.Min((int)f, Cells - 1);
+                _tz = f - row;
+                if (row == _row) return;
+                if (row == _row + 1) (_lo, _hi) = (_hi, _lo);
+                else Fill(_lo, row);
+                Fill(_hi, row + 1);
+                _row = row;
+            }
+
+            public BiomeSample Sample(float x)
+            {
+                float f = Mathf.Clamp((x - _x) / Step, 0, Cells);
+                int i = Mathf.Min((int)f, Cells - 1);
+                float tx = f - i, tz = _tz;
+                ref BiomeSample a = ref _lo[i], b = ref _lo[i + 1], c = ref _hi[i], d = ref _hi[i + 1];
+                float Blend(float p, float q, float r, float s)
+                {
+                    float lo = p + tx * (q - p);
+                    return lo + tz * (r + tx * (s - r) - lo);
+                }
+                return new BiomeSample
+                {
+                    Forest = Blend(a.Forest, b.Forest, c.Forest, d.Forest),
+                    Farm = Blend(a.Farm, b.Farm, c.Farm, d.Farm),
+                    Moor = Blend(a.Moor, b.Moor, c.Moor, d.Moor),
+                    Marsh = Blend(a.Marsh, b.Marsh, c.Marsh, d.Marsh),
+                    Mountain = Blend(a.Mountain, b.Mountain, c.Mountain, d.Mountain),
+                    Badlands = Blend(a.Badlands, b.Badlands, c.Badlands, d.Badlands),
+                    Beach = Blend(a.Beach, b.Beach, c.Beach, d.Beach),
+                    City = Blend(a.City, b.City, c.City, d.City),
+                    Snow = Blend(a.Snow, b.Snow, c.Snow, d.Snow),
+                    Lakes = Blend(a.Lakes, b.Lakes, c.Lakes, d.Lakes)
+                };
+            }
+        }
+
+        private static void PaintTexel(WorldLayout layout, int seed, Segment[] segs, Stamps stamps, int sx, int sz, float x, float z, float[] w, PaintBiomes biomes)
         {
             float h = layout.HeightAt(x, z);
             float slope = layout.Height.SlopeDegrees(x, z);
@@ -654,7 +725,7 @@ namespace Afterfall.Presentation
 
             // Only the valley and Greater Millbrook use these local ground stamps.
             if (!basinGround) PaintPoi(layout, x, z, n2, n3, n4, w);
-            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(basin, layout, x, z, h, slope, water, n1, n2, n3, n4, w) : 0f;
+            float snow = layout.Chunks is BasinWorld basin ? PaintBiome(biomes?.Sample(x) ?? basin.Biome(x, z), x, z, h, slope, water, n1, n2, n3, n4, w) : 0f;
 
             // Objects standing on the ground.
             Over(w, TerrainSurfaces.Meadow, stamps.Grass[si]);
@@ -768,9 +839,8 @@ namespace Afterfall.Presentation
         /// and bare rock in the Scar, heather and peat on the moor, mud and reeds in the marsh, a patchwork
         /// of ploughed, ripe and grazed fields on the farmland, and worn urban ground in Kesselmouth.
         /// </summary>
-        private static float PaintBiome(BasinWorld basin, WorldLayout layout, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w)
+        private static float PaintBiome(BiomeSample b, float x, float z, float h, float slope, float water, float n1, float n2, float n3, float n4, float[] w)
         {
-            BiomeSample b = basin.Biome(x, z);
             if (b.Forest > 0.05f) Over(w, TerrainSurfaces.ForestFloor, Smooth(0.05f, 0.5f, b.Forest) * 0.6f);
             if (b.Farm > 0.05f)
             {
@@ -1115,7 +1185,9 @@ namespace Afterfall.Presentation
         public void Upload(TerrainData data, int index)
         {
             Texture2D control = data.GetAlphamapTexture(index);
-            control.SetPixels32(_maps[index]);
+            // Color32 is RGBA in memory. Bypass conversion only for that exact texture format.
+            if (control.format == TextureFormat.RGBA32) control.SetPixelData(_maps[index], 0);
+            else control.SetPixels32(_maps[index]);
             control.Apply(true, false);
         }
     }

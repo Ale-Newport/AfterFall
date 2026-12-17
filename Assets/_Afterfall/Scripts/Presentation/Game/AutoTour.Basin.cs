@@ -1071,7 +1071,8 @@ namespace Afterfall.Presentation
                 yield return MeasureFrames(shot, 4f);
                 Line($"Streaming {shot} {gc.TerrainTiles.LoadedTiles} tiles resident, {gc.TerrainTiles.PaintingTiles} painting, " +
                     $"{System.GC.CollectionCount(0) - collections} managed collections in sample, floor peak {gc.CityBuildings.SlowestFloorMs:F2} ms");
-                Line($"Terrain {shot} {gc.TerrainTiles.AppliedTiles} activated, peak stage {gc.TerrainTiles.MaxUploadMs:F2} ms, longest navigation start {gc.SlowestNavStartMs:F2} ms");
+                Line($"Floor breakdown {shot}: {gc.CityBuildings.SlowestFloor}");
+                Line($"Terrain {shot} {gc.TerrainTiles.AppliedTiles} activated, peak stage {gc.TerrainTiles.MaxUploadMs:F2} ms, longest navigation start {gc.SlowestNavStartMs:F2} ms, costliest step {gc.TerrainTiles.SlowestStage}");
             }
         }
 

@@ -15,6 +15,19 @@ namespace Afterfall.Tests
         private static MapFeatures Features => _features ?? (_features = MapFeatures.Build(Layout));
 
         [Test]
+        public void RecycledDetailPixelsMatchAFreshRasterAfterCancellation()
+        {
+            var pixels = MapRasterizer.Render(Layout, Features, 0, 0, 128, 128, 128, 128);
+            Assert.IsNull(MapRasterizer.Render(Layout, Features, 0, 0, 128, 128, 128, 128,
+                false, new System.Threading.CancellationToken(true), pixels));
+            var expected = MapRasterizer.Render(Layout, Features, 192, 192, 320, 320, 128, 128);
+            var actual = MapRasterizer.Render(Layout, Features, 192, 192, 320, 320, 128, 128, false, reuse: pixels);
+            Assert.AreSame(pixels, actual);
+            CollectionAssert.AreEqual(expected, actual);
+            Assert.AreNotSame(pixels, MapRasterizer.Render(Layout, Features, 0, 0, 32, 32, 32, 32, reuse: pixels));
+        }
+
+        [Test]
         public void WorldToScreen_RoundTrips_AtAnyRotation()
         {
             foreach (float rot in new[] { 0f, 37f, 90f, 180f, 271.5f })

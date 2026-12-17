@@ -40,11 +40,12 @@ namespace Afterfall.Presentation
             public Task<PlanBuilder.FloorWork> Prep;
             public GameObject Pending;
             public int Slices;
+            public bool Prepared;
             public float SlowestSlice;
         }
 
         /// <summary>Main-thread time per frame for making a floor's objects (ms).</summary>
-        public const float SliceBudgetMs = 3f;
+        public const float SliceBudgetMs = 1.25f;
 
         private GameController _gc;
         private WorldLayout _layout;
@@ -53,6 +54,7 @@ namespace Afterfall.Presentation
         private readonly HashSet<string> _near = new HashSet<string>();
         private readonly List<string> _gone = new List<string>();
         private float _scan;
+        private bool _deferred;
 
         public int Count => _entries.Count;
         public int BuiltFloors
@@ -101,6 +103,9 @@ namespace Afterfall.Presentation
         private void Update()
         {
             if (_gc == null || !_gc.Running || _gc.Player == null) return;
+            _scan -= Time.unscaledDeltaTime;
+            if (_gc.DeferScenery(ref _deferred)) return;
+            double started = Time.realtimeSinceStartupAsDouble;
             Vector3 me = _gc.Player.transform.position.ToWorld();
 
             // Many plans can finish together after an arrival. Integrate the closest one first.
@@ -126,10 +131,12 @@ namespace Afterfall.Presentation
                     if (e.Root != null && !e.Leaving && Step(e)) break;
             }
 
-            _scan -= Time.unscaledDeltaTime;
-            if (_scan > 0f) return;
-            _scan = 0.25f;
-            Scan(me);
+            if (_scan <= 0f)
+            {
+                _scan = 0.25f;
+                Scan(me);
+            }
+            _gc.RecordStreamingTime((float)((Time.realtimeSinceStartupAsDouble - started) * 1000));
         }
 
         private void Scan(Vector3 me)
@@ -266,7 +273,7 @@ namespace Afterfall.Presentation
             foreach (KeyValuePair<int, GameObject> kv in e.Floors)
                 if (e.Ride < 0 && (kv.Key < e.WantFrom || kv.Key > e.WantTo))
                 {
-                    DestroyBuilt(kv.Value);
+                    Destroy(kv.Value);
                     e.Floors.Remove(kv.Key);
                     Reshell(e);
                     return true;
@@ -281,11 +288,16 @@ namespace Afterfall.Presentation
                     return false;
                 }
                 PlanBuilder.FloorWork work = e.Prep.Result;
-                var slice = System.Diagnostics.Stopwatch.StartNew();
-                bool whole = PlanBuilder.Realize(e.Pending.transform, work, SliceBudgetMs);
-                e.Slices++;
-                e.SlowestSlice = Mathf.Max(e.SlowestSlice, (float)slice.Elapsed.TotalMilliseconds);
-                if (whole) Finish(e, work);
+                // Activation, seeding and the facade replacement have a frame of their own.
+                // Keep the old shell until all floor objects are ready to show together.
+                if (e.Prepared) Finish(e, work);
+                else
+                {
+                    var slice = System.Diagnostics.Stopwatch.StartNew();
+                    e.Prepared = PlanBuilder.Realize(e.Pending.transform, work, SliceBudgetMs);
+                    e.Slices++;
+                    e.SlowestSlice = Mathf.Max(e.SlowestSlice, (float)slice.Elapsed.TotalMilliseconds);
+                }
                 return true;
             }
             // The floor in the middle of the range (the survivor's, or a lift's destination) first.
@@ -295,6 +307,7 @@ namespace Afterfall.Presentation
                 int f = mid + (k % 2 == 0 ? k / 2 : -(k + 1) / 2);
                 if (f < e.WantFrom || f > e.WantTo || e.Floors.ContainsKey(f)) continue;
                 e.Building = f;
+                e.Prepared = false;
                 e.Slices = 0;
                 e.SlowestSlice = 0f;
                 e.Pending = new GameObject($"Floor {f}");
@@ -314,6 +327,7 @@ namespace Afterfall.Presentation
             BuildingPlan plan = e.Placed.Plan;
             int f = e.Building;
             GameObject go = e.Pending;
+            StreamedMeshes.TakeOwnership(go);
             AddLifts(go.transform, e, f);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             go.SetActive(true);
@@ -365,13 +379,13 @@ namespace Afterfall.Presentation
             }
             if (from != e.From || e.Below == null)
             {
-                if (e.Below != null) DestroyBuilt(e.Below);
+                if (e.Below != null) Destroy(e.Below);
                 e.Below = Part(e, PlanBuilder.ShellPart.Below, from, to);
                 e.From = from;
             }
             if (to != e.To || e.Above == null)
             {
-                if (e.Above != null) DestroyBuilt(e.Above);
+                if (e.Above != null) Destroy(e.Above);
                 e.Above = Part(e, PlanBuilder.ShellPart.Above, from, to);
                 e.To = to;
             }
@@ -382,6 +396,7 @@ namespace Afterfall.Presentation
             var go = new GameObject("Shell " + part);
             go.transform.SetParent(e.Root.transform, false);
             PlanBuilder.BuildShellPart(go.transform, e.Placed.Plan, part, from, to);
+            StreamedMeshes.TakeOwnership(go);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             return go;
         }
@@ -409,6 +424,13 @@ namespace Afterfall.Presentation
             }
         }
 
+        private void OnDestroy()
+        {
+            // Unity skips OnDestroy for objects which have never been active.
+            foreach (var entry in _entries.Values)
+                if (entry.Pending != null) CancelBuild(entry);
+        }
+
         private static void DestroyBuilt(GameObject go)
         {
             foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>(true)) Destroy(mf.sharedMesh);
@@ -418,7 +440,8 @@ namespace Afterfall.Presentation
         private void Remove(string id)
         {
             if (!_entries.TryGetValue(id, out Entry e)) return;
-            if (e.Root != null) DestroyBuilt(e.Root);
+            if (e.Pending != null) CancelBuild(e);
+            if (e.Root != null) Destroy(e.Root);
             if (e.Placed != null) _gc.Session.City.Deactivate(e.Placed.Plan.Id);
             _entries.Remove(id);
         }

@@ -426,3 +426,52 @@ run_coast_check unlimited -afterfall-tour-atlas -afterfall-tour-extremes \
 To repeat with the packaged build, set `player="$PWD/Builds/macOS/ASTRA3/AFTERFALL.app/Contents/MacOS/AFTERFALL"` in the same shell. Use `confirmnormal` and `confirmstress` as the output names for the second pair. Run the evidence exporter afterwards to include their individual reports. The frame peak line records the longest Update to LateUpdate and LateUpdate to next Update intervals independently. The two maxima may belong to different frames.
 
 The Atlas line reports the effective VSync and target frame rate. Streaming lines show the current resident terrain and painting counts at the end of each interval, the change in `GC.CollectionCount(0)` during sampling and the cumulative floor peak. Collection counts are runtime counters, not measurements of pause length or bytes reclaimed.
+
+### Frame pacing and editor shutdown
+
+For the December 17 comparison the control is `Builds/macOS/ASTRA3/AFTERFALL.app` (d5b9146), the intermediate player is `ASTRA3-Pacing` and the final package is `ASTRA3-Fluid`. To repeat, use the three runs below for each available version, changing both the label and the directory. Wait for the Editor and other players to exit. Run from the repository root.
+
+```sh
+label=bands
+player="$PWD/Builds/macOS/ASTRA3-Fluid/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+mkdir -p Logs/pacing
+measure_pacing() {
+    name="$label$1"
+    shift
+    caffeinate -i "$player" -afterfall-tour "$PWD/Logs/pacing/$name" -afterfall-tour-basin "$@" \
+        -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 \
+        -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/pacing/$name.log"
+}
+measure_pacing normal -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3' -afterfall-tour-game-timing
+measure_pacing stress -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+measure_pacing coast -afterfall-tour-coast -afterfall-tour-drive
+```
+
+For the control, set `label=base` and point player to the control executable. The optional intermediate logs use `label=new`. For the consecutive repeat, run the same normal command with the control (`label=againbase`) followed immediately by the final player (`label=againbands`). Repeat this pairing with the stress command. With the control and final logs present run
+
+```sh
+python3 tools/geography/cartography/timing.py Logs/pacing/basenormal.log Logs/pacing/bandsnormal.log
+python3 tools/geography/cartography/timing.py Logs/pacing/basestress.log Logs/pacing/bandsstress.log
+python3 tools/geography/cartography/timing.py Logs/pacing/againbasenormal.log Logs/pacing/againbandsnormal.log
+python3 tools/geography/cartography/timing.py Logs/pacing/againbasestress.log Logs/pacing/againbandsstress.log
+```
+
+Check the individual floor breakdowns and the named costliest terrain step. The cumulative maxima include work between frame windows. A result of `n/a` means a player predates a counter. The frame comparison rejects mixed settings, incomplete visits and failed navigation. Inspect the raw process logs for warnings through shutdown.
+
+To isolate editor shutdown, start with an empty project that contains no game assemblies or package dependencies. Set UNITY to the applicable Unity executable. For the second control use `version=6000.3.31f1`, `revision=52445af23368` and that editor's path. Keep AFTERFALL on its pinned version.
+
+```sh
+version=6000.3.28f1
+revision=8f082d2fe476
+mkdir -p Logs/pacing
+blank=$(mktemp -d "$PWD/Logs/pacing/empty-XXXXXX")
+mkdir -p "$blank/Assets" "$blank/Packages" "$blank/ProjectSettings"
+printf '{"dependencies": {}}\n' > "$blank/Packages/manifest.json"
+printf 'm_EditorVersion: %s\nm_EditorVersionWithRevision: %s (%s)\n' "$version" "$version" "$revision" > "$blank/ProjectSettings/ProjectVersion.txt"
+"$UNITY" -batchmode -job-worker-count 3 -projectPath "$blank" -quit -logFile "$blank.log"
+grep -E 'prematurely finalized|JobTempAlloc|Exiting batchmode' "$blank.log"
+```
+
+Read the exit code and the log independently. The last command only selects lines from the saved file. The [measurements](performance/BENCHMARKS.md#frame-pacing-and-scene-changes) distinguish Unity Editor from the packaged IL2CPP application.

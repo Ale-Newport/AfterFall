@@ -61,6 +61,7 @@ namespace Afterfall.Presentation
         private readonly List<(float Distance, long Key)> _cityQueue = new List<(float, long)>();
         private Vector3 _propFocus;
         private float _scan;
+        private bool _deferred;
         private GameObject _far;
         private Mesh _farMesh;
         private Material _horizon;
@@ -104,6 +105,9 @@ namespace Afterfall.Presentation
             Vector3 f = Focus();
             _gc.Session.Streaming.ViewFocus = new Vec3(f.x, f.y, f.z);
             UpdateFar(f);
+            _scan -= Time.unscaledDeltaTime;
+            if (_gc.DeferScenery(ref _deferred)) return;
+            double started = Time.realtimeSinceStartupAsDouble;
 
             float propDeadline = Time.realtimeSinceStartup + integrationBudgetMs / 1000f;
             // Finish at most one prepared city chunk, then a few props, per frame.
@@ -126,13 +130,13 @@ namespace Afterfall.Presentation
                         continue;
                     }
                     // A rebuild replaces the old mesh only now that the new one is ready (no gap).
-                    if (v.Detail != null) DestroyMeshes(v.Detail);
+                    if (v.Detail != null) Destroy(v.Detail);
                     v.Detail = CityMesher.Finish(prep, _root);
                     if (v.Obstacles == null) v.Obstacles = new CityMesher.Obstacles(prep, _root);
                     else v.Obstacles.Apply(prep);
                     v.Version++;
                     MarkNavDirty(kv.Key);
-                    if (v.Skyline != null) DestroyMeshes(v.Skyline);
+                    if (v.Skyline != null) Destroy(v.Skyline);
                     v.Skyline = null;
                 }
                 else if (v.Detail == null && v.Skyline == null) v.Skyline = CityMesher.Finish(prep, _root);
@@ -153,13 +157,13 @@ namespace Afterfall.Presentation
                 Shapes.SetLayerRecursive(go, Layers.Prop);
             }
 
-            _scan -= Time.unscaledDeltaTime;
             if (_scan <= 0f)
             {
                 _scan = 0.4f;
                 Scan(f);
             }
             StartCityJobs(f);
+            _gc.RecordStreamingTime((float)((Time.realtimeSinceStartupAsDouble - started) * 1000));
         }
 
         private void StartCityJobs(Vector3 focus)
@@ -272,14 +276,14 @@ namespace Afterfall.Presentation
                 }
                 if (v.Detail != null && d > CityDetailDrop)
                 {
-                    DestroyMeshes(v.Detail);
+                    Destroy(v.Detail);
                     v.Detail = null;
                     v.Obstacles.Release();
                     v.Obstacles = null;
                 }
                 if (v.Skyline != null && (d > SkylineDrop || v.Detail != null))
                 {
-                    DestroyMeshes(v.Skyline);
+                    Destroy(v.Skyline);
                     v.Skyline = null;
                 }
                 // Leaving detail range: the skyline takes over (next scan prepares it).
@@ -292,14 +296,6 @@ namespace Afterfall.Presentation
             DetailedChunks = detailed;
             SkylineChunks = sky;
             PropChunks = props;
-        }
-
-
-        /// <summary>Destroys a built chunk mesh object and its meshes (they are made per chunk, not shared).</summary>
-        private static void DestroyMeshes(GameObject go)
-        {
-            foreach (MeshFilter mf in go.GetComponentsInChildren<MeshFilter>()) Destroy(mf.sharedMesh);
-            Destroy(go);
         }
 
         private void MarkNavDirty(long key)
@@ -365,6 +361,7 @@ namespace Afterfall.Presentation
                 mesh.triangles = t;
                 mesh.RecalculateNormals();
                 mesh.RecalculateBounds();
+                mesh.UploadMeshData(true);
                 _farMesh = mesh;
                 _far.GetComponent<MeshFilter>().sharedMesh = mesh;
                 _farCenter = _farTaskCenter;

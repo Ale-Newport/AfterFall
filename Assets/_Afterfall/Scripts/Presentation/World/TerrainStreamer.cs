@@ -29,7 +29,7 @@ namespace Afterfall.Presentation
             public Task<GroundWeights> Painting;
             public volatile bool Abandoned;
             public TerrainData Upload;
-            public int NextMap;
+            public int NextRow, NextMap;
         }
 
         private GameController _gc;
@@ -186,7 +186,29 @@ namespace Afterfall.Presentation
         }
 
         public float MaxUploadMs { get; private set; }
+        public string SlowestStage { get; private set; } = "none";
         public int AppliedTiles { get; private set; }
+
+        // Only the active upload owns this scratch band during a call. A destination
+        // change may interleave two unfinished tiles, so each keeps its own row cursor.
+        private float[,] _heightBand;
+
+        /// <summary>Copies one height band on the main thread. Start at row zero and sync once complete.</summary>
+        public static bool UploadRows(TerrainData data, float[,] heights, ref float[,] band, ref int row)
+        {
+            const int side = TiledHeightField.TileCells + 1;
+            const int rows = side / 3;
+            if (heights.GetLength(0) != side || side % rows != 0)
+            {
+                data.SetHeightsDelayLOD(0, 0, heights);
+                return true;
+            }
+            band ??= new float[rows, side];
+            System.Buffer.BlockCopy(heights, row * side * sizeof(float), band, 0, band.Length * sizeof(float));
+            data.SetHeightsDelayLOD(0, row, band);
+            row += rows;
+            return row == side;
+        }
 
         private bool Advance(Tile t)
         {
@@ -198,19 +220,25 @@ namespace Afterfall.Presentation
             }
             if (t.NextMap == 0)
             {
-                t.Upload.SetHeights(0, 0, w.Heights);
-                t.NextMap++;
+                if (UploadRows(t.Upload, w.Heights, ref _heightBand, ref t.NextRow)) t.NextMap++;
                 return false;
             }
             if (t.NextMap == 1)
+            {
+                // Commit LOD once, before any renderer or collider can reference this data.
+                t.Upload.SyncHeightmap();
+                t.NextMap++;
+                return false;
+            }
+            if (t.NextMap == 2)
             {
                 if (!WorldBuilder.TrySetTileLayers(t.Upload, _layout, t.X, t.Z, w)) return false;
                 t.NextMap++;
                 return false;
             }
-            if (t.NextMap - 2 < w.MapCount)
+            if (t.NextMap - 3 < w.MapCount)
             {
-                w.Upload(t.Upload, t.NextMap++ - 2);
+                w.Upload(t.Upload, t.NextMap++ - 3);
                 return false;
             }
             t.Terrain = WorldBuilder.ActivateTile(t.Upload, t.X, t.Z, _root);
@@ -333,12 +361,21 @@ namespace Afterfall.Presentation
             if (ready != null)
             {
                 double start = Time.realtimeSinceStartupAsDouble;
-                if (Advance(ready))
+                int stage = ready.Upload == null ? -1 : ready.NextMap;
+                bool activated = Advance(ready);
+                if (activated)
                 {
                     painting--;
                     Stitch(ready);
                 }
-                MaxUploadMs = Mathf.Max(MaxUploadMs, (float)((Time.realtimeSinceStartupAsDouble - start) * 1000));
+                float ms = (float)((Time.realtimeSinceStartupAsDouble - start) * 1000);
+                _gc.RecordStreamingTime(ms);
+                if (ms > MaxUploadMs)
+                {
+                    MaxUploadMs = ms;
+                    SlowestStage = activated ? "activate" : stage < 0 ? "allocate" :
+                        stage == 0 ? "heights" : stage == 1 ? "sync" : stage == 2 ? "layers" : "weights";
+                }
             }
             // A bake still reads the previous terrain's collision data. Retire at most
             // one distant terrain per frame and only after the reader has finished.

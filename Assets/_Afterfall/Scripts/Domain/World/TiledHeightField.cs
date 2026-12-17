@@ -126,6 +126,24 @@ namespace Afterfall.Domain.World
             return tile[(z - tz * TileCells) * TileRes + (x - tx * TileCells)];
         }
 
+        // Four lookups in the same tile dominate both slope sampling and the detail map.
+        // Preserve Get's canonical neighbour selection at every shared edge.
+        public override float Sample(float wx, float wz)
+        {
+            float cell = CellSize;
+            float x = wx / cell, z = wz / cell;
+            int ix = (int)Math.Floor(x), iz = (int)Math.Floor(z);
+            int u = ix % TileCells, v = iz % TileCells;
+            if ((uint)ix >= Resolution - 1 || (uint)iz >= Resolution - 1 || u == TileCells - 1 || v == TileCells - 1)
+                return base.Sample(wx, wz);
+            float[] tile = Tile(ix / TileCells, iz / TileCells);
+            int i = v * TileRes + u;
+            float a = tile[i] + (tile[i + 1] - tile[i]) * (x - ix);
+            i += TileRes;
+            float b = tile[i] + (tile[i + 1] - tile[i]) * (x - ix);
+            return a + (b - a) * (z - iz);
+        }
+
         /// <summary>The heights of one tile (made now if needed).</summary>
         public float[] Tile(int tx, int tz)
         {

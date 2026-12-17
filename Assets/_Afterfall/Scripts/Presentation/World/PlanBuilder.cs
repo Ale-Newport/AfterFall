@@ -110,7 +110,7 @@ namespace Afterfall.Presentation
                 while (work.NextBox < work.Boxes.Count)
                 {
                     work.Boxes.Make(work.Colliders, work.NextBox++);
-                    if ((work.NextBox & 15) == 0 && sw.Elapsed.TotalMilliseconds > budgetMs) return false;
+                    if ((work.NextBox & 3) == 0 && sw.Elapsed.TotalMilliseconds > budgetMs) return false;
                 }
                 return true;
             }

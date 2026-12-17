@@ -40,6 +40,73 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void StationaryPlayersAtMapEdgesKeepTheExistingDetailTexture()
+        {
+            const float size = 10240;
+            foreach (float x in new[] { 0, 17, 512, size - 14, size })
+                foreach (float z in new[] { 0, 100, size - 150, size })
+                {
+                    var origin = new Vector2(x < 1024 ? 0 : size - 1024, z < 1024 ? 0 : size - 1024);
+                    bool Moved(float a, float b) => Afterfall.Presentation.UI.MapTextures.MovedBeyondDetail(
+                        new Afterfall.Core.Vec3(a, 0, b), origin, size);
+                    Assert.IsFalse(Moved(x, z));
+                    Assert.IsTrue(Moved(size * .5f, z));
+                    Assert.IsTrue(Moved(x, size * .5f));
+                }
+        }
+
+        [Test]
+        public void GroundPaintMatchesAtSharedEdgesAndTracksTheOriginalBiome()
+        {
+            var basin = (BasinWorld)WorldGenerator.Generate(20261107, 3, 3).Chunks;
+            double sum = 0;
+            float peak = 0;
+            int n = 0;
+            void Compare(float a, float b)
+            {
+                float error = Mathf.Abs(a - b);
+                peak = Mathf.Max(error, peak);
+                sum += error;
+                n++;
+            }
+            foreach (var (x, z) in new[] { (79, 55), (81, 95), (31, 4), (14, 81), (101, 47), (26, 100) })
+            {
+                int x0 = x * 512, z0 = z * 512;
+                var rows = new WorldBuilder.PaintBiomes(basin, x0, z0);
+                var next = new WorldBuilder.PaintBiomes(basin, x0 + 512, z0);
+                for (int j = 0; j <= 512; j += 5)
+                {
+                    float wz = z0 + j + .375f;
+                    rows.BeginRow(wz);
+                    next.BeginRow(wz);
+                    Assert.AreEqual(next.Sample(x0 + 512).Forest, rows.Sample(x0 + 512).Forest, .000001f);
+                    for (int i = 0; i < 512; i += 7)
+                    {
+                        float wx = x0 + i + .75f;
+                        var exact = basin.Biome(wx, wz);
+                        var paint = rows.Sample(wx);
+                        Compare(exact.Forest, paint.Forest);
+                        Compare(exact.Mountain, paint.Mountain);
+                        Compare(exact.Moor, paint.Moor);
+                        Compare(exact.Marsh, paint.Marsh);
+                        Compare(exact.Badlands, paint.Badlands);
+                        Compare(exact.Beach, paint.Beach);
+                        Compare(exact.City, paint.City);
+                        Compare(exact.Farm, paint.Farm);
+                        Compare(exact.Snow, paint.Snow);
+                    }
+                }
+                // A second paint worker may start midway or at the last row.
+                rows.BeginRow(z0 + 512);
+                rows.BeginRow(z0 + 256);
+                Assert.AreEqual(basin.Biome(x0 + 64, z0 + 256).Snow, rows.Sample(x0 + 64).Snow);
+            }
+            Debug.Log($"[Biome paint] {n} channels, mean {sum / n:F7}, maximum {peak:F7}");
+            Assert.Less(sum / n, .0005);
+            Assert.Less(peak, .02f);
+        }
+
+        [Test]
         public void AbandonedGroundDoesNotPublishPartialRows()
         {
             var layout = WorldGenerator.Generate(20261107, 3, 3);
@@ -121,6 +188,37 @@ namespace Afterfall.Tests.PlayMode
             Assert.AreEqual(350f, runway.Length);
         }
 
+        [TestCase(513, 3)]
+        [TestCase(257, 1)]
+        public void StagedHeightUploadMatchesOneShotAcrossAllRows(int side, int calls)
+        {
+            var direct = new TerrainData { heightmapResolution = side };
+            var staged = new TerrainData { heightmapResolution = side };
+            try
+            {
+                var heights = new float[side, side];
+                for (int z = 0; z < side; z++)
+                    for (int x = 0; x < side; x++)
+                        heights[z, x] = (z * side + x) / (float)(side * side);
+                direct.SetHeights(0, 0, heights);
+                float[,] band = null;
+                int row = 0;
+                for (int i = 1; i <= calls; i++)
+                    Assert.AreEqual(i == calls, TerrainStreamer.UploadRows(staged, heights, ref band, ref row));
+                staged.SyncHeightmap();
+                var expected = direct.GetHeights(0, 0, side, side);
+                var actual = staged.GetHeights(0, 0, side, side);
+                for (int z = 0; z < side; z++)
+                    for (int x = 0; x < side; x++)
+                        if (actual[z, x] != expected[z, x]) Assert.Fail($"Different terrain height at ({x}, {z})");
+            }
+            finally
+            {
+                Object.Destroy(direct);
+                Object.Destroy(staged);
+            }
+        }
+
         [TestCase(10)]
         [TestCase(12)]
         public void PackedTerrainPreservesChannelsAndOrientation(int count)
@@ -161,6 +259,34 @@ namespace Afterfall.Tests.PlayMode
                 Object.Destroy(data);
                 foreach (var texture in control) Object.Destroy(texture);
                 foreach (var layer in layers) Object.Destroy(layer);
+            }
+        }
+
+        [UnityTest]
+        public IEnumerator StreamedMeshesAreReleasedWithoutDestroyingSharedProps()
+        {
+            var root = new GameObject("Cell");
+            var mesh = new Mesh { vertices = new[] { Vector3.zero, Vector3.up, Vector3.right }, triangles = new[] { 0, 1, 2 } };
+            root.AddComponent<MeshFilter>().sharedMesh = mesh;
+            StreamedMeshes.TakeOwnership(root);
+            var prop = new GameObject("Shared prop");
+            prop.transform.SetParent(root.transform, false);
+            var shared = new Mesh();
+            prop.AddComponent<MeshFilter>().sharedMesh = shared;
+            try
+            {
+                Assert.IsFalse(mesh.isReadable);
+                Object.Destroy(root);
+                yield return null;
+                yield return null;
+                Assert.IsTrue(mesh == null);
+                Assert.IsTrue(shared != null && shared.isReadable);
+            }
+            finally
+            {
+                if (root != null) Object.Destroy(root);
+                if (mesh != null) Object.Destroy(mesh);
+                if (shared != null) Object.Destroy(shared);
             }
         }
 

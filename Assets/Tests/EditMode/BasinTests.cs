@@ -670,6 +670,52 @@ namespace Afterfall.Tests
             Assert.AreEqual(1, heights.TilesBuilt);
         }
 
+        [Test]
+        public void HeightScratchDoesNotLeakAcrossSectorsOrConcurrentReaders()
+        {
+            var source = WorldGenerator.Generate(20261107, 3, 3).Chunks;
+            float[] Height(int x, int z)
+            {
+                var h = new float[513 * 513];
+                source.BuildTile(x, z, 513, 1, h);
+                return h;
+            }
+            var a = Height(79, 55);
+            Height(28, 87);
+            var b = Height(81, 95);
+            var first = Task.Run(() => Height(79, 55));
+            var second = Task.Run(() => Height(81, 95));
+            var third = Height(79, 55);
+            Assert.IsTrue(a.AsSpan().SequenceEqual(first.Result));
+            Assert.IsTrue(b.AsSpan().SequenceEqual(second.Result));
+            Assert.IsTrue(a.AsSpan().SequenceEqual(third));
+        }
+
+        [Test]
+        public void FastHeightSamplingMatchesCanonicalCornersAcrossEveryTileEdge()
+        {
+            var height = WorldGenerator.Generate(20261107, 3, coast: true).Height;
+            // Sample interior cells and both sides of every shared seam, including world limits.
+            float[] offsets = { -1.25f, -.875f, -.25f, 0, .125f, .75f, 14.375f };
+            int count = 0;
+            for (int tile = 0; tile <= 20; tile++)
+                foreach (float dx in offsets)
+                    foreach (float dz in offsets)
+                    {
+                        float x = tile * 512 + dx, z = (20 - tile) * 512 + dz;
+                        int u = (int)Math.Floor(x), v = (int)Math.Floor(z);
+                        float Bottom(int row)
+                        {
+                            float left = height.Get(u, row);
+                            return left + (height.Get(u + 1, row) - left) * (x - u);
+                        }
+                        float low = Bottom(v);
+                        Assert.AreEqual(low + (Bottom(v + 1) - low) * (z - v), height.Sample(x, z));
+                        count++;
+                    }
+            Assert.AreEqual(1029, count);
+        }
+
         private sealed class CountingHeightSource : IChunkSource
         {
             private readonly IChunkSource _inner;

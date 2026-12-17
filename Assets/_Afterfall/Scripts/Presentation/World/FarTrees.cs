@@ -38,6 +38,7 @@ namespace Afterfall.Presentation
         private Transform _root;
         private Material _material;
         private readonly Dictionary<long, View> _views = new Dictionary<long, View>();
+        private readonly List<long> _drop = new List<long>();
         private float _scan;
         private int _depleted = -1;
 
@@ -110,7 +111,8 @@ namespace Afterfall.Presentation
                     started++;
                 }
 
-            var drop = new List<long>();
+            var drop = _drop;
+            drop.Clear();
             int visible = 0;
             foreach (KeyValuePair<long, View> kv in _views)
             {
@@ -154,13 +156,9 @@ namespace Afterfall.Presentation
 
         private static void Clear(View v)
         {
-            if (v.Root != null)
-            {
-                foreach (MeshFilter mf in v.Root.GetComponentsInChildren<MeshFilter>()) Destroy(mf.sharedMesh);
-                Destroy(v.Root);
-            }
+            if (v.Root != null) Destroy(v.Root);
             v.Root = null;
-            v.Parts = new Renderer[Cells * Cells];
+            System.Array.Clear(v.Parts, 0, v.Parts.Length);
             v.Pending = null;
         }
 
@@ -315,6 +313,7 @@ namespace Afterfall.Presentation
                 r.enabled = false; // the next scan shows it if it is far enough
                 v.Parts[k] = r;
             }
+            StreamedMeshes.TakeOwnership(v.Root);
         }
     }
 }
