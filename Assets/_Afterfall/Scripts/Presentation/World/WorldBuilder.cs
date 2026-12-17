@@ -480,8 +480,10 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Paints the splat of one terrain tile from gathered features (pure C#, safe on a worker thread).</summary>
-        public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features, bool priority = true, GroundWeights.Pool pool = null)
+        public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features,
+            bool priority = true, GroundWeights.Pool pool = null, Func<bool> abandoned = null)
         {
+            if (abandoned?.Invoke() == true) return null;
             bool hasPavements = Array.Exists(features.Segments, s => s.HasPavements || s.Marked);
             bool ruralBasin = layout.Version == 3 && (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && !hasPavements;
             // Rural ground blends can span a metre. Pavement edges and crossing stripes need finer sampling.
@@ -516,6 +518,7 @@ namespace Afterfall.Presentation
                 var w = new float[layers];
                 for (int z = start; z < end; z++)
                 {
+                    if (abandoned?.Invoke() == true) return;
                     float wz = oz + z * cell;
                     for (int x = 0; x < res; x++)
                     {
@@ -528,6 +531,12 @@ namespace Afterfall.Presentation
             }
             if (priority) Parallel.Invoke(() => Rows(0, res / 2), () => Rows(res / 2, res));
             else Rows(0, res);
+            // Both writers have finished. A subsequent paint overwrites every texel.
+            if (abandoned?.Invoke() == true)
+            {
+                pool?.Return(map);
+                return null;
+            }
             return map;
         }
 

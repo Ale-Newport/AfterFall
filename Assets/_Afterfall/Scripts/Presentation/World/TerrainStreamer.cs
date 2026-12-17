@@ -25,6 +25,7 @@ namespace Afterfall.Presentation
             public int X, Z;
             public Terrain Terrain;
             public Task<GroundWeights> Painting;
+            public volatile bool Abandoned;
             public TerrainData Upload;
             public int NextMap;
         }
@@ -37,6 +38,7 @@ namespace Afterfall.Presentation
         private readonly Dictionary<int, Tile> _tiles = new Dictionary<int, Tile>();
         private readonly GroundWeights.Pool _buffers = new GroundWeights.Pool();
         private readonly List<int> _drop = new List<int>();
+        private readonly List<(float Rank, int X, int Z)> _requests = new List<(float, int, int)>(48);
         private float _scan;
         private Vector3 _hold;
         private float _holdUntil = -1f;
@@ -122,7 +124,11 @@ namespace Afterfall.Presentation
             int x = Mathf.Clamp(Mathf.FloorToInt(p.x / WorldBuilder.TileSize), 0, _across - 1);
             int z = Mathf.Clamp(Mathf.FloorToInt(p.z / WorldBuilder.TileSize), 0, _across - 1);
             Tile t = Get(x, z);
-            if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z, destination: true);
+            if (t.Terrain == null && t.Painting == null)
+            {
+                if (_layout.IsChunked && !_layout.HasChunk(x, z)) _layout.IntegrateReady(4);
+                t.Painting = Paint(x, z, destination: true);
+            }
         }
 
         private Tile Get(int x, int z)
@@ -145,16 +151,19 @@ namespace Afterfall.Presentation
                 else
                 {
                     layout.RequestChunk(x, z, destination);
-                    layout.IntegrateReady(4);
-                    if (!layout.HasChunk(x, z)) return null;
+                    return null;
                 }
             }
             int seed = _seed;
             float ox = x * WorldBuilder.TileSize, oz = z * WorldBuilder.TileSize;
             WorldBuilder.TileFeatures features = WorldBuilder.CollectFeatures(layout, ox, oz, WorldBuilder.TileSize);
+            Tile tile = Get(x, z);
+            var pool = _buffers;
             return Task.Run(() =>
             {
-                var weights = WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features, now || destination, _buffers);
+                var weights = WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features,
+                    now || destination, pool, () => tile.Abandoned);
+                if (weights == null) return null;
                 weights.Heights = WorldBuilder.HeightSamples(layout.Height, x, z, weights.Heights);
                 return weights;
             });
@@ -209,7 +218,11 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
-            foreach (Tile t in _tiles.Values) Discard(t);
+            foreach (Tile t in _tiles.Values)
+            {
+                t.Abandoned = true;
+                Discard(t);
+            }
         }
 
         private void ForTilesNear(Vector3 p, float radius, System.Action<int, int> each)
@@ -222,6 +235,26 @@ namespace Afterfall.Presentation
                     if (Near(p, x * ts, z * ts, radius)) each(x, z);
         }
 
+        // A negative rank reserves priority for the ground beneath the survivor and then
+        // the actual sectors crossed by the vehicle. A nearby tile behind it can wait.
+        public static float TileRank(Vector3 position, Vector3 velocity, int x, int z)
+        {
+            float size = WorldBuilder.TileSize;
+            float dx = position.x - x * size, dz = position.z - z * size;
+            if (dx >= 0 && dz >= 0 && dx < size && dz < size) return -size * 2;
+            velocity.y = 0;
+            if (velocity.sqrMagnitude > 1f)
+            {
+                float horizon = Mathf.Clamp(velocity.magnitude * 22f, 160f, size - 1f);
+                var bounds = new Bounds(new Vector3(size * .5f, 0, size * .5f), new Vector3(size, 2, size));
+                var ray = new Ray(new Vector3(dx, 0, dz), velocity);
+                if (bounds.IntersectRay(ray, out float enter) && enter <= horizon) return enter - size;
+            }
+            dx = Mathf.Max(0, Mathf.Max(-dx, dx - size));
+            dz = Mathf.Max(0, Mathf.Max(-dz, dz - size));
+            return dx * dx + dz * dz;
+        }
+
         private void Update()
         {
             if (_gc == null || _gc.Player == null) return;
@@ -229,7 +262,9 @@ namespace Afterfall.Presentation
             // and for a frame or two after a teleport, and the ground under the survivor must stay.
             Vector3 survivor = _gc.Player.transform.position.ToWorld();
             Vector3 p = _gc.CameraRig != null && _gc.CameraRig.Camera != null ? _gc.CameraRig.Camera.transform.position.ToWorld() : survivor;
-            // Upload at most one finished tile per frame; uploading is the costly main-thread part.
+            var vehicle = _gc.Player.Vehicle;
+            Vector3 velocity = vehicle != null ? vehicle.transform.forward * vehicle.ForwardSpeed : Vector3.zero;
+            // Upload one stage per frame. An explicit destination takes precedence during a jump.
             Tile ready = null;
             int painting = 0;
             Vector3 focus = Time.unscaledTime < _holdUntil ? _hold : survivor;
@@ -238,28 +273,26 @@ namespace Afterfall.Presentation
             foreach (Tile t in _tiles.Values)
             {
                 if (t.Painting == null) continue;
-                if (t.Painting.IsCompletedSuccessfully)
+                float tx = t.X * WorldBuilder.TileSize, tz = t.Z * WorldBuilder.TileSize;
+                if (!Near(survivor, tx, tz, UnloadRadius) && !Near(p, tx, tz, UnloadRadius) &&
+                    !Near(focus, tx, tz, LoadRadius)) t.Abandoned = true;
+                // Count abandoned workers until they stop. Never recycle a live writer's buffers.
+                if (t.Abandoned && t.Painting.IsCompletedSuccessfully)
                 {
-                    float x = t.X * WorldBuilder.TileSize, z = t.Z * WorldBuilder.TileSize;
-                    // A previous destination may finish after a long jump. Discard its weights
-                    // without uploading textures, building physics or dirtying the new NavMesh.
-                    if (!Near(survivor, x, z, UnloadRadius) && !Near(p, x, z, UnloadRadius) &&
-                        !Near(focus, x, z, LoadRadius))
-                    {
-                        _drop.Add(Key(t.X, t.Z));
-                        continue;
-                    }
+                    _drop.Add(Key(t.X, t.Z));
+                    continue;
                 }
                 painting++;
-                if (!t.Painting.IsCompleted) continue;
-                float dx = (t.X + 0.5f) * WorldBuilder.TileSize - focus.x;
-                float dz = (t.Z + 0.5f) * WorldBuilder.TileSize - focus.z;
-                float distance = dx * dx + dz * dz;
+                if (!t.Painting.IsCompleted || t.Abandoned) continue;
+                float distance = TileRank(survivor, velocity, t.X, t.Z);
+                if (Time.unscaledTime < _holdUntil && WorldLayout.ChunkOf(focus.x) == t.X &&
+                    WorldLayout.ChunkOf(focus.z) == t.Z) distance = float.NegativeInfinity;
                 if (distance < nearest) { nearest = distance; ready = t; }
             }
             foreach (int key in _drop)
             {
-                _buffers.Return(_tiles[key].Painting.Result);
+                var weights = _tiles[key].Painting.Result;
+                if (weights != null) _buffers.Return(weights);
                 Discard(_tiles[key]);
                 _tiles.Remove(key);
             }
@@ -300,22 +333,37 @@ namespace Afterfall.Presentation
             _scan -= Time.unscaledDeltaTime;
             if (_scan > 0f) return;
             _scan = 0.5f;
-            System.Action<int, int> load = (x, z) =>
+            RequestTerrain(survivor, p, velocity, painting);
+        }
+
+        private void RequestTerrain(Vector3 survivor, Vector3 cameraPosition, Vector3 velocity, int painting)
+        {
+            // Harvest once per scan, even when many requested sectors are still missing.
+            if (_layout.IsChunked && _layout.PendingChunks > 0) _layout.IntegrateReady(4);
+            // Rank before spending either paint slot. Row order used to fill both slots
+            // southwest of the car before the forward request could even be considered.
+            _requests.Clear();
+            void Offer(int x, int z)
             {
-                if (painting >= MaxBackgroundPaints) return;
-                Tile t = Get(x, z);
-                if (t.Terrain != null || t.Painting != null) return;
-                t.Painting = Paint(x, z);
-                if (t.Painting != null) painting++;
-            };
-            ForTilesNear(survivor, LoadRadius, load);
-            var vehicle = _gc.Player.Vehicle;
-            if (vehicle != null && Mathf.Abs(vehicle.ForwardSpeed) > 10f)
-            {
-                Vector3 ahead = survivor + vehicle.transform.forward * Mathf.Clamp(vehicle.ForwardSpeed * 6f, -240f, 240f);
-                ForTilesNear(ahead, LoadRadius, load);
+                if (_tiles.TryGetValue(Key(x, z), out Tile t) && (t.Terrain != null || t.Painting != null)) return;
+                _requests.Add((TileRank(survivor, velocity, x, z), x, z));
             }
-            if (Flat(p - survivor) > 50f) ForTilesNear(p, LoadRadius, load);
+            ForTilesNear(survivor, LoadRadius, Offer);
+            if (Flat(cameraPosition - survivor) > 50f)
+                ForTilesNear(cameraPosition, LoadRadius, (x, z) =>
+                {
+                    if (!Near(survivor, x * WorldBuilder.TileSize, z * WorldBuilder.TileSize, LoadRadius)) Offer(x, z);
+                });
+            _requests.Sort();
+            foreach (var request in _requests)
+            {
+                bool priority = request.Rank < 0;
+                if (painting >= MaxBackgroundPaints + (priority ? 1 : 0)) break;
+                var work = Paint(request.X, request.Z, destination: priority);
+                if (work == null) continue;
+                Get(request.X, request.Z).Painting = work;
+                painting++;
+            }
         }
 
         private static float Flat(Vector3 d) => Mathf.Sqrt(d.x * d.x + d.z * d.z);

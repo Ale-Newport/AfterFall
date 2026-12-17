@@ -40,6 +40,48 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void AbandonedGroundDoesNotPublishPartialRows()
+        {
+            var layout = WorldGenerator.Generate(20261107, 3, 3);
+            var chunk = layout.EnsureChunk(5, 5);
+            var features = WorldBuilder.CollectFeatures(layout, chunk.MinX, chunk.MinZ, 512);
+            var pool = new GroundWeights.Pool();
+            int checks = 0;
+            var result = WorldBuilder.PaintSplat(layout, 20261107, chunk.MinX, chunk.MinZ, 512, features,
+                false, pool, () => ++checks > 2);
+            Assert.IsNull(result);
+            Assert.AreEqual(4, checks, "Start, first row, cancellation and release");
+        }
+
+        [Test]
+        public void VehicleTerrainQueueFollowsTravelBeforeNearbyScenery()
+        {
+            Vector3 car = new Vector3(513, 85, 513);
+            Vector3 east = Vector3.right * 26f;
+            float lane = TerrainStreamer.TileRank(car, east, 2, 1);
+            Assert.Less(TerrainStreamer.TileRank(car, east, 1, 1), lane);
+            Assert.Less(lane, 0, "The next road sector needs the priority slot");
+            Assert.Less(lane, TerrainStreamer.TileRank(car, east, 0, 1));
+            Assert.Less(lane, TerrainStreamer.TileRank(car, east, 1, 0));
+            Assert.GreaterOrEqual(TerrainStreamer.TileRank(car, east, 2, 0), 0);
+            Assert.Less(TerrainStreamer.TileRank(car, -east, 0, 1), 0);
+            Assert.GreaterOrEqual(TerrainStreamer.TileRank(car, Vector3.zero, 0, 1), 0);
+            Assert.GreaterOrEqual(TerrainStreamer.TileRank(car, east * .1f, 2, 1), 0);
+        }
+
+        [Test]
+        public void VehicleTerrainQueueKeepsBothSidesOfADiagonalCrossingInOrder()
+        {
+            Vector3 car = new Vector3(65000, 12, 64960);
+            Vector3 northeast = new Vector3(13, 1, 13);
+            float first = TerrainStreamer.TileRank(car, northeast, 127, 126);
+            float second = TerrainStreamer.TileRank(car, northeast, 127, 127);
+            Assert.Less(first, second);
+            Assert.Less(second, 0);
+            Assert.GreaterOrEqual(TerrainStreamer.TileRank(car, northeast, 126, 127), 0);
+        }
+
+        [Test]
         public void AirfieldHasMeasuredMarkingsAndPavedCargoStops()
         {
             var layout = WorldGenerator.Generate(20261107, 3, 3);

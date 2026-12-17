@@ -474,6 +474,7 @@ namespace Afterfall.Presentation
             var drivingFrames = new System.Collections.Generic.List<float>();
             BeginFrameSample(drivingFrames);
             int idx = 0;
+            int aheadReady = 0, aheadSamples = 0;
             float end = Time.realtimeSinceStartup + timeout;
             bool captured = capture == null;
             float start = Time.realtimeSinceStartup;
@@ -491,6 +492,11 @@ namespace Afterfall.Presentation
                 fwd.y = 0f;
                 float angle = Vector3.SignedAngle(fwd, to, Vector3.up);
                 float kmh = v.Speed * 3.6f;
+                if (worldCoordinates && kmh >= 20f && gc.TerrainTiles != null)
+                {
+                    aheadSamples++;
+                    if (gc.TerrainTiles.IsReadyAt(v.transform.position + fwd.normalized * 100f)) aheadReady++;
+                }
                 float throttle = kmh < maxKmh ? 0.75f : 0f;
                 if (Mathf.Abs(angle) > 45f && kmh > 18f) throttle = -0.4f;
                 gc.ScriptedDriving = new Vector3(Mathf.Clamp(angle / 28f, -1f, 1f), throttle, 0f);
@@ -502,6 +508,7 @@ namespace Afterfall.Presentation
                 yield return null;
             }
             _wallFrames = null;
+            if (aheadSamples != 0) Line($"Detailed terrain 100 m ahead at 20 km/h or faster, {aheadReady} of {aheadSamples} samples");
             if (drivingFrames.Count > 0)
             {
                 drivingFrames.Sort();
