@@ -15,6 +15,7 @@ internal static class FurnitureAudit
         var world = WorldGenerator.Generate(seed, 3, revision);
         var results = new ConcurrentBag<string>();
         var issues = new ConcurrentBag<string>();
+        var bathrooms = new ConcurrentDictionary<string, byte>();
         var regional = new ConcurrentBag<ContainerSeed>();
         var shells = new ConcurrentBag<PropPlacement>();
         int side = regionOnly ? WorldLayout.ChunkOf(BasinWorld.BlockSize) : world.ChunksAcross;
@@ -36,6 +37,12 @@ internal static class FurnitureAudit
                     if (seedItem.Key.StartsWith("r:c", StringComparison.Ordinal)) regional.Add(seedItem);
                 foreach (var b in owner.Props.Where(b => BasinCensus.Standalone(b.Kind)))
                 {
+                    if (revision >= 3 && b.Kind == "house")
+                    {
+                        string key = CottageBathroom.Key(b);
+                        if (!bathrooms.TryAdd(key, 0)) issues.Add($"{key}\tduplicate cottage key");
+                        InspectBath(b, owner, key, issues);
+                    }
                     if (b.Position.X < BasinWorld.BlockSize && b.Position.Z < BasinWorld.BlockSize)
                         shells.Add(b);
                     else
@@ -53,8 +60,33 @@ internal static class FurnitureAudit
         File.WriteAllLines(Path.Combine(directory, "other-buildings.tsv"), lines);
         File.WriteAllLines(Path.Combine(directory, "other-issues.tsv"), issues.OrderBy(s => s, StringComparer.Ordinal));
         Console.WriteLine($"Seed {seed}, revision {revision}, {results.Count} buildings, {issues.Count} issues");
+        Console.WriteLine($"Cottages checked for bathroom fittings: {bathrooms.Count}");
         foreach (string line in lines) Console.WriteLine(line);
         return issues.IsEmpty ? 0 : 1;
+    }
+
+    private static void InspectBath(PropPlacement b, ChunkContent owner, string key, ConcurrentBag<string> issues)
+    {
+        if (b.InteriorRevision != 3 || b.Size.X != 8 || b.Size.Z != 6)
+            issues.Add($"{key}\tunexpected cottage shell");
+        Check("door", "door_interior", CottageBathroom.WallX, CottageBathroom.DoorZ);
+        Check("basin", "loot_sink", CottageBathroom.SinkX, CottageBathroom.SinkZ);
+        void Check(string slot, string id, float x, float z)
+        {
+            int count = 0;
+            string identity = key + ":" + slot;
+            foreach (var seed in owner.Fixtures)
+            {
+                if (seed.Key != identity) continue;
+                count++;
+                var local = WorldGenerator.Rotate(seed.Position - b.Position, -b.Yaw);
+                if (seed.DefId != id || seed.Yaw != b.Yaw + 90 || seed.PoiId != b.PoiId ||
+                    (slot == "basin" && seed.LootTable != "bathroom") ||
+                    Math.Abs(local.X - x) > .01f || Math.Abs(local.Z - z) > .01f)
+                    issues.Add($"{identity}\tincorrect bathroom fixture");
+            }
+            if (count != 1) issues.Add($"{identity}\tfound {count} fixtures");
+        }
     }
 
     private static void InspectShell(PropPlacement b, IEnumerable<ContainerSeed> candidates,
@@ -86,6 +118,30 @@ internal static class FurnitureAudit
             fitted.Add((id, body, use));
         }
         if (fitted.Count == 0) issues.Add($"{address}\tno inventory seed");
+        if (b.Kind == "house" && b.InteriorRevision == 3)
+        {
+            // These bodies use the collider footprints of the single shared cottage kit.
+            // Protect the full swing towards the lounge, including 5 degrees past square.
+            var swing = new FurnitureBox(CottageBathroom.WallX + .8f, CottageBathroom.DoorZ + .07f, 1.6f, 1.74f);
+            var threshold = new FurnitureBox(CottageBathroom.WallX, CottageBathroom.DoorZ, 1.65f, .8f);
+            var (width, depth) = FurnitureBox.Dimensions("loot_sink");
+            Check("basin", FurnitureBox.Body(CottageBathroom.SinkX, CottageBathroom.SinkZ, width, depth, 1), 1);
+            Check("toilet", new FurnitureBox(CottageBathroom.ToiletX, CottageBathroom.ToiletZ, .66f, .44f), 1);
+            Check("shower", new FurnitureBox(CottageBathroom.ShowerX, CottageBathroom.ShowerZ, CottageBathroom.Tray, CottageBathroom.Tray), 1);
+            Check("settee", new FurnitureBox(-.74f, 2.32f, 1.72f, .79f), 2);
+            foreach (var item in fitted)
+                if (item.Body.Hits(swing) || item.Body.Hits(threshold))
+                    issues.Add($"{address}\t{item.Id} obstructs bathroom swing or threshold");
+
+            void Check(string id, FurnitureBox body, int side)
+            {
+                var use = body.Approach(side);
+                foreach (var previous in fitted)
+                    if (body.Hits(previous.Body, -.01f) || body.Hits(previous.Use, -.01f) || previous.Body.Hits(use, -.01f))
+                        issues.Add($"{address}\t{id} conflicts with {previous.Id}");
+                fitted.Add((id, body, use));
+            }
+        }
         string scope = "Shell";
         if (b.Kind == "house")
             scope = ids.IsSupersetOf(new[] { "loot_fridge", "loot_sink", "loot_cabinet", "stove", "loot_wardrobe" })

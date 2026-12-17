@@ -66,10 +66,13 @@ namespace Afterfall.Domain.World
         private const float ValleyCell = 512f, ValleyReach = 700f;
         private readonly List<PropPlacement> _bridges = new List<PropPlacement>();
 
-        public BasinWorld(int seed, WorldLayout layout, WorldLayout region, int parcelRevision = WorldGenerator.CurrentBasinParcelRevision)
+        private readonly bool _cottageUpgrades;
+
+        public BasinWorld(int seed, WorldLayout layout, WorldLayout region, int parcelRevision = WorldGenerator.CurrentBasinParcelRevision, bool cottageUpgrades = true)
         {
             _seed = seed;
             _parcelRevision = parcelRevision;
+            _cottageUpgrades = parcelRevision >= 3 && cottageUpgrades;
             SurfaceNoise = new BasinSurfaceNoise(seed);
             _layout = layout;
             _region = region;

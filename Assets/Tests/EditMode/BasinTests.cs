@@ -100,6 +100,85 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Basin_RevisionThree_CottageBathroomUsesStableKeysAndKeepsTheOldPackage()
+        {
+            var game = NewBasinGame();
+            var world = game.World;
+            var keys = new HashSet<string>();
+            int count = 0;
+            foreach (var at in new[] { (0, 0), (27, 17), (56, 83), (81, 95) })
+            {
+                var c = world.Layout.EnsureChunk(at.Item1, at.Item2);
+                foreach (var home in c.Props.Where(p => p.Kind == "house"))
+                {
+                    string key = CottageBathroom.Key(home);
+                    Assert.IsTrue(keys.Add(key));
+                    Assert.AreEqual(3, home.InteriorRevision);
+                    Assert.AreEqual(8f, home.Size.X);
+                    Assert.AreEqual(6f, home.Size.Z);
+                    var door = c.Fixtures.Single(f => f.Key == key + ":door");
+                    var sink = c.Fixtures.Single(f => f.Key == key + ":basin");
+                    Assert.AreEqual("door_interior", door.DefId);
+                    Assert.AreEqual("loot_sink", sink.DefId);
+                    Assert.AreEqual("bathroom", sink.LootTable);
+                    var location = WorldGenerator.Rotate(door.Position - home.Position, -home.Yaw);
+                    Assert.AreEqual(CottageBathroom.WallX, location.X, .01f);
+                    Assert.AreEqual(CottageBathroom.DoorZ, location.Z, .01f);
+                    count++;
+                }
+            }
+            Assert.Greater(count, 4);
+            var doorState = world.Structures.Values.First(o => o.SeedKey.StartsWith("bath:", StringComparison.Ordinal) &&
+                o.DefId == "door_interior");
+            string basinKey = doorState.SeedKey.Substring(0, doorState.SeedKey.Length - 4) + "basin";
+            var basin = world.Structures.Values.Single(o => o.SeedKey == basinKey);
+            Assert.NotNull(basin.Storage);
+            world.Player.Position = doorState.Position + new Vec3(1, 0, 0);
+            Assert.IsTrue(game.ToggleDoor(doorState.Id).Ok);
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(world, "bath", 1), TestSupport.Content, new List<string>());
+            Assert.IsTrue(loaded.Settings.HasCottageUpgrades());
+            Assert.IsTrue(loaded.Structures[doorState.Id].DoorOpen);
+            Assert.AreEqual(basinKey, loaded.Structures[basin.Id].SeedKey);
+            Assert.NotNull(loaded.Structures[basin.Id].Storage);
+
+            var old = WorldStateMapper.ToDto(world);
+            old.Structures.RemoveAll(o => o.SeedKey.StartsWith("bath:", StringComparison.Ordinal));
+            old.Settings.BasinContent = GameSettings.FirstParcelThreeContent;
+            var restored = WorldStateMapper.FromDto(old, TestSupport.Content, new List<string>());
+            var earlier = restored.Layout.EnsureChunk(27, 17);
+            Assert.IsTrue(earlier.Props.Any(p => p.Kind == "house"));
+            Assert.IsFalse(earlier.Fixtures.Any(f => f.Key.StartsWith("bath:", StringComparison.Ordinal)));
+            Assert.IsFalse(earlier.Props.Any(p => p.Kind == "house" && p.InteriorRevision >= 3));
+        }
+
+        [Test]
+        public void Basin_RevisionThree_AccessPathsJoinBothStreetsWithoutReplacingParcels()
+        {
+            var old = WorldGenerator.Generate(Seed, 3, 3, cottageUpgrades: false);
+            var current = WorldGenerator.Generate(Seed, 3, 3);
+            var mill = current.EnsureChunk(0, 0);
+            var walk = mill.Streets.Single(r => r.FootOnly && r.Points[0].X == 209f);
+            Assert.AreEqual(2f, walk.Width);
+            Assert.AreEqual(314.8f, walk.Points[0].Z);
+            var end = walk.Points.Last();
+            Assert.AreEqual(264f - (end.X - 200f) * 6f / 62f, end.Z, .001f);
+            Assert.IsFalse(old.EnsureChunk(0, 0).Streets.Any(r => r.FootOnly && r.Points[0].X == 209f));
+
+            var bank = current.EnsureChunk(56, 83);
+            var before = old.EnsureChunk(56, 83);
+            var junction = new Vec3(29009.73f, 0, 42654.25f);
+            var path = bank.Streets.Single(r => r.FootOnly && Vec3.DistanceXZ(r.Points[0], junction) < 1f);
+            Assert.AreEqual(2f, path.Width);
+            Assert.Less(Vec3.DistanceXZ(path.Points.Last(), new Vec3(28951.3f, 0, 42666.44f)), 1.5f);
+            Assert.IsFalse(before.Streets.Any(r => r.FootOnly && Vec3.DistanceXZ(r.Points[0], junction) < 1f));
+            CollectionAssert.AreEqual(before.Blocks.Select(BuildingPlans.CityBlockPlanId), bank.Blocks.Select(BuildingPlans.CityBlockPlanId));
+            var home = BuildingPlans.PlaceCityBlock(bank.Blocks.Single(b => BuildingPlans.CityBlockPlanId(b) ==
+                "cb|city_semi|28952_42683|14.4|7.8|10.8|4|3"));
+            var front = home.Plan.Fixtures.First(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal));
+            Assert.Less(Vec3.DistanceXZ(path.Points.Last(), home.ToWorld(front.X, front.Z, 0)), 13f);
+        }
+
+        [Test]
         public void Basin_RevisionThree_ClinicDeskKeepsTheSupplyCrateAccessible()
         {
             var world = WorldGenerator.Generate(Seed, 3, 3);

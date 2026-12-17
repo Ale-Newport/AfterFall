@@ -113,7 +113,20 @@ namespace Afterfall.Domain.World
             void Node(string def, float x, float z, float yaw, float scale) =>
                 c.Nodes.Add(new NodeSeed { Key = $"{Prefix()}:n{nodeIndex++}", DefId = def, Position = layout.Ground(x, z), Yaw = yaw, Scale = scale });
 
-            if (c.MinX < BlockSize && c.MinZ < BlockSize) CopyRegion(c);
+            if (c.MinX < BlockSize && c.MinZ < BlockSize)
+            {
+                CopyRegion(c);
+                if (_cottageUpgrades && c.X == 0 && c.Z == 0)
+                {
+                    // Millbrook Apartments face south. Pass between the cottages and the clinic,
+                    // then join the actual highway segment east of the farm-road junction.
+                    var walk = new RoadPath { Width = 2f, Paved = true, StreetClass = "footway" };
+                    walk.Points.Add(G(209f, 314.8f));
+                    walk.Points.Add(G(211.6f, 309f));
+                    walk.Points.Add(G(211.6f, 264f - 11.6f * 6f / 62f));
+                    c.Streets.Add(walk);
+                }
+            }
             float x0 = c.MinX, z0 = c.MinZ, x1 = x0 + WorldLayout.ChunkSize, z1 = z0 + WorldLayout.ChunkSize;
             bool Inside(Vec3 p) => p.X >= x0 && p.X < x1 && p.Z >= z0 && p.Z < z1;
 
@@ -142,6 +155,9 @@ namespace Afterfall.Domain.World
                 if (_parcelRevision >= 3)
                     foreach (PropPlacement building in c.Blocks) building.InteriorRevision = 3;
             }
+            if (_cottageUpgrades)
+                foreach (PropPlacement prop in c.Props)
+                    if (prop.Kind == "house") CottageBathroom.Fit(c, prop);
         }
 
         // ------------------------------------------------------------------ Greater Millbrook

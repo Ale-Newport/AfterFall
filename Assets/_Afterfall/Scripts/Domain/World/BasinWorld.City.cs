@@ -330,7 +330,31 @@ namespace Afterfall.Domain.World
         {
             Vec3 mid = Vec3.Lerp(a, b, 0.5f);
             if (_parcelRevision < 3 && CityDensity(mid.X, mid.Z) < .1f) return;
-            if (OverWater(a.X, a.Z, 2f) || OverWater(b.X, b.Z, 2f) || OverWater(mid.X, mid.Z, 2f)) return;
+            if (OverWater(a.X, a.Z, 2f) || OverWater(b.X, b.Z, 2f)) return;
+            if (OverWater(mid.X, mid.Z, 2f))
+            {
+                // At a river bend the middle of this street may be wet while both junctions
+                // have dry frontages. Keep a footpath to each bank, without inventing a bridge.
+                if (_cottageUpgrades && !Reserved(mid, 410f))
+                {
+                    Vec3 bend = alongU ? Solve(bi + .5f, bj, mid) : Solve(bi, bj + .5f, mid);
+                    BankPath(a, bend);
+                    BankPath(b, bend);
+                }
+                return;
+            }
+            void BankPath(Vec3 start, Vec3 bend)
+            {
+                int steps = (int)Math.Ceiling(Vec3.DistanceXZ(start, bend));
+                Vec3 end = start;
+                for (int k = 1; k <= steps; k++)
+                {
+                    Vec3 p = Vec3.Lerp(start, bend, (float)k / steps);
+                    if (OverWater(p.X, p.Z, 2f)) break;
+                    end = p;
+                }
+                if (Vec3.DistanceXZ(start, end) >= 4f) AddStreet(c, start, end, 2f, "footway");
+            }
             var r = new RoadPath { Width = arterial ? 12f : 8f, Paved = true, HasPavements = true };
             // Three points along the curved edge (the middle one solved on the fields).
             Vec3 m = alongU ? Solve(bi + 0.5f, bj, mid) : Solve(bi, bj + 0.5f, mid);

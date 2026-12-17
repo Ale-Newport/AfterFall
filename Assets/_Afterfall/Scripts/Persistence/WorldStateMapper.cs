@@ -240,10 +240,11 @@ namespace Afterfall.Persistence
             if (settings.WorldVersion == 3)
             {
                 string expected = GameSettings.ContentForRevision(settings.BasinParcelRevision);
-                if (expected == null || expected != settings.BasinContent)
+                bool original = settings.BasinParcelRevision == 3 && settings.BasinContent == GameSettings.FirstParcelThreeContent;
+                if (!original && (expected == null || expected != settings.BasinContent))
                     throw new SaveCorruptException($"Unsupported basin revision {settings.BasinParcelRevision} or package '{settings.BasinContent}'.");
             }
-            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision);
+            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades());
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
             w.Rng.State = dto.RngState;
             if (dto.SessionRngState != 0) w.SessionRng.State = dto.SessionRngState;

@@ -73,13 +73,17 @@ namespace Afterfall.Domain.World
         /// <summary>Generator, regional plan, interior catalogue and offline data are one compatibility contract.</summary>
         public string BasinContent { get; set; } = "";
 
+        public const string FirstParcelThreeContent = "basin3.3/plan3/catalogue3/yorkshire-20261118-v1";
+
+        public bool HasCottageUpgrades() => BasinParcelRevision == 3 && BasinContent == ContentForRevision(3);
+
         public static string ContentForRevision(int revision)
         {
             switch (revision)
             {
                 case 0: case 1: return ""; // The legacy generators do not consume external geography.
                 case 2: return "basin3.2/plan2/catalogue2/yorkshire-20261118-v1";
-                case 3: return "basin3.3/plan3/catalogue3/yorkshire-20261118-v1";
+                case 3: return FirstParcelThreeContent + "/cottages1";
                 default: return null;
             }
         }

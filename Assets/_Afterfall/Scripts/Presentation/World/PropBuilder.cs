@@ -27,7 +27,7 @@ namespace Afterfall.Presentation
             int place = Mathf.Abs(Mathf.RoundToInt(p.Position.X * 7.31f) * 31 + Mathf.RoundToInt(p.Position.Z * 3.17f));
             switch (p.Kind)
             {
-                case "house": House(t, s, p.Variant); break;
+                case "house": House(t, s, p.Variant, p.InteriorRevision >= 3); break;
                 case "clinic": Clinic(t, s); break;
                 case "shop": Shop(t, s); break;
                 case "garage": Garage(t, s); break;
@@ -142,7 +142,7 @@ namespace Afterfall.Presentation
             public float Pitch, Pitch2, Break = 0.6f, Eave = 0.4f, Rake = 0.3f, RoofThick = 0.16f, Moss, Parapet;
             /// <summary>Rust blooms on metal cladding, rust on a metal roof, missing shingles.</summary>
             public float Rust, RoofRust, RoofDamage;
-            public bool RidgeAlongZ, Trusses, Gutters, CornerBoards = true;
+            public bool RidgeAlongZ, Trusses, Gutters, Bathroom, CornerBoards = true;
             public WindowKind Windows;
             public DoorKind DoorType;
             public float Casing = 0.1f;
@@ -267,6 +267,7 @@ namespace Afterfall.Presentation
                 extras?.Invoke(kit);
             });
             PropKit.Spawn(t, pieces);
+            DistantShell(t, b);
             Colliders(t, b);
         }
 
@@ -1000,11 +1001,12 @@ namespace Afterfall.Presentation
             new Color(0.74f, 0.68f, 0.56f), new Color(0.62f, 0.66f, 0.6f), new Color(0.72f, 0.62f, 0.58f), new Color(0.64f, 0.66f, 0.7f)
         };
 
-        private static void House(Transform t, Vector3 s, int variant)
+        private static void House(Transform t, Vector3 s, int variant, bool bathroom)
         {
             int v = ((variant % 4) + 4) % 4;
-            var b = new Building("house", s, v, 101 + v * 17)
+            var b = new Building(bathroom ? "house-bath" : "house", s, v, 101 + v * 17)
             {
+                Bathroom = bathroom,
                 Wall = Mat(Surface.Siding, HouseSiding[v]),
                 Inner = Mat(Surface.Plaster, Wallpaper[v]),
                 Trim = Mat(Surface.Wood, new Color(0.82f, 0.8f, 0.74f)),
@@ -1026,13 +1028,20 @@ namespace Afterfall.Presentation
             };
             b.Sash = b.Trim;
             b.Door(1.4f, 1.6f, 2.2f);
-            b.Window(0, -2.0f, 1.3f, 0.9f, 2.2f, PickFill(b.Seed, 1, 0.25f, 0.2f));
+            if (bathroom) b.Window(0, -2.68f, 1.1f, 1.76f, 2.4f, Fill.Glass);
+            else b.Window(0, -2.0f, 1.3f, 0.9f, 2.2f, PickFill(b.Seed, 1, 0.25f, 0.2f));
             b.Window(1, -2.4f, 1.0f, 1.0f, 2.0f, PickFill(b.Seed, 2, 0.3f, 0.2f));
             b.Window(1, 1.9f, 1.0f, 1.0f, 2.0f, PickFill(b.Seed, 3, 0.3f, 0.2f));
-            b.Window(2, 0.3f, 1.1f, 0.95f, 2.1f, PickFill(b.Seed, 4, 0.3f, 0.25f));
+            if (!bathroom) b.Window(2, 0.3f, 1.1f, 0.95f, 2.1f, PickFill(b.Seed, 4, 0.3f, 0.25f));
             b.Window(3, 0.3f, 1.0f, 1.0f, 2.0f, PickFill(b.Seed, 5, 0.3f, 0.25f));
             Spawn(t, b, kit => HouseExtras(kit, b, v));
             CottageDividers(b, (center, size) => ColliderBox(t, "Partition", center, size));
+            if (bathroom)
+            {
+                ColliderBox(t, "Toilet", new Vector3(CottageBathroom.ToiletX, b.FloorY + .35f, CottageBathroom.ToiletZ), new Vector3(.66f, .7f, .44f));
+                ColliderBox(t, "Shower screen", new Vector3(CottageBathroom.ShowerX, b.FloorY + 1f, CottageBathroom.ShowerZ + .46f), new Vector3(.94f, 2f, .04f));
+                ColliderBox(t, "Settee", new Vector3(-.74f, b.FloorY + .35f, 2.32f), new Vector3(1.72f, .7f, .79f));
+            }
             ColliderBox(t, "Bed", new Vector3(1.48f, b.FloorY + 0.29f, -b.HalfZ + b.Th + 1.10f), new Vector3(1.08f, 0.58f, 1.98f));
         }
 
@@ -1129,6 +1138,16 @@ namespace Afterfall.Presentation
             const float partition = 0.12f, bedroomFront = 0.45f, kitchenFront = -0.68f;
             panel(new Vector3(0f, y, (rear + bedroomFront) * 0.5f), new Vector3(partition, height, bedroomFront - rear));
             panel(new Vector3((-side - 1.8f) * 0.5f, y, kitchenFront), new Vector3(side - 1.8f, height, partition));
+            if (b.Bathroom)
+            {
+                const float low = CottageBathroom.DoorZ - CottageBathroom.Opening / 2;
+                const float high = CottageBathroom.DoorZ + CottageBathroom.Opening / 2;
+                float front = b.HalfZ - b.Th;
+                panel(new Vector3(CottageBathroom.WallX, y, (low + kitchenFront) * .5f), new Vector3(partition, height, low - kitchenFront));
+                panel(new Vector3(CottageBathroom.WallX, y, (front + high) * .5f), new Vector3(partition, height, front - high));
+                float above = height - 2.3f;
+                panel(new Vector3(CottageBathroom.WallX, b.FloorY + 2.3f + above * .5f, CottageBathroom.DoorZ), new Vector3(partition, above, CottageBathroom.Opening));
+            }
             panel(new Vector3(0.23f, y, bedroomFront), new Vector3(0.46f, height, partition));
             panel(new Vector3((side + 2.22f) * 0.5f, y, bedroomFront), new Vector3(side - 2.22f, height, partition));
         }
@@ -1144,20 +1163,24 @@ namespace Afterfall.Presentation
             linen.Box(bed + Vector3.up * 0.48f, new Vector3(1.05f, 0.18f, 1.93f), null, 0.04f);
             linen.Box(bed + new Vector3(0f, 0.61f, -0.67f), new Vector3(0.77f, 0.13f, 0.38f), null, 0.045f);
             kit[Mat(Surface.Fabric, HouseAccent[v])].Box(bed + new Vector3(0f, 0.58f, 0.31f), new Vector3(1.07f, 0.06f, 1.28f));
-            MeshBuilder rug = kit[Mat(Surface.Fabric, new Color(0.45f, 0.22f, 0.18f))];
-            rug.Color = Tone(0.9f);
-            rug.Box(new Vector3(-1.0f, fy + 0.006f, 0.7f), new Vector3(2.2f, 0.012f, 1.5f), Quaternion.Euler(0f, 7f + v * 3f, 0f));
-            MeshBuilder sofa = kit[Mat(Surface.Fabric, new Color(0.42f, 0.4f, 0.33f))];
-            float sx = -b.HalfX + b.Th + 0.45f;
-            sofa.Color = Tone(0.9f);
-            sofa.Box(new Vector3(sx, fy + 0.22f, 0.9f), new Vector3(0.85f, 0.44f, 2.0f), null, 0.05f);
-            sofa.Box(new Vector3(sx - 0.33f, fy + 0.55f, 0.9f), new Vector3(0.2f, 0.5f, 2.0f), null, 0.05f);
-            for (int i = 0; i < 2; i++) sofa.Box(new Vector3(sx, fy + 0.52f, i == 0 ? -0.02f : 1.82f), new Vector3(0.85f, 0.2f, 0.18f), null, 0.05f);
-            for (int i = 0; i < 2; i++) sofa.Box(new Vector3(sx + 0.05f, fy + 0.5f, 0.42f + i * 0.96f), new Vector3(0.62f, 0.12f, 0.9f), null, 0.04f);
             MeshBuilder wood = kit[Mat(Surface.Wood, new Color(0.42f, 0.3f, 0.21f))];
-            wood.Color = Tone(0.9f);
-            wood.Box(new Vector3(-2.2f, fy + 0.45f, 0.9f), new Vector3(0.55f, 0.04f, 1.0f), null, 0.01f);
-            for (int i = 0; i < 4; i++) wood.Box(new Vector3(-2.2f + (i % 2 - 0.5f) * 0.45f, fy + 0.22f, 0.9f + (i / 2 - 0.5f) * 0.9f), new Vector3(0.04f, 0.44f, 0.04f));
+            if (b.Bathroom) BathroomAndLounge(kit, b, v);
+            else
+            {
+                MeshBuilder rug = kit[Mat(Surface.Fabric, new Color(0.45f, 0.22f, 0.18f))];
+                rug.Color = Tone(0.9f);
+                rug.Box(new Vector3(-1.0f, fy + 0.006f, 0.7f), new Vector3(2.2f, 0.012f, 1.5f), Quaternion.Euler(0f, 7f + v * 3f, 0f));
+                MeshBuilder sofa = kit[Mat(Surface.Fabric, new Color(0.42f, 0.4f, 0.33f))];
+                float sx = -b.HalfX + b.Th + 0.45f;
+                sofa.Color = Tone(0.9f);
+                sofa.Box(new Vector3(sx, fy + 0.22f, 0.9f), new Vector3(0.85f, 0.44f, 2.0f), null, 0.05f);
+                sofa.Box(new Vector3(sx - 0.33f, fy + 0.55f, 0.9f), new Vector3(0.2f, 0.5f, 2.0f), null, 0.05f);
+                for (int i = 0; i < 2; i++) sofa.Box(new Vector3(sx, fy + 0.52f, i == 0 ? -0.02f : 1.82f), new Vector3(0.85f, 0.2f, 0.18f), null, 0.05f);
+                for (int i = 0; i < 2; i++) sofa.Box(new Vector3(sx + 0.05f, fy + 0.5f, 0.42f + i * 0.96f), new Vector3(0.62f, 0.12f, 0.9f), null, 0.04f);
+                wood.Color = Tone(0.9f);
+                wood.Box(new Vector3(-2.2f, fy + 0.45f, 0.9f), new Vector3(0.55f, 0.04f, 1.0f), null, 0.01f);
+                for (int i = 0; i < 4; i++) wood.Box(new Vector3(-2.2f + (i % 2 - 0.5f) * 0.45f, fy + 0.22f, 0.9f + (i / 2 - 0.5f) * 0.9f), new Vector3(0.04f, 0.44f, 0.04f));
+            }
             // A picture on the back wall and one fallen against it.
             float wz = -b.HalfZ + b.Th;
             wood.Box(new Vector3(0.35f, 1.65f, wz + 0.02f), new Vector3(0.55f, 0.42f, 0.03f), null, 0.005f);
@@ -1171,6 +1194,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < 7; i++)
             {
                 float x = -2.5f + PropGeo.Hash(b.Seed, 90 + i) * 4.5f, z = -1.5f + PropGeo.Hash(b.Seed, 100 + i) * 3f;
+                if (b.Bathroom && x < -1.55f) continue;
                 paper.Color = Vary(b.Seed, 110 + i, 0.2f);
                 paper.Box(new Vector3(x, fy + 0.004f + i * 0.0005f, z), new Vector3(0.21f, 0.003f, 0.29f), Quaternion.Euler(0f, PropGeo.Hash(b.Seed, 120 + i) * 180f, 0f));
             }
