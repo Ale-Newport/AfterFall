@@ -47,6 +47,7 @@ namespace Afterfall.Presentation
                 case "apartment": PlanBuilder.Build(t, Afterfall.Domain.World.BuildingPlans.Get(p.PlanId)); break;
                 case "power_pole_old": OldPole(t, s, place % 4); break;
                 case "bridge": Bridge(t, s); break;
+                case "landing": Landing(t); break;
                 case "rail": Rail(t, s, p.Variant); break;
                 case "platform": Platform(t, s, p.Variant); break;
                 default:
@@ -1038,11 +1039,11 @@ namespace Afterfall.Presentation
             CottageDividers(b, (center, size) => ColliderBox(t, "Partition", center, size));
             if (bathroom)
             {
-                ColliderBox(t, "Toilet", new Vector3(CottageBathroom.ToiletX, b.FloorY + .35f, CottageBathroom.ToiletZ), new Vector3(.66f, .7f, .44f));
-                ColliderBox(t, "Shower screen", new Vector3(CottageBathroom.ShowerX, b.FloorY + 1f, CottageBathroom.ShowerZ + .46f), new Vector3(.94f, 2f, .04f));
-                ColliderBox(t, "Settee", new Vector3(-.74f, b.FloorY + .35f, 2.32f), new Vector3(1.72f, .7f, .79f));
+                FittingView.Attach(ColliderBox(t, "Toilet", new Vector3(CottageBathroom.ToiletX, b.FloorY + .35f, CottageBathroom.ToiletZ), new Vector3(.66f, .7f, .44f)), "toilet");
+                FittingView.Attach(ColliderBox(t, "Shower screen", new Vector3(CottageBathroom.ShowerX, b.FloorY + 1f, CottageBathroom.ShowerZ + .46f), new Vector3(.94f, 2f, .04f)), "shower");
+                FittingView.Attach(ColliderBox(t, "Settee", new Vector3(-.74f, b.FloorY + .35f, 2.32f), new Vector3(1.72f, .7f, .79f)), "sofa");
             }
-            ColliderBox(t, "Bed", new Vector3(1.48f, b.FloorY + 0.29f, -b.HalfZ + b.Th + 1.10f), new Vector3(1.08f, 0.58f, 1.98f));
+            FittingView.Attach(ColliderBox(t, "Bed", new Vector3(1.48f, b.FloorY + 0.29f, -b.HalfZ + b.Th + 1.10f), new Vector3(1.08f, 0.58f, 1.98f)), "bed");
         }
 
         private static void HouseExtras(PropKit kit, Building b, int v)
@@ -2153,7 +2154,7 @@ namespace Afterfall.Presentation
                 wood.Cylinder(new Vector3(0f, -0.92f, 0f), new Vector3(0f, -0.914f, 0f), 0.06f, 0.06f, 8);
                 wood.Cylinder(new Vector3(-0.01f, 0.914f, 0.02f), new Vector3(-0.01f, 0.92f, 0.02f), 0.05f, 0.05f, 8);
             }));
-            ColliderBox(t, "Log", new Vector3(0f, 0.2f, 0f), new Vector3(1.8f, 0.4f, 0.4f));
+            FittingView.Attach(ColliderBox(t, "Log", new Vector3(0f, 0.2f, 0f), new Vector3(1.8f, 0.4f, 0.4f)), "log_seat");
         }
 
         // ================================================================== fences and signs

@@ -20,6 +20,58 @@ namespace Afterfall.Presentation
                 ColliderBox(t, "Parapet", new Vector3(side * (w * 0.5f - 0.15f), 0.55f, 0f), new Vector3(0.3f, 1.1f, len));
         }
 
+        // North bank. The landward 16 metres of the deck meet the existing approach.
+        private static void Landing(Transform t)
+        {
+            PropKit.Spawn(t, PropKit.Cached("prop:aldwater-landing", kit =>
+            {
+                MeshBuilder timber = kit[OldWood], metal = kit[DarkMetal], paint = kit[YellowPaint];
+                MeshBuilder baseSlab = kit[Concrete], fender = kit[Rubber], stripe = kit[WhitePaint];
+                baseSlab.Color = Tone(.64f);
+                baseSlab.Box(new Vector3(0, -.42f, 0), new Vector3(10.85f, .52f, 41.9f));
+                for (int i = 0; i < 105; i++)
+                {
+                    timber.Color = Vary(9211, i, .18f);
+                    timber.Box(new Vector3(0, -.08f, -20.8f + i * .4f), new Vector3(11, .16f, .392f));
+                }
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = side * 5.2f;
+                    for (int i = -5; i <= 4; i++)
+                    {
+                        float z = i * 4;
+                        metal.Color = Vary(8403, i + 5, .12f);
+                        metal.Cylinder(new Vector3(x, -10, z), new Vector3(x, .32f, z), .24f, .23f, 10);
+                        paint.Cylinder(new Vector3(x, .32f, z), new Vector3(x, .41f, z), .28f, .28f, 10);
+                        if (i < 1) fender.Box(new Vector3(side * 5.58f, -1.4f, z), new Vector3(.32f, 2.7f, .86f), null, .06f);
+                    }
+                    paint.Box(new Vector3(side * 4.58f, .012f, 0), new Vector3(.14f, .02f, 41));
+                    for (int i = -1; i <= 4; i++)
+                        metal.Box(new Vector3(x, .55f, i * 4), new Vector3(.12f, 1.1f, .12f));
+                    foreach (float y in new[] { .62f, 1.06f })
+                        metal.Box(new Vector3(x, y, 6), new Vector3(.12f, .09f, 20.1f));
+                }
+                // Fixed davit and its chain above the outer berth. Keep the central cart lane clear.
+                metal.Cylinder(new Vector3(-3.65f, 0, -13), new Vector3(-3.65f, 5.5f, -13), .47f, .29f, 12);
+                for (int i = 0; i < 5; i++)
+                    paint.Cylinder(new Vector3(-3.65f, .25f + i * .45f, -13), new Vector3(-3.65f, .47f + i * .45f, -13), .48f, .48f, 12);
+                paint.Box(new Vector3(-5.8f, 5.1f, -13), new Vector3(7, .43f, .48f));
+                metal.Cylinder(new Vector3(-3.65f, 2.8f, -13), new Vector3(-7.4f, 5, -13), .1f, .1f, 8);
+                metal.Cylinder(new Vector3(-9, 5, -13), new Vector3(-9, 2, -13), .04f, .04f, 6);
+                stripe.Box(new Vector3(-9, 2, -13), new Vector3(.38f, .42f, .28f));
+                // Covered waiting bench opposite the freight handling area.
+                metal.Box(new Vector3(-3.7f, .42f, 3), new Vector3(.5f, .14f, 3.5f));
+                foreach (int end in new[] { 1, 5 })
+                    metal.Box(new Vector3(-4.1f, 1.4f, end), new Vector3(.14f, 2.8f, .14f));
+                stripe.Box(new Vector3(-3.6f, 2.8f, 3), new Vector3(2.2f, .14f, 4.6f));
+            }));
+            ColliderBox(t, "Landing", new Vector3(0, -.35f, 0), new Vector3(11, .7f, 42));
+            ColliderBox(t, "Davit", new Vector3(-3.65f, 2.7f, -13), new Vector3(.95f, 5.4f, .95f));
+            for (int side = -1; side <= 1; side += 2)
+                ColliderBox(t, "Guard", new Vector3(side * 5.2f, .55f, 6), new Vector3(.25f, 1.1f, 20));
+            FittingView.Attach(ColliderBox(t, "Quayside seat", new Vector3(-3.7f, .25f, 3), new Vector3(.55f, .5f, 3.5f)), "bench");
+        }
+
         private static void BridgeKit(PropKit kit, float w, float len)
         {
             MeshBuilder concrete = kit[Mat(Surface.Concrete, new Color(0.58f, 0.57f, 0.54f))];
@@ -124,6 +176,10 @@ namespace Afterfall.Presentation
             float w = s.x, len = s.z;
             PropKit.Spawn(t, PropKit.Cached($"prop:platform:{w:0.##}x{len:0.##}:{variant}", kit => PlatformKit(kit, w, len, variant == 1 ? -1f : 1f)));
             ColliderBox(t, "Platform", new Vector3(0f, -1.5f, 0f), new Vector3(w, 3f, len));
+            int posts = Mathf.Max(2, Mathf.RoundToInt(len * .5f / 6f));
+            for (int i = 1; i < posts; i += 2)
+                FittingView.Seat(t, new Vector3((variant == 1 ? 1 : -1) * (w * .5f - 1.15f), .48f, -len * .25f + i * len * .5f / posts),
+                    Quaternion.identity, new Vector3(.45f, .46f, 1.6f));
         }
 
         private static void PlatformKit(PropKit kit, float w, float len, float trackSide)

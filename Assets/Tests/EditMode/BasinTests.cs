@@ -152,6 +152,142 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Basin_LinksKeepOldCottagesAndEveryParcelAndJoinExistingWays()
+        {
+            var game = NewBasinGame();
+            Assert.IsTrue(game.World.Settings.HasDistrictLinks());
+            var dto = WorldStateMapper.ToDto(game.World);
+            dto.Settings.BasinContent = GameSettings.CottageContent;
+            var old = WorldStateMapper.FromDto(dto, TestSupport.Content, new List<string>());
+            Assert.IsFalse(old.Settings.HasDistrictLinks());
+            Assert.IsTrue(old.Settings.HasCottageUpgrades());
+            var current = game.World.Layout;
+            foreach (var entry in new Dictionary<string, int>
+            {
+                ["atlas_market"] = 14, ["atlas_quay"] = 1, ["centre_air"] = 12,
+                ["centre_civic"] = 6, ["centre_cross"] = 4, ["centre_depot"] = 5
+            })
+            {
+                var poi = current.Pois.Single(p => p.Id == entry.Key);
+                int x = WorldLayout.ChunkOf(poi.Center.X), z = WorldLayout.ChunkOf(poi.Center.Z);
+                var chunk = current.EnsureChunk(x, z);
+                var before = old.Layout.EnsureChunk(x, z);
+                Assert.AreEqual(before.Streets.Count + entry.Value, chunk.Streets.Count, entry.Key);
+                CollectionAssert.AreEqual(before.Blocks.Select(BuildingPlans.CityBlockPlanId), chunk.Blocks.Select(BuildingPlans.CityBlockPlanId));
+                if (entry.Key == "centre_air") Assert.AreEqual(6, chunk.Streets.Count(r => r.Airside));
+                if (entry.Key.StartsWith("centre_", StringComparison.Ordinal))
+                {
+                    var freight = chunk.Fixtures.Where(o => o.Key.StartsWith("freight:", StringComparison.Ordinal)).ToList();
+                    Assert.AreEqual(entry.Key == "centre_air" ? 2 : 1, freight.Count);
+                    foreach (var crate in freight)
+                    {
+                        Assert.IsTrue(TestSupport.Content.LootTables.ContainsKey(crate.LootTable));
+                        Assert.IsFalse(before.Fixtures.Any(o => o.Key == crate.Key));
+                        foreach (var b in chunk.Blocks)
+                        {
+                            var delta = WorldGenerator.Rotate(crate.Position - b.Position, -b.Yaw);
+                            Assert.IsTrue(Math.Abs(delta.X) > b.Size.X / 2 + .75f || Math.Abs(delta.Z) > b.Size.Z / 2 + .75f, crate.Key);
+                        }
+                    }
+                }
+                if (!entry.Key.StartsWith("atlas_", StringComparison.Ordinal)) continue;
+                foreach (var link in chunk.Streets.Skip(before.Streets.Count))
+                {
+                    Assert.IsTrue(link.FootOnly);
+                    foreach (var end in link.Points)
+                        Assert.IsTrue(before.Streets.Any(r => Enumerable.Range(1, r.Points.Count - 1).Any(i =>
+                            WorldLayout.DistanceToSegmentXZ(end.X, end.Z, r.Points[i - 1], r.Points[i], out _) < .02f)), entry.Key + " " + end);
+                }
+            }
+        }
+
+        [TestCase(Seed)]
+        [TestCase(737)]
+        [TestCase(47317)]
+        public void Basin_AldwaterDeckMeetsDryLandAndOpenWater(int seed)
+        {
+            var layout = WorldGenerator.Generate(seed, 3, 3);
+            int landings = 0;
+            foreach (int x in new[] { 101, 103 })
+            {
+                var chunk = layout.EnsureChunk(x, 52);
+                var dock = chunk.Props.SingleOrDefault(o => o.Kind == "landing");
+                if (dock == null) continue;
+                landings++;
+                Vec3 p = dock.Position;
+                Assert.IsTrue(layout.WaterAt(p.X, p.Z - 17, out float water));
+                Assert.Greater(p.Y, water);
+                Assert.IsFalse(layout.WaterAt(p.X, p.Z + 21, out _));
+                Assert.Less(Math.Abs(layout.HeightAt(p.X, p.Z + 21) - p.Y), .25f);
+                Assert.IsTrue(chunk.Streets.Any(r => r.FootOnly && Vec3.DistanceXZ(r.Points.Last(), p + new Vec3(0, 0, 21)) < .1f));
+                var crate = chunk.Fixtures.Single(o => o.Key == "freight:landing:" + x);
+                Assert.AreEqual(p.Y, crate.Position.Y);
+                Assert.Less(Math.Abs(crate.Position.X - p.X), dock.Size.X * .5f - .75f);
+            }
+            Assert.GreaterOrEqual(landings, seed == Seed ? 2 : 1);
+        }
+
+        [Test]
+        public void Basin_FittedStorageSurvivesReloadWithoutRemoteOrCrossFloorTransfers()
+        {
+            var game = NewBasinGame();
+            Vec3 at = game.Player.Position;
+            Assert.IsTrue(game.UseFitting("desk", "a:desk", at, out var desk).Ok);
+            Assert.IsTrue(desk.TryAdd("bandage", 1));
+            Assert.IsTrue(game.UseFitting("desk", "b:desk", at, out var other).Ok);
+            Assert.IsTrue(other.IsEmpty);
+            var save = SaveSerializer.Serialize(game.World, "desk", 1);
+            var restored = new GameSession(TestSupport.Content, SaveSerializer.Deserialize(save, TestSupport.Content, new List<string>()));
+            Assert.IsTrue(restored.UseFitting("desk", "a:desk", at, out var kept).Ok);
+            Assert.AreEqual(desk.Id, kept.Id);
+            Assert.AreEqual(1, kept.Count("bandage"));
+            Assert.AreEqual(2, restored.World.FittedStores.Count);
+            restored.Player.Position = at + new Vec3(0, 3, 0);
+            Assert.IsFalse(restored.CanAccess(kept.Id, out _));
+            Assert.IsFalse(restored.Transfer(kept.Id, 0, restored.Player.Inventory.Id, 1).Ok);
+            restored.Player.Position = at + new Vec3(6, 0, 0);
+            Assert.IsFalse(restored.UseFitting("desk", "a:desk", at, out _).Ok);
+            restored.Player.Position = at;
+            Assert.IsTrue(restored.Transfer(kept.Id, 0, restored.Player.Inventory.Id, 1).Ok);
+            Assert.IsTrue(kept.IsEmpty);
+        }
+
+        [Test]
+        public void Basin_WashingConsumesWaterAndRestAndCraftingRequireProximity()
+        {
+            var g = NewBasinGame();
+            Vec3 at = g.Player.Position;
+            var v = g.Player.Vitals;
+            var bag = g.Player.Inventory;
+            bag.ClearAll();
+            v.Bladder = 90f;
+            v.Hygiene = 50f;
+            Assert.IsTrue(g.UseFitting("toilet", null, at, out _).Ok);
+            Assert.AreEqual(0, v.Bladder);
+            Assert.IsFalse(g.UseFitting("shower", null, at, out _).Ok);
+            Assert.AreEqual(46, v.Hygiene);
+            Assert.IsTrue(bag.TryAdd("water_bottle", 2));
+            Assert.IsTrue(g.UseFitting("shower", null, at, out _).Ok);
+            Assert.AreEqual(100, v.Hygiene);
+            Assert.IsFalse(g.UseFitting("bathtub", null, at, out _).Ok);
+            Assert.AreEqual(1, bag.Count("water_bottle"));
+            g.Worn.SetSlotRaw(0, new ItemStack("bandage", 1, state: new ItemState(dirt: .7f)));
+            Assert.IsTrue(g.UseFitting("washer", null, at, out _).Ok);
+            Assert.AreEqual(0f, g.Worn.GetSlot(0).State.Dirt);
+            Assert.AreEqual(1f, g.Worn.GetSlot(0).State.Wet);
+            Assert.AreEqual(2, bag.Count("empty_bottle"));
+            v.Stamina = 25;
+            Assert.IsTrue(g.UseFitting("sofa", null, at, out _).Ok);
+            Assert.AreEqual(50, v.Stamina);
+            Assert.IsTrue(g.UseFitting("workbench", null, at, out _).Ok);
+            Assert.IsTrue(g.StationsInRange().Contains("workbench"));
+            g.Player.Position = at + new Vec3(100, 0, 0);
+            Assert.IsFalse(g.StationsInRange().Contains("workbench"));
+            Assert.IsFalse(g.UseFitting("bed", null, at, out _).Ok);
+            Assert.AreEqual(50, v.Stamina);
+        }
+
+        [Test]
         public void Basin_RevisionThree_AccessPathsJoinBothStreetsWithoutReplacingParcels()
         {
             var old = WorldGenerator.Generate(Seed, 3, 3, cottageUpgrades: false);
@@ -231,7 +367,11 @@ namespace Afterfall.Tests
                 foreach (var b in c.Blocks.Where(o => o.PoiId == poi.Id && (o.Variant >> 4) != 0))
                 {
                     var plan = BuildingPlans.PlaceCityBlock(b).Plan;
-                    foreach (var d in plan.Decor) kinds.Add(d.Kind);
+                    foreach (var d in plan.Decor)
+                    {
+                        kinds.Add(d.Kind);
+                        if (d.TryVolume(out _)) Assert.AreNotEqual(FittingAction.None, GameSession.ActionFor(d.Kind), d.Kind);
+                    }
                     foreach (var room in plan.Rooms.Where(r => r.Function == "suite"))
                         Assert.IsEmpty(RoomInspection.Check(plan, room), plan.Id + " " + room.Name);
                 }
@@ -714,6 +854,12 @@ namespace Afterfall.Tests
                 PlacedPlan st = c.Plans.FirstOrDefault(p => p.Plan.Id.StartsWith(BuildingPlans.StationKind + "|", StringComparison.Ordinal));
                 Assert.IsNotNull(st, name);
                 Assert.IsTrue(c.Props.Any(p => p.Kind == "platform"), name + " has a platform");
+                var freight = c.Fixtures.Single(o => o.Key.StartsWith("freight:rail:", StringComparison.Ordinal));
+                var platform = c.Props.Single(p => p.Kind == "platform");
+                var offset = WorldGenerator.Rotate(freight.Position - platform.Position, -platform.Yaw);
+                Assert.AreEqual(23f, offset.Z, .02f);
+                Assert.AreEqual(1.6f, Math.Abs(offset.X), .02f);
+                Assert.AreEqual(0f, offset.Y, .02f);
                 foreach (PropPlacement blk in c.Blocks)
                     Assert.Greater(Vec3.DistanceXZ(blk.Position, centre), Math.Max(blk.Size.X, blk.Size.Z) * 0.5f, $"no city building stands in {name}");
                 plans.Add(st);

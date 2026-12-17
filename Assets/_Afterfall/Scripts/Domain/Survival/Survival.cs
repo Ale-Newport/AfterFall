@@ -18,6 +18,9 @@ namespace Afterfall.Domain.Survival
         /// <summary>100 = fully hydrated, 0 = dehydrated.</summary>
         public float Thirst { get; set; } = 80f;
 
+        public float Hygiene { get; set; } = 85f;
+        public float Bladder { get; set; }
+
         /// <summary>Body warmth: 100 = comfortable, below the cold threshold = chilled, 0 = freezing (losing health).</summary>
         public float Warmth { get; set; } = 100f;
 
@@ -38,6 +41,8 @@ namespace Afterfall.Domain.Survival
             Stamina = MaxStamina;
             Hunger = Math.Max(Hunger, 50f);
             Thirst = Math.Max(Thirst, 50f);
+            Hygiene = 85f;
+            Bladder = 0f;
             Warmth = Math.Max(Warmth, 60f);
             SinceExertion = 10f;
             Sickness = 0f;

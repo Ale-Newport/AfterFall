@@ -311,7 +311,9 @@ namespace Afterfall.Presentation.UI
             var wounds = new List<string>();
             foreach (Wound w in vitals.Wounds) wounds.Add("• " + WoundRules.Describe(w));
             _woundsInfo.text = wounds.Count == 0 ? "" : "Wounds (select a dressing, a remedy or an instrument to treat one):\n" + string.Join("\n", wounds);
-            UiKit.Show(_woundsInfo, wounds.Count > 0);
+            bool needs = Gc.Session.World.Settings.HasDistrictLinks();
+            if (needs) _woundsInfo.text += (wounds.Count > 0 ? "\n" : "") + $"Hygiene {vitals.Hygiene:0}% · Bladder {vitals.Bladder:0}%";
+            UiKit.Show(_woundsInfo, wounds.Count > 0 || needs);
             RefreshLock(items);
         }
 

@@ -197,6 +197,15 @@ namespace Afterfall.Presentation
             private readonly List<(string Name, Vector3 Center, Vector3 Size, Quaternion Rotation, bool NotWalkable)> _boxes =
                 new List<(string, Vector3, Vector3, Quaternion, bool)>();
 
+            private Dictionary<int, (string Kind, string Key)> _fittings;
+
+            public void Fit(int index, string kind, string plan, int ordinal)
+            {
+                if (_fittings == null) _fittings = new Dictionary<int, (string, string)>();
+                _fittings.Add(index, (kind, Services.GameSession.ActionFor(kind) == Services.FittingAction.Store
+                    ? plan + ":fitting:" + ordinal + ":" + kind : null));
+            }
+
             public int Count => _boxes.Count;
 
             public int Add(string name, Vector3 center, Vector3 size)
@@ -225,6 +234,7 @@ namespace Afterfall.Presentation
                 GameObject go = Box(parent, b.Name, b.Center, b.Size);
                 go.transform.localRotation = b.Rotation;
                 if (b.NotWalkable) Shapes.NotWalkable(go);
+                if (_fittings != null && _fittings.TryGetValue(i, out var fit)) FittingView.Attach(go, fit.Kind, fit.Key);
             }
         }
 
@@ -1256,12 +1266,15 @@ namespace Afterfall.Presentation
                 Vector3 size = Mathf.Abs(d.x) > Mathf.Abs(d.z) ? new Vector3(Mathf.Abs(d.x), 1f, 0.06f) : new Vector3(0.06f, 1f, Mathf.Abs(d.z));
                 boxes.Add("Rail", (a + b) * 0.5f, size);
             }
-            foreach (PlanDecor d in p.Decor)
+            for (int i = 0; i < p.Decor.Count; i++)
             {
+                PlanDecor d = p.Decor[i];
                 if (only >= 0 && d.Floor != only) continue;
                 if (!d.TryVolume(out var bounds)) continue;
                 Vector3 size = new Vector3(bounds.X, bounds.Y, bounds.Z);
-                boxes.Rotate(boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size), Quaternion.Euler(0f, d.Yaw, 0f));
+                int index = boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size);
+                boxes.Rotate(index, Quaternion.Euler(0f, d.Yaw, 0f));
+                boxes.Fit(index, d.Kind, p.Id, i);
             }
             return boxes;
         }

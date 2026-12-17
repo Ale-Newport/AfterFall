@@ -57,6 +57,14 @@ namespace Afterfall.Domain.World
             }
             void Shed(float x, float z, float yaw) =>
                 Front(c, d.Id, At(x, z), yaw, "shed", 36, 27, 2, Programme.Standard, $"{x}:{z}");
+            // Keep deposits outside the loading lane and use normal per-fixture persistence.
+            void Freight(string bay, float x, float z, float yaw, string stock) =>
+                c.Fixtures.Add(new FixtureSeed
+                {
+                    Key = "freight:" + d.Id + ":" + bay, Position = At(x, z), Yaw = yaw,
+                    DefId = "loot_crate", PoiId = d.Id, LootTable = stock
+                });
+
             if (d.Id == "centre_air")
             {
                 // Compact general aviation site. Surface geometry only, no flight simulation.
@@ -74,6 +82,25 @@ namespace Afterfall.Domain.World
                 Site(-78, -74, 0, Programme.Works);
                 Site(78, -74, 0, Programme.Hotel, 5);
                 Road(-56, -120, 56, -120, 7, "service");
+                if (_districtLinks)
+                {
+                    // Access at the south edge of the apron. Keep aircraft surfaces outside
+                    // the public driving graph and freight clear of the terminal frontage.
+                    Road(-34, -64, -34, 4, 7, "service");
+                    Road(34, -64, 34, 4, 7, "service");
+                    Road(-120, -64, -120, -120, 7, "service");
+                    Road(-120, -120, -56, -120, 7, "service");
+                    Road(56, -120, 120, -120, 7, "service");
+                    Road(120, -120, 120, -64, 7, "service");
+                    Road(-120, -145, -24, -145, 8, "parking");
+                    Road(-120, -120, -120, -145, 7, "service");
+                    Road(-24, -120, -24, -145, 7, "service");
+                    Road(-24, -145, 0, -145, 2, "footway");
+                    Road(-96, -120, -96, -98, 5, "loading");
+                    Road(96, -120, 96, -98, 5, "loading");
+                    Freight("west", -100, -106, 90, "workshop");
+                    Freight("east", 100, -106, -90, "general");
+                }
                 return;
             }
 
@@ -107,6 +134,37 @@ namespace Afterfall.Domain.World
                 Shed(84, 10, 180);
                 Site(62, 64, 0, Programme.Barracks);
                 Road(-120, 44, 0, 44, 7, "service");
+            }
+            if (_districtLinks)
+            {
+                if (d.Id == "centre_cross")
+                {
+                    Road(-22, 36.8f, -22, 0, 6, "service");
+                    Road(-190, 36, -120, 36, 8, "parking");
+                    Road(-190, 0, -190, 36, 6, "service");
+                    Road(-120, 36, -98, 36.8f, 2, "footway");
+                    Freight("market", -81, 32, 0, "kitchen");
+                }
+                else if (d.Id == "centre_civic")
+                {
+                    // Ambulance loop behind the hospital. Separate walk to the school.
+                    Road(-120, 37, 0, 37, 6, "service");
+                    Road(-55, 0, -55, 37, 5, "loading");
+                    Road(0, 37, 120, 37, 2, "footway");
+                    Road(100, 37, 100, 72, 2, "footway");
+                    Road(-190, 37, -120, 37, 8, "parking");
+                    Road(-190, 37, -190, 72, 6, "service");
+                    Freight("hospital", -51, 27, -90, "medical");
+                }
+                else
+                {
+                    Road(0, 36.8f, 60, 36.8f, 6, "service");
+                    Road(60, 0, 60, 36.8f, 6, "loading");
+                    Road(-60, 0, -60, 44, 6, "loading");
+                    Road(-120, 44, -188, 44, 8, "parking");
+                    Road(-188, 0, -188, 44, 6, "service");
+                    Freight("works", 55.5f, 25, 90, "workshop");
+                }
             }
             // Access from both sides of the boulevard. Shared gardens occupy the rear of each plot.
             for (int row = -2; row <= 2; row++)

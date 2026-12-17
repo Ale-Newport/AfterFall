@@ -57,6 +57,9 @@ namespace Afterfall.Persistence
             dto.DormantChunks.Sort();
             dto.SeededFloors.AddRange(w.SeededFloors);
             dto.SeededFloors.Sort(StringComparer.Ordinal);
+            foreach (FittedStore store in Sorted(w.FittedStores))
+                dto.FittedStores.Add(new FittedStoreDto { Id = store.Id.Value, Key = store.Key, Position = store.Position, Contents = ToDto(store.Contents) });
+
             foreach (WorldDrop d in Sorted(w.Drops))
                 dto.Drops.Add(new DropDto { Id = d.Id.Value, Position = d.Position, Contents = ToDto(d.Contents), Label = d.Label, IsBelongings = d.IsBelongings });
             foreach (ZombieState z in Sorted(w.Zombies))
@@ -240,11 +243,12 @@ namespace Afterfall.Persistence
             if (settings.WorldVersion == 3)
             {
                 string expected = GameSettings.ContentForRevision(settings.BasinParcelRevision);
-                bool original = settings.BasinParcelRevision == 3 && settings.BasinContent == GameSettings.FirstParcelThreeContent;
+                bool original = settings.BasinParcelRevision == 3 &&
+                    (settings.BasinContent == GameSettings.FirstParcelThreeContent || settings.BasinContent == GameSettings.CottageContent);
                 if (!original && (expected == null || expected != settings.BasinContent))
                     throw new SaveCorruptException($"Unsupported basin revision {settings.BasinParcelRevision} or package '{settings.BasinContent}'.");
             }
-            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades());
+            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades(), settings.HasDistrictLinks());
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
             w.Rng.State = dto.RngState;
             if (dto.SessionRngState != 0) w.SessionRng.State = dto.SessionRngState;
@@ -419,6 +423,13 @@ namespace Afterfall.Persistence
                     Id = new EntityId(nd.Id), DefId = nd.DefId, Position = nd.Position, Yaw = nd.Yaw, Scale = nd.Scale, RemainingHarvests = nd.Remaining, Depleted = nd.Depleted, RespawnAt = nd.RespawnAt,
                     SeedKey = nd.SeedKey ?? "", Touched = !string.IsNullOrEmpty(nd.SeedKey), FuelLitres = nd.FuelLitres ?? -1f
                 });
+            }
+
+            foreach (FittedStoreDto sd in dto.FittedStores ?? new List<FittedStoreDto>())
+            {
+                Inventory inv = FromDto(sd.Contents, content, null, warnings);
+                if (inv == null || string.IsNullOrEmpty(sd.Key) || w.StoreAt(sd.Key) != null) continue;
+                w.AddFittedStore(new FittedStore { Id = new EntityId(sd.Id), Key = sd.Key, Position = sd.Position, Contents = inv });
             }
 
             foreach (DropDto dd in dto.Drops)

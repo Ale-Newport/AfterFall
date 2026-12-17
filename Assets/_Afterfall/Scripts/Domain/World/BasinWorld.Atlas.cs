@@ -188,6 +188,31 @@ namespace Afterfall.Domain.World
                     if (_parcelRevision >= 3) doorstep += WorldGenerator.Rotate(new Vec3(0, 0, .96f), yaw);
                     AddStreet(c, doorstep, access, 1.8f, "entrance");
                 }
+                if (!_districtLinks) continue;
+
+                // Authored infill in the local frame of the frozen Yorkshire extract. Each pair
+                // joins two existing centrelines. Keep the source ways and their directions intact.
+                void Link(float ax, float az, float bx, float bz) =>
+                    AddStreet(c, At(ax, az), At(bx, bz), 2f, "footway");
+
+                if (d.Id == "atlas_market")
+                {
+                    Link(51.035f, 133.371f, 52.969f, 135.968f);
+                    Link(152.250f, 160.352f, 149.922f, 163.617f);
+                    Link(-8.527f, -93.406f, -5.469f, -88.004f);
+                    Link(100.305f, -130.266f, 105.105f, -124.500f);
+                    Link(52.004f, -47.910f, 44.305f, -52.082f);
+                    Link(94.859f, -79.137f, 89.316f, -72.188f);
+                    Link(-81.457f, 59.617f, -88.047f, 66.621f);
+                    Link(16.536f, -44.814f, 7.840f, -49.359f);
+                    Link(79.430f, -55.555f, 85.590f, -64.781f);
+                    Link(29.898f, 40.070f, 29.758f, 26.633f);
+                    Link(112.215f, -78.668f, 97.305f, -82.164f);
+                    Link(-159.887f, 166.117f, -149.177f, 179.508f);
+                    Link(184.703f, 113.148f, Perimeter, 113.148f);
+                    Link(180.965f, -87.609f, Perimeter, -87.609f);
+                }
+                else if (d.Id == "atlas_quay") Link(-94.855f, 94.125f, -78.728f, 94.259f);
             }
         }
     }

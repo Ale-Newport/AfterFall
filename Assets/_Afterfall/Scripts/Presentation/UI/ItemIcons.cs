@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Afterfall.Domain.Items;
@@ -19,7 +18,12 @@ namespace Afterfall.Presentation.UI
     {
         private static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Texture2D> Glyphs = new Dictionary<string, Texture2D>();
-        private static readonly ConcurrentQueue<KeyValuePair<string, byte[]>> Rendered = new ConcurrentQueue<KeyValuePair<string, byte[]>>();
+        // Only one batch can be in flight, even across rapid changes of session or catalogue.
+        private const int BatchSize = 12;
+        private static readonly Queue<ItemDefinition> Pending = new Queue<ItemDefinition>();
+        private static Task<List<KeyValuePair<string, byte[]>>> _batch;
+        private static ItemCatalog _batchCatalog;
+        private static int _uploaded;
         private static Texture2D _slotShade;
         private static ItemCatalog _warmCatalog;
 
@@ -49,37 +53,52 @@ namespace Afterfall.Presentation.UI
         /// </summary>
         public static void WarmUp(ItemCatalog catalog, int uploadsPerFrame)
         {
-            if (catalog == null) return;
+            if (catalog == null || uploadsPerFrame <= 0) return;
             if (_warmCatalog != catalog)
             {
                 _warmCatalog = catalog;
-                var jobs = new List<ItemDefinition>();
+                Pending.Clear();
                 foreach (ItemDefinition def in catalog.All)
-                    if (def != null && !(Cache.TryGetValue(def.Id, out Texture2D t) && t != null)) jobs.Add(def);
-                if (jobs.Count > 0) Task.Run(() => RenderAll(jobs));
+                    if (def != null && !IsReady(def)) Pending.Enqueue(def);
             }
-            for (int i = 0; i < uploadsPerFrame && Rendered.TryDequeue(out KeyValuePair<string, byte[]> done); i++)
+            if (_batch != null)
             {
-                if (Cache.TryGetValue(done.Key, out Texture2D t) && t != null) continue; // drawn on demand meanwhile
-                Cache[done.Key] = ToTexture(done.Value, ItemIconArt.DefaultSize, "icon " + done.Key);
+                if (!_batch.IsCompleted) return;
+                if (_batch.IsFaulted) Debug.LogWarning("Item icon warm-up stopped: " + _batch.Exception.GetBaseException().Message);
+                else if (_batchCatalog == catalog && !_batch.IsCanceled)
+                {
+                    var pixels = _batch.Result;
+                    for (int i = 0; i < uploadsPerFrame && _uploaded < pixels.Count; i++)
+                    {
+                        var done = pixels[_uploaded++];
+                        if (Cache.TryGetValue(done.Key, out Texture2D t) && t != null) continue;
+                        Cache[done.Key] = ToTexture(done.Value, ItemIconArt.DefaultSize, "icon " + done.Key);
+                    }
+                    if (_uploaded < pixels.Count) return;
+                }
+                _batch = null;
+                _batchCatalog = null;
             }
-        }
-
-        private static void RenderAll(List<ItemDefinition> jobs)
-        {
-            try
+            if (Pending.Count == 0) return;
+            var jobs = new List<ItemDefinition>(BatchSize);
+            while (jobs.Count < BatchSize && Pending.Count > 0)
             {
+                var def = Pending.Dequeue();
+                if (!IsReady(def)) jobs.Add(def);
+            }
+            if (jobs.Count == 0) return;
+            _uploaded = 0;
+            _batchCatalog = catalog;
+            _batch = Task.Run(() =>
+            {
+                var rendered = new List<KeyValuePair<string, byte[]>>(jobs.Count);
                 foreach (ItemDefinition def in jobs)
                 {
                     IconCanvas art = ItemIconRenderer.IconFor(def, ItemIconArt.DefaultSize);
-                    Rendered.Enqueue(new KeyValuePair<string, byte[]>(def.Id, art.ToRgba32(true)));
+                    rendered.Add(new KeyValuePair<string, byte[]>(def.Id, art.ToRgba32(true)));
                 }
-            }
-            catch (Exception e)
-            {
-                // Icons still render on demand on the main thread; just report why the warm-up stopped.
-                Debug.LogWarning("Item icon warm-up stopped: " + e.Message);
-            }
+                return rendered;
+            });
         }
 
         /// <summary>A UI symbol drawn in the icon style ("arrow", "lock", "hand", "clock").</summary>

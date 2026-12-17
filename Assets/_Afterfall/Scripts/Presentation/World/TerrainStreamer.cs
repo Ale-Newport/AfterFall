@@ -25,6 +25,8 @@ namespace Afterfall.Presentation
             public int X, Z;
             public Terrain Terrain;
             public Task<GroundWeights> Painting;
+            public TerrainData Upload;
+            public int NextMap;
         }
 
         private GameController _gc;
@@ -33,6 +35,7 @@ namespace Afterfall.Presentation
         private Transform _root;
         private int _across;
         private readonly Dictionary<int, Tile> _tiles = new Dictionary<int, Tile>();
+        private readonly GroundWeights.Pool _buffers = new GroundWeights.Pool();
         private readonly List<int> _drop = new List<int>();
         private float _scan;
         private Vector3 _hold;
@@ -87,7 +90,7 @@ namespace Afterfall.Presentation
                 if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z, true);
                 if (t.Terrain == null) pending.Add(t);
             });
-            foreach (Tile t in pending) Finish(t);
+            foreach (Tile t in pending) while (!Advance(t)) { }
             Stitch();
         }
 
@@ -149,17 +152,64 @@ namespace Afterfall.Presentation
             int seed = _seed;
             float ox = x * WorldBuilder.TileSize, oz = z * WorldBuilder.TileSize;
             WorldBuilder.TileFeatures features = WorldBuilder.CollectFeatures(layout, ox, oz, WorldBuilder.TileSize);
-            return Task.Run(() => WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features, now || destination));
+            return Task.Run(() =>
+            {
+                var weights = WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features, now || destination, _buffers);
+                weights.Heights = WorldBuilder.HeightSamples(layout.Height, x, z, weights.Heights);
+                return weights;
+            });
         }
 
-        private void Finish(Tile t)
+        public float MaxUploadMs { get; private set; }
+        public int AppliedTiles { get; private set; }
+
+        private bool Advance(Tile t)
         {
             GroundWeights w = t.Painting.Result;
+            if (t.Upload == null)
+            {
+                t.Upload = WorldBuilder.StartTile(_layout, w);
+                return false;
+            }
+            if (t.NextMap == 0)
+            {
+                t.Upload.SetHeights(0, 0, w.Heights);
+                t.NextMap++;
+                return false;
+            }
+            if (t.NextMap == 1)
+            {
+                WorldBuilder.SetTileLayers(t.Upload, _layout.Version, t.X, t.Z, w);
+                t.NextMap++;
+                return false;
+            }
+            if (t.NextMap - 2 < w.MapCount)
+            {
+                w.Upload(t.Upload, t.NextMap++ - 2);
+                return false;
+            }
+            t.Terrain = WorldBuilder.ActivateTile(t.Upload, t.X, t.Z, _root);
+            t.Upload = null;
             t.Painting = null;
-            t.Terrain = WorldBuilder.BuildTile(_layout, t.X, t.Z, w, _root);
+            _buffers.Return(w);
+            AppliedTiles++;
             Version++;
             TileRevision++;
             _gc.MarkNavDirty(new Rect(t.X * WorldBuilder.TileSize, t.Z * WorldBuilder.TileSize, WorldBuilder.TileSize, WorldBuilder.TileSize));
+            return true;
+        }
+
+        private static void Discard(Tile t)
+        {
+            if (t.Upload == null) return;
+            foreach (Texture2D map in t.Upload.alphamapTextures) Destroy(map);
+            Destroy(t.Upload);
+            t.Upload = null;
+        }
+
+        private void OnDestroy()
+        {
+            foreach (Tile t in _tiles.Values) Discard(t);
         }
 
         private void ForTilesNear(Vector3 p, float radius, System.Action<int, int> each)
@@ -207,13 +257,45 @@ namespace Afterfall.Presentation
                 float distance = dx * dx + dz * dz;
                 if (distance < nearest) { nearest = distance; ready = t; }
             }
-            foreach (int key in _drop) _tiles.Remove(key);
+            foreach (int key in _drop)
+            {
+                _buffers.Return(_tiles[key].Painting.Result);
+                Discard(_tiles[key]);
+                _tiles.Remove(key);
+            }
             PaintingTiles = painting;
             if (ready != null)
             {
-                Finish(ready);
-                painting--;
-                Stitch();
+                double start = Time.realtimeSinceStartupAsDouble;
+                if (Advance(ready))
+                {
+                    painting--;
+                    Stitch();
+                }
+                MaxUploadMs = Mathf.Max(MaxUploadMs, (float)((Time.realtimeSinceStartupAsDouble - start) * 1000));
+            }
+            // A bake still reads the previous terrain's collision data. Retire at most
+            // one distant terrain per frame and only after the reader has finished.
+            if (ready == null && !_gc.NavBaking)
+            {
+                int retire = -1;
+                foreach (var pair in _tiles)
+                {
+                    Tile t = pair.Value;
+                    if (t.Terrain == null) continue;
+                    float x = t.X * WorldBuilder.TileSize, z = t.Z * WorldBuilder.TileSize;
+                    if (Near(survivor, x, z, UnloadRadius) || Near(p, x, z, UnloadRadius) ||
+                        Near(focus, x, z, LoadRadius)) continue;
+                    retire = pair.Key;
+                    break;
+                }
+                if (retire >= 0)
+                {
+                    Destroy(_tiles[retire].Terrain.gameObject);
+                    _tiles.Remove(retire);
+                    TileRevision++;
+                    Stitch();
+                }
             }
             _scan -= Time.unscaledDeltaTime;
             if (_scan > 0f) return;
@@ -234,32 +316,6 @@ namespace Afterfall.Presentation
                 ForTilesNear(ahead, LoadRadius, load);
             }
             if (Flat(p - survivor) > 50f) ForTilesNear(p, LoadRadius, load);
-            _drop.Clear();
-            foreach (KeyValuePair<int, Tile> kv in _tiles)
-            {
-                Tile t = kv.Value;
-                if (t.Terrain == null) continue;
-                float x0 = t.X * WorldBuilder.TileSize, z0 = t.Z * WorldBuilder.TileSize;
-                if (Near(p, x0, z0, UnloadRadius) || Near(survivor, x0, z0, UnloadRadius)) continue;
-                if (Time.unscaledTime < _holdUntil)
-                {
-                    float hx = Mathf.Max(0f, Mathf.Max(x0 - _hold.x, _hold.x - (x0 + WorldBuilder.TileSize)));
-                    float hz = Mathf.Max(0f, Mathf.Max(z0 - _hold.z, _hold.z - (z0 + WorldBuilder.TileSize)));
-                    if (hx * hx + hz * hz <= LoadRadius * LoadRadius) continue;
-                }
-                _drop.Add(kv.Key);
-            }
-            foreach (int k in _drop)
-            {
-                Tile t = _tiles[k];
-                Destroy(t.Terrain.gameObject);
-                _tiles.Remove(k);
-            }
-            if (_drop.Count > 0)
-            {
-                TileRevision++;
-                Stitch();
-            }
         }
 
         private static float Flat(Vector3 d) => Mathf.Sqrt(d.x * d.x + d.z * d.z);

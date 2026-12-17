@@ -64,6 +64,7 @@ namespace Afterfall.Presentation
         internal sealed class Kit
         {
             private readonly Dictionary<Material, MeshBuilder> _parts = new Dictionary<Material, MeshBuilder>();
+            internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Seats = new List<(Vector3, Quaternion, Vector3)>();
             public Matrix4x4 Matrix = Matrix4x4.identity;
 
             public MeshBuilder this[Material m]
@@ -182,6 +183,7 @@ namespace Afterfall.Presentation
         private static void StreetFurniture(Kit kit, RoadPath r, Vector3 origin)
         {
             if (r.Airside || r.FootOnly || (r.SourceWay != 0 && !r.HasPavements)) return;
+            if (r.StreetClass == "loading" || r.StreetClass == "service") return;
             bool main = r.Width >= 11f;
             int n = 0;
             for (int s = 0; s + 1 < r.Points.Count; s++)
@@ -204,10 +206,12 @@ namespace Afterfall.Presentation
                     Lamp(kit);
                     float roll = Hash(seed, n);
                     Vector3 along = dir * (roll < 0.5f ? 3f : -3f);
+                    if (r.StreetClass == "parking") continue;
                     if (main && n % 9 == 4)
                     {
                         kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.3f + dir * 6f, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
                         Shelter(kit);
+                        kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, -.5f)), kit.Matrix.rotation, new Vector3(2.8f, .42f, .35f)));
                     }
                     else if (main && n % 13 == 7)
                     {
@@ -218,6 +222,7 @@ namespace Afterfall.Presentation
                     {
                         kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.1f + along, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
                         Bench(kit, roll);
+                        kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, 0)), kit.Matrix.rotation, new Vector3(1.6f, .45f, .46f)));
                     }
                     else if (n % 3 == 1)
                     {
@@ -351,6 +356,8 @@ namespace Afterfall.Presentation
                     _boxes[i] = box;
                 }
                 Shapes.SetLayerRecursive(_root, Layers.Prop);
+                foreach (var seat in prep.Kit.Seats)
+                    FittingView.Seat(_root.transform, seat.Center, seat.Rotation, seat.Size);
             }
 
             public void Apply(Prepared prep)

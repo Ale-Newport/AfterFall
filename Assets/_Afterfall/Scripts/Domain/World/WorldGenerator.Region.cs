@@ -20,13 +20,13 @@ namespace Afterfall.Domain.World
         public const int CurrentBasinParcelRevision = 3;
 
         /// <summary>The layout for a world version (1 = valley, 2 = region, 3 = the 64 km basin).</summary>
-        public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision, bool cottageUpgrades = true) => version >= 3 ? GenerateBasin(seed, basinParcelRevision, cottageUpgrades) : version == 2 ? GenerateRegion(seed) : Generate(seed);
+        public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision, bool cottageUpgrades = true, bool districtLinks = true) => version >= 3 ? GenerateBasin(seed, basinParcelRevision, cottageUpgrades, districtLinks) : version == 2 ? GenerateRegion(seed) : Generate(seed);
 
         /// <summary>
         /// World version 3: the 64 km Kessel Basin around Greater Millbrook. Only the plan is made here
         /// (places, rivers, lakes, the road network); terrain and content come per chunk on demand.
         /// </summary>
-        public static WorldLayout GenerateBasin(int seed, int parcelRevision = CurrentBasinParcelRevision, bool cottageUpgrades = true)
+        public static WorldLayout GenerateBasin(int seed, int parcelRevision = CurrentBasinParcelRevision, bool cottageUpgrades = true, bool districtLinks = true)
         {
             WorldLayout region = GenerateBasinRegion(seed, parcelRevision);
             var l = new WorldLayout
@@ -45,7 +45,7 @@ namespace Afterfall.Domain.World
             l.Lakes.AddRange(region.Lakes);
             l.Survivors.AddRange(region.Survivors);
             l.Animals.AddRange(region.Animals);
-            var basin = new BasinWorld(seed, l, region, parcelRevision, cottageUpgrades);
+            var basin = new BasinWorld(seed, l, region, parcelRevision, cottageUpgrades, districtLinks);
             basin.Plan();
             l.Chunks = basin;
             l.Height = new TiledHeightField(basin, (int)(BasinWorld.WorldSize / WorldLayout.ChunkSize), BasinWorld.MaxHeight, 160);

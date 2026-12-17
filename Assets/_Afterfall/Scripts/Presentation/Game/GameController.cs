@@ -321,7 +321,13 @@ namespace Afterfall.Presentation
             foreach (System.IDisposable s in _subscriptions) s.Dispose();
             _subscriptions.Clear();
             Maps?.Dispose();
-            if (_surface != null) _surface.RemoveData();
+            if (_surface != null)
+            {
+                NavMeshData data = _surface.navMeshData;
+                if (data != null && NavBaking) UnityEngine.AI.NavMeshBuilder.Cancel(data);
+                _surface.RemoveData();
+                if (data != null) Destroy(data);
+            }
         }
 
         // ------------------------------------------------------------------ frame loop
@@ -492,6 +498,10 @@ namespace Afterfall.Presentation
                 Toast(locked.Message, locked.Ok ? Severity.Info : Severity.Warning);
             }
 
+            if (_target is StructureView basin && basin.Def.Id == "loot_sink" && i.Rotate.WasPressedThisFrame() &&
+                Session.World.Structures.TryGetValue(basin.Id, out var sink) && !sink.StorageLocked && Session.PlacedUse(sink) == "sink")
+                FittingView.Use(this, "sink", null, sink.Position.ToUnity());
+
             // R at an animal shears it; holding X unties its bow tie.
             if (_target is AnimalView beast)
             {
@@ -557,6 +567,9 @@ namespace Afterfall.Presentation
         /// <summary>Where the interaction ray met the current target (null when it was found by proximity): picks a vehicle's part.</summary>
         public Vector3? AimPoint { get; private set; }
 
+        private readonly Collider[] _nearTargets = new Collider[64];
+        private readonly RaycastHit[] _sightHits = new RaycastHit[32];
+
         private IInteractable FindTarget()
         {
             AimPoint = null;
@@ -572,11 +585,15 @@ namespace Afterfall.Presentation
                 }
             }
             // Fallback: nearest interactable in front of the player (helps at close range).
-            Collider[] near = Physics.OverlapSphere(Player.transform.position + Player.transform.forward * 1.2f + Vector3.up, 1.6f, Layers.Mask(Layers.Interactable, Layers.Resource, Layers.Structure), QueryTriggerInteraction.Collide);
+            Vector3 center = Player.transform.position + Player.transform.forward * 1.2f + Vector3.up;
+            int mask = Layers.Mask(Layers.Interactable, Layers.Resource, Layers.Structure, Layers.Prop);
+            int count = Physics.OverlapSphereNonAlloc(center, 1.6f, _nearTargets, mask, QueryTriggerInteraction.Collide);
+            Collider[] near = count == _nearTargets.Length ? Physics.OverlapSphere(center, 1.6f, mask, QueryTriggerInteraction.Collide) : _nearTargets;
             IInteractable best = null;
             float bestD = float.MaxValue;
-            foreach (Collider c in near)
+            for (int i = 0; i < (near == _nearTargets ? count : near.Length); i++)
             {
+                Collider c = near[i];
                 IInteractable it = c.GetComponentInParent<IInteractable>();
                 if (it == null) continue;
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
@@ -610,15 +627,18 @@ namespace Afterfall.Presentation
         /// True when nothing solid (a wall, a closed door, the ground) stands between the survivor's
         /// eyes and a point on the target, so nothing is searched or used through a wall.
         /// </summary>
-        private bool InSight(IInteractable target, Vector3 point)
+        internal bool InSight(IInteractable target, Vector3 point)
         {
             Vector3 eye = Player.transform.position + Vector3.up * 1.5f;
             Vector3 to = point - eye;
             float dist = to.magnitude;
             if (dist < 0.05f) return true;
-            RaycastHit[] hits = Physics.RaycastAll(eye, to / dist, dist, Layers.SolidMask | Layers.Mask(Layers.Vehicle), QueryTriggerInteraction.Ignore);
-            foreach (RaycastHit h in hits)
+            int mask = Layers.SolidMask | Layers.Mask(Layers.Vehicle);
+            int count = Physics.RaycastNonAlloc(eye, to / dist, _sightHits, dist, mask, QueryTriggerInteraction.Ignore);
+            RaycastHit[] hits = count == _sightHits.Length ? Physics.RaycastAll(eye, to / dist, dist, mask, QueryTriggerInteraction.Ignore) : _sightHits;
+            for (int i = 0; i < (hits == _sightHits ? count : hits.Length); i++)
             {
+                RaycastHit h = hits[i];
                 IInteractable owner = h.collider.GetComponentInParent<IInteractable>();
                 if (owner == target) continue;
                 if (dist - h.distance < 0.3f) continue; // the ground or a shelf right at the target

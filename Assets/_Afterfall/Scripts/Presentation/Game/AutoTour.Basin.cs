@@ -37,6 +37,66 @@ namespace Afterfall.Presentation
             SkipTo(gc, 15.5);
             Check(l.IsChunked && Mathf.Approximately(l.Size, 65536f), $"A new game in {l.RegionName}: {l.Size / 1000f:0} km across, {l.GeneratedChunkCount} chunks generated, {s.World.SeededChunks.Count} seeded, {s.World.ResourceNodes.Count} nodes, {s.World.Structures.Count} structures, {s.World.Zombies.Count} infected");
             Line($"Basin load: playable after {loaded:0.0} s");
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-landings") >= 0)
+            {
+                RemoveZombies(gc);
+                foreach (int x in new[] { 101, 103 })
+                {
+                    var chunk = l.EnsureChunk(x, 52);
+                    var deck = chunk.Props.Single(o => o.Kind == "landing");
+                    var approach = chunk.Streets.Single(r => r.FootOnly && Vec3.DistanceXZ(r.Points.Last(), deck.Position + new Vec3(0, 0, 21)) < .2f);
+                    var target = deck.Position + new Vec3(2, 0, -13);
+                    yield return WalkAccess(gc, "landing_" + x, approach.Points.Concat(new[] { target }).ToArray(), 130f);
+                    var crate = s.World.Structures.Values.FirstOrDefault(o => o.SeedKey == "freight:landing:" + x);
+                    Check(crate?.Storage != null && s.CanAccess(crate.Storage.Id, out _), "Reached cargo at Aldwater landing " + x);
+                    if (crate?.Storage != null)
+                    {
+                        var view = gc.Sync.StructureViewOf(crate.Id);
+                        view?.Interact(gc);
+                        Check(gc.Ui.CurrentWindow is UI.ContainerWindow, "Opened cargo on the pier " + x);
+                        gc.Ui.CloseWindow();
+                    }
+                }
+                yield break;
+            }
+            bool onlyAirport = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-freight") >= 0;
+            if (onlyAirport || System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-links") >= 0)
+            {
+                RemoveZombies(gc);
+                ChunkContent District(string id)
+                {
+                    var poi = l.Pois.Single(p => p.Id == id);
+                    return l.EnsureChunk(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z));
+                }
+
+                foreach (string id in onlyAirport ? System.Array.Empty<string>() : new[] { "atlas_market", "atlas_quay" })
+                {
+                    var roads = District(id).Streets;
+                    int count = id == "atlas_market" ? 14 : 1;
+                    for (int i = 0; i < count; i++)
+                    {
+                        var link = roads[roads.Count - count + i];
+                        string name = $"{id}_{i + 1:D2}";
+                        Check(link.FootOnly && link.Width == 2f, $"Selected the pedestrian link {name}");
+                        Vec3 delta = link.Points.Last() - link.Points[0];
+                        yield return WalkAccess(gc, name, link.Points.ToArray(), Mathf.Atan2(delta.X, delta.Z) * Mathf.Rad2Deg);
+                    }
+                }
+                var air = District("centre_air");
+                var apron = air.Streets.Single(r => r.StreetClass == "apron");
+                var access = air.Streets.Where(r => r.StreetClass == "service" && r.Points.Last().Z == apron.Points[0].Z)
+                    .OrderBy(r => r.Points[0].X).ToList();
+                Check(access.Count == 2, "Both service corridors meet the apron");
+                foreach (var road in access)
+                    yield return WalkAccess(gc, road == access.First() ? "apron_west" : "apron_east", road.Points.ToArray(), 0f);
+                var supply = air.Fixtures.Single(o => o.Key == "freight:centre_air:west");
+                var lane = air.Streets.Where(r => r.StreetClass == "loading").OrderBy(r => r.Points[0].X).First();
+                var bay = supply.Position + new Vec3(1.65f, 0f, 0f);
+                yield return WalkAccess(gc, "cargo_west", new[] { lane.Points[0], bay }, -90f);
+                var crate = s.World.Structures.Values.FirstOrDefault(o => o.SeedKey == supply.Key);
+                Check(crate?.Storage != null && s.CanAccess(crate.Storage.Id, out _), "Airport cargo accessible from the loading lane");
+                yield break;
+            }
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-access") >= 0)
             {
                 // This measures pedestrian clearance. Keep combat out of this isolated
@@ -315,6 +375,21 @@ namespace Afterfall.Presentation
             gc.CameraRig.Look(home.Yaw - 137f, 24f);
             yield return Seconds(.65f);
             yield return Capture("99z4_shower");
+            var fittings = Object.FindObjectsByType<FittingView>(FindObjectsSortMode.None)
+                .Where(f => Vector3.Distance(gc.Player.transform.position, f.FocusPoint) < 2.6f).ToList();
+            var toilet = fittings.FirstOrDefault(f => f.Kind == "toilet");
+            var shower = fittings.FirstOrDefault(f => f.Kind == "shower");
+            var vitals = gc.Session.Player.Vitals;
+            vitals.Bladder = 90f;
+            vitals.Hygiene = 40f;
+            toilet?.Interact(gc);
+            Check(toilet != null && vitals.Bladder == 0f, "Used the cottage toilet from the bathroom floor");
+            var inventory = gc.Session.Player.Inventory;
+            inventory.TryAdd("water_bottle", 1);
+            int bottles = inventory.Count("empty_bottle");
+            shower?.Interact(gc);
+            Check(shower != null && vitals.Hygiene == 100f && inventory.Count("empty_bottle") == bottles + 1,
+                "Washed at the shower screen and recovered the empty bottle");
             yield return Walk(-2.67f, 2.06f);
             gc.CameraRig.Look(home.Yaw - 90f, 36f);
             yield return Seconds(.65f);
@@ -521,6 +596,8 @@ namespace Afterfall.Presentation
                 yield break;
             }
             bool suites = System.Array.IndexOf(args, "-afterfall-tour-suites") >= 0;
+            bool checkFittings = suites && System.Array.IndexOf(args, "-afterfall-tour-fittings") >= 0;
+            FittedStore firstStore = null;
             bool homes = System.Array.IndexOf(args, "-afterfall-tour-homes") >= 0;
             var destinations = new (string Id, Programme Use)[]
             {
@@ -624,13 +701,42 @@ namespace Afterfall.Presentation
                 yield return Seconds(.6f);
                 yield return Capture(shot + "_hall");
                 if (homes) yield return VisitHome(gc, placed, door, shot);
-                else if (suites) yield return VisitSuite(gc, placed, shot);
+                else if (suites)
+                {
+                    yield return VisitSuite(gc, placed, shot);
+                    if (!checkFittings) continue;
+                    var fitting = Object.FindObjectsByType<FittingView>(FindObjectsSortMode.None)
+                        .Where(f => GameSession.ActionFor(f.Kind) == FittingAction.Store &&
+                            Vector3.Distance(gc.Player.transform.position, f.FocusPoint) < 3.4f &&
+                            Mathf.Abs(gc.Player.transform.position.y - f.FocusPoint.y) < 1.8f && gc.InSight(f, f.FocusPoint))
+                        .OrderBy(f => Vector3.Distance(gc.Player.transform.position, f.FocusPoint)).FirstOrDefault();
+                    if (fitting == null) continue;
+                    fitting.Interact(gc);
+                    var store = gc.Session.World.FittedStores.Values.FirstOrDefault(o => Vec3.Distance(o.Position, fitting.FocusPoint.ToSim()) < .1f);
+                    Check(gc.Ui.CurrentWindow is UI.ContainerWindow && store != null, $"Opened {fitting.Kind} storage from {plan.Name}");
+                    if (store != null && firstStore == null)
+                    {
+                        firstStore = store;
+                        var bag = gc.Session.Player.Inventory;
+                        bool added = bag.TryAdd("bandage", 1);
+                        int slot = Enumerable.Range(0, bag.SlotCount).FirstOrDefault(i => bag.GetSlot(i).ItemId == "bandage");
+                        Check(added && gc.Session.Transfer(bag.Id, slot, store.Contents.Id, 1).Ok, "Transferred bandage to fitted storage");
+                        yield return Seconds(.6f);
+                        yield return Capture(shot + "_fitted");
+                    }
+                    else if (store != null && firstStore.Key == store.Key)
+                        Check(firstStore.Id == store.Id && store.Contents.Count("bandage") == 1, "Reopened the same fitted storage after streaming");
+                    gc.Ui.CloseWindow();
+                }
                 else if (stop.Use == Programme.Terminal || stop.Use == Programme.MarketHall)
                     yield return MeasureFrames(shot, 4f);
             }
             var save = Afterfall.Persistence.SaveSerializer.Serialize(gc.Session.World, "atlas", 1);
             var restored = Afterfall.Persistence.SaveSerializer.Deserialize(save, gc.Session.Content, new List<string>());
             Check(restored.SeededFloors.SetEquals(gc.Session.World.SeededFloors), "Atlas seeded floor keys survived restore");
+            if (checkFittings)
+                Check(firstStore != null && restored.StoreAt(firstStore.Key)?.Contents.Count("bandage") == 1 &&
+                    restored.StoreAt(firstStore.Key).Id == firstStore.Id, "Restored the fitted storage and its contents");
             if (suites || homes) yield break;
             gc.Session.Creative.EnableDeveloperTools();
             var flight = gc.Player.Flight;
@@ -815,6 +921,7 @@ namespace Afterfall.Presentation
                 Check(actual?.Plan.Id == plan.Id && at == 0 && mapped && entry.DoorOpen,
                     $"Stress {shot} {plan.Id} {plan.Rooms.Count} rooms, floor {at}, mapped {mapped}, {layout.GeneratedChunkCount} live, {layout.DescriptorBytes} estimated bytes, {layout.EvictedChunks} evictions");
                 yield return MeasureFrames(shot, 4f);
+                Line($"Terrain {shot} {gc.TerrainTiles.AppliedTiles} activated, peak stage {gc.TerrainTiles.MaxUploadMs:F2} ms, longest navigation start {gc.SlowestNavStartMs:F2} ms");
             }
         }
 

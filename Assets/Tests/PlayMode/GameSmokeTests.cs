@@ -39,6 +39,63 @@ namespace Afterfall.Tests.PlayMode
             base.TearDown();
         }
 
+        [Test]
+        public void AirfieldHasMeasuredMarkingsAndPavedCargoStops()
+        {
+            var layout = WorldGenerator.Generate(20261107, 3, 3);
+            var poi = layout.Pois.Single(p => p.Id == "centre_air");
+            var chunk = layout.EnsureChunk(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z));
+            var features = WorldBuilder.CollectFeatures(layout, chunk.MinX, chunk.MinZ, 512);
+            Assert.AreEqual(2, features.Freight.Count);
+            Assert.AreEqual(9, features.Segments.Count(r => r.Marked));
+            var runway = features.Segments.Single(r => r.StreetClass == "runway");
+            Assert.AreEqual(350f, runway.StreetLength);
+            Assert.AreEqual(350f, runway.Length);
+        }
+
+        [TestCase(10)]
+        [TestCase(12)]
+        public void PackedTerrainPreservesChannelsAndOrientation(int count)
+        {
+            var layers = Enumerable.Range(0, count).Select(i => new TerrainLayer()).ToArray();
+            var data = new TerrainData { alphamapResolution = 64, terrainLayers = layers };
+            var control = data.alphamapTextures;
+            try
+            {
+                var weights = new GroundWeights(64, count, 0, 0, 63);
+                var values = new float[count];
+                for (int z = 0; z < 64; z++)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        System.Array.Clear(values, 0, values.Length);
+                        values[(x + z * 3) % count] = .75f;
+                        values[(x + z * 3 + 1) % count] = .25f;
+                        weights.Set(x, z, values);
+                    }
+                Assert.AreEqual(control.Length, weights.MapCount);
+                for (int i = 0; i < weights.MapCount; i++) weights.Upload(data, i);
+                data.SetBaseMapDirty();
+                var samples = data.GetAlphamaps(0, 0, 64, 64);
+                for (int z = 0; z < 64; z += 7)
+                    for (int x = 0; x < 64; x++)
+                    {
+                        weights.Sample(x, z, values);
+                        for (int i = 0; i < count; i++)
+                        {
+                            float expected = i == (x + z * 3) % count ? .75f : i == (x + z * 3 + 1) % count ? .25f : 0f;
+                            Assert.AreEqual(expected, samples[z, x, i], .005f);
+                            Assert.AreEqual(expected, values[i], .005f);
+                        }
+                    }
+            }
+            finally
+            {
+                Object.Destroy(data);
+                foreach (var texture in control) Object.Destroy(texture);
+                foreach (var layer in layers) Object.Destroy(layer);
+            }
+        }
+
         [UnityTest]
         public IEnumerator StreamingReleasesRuntimeControlTexturesAndKeepsSharedLayers()
         {
@@ -141,6 +198,8 @@ namespace Afterfall.Tests.PlayMode
                     var solids = house.GetComponentsInChildren<Collider>();
                     Assert.IsTrue(solids.Any(c => c.enabled && c.name == "Shower screen"));
                     Assert.IsTrue(solids.Any(c => c.enabled && c.name == "Toilet"));
+                    CollectionAssert.AreEquivalent(new[] { "toilet", "shower", "sofa", "bed" },
+                        house.GetComponentsInChildren<FittingView>().Select(f => f.Kind));
                 }
                 finally { Object.DestroyImmediate(house); }
             }

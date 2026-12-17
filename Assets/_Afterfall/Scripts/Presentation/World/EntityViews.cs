@@ -831,7 +831,7 @@ namespace Afterfall.Presentation
                 string action = s.Crop.Water < 30f && !s.Crop.Irrigated ? "[E] Water (uses a water bottle) · " : "";
                 return $"{action}{crop} growing {s.Crop.Growth * 100:0}% · {water}{care}{(s.Crop.Water <= 0f && !s.Crop.Irrigated ? " — DRY, not growing" : "")}{own}";
             }
-            string padlocked = s.StorageLocked ? " (padlocked)" : "";
+            string padlocked = s.StorageLocked ? " (padlocked)" : s.DefId == "loot_sink" ? " · [R] Wash hands" : "";
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
             if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{ColdText(s)}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
@@ -850,6 +850,8 @@ namespace Afterfall.Presentation
                 return $"{named} — {LivestockRules.Left(gc.Session.Content, s)}/{Mathf.Max(1, gc.Session.Content.Items.Get(s.SourceItem)?.Animal?.Servings ?? 1)} feeds left for the animals{own}";
             if (Def.Id == LivestockRules.WaterDish)
                 return $"[E] Pour water in the {Names.Common(named)} — {LivestockRules.Left(gc.Session.Content, s)}/{gc.Session.Content.Items.Get(s.SourceItem)?.Fluid?.CapacityMl ?? 0} ml{own}";
+            string use = gc.Session.PlacedUse(s);
+            if (use != null) return $"[E] {FittingView.Verb(use)} · {named}{own}";
             // Something set down from the backpack is what it is (an alarm clock, a painting), not the building it became.
             if (!string.IsNullOrEmpty(s.SourceItem)) return $"{gc.Session.Content.Items.NameOf(s.SourceItem)}{own}";
             return $"{Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){own}";
@@ -953,6 +955,7 @@ namespace Afterfall.Presentation
                 OpResult r = gc.Session.ToggleEnabled(s.Id);
                 gc.Toast(r.Message);
             }
+            else if (gc.Session.PlacedUse(s) is string kind) FittingView.Use(gc, kind, null, s.Position.ToUnity());
         }
 
         private string DoorPrompt(GameController gc, Structure s)

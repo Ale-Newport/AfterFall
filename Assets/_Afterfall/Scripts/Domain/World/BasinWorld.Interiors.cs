@@ -252,6 +252,16 @@ namespace Afterfall.Domain.World
                 Size = new Vec3(PlatformWidth, 1.2f, PlatformLength), Variant = s.Side.X * s.Along.Z - s.Side.Z * s.Along.X > 0f ? 1 : 0, // 1: the building on the platform's right (+X), the track on its left
                 PoiId = "kesselmouth"
             });
+            if (_districtLinks)
+            {
+                // At the building-side edge beyond the canopy, well off the yellow line.
+                Vec3 at = pc + s.Along * 23f + s.Side * 1.6f;
+                c.Fixtures.Add(new FixtureSeed
+                {
+                    Key = "freight:rail:" + s.Uid, DefId = "loot_locker", LootTable = "general",
+                    Position = new Vec3(at.X, ground + plan.GroundFloorY, at.Z), Yaw = yaw + 180f, PoiId = "kesselmouth"
+                });
+            }
             // Someone sheltering in the ticket hall of about one station in three.
             if (DeterministicRandom.Derive(_seed, "station survivor:" + s.Uid).NextFloat() < 0.35f)
             {

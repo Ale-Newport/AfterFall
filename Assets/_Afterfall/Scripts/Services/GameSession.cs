@@ -37,7 +37,7 @@ namespace Afterfall.Services
         {
             Content = content ?? throw new ArgumentNullException(nameof(content));
             World = world ?? throw new ArgumentNullException(nameof(world));
-            if (World.Layout == null) World.Layout = WorldGenerator.Generate(World.Seed, World.Settings.WorldVersion, World.Settings.BasinParcelRevision, World.Settings.HasCottageUpgrades());
+            if (World.Layout == null) World.Layout = WorldGenerator.Generate(World.Seed, World.Settings.WorldVersion, World.Settings.BasinParcelRevision, World.Settings.HasCottageUpgrades(), World.Settings.HasDistrictLinks());
             Events = new EventBus();
             Scheduler = new TickScheduler();
             Rng = World.SessionRng;
@@ -587,6 +587,7 @@ namespace Afterfall.Services
         public HashSet<string> StationsInRange()
         {
             var set = new HashSet<string>(StringComparer.Ordinal);
+            if (_benchUntil > Now && InFittingRange(_benchPosition)) set.Add("workbench");
             foreach (Structure s in World.Structures.Values)
             {
                 if (!s.IsComplete) continue;
@@ -771,6 +772,7 @@ namespace Afterfall.Services
                 return OpResult.Fail("not_bed", "That is not a finished bed.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + 1f) return OpResult.Fail("too_far", "Move closer.");
             Player.SpawnStructureId = s.Id;
+            Player.Vitals.Stamina = Player.Vitals.MaxStamina;
             return OpResult.Success("Respawn point set. You will wake up here.");
         }
 
@@ -886,6 +888,15 @@ namespace Afterfall.Services
                     reason = $"Padlocked. It needs the key to {s.LockId}, or bolt cutters.";
                     return false;
                 }
+            }
+            else if (World.FittedStores.TryGetValue(owner, out FittedStore store))
+            {
+                if (Player.Vitals.IsDead || !InFittingRange(store.Position))
+                {
+                    reason = "Move closer to the furniture on this floor.";
+                    return false;
+                }
+                pos = store.Position;
             }
             else if (World.Drops.TryGetValue(owner, out WorldDrop d)) pos = d.Position;
             else if (World.Vehicles.TryGetValue(owner, out Afterfall.Domain.Vehicles.VehicleState veh))

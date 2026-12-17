@@ -48,6 +48,7 @@ namespace Afterfall.Services
             }
             _deathHandled = false;
 
+            _session.TickHygiene(dt);
             float loss = SurvivalRules.Tick(p.Vitals, _session.Content.Survival, p.Activity, dt, w.Clock.SecondsPerGameHour, w.Settings.SurvivalDrain);
             ClimateReading climate = _session.ClimateAt(p.Position);
             WeatherReadout weather = WeatherReadout.Of(w);

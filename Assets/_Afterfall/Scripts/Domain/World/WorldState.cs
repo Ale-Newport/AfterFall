@@ -10,6 +10,15 @@ using Afterfall.Domain.Weather;
 
 namespace Afterfall.Domain.World
 {
+    /// <summary>Created only when someone uses a fitted cupboard or work surface.</summary>
+    public sealed class FittedStore
+    {
+        public EntityId Id;
+        public string Key;
+        public Vec3 Position;
+        public Inventory Contents;
+    }
+
     /// <summary>An electrical cable between two structures.</summary>
     public struct PowerLink
     {
@@ -121,6 +130,20 @@ namespace Afterfall.Domain.World
         public Dictionary<EntityId, Structure> Structures { get; } = new Dictionary<EntityId, Structure>();
         public List<PowerLink> PowerLinks { get; } = new List<PowerLink>();
         public Dictionary<EntityId, ResourceNodeState> ResourceNodes { get; } = new Dictionary<EntityId, ResourceNodeState>();
+        public Dictionary<EntityId, FittedStore> FittedStores { get; } = new Dictionary<EntityId, FittedStore>();
+        private readonly Dictionary<string, FittedStore> _fittedByKey = new Dictionary<string, FittedStore>(StringComparer.Ordinal);
+
+        public FittedStore StoreAt(string key) => _fittedByKey.TryGetValue(key, out FittedStore store) ? store : null;
+
+        public void AddFittedStore(FittedStore store)
+        {
+            _fittedByKey.Add(store.Key, store);
+            FittedStores.Add(store.Id, store);
+            Ids.EnsureAbove(store.Id);
+            RegisterInventory(store.Contents, store.Id);
+            MarkChanged();
+        }
+
         public Dictionary<EntityId, WorldDrop> Drops { get; } = new Dictionary<EntityId, WorldDrop>();
         public Dictionary<EntityId, ZombieState> Zombies { get; } = new Dictionary<EntityId, ZombieState>();
         public Dictionary<EntityId, ColonistState> Colonists { get; } = new Dictionary<EntityId, ColonistState>();

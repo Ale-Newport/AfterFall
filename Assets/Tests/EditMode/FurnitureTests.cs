@@ -48,6 +48,35 @@ namespace Afterfall.Tests.EditMode
             c.MoraleReasons.Any(m => m.Reason == ComfortStats.KindOf(kind).Reason);
 
         [Test]
+        public void FittingsUseEquippedResourcesAndReturnInputsWhenPowerIsUnavailable()
+        {
+            GameSession game = Quiet(737);
+            Vec3 at = game.Player.Position;
+            var bag = game.Player.Inventory;
+            bag.ClearAll();
+            Assert.IsTrue(bag.TryAdd("bread", 1));
+            Assert.IsFalse(game.UseFitting("toaster", null, at, out _).Ok);
+            Assert.AreEqual(1, bag.Count("bread"));
+            var gen = TestSupport.Build(game.World, "generator", at + new Vec3(4, 0, 0));
+            Assert.IsTrue(gen.Generator.Fuel.TryAdd("fuel_can", 1));
+            TestSupport.Run(game, 2, .25);
+            Assert.IsTrue(game.SettlementPowered());
+            Assert.IsTrue(game.UseFitting("toaster", null, at, out _).Ok);
+            Assert.AreEqual(1, bag.Count("toast"));
+            Assert.AreEqual(0, bag.Count("bread"));
+            Assert.IsFalse(game.UseFitting("toaster", null, at, out _).Ok);
+            var v = game.Player.Vitals;
+            v.Stamina = 35;
+            v.Warmth = 45;
+            Assert.IsTrue(game.UseFitting("exercise", null, at, out _).Ok);
+            Assert.AreEqual(20f, v.Stamina);
+            Assert.AreEqual(53f, v.Warmth);
+            Assert.IsTrue(game.UseFitting("instrument", null, at, out _).Ok);
+            Assert.AreEqual(35f, v.Stamina);
+            Assert.IsTrue(game.UseFitting("examine", null, at, out _).Ok);
+        }
+
+        [Test]
         public void EveryPiece_IsAFurnitureKind_SetDownOrHung_WithARealSize()
         {
             GameSession s = Quiet(7101);

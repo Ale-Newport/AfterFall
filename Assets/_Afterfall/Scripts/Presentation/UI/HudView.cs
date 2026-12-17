@@ -238,6 +238,8 @@ namespace Afterfall.Presentation.UI
             if (v.Thirst <= 0f) lines.Add("! Dehydrated — you are losing health. Drink now.");
             else if (v.Thirst < 20f) lines.Add("! Thirsty");
             if (v.Health < 30f && !v.IsDead) lines.Add("! Badly hurt — use a bandage");
+            if (v.Bladder >= 85f) lines.Add("Find a toilet");
+            if (v.Hygiene <= 20f) lines.Add("Wash at a sink, bath or shower");
             string wounds = WoundRules.Status(v);
             if (wounds.Length > 0 && !v.IsDead)
             {

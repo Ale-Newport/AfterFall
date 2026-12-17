@@ -152,12 +152,60 @@ namespace Afterfall.Domain.World
                 PopulateNature(layout, c, rng, Node);
                 PopulateInteriors(layout, c);
                 if (_parcelRevision >= 2) PopulateAtlas(c);
+                if (_districtLinks && c.Z == 52 && (c.X == 101 || c.X == 103)) FitLanding(layout, c);
                 if (_parcelRevision >= 3)
                     foreach (PropPlacement building in c.Blocks) building.InteriorRevision = 3;
             }
             if (_cottageUpgrades)
                 foreach (PropPlacement prop in c.Props)
                     if (prop.Kind == "house") CottageBathroom.Fit(c, prop);
+        }
+
+        // Two landing sites on the north bank. Fit the deck to this seed's meander without
+        // modifying a road, removing a tree or rewriting any previously assigned key.
+        private void FitLanding(WorldLayout layout, ChunkContent c)
+        {
+            int anchor = c.X == 101 ? 52100 : 53010;
+            for (int trial = 0; trial < 35; trial++)
+            {
+                int x = anchor + ((trial & 1) == 0 ? 1 : -1) * ((trial + 1) / 2) * 4;
+                if (x < c.MinX + 32 || x > c.MinX + 480) continue;
+                int z = (int)c.MinZ + 410;
+                float water = 0;
+                while (z > c.MinZ + 54 && !layout.CoarseWaterAt(x, z, out water)) z--;
+                if (z <= c.MinZ + 54 || !layout.CoarseWaterAt(x, z - 25, out _)) continue;
+                Vec3 head = G(x, z + 16);
+                Vec3 toe = new Vec3(x, water + 2.02f, z - 26);
+                if (Math.Abs(head.Y - toe.Y) > .6f) continue;
+                float nearest = 45f;
+                Vec3 access = default;
+                foreach (RoadPath road in c.Streets)
+                    for (int i = 1; i < road.Points.Count; i++)
+                    {
+                        Vec3 a = road.Points[i - 1], b = road.Points[i];
+                        float d = WorldLayout.DistanceToSegmentXZ(x, head.Z, a, b, out float t);
+                        if (d >= nearest) continue;
+                        nearest = d;
+                        access = Vec3.Lerp(a, b, t);
+                    }
+                if (nearest >= 45 || nearest < 8 || access.Z < head.Z + 4) continue;
+                bool Blocks(Vec3 p, float radius) =>
+                    WorldLayout.DistanceToSegmentXZ(p.X, p.Z, head, toe, out _) < 6.5f + radius ||
+                    WorldLayout.DistanceToSegmentXZ(p.X, p.Z, head, access, out _) < 2.4f + radius;
+                bool Occupies(PropPlacement p) => Blocks(p.Position, .5f * (float)Math.Sqrt(p.Size.X * p.Size.X + p.Size.Z * p.Size.Z));
+                if (c.Blocks.Exists(Occupies) || c.Props.Exists(Occupies) || c.Nodes.Exists(n => Blocks(n.Position, 1f)) ||
+                    c.Fixtures.Exists(o => Blocks(o.Position, 1f)) || c.Vehicles.Exists(o => Blocks(o.Position, 3f))) continue;
+
+                AddStreet(c, access, head, 3.6f, "footway");
+                var center = new Vec3(x, toe.Y, z - 5);
+                c.Props.Add(new PropPlacement { Kind = "landing", Position = center, Size = new Vec3(11, 4, 42), PoiId = "docklands" });
+                c.Fixtures.Add(new FixtureSeed
+                {
+                    Key = "freight:landing:" + c.X, DefId = "loot_crate", LootTable = "workshop",
+                    Position = center + new Vec3(3.5f, 0, -13f), Yaw = -90, PoiId = "docklands"
+                });
+                return;
+            }
         }
 
         // ------------------------------------------------------------------ Greater Millbrook

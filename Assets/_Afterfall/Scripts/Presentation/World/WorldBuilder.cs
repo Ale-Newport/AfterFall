@@ -56,34 +56,41 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Builds one terrain tile from the layout's height field and an already painted splat
-        /// (<see cref="PaintSplat"/>, which can run on a worker thread). Main thread only.
+        /// Samples the same height field as the physics tile, including shared boundary samples.
+        /// This touches only the managed layout. Do it on the paint worker before publishing.
         /// </summary>
-        public static Terrain BuildTile(WorldLayout layout, int tx, int tz, GroundWeights weights, Transform parent)
+        internal static float[,] HeightSamples(HeightSource hf, int tx, int tz, float[,] reuse)
         {
-            HeightSource hf = layout.Height;
             int res = Mathf.RoundToInt(TileSize / hf.CellSize) + 1;
             int gx0 = Mathf.RoundToInt(tx * TileSize / hf.CellSize), gz0 = Mathf.RoundToInt(tz * TileSize / hf.CellSize);
-            var data = new TerrainData
-            {
-                heightmapResolution = res,
-                alphamapResolution = weights.Resolution,
-                baseMapResolution = 1024
-            };
-            data.size = new Vector3(TileSize, hf.MaxHeight, TileSize);
-            var heights = new float[res, res];
+            var heights = reuse != null && reuse.GetLength(0) == res ? reuse : new float[res, res];
             for (int z = 0; z < res; z++)
                 for (int x = 0; x < res; x++)
                     heights[z, x] = hf.Get(gx0 + x, gz0 + z) / hf.MaxHeight;
-            data.SetHeights(0, 0, heights);
+            return heights;
+        }
 
+        internal static TerrainData StartTile(WorldLayout layout, GroundWeights weights)
+        {
+            var data = new TerrainData
+            {
+                heightmapResolution = weights.Heights.GetLength(0),
+                alphamapResolution = weights.Resolution,
+                baseMapResolution = Mathf.Min(1024, weights.Resolution)
+            };
+            data.size = new Vector3(TileSize, layout.Height.MaxHeight, TileSize);
+            return data;
+        }
+
+        internal static void SetTileLayers(TerrainData data, int version, int tx, int tz, GroundWeights weights)
+        {
             if (_layers == null || _layers[0] == null || _layers[0].diffuseTexture == null)
             {
                 Task<LayerPixels[]> pixels = _pendingLayers ?? Task.Run(GenerateLayerPixels);
                 _pendingLayers = null;
                 UploadLayers(pixels.Result);
             }
-            bool inBasin = layout.Version == 3 && (tx >= 4 || tz >= 4);
+            bool inBasin = version == 3 && (tx >= 4 || tz >= 4);
             if (inBasin && (_basinLayers == null || _basinLayers[0] != _layers[0]))
             {
                 _basinLayers = (TerrainLayer[])_layers.Clone();
@@ -104,8 +111,12 @@ namespace Afterfall.Presentation
                 };
             }
             data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? _cityLayers : baseLayers;
-            weights.CopyTo(data);
+        }
 
+        // Publish visuals and the collider together, only when all control maps are resident.
+        internal static Terrain ActivateTile(TerrainData data, int tx, int tz, Transform parent)
+        {
+            data.SetBaseMapDirty();
             GameObject go = Terrain.CreateTerrainGameObject(data);
             go.name = $"Terrain {tx},{tz}";
             go.AddComponent<RuntimeTerrainTile>().Initialize(data);
@@ -224,7 +235,8 @@ namespace Afterfall.Presentation
         public struct Segment
         {
             public float Ax, Az, Bx, Bz, HalfWidth;
-            public bool Paved, Rail, HasPavements;
+            public bool Paved, Rail, HasPavements, Marked;
+            public string StreetClass;
             public float StartDistance, Length, StreetLength;
         }
 
@@ -310,6 +322,8 @@ namespace Afterfall.Presentation
                     case "transformer_wreck": s.Disc(s.Gravel, x, z, 1f, 2.6f, 0.8f, seed + 12); break;
                 }
             }
+            foreach (Vec3 at in f.Freight)
+                s.Rect(s.Asphalt, at.X, at.Z, 3.5f, 3.5f, 0f, .05f, .65f, 1f, seed + 17);
             foreach (PropPlacement p in f.Props)
             {
                 float x = p.Position.X, z = p.Position.Z, hx = p.Size.X * 0.5f, hz = p.Size.Z * 0.5f;
@@ -406,6 +420,7 @@ namespace Afterfall.Presentation
         {
             public Segment[] Segments;
             public readonly List<NodeSeed> Nodes = new List<NodeSeed>();
+            public readonly List<Vec3> Freight = new List<Vec3>();
             public readonly List<PropPlacement> Props = new List<PropPlacement>();
         }
 
@@ -417,18 +432,20 @@ namespace Afterfall.Presentation
             foreach (RoadPath r in layout.Roads)
             {
                 float streetLength = 0f, along = 0f;
-                if (r.HasPavements)
+                bool marked = r.Airside || r.StreetClass == "parking" || r.StreetClass == "loading";
+                bool measure = marked || r.HasPavements;
+                if (measure)
                     for (int i = 1; i < r.Points.Count; i++) streetLength += Vec3.DistanceXZ(r.Points[i - 1], r.Points[i]);
                 for (int i = 0; i + 1 < r.Points.Count; i++)
                 {
                     Vec3 a = r.Points[i], b = r.Points[i + 1];
                     float start = along;
-                    float length = r.HasPavements ? Vec3.DistanceXZ(a, b) : 0f;
+                    float length = measure ? Vec3.DistanceXZ(a, b) : 0f;
                     along += length;
                     // Only segments that reach this tile matter.
                     float m = r.Width * 0.5f + 12f;
                     if (Mathf.Max(a.X, b.X) < ox - m || Mathf.Min(a.X, b.X) > ox + size + m || Mathf.Max(a.Z, b.Z) < oz - m || Mathf.Min(a.Z, b.Z) > oz + size + m) continue;
-                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StartDistance = start, Length = length, StreetLength = streetLength });
+                    segments.Add(new Segment { Ax = a.X, Az = a.Z, Bx = b.X, Bz = b.Z, HalfWidth = r.Width * 0.5f, Paved = r.Paved && !r.Rail, Rail = r.Rail, HasPavements = r.HasPavements, StreetClass = r.StreetClass, Marked = marked, StartDistance = start, Length = length, StreetLength = streetLength });
                 }
             }
             f.Segments = segments.ToArray();
@@ -441,6 +458,9 @@ namespace Afterfall.Presentation
                     {
                         ChunkContent c = layout.GetChunk(x, z);
                         if (c == null) continue;
+                        foreach (FixtureSeed site in c.Fixtures)
+                            if (site.Key.StartsWith("freight:centre_", StringComparison.Ordinal) && Near(site.Position.X, site.Position.Z, ox, oz, size, 6f))
+                                f.Freight.Add(site.Position);
                         foreach (NodeSeed n in c.Nodes)
                             if (Near(n.Position.X, n.Position.Z, ox, oz, size, 8f)) f.Nodes.Add(n);
                         foreach (PropPlacement p in c.Props)
@@ -460,14 +480,14 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Paints the splat of one terrain tile from gathered features (pure C#, safe on a worker thread).</summary>
-        public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features, bool priority = true)
+        public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features, bool priority = true, GroundWeights.Pool pool = null)
         {
-            bool hasPavements = Array.Exists(features.Segments, s => s.HasPavements);
+            bool hasPavements = Array.Exists(features.Segments, s => s.HasPavements || s.Marked);
             bool ruralBasin = layout.Version == 3 && (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && !hasPavements;
             // Rural ground blends can span a metre. Pavement edges and crossing stripes need finer sampling.
             int res = ruralBasin ? SplatResolution / 2 : SplatResolution;
             int layers = hasPavements ? RoadPaintLayer + 1 : TerrainSurfaces.Count;
-            var map = new GroundWeights(res, layers, ox, oz, size);
+            var map = new GroundWeights(res, layers, ox, oz, size, pool);
             float cell = size / (res - 1);
             Stamps stamps = BuildStamps(features, seed, ox, oz, size, res);
             // Broad phase for the exact nearest-road test. Use the widest road's reach for every
@@ -614,6 +634,35 @@ namespace Afterfall.Presentation
                     else if (fromJunction > 14f && Mathf.Repeat(along, 9f) < 3f)
                         Over(w, RoadPaintLayer, wear * 0.57f * Smooth(0.46f, 0.03f, dist));
                 }
+                return;
+            }
+
+            // The terminal, depot and emergency approach use the city's existing paint layer.
+            // Mark distances along the whole route, including segments split across a tile edge.
+            if (r.Marked)
+            {
+                Over(w, TerrainSurfaces.Asphalt, Smooth(half + .25f, half - .25f, dist));
+                if (dist >= half || nearestT <= 0 || nearestT >= 1) return;
+                float along = r.StartDistance + nearestT * r.Length;
+                float end = Mathf.Min(along, r.StreetLength - along);
+                float paint = 0;
+                if (r.StreetClass == "runway")
+                {
+                    paint = Smooth(.65f, .1f, Mathf.Abs(dist - half + .9f));
+                    if (end > 4 && end < 12 && dist > 1 && dist < half - 2)
+                        paint = Smooth(.75f, .3f, Mathf.Abs(Mathf.Repeat(dist, 2f) - 1f));
+                    if (end > 16 && Mathf.Repeat(along, 14f) < 7) paint = Mathf.Max(paint, Smooth(.8f, .18f, dist));
+                }
+                else if (r.StreetClass == "taxiway") paint = Smooth(.55f, .06f, dist);
+                else if (end > 5)
+                {
+                    float pitch = r.StreetClass == "parking" ? 3 : r.StreetClass == "apron" ? 26 : 4;
+                    float bay = Mathf.Abs(Mathf.Repeat(along, pitch) - pitch * .5f);
+                    if (r.StreetClass == "loading") bay = Mathf.Abs(Mathf.Repeat(along + dist, pitch) - pitch * .5f);
+                    if (dist > half * .35f || r.StreetClass == "loading") paint = Smooth(.44f, .04f, bay);
+                    paint = Mathf.Max(paint, Smooth(.5f, .04f, Mathf.Abs(dist - half + .65f)));
+                }
+                if (paint > 0) Over(w, RoadPaintLayer, paint * (.72f + .2f * n4));
                 return;
             }
 
@@ -877,17 +926,54 @@ namespace Afterfall.Presentation
     {
         public readonly int Resolution;
         public readonly int Layers;
-        public readonly byte[] Data;
+        // Match Unity control textures in groups of four. No per-pixel float expansion
+        // or repeated SetAlphamaps updates on the main thread.
+        private readonly Color32[][] _maps;
+        internal float[,] Heights;
+        public int MapCount => _maps.Length;
         /// <summary>World metres between texel centres.</summary>
         public readonly float Texel;
         /// <summary>The tile's south-west corner and side in world metres.</summary>
         public readonly float OriginX, OriginZ, Size;
 
-        public GroundWeights(int resolution, int layers, float originX, float originZ, float size)
+        // Local to one game. Two complete buffers cover the normal background queue.
+        // Workers overwrite every channel, every height and every texel before publication.
+        public sealed class Pool
+        {
+            private readonly List<GroundWeights> _spares = new List<GroundWeights>(2);
+
+            internal GroundWeights Rent(int resolution, int layers)
+            {
+                lock (_spares)
+                    for (int i = 0; i < _spares.Count; i++)
+                    {
+                        GroundWeights spare = _spares[i];
+                        if (spare.Resolution != resolution || spare.Layers != layers) continue;
+                        _spares.RemoveAt(i);
+                        return spare;
+                    }
+                return null;
+            }
+
+            internal void Return(GroundWeights weights)
+            {
+                lock (_spares)
+                {
+                    if (_spares.Count == 2) _spares.RemoveAt(0);
+                    _spares.Add(weights);
+                }
+            }
+        }
+
+        public GroundWeights(int resolution, int layers, float originX, float originZ, float size, Pool pool = null)
         {
             Resolution = resolution;
             Layers = layers;
-            Data = new byte[resolution * resolution * layers];
+            var spare = pool?.Rent(resolution, layers);
+            Heights = spare?.Heights;
+            _maps = spare?._maps ?? new Color32[(layers + 3) / 4][];
+            if (spare == null)
+                for (int i = 0; i < _maps.Length; i++) _maps[i] = new Color32[resolution * resolution];
             OriginX = originX;
             OriginZ = originZ;
             Size = size;
@@ -900,8 +986,13 @@ namespace Afterfall.Presentation
             float sum = 0f;
             for (int l = 0; l < Layers; l++) sum += w[l];
             float k = sum > 1e-5f ? 255f / sum : 0f;
-            int o = (z * Resolution + x) * Layers;
-            for (int l = 0; l < Layers; l++) Data[o + l] = (byte)Mathf.Clamp(Mathf.RoundToInt(w[l] * k), 0, 255);
+            int index = z * Resolution + x;
+            byte Value(int channel) => channel < Layers ? (byte)Mathf.Clamp(Mathf.RoundToInt(w[channel] * k), 0, 255) : (byte)0;
+            for (int i = 0; i < _maps.Length; i++)
+            {
+                int l = i * 4;
+                _maps[i][index] = new Color32(Value(l), Value(l + 1), Value(l + 2), Value(l + 3));
+            }
         }
 
         /// <summary>Bilinear weights (0..1) at a world position.</summary>
@@ -910,29 +1001,23 @@ namespace Afterfall.Presentation
             float fx = Mathf.Clamp((x - OriginX) / Texel, 0f, Resolution - 1.001f), fz = Mathf.Clamp((z - OriginZ) / Texel, 0f, Resolution - 1.001f);
             int ix = (int)fx, iz = (int)fz;
             float tx = fx - ix, tz = fz - iz;
-            int o00 = (iz * Resolution + ix) * Layers, o10 = o00 + Layers, o01 = o00 + Resolution * Layers, o11 = o01 + Layers;
-            float w00 = (1f - tx) * (1f - tz) / 255f, w10 = tx * (1f - tz) / 255f, w01 = (1f - tx) * tz / 255f, w11 = tx * tz / 255f;
+            int o = iz * Resolution + ix;
             for (int l = 0; l < Layers && l < w.Length; l++)
-                w[l] = Data[o00 + l] * w00 + Data[o10 + l] * w10 + Data[o01 + l] * w01 + Data[o11 + l] * w11;
+            {
+                Color32[] pixels = _maps[l / 4];
+                int c = l % 4;
+                float lo = Mathf.Lerp(pixels[o][c], pixels[o + 1][c], tx);
+                float hi = Mathf.Lerp(pixels[o + Resolution][c], pixels[o + Resolution + 1][c], tx);
+                w[l] = Mathf.Lerp(lo, hi, tz) / 255f;
+            }
         }
 
-        /// <summary>Uploads the weights to the terrain in strips, so no full-size float map is ever allocated.</summary>
-        public void CopyTo(TerrainData data)
+        /// <summary>Upload a single control texture on the main thread.</summary>
+        public void Upload(TerrainData data, int index)
         {
-            const int strip = 128;
-            var buffer = new float[strip, Resolution, Layers];
-            for (int z0 = 0; z0 < Resolution; z0 += strip)
-            {
-                int rows = Mathf.Min(strip, Resolution - z0);
-                float[,,] map = rows == strip ? buffer : new float[rows, Resolution, Layers];
-                for (int z = 0; z < rows; z++)
-                    for (int x = 0; x < Resolution; x++)
-                    {
-                        int o = ((z0 + z) * Resolution + x) * Layers;
-                        for (int l = 0; l < Layers; l++) map[z, x, l] = Data[o + l] * (1f / 255f);
-                    }
-                data.SetAlphamaps(0, z0, map);
-            }
+            Texture2D control = data.GetAlphamapTexture(index);
+            control.SetPixels32(_maps[index]);
+            control.Apply(true, false);
         }
     }
 }
