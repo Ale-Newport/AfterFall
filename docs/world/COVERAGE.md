@@ -152,4 +152,15 @@ The original R3 flags were Millbrook Apartments at (206.00, 322.00), 52.00 m fro
 
 The distance test uses the nearest point of a footprint to a line. The projections exclude terrain grade, coast, vehicle clearance, foliage, steps and door swings. A separate [player check](../performance/BENCHMARKS.md) walked both flagged approaches via four complete navigation legs. The game relocated the survivor to the beginning of each route. No inference about other doors follows from these two walks.
 
+### Proximity to the road network at spawn
+
+The [connected road check](../../tools/geography/README.md#street-and-footprint-checks) tested all 1,057,875 full envelopes a second way. It excluded rail and water and counted a route only when a chain of roads or paths connected it to the line nearest the spawn point. The two projections gave the same result.
+
+| Connection rule in plan view | Components | Routes in spawn component | All routes | Buildings over 50 m from that component |
+|---|---:|---:|---:|---:|
+| Centrelines within 2 cm | 17 | 240,607 | 240,644 | 0 |
+| Strips with 38 cm removed from each side | 17 | 240,607 | 240,644 | 0 |
+
+The 37 detached records include the runway, four taxiway records and the apron at Kessel Regional Airfield. The other records lie near Minster Gate (23) and Beacon Terrace (8). They remain visible in the export. None of the buildings depends on those 37 records to pass the distance check. The graph is undirected, includes pedestrian links and joins projected crossings even when their heights differ. It cannot establish a driving route or clearance between the last street and a door.
+
 See the [census](CENSUS.md) for full-world placement counts, the [structural report](DIVERSITY.md) for the 494-sector sample and the [player log](../performance/BENCHMARKS.md) for physical traversal. A room-graph edge can be present even when the open door's collider interferes with the player.

@@ -59,7 +59,7 @@ The extremes command finds the most populated 512 m square by actual footprint c
 
 ## Street and footprint checks
 
-Run these additional commands in the shell from the map export. The first command uses the .NET simulation. The second uses the pinned geography environment and reads the complete raw map. The third builds a separate local inspection view with six filters and previous and next buttons. Keep the attribution with the results.
+Run these additional commands in the shell from the map export. The retention check uses the .NET simulation. The footprint and connectivity checks use the pinned geography environment and read the complete raw map. The review tool builds a separate local inspection view with six footprint filters and, when the connectivity output is present, two filters for the road network at spawn. These last two use the width projection. Use the previous and next buttons to follow detached segments. Keep the attribution with the results.
 
 ```sh
 cd "$work"
@@ -68,6 +68,8 @@ dotnet "$tool/bin/Release/net10.0/Carto.dll" retention
 cp screen.csv inset.csv
 cp screen.json inset.json
 /private/tmp/af-geo/bin/python "$tool/screen.py" --full
+/private/tmp/af-geo/bin/python "$tool/test_connectivity.py"
+/private/tmp/af-geo/bin/python "$tool/connectivity.py"
 python3 "$tool/review.py" "$out"
 cd "$root"
 ```
@@ -75,6 +77,8 @@ cd "$root"
 `retention.csv` records descriptor pressure after loading the four extreme destinations and a distant square. [Benchmarks](../../docs/performance/BENCHMARKS.md) distinguish this test from the player tour. `overlaps.csv` records contacts between oriented rectangles and intersection areas in square metres. `screen.csv` records candidates and flags at X east and Z north in metres. `screen.json` counts each building once per filter. Open `Kessel-Basin-revision.html` locally to check individual sites against the production export.
 
 The index uses the first 17 building kinds in the revision 3 export. The default test shrinks each edge by 30 cm for continuity with the previous report. The --full pass uses the entire envelope. Both passes read unquantized production coordinates. Use --pairs-only to check building contacts independently of the network. Test the same rectangles against half-width corridors around street, rail and river polylines, and against the lake disks. The distance check uses the nearest road centreline. It ignores entrances, access rights and paths shorter than a mapping segment. This screen has no vertical information. It cannot establish a blocked entrance, an impassable bridge or an actual 3D collision. See the [regional findings](../../docs/world/WORLD_MASTER_PLAN.md#placement-review).
+
+`connectivity.py` excludes rail and water. It finds the road nearest the spawn and follows intersecting polylines in both directions. The centreline pass allows a 2 cm gap. The width pass uses the recorded half-width on each side with a 38 cm inset, leaving room for a nominal 76 cm pedestrian. This can join roads at a grade-separated crossing. Each pass asks how far full building envelopes lie from the connected set of centrelines. `connectivity.json` counts route records and components, `detached.csv` lists routes outside either spawn component and `approaches.csv` records buildings over 50 m away in either projection. Group numbers refer to records in this export only.
 
 ## Settlement comparisons
 

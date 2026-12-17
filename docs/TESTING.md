@@ -258,7 +258,20 @@ tour_basin dec17-repeat -afterfall-tour-atlas -afterfall-tour-extremes 'cb|city_
 
 Check each player log for the save-folder guard, failures, exceptions and logged errors. The player can exit with code zero after a failed gameplay assertion. Search explicitly for `[Tour] FAIL:`. The isolated cottage and access routes remove infected in their disposable test worlds. The timed tour keeps its original behaviour. The access tour starts each approach on a street, checks a complete NavMesh path via each waypoint and follows the corners with the character controller. It measures the semi-detached finishes separately after both walks. The timed tour alternates the large tower, terminal, residential sector and arcade twice. Give the player exclusive access to the project save folder while touring.
 
-The verified local packages from build `3d927e9` are `Builds/macOS/AFTERFALL-Kessel-Dec17-macOS.zip` and `Builds/Cartografia/Kessel-Basin-Dec17.zip`. Verify each from its parent folder with `shasum -a 256 -c filename.zip.sha256`, substituting the archive name. Extract the map folder together and open `Kessel-Basin-zoom.html`. Use `Kessel-Basin-16K.png` for the uninterrupted raster. The binaries and archives stay out of Git.
+The verified local packages from build `3d927e9` are `Builds/macOS/AFTERFALL-Kessel-Dec17-macOS.zip` and `Builds/Cartografia/Kessel-Basin-Dec17.zip`. Verify each from its parent folder with `shasum -a 256 -c filename.zip.sha256`, substituting the archive name. Extract the map folder together and open `Kessel-Basin-zoom.html`. Use `Kessel-Basin-16K.png` for the uninterrupted raster and `Kessel-Basin-revision.html` for the geometry and network filters. The binaries and archives stay out of Git.
+
+Run the packaged player with the same `tour_basin` function. The original plug-in in the Unity output failed strict arm64 signature verification. Its SHA-256 matched the tracked library. The archive uses an ad hoc signature on the copied Effekseer plug-in and application for local use. The source plug-in was left unchanged. This package has no Apple notarization.
+
+```sh
+archive=Builds/macOS/AFTERFALL-Kessel-Dec17-macOS.zip
+unpacked=$(mktemp -d)
+ditto -x -k "$archive" "$unpacked"
+codesign --verify --deep --strict --verbose=1 "$unpacked/AFTERFALL.app"
+APP="$unpacked/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+tour_basin dec17-archive -afterfall-tour-cottage
+tour_basin dec17-archive-drive -afterfall-tour-drive
+tour_basin dec17-archive-flight -afterfall-tour-atlas
+```
 
 Run the inventory and geometry checks outside Unity. The atlas, raw export and both independent map screens are described in [cartography](../tools/geography/README.md).
 

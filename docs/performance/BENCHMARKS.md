@@ -73,6 +73,21 @@ The repeat began after the one-minute host load fell to roughly 16. All eight ch
 
 The median stop P95 was 43.8 ms with the same 502 MiB maximum allocation sample. Residential stop 3 again used about one third of the original calls. The residential return took 38.7 ms P95 and 135.4 ms worst in this pass. The tower still stalled for 1,194.3 ms. Use these two runs together. The difference at identical stops calls for a controlled host and a longer capture with symbols, main-thread integration, allocation, navigation and physics timings. No fixed 60 FPS target is established.
 
+### Packaged player and continuous travel
+
+The [archive checks](../TESTING.md#december-17-cottage-access-and-streaming-checks) ran on the same M2 Max at 1920 × 1080. The ZIP passed SHA-256, extraction and strict recursive code verification after ad hoc signing of the local copy. The managed presentation assembly matched the one in the original build. The bathroom visit ended 15 cm from the intended washbasin position. The container identity, transferred bandage and door state survived restore. All four processes reported unchanged player saves.
+
+The [travel captures](../media/reconstruction/dec17-routes.jpg) show highway arrival, King's Hospital, the airfield and westbound flight. After placement on the Millbrook highway the sedan drove 1,426 m continuously with steering, ground contact and fuel consumption. It stopped 11 m from the target with 44.9 L, 100% body condition and a detailed road tile 100 m ahead. The 4,232 wall-clock frame intervals measured 10.5 ms at P50, 40.5 ms at P95 and 49.4 ms at P99. This is one road section.
+
+The atlas visits placed the survivor outside each building, then used controller movement. Both runs passed ten ground-floor entries across eight distinct buildings, six public-hall checks and a seeded-floor save round trip. Each continued from the terminal in developer flight. The first flight failed the 2,200 m minimum despite reporting zero Unity errors. The repeat kept the same script, timeout and speed with the Mac held awake for this process. The screenshots from the first run are minutes apart. These observations cannot identify the cause of the shortfall.
+
+| Packaged tour | Westward distance | Origin shifts | Sectors at second terminal | Sectors after flight | Estimated descriptor bytes after flight | Cumulative evictions |
+|---|---:|---:|---:|---:|---:|---:|
+| dec17-archive-flight | 2,097 m | 1 | 244 | 230 | 31,461,712 | 150 |
+| dec17-archive-air | 2,727 m | 1 | 211 | 223 | 29,008,368 | 194 |
+
+The 224-sector and 48 MiB descriptor limits are soft. The first pass exceeded the count at both samples. The repeat finished inside both targets. Unity allocation at the second arcade stop reached 621 and 670 MiB, respectively, on these longer routes. The 502 MiB maximum above applies only to the eight-stop stress route. None of these samples establishes a long-term memory plateau.
+
 ## Revision 3 residential traversal, December 16
 
 Seed 20261107 in a new world, High 1920 × 1080, standalone macOS arm64, Metal on Apple M2 Max with 64 GiB. The player visits the Weavers Cross terrace first, then Tanner Court. The test relocates to the approach between destinations, moves by scripted input, toggles seeded doors through the session and checks the room under the player against NavMesh sampling. These are acceptance checks of controller movement and room identity. The tour bypasses manual interaction targeting.

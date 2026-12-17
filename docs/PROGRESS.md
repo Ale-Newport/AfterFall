@@ -8,6 +8,8 @@ The [placement screen](world/COVERAGE.md) kept all 1,057,875 footprints in place
 
 Both .NET and Unity EditMode passed 483 tests. PlayMode passed 13, including both mesh checks and the cottage collider check. All eight timed visits reached their expected floor in the macOS build. The release sampled 2,649 and 2,653 draws on first residential arrival across two runs. The heaviest stalls were 2,772 ms in the residential sector and 1,194 ms at the tower, respectively. Terrain and skyline work now prioritise near geometry. Frame-time stability remains open.
 
+The [packaged player](performance/BENCHMARKS.md#packaged-player-and-continuous-travel) repeated the bathroom check, drove 1,426 m and passed ten ground-floor visits twice. The first westbound flight fell short at 2,097 m. The repeat travelled 2,727 m across one origin shift. The [connected road survey](world/COVERAGE.md#proximity-to-the-road-network-at-spawn) found 37 detached segments. The offline review map locates all 37. Every building envelope was within 50 m of a line in the spawn component under both planar projections.
+
 [Commands](TESTING.md#december-17-cottage-access-and-streaming-checks) and [benchmarks](performance/BENCHMARKS.md) cover the player and the independent census. The world [ledger](world/WORLD_MASTER_PLAN.md) keeps remaining limits visible. No Windows or Linux player measurement was made for this package.
 
 ## December 16, 2026 · Basin revision 3
