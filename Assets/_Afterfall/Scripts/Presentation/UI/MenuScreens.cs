@@ -89,7 +89,9 @@ namespace Afterfall.Presentation.UI
             {
                 world = v;
                 foreach (var kv in worldButtons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == v);
-                worldDesc.text = v >= 3
+                worldDesc.text = v == 4
+                    ? "Kessel Coast · 10.24 × 10.24 km. Coastal towns, farms, rail, ferries and air links. Start at Gullhaven bus stop. Geography © OpenStreetMap contributors · openstreetmap.org/copyright"
+                    : v >= 3
                     ? "The Kessel Basin — 64 × 64 km around Greater Millbrook: the Greyspine mountains with snow, the High Moor, a lake district, the red badlands of the Scar, farmland, marshes and a coast, a dozen towns and villages, and the metropolis of Kesselmouth, about the size of Greater London. Generated as you travel."
                     : v >= 2
                     ? "Greater Millbrook — 2 × 2 km: the valley, the Kessel river and reservoir, the towns of Ashford and Eastgate, Pinecrest in the mountains, farms, a lodge and a research station. Drive between them."
@@ -97,11 +99,12 @@ namespace Afterfall.Presentation.UI
             }
             var worldRow = col.Put(UiKit.Div("row"));
             worldRow.Add(UiKit.Text("World", "muted"));
-            worldButtons[3] = worldRow.Put(UiKit.Btn("Kessel Basin (64 km)", () => SelectWorld(3)));
-            worldButtons[2] = worldRow.Put(UiKit.Btn("Greater Millbrook (2 km)", () => SelectWorld(2)));
-            worldButtons[1] = worldRow.Put(UiKit.Btn("Millbrook Valley (512 m)", () => SelectWorld(1)));
+            worldButtons[4] = worldRow.Put(UiKit.Btn("Kessel Coast (10 km)", () => SelectWorld(4)));
+            worldButtons[3] = worldRow.Put(UiKit.Btn("Basin (64 km)", () => SelectWorld(3)));
+            worldButtons[2] = worldRow.Put(UiKit.Btn("Millbrook (2 km)", () => SelectWorld(2)));
+            worldButtons[1] = worldRow.Put(UiKit.Btn("Valley (512 m)", () => SelectWorld(1)));
             col.Add(worldDesc);
-            SelectWorld(3);
+            SelectWorld(4);
             var seedField = col.Put(new TextField("World seed") { value = UnityEngine.Random.Range(1, 99999).ToString() });
             Select(DifficultyPreset.Survival);
             SelectMode(GameMode.Survival);
@@ -110,7 +113,7 @@ namespace Afterfall.Presentation.UI
             actions.Add(UiKit.Btn("Start", () =>
             {
                 int seed = int.TryParse(seedField.value, out int v) ? v : seedField.value.GetHashCode();
-                ui.App.StartNewGame(chosen, seed, mode, world);
+                ui.App.StartNewGame(chosen, seed, mode, world == 4 ? 3 : world, world == 4);
             }, "btn--primary"));
             var wrap = UiKit.Div("col");
             wrap.style.alignItems = Align.Center;

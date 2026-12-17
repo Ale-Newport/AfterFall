@@ -320,6 +320,7 @@ namespace Afterfall.Domain.World
         /// <summary>How much a point is city (1 within most of Kesselmouth, fading at its edge; 0 in the sea).</summary>
         public float CityMask(float x, float z)
         {
+            if (IsCoast) return _coast.Urban(x, z);
             float wx = x + Noise.Fbm(_seed + 104, x * 0.00009f, z * 0.00009f, 3) * 2500f;
             float wz = z + Noise.Fbm(_seed + 105, x * 0.00009f + 3.1f, z * 0.00009f, 3) * 2500f;
             float d = Vec3.DistanceXZ(new Vec3(wx, 0, wz), CityCenter) / CityRadius;
@@ -329,6 +330,7 @@ namespace Afterfall.Domain.World
         /// <summary>Terrain with the rivers' valleys (no channels, roads or detail): the coarse ground.</summary>
         public float CoarseHeight(float x, float z)
         {
+            if (IsCoast) return _coast.Height(x, z);
             if (x < BlockSize + BlendWidth && z < BlockSize + BlendWidth)
             {
                 float w = S(BlockSize + BlendWidth - 20f, BlockSize - 20f, Math.Max(x, z));
@@ -557,6 +559,7 @@ namespace Afterfall.Domain.World
         /// <summary>Coarse heights on a 64 m grid for the world map (made once, on first use, ~1 s on a worker).</summary>
         public float MapHeight(float x, float z)
         {
+            if (IsCoast) return _coast.Height(x, z);
             float[] g = _mapGrid;
             if (g == null)
             {

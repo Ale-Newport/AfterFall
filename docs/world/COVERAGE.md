@@ -1,5 +1,30 @@
 # Kessel Basin coverage, seed 20261107
 
+## Kessel Coast, coast1
+
+The default new game is the compact version-three package. [Reproduction and attribution](../../tools/geography/README.md#kessel-coast-world-version-3) cover the offline snapshot, compiled database and map. All figures in this section use seed 20261107.
+
+| Survey | Result |
+|---|---|
+| Geometry | 20 × 20 sectors, 512 m each, 104.8576 km² including sea |
+| OSM input | 6,864 candidate footprints and 2,194 clipped ways or way parts after class filtering |
+| Generated buildings | 1,853 semis, 1,195 terraces, 196 mid-rise blocks, 148 sheds and 15 churches |
+| Road graph | 12,760 edges, 12,414 vertices, 304.06 km, one connected component including unpaved tracks |
+| Rail graph | 402 edges, 399 vertices, 14.06 km, one component |
+| Access | 3,407 front paths, 24 dispatch paths and two pier connectors |
+| Floor expansion | 7,037 floors and 49,137 rooms. No BuildingPlanValidator or RoomInspection issues |
+| Interactive decor | 76,918 volumes across 26 kinds. The separate 42,828 surface and wall details have no volume |
+| Fixed objects | 130,861 keyed fixtures including 42,139 doors, 10,394 beds, 7,843 stoves and 70,485 storage fixtures |
+| Transport | 141 parked vehicles, 15 bus stops, five rail stations, two ferry stops and two air stops |
+
+The independent Python screen rotates actual footprints, buffers road, rail and airport centrelines by each half-width and checks the access paths against all footprints. It found no overlapping buildings, intersections with traffic surfaces or obstructed or missing approach lines. A 1 cm tolerance covers the float conversion. The pier connectors terminate at the deck. Other paths meet the road network.
+
+The nearest named settlement to each building gives 701 for Gullhaven, 556 for Greater Millbrook, 517 for Kesselmouth, 395 for Saltcombe, 346 for Harrowgate, 337 for Ashford, 154 for Stonebridge and 401 shared across the other eight localities. These are proximity counts, including rural buildings. Physical travel is reported [separately](../performance/BENCHMARKS.md).
+
+The simulator warmed all 24 stops, verified access to their crates and accepted 234 directed journeys between distinct stops on the same service. Each of the four modes has a save and full-locker test. The native tour boarded one route per mode. Its [physical furniture test](INTERIOR_GENERATION.md#kessel-coast-verification) checks the collider on every volume separately. The corresponding simulation test runs each action and checks doors, storage, beds and stoves. No test navigated from the street to all 49,137 rooms.
+
+## Original 65,536 m basin
+
 World version 3, parcel revision 3, spans 65,536 m on each side, or 4,294.97 km² across 16,384 chunks. Each coarse land class below uses the strongest biome weight at a chunk centre, with priority for water and the legacy region. Weights below 0.35 count as open land. Area estimates have 512 m spatial resolution.
 
 | Dominant class | Centre samples | Approx. km² |

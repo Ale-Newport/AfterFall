@@ -20,7 +20,42 @@ namespace Afterfall.Presentation
                 ColliderBox(t, "Parapet", new Vector3(side * (w * 0.5f - 0.15f), 0.55f, 0f), new Vector3(0.3f, 1.1f, len));
         }
 
-        // North bank. The landward 16 metres of the deck meet the existing approach.
+        private static void Interchange(Transform t, int mode)
+        {
+            PropKit.Spawn(t, PropKit.Cached("prop:exchange:" + mode, kit =>
+            {
+                MeshBuilder frame = kit[DarkMetal], trim = kit[WhitePaint], deck = kit[Concrete];
+                var paint = kit[mode == 0 ? YellowPaint : mode == 1 ? RedPaint :
+                    Mat(Surface.PaintedMetal, mode == 2 ? new Color(.09f, .37f, .55f) : new Color(.12f, .44f, .32f))];
+                float w = mode == 1 ? 6 : 4;
+                deck.Box(new Vector3(0, -.06f, 0), new Vector3(w, .14f, 3));
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float x = side * (w * .5f - .25f);
+                    frame.Box(new Vector3(x, 1.4f, -1), new Vector3(.13f, 2.8f, .13f));
+                    frame.Box(new Vector3(x, 2.58f, 0), new Vector3(.12f, .18f, 2.85f));
+                    paint.Box(new Vector3(x, 1.15f, -.99f), new Vector3(.15f, .44f, .15f));
+                }
+                frame.Box(new Vector3(0, 2.75f, 0), new Vector3(w, .17f, 3));
+                paint.Box(new Vector3(0, 2.7f, 1.51f), new Vector3(w, .32f, .06f));
+                for (int i = 0; i <= mode; i++) trim.Box(new Vector3((i - mode * .5f) * .29f, 2.7f, 1.55f), new Vector3(.16f, .21f, .03f));
+                frame.Box(new Vector3(0, 1.58f, -1.1f), new Vector3(2.2f, .95f, .13f));
+                for (int i = 0; i < 5; i++)
+                {
+                    trim.Box(new Vector3(-.24f, 1.9f - i * .16f, -1.025f), new Vector3(1.36f, .045f, .03f));
+                    paint.Box(new Vector3(.73f, 1.9f - i * .16f, -1.025f), new Vector3(.35f, .06f, .03f));
+                }
+                if (mode == 3)
+                {
+                    deck.Box(new Vector3(0, -.06f, -8), new Vector3(11, .15f, 11));
+                    for (int i = -1; i <= 1; i += 2)
+                        trim.Box(new Vector3(2 * i, .025f, -8), new Vector3(.5f, .02f, 6));
+                    trim.Box(new Vector3(0, .025f, -8), new Vector3(4, .02f, .5f));
+                }
+            }));
+        }
+
+        // The landward end faces local +Z and the cargo berth faces -Z.
         private static void Landing(Transform t)
         {
             PropKit.Spawn(t, PropKit.Cached("prop:aldwater-landing", kit =>

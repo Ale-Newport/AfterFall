@@ -19,6 +19,7 @@ namespace Afterfall.Domain.World
         /// <summary>How built-up the city is at a point (0 countryside .. 1 centre).</summary>
         public float CityDensity(float x, float z)
         {
+            if (IsCoast) return _coast.Urban(x, z);
             float mask = CityMask(x, z);
             if (mask <= 0f) return 0f;
             if (_parcelRevision >= 3)

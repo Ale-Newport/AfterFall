@@ -1183,7 +1183,7 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------ colliders
 
-        private static void Colliders(Transform t, BuildingPlan p, int only)
+        internal static void Colliders(Transform t, BuildingPlan p, int only)
         {
             BoxList boxes = ColliderSpecs(p, only);
             var root = new GameObject("Colliders").transform;

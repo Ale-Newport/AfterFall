@@ -87,7 +87,10 @@ namespace Afterfall.Domain.World
 
         [ThreadStatic] private static float[] _lastTile;
         [ThreadStatic] private static long _lastKey;
-        [ThreadStatic] private static TiledHeightField _lastOwner;
+        // A pool thread can outlive many games. A token distinguishes worlds without
+        // keeping the previous source, layout and entire tile cache alive.
+        private readonly object _identity = new object();
+        [ThreadStatic] private static object _lastIdentity;
 
         public TiledHeightField(IChunkSource source, int tilesAcross, float maxHeight, int capacity = 96)
         {
@@ -127,7 +130,7 @@ namespace Afterfall.Domain.World
         public float[] Tile(int tx, int tz)
         {
             long key = ((long)tx << 32) ^ (uint)tz;
-            if (_lastOwner == this && _lastKey == key && _lastTile != null) return _lastTile;
+            if (_lastIdentity == _identity && _lastKey == key && _lastTile != null) return _lastTile;
             float[] tile;
             Lazy<float[]> pending = null;
             lock (_lock)
@@ -145,7 +148,7 @@ namespace Afterfall.Domain.World
                 }
             }
             if (tile == null) tile = pending.Value;
-            _lastOwner = this;
+            _lastIdentity = _identity;
             _lastKey = key;
             _lastTile = tile;
             return tile;

@@ -237,7 +237,7 @@ namespace Afterfall.Domain.World
         /// With <paramref name="parallel"/> off it uses only the calling thread (the game renders on one
         /// low-priority thread so it never competes with the frame).
         /// </summary>
-        public static byte[] Render(WorldLayout layout, MapFeatures features, float x0, float z0, float x1, float z1, int width, int height, bool parallel = true)
+        public static byte[] Render(WorldLayout layout, MapFeatures features, float x0, float z0, float x1, float z1, int width, int height, bool parallel = true, System.Threading.CancellationToken cancellation = default)
         {
             var px = new byte[width * height * 4];
             float sx = (x1 - x0) / width, sz = (z1 - z0) / height;
@@ -246,6 +246,7 @@ namespace Afterfall.Domain.World
 
             void Row(int row)
             {
+                if (cancellation.IsCancellationRequested) return;
                 float wz = z0 + (row + 0.5f) * sz;
                 for (int col = 0; col < width; col++)
                 {
@@ -262,6 +263,7 @@ namespace Afterfall.Domain.World
             else
                 for (int row = 0; row < height; row++) Row(row);
 
+            if (cancellation.IsCancellationRequested) return null;
             float pixel = Math.Max(sx, sz);
             foreach (MapFeatures.Footprint b in features.Buildings) DrawFootprint(px, width, height, x0, z0, sx, sz, b, pixel);
             // Casings first, then fills, so junctions read as one network.

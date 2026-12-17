@@ -1,5 +1,11 @@
 # Interior generation
 
+## Kessel Coast verification
+
+The offline survey expands each building, validates its plan and inspects rooms with a functional programme. The simulator test positions the player at the transformed use point of each volume, supplies water and soiled clothing where needed and invokes the actual fitting command. It also seeds the fixed fixtures through CityInteriors, checks their keys and definitions, opens and closes doors, checks container access, sets respawn points and verifies that stoves provide the cooking station. These checks supply the correct keys after attempting locked doors without them. Each fixture is released after testing. These operations test the simulation directly. The collider tour isolates each plan below the scene, creates its production colliders on the main thread and casts at each individual target from the standing point. A direct hit on an individual collider does not prove an unobstructed camera ray or navigation route from the street.
+
+The coast uses the `|3c` plan suffix and integer metre cell coordinates in keys. Full precision is retained for placement. A five-bay semi had different party walls under Mono and .NET because the midpoint fell on a rounding tie. The new plans use integer millimetres to select the split and round unit boundaries to a millimetre. The other plan IDs keep their original generation rules. CoastTests compares a checksum of the sorted plan IDs and both counts for each individual building in addition to the world totals.
+
 ## Furniture actions in links1
 
 All 26 kinds with a volume in `PlanDecor.TryVolume` map to an action in `GameSession.ActionFor`. The existing plan colliders carry an interaction component when a floor materialises. Its key uses the plan ID, the ordinal in the complete decor list and the kind. A future change to that order or geometry must version the plan. There is no global inventory per placement. Opening a fitted surface or cabinet creates a store with its own owner and inventory IDs. The normal mapper preserves those IDs across save and reload. Withdrawal checks range and vertical separation. The presentation checks line of sight on opening. Fixture keys for beds, cookers, doors and searchable furniture are unchanged.

@@ -97,7 +97,7 @@ namespace Afterfall.Domain.World
         public readonly List<string> ItemsInside = new List<string>();
     }
 
-    /// <summary>Decoration drawn with the building (sofas, tables, toilets): no interaction, its own kind name.</summary>
+    /// <summary>Furniture and dressing drawn with the building. Volume-bearing pieces expose a use point.</summary>
     public sealed class PlanDecor
     {
         public int Floor;
@@ -158,6 +158,7 @@ namespace Afterfall.Domain.World
     /// </summary>
     public sealed class BuildingPlan
     {
+        internal bool Coastal => Id.EndsWith("|3c", System.StringComparison.Ordinal);
         public string Id = "";
         public string Name = "";
         public float Width, Depth;

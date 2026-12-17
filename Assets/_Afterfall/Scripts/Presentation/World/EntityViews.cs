@@ -831,6 +831,7 @@ namespace Afterfall.Presentation
                 string action = s.Crop.Water < 30f && !s.Crop.Irrigated ? "[E] Water (uses a water bottle) · " : "";
                 return $"{action}{crop} growing {s.Crop.Growth * 100:0}% · {water}{care}{(s.Crop.Water <= 0f && !s.Crop.Irrigated ? " — DRY, not growing" : "")}{own}";
             }
+            if (gc.Session.StopFor(s.SeedKey) is TransitStop stop) return $"[E] {stop.Name} · {stop.Mode} · Departures and cargo";
             string padlocked = s.StorageLocked ? " (padlocked)" : s.DefId == "loot_sink" ? " · [R] Wash hands" : "";
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
             if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{ColdText(s)}{own}";
@@ -924,6 +925,11 @@ namespace Afterfall.Presentation
                 OpResult fr = !s.Crop.Planted ? gc.Session.PlantCrop(s.Id) : s.Crop.Ready ? gc.Session.HarvestCrop(s.Id) : gc.Session.WaterCrop(s.Id);
                 gc.Toast(fr.Message, fr.Ok ? Severity.Success : Severity.Warning);
                 if (fr.Ok) gc.Player.Act(BodyAction.Harvest, transform.position);
+                return;
+            }
+            if (gc.Session.StopFor(s.SeedKey) is TransitStop stop)
+            {
+                gc.Ui.OpenWindow(new UI.TransitWindow(gc.Ui, gc, stop, s));
                 return;
             }
             if (s.Storage != null && s.StorageLocked && !gc.Session.CanAccess(s.Storage.Id, out string shut))

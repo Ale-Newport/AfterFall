@@ -16,9 +16,9 @@ namespace Afterfall.Services
             if (settings.WorldVersion == 3)
             {
                 settings.BasinParcelRevision = WorldGenerator.CurrentBasinParcelRevision;
-                settings.BasinContent = GameSettings.ContentForRevision(settings.BasinParcelRevision);
+                if (!settings.IsCoast()) settings.BasinContent = GameSettings.ContentForRevision(settings.BasinParcelRevision);
             }
-            WorldLayout layout = WorldGenerator.Generate(seed, settings.WorldVersion, settings.BasinParcelRevision);
+            WorldLayout layout = WorldGenerator.Generate(seed, settings.WorldVersion, settings.BasinParcelRevision, coast: settings.IsCoast());
             var world = new WorldState(seed, settings, new SimulationClock(settings.DayLengthMinutes * 60.0), new IdAllocator(), layout.Size);
             ItemClock.Now = world.Clock.GameHours; // loot placed below is dated in this game's time
             world.Layout = layout;

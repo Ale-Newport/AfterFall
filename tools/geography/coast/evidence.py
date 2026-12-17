@@ -1,0 +1,117 @@
+"""Bundle unaltered captures from the Kessel Coast and original Basin tours."""
+
+from html import escape
+from pathlib import Path
+from shutil import copyfile
+import sys
+
+runs, output = map(Path, sys.argv[1:3])
+previous = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+images = output / "Capturas"
+images.mkdir(parents=True, exist_ok=True)
+parts = [
+    """<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kessel Coast · Pruebas de juego</title>
+<style>
+body{background:#f8f5ed;color:#173e38;font:16px/1.5 system-ui;margin:4% auto;width:92%;max-width:1320px}
+nav,footer,small{font:600 .76rem/1.6 system-ui;letter-spacing:.08em}
+a{color:#08645b;text-underline-offset:4px}h1,h2{font:normal clamp(2rem,6vw,4.8rem)/1 Georgia;margin:.5em 0}
+h2{font-size:clamp(1.45rem,3vw,2rem);margin-top:1.5em}
+section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:22px}
+p{max-width:80ch}figure{margin:0}img{width:100%;height:auto;aspect-ratio:16/9;display:block}
+figcaption{margin:6px 0}b{font-weight:600}footer{margin-top:3rem;border-top:1px solid #92a69f;padding:1rem 0}
+</style>
+<nav>AFTERFALL &nbsp; / &nbsp; ASTRA 3 &nbsp; · &nbsp; <a href="Kessel-Coast.html">Mapa interactivo</a>
+ &nbsp; <a href="Kessel-Coast-8K.png">Mapa en 8K</a></nav>
+<h1>Kessel Coast</h1>
+<small>20261107 &nbsp; · &nbsp; METAL &nbsp; · &nbsp; 1920 × 1080 &nbsp; · &nbsp; macOS</small>
+<p>Capturas del jugador nativo. Pulsa cualquier imagen para verla a tamaño completo.
+Los recorridos usan controles programados y llamadas a las acciones del juego.</p>"""
+]
+
+
+def capture(folder, stem, label):
+    src = folder / (stem + ".png")
+    name = folder.name + "-" + src.name
+    copyfile(src, images / name)
+    title = escape(label)
+    url = "Capturas/" + name
+    parts.append(
+        f'<figure><a href="{url}"><img src="{url}" alt="{title}" loading="lazy"></a>'
+        f"<figcaption>{title}</figcaption></figure>"
+    )
+
+
+def report(folder, label):
+    name = folder.name + ".txt"
+    text = (folder / "tour-report.txt").read_text(encoding="utf-8")
+    (images / name).write_text(text.replace(str(Path.home()), "~"), encoding="utf-8")
+    parts.append(f'<a href="Capturas/{name}">{escape(label)}</a> &nbsp; ')
+
+
+parts.append("<h2>Viajeros y mercancías</h2><section>")
+trip = runs / "final-trip"
+capture(trip, "coast_Bus", "Salida de Gullhaven")
+capture(trip, "coast_timetable", "Horarios y envío de carga")
+for mode, origin, target in [
+    ("Bus", "Gullhaven", "Redrock"),
+    ("Ferry", "Saltcombe", "Kesselmouth"),
+    ("Rail", "Gullhaven", "Greater Millbrook"),
+    ("Air", "Greater Millbrook", "Gullhaven"),
+]:
+    if mode != "Bus":
+        capture(trip, "coast_" + mode, mode + " · " + origin)
+    capture(trip, "coast_arrival_" + mode, mode + " · Llegada a " + target)
+parts.append("</section><p>")
+report(trip, "Viajes y guardado")
+report(runs / "fit", "Colisiones del mobiliario")
+parts.append("</p><h2>Carretera del sur</h2><section>")
+capture(runs / "drive", "90h_highway_drive", "Salida en coche")
+capture(runs / "drive", "90j_highway_arrival", "Final del recorrido")
+parts.append("</section><p>")
+report(runs / "drive", "Conducción costera")
+parts.append("</p><h2>Kessel Basin · Partidas anteriores</h2>")
+parts.append(
+    "<p>El recorrido de control conserva la geografía original. La autopista de Millbrook "
+    "y los cuatro distritos permiten comparar la misma etapa con la misma semilla.</p>"
+)
+for tour, shots in [
+    ("drive", [("90h_highway_drive", "Autopista"), ("90j_highway_arrival", "Llegada")]),
+    (
+        "stress",
+        [
+            (f"stress_{i:02}_street", label)
+            for i, label in enumerate(
+                [
+                    "Foundry Tower",
+                    "Tanner Air Terminal",
+                    "Carver Avenue",
+                    "Tanner Arcade",
+                ],
+                1,
+            )
+        ],
+    ),
+]:
+    new = runs / ("legacy" if tour == "drive" else tour)
+    for shot, label in shots:
+        parts.append(f"<h3>{label}</h3><section>")
+        if previous:
+            capture(previous / ("links-recovery-" + tour), shot, "Referencia · 5df336b")
+        capture(new, shot, "Jugador nativo · IL2CPP")
+        parts.append("</section>")
+    report(
+        new,
+        "Informe de la autopista"
+        if tour == "drive"
+        else "Dos vueltas por los distritos",
+    )
+parts.append(
+    '<footer>Geografía adaptada de <a href="https://www.openstreetmap.org/copyright">'
+    '© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">'
+    'ODbL 1.0</a> · <a href="https://download.geofabrik.de/europe/isle-of-man.html">'
+    'Geofabrik</a> · Kessel Basin incorpora datos de <a href="https://docs.overturemaps.org/attribution/">'
+    "Overture Maps Foundation</a> y Microsoft ML Buildings · Localidades ficticias</footer></html>"
+)
+(output / "Recorrido.html").write_text("\n".join(parts), encoding="utf-8")

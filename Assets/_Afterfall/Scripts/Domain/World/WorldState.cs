@@ -19,6 +19,14 @@ namespace Afterfall.Domain.World
         public Inventory Contents;
     }
 
+    /// <summary>Real item stacks in the carrier's custody until a berth has space.</summary>
+    public sealed class Consignment
+    {
+        public string Destination;
+        public double Due;
+        public Inventory Contents;
+    }
+
     /// <summary>An electrical cable between two structures.</summary>
     public struct PowerLink
     {
@@ -130,6 +138,8 @@ namespace Afterfall.Domain.World
         public Dictionary<EntityId, Structure> Structures { get; } = new Dictionary<EntityId, Structure>();
         public List<PowerLink> PowerLinks { get; } = new List<PowerLink>();
         public Dictionary<EntityId, ResourceNodeState> ResourceNodes { get; } = new Dictionary<EntityId, ResourceNodeState>();
+        public List<Consignment> Freight { get; } = new List<Consignment>();
+        public Structure StructureAtKey(string key) => key != null && _structureKeys.TryGetValue(key, out EntityId id) && Structures.TryGetValue(id, out var s) ? s : null;
         public Dictionary<EntityId, FittedStore> FittedStores { get; } = new Dictionary<EntityId, FittedStore>();
         private readonly Dictionary<string, FittedStore> _fittedByKey = new Dictionary<string, FittedStore>(StringComparer.Ordinal);
 

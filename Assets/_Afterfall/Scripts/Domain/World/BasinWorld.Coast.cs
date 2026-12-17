@@ -1,0 +1,255 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using Afterfall.Core;
+
+namespace Afterfall.Domain.World
+{
+    public static partial class WorldGenerator
+    {
+        internal static WorldLayout GenerateCoast(int seed)
+        {
+            var layout = new WorldLayout
+            {
+                Version = 3, RegionName = "Kessel Coast", SeaLevel = BasinWorld.Sea, WaterLevel = BasinWorld.Sea
+            };
+            var basin = new BasinWorld(seed, layout, null);
+            layout.Chunks = basin;
+            layout.Height = new TiledHeightField(basin, 20, BasinWorld.MaxHeight, 64);
+            basin.PlanCoast();
+            return layout;
+        }
+    }
+
+    /// <summary>Passenger and freight exchange on a named coastal service.</summary>
+    public sealed class TransitStop
+    {
+        public string Mode { get; }
+        public string Name { get; }
+        public Vec3 Position { get; }
+        public Vec3 Approach { get; }
+        public string Key => "transit:" + Mode + ":" + Name;
+        public int Interval => Mode == "Bus" ? 10 : Mode == "Rail" ? 15 : Mode == "Ferry" ? 30 : 60;
+        public int Speed => Mode == "Bus" ? 26 : Mode == "Rail" ? 50 : Mode == "Ferry" ? 19 : 140;
+        public Vec3 Arrival => Vec3.Lerp(Position, Approach, 2.5f / Vec3.DistanceXZ(Position, Approach));
+
+        internal TransitStop(string mode, string name, Vec3 position, Vec3 approach)
+        {
+            Mode = mode;
+            Name = name;
+            Position = position;
+            Approach = approach;
+        }
+    }
+
+    public sealed partial class BasinWorld
+    {
+        private CoastSurvey _coast;
+        public bool IsCoast => _coast != null;
+        public bool HasCoastBuildings(int x, int z) => IsCoast && (uint)x < 20 && (uint)z < 20 && _coast.Lots[x + 20 * z] != null;
+        private readonly List<TransitStop> _stops = new List<TransitStop>();
+        public IReadOnlyList<TransitStop> Stops => _stops;
+
+        // Immutable source data is shared between sessions. Mutable chunks and entities never are.
+        private sealed class CoastSurvey
+        {
+            public static readonly CoastSurvey Data = new CoastSurvey();
+            private const int Side = 1281;
+            private readonly ushort[] _samples = new ushort[Side * Side];
+            public readonly List<(Vec3 Point, float Radius, float Level)> Lakes = new List<(Vec3, float, float)>();
+            public readonly List<(string Name, Vec3 Point)> Places = new List<(string, Vec3)>();
+            public readonly List<(string Mode, string Name, Vec3 Point, Vec3 Road)> Stops = new List<(string, string, Vec3, Vec3)>();
+            public readonly int[,] Distances;
+            public readonly List<(int Width, Vec3 A, Vec3 B)> Roads = new List<(int, Vec3, Vec3)>();
+            public readonly List<Lot>[] Lots = new List<Lot>[400];
+            public struct Lot
+            {
+                public Vec3 Centre, Road;
+                public int Kind, Floors, Use;
+                public float Width, Depth, Yaw;
+            }
+
+            private CoastSurvey()
+            {
+                using var bytes = new MemoryStream(Convert.FromBase64String(string.Concat(CoastGeography.Data)));
+                using var gzip = new GZipStream(bytes, CompressionMode.Decompress);
+                using var r = new BinaryReader(gzip);
+                Vec3 Point() => new Vec3(r.ReadSingle(), 0, r.ReadSingle());
+                for (int i = r.ReadInt32(); i > 0; i--) Lakes.Add((Point(), r.ReadSingle(), r.ReadSingle()));
+                for (int i = r.ReadInt32(); i > 0; i--) Places.Add((r.ReadString(), Point()));
+                for (int i = r.ReadInt32(); i > 0; i--) Stops.Add((r.ReadString(), r.ReadString(), Point(), Point()));
+                Distances = new int[Stops.Count, Stops.Count];
+                for (int i = 0; i < Stops.Count; i++)
+                    for (int j = 0; j < Stops.Count; j++) Distances[i, j] = r.ReadInt32();
+                for (int i = r.ReadInt32(); i > 0; i--) Roads.Add((r.ReadByte(), Point(), Point()));
+                for (int i = r.ReadInt32(); i > 0; i--)
+                {
+                    var lot = new Lot
+                    {
+                        Kind = r.ReadByte(), Centre = Point(), Width = r.ReadSingle(), Depth = r.ReadSingle(),
+                        Floors = r.ReadByte(), Use = r.ReadByte(), Yaw = r.ReadSingle(), Road = Point()
+                    };
+                    int k = WorldLayout.ChunkOf(lot.Centre.X) + 20 * WorldLayout.ChunkOf(lot.Centre.Z);
+                    (Lots[k] ??= new List<Lot>()).Add(lot);
+                }
+                byte[] field = r.ReadBytes(_samples.Length * 2);
+                if (field.Length != _samples.Length * 2 || r.BaseStream.ReadByte() != -1) throw new InvalidDataException("Coastal survey length");
+                for (int i = 0; i < _samples.Length; i++) _samples[i] = (ushort)(field[i * 2] | field[i * 2 + 1] << 8);
+            }
+
+            private int Cover(float x, float z) => _samples[Math.Clamp((int)(z / 8 + .5f), 0, Side - 1) * Side + Math.Clamp((int)(x / 8 + .5f), 0, Side - 1)] & 3;
+            public float Urban(float x, float z) => Cover(x, z) == 3 ? .8f : 0;
+            public float Height(float x, float z)
+            {
+                float u = Math.Clamp(x / 8, 0, Side - 1), v = Math.Clamp(z / 8, 0, Side - 1);
+                int i = Math.Min((int)u, Side - 2), j = Math.Min((int)v, Side - 2), k = j * Side + i;
+                float Row(int n) => (_samples[n] >> 2) * (1 - (u - i)) + (_samples[n + 1] >> 2) * (u - i);
+                return (Row(k) * (1 - (v - j)) + Row(k + Side) * (v - j)) * .05f;
+            }
+
+            public BiomeSample Biome(float x, float z)
+            {
+                int cover = Cover(x, z);
+                return new BiomeSample
+                {
+                    City = cover == 3 ? .8f : 0, Farm = cover == 1 && z < 6500 ? .8f : 0,
+                    Forest = cover == 2 ? .84f : .05f, Mountain = z > 7800 ? .65f : 0,
+                    Beach = Height(x, z) < 14.8f ? 1 : 0
+                };
+            }
+        }
+
+        public int ServiceMetres(TransitStop from, TransitStop to)
+        {
+            int i = _stops.IndexOf(from), j = _stops.IndexOf(to);
+            return i < 0 || j < 0 ? 0 : _coast.Distances[i, j];
+        }
+
+        internal void PlanCoast()
+        {
+            _coast = CoastSurvey.Data;
+            foreach (var lake in _coast.Lakes)
+                _layout.Lakes.Add(new LakeInfo
+                {
+                    Name = "Hill reservoir " + (_layout.Lakes.Count + 1), Center = lake.Point,
+                    Radius = lake.Radius, Level = lake.Level
+                });
+            foreach (var p in _coast.Places)
+                _layout.Pois.Add(new PoiInfo
+                {
+                    Id = p.Name.Replace(" ", "").ToLowerInvariant(), Name = p.Name, Center = G(p.Point.X, p.Point.Z),
+                    Kind = p.Name == "Kesselmouth" ? "city" : p.Name.StartsWith("The ", StringComparison.Ordinal) ? "region" : "village",
+                    Radius = 280, Risk = p.Name == "Kesselmouth" ? "High" : "Low", Description = "Kessel Coast"
+                });
+            foreach (var s in _coast.Stops)
+            {
+                var stop = new TransitStop(s.Mode, s.Name, G(s.Point.X, s.Point.Z), G(s.Road.X, s.Road.Z));
+                _stops.Add(stop);
+                _layout.Pois.Add(new PoiInfo { Id = stop.Key, Center = stop.Position, Kind = "station", Name = s.Name + " · " + s.Mode, Radius = 12, Risk = "Low", Description = "Passengers and cargo" });
+            }
+            _layout.PlayerSpawn = _stops[0].Arrival;
+            foreach (var edge in _coast.Roads)
+            {
+                int w = edge.Width;
+                var route = new RoadPath
+                {
+                    Width = w == 2 ? 3.2f : w, Paved = w >= 4, Rail = w == 2, HasPavements = w >= 5 && w <= 8,
+                    StreetClass = w == 68 ? "apron" : w >= 22 ? "runway" : w >= 12 ? "taxiway" : w >= 7 ? "collector" : w == 3 ? "track" : "local"
+                };
+                Vec3 a = G(edge.A.X, edge.A.Z), b = G(edge.B.X, edge.B.Z);
+                route.Points.Add(a);
+                route.Points.Add(b);
+                _layout.Roads.Add(route);
+                AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
+                _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved });
+            }
+        }
+
+        private static readonly string[] CoastKinds = { "city_semi", "city_terrace", "city_midrise", "city_shed", "city_church" };
+
+        private void PopulateCoast(ChunkContent c)
+        {
+            bool Inside(Vec3 p) => WorldLayout.ChunkOf(p.X) == c.X && WorldLayout.ChunkOf(p.Z) == c.Z;
+            var rng = DeterministicRandom.Derive(_seed, $"coast:{c.X}:{c.Z}");
+            var lots = _coast.Lots[c.X + 20 * c.Z];
+            if (lots != null)
+                foreach (var lot in lots)
+                {
+                    Vec3 p = G(lot.Centre.X, lot.Centre.Z);
+                    string place = "";
+                    float nearest = float.MaxValue;
+                    foreach (var poi in _layout.Pois)
+                    {
+                        float d = Vec3.DistanceXZ(poi.Center, p);
+                        if (poi.Kind == "station" || d >= nearest) continue;
+                        nearest = d;
+                        place = poi.Id;
+                    }
+                    c.Blocks.Add(new PropPlacement
+                    {
+                        Position = p, Kind = CoastKinds[lot.Kind], Yaw = lot.Yaw, InteriorRevision = 3, MetreKey = true, PoiId = place,
+                        Size = new Vec3(lot.Width, lot.Kind == 3 ? 6 : lot.Floors * BuildingPlans.CityFloorHeight + .9f, lot.Depth),
+                        Variant = (lot.Use << 4) | rng.Range(0, 8)
+                    });
+                    AddStreet(c, p + WorldGenerator.Rotate(new Vec3(0, 0, lot.Depth / 2), lot.Yaw), lot.Road, 2, "entrance");
+                }
+
+            foreach (var s in _stops)
+            {
+                if (!Inside(s.Position)) continue;
+                Vec3 d = s.Approach - s.Position;
+                float yaw = (float)(Math.Atan2(d.X, d.Z) * 180 / Math.PI);
+                AddStreet(c, s.Position, s.Approach, 3, "footway");
+                c.Fixtures.Add(new FixtureSeed { Key = s.Key, Position = s.Position, Yaw = yaw, DefId = "loot_crate", PoiId = s.Key });
+                c.Props.Add(new PropPlacement { Position = s.Position, Kind = "interchange", Yaw = yaw, PoiId = s.Key, Variant = s.Mode == "Bus" ? 0 : s.Mode == "Rail" ? 1 : s.Mode == "Ferry" ? 2 : 3 });
+                // Both ferry desks stand on the north bank. Extend the cargo deck south into the channel.
+                if (s.Mode == "Ferry")
+                {
+                    Vec3 deck = s.Position + new Vec3(0, .03f, -24);
+                    c.Props.Add(new PropPlacement { Position = deck, Kind = "landing", Size = new Vec3(11, .7f, 42), PoiId = s.Key });
+                    AddStreet(c, s.Position, deck + new Vec3(0, 0, 21), 3, "footway");
+                }
+                if (s.Mode == "Bus")
+                    c.Survivors.Add(new SurvivorSeed { Position = s.Position + WorldGenerator.Rotate(new Vec3(3, 0, 1), yaw), Name = "Porter · " + s.Name, PoiId = s.Key, Key = s.Key + ":porter", WantsItem = "bandage", WantsCount = 1, Story = "Keeping the coastal route open." });
+            }
+
+            int parked = 0;
+            foreach (Seg seg in SegsInChunk(c))
+            {
+                Vec3 p = Vec3.Lerp(seg.A, seg.B, .5f);
+                if (!Inside(p)) continue;
+                float length = Vec3.DistanceXZ(seg.A, seg.B);
+                float yaw = (float)(Math.Atan2(seg.B.X - seg.A.X, seg.B.Z - seg.A.Z) * 180 / Math.PI);
+                if (seg.Rail && length > .1f)
+                    c.Props.Add(new PropPlacement { Position = p, Kind = "rail", Size = new Vec3(3.2f, .4f, length), Yaw = yaw });
+                else if (length > 19 && seg.Half >= 3 && seg.Half <= 5 && rng.NextFloat() < .04f)
+                {
+                    Vec3 spot = p + WorldGenerator.Rotate(new Vec3(seg.Half - 1.3f, 0, 0), yaw);
+                    c.Vehicles.Add(WorldGenerator.ParkedVehicle(rng, $"vehicle:coast:{c.X}:{c.Z}:{parked++}", spot, yaw, "Coast", true));
+                }
+            }
+
+            for (int i = 0; i < 1600; i++)
+            {
+                float x = c.MinX + (i % 40 + rng.NextFloat()) * 12.8f, z = c.MinZ + (i / 40 + rng.NextFloat()) * 12.8f;
+                Vec3 p = G(x, z);
+                if (p.Y < Sea + 1 || _layout.CoarseWaterAt(x, z, out _) || _coast.Urban(x, z) > 0 || NearRoad(x, z, 5)) continue;
+                bool blocked = false;
+                foreach (var s in _stops)
+                    if (Vec3.DistanceXZ(s.Position, p) < 18 || WorldLayout.DistanceToSegmentXZ(x, z, s.Position, s.Approach, out _) < 4) { blocked = true; break; }
+                if (blocked) continue;
+                if (c.ZombieSpawns.Count < 3 && Vec3.DistanceXZ(p, _layout.PlayerSpawn) > 100) { c.ZombieSpawns.Add(p); continue; }
+                if (c.Animals.Count < 2 && z > 5000 && rng.NextFloat() < .01f)
+                {
+                    c.Animals.Add(new AnimalSeed { Key = $"sheep:coast:{c.X}:{c.Z}:{i}", Position = p, Name = "Hill sheep" });
+                    continue;
+                }
+                float roll = rng.NextFloat();
+                string def = roll < .007f ? "ore_iron" : roll < .02f ? "rock_small" : roll < .04f ? "plant_fiber" :
+                    roll < .05f ? "bush_berry" : roll < .05f + _coast.Biome(x, z).Forest * .55f ? (i % 3 == 0 ? "tree_birch" : "tree_pine") : null;
+                if (def != null) c.Nodes.Add(new NodeSeed { Key = $"coast:{c.X}:{c.Z}:{i}", Position = p, DefId = def, Yaw = rng.Range(0, 360f), Scale = rng.Range(.8f, 1.3f) });
+            }
+        }
+    }
+}

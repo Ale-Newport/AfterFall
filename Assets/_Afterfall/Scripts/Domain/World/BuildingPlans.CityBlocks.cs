@@ -112,11 +112,11 @@ namespace Afterfall.Domain.World
         /// <summary>The plan id of a city block's building: everything needed to make it again.</summary>
         public static string CityBlockPlanId(PropPlacement b)
         {
-            // The warped grid can vary by a few millimetres across math libraries. Use the
+            // Both grid warping and decimal float formatting can vary across runtimes. Use the
             // metre cell for identity only. PlacedPlan still uses the full-precision transform.
-            bool grid = b.InteriorRevision == 3 && b.PoiId == "kesselmouth";
+            bool grid = b.InteriorRevision == 3 && (b.MetreKey || b.PoiId == "kesselmouth");
             string location = grid ? U(b.Position.X, b.Position.Z) : F(b.Position.X) + "_" + F(b.Position.Z);
-            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.InteriorRevision == 3 ? "|3" : "");
+            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? "|3c" : b.InteriorRevision == 3 ? "|3" : "");
         }
 
         /// <summary>Resolve an inspector id against the actual owner. Never generate a building from unchecked dimensions.</summary>
@@ -124,7 +124,8 @@ namespace Afterfall.Domain.World
         {
             if (layout == null || !layout.IsChunked || string.IsNullOrEmpty(id) || id.Length > 180) return null;
             string[] parts = id.Split('|');
-            bool revised = parts.Length == 8 && parts[7] == "3";
+            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c");
+            if (revised && (parts[7] == "3c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
             if ((!revised && parts.Length != 7) || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
             string[] position = parts[2].Split('_');
             bool Read(string text, out float result) =>
@@ -149,7 +150,7 @@ namespace Afterfall.Domain.World
                         {
                             // Resolve a grid key against a real, regenerated parcel. Do not
                             // accept arbitrary nearby coordinates as identities.
-                            if (revised && b.PoiId == "kesselmouth")
+                            if (revised && (b.MetreKey || b.PoiId == "kesselmouth"))
                             {
                                 if (b.InteriorRevision == 3 && CityBlockPlanId(b) == id) return PlaceCityBlock(b);
                                 continue;
@@ -194,7 +195,7 @@ namespace Afterfall.Domain.World
             }
             if (parts.Length < 7) return null;
             float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && parts[7] == "3");
+            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c"));
             lock (CityCache)
             {
                 // A concurrent inspection may have published the same plan during generation.
@@ -289,7 +290,7 @@ namespace Afterfall.Domain.World
             else if (kind == "city_shed") Warehouse(p, rng);
             else if (kind == "city_terrace" || kind == "city_semi")
             {
-                List<float> houses = HouseEdges(s.Width, kind == "city_semi");
+                List<float> houses = HouseEdges(s.Width, kind == "city_semi", p.Coastal);
                 int number = int.Parse(name.Substring(0, name.IndexOf(' ')), CultureInfo.InvariantCulture);
                 if (houses.Count > 2) p.Name = $"{number}–{number + 2 * (houses.Count - 2)} {name.Substring(name.IndexOf(' ') + 1)}";
                 Storeys(p, uses, rng, houses, number);
@@ -360,13 +361,23 @@ namespace Afterfall.Domain.World
         /// Where a row of houses is divided: the building's sides and party walls on bay lines, two bays
         /// apart (the end house takes what is left); a semi is split once, near its middle.
         /// </summary>
-        private static List<float> HouseEdges(float width, bool semi)
+        private static List<float> HouseEdges(float width, bool semi, bool coastal)
         {
             float hx = width * 0.5f, offX = BayOffset(width);
             var edges = new List<float> { -hx };
             if (semi)
             {
-                if (width >= CityBay * 4f - 0.05f) edges.Add(-hx + offX + CityBay * (float)Math.Round((hx - offX) / CityBay));
+                if (width >= CityBay * 4f - 0.05f)
+                {
+                    // A 5-bay semi has a half-integer midpoint. Choose a whole bay using
+                    // millimetres, independent of Mono or native intermediate precision.
+                    if (coastal)
+                    {
+                        int start = (int)Math.Round((hx - offX) * 1000);
+                        edges.Add(((start / 3600) * 3600 - start) / 1000f);
+                    }
+                    else edges.Add(-hx + offX + CityBay * (float)Math.Round((hx - offX) / CityBay));
+                }
             }
             else
             {
@@ -590,6 +601,7 @@ namespace Afterfall.Domain.World
                     if (p.InteriorRevision == 3 && home && inZ - z > 10.3f && rng.NextFloat() < .35f) span++;
                     float target = z + span * CityBay - 0.2f;
                     float next = -hz + offZ + CityBay * (float)Math.Ceiling((target - (-hz + offZ)) / CityBay - 1e-3);
+                    if (p.Coastal) next = (float)Math.Round(next, 3);
                     if (inZ - next < (fitted ? 6.65f : CityBay * 0.9f)) next = inZ;
                     next = Math.Min(next, inZ);
                     if (next < inZ) Wall(p, f, ex0, next, inX, next, Part, false);

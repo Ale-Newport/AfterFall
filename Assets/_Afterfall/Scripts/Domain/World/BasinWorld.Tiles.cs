@@ -16,6 +16,13 @@ namespace Afterfall.Domain.World
         public void BuildTile(int tx, int tz, int res, float cell, float[] heights)
         {
             float ox = tx * (res - 1) * cell, oz = tz * (res - 1) * cell;
+            if (IsCoast)
+            {
+                for (int j = 0; j < res; j++)
+                    for (int i = 0; i < res; i++)
+                        heights[j * res + i] = _coast.Height(ox + i * cell, oz + j * cell);
+                return;
+            }
             float size = (res - 1) * cell;
             int cres = (int)(size / CoarseStep) + 1;
             var coarse = new float[cres * cres];

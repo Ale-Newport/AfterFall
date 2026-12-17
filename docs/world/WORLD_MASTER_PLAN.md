@@ -1,6 +1,16 @@
 # Kessel Basin reconstruction
 
-Kessel Basin is the authoritative version-three world. Greater Millbrook occupies its south-west corner. The basin’s 128 × 128 sectors measure 512 m per side. Planning fixes settlement centres, the Aldwater, lakes, rails and the main road network before detailed sectors are requested. City districts choose street alignments, parcel dimensions, land use and building height. Shape, plan, floor, room, fixture and inventory data come from the same generator used by the player.
+## Compact reconstruction
+
+The compact geography is the first selection on the new game screen. Both it and the original basin use version 3 and parcel revision 3. The package ID `basin3.3/plan3/catalogue3/kessel-coast1` selects a separate survey. The save mapper preserves the original selection even for unvisited sectors. Avoid moving a layout under an existing content ID. [Coverage](COVERAGE.md#kessel-coast-coast1) separates placement, room inspection and runtime testing.
+
+Gullhaven, Saltcombe, Greater Millbrook and Kesselmouth share the southern plain. Service buildings also stand in secondary settlements. Terrain grades, reservoirs and tree cover occupy the northern half. Service desks support timed journeys and shipments between stops on the same network. The original basin keeps its freight lockers, roads and settlements.
+
+The [coastal player run](../performance/BENCHMARKS.md#kessel-coast-december-17) covers the timetable, a passenger and a shipment per mode, an in-memory save round trip and a coastal drive. Buses depart every ten game minutes, rail every fifteen, ferry every thirty and air every hour. Full lockers retain incoming manifests. Unvisited lockers do not force their destination to load. Journeys advance game time and check the destination terrain. Continuous vehicle motion on the transport networks and exhaustive walks to every piece of furniture are outside the verified coverage.
+
+## Original reconstruction
+
+This section covers the original 65.536 km Kessel Basin layout. Greater Millbrook occupies its south-west corner. The basin’s 128 × 128 sectors measure 512 m per side. Planning fixes settlement centres, the Aldwater, lakes, rails and the main road network before detailed sectors are requested. City districts choose street alignments, parcel dimensions, land use and building height. Shape, plan, floor, room, fixture and inventory data come from the same generator used by the player.
 
 Use the residential streets near (33,300, 33,900) and the city house selected by the basin tour as visual references. Use Millbrook’s 8 × 6 m cottages as the small-building reference. Harrowgate shares those cottages, while Kesselmouth also uses terraces, semis, mansion blocks, docks and towers. The city includes playable lifts, floor-specific inventories and a skyline.
 

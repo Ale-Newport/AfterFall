@@ -181,6 +181,19 @@ namespace Afterfall.EditorTools
     public static class BuildCommands
     {
         public static void BuildMacOS() => Build(BuildTarget.StandaloneOSX, "Builds/macOS/AFTERFALL.app");
+        // Opt in per build. Keep the developer's editor preferences and the ordinary Mono target intact.
+        public static void BuildMacNative()
+        {
+            var target = UnityEditor.Build.NamedBuildTarget.Standalone;
+            var previous = PlayerSettings.GetScriptingBackend(target);
+            try
+            {
+                PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
+                BuildMacOS();
+            }
+            finally { PlayerSettings.SetScriptingBackend(target, previous); }
+        }
+
         public static void BuildWindows() => Build(BuildTarget.StandaloneWindows64, "Builds/Windows/AFTERFALL.exe");
 
         [MenuItem("AFTERFALL/Build/macOS", priority = 80)]

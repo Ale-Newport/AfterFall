@@ -37,6 +37,10 @@ Rules:
 
 FastNoise Lite v1.1.1 is vendored under MIT with its source header. EffekseerForUnity 1.80.8 is vendored under MIT with its license and includes native desktop plugins. The Material Maker 1.8 pavement derives from the MIT floor2 graph. The asphalt and soil derive from dry_earth. The notice accompanies all three editable graphs. The grit texture, impact dust, smoke and ember effects are project-authored. The meshoptimizer 1.3, Jolt 5.7.0 and ozz 0.17.0 tools are external MIT-licensed development dependencies. The reduced crowns and forked pine boughs derive from the project’s procedural art and the motion conversion uses the project’s existing CMU controls. [Material pipeline](integrations/MATERIAL_MAKER.md) · [Effects](integrations/EFFEKSEER.md) · [Foliage](integrations/MESHOPTIMIZER.md)
 
+### Kessel Coast
+
+The southern Isle of Man extract, `tools/geography/coast/south.json.gz`, generated `CoastGeography.cs` and derived geographic database in the map are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), adapted from [Geofabrik](https://download.geofabrik.de/europe/isle-of-man.html). These data are distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [source snapshot and recipe](../tools/geography/README.md#kessel-coast-world-version-3). AFTERFALL supplies its own game geometry, interiors, names and service logic.
+
 ### Revision two
 
 [Material Maker](https://github.com/RodZill4/material-maker) 1.8 by RodZill4 and contributors supplies the floor2 graph used to author ArcadeCeramic and QuayBrick. The [source graphs and MIT notice](../tools/materials) accompany the albedo, normal and metallic/smoothness exports. [Material workflow](integrations/MATERIAL_MAKER.md).

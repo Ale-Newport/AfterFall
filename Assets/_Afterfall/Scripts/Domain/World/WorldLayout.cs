@@ -170,6 +170,7 @@ namespace Afterfall.Domain.World
     {
         // The key must regenerate the correct interior even without a live layout (save seeding).
         public int InteriorRevision { get; set; }
+        public bool MetreKey { get; set; }
         public string Kind { get; set; } = "";
         public Vec3 Position { get; set; }
         public float Yaw { get; set; }

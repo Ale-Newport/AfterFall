@@ -1,0 +1,87 @@
+"""Independent plan-view checks using ArtPreview's production coordinates in metres."""
+
+import collections
+import json
+import math
+import sys
+
+import networkx as nx
+from shapely import LineString, Point, STRtree, box
+from shapely.affinity import rotate
+
+with open(sys.argv[1]) as stream:
+    data = json.load(stream)
+issues = []
+footprints = []
+roads, rail, access, air = [], [], [], []
+ground, track = nx.Graph(), nx.Graph()
+for x, z, u, v, width in data["paths"]:
+    a, b = (x, z), (u, v)
+    line = LineString([a, b])
+    if width == 1.8:
+        access.append(line)
+    elif width == -1:
+        rail.append((line, 3.2))
+        track.add_edge(a, b)
+    elif width == 11:  # quays
+        continue
+    elif width >= 12:
+        air.append((line, width))
+    else:
+        roads.append((line, width))
+        ground.add_edge(a, b)
+surfaces = STRtree([line.buffer(w / 2) for line, w in roads + rail + air])
+for x, z, w, d, yaw, *_ in data["buildings"]:
+    b = rotate(box(x - w / 2, z - d / 2, x + w / 2, z + d / 2), -yaw)
+    if len(surfaces.query(b, predicate="intersects")):
+        issues.append(["on traffic surface", x, z])
+    footprints.append(b)
+tree = STRtree(footprints)
+for i, b in enumerate(footprints):
+    for j in tree.query(b, predicate="intersects"):
+        if j > i:
+            issues.append(["overlap", i, int(j)])
+
+
+def connections(lines, label):
+    components = sorted((len(c) for c in nx.connected_components(lines)), reverse=True)
+    if len(components) != 1:
+        issues.append([label, components])
+    return components
+
+
+street = STRtree([line for line, _ in roads])
+doors = STRtree([Point(line.coords[0]) for line in access])
+for i, b in enumerate(footprints):
+    if len(doors.query(b, predicate="dwithin", distance=0.01)) == 0:
+        issues.append(["front missing", i])
+for i, line in enumerate(access):
+    for j in tree.query(line, predicate="intersects"):
+        if line.intersection(footprints[j]).length > 0.01:
+            issues.append(["obstructed", i, int(j)])
+    end = Point(line.coords[-1])
+    # Ferry pier approaches start at an interchange and end at the deck.
+    if abs(line.length - 3) < 0.002 and any(
+        s[0] == "Ferry" and math.dist(s[2:4], line.coords[0]) < 0.01
+        for s in data["stops"]
+    ):
+        continue
+    if len(street.query(end, predicate="dwithin", distance=0.01)) == 0:
+        issues.append(["access missing", i])
+towns = data["places"][:15]
+counts = collections.Counter(
+    min(towns, key=lambda p: math.dist(p[1:], b[:2]))[0] for b in data["buildings"]
+)
+results = dict(
+    roadComponents=connections(ground, "roads"),
+    railComponents=connections(track, "rail"),
+    roadSegments=len(roads),
+    roadKm=round(sum(line.length for line, _ in roads) / 1000, 2),
+    railKm=round(sum(line.length for line, _ in rail) / 1000, 2),
+    accesses=len(access),
+    nearestTown=counts,
+    issues=len(issues),
+    examples=issues[:12],
+)
+print(json.dumps(results, indent=2))
+sys.exit(1 if issues else 0)

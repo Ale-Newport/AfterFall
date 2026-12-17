@@ -1,4 +1,30 @@
-# Kessel Basin geography, Yorkshire v1
+# Kessel Basin geography
+
+## Kessel Coast, world version 3
+
+Geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), supplied by [Geofabrik](https://download.geofabrik.de/europe/isle-of-man.html). The [snapshot](coast/south.json.gz), the [compiled geography](../../Assets/_Afterfall/Scripts/Domain/World/CoastGeography.cs) and the derived geographic database in exports are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game and offline map keep the attribution visible. Keep the notice when redistributing maps.
+
+The source was Isle of Man, replication 4996 at 2026-12-16T21:21:18Z. The PBF SHA-256 is `9e2db0a1e94967179bff7b5a668e2455a95da6c21a8c9d1c760dca4f43a2fbdd`. The archived subset retains projected geometries, road classes and building types with their way IDs. To extract again from that PBF pass the input file, output CS file and optional output snapshot to `compile.py`. The snapshot SHA-256 is `b6db49f4d9eecc0a1910b3668d5ffa488ddcbe493ed717ef7dac63ae617a66cb`.
+
+Run from the repository root with Python 3.12 and the .NET SDK. The snapshot takes the place of the network download. Use a scratch directory for regenerated source until you intend to introduce a new content contract.
+
+```sh
+uv venv --python 3.12 Logs/coast/env
+uv pip install --python Logs/coast/env/bin/python -r tools/geography/coast/requirements.txt
+Logs/coast/env/bin/python tools/geography/coast/compile.py tools/geography/coast/south.json.gz Logs/coast/rebuilt.cs
+cmp Logs/coast/rebuilt.cs Assets/_Afterfall/Scripts/Domain/World/CoastGeography.cs
+dotnet run -c Release --project tools/dotnet/ArtPreview -- coast Logs/coast 20261107
+Logs/coast/env/bin/python tools/geography/coast/check.py Logs/coast/coast.json
+python3 tools/geography/coast/publish.py Logs/coast/coast.json Builds/Cartografia/Costa/Kessel-Coast.html
+```
+
+The viewer works offline. Choose a locality or dispatch stop, search for a building by row number or plan ID, or enter two space-separated metre coordinates. The 8K button redraws all layers into an 8,192 × 8,192 PNG including the attribution. A 2D canvas of that size needs at least 256 MiB for pixels. A device with a smaller canvas limit can use the interactive map or the pre-rendered file.
+
+The local origin is UTM 30N (384000, 5990500) in EPSG 32630. Both axes use a 0.90 scale. The chosen window ends at 10,240 game metres per axis. The importer clips streets, preserves junctions during simplification and joins nearby components only over land. The retained road and rail networks each form one component. Roads include tracks and service roads. OSM settlement locations anchor fictional names. Port Erin, Port St Mary, Castletown and Ballasalla supply the anchors for Gullhaven, Saltcombe, Kesselmouth and Greater Millbrook. Ronaldsway supplies the runway axes. Platforms, stops, taxiways, two ferry decks and airport approaches are adapted for play.
+
+The fitter starts with OSM building centroids, faces the nearest street and leaves the floor module, an access path and clearance for other lots. It may move a building back or discard a footprint. Public lots have priority. An 8 m field stores five-centimetre height increments and two land-cover bits. Water follows the shoreline and seven inland pond centres. Grades, hill shapes, additional woods, service schedules and parcel programmes are authored for the game. Seed changes affect interiors, paint variants, vehicles and resources. Streets and plot geometry are fixed. The Unity session reads one immutable survey and requests lots by sector. ArtPreview expands the same sectors and plans offline. The viewer consumes the resulting JSON.
+
+## Yorkshire v1
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [Overture Maps Foundation](https://docs.overturemaps.org/attribution/) and Microsoft ML Buildings. The extract database and generated BasinAtlas.Data.cs data are offered under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Keep these credits with maps and exports. The source records list the original datasets, versions, property-level contributions, licenses and confidence where available. No addresses, private household profiles or OSM editor details are needed.
 

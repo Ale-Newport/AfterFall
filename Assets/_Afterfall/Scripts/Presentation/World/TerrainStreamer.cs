@@ -82,7 +82,7 @@ namespace Afterfall.Presentation
         private int Key(int x, int z) => z * _across + x;
 
         /// <summary>Builds every tile within <paramref name="radius"/> of a point now (load screens, teleports).</summary>
-        public void BuildAround(Vector3 p, float radius)
+        public System.Collections.IEnumerator BuildAround(Vector3 p, float radius)
         {
             p = p.ToWorld();
             var pending = new List<Tile>();
@@ -92,7 +92,18 @@ namespace Afterfall.Presentation
                 if (t.Terrain == null && t.Painting == null) t.Painting = Paint(x, z, true);
                 if (t.Terrain == null) pending.Add(t);
             });
-            foreach (Tile t in pending) while (!Advance(t)) { }
+            // Allow input and the loading UI to repaint while workers run. Only upload one stage per frame.
+            while (pending.Count != 0)
+            {
+                for (int i = 0; i < pending.Count; i++)
+                {
+                    var t = pending[i];
+                    if (!t.Painting.IsCompleted) continue;
+                    if (Advance(t)) pending.RemoveAt(i);
+                    break;
+                }
+                yield return null;
+            }
             Stitch();
         }
 
@@ -159,14 +170,17 @@ namespace Afterfall.Presentation
             WorldBuilder.TileFeatures features = WorldBuilder.CollectFeatures(layout, ox, oz, WorldBuilder.TileSize);
             Tile tile = Get(x, z);
             var pool = _buffers;
-            return Task.Run(() =>
+            GroundWeights Prepare()
             {
                 var weights = WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features,
-                    now || destination, pool, () => tile.Abandoned);
+                    false, pool, () => tile.Abandoned);
                 if (weights == null) return null;
                 weights.Heights = WorldBuilder.HeightSamples(layout.Height, x, z, weights.Heights);
                 return weights;
-            });
+            }
+            // Do not queue the requested landing behind distant facades or other background paints.
+            return destination ? Task.Factory.StartNew(Prepare, System.Threading.CancellationToken.None,
+                TaskCreationOptions.LongRunning, TaskScheduler.Default) : Task.Run(Prepare);
         }
 
         public float MaxUploadMs { get; private set; }
@@ -188,7 +202,7 @@ namespace Afterfall.Presentation
             }
             if (t.NextMap == 1)
             {
-                WorldBuilder.SetTileLayers(t.Upload, _layout.Version, t.X, t.Z, w);
+                if (!WorldBuilder.TrySetTileLayers(t.Upload, _layout, t.X, t.Z, w)) return false;
                 t.NextMap++;
                 return false;
             }
@@ -218,9 +232,19 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            foreach (Tile t in _tiles.Values) t.Abandoned = true;
             foreach (Tile t in _tiles.Values)
             {
-                t.Abandoned = true;
+                if (t.Painting != null)
+                {
+                    try
+                    {
+                        var weights = t.Painting.GetAwaiter().GetResult();
+                        if (weights != null) _buffers.Return(weights);
+                    }
+                    catch (System.OperationCanceledException) { }
+                    catch (System.Exception e) { Debug.LogException(e); }
+                }
                 Discard(t);
             }
         }
@@ -277,6 +301,13 @@ namespace Afterfall.Presentation
                 if (!Near(survivor, tx, tz, UnloadRadius) && !Near(p, tx, tz, UnloadRadius) &&
                     !Near(focus, tx, tz, LoadRadius)) t.Abandoned = true;
                 // Count abandoned workers until they stop. Never recycle a live writer's buffers.
+                if (t.Painting.IsFaulted || t.Painting.IsCanceled)
+                {
+                    if (t.Painting.Exception != null) Debug.LogException(t.Painting.Exception);
+                    t.Painting = null;
+                    _drop.Add(Key(t.X, t.Z));
+                    continue;
+                }
                 if (t.Abandoned && t.Painting.IsCompletedSuccessfully)
                 {
                     _drop.Add(Key(t.X, t.Z));
@@ -291,7 +322,7 @@ namespace Afterfall.Presentation
             }
             foreach (int key in _drop)
             {
-                var weights = _tiles[key].Painting.Result;
+                var weights = _tiles[key].Painting?.Result;
                 if (weights != null) _buffers.Return(weights);
                 Discard(_tiles[key]);
                 _tiles.Remove(key);

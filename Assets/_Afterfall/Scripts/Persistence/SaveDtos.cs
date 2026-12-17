@@ -301,6 +301,13 @@ namespace Afterfall.Persistence
         public float? FuelLitres { get; set; }
     }
 
+    public sealed class ConsignmentDto
+    {
+        public string Destination { get; set; }
+        public double Due { get; set; }
+        public InventoryDto Contents { get; set; }
+    }
+
     public sealed class FittedStoreDto
     {
         public long Id { get; set; }
@@ -436,6 +443,7 @@ namespace Afterfall.Persistence
         public List<StructureDto> Structures { get; set; } = new List<StructureDto>();
         public List<long[]> PowerLinks { get; set; } = new List<long[]>();
         public List<NodeDto> Nodes { get; set; } = new List<NodeDto>();
+        public List<ConsignmentDto> Freight { get; set; } = new List<ConsignmentDto>();
         public List<FittedStoreDto> FittedStores { get; set; } = new List<FittedStoreDto>();
         public List<DropDto> Drops { get; set; } = new List<DropDto>();
         public List<ZombieDto> Zombies { get; set; } = new List<ZombieDto>();

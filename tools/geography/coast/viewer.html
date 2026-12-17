@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ASTRA 3 · Kessel Coast</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#173634;background:#e6e9df;overflow:hidden}
+main{height:100dvh;display:grid;grid-template-columns:305px 1fr}
+aside{background:#f9f7ef;padding:25px 23px;position:relative;overflow:auto;border-right:1px solid #253e3426;display:flex;flex-direction:column;gap:16px}
+header{display:flex;align-items:center;gap:9px;font:700 10px monospace;letter-spacing:2px;color:#33635a}
+header:before{content:"";width:21px;height:21px;background:linear-gradient(125deg,#155449 45%,transparent 46% 55%,#155449 56%);border-radius:50%}
+h1{font:normal 36px/1.1 Georgia,serif;letter-spacing:-1.3px;margin:0 0 5px}p{margin:0;color:#4a655e}h2{font-size:11px;letter-spacing:1.6px;text-transform:uppercase;margin:0 0 9px}
+select,input,button{font:inherit;background:white;border:1px solid #c9d4c8;border-radius:5px;color:inherit;padding:9px 10px}select,input{width:100%;margin-top:6px}button{cursor:pointer}button:hover{background:#f0efe4}label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}label input{margin:0;accent-color:#236252;width:15px;height:15px}label b{margin-left:auto;font:11px monospace;color:#577068}
+section{position:relative;min-width:0;overflow:hidden}canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+nav{position:absolute;right:20px;top:20px;display:grid;gap:4px}nav button{font-weight:bold;font-size:19px;width:42px;height:42px;padding:0;box-shadow:0 2px 6px #133a3825}
+#readout{position:absolute;left:18px;bottom:18px;padding:6px 10px;background:#fffc;font:12px monospace;border-radius:4px}
+#card{padding:15px;background:#e1ebdf;border-left:3px solid #216056;overflow-wrap:anywhere}#card strong{display:block;font-size:18px;margin-bottom:5px}#card small{display:block;font:11px/1.5 monospace;margin-top:8px;user-select:all}#card p{font-size:13px}#key{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px}i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px}
+footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{background:#154e44;color:white;border:none}#home:hover{background:#236a5c}form{display:flex;gap:4px}form input{min-width:0}form button{margin-top:6px}
+@media(max-width:720px){main{grid-template-columns:auto;grid-template-rows:64dvh 36dvh}aside{grid-row:2;padding:15px;gap:11px}h1{font-size:27px}nav{top:12px;right:12px}header{display:none}#card{order:-1}#readout{bottom:8px;left:8px}}
+</style>
+<main>
+<aside>
+<header>AFTERFALL &nbsp; / &nbsp; ASTRA 3</header>
+<div><h1>Kessel Coast</h1><p>10,24 × 10,24 km · Semilla 20261107</p></div>
+<div><h2>Explorar</h2>
+<select id="place" aria-label="Elegir localidad"><option value="">Todo el territorio</option></select>
+<select id="station" aria-label="Elegir parada"><option value="">Pasajeros y mercancías</option></select>
+<form id="search"><input id="query" aria-label="Buscar por nombre, número, plano o coordenadas" placeholder="Lugar, edificio, ID o X Z"><button>Ir</button></form></div>
+<div id="card" aria-live="polite"><strong>15 localidades</strong><p>Elige una localidad o acerca el mapa y pulsa sobre una casa para ver sus plantas, habitaciones e inventario de mobiliario.</p></div>
+<div><h2>Capas del mapa</h2>
+<label><input type="checkbox" id="houses" checked>Edificios <b>3.407</b></label>
+<label><input type="checkbox" id="roads" checked>Carreteras y vías</label>
+<label><input type="checkbox" id="transit" checked>Paradas <b>24</b></label>
+<label><input type="checkbox" id="names" checked>Topónimos</label></div>
+<div id="key"></div>
+<button id="home">Ver el mapa completo</button>
+<button id="print" title="8192 × 8192 píxeles, todas las capas">Descargar mapa en 8K</button>
+<footer>Geografía adaptada de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://download.geofabrik.de/europe/isle-of-man.html">Geofabrik</a><br>Sur de la isla de Man · Reconstrucción ficticia</footer>
+</aside>
+<section><canvas id="map" aria-label="Cartografía de Kessel Coast"></canvas>
+<nav><button id="plus" aria-label="Acercar">+</button><button id="minus" aria-label="Alejar">−</button><button id="reset" aria-label="Volver al inicio">⌂</button></nav><div id="readout"></div></section>
+</main>
+<script>
+const data=/*SURVEY*/, $=id=>document.getElementById(id), canvas=$("map"), card=$("card"), intro=card.innerHTML
+const {buildings:B,paths:R,places:P,stops:T}=data, N=10240, land=document.createElement("canvas")
+const colors=["#8e5c43","#525a81","#b13728","#885991","#077f89","#c36623","#1b5391","#8f3767"]
+const modes=["Bus","Rail","Ferry","Air"],labels=["Vivienda","Nave","Servicio","Iglesia","Autobús","Tren","Ferri","Aéreo"]
+const types={semi:"Casa pareada",terrace:"Casa adosada",midrise:"Edificio",shed:"Nave",church:"Iglesia",Flats:"Apartamentos",Store:"Comercio",MarketHall:"Mercado",Hospital:"Hospital",School:"Escuela",Library:"Biblioteca",TownHall:"Ayuntamiento",FireStation:"Bomberos",PoliceStation:"Comisaría",Terminal:"Terminal aérea",Hostel:"Albergue",Works:"Talleres",Barracks:"Cuartel",Clinic:"Clínica",Hotel:"Hotel",Pub:"Taberna"}
+const number=n=>n.toLocaleString('es-ES'), id=b=>B.indexOf(b)+1, title=b=>types[b[6]]||types[b[5]], category=b=>b[5]==="shed"?1:b[5]==="church"?3:b[6]==="Standard"||b[6]==="Flats"?0:2
+const bcol=b=>colors[category(b)],stopIndex=s=>4+modes.indexOf(s[0])
+labels.forEach((l,i)=>$("key").innerHTML+='<span><i style="background:'+colors[i]+'"></i>'+l+'</span>')
+for(const [i,p] of P.entries())$("place").add(new Option(p[0],i))
+for(const [i,s] of T.entries())$("station").add(new Option(labels[stopIndex(s)]+" · "+s[1],i))
+let W,H,fit,k,cx=N/2,cz=N/2,selected=null,focus=null,scheduled=false
+const enabled=id=>$(id).checked
+function base(){
+ const n=1281,F=atob(data.field),v=i=>F.charCodeAt(i)||0
+ land.width=land.height=n
+ const c=land.getContext("2d"),a=c.createImageData(n,n)
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){
+ const i=y*n+x,h=v(i),o=((n-1-y)*n+x)*4
+ const water=h===0,forest=h===1,town=h===2
+ const shade=water?Math.min(13,Math.max(0,30-y/8)):h<=3?0:Math.max(-14,Math.min(14,(v(i+n)-v(i-n)-v(i+1)+v(i-1))*2))
+ const noise=((i*17%31)/31-.5)*(forest?17:4)
+ const field=(Math.sin(x/26)+Math.sin(y/30))*2.4
+ const rgb=water?[148,198,204]:forest?[111,158,116]:town?[238,221,188]:h<18?[237,222,187]:h>60?[192,202,158]:[213+field,222+field,176+field]
+ for(let j=0;j<3;j++)a.data[o+j]=rgb[j]+noise+shade
+ a.data[o+3]=255
+ }
+ c.putImageData(a,0,0)
+}
+function resize(){
+ const f=fit?k/fit:1
+ W=canvas.clientWidth;H=canvas.clientHeight
+ fit=Math.min(W-16,H-16)/N;k=f*fit
+ canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;redraw()
+}
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+function redraw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;paint(canvas,W,H,k,cx,cz,devicePixelRatio,false)})}
+function paint(out,w,h,s,x,z,p,print){
+ const c=out.getContext("2d"), scale=print?Math.max(1,w/1420):1
+ c.setTransform(p,0,0,p,0,0);c.fillStyle="#d8e4df";c.fillRect(0,0,w,h)
+ const X=t=>w/2+(t-x)*s,Z=t=>h/2-(t-z)*s,visible=(a,b,m=24)=>X(a)>-m&&Z(b)>-m&&X(a)<w+m&&Z(b)<h+m
+ c.save();c.beginPath();c.rect(X(0),Z(N),N*s,N*s);c.clip()
+ c.drawImage(land,X(-4),Z(N+4),(N+8)*s,(N+8)*s)
+ const label=(text,a,b,size,color="#213c38",weight=600)=>{
+ c.font=weight+" "+size*scale+"px -apple-system,BlinkMacSystemFont,Arial";c.textAlign="center";c.textBaseline="middle";c.lineJoin="round";c.lineWidth=3.6*scale;c.strokeStyle="#fcfcf0e6";c.fillStyle=color;c.strokeText(text,a,b);c.fillText(text,a,b)}
+ if(print||enabled("roads")){
+ const groups=new Map()
+ for(const [a,b,d,e,m] of R){
+ if((m===1.8&&s<.45)||!visible((a+d)/2,(b+e)/2,Math.max(Math.abs(d-a),Math.abs(e-b))*s/2+50))continue
+ if(!groups.has(m))groups.set(m,new Path2D())
+ const path=groups.get(m);path.moveTo(X(a),Z(b));path.lineTo(X(d),Z(e))
+ }
+ c.lineCap="round";c.lineJoin="round"
+ for(const pass of [0,1])for(const m of [...groups.keys()].sort((a,b)=>a-b)){
+ const rail=m<0,foot=m===1.8,air=m>10
+ const width=Math.max((rail?3:m)*s,(m>=7?1.65:.72)*Math.sqrt(scale))
+ c.lineWidth=width+(pass?0:Math.min(2*scale,width*.93))
+ c.strokeStyle=pass?(rail?"#f5e6bd":air?"#838885":foot?"#e5cfa6":m>=7?"#ffda89":m===3?"#d9b48b":"#fffcee"):(rail?"#3b3b47":foot?"#bba68c":"#9e9e81")
+ if(pass&&rail)c.setLineDash([3*scale,4*scale]);c.stroke(groups.get(m));c.setLineDash([])
+ }
+ }
+ if(print||enabled("houses"))for(const b of B){
+ if(!visible(b[0],b[1],30*s+5))continue
+ const a=b[2]*s,d=b[3]*s
+ c.save();c.translate(X(b[0]),Z(b[1]));c.rotate(b[4]*Math.PI/180)
+ c.fillStyle=bcol(b);c.fillRect(-a/2,-d/2,a,d)
+ if(a>7){c.strokeStyle="#453a3477";c.lineWidth=.8;c.strokeRect(-a/2,-d/2,a,d);c.fillStyle="#ffffff24";c.fillRect(-a/2,-d/2,a,d/2)}
+ if(a>12){c.fillStyle="#fffde7";c.fillRect(-s,-d/2,2*s,Math.max(s*.5,1))}
+ if(b===selected&&!print){c.lineWidth=3;c.strokeStyle="#ffce45";c.strokeRect(-a/2-2,-d/2-2,a+4,d+4)}
+ c.restore()
+ if(a>42&&!print)label(String(id(b)),X(b[0]),Z(b[1]),11)
+ }
+ if(print||enabled("names"))for(const [i,[name,a,b]] of P.entries()){
+ if(!visible(a,b,75))continue
+ const main=i<4,regional=i>=15
+ if(!main&&!regional&&s<.085&&[9,11,13,14].includes(i))continue
+ if(s>1.5&&!print)continue
+ label(name,X(a),Z(b)-(main?19:14)*scale,main?14:regional?13:11,regional?"#3f614d":"#183835",main?750:500)
+ }
+ if(print||enabled("transit"))for(const t of T){
+ const a=X(t[2]),b=Z(t[3]),j=stopIndex(t),r=print?4*scale:s>.25?8:4.3
+ c.beginPath();c.arc(a,b,r,0,Math.PI*2);c.fillStyle=colors[j];c.fill();c.strokeStyle="#fff";c.lineWidth=1.65*scale;c.stroke()
+ if(!print&&s>.25)label(labels[j],a,b+18,11,colors[j])
+ }
+ if(focus&&!print){c.strokeStyle="#173430";c.lineWidth=2;c.beginPath();c.arc(X(focus[0]),Z(focus[1]),17,0,Math.PI*2);c.stroke()}
+ c.restore()
+ if(print){
+ c.fillStyle="#153c35";c.textAlign="left";c.font="bold "+22*scale+"px Georgia";c.fillText("Kessel Coast   /   ASTRA 3",34*scale,48*scale)
+ c.font=12*scale+"px Arial";c.fillText("10,24 × 10,24 km     ·     20261107     ·     © OpenStreetMap contributors, ODbL 1.0",34*scale,72*scale)
+ }else{
+ let d=[1000,500,200,100,50,20,10,5].find(d=>s*d<150)||5
+ const a=clamp(X(0)+20,18,w-190)
+ c.fillStyle="#fff";c.fillRect(a-1,24,s*d+2,5);c.fillStyle="#173632";c.fillRect(a,25,s*d,3)
+ label(d+" m",a+s*d/2,39,11)
+ $("readout").textContent="X "+Math.round(cx)+"   Z "+Math.round(cz)+"   ·   "+(s/fit).toFixed(1)+"×"
+ }
+}
+function move(a,b,f){cx=clamp(a,0,N);cz=clamp(b,0,N);k=clamp(f,fit,Math.max(10,fit*130));redraw()}
+function reset(){selected=null;focus=null;card.innerHTML=intro;$("place").value=$("station").value=$("query").value="";move(N/2,N/2,fit)}
+function zoom(f,a=W/2,b=H/2){let n=clamp(k*f,fit,Math.max(10,fit*130));if(n===fit){move(N/2,N/2,fit);return}move(cx+(a-W/2)*(1/k-1/n),cz-(b-H/2)*(1/k-1/n),n)}
+function show(title,desc,a,b,s,extra=""){card.innerHTML="<strong>"+title+"</strong><p>"+desc+"</p><small>X "+a.toFixed(1)+" · Z "+b.toFixed(1)+extra+"</small>";focus=[a,b];selected=null;move(a,b,s)}
+function building(b){$("houses").checked=true;show(title(b)+" · "+id(b),b[7]+" plantas · "+b[8]+" estancias<br>"+b[9]+" muebles de uso · "+b[10]+" elementos fijos y puertas<br>"+b[2].toFixed(1)+" × "+b[3].toFixed(1)+" m",b[0],b[1],Math.max(k,3),"<br>"+b[11]);selected=b;focus=null}
+function station(t){$("transit").checked=true;show(labels[stopIndex(t)]+" · "+t[1],"Salidas cada "+[10,15,30,60][stopIndex(t)-4]+" min de juego. En el puesto, pulsa E para viajar o enviar carga.",t[2],t[3],1.7)}
+function place(p){show(p[0],"Edificios a menos de 500 m · "+B.filter(b=>Math.hypot(b[0]-p[1],b[1]-p[2])<=500).length,p[1],p[2],Math.min(W,H)/1160)}
+$("place").onchange=e=>{if(!e.target.value)return reset();$("station").value="";place(P[+e.target.value])}
+$("station").onchange=e=>{if(!e.target.value)return reset();$("place").value="";station(T[+e.target.value])}
+$("search").onsubmit=e=>{e.preventDefault();const q=$("query").value.trim().toLowerCase(),xy=q.split(/[ ,]+/).map(Number);if(!q)return reset()
+const b=B[+q-1]||B.find(b=>b[11].toLowerCase()===q||title(b).toLowerCase()===q),p=P.find(p=>p[0].toLowerCase().includes(q))
+if(b)return building(b);if(p)return place(p);if(xy.length===2&&xy.every(v=>v>=0&&v<=N))return show("Coordenadas","Punto del mundo",...xy,2)
+card.textContent="Sin coincidencias. Prueba con un número de edificio del 1 al "+B.length+"."}
+$("plus").onclick=()=>zoom(1.65);$("minus").onclick=()=>zoom(.61);$("reset").onclick=$("home").onclick=reset
+$("print").onclick=async()=>{
+ const button=$("print"), out=document.createElement("canvas")
+ button.disabled=true;button.textContent="Preparando el mapa…"
+ try{
+  out.width=out.height=8192
+  paint(out,8192,8192,8192/N,N/2,N/2,1,true)
+  const blob=await new Promise(resolve=>out.toBlob(resolve,"image/png"))
+  if(!blob)throw Error("canvas")
+  const link=document.createElement("a"),url=URL.createObjectURL(blob)
+  link.href=url;link.download="Kessel-Coast-8K.png";link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),60000)
+ }catch{card.textContent="No se pudo exportar la imagen de 8192 × 8192. Prueba en un equipo con más memoria disponible."}
+ finally{out.width=out.height=1;button.disabled=false;button.textContent="Descargar mapa en 8K"}
+}
+document.querySelectorAll('[type=checkbox]').forEach(t=>t.onchange=redraw)
+canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-140,140)*.0045),e.offsetX,e.offsetY)}
+const pointers=new Map()
+let start,dragged
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,[e.offsetX,e.offsetY]);start=[e.offsetX,e.offsetY];dragged=pointers.size>1}
+canvas.onpointermove=e=>{if(!pointers.has(e.pointerId))return
+const [a,b]=pointers.get(e.pointerId),x=e.offsetX,y=e.offsetY
+if(Math.hypot(start[0]-x,start[1]-y)>4)dragged=true
+if(pointers.size===2){const [u,v]=[...pointers].find(r=>r[0]!==e.pointerId)[1];zoom(Math.hypot(x-u,y-v)/Math.max(1,Math.hypot(a-u,b-v)),(x+u)/2,(y+v)/2)}
+else if(dragged)move(cx+(a-x)/k,cz-(b-y)/k,k)
+pointers.set(e.pointerId,[x,y])}
+canvas.onpointercancel=e=>pointers.delete(e.pointerId)
+canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(dragged)return
+const a=cx+(e.offsetX-W/2)/k,b=cz-(e.offsetY-H/2)/k
+const dist=(t,j=0)=>Math.hypot(a-t[j],b-t[j+1])
+const stop=T.reduce((u,v)=>dist(u,2)<dist(v,2)?u:v)
+if(enabled("transit")&&dist(stop,2)*k<10)return station(stop)
+let nearest=null,best=9/k
+if(enabled("houses"))for(const t of B){
+ const r=t[4]*Math.PI/180,x=a-t[0],z=b-t[1],u=x*Math.cos(r)-z*Math.sin(r),v=x*Math.sin(r)+z*Math.cos(r)
+ const d=Math.hypot(Math.max(0,Math.abs(u)-t[2]/2),Math.max(0,Math.abs(v)-t[3]/2))
+ if(d<best){nearest=t;best=d}
+}
+if(nearest)return building(nearest)
+zoom(1.85,e.offsetX,e.offsetY)}
+base();window.onresize=resize;resize()
+</script></html>

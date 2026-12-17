@@ -20,7 +20,7 @@ namespace Afterfall.Domain.World
         public const int CurrentBasinParcelRevision = 3;
 
         /// <summary>The layout for a world version (1 = valley, 2 = region, 3 = the 64 km basin).</summary>
-        public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision, bool cottageUpgrades = true, bool districtLinks = true) => version >= 3 ? GenerateBasin(seed, basinParcelRevision, cottageUpgrades, districtLinks) : version == 2 ? GenerateRegion(seed) : Generate(seed);
+        public static WorldLayout Generate(int seed, int version, int basinParcelRevision = CurrentBasinParcelRevision, bool cottageUpgrades = true, bool districtLinks = true, bool coast = false) => version == 3 && coast ? GenerateCoast(seed) : version >= 3 ? GenerateBasin(seed, basinParcelRevision, cottageUpgrades, districtLinks) : version == 2 ? GenerateRegion(seed) : Generate(seed);
 
         /// <summary>
         /// World version 3: the 64 km Kessel Basin around Greater Millbrook. Only the plan is made here

@@ -47,6 +47,7 @@ namespace Afterfall.Presentation
                 case "apartment": PlanBuilder.Build(t, Afterfall.Domain.World.BuildingPlans.Get(p.PlanId)); break;
                 case "power_pole_old": OldPole(t, s, place % 4); break;
                 case "bridge": Bridge(t, s); break;
+                case "interchange": Interchange(t, p.Variant); break;
                 case "landing": Landing(t); break;
                 case "rail": Rail(t, s, p.Variant); break;
                 case "platform": Platform(t, s, p.Variant); break;

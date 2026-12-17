@@ -20,6 +20,7 @@ namespace Afterfall.Domain.World
         /// <summary>The biome mix at a point (also used to paint the ground).</summary>
         public BiomeSample Biome(float x, float z)
         {
+            if (IsCoast) return _coast.Biome(x, z);
             var b = new BiomeSample();
             if (x < BlockSize && z < BlockSize) return b;
             float wx = x + Noise.Fbm(_seed + 101, x * 0.00005f, z * 0.00005f, 3) * 3000f;
@@ -50,6 +51,7 @@ namespace Afterfall.Domain.World
         /// <summary>The biome mix from a cached 256 m grid (world maps; ~65 000 samples made once).</summary>
         public BiomeSample MapBiome(float x, float z)
         {
+            if (IsCoast) return _coast.Biome(x, z);
             EnsureBiomeGrid();
             Grid(x, z, out int o, out float tx, out float tz);
             BiomeSample a = _mapBiomes[o], b = _mapBiomes[o + 1], c = _mapBiomes[o + BiomeGridRes], d = _mapBiomes[o + BiomeGridRes + 1];
@@ -65,6 +67,7 @@ namespace Afterfall.Domain.World
         /// <summary>How built-up the city is, from the cached grid (world maps).</summary>
         public float MapDensity(float x, float z)
         {
+            if (IsCoast) return _coast.Urban(x, z);
             EnsureBiomeGrid();
             Grid(x, z, out int o, out float tx, out float tz);
             float a = _mapDensity[o] + (_mapDensity[o + 1] - _mapDensity[o]) * tx;
@@ -107,6 +110,7 @@ namespace Afterfall.Domain.World
         /// <summary>Generates one chunk: Millbrook's own content inside its block, bridges, rails, villages, the city and nature.</summary>
         public void Populate(WorldLayout layout, ChunkContent c)
         {
+            if (IsCoast) { PopulateCoast(c); return; }
             var rng = DeterministicRandom.Derive(_seed, $"chunk:{c.X}:{c.Z}");
             int nodeIndex = 0, containerIndex = 0;
             string Prefix() => $"c{c.X}_{c.Z}";

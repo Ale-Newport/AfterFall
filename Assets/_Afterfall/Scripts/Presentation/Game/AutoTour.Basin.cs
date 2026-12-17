@@ -19,7 +19,8 @@ namespace Afterfall.Presentation
         {
             Line("— The Kessel Basin (world version 3) —");
             float t0 = Time.realtimeSinceStartup;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3);
+            bool coast = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast") >= 0;
+            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3, coast);
             float timeout = Time.realtimeSinceStartup + P(240f);
             while ((_boot.Game == null || _boot.Game == previous || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;
@@ -35,6 +36,15 @@ namespace Afterfall.Presentation
             s.Threats.SpawningEnabled = false;
             s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
             SkipTo(gc, 15.5);
+            if (coast)
+            {
+                Check(l.Size == 10240 && gc.NavReady, $"Coastal world playable after {loaded:F1} s, navigation ready {gc.NavReady}");
+                if (driveOnly) yield return CoastDrive(gc);
+                else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-fittings") >= 0)
+                    yield return InspectCoastColliders(l);
+                else yield return CoastServices(gc);
+                yield break;
+            }
             Check(l.IsChunked && Mathf.Approximately(l.Size, 65536f), $"A new game in {l.RegionName}: {l.Size / 1000f:0} km across, {l.GeneratedChunkCount} chunks generated, {s.World.SeededChunks.Count} seeded, {s.World.ResourceNodes.Count} nodes, {s.World.Structures.Count} structures, {s.World.Zombies.Count} infected");
             Line($"Basin load: playable after {loaded:0.0} s");
             if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-landings") >= 0)
@@ -785,6 +795,92 @@ namespace Afterfall.Presentation
             yield return Seconds(.35f);
         }
 
+        // Use the same colliders as streamed floors. Isolate one building at a time below the map.
+        private IEnumerator InspectCoastColliders(WorldLayout layout)
+        {
+            int total = 0, hits = 0, buildings = 0;
+            for (int z = 0; z < layout.ChunksAcross; z++)
+                for (int x = 0; x < layout.ChunksAcross; x++)
+                {
+                    var owner = new ChunkContent(x, z);
+                    layout.Chunks.Populate(layout, owner);
+                    foreach (var b in owner.Blocks)
+                    {
+                        var plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                        var root = new GameObject("Furniture inspection");
+                        root.transform.position = Vector3.down * 450;
+                        root.transform.rotation = Quaternion.Euler(0, b.Yaw, 0);
+                        PlanBuilder.Colliders(root.transform, plan, -1);
+                        Physics.SyncTransforms();
+                        var views = root.GetComponentsInChildren<FittingView>();
+                        int i = 0;
+                        foreach (var d in plan.Decor)
+                        {
+                            if (!d.TryVolume(out _)) continue;
+                            total++;
+                            var use = d.UsePoint();
+                            var eye = root.transform.TransformPoint(new Vector3(use.X, plan.FloorY(d.Floor) + 1.5f, use.Z));
+                            if (i >= views.Length) continue;
+                            var view = views[i++];
+                            Vector3 ray = view.FocusPoint - eye;
+                            if (d.Kind == view.Kind && view.GetComponent<BoxCollider>().Raycast(new Ray(eye, ray), out _, 3.5f)) hits++;
+                            else if (total - hits <= 5) Line("Miss " + plan.Id + " " + d.Kind);
+                        }
+                        root.SetActive(false);
+                        Destroy(root);
+                        if (++buildings % 10 == 0) yield return null;
+                    }
+                }
+            Check(buildings == 3407 && total == 76918 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
+        }
+
+        private IEnumerator CoastServices(GameController gc)
+        {
+            var s = gc.Session;
+            var stops = ((BasinWorld)s.World.Layout.Chunks).Stops;
+            Check(stops.Count == 24, "Coast passenger and cargo stops " + stops.Count);
+            foreach (var mode in new[] { "Bus", "Ferry", "Rail", "Air" })
+            {
+                RemoveZombies(gc);
+                var from = stops.First(o => o.Mode == mode);
+                var to = stops.Last(o => o.Mode == mode);
+                if (Vec3.DistanceXZ(s.Player.Position, from.Position) > 4)
+                    yield return gc.TeleportTo(from.Arrival.ToUnity(), from.Key, false, P(60));
+                yield return Seconds(2);
+                var desk = s.World.StructureAtKey(from.Key);
+                var view = desk != null ? gc.Sync.StructureViewOf(desk.Id) : null;
+                AimAt(gc, from.Position.ToUnity() + Vector3.up);
+                yield return Seconds(.5f);
+                yield return Capture("coast_" + mode);
+                view?.Interact(gc);
+                Check(gc.Ui.CurrentWindow is UI.TransitWindow, "Dispatch view " + from.Key);
+                yield return Seconds(.35f);
+                if (mode == "Bus") yield return Capture("coast_timetable");
+                gc.Ui.CloseWindow();
+                if (desk?.Storage == null) continue;
+                bool sent = desk.Storage.TryAdd("bandage", 1) && s.Dispatch(from, to).Ok;
+                Check(sent, "Consigned bandage " + from.Key);
+                if (mode == "Bus")
+                {
+                    var warnings = new List<string>();
+                    string saved = Afterfall.Persistence.SaveSerializer.Serialize(s.World, "coast", 1);
+                    var restored = Afterfall.Persistence.SaveSerializer.Deserialize(saved, s.Content, warnings);
+                    Check(warnings.Count == 0 && restored.Settings.IsCoast() && restored.Layout.Size == 10240 &&
+                        restored.Freight.Count == 1 && restored.Freight[0].Contents.Count("bandage") == 1,
+                        "Coast save preserves freight in transit");
+                }
+                double before = s.Now;
+                yield return gc.Travel(from, to);
+                yield return Seconds(3);
+                var berth = s.World.StructureAtKey(to.Key);
+                Check(s.Now > before && Vec3.DistanceXZ(s.Player.Position, to.Position) < 6 && gc.IsWorldReadyAt(gc.Player.transform.position),
+                    $"Passenger reached {to.Key} in {(s.Now - before) * 60 / s.World.Clock.SecondsPerGameHour:F1} game minutes");
+                Check(berth?.Storage.Count("bandage") == 1 && s.World.Freight.Count == 0, "Cargo collected at " + to.Key);
+                yield return Capture("coast_arrival_" + mode);
+            }
+            Line($"Coast upload peak {gc.TerrainTiles.MaxUploadMs:F2} ms, {gc.TerrainTiles.AppliedTiles} activations");
+        }
+
         private IEnumerator VisitHome(GameController gc, PlacedPlan placed, PlanFixture front, string shot)
         {
             var plan = placed.Plan;
@@ -1020,9 +1116,32 @@ namespace Afterfall.Presentation
                 if (distance > 120f) path.Add(road.Points[i].ToUnity().ToWorld());
             }
             if (path.Count < 2) { Check(false, "Highway has enough graded points for the drive"); yield break; }
+            yield return DriveSectors(gc, path, "Millbrook highway", 68f);
+        }
+
+        private IEnumerator CoastDrive(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            var network = RoadNetwork.Build(layout.Roads.Take(layout.FixedRoadCount).Where(r => r.Width >= 7).ToArray());
+            var route = network.Route(layout.Ground(2874.07f, 3438.8f), layout.Ground(4681.9f, 3300.5f));
+            Check(route != null && !route.Direct && route.Points.Count > 2, "Routed along the south coast via Strandhall");
+            if (route == null || route.Direct) yield break;
+            var path = new List<Vector3>();
+            foreach (var point in route.Points)
+            {
+                var v = point.ToUnity().ToWorld();
+                if (path.Count == 0 || Vector3.Distance(path.Last(), v) > 8) path.Add(v);
+            }
+            yield return DriveSectors(gc, path, "South coast road", 44f);
+        }
+
+        private IEnumerator DriveSectors(GameController gc, List<Vector3> path, string roadName, float speed)
+        {
+            var session = gc.Session;
+            var layout = session.World.Layout;
             Vector3 from = path[0], forward = (path[1] - from).normalized;
             Vec3 ground = layout.Ground(from.x, from.z);
-            gc.TeleportTo(ground.ToUnity(), "Millbrook highway", false);
+            gc.TeleportTo(ground.ToUnity(), roadName, false);
             yield return null;
             float deadline = Time.realtimeSinceStartup + P(90f);
             while ((gc.Teleporting || !gc.TerrainTiles.IsReadyAt(ground.ToUnity())) && Time.realtimeSinceStartup < deadline) yield return null;
@@ -1043,7 +1162,7 @@ namespace Afterfall.Presentation
             OpResult ignition = session.Vehicles.ToggleEngine();
             Check(ignition.Ok && gc.Player.Vehicle == view, $"Entered the highway sedan and started its engine ({ignition.Message})");
             if (!ignition.Ok || gc.Player.Vehicle != view) yield break;
-            yield return DriveRoute(gc, view, path.ToArray(), 68f, P(160f), "90h_highway_drive", true);
+            yield return DriveRoute(gc, view, path.ToArray(), speed, P(160f), "90h_highway_drive", true);
             Vector3 end = view.transform.position.ToWorld();
             float travelled = Vector3.Distance(Flat(from), Flat(end));
             float remaining = Vector3.Distance(Flat(end), Flat(path[path.Count - 1]));

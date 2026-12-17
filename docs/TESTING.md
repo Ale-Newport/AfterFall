@@ -358,3 +358,39 @@ run_basin_route batch-stress -afterfall-tour-atlas -afterfall-tour-extremes \
 ```
 
 The batch player reported Metal at 640 × 480 and failed to capture the screen. A line beginning with `Captured` only confirms that the tour requested the screenshot. Check the files, every error and the arrival, navigation and terrain assertions separately. The timing comparison rejects these logs. Use an unlocked desktop for a full acceptance run.
+
+## Kessel Coast and native player
+
+Use Unity 6000.3.28f1 with the macOS IL2CPP module and Xcode command line tools. Set `UNITY` to that editor executable. The native entry point selects IL2CPP for this build and restores the prior scripting backend afterwards. The regular macOS build uses the configured backend. Run the [geography checks](../tools/geography/README.md#kessel-coast-world-version-3) to export the same seed, plans and route graph.
+
+```sh
+mkdir -p Logs/coast
+dotnet test tools/dotnet/AfterfallSim.Tests -c Release
+"$UNITY" -batchmode -job-worker-count 3 -projectPath "$PWD" -runTests -testPlatform EditMode \
+    -testFilter Afterfall.Tests.EditMode.CoastTests -testResults "$PWD/Logs/coast/edit.xml" -logFile "$PWD/Logs/coast/edit.log"
+"$UNITY" -batchmode -job-worker-count 3 -projectPath "$PWD" -runTests -testPlatform PlayMode \
+    -testResults "$PWD/Logs/coast/play.xml" -logFile "$PWD/Logs/coast/play.log"
+AFTERFALL_BUILD_DIRECTORY="$PWD/Builds/macOS/Coast-native" "$UNITY" -batchmode -job-worker-count 3 \
+    -projectPath "$PWD" -quit -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacNative -logFile "$PWD/Logs/coast/native.log"
+
+player="$PWD/Builds/macOS/Coast-native/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+run_coast_check() {
+    name="$1"
+    shift
+    caffeinate -i "$player" -afterfall-tour "$PWD/Logs/coast/$name" -afterfall-tour-basin "$@" \
+        -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 \
+        -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/coast/$name.log"
+}
+run_coast_check final-trip -afterfall-tour-coast
+run_coast_check fit -afterfall-tour-coast -afterfall-tour-fittings
+run_coast_check drive -afterfall-tour-coast -afterfall-tour-drive
+run_coast_check legacy -afterfall-tour-drive
+run_coast_check stress -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+```
+
+Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first three commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
+
+For manual testing, choose Kessel Coast and seed 20261107. At the Gullhaven dispatch crate press E, load an item, then use Send next to a destination. Save before departure, reopen the save, then board the same service on foot. Check the arrival locker. Repeat with a full destination crate and free a slot after arrival. The pending item should transfer only once. The automated transport tour calls the station view, dispatch and travel commands and round-trips the save in memory. It does not click through a manual save slot.
+
+To assemble a local comparison sheet, place the earlier Millbrook and district captures under `Logs/links-recovery-drive` and `Logs/links-recovery-stress` and run `python3 tools/geography/coast/evidence.py Logs/coast Builds/Cartografia/Costa Logs` after the five tours and cartographic export. Omit the last argument if earlier captures are unavailable. Place the optional 8K image beside the interactive map as `Kessel-Coast-8K.png`. See [observations and limits](performance/BENCHMARKS.md#kessel-coast-december-17).

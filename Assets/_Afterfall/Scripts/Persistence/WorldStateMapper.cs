@@ -57,6 +57,8 @@ namespace Afterfall.Persistence
             dto.DormantChunks.Sort();
             dto.SeededFloors.AddRange(w.SeededFloors);
             dto.SeededFloors.Sort(StringComparer.Ordinal);
+            foreach (var load in w.Freight)
+                dto.Freight.Add(new ConsignmentDto { Destination = load.Destination, Due = load.Due, Contents = ToDto(load.Contents) });
             foreach (FittedStore store in Sorted(w.FittedStores))
                 dto.FittedStores.Add(new FittedStoreDto { Id = store.Id.Value, Key = store.Key, Position = store.Position, Contents = ToDto(store.Contents) });
 
@@ -245,10 +247,10 @@ namespace Afterfall.Persistence
                 string expected = GameSettings.ContentForRevision(settings.BasinParcelRevision);
                 bool original = settings.BasinParcelRevision == 3 &&
                     (settings.BasinContent == GameSettings.FirstParcelThreeContent || settings.BasinContent == GameSettings.CottageContent);
-                if (!original && (expected == null || expected != settings.BasinContent))
+                if (!original && !settings.IsCoast() && (expected == null || expected != settings.BasinContent))
                     throw new SaveCorruptException($"Unsupported basin revision {settings.BasinParcelRevision} or package '{settings.BasinContent}'.");
             }
-            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades(), settings.HasDistrictLinks());
+            WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades(), settings.HasDistrictLinks(), settings.IsCoast());
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
             w.Rng.State = dto.RngState;
             if (dto.SessionRngState != 0) w.SessionRng.State = dto.SessionRngState;
@@ -423,6 +425,19 @@ namespace Afterfall.Persistence
                     Id = new EntityId(nd.Id), DefId = nd.DefId, Position = nd.Position, Yaw = nd.Yaw, Scale = nd.Scale, RemainingHarvests = nd.Remaining, Depleted = nd.Depleted, RespawnAt = nd.RespawnAt,
                     SeedKey = nd.SeedKey ?? "", Touched = !string.IsNullOrEmpty(nd.SeedKey), FuelLitres = nd.FuelLitres ?? -1f
                 });
+            }
+
+            foreach (var load in dto.Freight ?? new List<ConsignmentDto>())
+            {
+                Inventory cargo = FromDto(load.Contents, content, null, warnings);
+                bool found = false;
+                if (layout.Chunks is BasinWorld coast)
+                    foreach (var stop in coast.Stops)
+                        if (stop.Key == load.Destination) found = true;
+                if (!found || cargo == null || double.IsNaN(load.Due) || double.IsInfinity(load.Due))
+                    throw new SaveCorruptException("Invalid consignment.");
+                w.Ids.EnsureAbove(cargo.Id);
+                w.Freight.Add(new Consignment { Destination = load.Destination, Due = load.Due, Contents = cargo });
             }
 
             foreach (FittedStoreDto sd in dto.FittedStores ?? new List<FittedStoreDto>())

@@ -21,6 +21,8 @@ namespace Afterfall.Presentation.UI
         private volatile byte[] _rendered;
         private volatile Exception _failed;
         private Thread _thread;
+        private readonly CancellationTokenSource _stop = new CancellationTokenSource();
+        private System.Threading.Tasks.Task _detail;
         private int _fogVersion = -1;
         private bool _fogHidden;
         private Color32[] _fogPixels;
@@ -38,7 +40,7 @@ namespace Afterfall.Presentation.UI
             {
                 try
                 {
-                    _rendered = MapRasterizer.Render(layout, features, 0f, 0f, layout.Size, layout.Size, res, res, false);
+                    _rendered = MapRasterizer.Render(layout, features, 0f, 0f, layout.Size, layout.Size, res, res, false, _stop.Token);
                 }
                 catch (Exception e)
                 {
@@ -102,11 +104,11 @@ namespace Afterfall.Presentation.UI
             _detailPending = new Vector2(x0, z0);
             _detailBusy = true;
             int n = (int)DetailSize;
-            System.Threading.Tasks.Task.Run(() =>
+            _detail = System.Threading.Tasks.Task.Run(() =>
             {
                 try
                 {
-                    _detailPixels = MapRasterizer.Render(layout, features, x0, z0, x0 + DetailSize, z0 + DetailSize, n, n, false);
+                    _detailPixels = MapRasterizer.Render(layout, features, x0, z0, x0 + DetailSize, z0 + DetailSize, n, n, false, _stop.Token);
                 }
                 catch (Exception e)
                 {
@@ -187,6 +189,13 @@ namespace Afterfall.Presentation.UI
 
         public void Dispose()
         {
+            if (_thread == null) return;
+            _stop.Cancel();
+            _thread.Join();
+            _thread = null;
+            _detail?.GetAwaiter().GetResult();
+            _stop.Dispose();
+            if (Detail != null) UnityEngine.Object.Destroy(Detail);
             if (Overview != null) UnityEngine.Object.Destroy(Overview);
             if (Fog != null) UnityEngine.Object.Destroy(Fog);
         }

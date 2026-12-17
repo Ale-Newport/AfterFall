@@ -80,20 +80,21 @@ namespace Afterfall.Presentation
             }
         }
 
-        public void StartNewGame(DifficultyPreset preset, int seed, GameMode mode = GameMode.Survival, int worldVersion = 1)
+        public void StartNewGame(DifficultyPreset preset, int seed, GameMode mode = GameMode.Survival, int worldVersion = 1, bool coast = false)
         {
             EndGame();
             Ui.HideMainMenu();
             Ui.ShowLoading("Generating world…");
-            StartCoroutine(NewGameRoutine(preset, seed, mode, worldVersion));
+            StartCoroutine(NewGameRoutine(preset, seed, mode, worldVersion, coast));
         }
 
-        private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion)
+        private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion, bool coast)
         {
             yield return null; // let the loading screen render before the synchronous generation step
             GameSettings settings = GameSettings.FromPreset(preset);
             settings.Mode = mode;
             settings.WorldVersion = worldVersion;
+            if (worldVersion == 3 && coast) settings.BasinContent = GameSettings.CoastContent;
             GameSession session = NewGameFactory.Create(Content, seed, settings);
             _game = GameController.Create(this, session, "save1");
         }

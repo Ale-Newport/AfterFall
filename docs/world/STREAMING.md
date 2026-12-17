@@ -1,5 +1,11 @@
 # World streaming
 
+## Coastal terrain and scene lifetime
+
+At startup the loading coroutine polls prepared tiles and publishes one Unity stage per frame. A requested destination can start a dedicated paint without depending on queued facade tasks. Initial paints and destination paints avoid nested parallel work. Coastal control maps use 512 texels per side. The rasteriser indexes road candidates in 16-texel cells by their individual reach. The narrow-phase test observes the same limit. This matters near wide aprons. A separate retained layer set for the original region avoids recreating paving and paint as the player crosses the 2 km boundary.
+
+An unused height field can now be collected while a pool thread lives. The fast path retains a token and the last sample buffer. Disposing map textures cancels pending rows, joins the overview thread, waits for the local detail task and destroys both textures and the fog mask. Terrain shutdown marks every outstanding paint abandoned before reclaiming its buffers. The coastal survey remains shared read-only data for the process lifetime.
+
 Terrain tiles paint on workers and stay loaded within 700 m of the player or camera. The normal unload threshold is 1,100 m. A teleport requests its destination in advance. Kesselmouth separates its visible skyline and chunk exteriors from nearby furnished floors. FarTrees batches distant vegetation into cells. Save data retains mutable entities and inventories independently of view lifetime.
 
 Workers prepare the height grid and pack terrain weights into three RGBA buffers. A 1,024² tile needs 12 MiB for the packed weights. A streamer keeps at most two spare sets of weights and heights and reuses matching dimensions. WorldBuilder groups candidate road segments by 32 × 32 texels before computing the exact nearest segment. This reduces unnecessary road comparisons without changing the distance test. Height construction skips the two road stamp accumulation arrays on tiles without a road stamp.

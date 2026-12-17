@@ -54,7 +54,7 @@ namespace Afterfall.Presentation
 
         internal static int Style(PropPlacement b)
         {
-            bool grid = b.InteriorRevision == 3 && b.PoiId == "kesselmouth";
+            bool grid = b.InteriorRevision == 3 && (b.MetreKey || b.PoiId == "kesselmouth");
             int Cell(float v) => (int)Math.Round(grid ? v : Math.Round((double)v, 3), MidpointRounding.AwayFromZero);
             return Mix(Cell(b.Position.X), Cell(b.Position.Z), b.Variant & 7);
         }

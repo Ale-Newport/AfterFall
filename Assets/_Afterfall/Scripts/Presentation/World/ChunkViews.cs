@@ -235,7 +235,7 @@ namespace Afterfall.Presentation
                 ForChunks(f, SkylineRadius, (x, z, d) =>
                 {
                     if (d >= second || _layout.HasChunk(x, z) || _layout.IsChunkPending(x, z)) return;
-                    if (_basin.CityDensity((x + .5f) * size, (z + .5f) * size) <= .08f) return;
+                    if (_basin.IsCoast ? !_basin.HasCoastBuildings(x, z) : _basin.CityDensity((x + .5f) * size, (z + .5f) * size) <= .08f) return;
                     if (d < first)
                     {
                         (second, bx, bz) = (first, ax, az);

@@ -21,7 +21,7 @@ namespace Afterfall.Presentation
         /// <summary>Splat map resolution (texels across the whole map).</summary>
         public const int SplatResolution = 1024;
 
-        private static TerrainLayer[] _layers, _basinLayers, _cityLayers;
+        private static TerrainLayer[] _layers, _basinLayers, _cityLayers, _regionCityLayers;
         private const int PavingLayer = TerrainSurfaces.Count, RoadPaintLayer = PavingLayer + 1;
         private static Task<LayerPixels[]> _pendingLayers;
         private static Material _terrainMaterial, _waterMaterial;
@@ -82,15 +82,16 @@ namespace Afterfall.Presentation
             return data;
         }
 
-        internal static void SetTileLayers(TerrainData data, int version, int tx, int tz, GroundWeights weights)
+        internal static bool TrySetTileLayers(TerrainData data, WorldLayout layout, int tx, int tz, GroundWeights weights)
         {
             if (_layers == null || _layers[0] == null || _layers[0].diffuseTexture == null)
             {
-                Task<LayerPixels[]> pixels = _pendingLayers ?? Task.Run(GenerateLayerPixels);
+                Task<LayerPixels[]> pixels = _pendingLayers ??= Task.Run(GenerateLayerPixels);
+                if (!pixels.IsCompleted) return false;
                 _pendingLayers = null;
                 UploadLayers(pixels.Result);
             }
-            bool inBasin = version == 3 && (tx >= 4 || tz >= 4);
+            bool inBasin = layout.Version == 3 && (tx >= 4 || tz >= 4 || layout.Chunks is BasinWorld coast && coast.IsCoast);
             if (inBasin && (_basinLayers == null || _basinLayers[0] != _layers[0]))
             {
                 _basinLayers = (TerrainLayer[])_layers.Clone();
@@ -98,19 +99,22 @@ namespace Afterfall.Presentation
                 _basinLayers[TerrainSurfaces.Dirt] = AuthoredLayer("BasinEarth", 2.7f);
             }
             var baseLayers = inBasin ? _basinLayers : _layers;
-            if (weights.Layers > TerrainSurfaces.Count && (_cityLayers == null || _cityLayers[TerrainSurfaces.Asphalt] != baseLayers[TerrainSurfaces.Asphalt]))
+            // Retain both variants when crossing the legacy region boundary repeatedly.
+            ref TerrainLayer[] city = ref (inBasin ? ref _cityLayers : ref _regionCityLayers);
+            if (weights.Layers > TerrainSurfaces.Count && (city == null || city[0] != baseLayers[0]))
             {
-                _cityLayers = new TerrainLayer[RoadPaintLayer + 1];
-                Array.Copy(baseLayers, _cityLayers, baseLayers.Length);
-                _cityLayers[PavingLayer] = AuthoredLayer("KesselPaving", 2.4f);
-                _cityLayers[RoadPaintLayer] = new TerrainLayer
+                city = new TerrainLayer[RoadPaintLayer + 1];
+                Array.Copy(baseLayers, city, baseLayers.Length);
+                city[PavingLayer] = AuthoredLayer("KesselPaving", 2.4f);
+                city[RoadPaintLayer] = new TerrainLayer
                 {
                     name = "Worn road paint", diffuseTexture = Texture2D.whiteTexture,
                     diffuseRemapMax = new Vector4(0.72f, 0.69f, 0.58f, 0.22f),
                     tileSize = Vector2.one
                 };
             }
-            data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? _cityLayers : baseLayers;
+            data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? city : baseLayers;
+            return true;
         }
 
         // Publish visuals and the collider together, only when all control maps are resident.
@@ -487,20 +491,19 @@ namespace Afterfall.Presentation
             bool hasPavements = Array.Exists(features.Segments, s => s.HasPavements || s.Marked);
             bool ruralBasin = layout.Version == 3 && (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && !hasPavements;
             // Rural ground blends can span a metre. Pavement edges and crossing stripes need finer sampling.
-            int res = ruralBasin ? SplatResolution / 2 : SplatResolution;
+            bool coastal = layout.Chunks is BasinWorld coast && coast.IsCoast;
+            int res = ruralBasin || coastal ? SplatResolution / 2 : SplatResolution;
             int layers = hasPavements ? RoadPaintLayer + 1 : TerrainSurfaces.Count;
             var map = new GroundWeights(res, layers, ox, oz, size, pool);
             float cell = size / (res - 1);
             Stamps stamps = BuildStamps(features, seed, ox, oz, size, res);
-            // Broad phase for the exact nearest-road test. Use the widest road's reach for every
-            // segment so a nearer narrow lane can still win at the edge of a wide avenue.
-            const int block = 32;
+            // Bucket by each road's influence. A wide airport apron must not enlarge every lane's bucket.
+            const int block = 16;
             int across = (res + block - 1) / block;
             var candidates = new List<Segment>[across * across];
-            float reach = 6f;
-            foreach (Segment seg in features.Segments) reach = Mathf.Max(reach, seg.HalfWidth + 6f);
             foreach (Segment seg in features.Segments)
             {
+                float reach = seg.HalfWidth + 6f;
                 int x0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(seg.Ax, seg.Bx) - reach - ox) / (cell * block)));
                 int z0 = Mathf.Max(0, Mathf.FloorToInt((Mathf.Min(seg.Az, seg.Bz) - reach - oz) / (cell * block)));
                 int x1 = Mathf.Min(across - 1, Mathf.FloorToInt((Mathf.Max(seg.Ax, seg.Bx) + reach - ox) / (cell * block)));
@@ -544,8 +547,9 @@ namespace Afterfall.Presentation
         {
             float h = layout.HeightAt(x, z);
             float slope = layout.Height.SlopeDegrees(x, z);
-            var fields = (layout.Chunks as BasinWorld)?.SurfaceNoise;
-            bool basinGround = fields != null && (x > BasinWorld.BlockSize || z > BasinWorld.BlockSize);
+            var terrain = layout.Chunks as BasinWorld;
+            var fields = terrain?.SurfaceNoise;
+            bool basinGround = fields != null && (terrain.IsCoast || x > BasinWorld.BlockSize || z > BasinWorld.BlockSize);
             float n1 = basinGround ? fields.Soil(x, z) : Noise.Fbm(seed + 501, x * 0.016f, z * 0.016f, 4);
             float n2 = basinGround ? fields.Outcrops(x, z) : Noise.Fbm(seed + 502, x * 0.06f, z * 0.06f, 3);
             float n3 = Noise.Fbm(seed + 503, x * 0.28f, z * 0.28f, 2);
@@ -587,7 +591,8 @@ namespace Afterfall.Presentation
             float band = Smooth(0.45f, 0.1f, Mathf.Abs(h - (water + 0.05f)) + n4 * 0.12f);
             Over(w, TerrainSurfaces.Gravel, band * 0.55f);
 
-            PaintPoi(layout, x, z, n2, n3, n4, w);
+            // Only the valley and Greater Millbrook use these local ground stamps.
+            if (!basinGround) PaintPoi(layout, x, z, n2, n3, n4, w);
             float snow = layout.Chunks is BasinWorld basin ? PaintBiome(basin, layout, x, z, h, slope, water, n1, n2, n3, n4, w) : 0f;
 
             // Objects standing on the ground.
@@ -613,7 +618,9 @@ namespace Afterfall.Presentation
                 float t = len2 < 1e-6f ? 0f : Mathf.Clamp01(((x - s.Ax) * abx + (z - s.Az) * abz) / len2);
                 float cx = s.Ax + abx * t - x, cz = s.Az + abz * t - z;
                 float d = cx * cx + cz * cz;
-                if (d < best)
+                // Apply the same cut-off at each texel, independent of the containing bucket.
+                float reach = s.HalfWidth + 6f;
+                if (d <= reach * reach && d < best)
                 {
                     best = d;
                     bi = i;
@@ -818,7 +825,7 @@ namespace Afterfall.Presentation
                 const float strip = 2048f;
                 for (float z = 0f; z < layout.Size; z += strip)
                 {
-                    float coast = Mathf.Min(basin.CoastX(z), basin.CoastX(z + strip)) - 3000f;
+                    float coast = basin.IsCoast ? -1000f : Mathf.Min(basin.CoastX(z), basin.CoastX(z + strip)) - 3000f;
                     float w = layout.Size + 4000f - coast;
                     Shapes.Part(root.transform, "Sea", MeshFactory.Quad, WaterMaterial(),
                         new Vector3(coast + w * 0.5f, layout.SeaLevel, z + strip * 0.5f), new Vector3(w, strip, 1f), Quaternion.Euler(90f, 0f, 0f), false).layer = 4;
