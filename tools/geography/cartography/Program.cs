@@ -15,8 +15,32 @@ if (args.Length == 1 && args[0] == "retention")
     Retention.Check(w);
     return;
 }
+if (args.Length == 1 && args[0] == "freight")
+{
+    var sites = new List<object>();
+    void Visit(int x, int z, string name)
+    {
+        var chunk = w.EnsureChunk(x, z);
+        foreach (var f in chunk.Fixtures.Where(o => o.Key.StartsWith("freight:", StringComparison.Ordinal)))
+        {
+            bool dock = f.Key.StartsWith("freight:landing:", StringComparison.Ordinal);
+            string suffix = f.Key.EndsWith(":west") ? " oeste" : f.Key.EndsWith(":east") ? " este" : "";
+            Vec3 p = dock ? chunk.Props.Single(o => o.Kind == "landing").Position : f.Position;
+            sites.Add(new { kind = dock ? "landing" : "freight", n = name + suffix, x = p.X, y = 65536 - p.Z, r = 4f });
+        }
+    }
+    foreach (var station in ((BasinWorld)w.Chunks).Stations)
+        Visit(WorldLayout.ChunkOf(station.Centre.X), WorldLayout.ChunkOf(station.Centre.Z), "Consigna · " + station.Name);
+    foreach (var poi in w.Pois.Where(p => p.Id.StartsWith("centre_", StringComparison.Ordinal)))
+        Visit(WorldLayout.ChunkOf(poi.Center.X), WorldLayout.ChunkOf(poi.Center.Z), "Carga · " + poi.Name);
+    Visit(101, 52, "Muelle oeste del Aldwater");
+    Visit(103, 52, "Muelle este del Aldwater");
+    File.WriteAllText("freight.json", JsonSerializer.Serialize(sites));
+    Console.WriteLine($"{sites.Count} freight stops");
+    return;
+}
 bool parcelsOnly = args.Length == 1 && args[0] == "parcels";
-if (!parcelsOnly && args.Length != 0) throw new ArgumentException("Use no arguments for a full export, or parcels, extremes or retention.");
+if (!parcelsOnly && args.Length != 0) throw new ArgumentException("Use no arguments for a full export, or parcels, extremes, freight or retention.");
 var basin = (BasinWorld)w.Chunks;
 var kinds = new[] { "house", "clinic", "shop", "garage", "warehouse", "shack", "barn", "city_semi", "city_midrise", "city_terrace", "city_shed", "city_tower", "city_church", "flats", "supermarket", "station", "apartments", "city_park", "canopy", "tent", "silo", "transformer", "platform", "bridge", "townhouse", "store", "office", "school", "hall", "church" };
 static void road(BinaryWriter f, List<Vec3> line, float width, int type)

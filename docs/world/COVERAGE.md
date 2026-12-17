@@ -152,7 +152,7 @@ The original R3 flags were Millbrook Apartments at (206.00, 322.00), 52.00 m fro
 
 The distance test uses the nearest point of a footprint to a line. The projections exclude terrain grade, coast, vehicle clearance, foliage, steps and door swings. A separate [player check](../performance/BENCHMARKS.md) walked both flagged approaches via four complete navigation legs. The game relocated the survivor to the beginning of each route. No inference about other doors follows from these two walks.
 
-### Proximity to the road network at spawn
+### Proximity to the road network at spawn before links1
 
 The [connected road check](../../tools/geography/README.md#street-and-footprint-checks) tested all 1,057,875 full envelopes a second way. It excluded rail and water and counted a route only when a chain of roads or paths connected it to the line nearest the spawn point. The two projections gave the same result.
 
@@ -161,6 +161,19 @@ The [connected road check](../../tools/geography/README.md#street-and-footprint-
 | Centrelines within 2 cm | 17 | 240,607 | 240,644 | 0 |
 | Strips with 38 cm removed from each side | 17 | 240,607 | 240,644 | 0 |
 
-The 37 detached records include the runway, four taxiway records and the apron at Kessel Regional Airfield. The other records lie near Minster Gate (23) and Beacon Terrace (8). They remain visible in the export. None of the buildings depends on those 37 records to pass the distance check. The graph is undirected, includes pedestrian links and joins projected crossings even when their heights differ. It cannot establish a driving route or clearance between the last street and a door.
+In cottages1 the 37 detached records included the runway, four taxiway records and the apron at Kessel Regional Airfield. The other records lie near Minster Gate (23) and Beacon Terrace (8). The newer package retains those records and connects them. None of the buildings depends on those 37 records to pass the distance check. The graph is undirected, includes pedestrian links and joins projected crossings even when their heights differ. It cannot establish a driving route or clearance between the last street and a door.
 
 See the [census](CENSUS.md) for full-world placement counts, the [structural report](DIVERSITY.md) for the 494-sector sample and the [player log](../performance/BENCHMARKS.md) for physical traversal. A room-graph edge can be present even when the open door's collider interferes with the player.
+
+### District links and freight, December 17
+
+The independent links1 export of seed 20261107 compared all 128 binary rows of footprints with cottages1. Every row matched byte for byte. Multiset comparison of the old and new route files preserved all 240,644 original road and path records, including duplicates. The 44 additions total about 1,640 m. The two projections now give the following results.
+
+| Projection | Groups | Connected records | Detached records | Footprints beyond 50 m |
+|---|---:|---:|---:|---:|
+| Centreline, 2 cm tolerance | 1 | 240,688 | 0 | 0 |
+| Strip inset by 38 cm at both edges | 1 | 240,688 | 0 | 0 |
+
+Fourteen paths connect the Minster Gate groups and one connects Beacon Terrace. Two service roads meet the airfield apron. Airside and foot-only records remain excluded from vehicle directions. The service loops, parking and goods lanes at four centres bring this increment to 42 new records, with two more access paths to the north bank of the Aldwater. Full envelopes returned zero overlapping pairs and zero contacts with paved roads, tracks, rivers, lakes or rail. The screen measures buildings, excluding individual props such as deck piles and freight crates.
+
+The seed has 23 station platforms with lockers, five inland freight crates and two landing crates. The east and west landings use the seed's water level and test for an approach clear of local buildings, props and resources. The three test seeds produced two, one and two landings respectively. The new [player checks](../performance/BENCHMARKS.md) treat navigation and distance to the target separately from this projection.

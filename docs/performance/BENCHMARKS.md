@@ -1,5 +1,57 @@
 # Reconstruction benchmarks
 
+## District links and freight, December 17
+
+Game 78b8fd0, macOS, Unity 6000.3.28f1, Apple M2 Max with Metal. Each [run](../TESTING.md#district-links-and-freight) starts a new Kessel Basin survival game at seed 20261107. Both extracted players used 1920 × 1080, High, three job workers, no frame cap and no VSync. The old executable is the earlier cottages1 package. The new executable uses the same world and plan revisions with the links1 suffix.
+
+### Repeated visits
+
+Each process visits Foundry Tower (1,368 rooms), Tanner Air Terminal, Carver Avenue in the densest residential sector and Tanner Arcade, then repeats the route. The player relocates to the street and walks through each entrance. Each stop measures four seconds of wall time inside the building, with streaming active. A long frame can carry the sample past four seconds. Load is the separately reported Basin startup time. Travel, screenshot generation and the walk through each entrance are outside the four-second windows.
+
+The P95, P99 and typical maximum columns are medians of eight separate window statistics, in milliseconds. Peak is the worst measured frame over all eight windows. Unity and texture columns are maxima of eight end-of-window samples in MiB. The counters overlap and exclude parts of process memory. The log comparison uses `tools/geography/cartography/timing.py`.
+
+| Run | Load s | P95 | P99 | Typical maximum | Peak | Unity | Textures | JobTempAlloc |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| cottages1 baseline | 9.8 | 11.55 | 13.60 | 111.10 | 118.7 | 540 | 497 | 1 |
+| links1 first | 9.9 | 10.65 | 21.40 | 25.35 | 56.6 | 506 | 434 | 0 |
+| links1 repeat | 25.6 | 169.50 | 423.65 | 423.65 | 7,369.0 | 486 | 339 | 0 |
+
+The first links1 run reduced the peak in the return to Carver Avenue from 113.7 to 29.0 ms. Median P99 worsened. The second run showed that long pauses remain possible. Its first visit to the tower included an 872 ms frame. The second Carver Avenue sample collected only three frames and the 7,369 ms pause dominated that window. System load varied widely. During the repeat the one-minute host load rose from 13.9 to over 80. A six-second process sample between the tower and terminal found the main thread waiting on a semaphore in 150 of 327 stacks. It missed the worst frame and cannot establish its cause.
+
+I ran the old executable again as a control. It took 56.4 seconds to start the basin and registered a 10,237 ms tower frame in a window of 23 frames. Transfers to the terminal and the residential stop timed out during painting. I stopped this attempt after the two failures under severe system load. It is excluded from the complete-run table. A later system sleep also interrupted work. The runs cannot isolate the effects of the code from changes in host conditions.
+
+At the end of the first links1 attempt the streamer had activated 21 tiles and observed a peak stage of 44.42 ms. Starting navigation took up to 7.66 ms. There were 221 descriptors, 28,030,672 estimated bytes and 58 evictions against the [soft limits](../world/STREAMING.md#descriptor-lifetime) of 224 and 48 MiB. The repeat reached 12 activations, 82.89 ms, 47.46 ms, 135 descriptors, 16,446,432 bytes and no evictions. The lower texture count corresponds to fewer activated tiles. A separate system sample showed 1.7 GB of process footprint during the repeat. The Unity counters do not bound process memory. No long-session plateau has been established.
+
+The baseline engine reported a temporary allocation released at age seven. The initial links1 package produced no JobTempAlloc messages in either timed process, the landings, freight, service visits or highway run. The service tour enabled Unity's temporary-allocation diagnostic. Both releases still logged possible premature thread finalization at shutdown. The timed processes each logged four such messages. The diagnostic cannot prove the absence of a leak.
+
+### Continuous driving
+
+The earlier cottages1 archive covered 1,426 m with P50/P95/P99 of 10.5/40.5/49.4 ms. The first links1 package drove 1,420 m, stopped 4 m from the endpoint, retained 100% body condition and reported 59.2/236.0/566.7 ms over 1,179 frames. The 100 m road residency test **failed**. A street-end capture showed missing near terrain. Row-order scanning could fill both ordinary paint slots behind the car. The follow-up changes the request and upload priorities, cancels abandoned row work and samples detailed ground 100 m in front of the car while moving at 20 km/h or faster. The arrival check still uses the lane direction at the endpoint.
+
+### Road priority follow-up
+
+The 5df336b player passed all 19 PlayMode checks, including reversing, diagonal crossings and cancellation partway through a paint. The interactive process could not capture its first frame while the macOS session was locked. I stopped that attempt and tested the extracted app with `-batchmode`. Unity reported Metal at 640 × 480 despite the 1920 × 1080 arguments. The player logged a capture request even on failure. These checks have no screenshots and their timings are excluded from the table.
+
+The sedan covered 1,426 m, stopped within 11 m of the endpoint and retained 100% body condition. The forward probe found resident terrain at 100 m in 4,030 of 4,030 samples at or above 20 km/h. The independent arrival probe also passed. Ground clearance read –0.05 m, as in the old package. The log contained eight screenshot errors, no failed gameplay checks and no JobTempAlloc messages. Visual continuity and 1080p frame times on this executable still require an unlocked session.
+
+The separate batch stress run reached seven of eight ground-floor targets on the navigation mesh. The second airport transfer timed out with sector 61,39 generated, three active paints and its terrain paint still running. The remaining residential and market visits succeeded. The host slept during the tour. The exact effect on the timeout is unknown. The log had one gameplay failure and 13 failed screenshots. It recorded no JobTempAlloc warnings. Both batch tours left the user's saves untouched. This is an incomplete stress run and the comparison tool rejects it.
+
+### Walking, furniture and persistence
+
+The [plan survey](../world/COVERAGE.md#district-links-and-freight-december-17) preserved every footprint row. The first links player walked fourteen Minster Gate paths, one Beacon Terrace path, both apron lanes and the west cargo approach. All 18 navigation paths were complete and final distances were 0.04–0.38 m. The packaged build repeated the three airport legs after the marking change and stopped within 0.36 m of each target. It reached both Aldwater landings from the street in two legs each, stopping within 0.39 m of each target and opening both crates. The street and deck captures show pale simplified buildings at long range. Each route starts with a relocation. No full drive across a pedestrian connection was attempted.
+
+The earlier links player visited the old Millbrook house. The character used the toilet, washed at the shower with a bottle, recovered the empty bottle and stored a bandage at the basin. Its identity, the bandage and open door survived the mapper round trip. The packaged service tour entered twelve expected ground-floor rooms at eleven addresses including a return to the market. It opened fitted stores at the hospital and school. The hospital trolley kept its ID and bandage after serialisation and restoration. At the airport the player moved an empty baggage crate and checked collider alignment. Movement is scripted. The tour calls interactions and inventory commands directly and tests nearby visible storage only. This does not constitute a manual playthrough or exhaustive reachability of furnishings.
+
+### Local packages
+
+All three archives passed integrity checks. The macOS copy of the Effekseer plug-in and the app use ad hoc signatures for local testing. The extracted app passed strict recursive signature verification. This build has no Apple notarization. The offline map includes 445 floor-plan links and 30 locations for lockers and freight. Chrome with networking disabled opened all 44 new links, reported no entries in the eight issue filters and decoded all 48 gallery views at 1920 × 1080. The gallery combines visits from several builds of this increment. The static 16K layer resolves the region at 4 m per pixel. Use the interactive overlay for individual footprints and decks.
+
+| Archive | SHA-256 |
+|---|---|
+| `Builds/macOS/Links1/AFTERFALL-Kessel-Links1-macOS.zip` | `d073c52ff455573adeb68da2aa97037f1713bd5f23a3d731305075a557be2870` |
+| `Builds/macOS/Links1-road/AFTERFALL-Kessel-Links1-road-macOS.zip` | `ddbd5a86bb2f2574ff64dacf851bfb8b29c020cbee0d9e85f36f283c6391c392` |
+| `Builds/Cartografia/Kessel-Basin-Links1.zip` | `5555256c0120ccf140b271339c763b0a72d49a8ecf8ee0031fe6ccb1657cada1` |
+
 ## Cottage release, December 17
 
 The [player commands](../TESTING.md#december-17-cottage-access-and-streaming-checks) use 20261107, a new survival game, High graphics, 1920 × 1080, Metal on Apple M2 Max, three Unity job workers, no VSync and no frame cap. Use a fresh process for each route. Last-frame draw and triangle counts describe a single frame. P95 is wall-clock frame time over four seconds inside each building, with streaming active. The tour relocates to the street and uses scripted movement through the entrance before measuring. Arrival time, a continuous drive and a long-term memory plateau need separate measurements.

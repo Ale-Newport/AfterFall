@@ -49,6 +49,7 @@ dotnet build "$tool/Carto.csproj" -c Release -p:NuGetAudit=false
 cd "$work"
 dotnet "$tool/bin/Release/net10.0/Carto.dll"
 dotnet "$tool/bin/Release/net10.0/Carto.dll" extremes
+dotnet "$tool/bin/Release/net10.0/Carto.dll" freight
 sh "$tool/render.sh" "$out"
 cd "$root"
 ```
@@ -56,6 +57,21 @@ cd "$root"
 Open Kessel-Basin-zoom.html with a current browser supporting DecompressionStream. Keep atlas.html beside it. The map stores building centres at 1/16 m, local dimensions to 1 cm, angles to 0.01° and all road vertices as floats. It draws individual footprints at street scale. Only the 445 envelopes in the eleven inspected districts have deep links into floor plans. Kessel-Basin.jpg labels the region. The 16K PNG is an unlabelled map layer at 4 m per pixel. Distribute the attribution at the top of this file with the raw layer. Neither static raster resolves the smallest structures as well as the zoom viewer.
 
 The extremes command finds the most populated 512 m square by actual footprint centres, with ties south first, then west. It chooses a city building near the centre for player review. It bounds the possible number of room records by bay width, strip count and floor count, expands every qualifying tower and compares the results with the 1,100-room lower bound confirmed in the sample. The two addresses for the player are written to extremes.txt in the scratch directory. Room records include circulation and treat some partitioned flats as single units.
+
+## Links and freight
+
+Run the freight command in the current raw export folder before rendering. It reconstructs the 23 station lockers, five centre cargo sites and two landings for seed 20261107. The interactive viewer includes these in its place picker. A landing appears as an 11 × 42 m deck in the vector layer. The static map uses the original set of footprint classes.
+
+To reproduce the added-route layer, keep the raw cottages1 export from 3bdbafd in another directory. After the full screen and connectivity commands, run the following in the current raw directory.
+
+```sh
+for row in houses???; do cmp "$row" "$previous/$row" || exit 1; done
+python3 "$tool/review.py" "$out" "$previous"
+```
+
+Set `previous` to the absolute path of that older export. The comparison reads binary records as multisets so that the loss of a duplicated record fails the check. It validates the metadata and refuses a comparison that removes or edits an old path. Omitting the third argument produces the ordinary review. The current differential layer includes 44 additions. Select it to see the route length and cycle through the records.
+
+For the offline gallery, run `node tools/geography/cartography/access.cjs Logs/links Builds/Cartografia/Landings/Recorrido.html` in the checkout after the four [player checks](../../docs/TESTING.md#district-links-and-freight). The generator requires ImageMagick and uses real frame captures. Keep the review viewer and atlas beside the gallery.
 
 ## Street and footprint checks
 

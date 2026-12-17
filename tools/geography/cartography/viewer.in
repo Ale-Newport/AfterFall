@@ -85,6 +85,12 @@ function draw(){
  roads(1,'#b69b76','#f7e4b6',1.1);roads(2,'#b69b76','#f7e4b6',1.1);roads(3,'#baafa0','#fffdf7',1);
  roads(4,'#926437','#f4be65',2.6);roads(5,'#334646','#fff6e1',1.1);
  for(const i of visible)if(kind(i)!==17&&kind(i)!==23)box(i);
+ for(const p of places)if(p.kind==='landing'){
+  g.fillStyle='#806346';g.fillRect(p.x-5.5,p.y-21,11,42);
+  g.fillStyle='#d9b966';g.fillRect(p.x-4.7,p.y-21,.35,42);g.fillRect(p.x+4.35,p.y-21,.35,42);
+ }else if(p.kind==='freight'&&s>1){
+  g.fillStyle='#9b4328';g.fillRect(p.x-1,p.y-1,2,2);
+ }
  }
  g.restore();
  const rects=[];
@@ -164,7 +170,7 @@ places.forEach((p,i)=>$('places').add(new Option(p.n,i)));
 $('places').onchange=e=>{
  if(e.target.value===''){reset();return}
  const p=places[e.target.value];cx=p.x;cy=p.y;
- s=Math.max(fit,Math.min(W,H)/(['forest','mountains','lakes','badlands','moor','marsh'].includes(p.kind)?16000:p.kind==='city'?3200:p.kind==='district'?1050:650));clearSelection();if(innerWidth<900)document.querySelector('details').open=false;refresh()
+ s=Math.max(fit,Math.min(W,H)/(['forest','mountains','lakes','badlands','moor','marsh'].includes(p.kind)?16000:p.kind==='city'?3200:p.kind==='district'?1050:['landing','freight'].includes(p.kind)?132:650));clearSelection();if(innerWidth<900)document.querySelector('details').open=false;refresh()
 };
 addEventListener('resize',resize);resize();
 async function extract(s){

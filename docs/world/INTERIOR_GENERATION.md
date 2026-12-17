@@ -1,5 +1,19 @@
 # Interior generation
 
+## Furniture actions in links1
+
+All 26 kinds with a volume in `PlanDecor.TryVolume` map to an action in `GameSession.ActionFor`. The existing plan colliders carry an interaction component when a floor materialises. Its key uses the plan ID, the ordinal in the complete decor list and the kind. A future change to that order or geometry must version the plan. There is no global inventory per placement. Opening a fitted surface or cabinet creates a store with its own owner and inventory IDs. The normal mapper preserves those IDs across save and reload. Withdrawal checks range and vertical separation. The presentation checks line of sight on opening. Fixture keys for beds, cookers, doors and searchable furniture are unchanged.
+
+| Furniture | Effect |
+|---|---|
+| Desks, prep counters, kitchen units, tables, carts, mailboxes, displays, racks, pallets, TV cabinets, sideboards, nightstands | Three, eight or sixteen slots depending on the piece. These start empty and remain at their original address. |
+| Workbench | Opens crafting and supplies the workbench station for up to a minute within reach. |
+| Beds, seats, reading areas, pews, altars and plants | Restore stamina. Registered beds also retain their respawn action. Platform and shelter seats use triggers. |
+| Toilet, basin, bath, shower, washer | Relieve the bladder, restore hygiene or clean worn items. A powered pump within 30 m supplies water, otherwise washing exchanges a filled bottle for an empty one. A searchable basin retains E for storage and adds R for hand washing. |
+| Player-placed equipment | Existing fire, lighting, refrigeration, machine, planting, repair and packing commands still apply. Fitness, diagnostic, entertainment and small powered appliances have contextual actions. Power for small comfort items uses the existing settlement-wide availability check. |
+
+Hygiene and bladder accrue in new links1 games. Worn items accumulate dirt and dry at hourly boundaries. These are status cues, with no new damage or disease penalty. Set dressing without a use volume remains visual. A screen cabinet stores items and has no simulated broadcasts. Built-in storage does not grant a portable copy of the furniture. Only pieces supported by the slide, pack or demolition systems can move. The new actions reuse the existing reach and search poses.
+
 ## Standalone cottage bathrooms, December 17
 
 A new revision-three game reserves the west side of each 8 × 6 m cottage for a private bathroom. The divider, high privacy window, threshold and lounge share the shell's frame. A 1.6 m hinged interior door opens out towards the lounge. The settee clears the leaf. The cubicle has a low tray, fixed screen and shower head. The toilet and shower screen have solid colliders. The mirrored washbasin is a searchable bathroom container. The toilet and shower are furnishings without hygiene or running-water actions.

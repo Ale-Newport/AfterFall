@@ -299,3 +299,54 @@ Run the inventory and geometry checks outside Unity. The atlas, raw export and b
 dotnet build tools/dotnet/ArtPreview -c Release
 dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll furniture Logs/dec17-clearance 20261107 3 other
 ```
+
+## District links and freight
+
+Run the normal EditMode, PlayMode and macOS build steps. Use the player commands from the checkout root. Each run writes its own temporary save and checks the player's existing save directory. Use a new output prefix for a repeat.
+
+```sh
+player="$PWD/Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+run_basin_route() {
+    name="$1"
+    shift
+    caffeinate -i "$player" -afterfall-tour "$PWD/Logs/links-$name" -afterfall-tour-basin "$@" \
+        -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 \
+        -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/links-$name.log"
+}
+diag=-diag-job-temp-memory-leak-validation
+run_basin_route cottage -afterfall-tour-cottage "$diag"
+run_basin_route walk -afterfall-tour-links "$diag"
+run_basin_route landings -afterfall-tour-landings "$diag"
+run_basin_route freight -afterfall-tour-freight "$diag"
+run_basin_route suites -afterfall-tour-atlas -afterfall-tour-suites -afterfall-tour-fittings "$diag"
+run_basin_route drive -afterfall-tour-drive
+run_basin_route stress -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+```
+
+Read both the player log and tour-report.txt. Require zero errors, no FAIL markers, and the final save directory check. Inspect the log separately for JobTempAlloc, delayed releases, exceptions and shutdown messages. The exit code alone does not establish success. The walking checks relocate to the beginning of each independent route, clear hostiles and use the ordinary movement controller for each leg. Only the stress command measures the four-second windows inside each destination. The terrain and navigation timing counters are cumulative maxima.
+
+The cottage command exercises the WC and shower through the views. It supplies a water bottle and a bandage. The links command exercises 15 district paths, both apron connections and the west loading bay. Freight repeats just the airport section. The landing command follows the access path and the deck, then opens each cargo container. The fittings option exercises visible storage in the suite visits and validates the saved store identity.
+
+To reproduce the package checks, use the extracted executable in place of the editor output. Open the app directly from the checkout with the first command to play. For automation set `player` and use the function above. Keep the old player for the baseline run, and use separate names for the repeated stress tours.
+
+```sh
+open Builds/macOS/Links1-road/unpacked/AFTERFALL.app
+player="$PWD/Builds/macOS/Links1-road/unpacked/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+run_basin_route road-drive -afterfall-tour-drive
+run_basin_route road-stress -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+python3 tools/geography/cartography/timing.py Logs/links-baseline.log Logs/links-stress.log Logs/links-repeat.log
+```
+
+The comparison accepts one or more complete player logs. It checks the reported Unity version, device, workers, graphics settings, order, building keys, room counts, floor and navigation hits. The basin tour fixes the seed and survival mode in the new game. Each measurement window has its own frame count, P95, P99 and maximum. The summary takes the median of the eight values in each timing column. The last columns count engine messages in the full logs. A log can pass the movement checks and still contain warnings.
+
+For the gameplay-only checks on a locked Mac, use the same executable and working directory. In the shell function above add `-batchmode` immediately after `"$player"`. Use separate labels, as below.
+
+```sh
+run_basin_route batch-drive -afterfall-tour-drive
+run_basin_route batch-stress -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+```
+
+The batch player reported Metal at 640 × 480 and failed to capture the screen. A line beginning with `Captured` only confirms that the tour requested the screenshot. Check the files, every error and the arrival, navigation and terrain assertions separately. The timing comparison rejects these logs. Use an unlocked desktop for a full acceptance run.
