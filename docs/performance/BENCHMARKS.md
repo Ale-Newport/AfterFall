@@ -1,5 +1,63 @@
 # Reconstruction benchmarks
 
+## Kessel Coast, December 17
+
+[Reproduction](../TESTING.md#kessel-coast-and-native-player) runs survival seed 20261107 in Unity 6000.3.28f1, Apple M2 Max, Metal, High, 1920 × 1080 windowed, three job workers and tour patience 2. The shipping runs use the same signed universal macOS IL2CPP application built from 60f3713. The drives, fitting and passenger tests inherit GameBootstrap timing (VSync 1, target 120). Only AtlasTour explicitly disables VSync and the frame cap, both here and at 5df336b. This corrects the broader attribution of uncapped timing to driving in the older entry below. The ZIP extracted with no file differences and passed strict signature verification. It is signed ad hoc and has no Apple notarization. SHA-256 `e2b36019393767543e79a6d7697ab487a6503c9f92ea0ee742780b9bf2f8cb76`.
+
+### Coastal routes and fittings
+
+| Stage | Coast playable | Observations |
+|---|---:|---|
+| Passengers and freight | 1.6 s | Navigation ready. All four scripted trips delivered the passenger and one bandage. The bus leg round-tripped a consignment in memory through the save mapper. Peak terrain stage 19.09 ms over 99 activations. |
+| Furniture hit test | 0.9 s | 76,918 of 76,918 direct collider rays hit the intended targets across 3,407 separate plan instances. |
+| Strandhall coastal road | 1.0 s | 1,814 m displacement to within one metre of the goal, body 100%, 44.8 L left. Detailed terrain 100 m ahead at all 17,137 moving samples and after braking. |
+
+On the coastal drive 17,367 frame intervals gave P50/P95/P99 of 8.4/10.8/15.9 ms. The driver requested 44 km/h and followed the wide-road route. The setup placed the car at the start. Loading times cover switching worlds after the initial tutorial scene. Background tests ran on the same host during part of the coastal suite. Terrain uploads can still exceed a 16.7 ms frame budget.
+
+The dispatch screen opened at Gullhaven, Saltcombe, Gullhaven rail and Greater Millbrook air. Clock advances through the scripted arrival check were 32.1, 52.9, 28.8 and 31.0 game minutes. The elapsed times include the arrival sample delay. Boarding advances the simulation in bounded slices, then places the character at safe ground by the destination. This test never follows a moving bus, ship, train or aircraft.
+
+### Shutdown and memory
+
+The native travel, furnishing and driving runs exited with no tour errors, JobTempAlloc diagnostics or premature thread finalization messages. In the same editor the coastal EditMode test process logged four thread messages and PlayMode logged six. A separate project with an empty Assets directory, no package dependencies and three job workers logged three on exit. Enabling only Input System 1.19.0 and setting activeInputHandler to 1 in that control logged four. These are raw log counts. The editor condition remains reproducible independently of the game. No log filter was applied.
+
+The High preset specifies a 512 MiB streaming mipmap budget. This does not constrain all runtime textures. The descriptor trim targets 224 entries or 48 MiB estimated, subject to protected sectors. Camera and player load and unload radii are 700 and 1,100 m. A 512² coastal weight set stores 3 MiB in three RGBA buffers, excluding heights and Unity objects. The original 1,024² sets use 12 MiB. A regression test releases a sampled height field while the sampling thread lives. This does not measure total process memory or establish leak-free extended play.
+
+### Original basin on the same routes
+
+The control uses the published [5df336b recovery run](#rendered-drive-after-host-load-fell). The new measurements use game commit 60f3713 with the same old content ID. The Mac, graphics preset, seed, scripted driver, tour stages and resolution match. Host loads and script backends differ. The one-minute system load was 13.71 at the reference drive start, 32.64 for the new drive and 38.98 for the new district loop. These are observations and cannot isolate a code-only speedup.
+
+| Highway drive | Load s | Distance m | Forward checks | Frames | P50 ms | P95 ms | P99 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 5df336b | 10.1 | 1,426 | 8,822 / 8,822 | 9,065 | 8.4 | 9.7 | 13.1 |
+| 60f3713 | 4.2 | 1,427 | 8,640 / 8,640 | 8,848 | 8.4 | 10.9 | 18.0 |
+
+Both cars stopped within 11 m with 100% body condition. The final 100 m probes passed. The native drive had no JobTempAlloc or shutdown messages. Its upper frame-time percentiles were slower even though the initial load was shorter.
+
+Each stress process reached Foundry Tower, Tanner Air Terminal, Carver Avenue and Tanner Arcade twice. All eight ground-floor entries mapped onto the NavMesh in both native runs. The timing columns give the median of eight four-second P95 and P99 values and the single worst frame. The two memory columns are the largest sampled Unity allocated and texture-current counters in MiB. They overlap and cannot be added. Driver and managed byte counters were unavailable.
+
+| District loop | Load s | P95 ms | P99 ms | Worst ms | Unity | Textures | Peak terrain stage ms | Nav start ms | JobTempAlloc |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 5df336b | 9.2 | 5.50 | 9.75 | 28.1 | 509 | 426 | 28.70 | 8.52 | 0 |
+| 60f3713 | 3.5 | 4.95 | 9.85 | 110.8 | 699 | 609 | 14.47 | 10.60 | 1 |
+| 60f3713 with allocation diagnostics | 2.7 | 3.75 | 7.40 | 113.8 | 704 | 609 | 16.98 | 5.19 | 1 |
+
+The new runs activated 80 and 79 terrain tiles across both laps versus 24 on the prior build. The descriptor cache ended at 187 entries and 27,694,864 estimated bytes after 123 evictions, then 176 and 24,715,728 after 132 in the second process. The texture counter reached 609 MiB and stayed at or below that level on the second lap. The two visits per location do not establish a long-run plateau.
+
+The largest hitch occurred on returning to Foundry Tower in both new runs. The first run freed a temporary allocation at age five during the second residential visit. The second freed one at age six on returning to the tower. Unity enforces a four-frame lifetime. The native release emitted no allocation stack with `-diag-job-temp-memory-leak-validation`. The logs do not establish that the allocation and the hitch share a cause. The tour error counter did not catch this warning. Neither native process emitted thread finalization messages.
+
+### Development and normal timing controls
+
+A separate development player (Mono, same route with allocation diagnostics) took 12.8 s to load, reached all eight interiors, activated 29 tiles, and did not reproduce the temporary allocation warning. The median P95 was 4.65 ms and the highest interval was 34.0 ms. It logged four Mono finalization messages. Its graphics counters and runtime differ from the IL2CPP release. The native build and backend switch were performed in a temporary local copy of Unity with the matching macOS IL2CPP module. The installed editor was left intact.
+
+An additional native player records the active tile count, outstanding paints, the managed collection counter and the maximum floor slice. It can retain the launch frame pacing. Gameplay code and content are unchanged. Both measurements below use that identical executable, the same four buildings twice and the same seeds and settings. Only the request to disable frame pacing differs. The player ZIP above contains the original measured 60f3713 build. Rebuild for the [extra timing selectors](../TESTING.md#diagnosing-the-district-loop).
+
+| Native timing probe | Load s | P95 ms | P99 ms | Worst ms | Unity MiB | Textures MiB | Peak terrain stage ms | Nav start ms | JobTempAlloc |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| VSync 1, target 120 | 2.8 | 9.45 | 15.65 | 257.6 | 736 | 641 | 11.82 | 5.96 | 0 |
+| VSync 0, target −1 | 3.1 | 3.65 | 6.75 | 165.6 | 733 | 641 | 14.34 | 8.81 | 0 |
+
+All eight entries succeeded in each run. Normal pacing had 9 to 11 terrain tiles resident at the end of each sample, no active paints at those points and 80 activations in total. The last stop retained 192 chunk descriptors, 28,457,776 estimated bytes, after 119 evictions. The return to the tower had a 55.9 ms peak with normal pacing and a 109.8 ms peak uncapped. The normal run's longest interval was at the second Carver Avenue visit. Its cumulative maximum floor slice was 21.78 ms, terrain stage 11.82 ms and navigation start 5.96 ms. None alone explains the 257.6 ms interval. The independent system load averages at launch were 17.50 and 17.56. These runs confirm loading and access on the tested routes. They do not establish consistent smoothness or resolution of the intermittent allocator warning.
+
 ## District links and freight, December 17
 
 Game 78b8fd0 and road follow-up 5df336b, macOS, Unity 6000.3.28f1, Apple M2 Max with Metal. Each [run](../TESTING.md#district-links-and-freight) starts a new Kessel Basin survival game at seed 20261107. Both extracted players used 1920 × 1080, High, three job workers, no frame cap and no VSync. The old executable is the earlier cottages1 package. The new executable uses the same world and plan revisions with the links1 suffix.

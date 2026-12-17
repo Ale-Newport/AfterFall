@@ -394,3 +394,27 @@ Read each tour-report.txt and the corresponding log through shutdown. Look for a
 For manual testing, choose Kessel Coast and seed 20261107. At the Gullhaven dispatch crate press E, load an item, then use Send next to a destination. Save before departure, reopen the save, then board the same service on foot. Check the arrival locker. Repeat with a full destination crate and free a slot after arrival. The pending item should transfer only once. The automated transport tour calls the station view, dispatch and travel commands and round-trips the save in memory. It does not click through a manual save slot.
 
 To assemble a local comparison sheet, place the earlier Millbrook and district captures under `Logs/links-recovery-drive` and `Logs/links-recovery-stress` and run `python3 tools/geography/coast/evidence.py Logs/coast Builds/Cartografia/Costa Logs` after the five tours and cartographic export. Omit the last argument if earlier captures are unavailable. Place the optional 8K image beside the interactive map as `Kessel-Coast-8K.png`. See [observations and limits](performance/BENCHMARKS.md#kessel-coast-december-17).
+
+### Diagnosing the district loop
+
+The original Atlas tour explicitly requests uncapped throughput. Add `-afterfall-tour-game-timing` to its arguments on a newly built player to retain the launch settings. The two drives never enter AtlasTour. To probe a temporary allocation warning, repeat the identical district IDs with `-diag-job-temp-memory-leak-validation`. Read the process log even when the tour reports zero errors. The release runtime can print an allocation age without a stack. A diagnostic build uses the configured scripting backend and Unity's development runtime.
+
+```sh
+AFTERFALL_BUILD_DIRECTORY="$PWD/Builds/macOS/Coast-diagnostic" "$UNITY" -batchmode -job-worker-count 3 \
+    -projectPath "$PWD" -quit -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacDiagnostic -logFile "$PWD/Logs/coast/devbuild.log"
+player="$PWD/Builds/macOS/Coast-diagnostic/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+run_coast_check dev-stress -diag-job-temp-memory-leak-validation -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+```
+
+For paired cadence tests, build the native player in a separate output directory with the same editor command and `AFTERFALL_BUILD_DIRECTORY="$PWD/Builds/macOS/Coast-probe"`. Run one process at a time. Keep the two IDs quoted to preserve the pipe characters.
+
+```sh
+player="$PWD/Builds/macOS/Coast-probe/AFTERFALL.app/Contents/MacOS/AFTERFALL"
+run_coast_check normal -afterfall-tour-game-timing -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+run_coast_check unlimited -afterfall-tour-atlas -afterfall-tour-extremes \
+    'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+```
+
+The Atlas line reports the effective VSync and target frame rate. Streaming lines show the current resident terrain and painting counts at the end of each interval, the change in `GC.CollectionCount(0)` during sampling and the cumulative floor peak. Collection counts are runtime counters, not measurements of pause length or bytes reclaimed.

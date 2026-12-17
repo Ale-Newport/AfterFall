@@ -181,6 +181,9 @@ namespace Afterfall.EditorTools
     public static class BuildCommands
     {
         public static void BuildMacOS() => Build(BuildTarget.StandaloneOSX, "Builds/macOS/AFTERFALL.app");
+        public static void BuildMacDiagnostic() =>
+            Build(BuildTarget.StandaloneOSX, "Builds/macOS/Diagnostic/AFTERFALL.app", BuildOptions.Development);
+
         // Opt in per build. Keep the developer's editor preferences and the ordinary Mono target intact.
         public static void BuildMacNative()
         {
@@ -202,7 +205,7 @@ namespace Afterfall.EditorTools
         [MenuItem("AFTERFALL/Build/Windows (64-bit)", priority = 81)]
         public static void BuildWindowsMenu() => BuildWindows();
 
-        private static void Build(BuildTarget target, string path)
+        private static void Build(BuildTarget target, string path, BuildOptions flags = BuildOptions.None)
         {
             ProjectBootstrap.EnsureSceneInBuildSettings();
             if (!AfterfallMenu.ValidateContent(true))
@@ -217,7 +220,7 @@ namespace Afterfall.EditorTools
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = path,
                 target = target,
-                options = BuildOptions.None
+                options = flags
             };
             UnityEditor.Build.Reporting.BuildReport report = BuildPipeline.BuildPlayer(options);
             if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded)

@@ -594,10 +594,14 @@ namespace Afterfall.Presentation
         private IEnumerator AtlasTour(GameController gc)
         {
             var layout = gc.Session.World.Layout;
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
-            Line($"Atlas {gc.Session.World.Settings.BasinContent} {Screen.width}x{Screen.height} quality {QualitySettings.names[QualitySettings.GetQualityLevel()]} vsync {QualitySettings.vSyncCount} cap {Application.targetFrameRate}");
             string[] args = System.Environment.GetCommandLineArgs();
+            // Keep the historical throughput test; also exercise the normal player cadence.
+            if (System.Array.IndexOf(args, "-afterfall-tour-game-timing") < 0)
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+            }
+            Line($"Atlas {gc.Session.World.Settings.BasinContent} {Screen.width}x{Screen.height} quality {QualitySettings.names[QualitySettings.GetQualityLevel()]} vsync {QualitySettings.vSyncCount} cap {Application.targetFrameRate}");
             int extremes = System.Array.IndexOf(args, "-afterfall-tour-extremes");
             if (extremes >= 0)
             {
@@ -1016,7 +1020,10 @@ namespace Afterfall.Presentation
                 bool mapped = UnityEngine.AI.NavMesh.SamplePosition(gc.Player.transform.position, out _, 1.4f, UnityEngine.AI.NavMesh.AllAreas);
                 Check(actual?.Plan.Id == plan.Id && at == 0 && mapped && entry.DoorOpen,
                     $"Stress {shot} {plan.Id} {plan.Rooms.Count} rooms, floor {at}, mapped {mapped}, {layout.GeneratedChunkCount} live, {layout.DescriptorBytes} estimated bytes, {layout.EvictedChunks} evictions");
+                int collections = System.GC.CollectionCount(0);
                 yield return MeasureFrames(shot, 4f);
+                Line($"Streaming {shot} {gc.TerrainTiles.LoadedTiles} tiles resident, {gc.TerrainTiles.PaintingTiles} painting, " +
+                    $"{System.GC.CollectionCount(0) - collections} managed collections in sample, floor peak {gc.CityBuildings.SlowestFloorMs:F2} ms");
                 Line($"Terrain {shot} {gc.TerrainTiles.AppliedTiles} activated, peak stage {gc.TerrainTiles.MaxUploadMs:F2} ms, longest navigation start {gc.SlowestNavStartMs:F2} ms");
             }
         }
