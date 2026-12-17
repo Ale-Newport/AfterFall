@@ -1,5 +1,15 @@
 # Progress log
 
+## December 17, 2026 · Kessel Basin cottages and street access
+
+For this layout start a new world-version-three Kessel Basin game with seed 20261107 and the `/cottages1` package. Earlier saves keep their original geometry and seed contracts, including unseen sectors. The [cottage survey](world/INTERIOR_GENERATION.md) found 20,528 bathrooms, each with a separate door and storage basin. Original inventories, the shower, toilet and settee passed the standing-space and door-swing checks. [In Millbrook](media/reconstruction/dec17-cottage.jpg) the character walked from the street to the washbasin. A bandage transferred to the sink and the open door survived the save round trip. The toilet and shower are physical furnishings without plumbing actions.
+
+The [placement screen](world/COVERAGE.md) kept all 1,057,875 footprints in place, added 154 footpaths and cleared both outstanding distance flags. The [access tour](media/reconstruction/dec17-access.jpg) reached both approaches. Combat spoiled one intermediate run. The dedicated clearance tests remove enemies in their temporary worlds. The [frontage comparison](media/reconstruction/dec17-streets.jpg) and [semi survey](world/DIVERSITY.md) distinguish changes to street appearance from new structural layouts. The two timed loops use the original combat settings.
+
+Both .NET and Unity EditMode passed 483 tests. PlayMode passed 13, including both mesh checks and the cottage collider check. All eight timed visits reached their expected floor in the macOS build. The release sampled 2,649 and 2,653 draws on first residential arrival across two runs. The heaviest stalls were 2,772 ms in the residential sector and 1,194 ms at the tower, respectively. Terrain and skyline work now prioritise near geometry. Frame-time stability remains open.
+
+[Commands](TESTING.md#december-17-cottage-access-and-streaming-checks) and [benchmarks](performance/BENCHMARKS.md) cover the player and the independent census. The world [ledger](world/WORLD_MASTER_PLAN.md) keeps remaining limits visible. No Windows or Linux player measurement was made for this package.
+
 ## December 16, 2026 · Basin revision 3
 
 The [generator](world/BUILDING_GENERATION.md) reserves rotated footprints, both segments of curved street edges, junction clearances and station approaches before accepting infill. The current production world has 1,057,875 building placements. The independent full-footprint pass found zero projected building pairs, paved or dirt route contacts, rail contacts or river/lake contacts. Two distance flags remain in the [coverage report](world/COVERAGE.md). This is a two-dimensional screen, with no coastline or physics test.

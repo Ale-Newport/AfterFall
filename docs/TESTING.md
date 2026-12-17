@@ -237,3 +237,32 @@ tower=$(sed -n 1p "$work/extremes.txt")
 dense=$(sed -n 2p "$work/extremes.txt")
 "$APP" -afterfall-tour "$PWD/Logs/astra-extremes" -afterfall-tour-basin -afterfall-tour-atlas -afterfall-tour-extremes "$tower" "$dense" -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/astra-extremes.log"
 ```
+
+## December 17 cottage, access and streaming checks
+
+Build with Unity 6000.3.28f1. Use separate log and capture destinations, because the player starts a new seeded world on each run. From the project root on macOS, run the following commands in order.
+
+```sh
+/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity -batchmode -job-worker-count 3 -projectPath "$PWD" -quit -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacOS -logFile "$PWD/Logs/dec17-build.log"
+APP=Builds/macOS/AFTERFALL.app/Contents/MacOS/AFTERFALL
+tour_basin() {
+    label=$1
+    shift
+    "$APP" -afterfall-tour "$PWD/Logs/$label" -afterfall-tour-basin "$@" -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/$label.log"
+}
+tour_basin dec17-verified-bath -afterfall-tour-cottage
+tour_basin dec17-verified-paths -afterfall-tour-access
+tour_basin dec17-priority -afterfall-tour-atlas -afterfall-tour-extremes 'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+tour_basin dec17-repeat -afterfall-tour-atlas -afterfall-tour-extremes 'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
+```
+
+Check each player log for the save-folder guard, failures, exceptions and logged errors. The player can exit with code zero after a failed gameplay assertion. Search explicitly for `[Tour] FAIL:`. The isolated cottage and access routes remove infected in their disposable test worlds. The timed tour keeps its original behaviour. The access tour starts each approach on a street, checks a complete NavMesh path via each waypoint and follows the corners with the character controller. It measures the semi-detached finishes separately after both walks. The timed tour alternates the large tower, terminal, residential sector and arcade twice. Give the player exclusive access to the project save folder while touring.
+
+The verified local packages from build `3d927e9` are `Builds/macOS/AFTERFALL-Kessel-Dec17-macOS.zip` and `Builds/Cartografia/Kessel-Basin-Dec17.zip`. Verify each from its parent folder with `shasum -a 256 -c filename.zip.sha256`, substituting the archive name. Extract the map folder together and open `Kessel-Basin-zoom.html`. Use `Kessel-Basin-16K.png` for the uninterrupted raster. The binaries and archives stay out of Git.
+
+Run the inventory and geometry checks outside Unity. The atlas, raw export and both independent map screens are described in [cartography](../tools/geography/README.md).
+
+```sh
+dotnet build tools/dotnet/ArtPreview -c Release
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll furniture Logs/dec17-clearance 20261107 3 other
+```

@@ -1,5 +1,11 @@
 # Placed plans, seed 20261107, parcel revision 3
 
+## Presentation check in sector 81,95
+
+The December 17 Mac player resolved 319 semi-detached blocks in this sector through `BuildingPlans.PlaceCityBlock`. Their former (facade, variant tint) keys produced eight combinations. The current material and base-colour pairs give sixteen finishes. Including the joinery colour and window treatment gives 229 combinations. Each live plan resolved to the same style as the merged block at that address. These are presentation choices within the same family. Repeated geometry, repeated combinations and identical room graphs remain possible. Use the [access tour](../TESTING.md#december-17-cottage-access-and-streaming-checks) to repeat the count outside the performance sample.
+
+## Structural survey
+
 Sampled 494 sectors at stride six from (1,1), plus imported and civic districts included in that total. Validated 28140 of 28140 plans. Excluded 0 failures from all signature counts. The legacy prop shells are outside this sample. Each placement counts once regardless of the number of dwellings.
 
 Distinct footprints 169, interiors 10161, facades 6310, combined 11730.

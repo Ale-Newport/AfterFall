@@ -1,5 +1,78 @@
 # Reconstruction benchmarks
 
+## Cottage release, December 17
+
+The [player commands](../TESTING.md#december-17-cottage-access-and-streaming-checks) use 20261107, a new survival game, High graphics, 1920 × 1080, Metal on Apple M2 Max, three Unity job workers, no VSync and no frame cap. Use a fresh process for each route. Last-frame draw and triangle counts describe a single frame. P95 is wall-clock frame time over four seconds inside each building, with streaming active. The tour relocates to the street and uses scripted movement through the entrance before measuring. Arrival time, a continuous drive and a long-term memory plateau need separate measurements.
+
+[Street comparisons](../media/reconstruction/dec17-streets.jpg) show the same stops and angles at Foundry Tower and Carver Avenue. The older build is on the left. Each pair comes from the first tour loop. The tour requests the same position and view angles relative to the street door. In-game clock, weather shadows, player animation and streaming progress can differ at capture.
+
+The close view drops the repeating painted windows when actual glazing arrives. A distant cottage uses a cached single-renderer exterior. Distant seeded storage can lose its renderer while its physics and inventory remain active. City rebuilds retain box colliders and update exclusions. The main thread activates at most one new plan at a time. The mesh queue allows three jobs including completed results awaiting upload. Flat box faces now use 24 vertices instead of 36 and chamfered boxes use 96 instead of 132. Both preserve their triangle counts. PlayMode checked outward normals, winding, the roof silhouette and colliders at forced low detail.
+
+### Map and movement checks
+
+The [independent screen](../world/COVERAGE.md#independent-plan-view-screen) completed at both tolerances. All 1,057,875 building records stayed in place. The 154 extra pedestrian segments add 4,650.08 m. The zipped offline map passed its integrity test and the viewer returned zero entries in all six filters. The [furniture survey](../world/INTERIOR_GENERATION.md) checked 59,034 standalone or regional buildings, including the 20,528 cottage kits. Neither survey measures capsule movement.
+
+The cottage tour moved from outside the house to six successive points with 0.06–0.15 m of horizontal error. The original latch approach was close enough to the bedroom partition to keep the controller trying until its deadline. At the revised approach (−0.50, 0.19) the error was 0.12 m. The character entered the bathroom, received the sink prompt, deposited a bandage and recovered it in the loaded state. A script controls walking and sends the session commands directly. The sink test supplies one bandage. No manual menu sequence is inferred.
+
+One combat-enabled access pass reached both doors. A subsequent pass showed infected by the Millbrook door and a dead survivor at the riverbank, 59.69 m short of the next target. A complete navigation path still existed. This logged a failed tour assertion despite a zero process exit status. The dedicated walking and cottage tours now remove infected in their temporary worlds. They leave the timed tour and production combat rules alone.
+
+The [final access tour](../media/reconstruction/dec17-access.jpg) found four complete paths. The character reached the intermediate and final targets within 0.29 and 0.27 m at Millbrook, then 0.37 and 0.05 m at the riverbank. The latter used `cb|city_semi|28952_42683|14.4|7.8|10.8|4|3`. All 319 semi blocks in the dense sector agreed across view levels on their style. Both isolated visits reported zero errors, no failed assertions and unchanged player save files.
+
+### Iterations and limits
+
+The first baseline recorded 14.9 and 13.4 ms P95 at the tower and 17.5 and 17.6 ms at the residential block. The first renderer trial reduced residential stop 3 from 8,130 to 2,637 draw calls and P95 to 13.1 ms. It also produced a 461.4 ms P95 on the return to the tower. Stop 7 reported zero draw calls and triangles in its final frame, an unusable counter sample. After limiting city mesh jobs, another run showed 345.1 ms P95 on first arrival at the tower, 208.7 and 221.8 ms in the residential sector and a 1,015.2 ms worst frame at the arcade. A three-second process sample taken during this diagnostic run found 36 thread-pool workers and main-thread waits, including a managed allocator lock. Sampling can alter timing. This observation alone cannot identify the cause. The subsequent build splits each terrain paint into two disjoint row ranges, retaining the original inputs to each texel. Compare the paired runs below independently of these exploratory runs.
+
+### Consecutive old and new players
+
+The December 16 archive (764a09c, checksum verified before extraction) and the first December 17 player with a two-stripe paint (3eb569a) ran consecutively. One-minute host load averaged 11.07 at the start of the former and 48.26 at the start of the latter. Both reached all eight floor-zero destinations on the navigation mesh. These short samples have different numbers of active descriptors and are sensitive to other activity. Each em dash denotes zero counters in a rendered scene and is excluded from draw comparisons. MiB measures Unity allocations, sampled at the end of a stop. It excludes some native and driver memory.
+
+| Stop | Old P95 ms | Two stripes P95 ms | Old max ms | Two stripes max ms | Old calls | Two stripes calls | Old M triangles | Two stripes M triangles | Two stripes MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 · Foundry Tower | 92.9 | 308.4 | 696.0 | 760.4 | 5,021 | 1,853 | 2.45 | 1.92 | 393 |
+| 2 · Airfield | 39.3 | 90.8 | 259.8 | 240.0 | 845 | 1,483 | 1.44 | 1.48 | 414 |
+| 3 · Residential | 187.4 | 193.9 | 539.0 | 511.6 | 8,138 | 2,254 | 3.69 | 2.30 | 431 |
+| 4 · Arcade | 274.4 | 186.3 | 417.5 | 221.6 | 4,552 | 1,795 | 2.67 | 2.23 | 468 |
+| 5 · Foundry Tower | 308.8 | 1042.6 | 358.6 | 1042.6 | 4,728 | 1,885 | 2.45 | 2.09 | 478 |
+| 6 · Airfield | 287.8 | 182.7 | 401.1 | 253.2 | — | — | — | — | 488 |
+| 7 · Residential | 365.5 | 297.6 | 1037.1 | 1001.1 | — | 2,160 | — | 2.38 | 493 |
+| 8 · Arcade | 136.7 | 184.3 | 212.0 | 625.2 | 7,029 | 1,853 | 3.59 | 2.16 | 491 |
+
+Calls fell 72.3% and triangles fell 37.7% at residential stop 3. Calls rose at the terminal. The largest allocation sample fell from 615 to 493 MiB. The median of the eight per-stop P95 values fell from 230.9 to 190.1 ms, while their mean rose from 211.6 to 310.8 ms. Only nine frames were measured at stop 5. The old player evicted 59 descriptors over this route and the two-stripe build evicted 270. Different streaming progress makes these figures unsuitable as a stable speedup claim.
+
+### Near terrain first, build 3d927e9
+
+The delivered player uses one worker per background tile and reserves splitting the rows for immediate load and destination paint. A completed paint outside the camera, player and held destination windows can leave without uploading terrain or scheduling navigation. Nearby detail goes first. Extra skyline requests select the nearest missing sectors, at most two every 12 frames or one every 30 frames while busy. The distance limits stay the same. The trade-off is later filling of distant scenery. At stop 8 this route had 147 live sectors, 18,672,928 estimated descriptor bytes and zero evictions. All eight visits resolved the expected building on floor zero and sampled the navigation mesh.
+
+| Stop | P50 ms | P95 ms | Max ms | Frames | Last calls | M triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 · Foundry Tower | 149.1 | 1834.5 | 1834.5 | 13 | 1,776 | 2.53 | 378 |
+| 2 · Airfield | 45.5 | 217.3 | 539.3 | 48 | 1,496 | 1.49 | 406 |
+| 3 · Residential | 10.3 | 72.8 | 121.3 | 200 | 2,649 | 2.53 | 428 |
+| 4 · Arcade | 6.1 | 17.2 | 68.0 | 497 | 1,915 | 2.28 | 497 |
+| 5 · Foundry Tower | 5.9 | 42.0 | 274.9 | 283 | 4,138 | 4.20 | 500 |
+| 6 · Airfield | 114.1 | 506.3 | 587.1 | 21 | 1,592 | 1.56 | 477 |
+| 7 · Residential | 92.8 | 2772.3 | 2772.3 | 12 | 1,926 | 1.79 | 491 |
+| 8 · Arcade | 7.5 | 89.5 | 260.2 | 190 | 2,028 | 2.33 | 502 |
+
+The first residential sample went from 8,138 to 2,649 calls (−67.4%) and 3.69 to 2.53 million triangles. The largest Unity allocation sample across the tour was 502 MiB versus 615 MiB in the old build. The residential return took 2,772.3 ms for one frame, worse than the old 1,037.1 ms maximum. With only 12 frames at this stop, P95 is the maximum. The median of eight P95 values is 153.4 ms and the mean is 694.0 ms. The first tower also stalled. Video encoding and headless browser processes were active during the run. Processor sampling cannot establish their contribution. This shows a rendering reduction for particular cameras and unresolved latency under load. There is no sustained frame-rate claim.
+
+### Same executable, second process
+
+The repeat began after the one-minute host load fell to roughly 16. All eight checks again landed on the expected ground floor on the NavMesh, with zero failed assertions. Each dedicated tour also verified the save-folder snapshot. No code or settings changed between the two runs.
+
+| Stop | P50 ms | P95 ms | Max ms | Frames | Last calls | M triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 · Foundry Tower | 15.2 | 314.1 | 1194.3 | 52 | 1,894 | 1.93 | 398 |
+| 2 · Airfield | 8.7 | 53.4 | 283.4 | 232 | 1,491 | 1.49 | 409 |
+| 3 · Residential | 5.2 | 17.0 | 53.6 | 576 | 2,653 | 2.57 | 429 |
+| 4 · Arcade | 3.8 | 44.1 | 113.5 | 387 | 1,892 | 2.25 | 497 |
+| 5 · Foundry Tower | 4.0 | 101.2 | 485.3 | 222 | 2,074 | 2.07 | 497 |
+| 6 · Airfield | 4.7 | 43.5 | 75.8 | 344 | 1,577 | 1.58 | 482 |
+| 7 · Residential | 5.2 | 38.7 | 135.4 | 439 | 2,679 | 2.69 | 502 |
+| 8 · Arcade | 5.2 | 37.6 | 83.8 | 344 | 2,028 | 2.34 | 501 |
+
+The median stop P95 was 43.8 ms with the same 502 MiB maximum allocation sample. Residential stop 3 again used about one third of the original calls. The residential return took 38.7 ms P95 and 135.4 ms worst in this pass. The tower still stalled for 1,194.3 ms. Use these two runs together. The difference at identical stops calls for a controlled host and a longer capture with symbols, main-thread integration, allocation, navigation and physics timings. No fixed 60 FPS target is established.
+
 ## Revision 3 residential traversal, December 16
 
 Seed 20261107 in a new world, High 1920 × 1080, standalone macOS arm64, Metal on Apple M2 Max with 64 GiB. The player visits the Weavers Cross terrace first, then Tanner Court. The test relocates to the approach between destinations, moves by scripted input, toggles seeded doors through the session and checks the room under the player against NavMesh sampling. These are acceptance checks of controller movement and room identity. The tour bypasses manual interaction targeting.

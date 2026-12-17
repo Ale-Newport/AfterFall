@@ -138,16 +138,18 @@ Of 56 inspected plans, 56 passed all domain checks, including 45 multi-storey pl
 
 The screen reads all 128 unquantized rows before building the spatial index. It counts pairs of intersecting oriented rectangles and distinct buildings touching the buffered network or lying more than 50 m from a mapped street or path. The 30 cm inset maintains comparability with revision 2. The second pass preserves each rectangle in full.
 
-| Measure | R2, 30 cm inset | R3, 30 cm inset | R3, entire footprint |
-|---|---:|---:|---:|
-| Buildings | 852,903 | 1,057,875 | 1,057,875 |
-| Pairs of buildings | 10,690 | 0 | 0 |
-| Paved route | 67,651 | 0 | 0 |
-| Unpaved route | 6 | 0 | 0 |
-| Railway | 51 | 0 | 0 |
-| River or lake | 62 | 0 | 0 |
-| More than 50 m from a mapped line | 24,464 | 2 | 2 |
+| Measure | R2, 30 cm inset | R3, 30 cm inset | R3, entire footprint | Cottages1, 30 cm inset | Cottages1, entire footprint |
+|---|---:|---:|---:|---:|---:|
+| Buildings | 852,903 | 1,057,875 | 1,057,875 | 1,057,875 | 1,057,875 |
+| Pairs of buildings | 10,690 | 0 | 0 | 0 | 0 |
+| Paved route | 67,651 | 0 | 0 | 0 | 0 |
+| Unpaved route | 6 | 0 | 0 | 0 | 0 |
+| Railway | 51 | 0 | 0 | 0 | 0 |
+| River or lake | 62 | 0 | 0 | 0 | 0 |
+| More than 50 m from a mapped line | 24,464 | 2 | 2 | 0 | 0 |
 
-The two distance flags are apartments at (206.00, 322.00), 52.00 m from the nearest mapped line, and a semi at (28952.22, 42682.89), 54.27 m from the nearest line. Inspect both in Kessel-Basin-revision.html. Distance measures the nearest part of a building footprint to a line, including pedestrian access. It does not measure the path from a door to the connected road graph. The test omits eaves, entrance steps, furniture, trees, height differences, terrain slope, coastline and physics colliders. Raw placement rows match byte for byte before and after correcting the rural pavement caps.
+The original R3 flags were Millbrook Apartments at (206.00, 322.00), 52.00 m from the nearest mapped line, and a semi at (28952.22, 42682.89), 54.27 m away. The December 17 export preserves all 128 placement rows byte for byte and every previous street record. Across 16,384 sectors it adds 154 two-metre pedestrian paths with 4,650.08 m of centreline. The 24 centre counts in the offline viewer are unchanged.
+
+The distance test uses the nearest point of a footprint to a line. The projections exclude terrain grade, coast, vehicle clearance, foliage, steps and door swings. A separate [player check](../performance/BENCHMARKS.md) walked both flagged approaches via four complete navigation legs. The game relocated the survivor to the beginning of each route. No inference about other doors follows from these two walks.
 
 See the [census](CENSUS.md) for full-world placement counts, the [structural report](DIVERSITY.md) for the 494-sector sample and the [player log](../performance/BENCHMARKS.md) for physical traversal. A room-graph edge can be present even when the open door's collider interferes with the player.

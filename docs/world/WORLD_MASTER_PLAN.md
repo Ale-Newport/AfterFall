@@ -9,12 +9,12 @@ Use the residential streets near (33,300, 33,900) and the city house selected by
 | Area | Evidence | Limit |
 |---|---|---|
 | Identity and persistence | World version 3 and revision-specific plan addresses. The mapper keeps old contracts. The suite includes unseen sectors, damage, inventory and floor eviction. | The release does not migrate old parcel positions into a new layout. |
-| Geography and streets | [Generation](BUILDING_GENERATION.md), [map reproduction](../../tools/geography/README.md) and [coverage](COVERAGE.md). | Seven imported districts. The rest is authored or procedural. Distances to lines do not establish connected pedestrian or vehicle routes. |
+| Geography and streets | [Generation](BUILDING_GENERATION.md), [map reproduction](../../tools/geography/README.md) and [coverage](COVERAGE.md). | Seven imported districts. The rest is authored or procedural. Both previous 50 m flags were walked and the new full-footprint screen reported zero flags. Distances to lines do not establish connected pedestrian or vehicle routes. |
 | Variety | [Structural sample](DIVERSITY.md) and [census](CENSUS.md). | Combined signatures count snapped footprints, room structure and elevations, independent of the colour palette. Repeated forms remain. |
 | Furnishing | [Room checks](INTERIOR_GENERATION.md) and the district floor atlas. | All city plans were expanded for one seed. The remaining seeds are sampled. Small standalone buildings and authored regional rooms have separate checks. |
 | Live player | [Player evidence](../performance/BENCHMARKS.md). | The automated tour uses scripted movement with developer relocation between sites. No claim of a complete unassisted campaign or physical access to every floor. |
-| Standalone buildings | 57,656 original shell placements and 1,378 regional plans. The independent furniture checks found and resolved 5,495 obstructed supply crates. | These houses still lack a complete independent bathroom. The old bed and some furniture are static. |
-| Outstanding scope | The previous ledger still identifies limits on public services, airfield, vehicle routes, exterior art, asset integration and long-distance streaming. | Town12 content, comprehensive parcel-level geography, exhaustive furniture reachability and an end-to-end performance target remain open. |
+| Standalone buildings | 57,656 original shell placements and 1,378 regional plans. The independent furniture checks found and resolved 5,495 obstructed supply crates. | The cottages1 audit verified 20,528 independent bathroom kits. Beds, toilets and shower fittings are static. One Millbrook bathroom has a physical traversal check. |
+| Outstanding scope | The previous ledger still identifies limits on public services, airfield, vehicle routes, exterior art, asset integration and long-distance streaming. The December 17 player had a 2.77 s frame on re-entry to the dense district. | Town12 content, comprehensive parcel-level geography, exhaustive furniture reachability and an end-to-end performance target remain open. |
 
 ## Revision 2 acceptance ledger
 

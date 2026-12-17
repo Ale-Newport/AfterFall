@@ -1,5 +1,13 @@
 # Interior generation
 
+## Standalone cottage bathrooms, December 17
+
+A new revision-three game reserves the west side of each 8 × 6 m cottage for a private bathroom. The divider, high privacy window, threshold and lounge share the shell's frame. A 1.6 m hinged interior door opens out towards the lounge. The settee clears the leaf. The cubicle has a low tray, fixed screen and shower head. The toilet and shower screen have solid colliders. The mirrored washbasin is a searchable bathroom container. The toilet and shower are furnishings without hygiene or running-water actions.
+
+The key prefix `bath:<east>_<north>` uses the home centre. The door and basin are appended after placement with independent, stable suffixes and no extra calls on the parcel random stream. The full secondary audit checked dimensions, ownership, identifiers, yaw and local coordinates for 20,528 cottages and 41,056 new fixtures, with no duplicate cottage keys. The second pass compared each original inventory body's footprint and approach with the sink, shower tray, toilet and settee. It reserved the swing and a 1.65 × 0.8 m threshold. No body intersected either reservation and no equipment blocked the measured use areas. All 59,034 non-city buildings passed their applicable checks. The 1,378 authored plans went through the plan validator. The other 57,656 shells went through the independent inventory checks. The survey does not simulate a walk through each house.
+
+[Millbrook player captures](../media/reconstruction/dec17-cottage.jpg) show the bedroom, kitchen, open doorway and washbasin. A separate approach put the survivor 13 cm from the intended standing point by the basin. The game displayed `[E] Search Bathroom Sink`. The tour supplied one test bandage, transferred it with the game session, serialized the world and restored the same storage entity, new bandage count and open door. The tour used scripted movement from outside the house, direct session commands for the latch and transfer, and no combat. It checked access from the living room to the kitchen and bedroom on the navigation mesh.
+
 ## Revision 3 room fitting
 
 Every new city plan is generated from its saved address. A terrace or semi has an independent stair core and a stable household profile for each home. A flat has a living kitchen, a separate wet room and, where its bay has enough space, a separate bedroom. The smaller unit combines living and sleeping in a studio. Hotel rooms have their own bathroom. Partitions, door openings, door structures, locks and storage keys are in the same plan. Corridor doors swing inward on both sides, since the open leaf retains its collider.
@@ -41,7 +49,7 @@ The complete second `other` run, after the desk adjustment, checked 59,034 build
 
 | Standalone type | Count | Inventory checked |
 |---|---:|---|
-| House | 20,528 | Cupboard, refrigerator, sink, stove and wardrobe |
+| House | 20,528 | Cupboard, refrigerator, kitchen sink, stove, wardrobe, bathroom basin and door |
 | Shop | 30,661 | Shelving, counter and storage crate |
 | Clinic | 5,501 | Medical storage, sink and desk |
 | Garage | 357 | Inventory presence and placement |
@@ -49,7 +57,7 @@ The complete second `other` run, after the desk adjustment, checked 59,034 build
 | Barn | 15 | Inventory presence and placement |
 | Shack | 36 | Inventory presence and placement |
 
-A successful inventory check does not certify that a cottage has a separate bathroom. The simple shells continue to use their own partitions and fixtures. The specialised public suites have no exhaustive activity checklist. A single room visit cannot establish usability of every furnishing.
+The second pass checks the emitted bathroom door and basin separately from the kitchen inventory. The simple shells continue to use their own partitions and fixtures. The specialised public suites have no exhaustive activity checklist. A single room visit cannot establish usability of every furnishing.
 
 ## Previous interior work
 
