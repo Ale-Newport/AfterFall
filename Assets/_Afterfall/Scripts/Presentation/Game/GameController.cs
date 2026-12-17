@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using Unity.AI.Navigation;
@@ -56,6 +57,8 @@ namespace Afterfall.Presentation
         /// </summary>
         public Transform WorldRoot => _worldRoot;
 
+        /// <summary>Scheduled traffic on the coastal map.</summary>
+        public TransitFleet Fleet { get; private set; }
         /// <summary>The terrain tiles streamed around the survivor.</summary>
         public TerrainStreamer TerrainTiles { get; private set; }
         public AudioDirector Audio { get; private set; }
@@ -156,6 +159,11 @@ namespace Afterfall.Presentation
                 seat.SetCameraIgnored(true);
             }
             else if (Session.Player.InVehicle) Session.Vehicles.ForceExit();
+            if (Session.World.Layout.Chunks is BasinWorld coast && coast.IsCoast)
+            {
+                Fleet = gameObject.AddComponent<TransitFleet>();
+                Fleet.Initialize(this, coast);
+            }
             gameObject.AddComponent<DayNightCycle>().Initialize(this);
             gameObject.AddComponent<WeatherView>().Initialize(this);
             Build = gameObject.AddComponent<BuildController>();
@@ -177,6 +185,44 @@ namespace Afterfall.Presentation
                 ? "You wake up alone at a cold campfire. Search the crate, gather what you can, and survive. (F1 for controls)"
                 : $"Welcome back. {Session.World.Clock.FormatTime()}.", Severity.Info);
             StartCoroutine(BakeNavMesh());
+        }
+
+        private readonly List<NavMeshBuildMarkup> _navMarkup = new List<NavMeshBuildMarkup>();
+        private readonly List<NavMeshBuildSource> _navSources = new List<NavMeshBuildSource>();
+
+        // An unrestricted window bake can occupy every job worker while the
+        // main thread waits for PhysX. Leave workers for simulation and rendering.
+        // The streamed world uses a translated, axis-aligned volume. Delegate
+        // other collection modes and authored modifier volumes to the package.
+        private AsyncOperation UpdateNavigation()
+        {
+            if (!NavWindowed || NavMeshModifierVolume.activeModifiers.Count != 0)
+                return _surface.UpdateNavMesh(_surface.navMeshData);
+
+            var settings = _surface.GetBuildSettings();
+            int workers = Unity.Jobs.LowLevel.Unsafe.JobsUtility.JobWorkerCount;
+            settings.maxJobWorkers = (uint)Mathf.Clamp(workers - 2, 1, 2);
+            var local = new Bounds(_surface.center, _surface.size);
+            var world = new Bounds(_worldRoot.TransformPoint(local.center), local.size);
+            world.Expand(new Vector3(settings.agentRadius, 0, settings.agentRadius));
+            _navMarkup.Clear();
+            foreach (var modifier in NavMeshModifier.activeModifiers)
+            {
+                if (!modifier.AffectsAgentType(settings.agentTypeID) ||
+                    (_surface.layerMask & (1 << modifier.gameObject.layer)) == 0) continue;
+                _navMarkup.Add(new NavMeshBuildMarkup
+                {
+                    root = modifier.transform, ignoreFromBuild = modifier.ignoreFromBuild,
+                    overrideArea = modifier.overrideArea, area = modifier.area,
+                    applyToChildren = modifier.applyToChildren,
+                    overrideGenerateLinks = modifier.overrideGenerateLinks, generateLinks = modifier.generateLinks
+                });
+            }
+            _navSources.Clear();
+            NavMeshBuilder.CollectSources(world, _surface.layerMask, _surface.useGeometry, _surface.defaultArea, _navMarkup, _navSources);
+            _navSources.RemoveAll(source => source.component != null &&
+                (source.component.TryGetComponent<NavMeshAgent>(out _) || source.component.TryGetComponent<NavMeshObstacle>(out _)));
+            return NavMeshBuilder.UpdateNavMeshDataAsync(_surface.navMeshData, settings, _navSources, local);
         }
 
         private IEnumerator BakeNavMesh()
@@ -203,7 +249,7 @@ namespace Afterfall.Presentation
             // and stay valid when the floating origin moves the anchor.
             _surface.navMeshData = new NavMeshData(_surface.agentTypeID) { position = _worldRoot.position };
             _surface.AddData();
-            _navOp = _surface.UpdateNavMesh(_surface.navMeshData);
+            _navOp = UpdateNavigation();
             while (_navOp != null && !_navOp.isDone) yield return null;
             NavReady = true;
         }
@@ -295,7 +341,7 @@ namespace Afterfall.Presentation
             _surface.center = _navCenter;
             _surface.navMeshData.position = _worldRoot.position;
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            _navOp = _surface.UpdateNavMesh(_surface.navMeshData);
+            _navOp = UpdateNavigation();
             SlowestNavStartMs = Mathf.Max(SlowestNavStartMs, (float)sw.Elapsed.TotalMilliseconds);
         }
 

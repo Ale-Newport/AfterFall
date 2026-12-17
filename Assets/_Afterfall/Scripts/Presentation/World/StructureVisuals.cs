@@ -304,7 +304,7 @@ namespace Afterfall.Presentation
         // ------------------------------------------------------------ colliders
 
         /// <summary>Solid colliders exactly as before the art pass: navigation carves one obstacle per box.</summary>
-        private static void Colliders(Transform root, BuildingDefinition def)
+        internal static void Colliders(Transform root, BuildingDefinition def)
         {
             float sx = def.SizeX, sy = def.SizeY, sz = def.SizeZ;
             Vector3 whole = new Vector3(sx, sy, sz), mid = new Vector3(0f, sy * 0.5f, 0f);

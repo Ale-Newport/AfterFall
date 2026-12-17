@@ -1,0 +1,119 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
+
+namespace Afterfall.Domain.World
+{
+    /// <summary>A scheduled shuttle. Its pose is a function of saved time, even outside loaded chunks.</summary>
+    public sealed class TransitLine
+    {
+        public TransitStop From { get; }
+        public TransitStop To { get; }
+        public string Key { get; }
+        public int HalfPeriod { get; }
+        public int Phase { get; }
+        public float Length => _metres[_metres.Length - 1];
+        private readonly BasinWorld _basin;
+        private readonly Vec3[] _path;
+        private readonly float[] _metres;
+
+        internal TransitLine(BasinWorld basin, int a, int b, int seconds, int phase, Vec3[] path)
+        {
+            _basin = basin;
+            From = basin.Stops[a];
+            To = basin.Stops[b];
+            Key = "service:" + From.Key + ":" + To.Name;
+            HalfPeriod = seconds;
+            Phase = phase;
+            _path = path;
+            _metres = new float[path.Length];
+            for (int i = 1; i < path.Length; i++)
+                _metres[i] = _metres[i - 1] + Vec3.DistanceXZ(path[i - 1], path[i]);
+        }
+
+        private Vec3 Along(float metres)
+        {
+            float d = Math.Clamp(metres, 0, Length);
+            int i = Array.BinarySearch(_metres, d);
+            if (i < 0) i = ~i;
+            Vec3 p = i == 0 ? _path[0] : Vec3.Lerp(_path[i - 1], _path[i],
+                (d - _metres[i - 1]) / (_metres[i] - _metres[i - 1]));
+            switch (From.Mode)
+            {
+                case "Air":
+                    float climb = Math.Clamp(Math.Min(d, Length - d) / 540f, 0, 1);
+                    p.Y += (210f - p.Y) * (float)Math.Sqrt(climb * (2 - climb));
+                    break;
+                case "Ferry": p.Y = BasinWorld.Sea; break;
+                default: p.Y = _basin.CoarseHeight(p.X, p.Z) + (From.Mode == "Rail" ? .22f : .04f); break;
+            }
+            return p;
+        }
+
+        public VehicleState CreateVehicle() => new VehicleState
+        {
+            DefId = "service_" + From.Mode.ToLowerInvariant(), SeedKey = Key, Locked = true
+        };
+
+        // Keep the eight-second layover and the four-second speed ramps in sync
+        // with the departure spacing check in tools/geography/coast/routes.py.
+        public Vec3 Locate(double elapsed, VehicleState vehicle)
+        {
+            double clock = (elapsed + Phase) % (HalfPeriod * 2);
+            bool back = clock >= HalfPeriod;
+            float t = (float)(clock % HalfPeriod);
+            float run = Math.Max(0, t - 8), left = HalfPeriod - t;
+            float s = run < 4 ? run * run / 8 : left < 4 ? HalfPeriod - 12 - left * left / 8 : run - 2;
+            float metres = Length * (s / (HalfPeriod - 12));
+            if (back) metres = Length - metres;
+            var heading = Along(metres + 3) - Along(metres - 3);
+            if (From.Mode == "Air" || From.Mode == "Ferry") heading.Y = 0;
+            float yaw = (float)(Math.Atan2(heading.X, heading.Z) * 180 / Math.PI);
+            // Railcars have a cab at both ends. Other vehicles turn during the layover.
+            if (From.Mode != "Rail") yaw += (back ? 180 : 0) - 180 * (1 - Math.Clamp((t - 1) / 6, 0, 1));
+            vehicle.Position = Along(metres);
+            vehicle.Yaw = yaw;
+            return heading.Normalized;
+        }
+    }
+
+    public sealed partial class BasinWorld
+    {
+        private readonly List<TransitLine> _lines = new List<TransitLine>();
+        public IReadOnlyList<TransitLine> Lines => _lines;
+
+        private void PlanLines()
+        {
+            CoastalLines((i, j, seconds, phase, edges) =>
+            {
+                var path = new Vec3[edges.Length + 1];
+                for (int k = 0; k < edges.Length; k++)
+                {
+                    var edge = _coast.Roads[Math.Abs(edges[k]) - 1];
+                    Vec3 a = edges[k] > 0 ? edge.A : edge.B, b = edges[k] > 0 ? edge.B : edge.A;
+                    if (k > 0 && !path[k].Equals(a)) throw new InvalidOperationException("Disconnected service " + i + "/" + j);
+                    path[k] = a;
+                    path[k + 1] = b;
+                }
+                _lines.Add(new TransitLine(this, i, j, seconds, phase, path));
+            });
+
+            // Berths at the ends of the cargo decks. Keep south of the headland.
+            Vec3 Berth(int i) => _stops[i].Position - new Vec3(0, 0, 53);
+            _lines.Add(new TransitLine(this, 20, 21, 1200, 1860, new[]
+            {
+                Berth(20), new Vec3(2160, 0, 2390), new Vec3(2496, 0, 2360), new Vec3(3060, 0, 1850),
+                new Vec3(4950, 0, 1430), new Vec3(5520, 0, 875), new Vec3(6450, 0, 820),
+                new Vec3(6960, 0, 1380), Berth(21)
+            }));
+            Vec3 Pad(TransitStop stop)
+            {
+                var d = stop.Approach - stop.Position;
+                d.Y = 0;
+                return stop.Position - d.Normalized * 8 + new Vec3(0, .06f, 0);
+            }
+            _lines.Add(new TransitLine(this, 22, 23, 180, 3, new[] { Pad(_stops[22]), Pad(_stops[23]) }));
+        }
+    }
+}

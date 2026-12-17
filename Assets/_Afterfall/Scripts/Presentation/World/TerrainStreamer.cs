@@ -14,8 +14,10 @@ namespace Afterfall.Presentation
     public sealed class TerrainStreamer : MonoBehaviour
     {
         /// <summary>Tiles whose nearest edge is within this distance of the survivor are kept.</summary>
-        public const float LoadRadius = 700f;
-        public const float UnloadRadius = 1100f;
+        // Cover the diagonal of the 512 m navigation window even at the
+        // 80 m recenter threshold. The driving corridor gets priority below.
+        public const float LoadRadius = 480f;
+        public const float UnloadRadius = 720f;
 
         // Each background tile occupies one worker. A priority destination can split its rows.
         private const int MaxBackgroundPaints = 2;
@@ -334,7 +336,7 @@ namespace Afterfall.Presentation
                 if (Advance(ready))
                 {
                     painting--;
-                    Stitch();
+                    Stitch(ready);
                 }
                 MaxUploadMs = Mathf.Max(MaxUploadMs, (float)((Time.realtimeSinceStartupAsDouble - start) * 1000));
             }
@@ -355,10 +357,11 @@ namespace Afterfall.Presentation
                 }
                 if (retire >= 0)
                 {
-                    Destroy(_tiles[retire].Terrain.gameObject);
+                    Tile old = _tiles[retire];
+                    Destroy(old.Terrain.gameObject);
                     _tiles.Remove(retire);
                     TileRevision++;
-                    Stitch();
+                    Stitch(old);
                 }
             }
             _scan -= Time.unscaledDeltaTime;
@@ -379,6 +382,9 @@ namespace Afterfall.Presentation
                 if (_tiles.TryGetValue(Key(x, z), out Tile t) && (t.Terrain != null || t.Painting != null)) return;
                 _requests.Add((TileRank(survivor, velocity, x, z), x, z));
             }
+            // Do not fill the queue at the departure point while the destination
+            // is loading. Prefetch already reserves the destination itself.
+            if (Time.unscaledTime < _holdUntil && Flat(_hold - survivor) > UnloadRadius) return;
             ForTilesNear(survivor, LoadRadius, Offer);
             if (Flat(cameraPosition - survivor) > 50f)
                 ForTilesNear(cameraPosition, LoadRadius, (x, z) =>
@@ -406,11 +412,14 @@ namespace Afterfall.Presentation
             return dx * dx + dz * dz <= radius * radius;
         }
 
-        private void Stitch()
+        private void Stitch(Tile change = null)
         {
+            // Only this tile and its four direct neighbours can have changed.
+            // Reassigning the whole ring invalidates unrelated terrain LODs.
             foreach (Tile t in _tiles.Values)
             {
-                if (t.Terrain == null) continue;
+                if (t.Terrain == null || change != null &&
+                    Mathf.Abs(t.X - change.X) + Mathf.Abs(t.Z - change.Z) > 1) continue;
                 t.Terrain.SetNeighbors(TerrainAt(t.X - 1, t.Z), TerrainAt(t.X, t.Z + 1), TerrainAt(t.X + 1, t.Z), TerrainAt(t.X, t.Z - 1));
             }
         }

@@ -17,6 +17,15 @@ nav{position:absolute;right:20px;top:20px;display:grid;gap:4px}nav button{font-w
 #card{padding:15px;background:#e1ebdf;border-left:3px solid #216056;overflow-wrap:anywhere}#card strong{display:block;font-size:18px;margin-bottom:5px}#card small{display:block;font:11px/1.5 monospace;margin-top:8px;user-select:all}#card p{font-size:13px}#key{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:12px}i{display:inline-block;width:11px;height:11px;margin-right:6px;border-radius:2px}
 footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{background:#154e44;color:white;border:none}#home:hover{background:#236a5c}form{display:flex;gap:4px}form input{min-width:0}form button{margin-top:6px}
 @media(max-width:720px){main{grid-template-columns:auto;grid-template-rows:64dvh 36dvh}aside{grid-row:2;padding:15px;gap:11px}h1{font-size:27px}nav{top:12px;right:12px}header{display:none}#card{order:-1}#readout{bottom:8px;left:8px}}
+#card details{font-size:12px;margin-top:9px;border-top:1px solid #17363430;padding-top:7px}
+#card summary{font-weight:bold;cursor:pointer}#card ul{padding-left:16px;margin:5px 0}#card li{margin-bottom:4px}
+#card li span{display:block;opacity:.74;font:11px monospace}
+#motion{position:absolute;inset:0;pointer-events:none}
+#fleet{border-top:1px solid #d2dcd0;padding-top:12px}
+#fleet h2{margin-bottom:1px}#fleet select{min-width:0;text-overflow:ellipsis}
+#fleet .controls{display:flex;gap:6px;margin-top:6px;align-items:center}
+#fleet .controls>*{margin:0;padding:6px 9px;font-size:13px}
+#run{min-width:89px}#trip{font-size:12px;margin-top:6px;color:#3d655a}
 </style>
 <main>
 <aside>
@@ -27,17 +36,23 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 <select id="station" aria-label="Elegir parada"><option value="">Pasajeros y mercancías</option></select>
 <form id="search"><input id="query" aria-label="Buscar por nombre, número, plano o coordenadas" placeholder="Lugar, edificio, ID o X Z"><button>Ir</button></form></div>
 <div id="card" aria-live="polite"><strong>15 localidades</strong><p>Elige una localidad o acerca el mapa y pulsa sobre una casa para ver sus plantas, habitaciones e inventario de mobiliario.</p></div>
+<div id="fleet"><h2>Tráfico · 20 vehículos</h2>
+<select id="line" aria-label="Resaltar línea"><option value="">Todas las líneas</option></select>
+<div class="controls"><button id="run">Pausar</button>
+<select id="rate" aria-label="Velocidad de reproducción"><option value="1">Tiempo real</option><option value="10" selected>10×</option><option value="40">40×</option></select></div>
+<p id="trip">Reproducción de los recorridos del juego</p></div>
 <div><h2>Capas del mapa</h2>
 <label><input type="checkbox" id="houses" checked>Edificios <b>3.407</b></label>
 <label><input type="checkbox" id="roads" checked>Carreteras y vías</label>
 <label><input type="checkbox" id="transit" checked>Paradas <b>24</b></label>
-<label><input type="checkbox" id="names" checked>Topónimos</label></div>
+<label><input type="checkbox" id="names" checked>Topónimos</label>
+<label><input type="checkbox" id="vehicles" checked>Vehículos en marcha</label></div>
 <div id="key"></div>
 <button id="home">Ver el mapa completo</button>
 <button id="print" title="8192 × 8192 píxeles, todas las capas">Descargar mapa en 8K</button>
 <footer>Geografía adaptada de <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL 1.0</a> · <a href="https://download.geofabrik.de/europe/isle-of-man.html">Geofabrik</a><br>Sur de la isla de Man · Reconstrucción ficticia</footer>
 </aside>
-<section><canvas id="map" aria-label="Cartografía de Kessel Coast"></canvas>
+<section><canvas id="map" aria-label="Cartografía de Kessel Coast"></canvas><canvas id="motion" aria-hidden="true"></canvas>
 <nav><button id="plus" aria-label="Acercar">+</button><button id="minus" aria-label="Alejar">−</button><button id="reset" aria-label="Volver al inicio">⌂</button></nav><div id="readout"></div></section>
 </main>
 <script>
@@ -73,10 +88,11 @@ function resize(){
  const f=fit?k/fit:1
  W=canvas.clientWidth;H=canvas.clientHeight
  fit=Math.min(W-16,H-16)/N;k=f*fit
- canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio;redraw()
+ canvas.width=W*devicePixelRatio;canvas.height=H*devicePixelRatio
+ $("motion").width=canvas.width;$("motion").height=canvas.height;redraw()
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
-function redraw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;paint(canvas,W,H,k,cx,cz,devicePixelRatio,false)})}
+function redraw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;paint(canvas,W,H,k,cx,cz,devicePixelRatio,false);drawTraffic()})}
 function paint(out,w,h,s,x,z,p,print){
  const c=out.getContext("2d"), scale=print?Math.max(1,w/1420):1
  c.setTransform(p,0,0,p,0,0);c.fillStyle="#d8e4df";c.fillRect(0,0,w,h)
@@ -138,10 +154,31 @@ function paint(out,w,h,s,x,z,p,print){
  }
 }
 function move(a,b,f){cx=clamp(a,0,N);cz=clamp(b,0,N);k=clamp(f,fit,Math.max(10,fit*130));redraw()}
-function reset(){selected=null;focus=null;card.innerHTML=intro;$("place").value=$("station").value=$("query").value="";move(N/2,N/2,fit)}
+function reset(){$("line").value="";selected=null;focus=null;card.innerHTML=intro;$("place").value=$("station").value=$("query").value="";move(N/2,N/2,fit)}
 function zoom(f,a=W/2,b=H/2){let n=clamp(k*f,fit,Math.max(10,fit*130));if(n===fit){move(N/2,N/2,fit);return}move(cx+(a-W/2)*(1/k-1/n),cz-(b-H/2)*(1/k-1/n),n)}
 function show(title,desc,a,b,s,extra=""){card.innerHTML="<strong>"+title+"</strong><p>"+desc+"</p><small>X "+a.toFixed(1)+" · Z "+b.toFixed(1)+extra+"</small>";focus=[a,b];selected=null;move(a,b,s)}
-function building(b){$("houses").checked=true;show(title(b)+" · "+id(b),b[7]+" plantas · "+b[8]+" estancias<br>"+b[9]+" muebles de uso · "+b[10]+" elementos fijos y puertas<br>"+b[2].toFixed(1)+" × "+b[3].toFixed(1)+" m",b[0],b[1],Math.max(k,3),"<br>"+b[11]);selected=b;focus=null}
+function building(b){$("houses").checked=true;show(title(b)+" · "+id(b),b[7]+" plantas · "+b[8]+" estancias<br>"+b[9]+" muebles de uso · "+b[10]+" elementos fijos y puertas<br>"+b[2].toFixed(1)+" × "+b[3].toFixed(1)+" m",b[0],b[1],Math.max(k,3),"<br>"+b[11]);selected=b;focus=null
+ const entries=data.rooms?.[b[11]]
+ if(!entries)return
+ const details=document.createElement("details"), summary=document.createElement("summary")
+ summary.textContent=entries.length+" estancias con acceso verificado"
+ details.append(summary)
+ const info=document.createElement("p")
+ info.textContent="Prueba de paso con puertas abiertas. Coordenadas locales en metros."
+ details.append(info)
+ const floors=new Map()
+ for(const [level,name,x,z] of entries){
+  if(!floors.has(level)){
+   const group=document.createElement("details"),title=document.createElement("summary"),list=document.createElement("ul")
+   title.textContent=level?"Planta "+level:"Planta baja";group.open=level===0
+   group.append(title,list);details.append(group);floors.set(level,list)
+  }
+  const li=document.createElement("li"),at=document.createElement("span")
+  li.textContent=name;at.textContent="X "+x.toFixed(2)+" · Z "+z.toFixed(2)
+  li.append(at);floors.get(level).append(li)
+ }
+ card.append(details)
+}
 function station(t){$("transit").checked=true;show(labels[stopIndex(t)]+" · "+t[1],"Salidas cada "+[10,15,30,60][stopIndex(t)-4]+" min de juego. En el puesto, pulsa E para viajar o enviar carga.",t[2],t[3],1.7)}
 function place(p){show(p[0],"Edificios a menos de 500 m · "+B.filter(b=>Math.hypot(b[0]-p[1],b[1]-p[2])<=500).length,p[1],p[2],Math.min(W,H)/1160)}
 $("place").onchange=e=>{if(!e.target.value)return reset();$("station").value="";place(P[+e.target.value])}
@@ -180,6 +217,13 @@ canvas.onpointercancel=e=>pointers.delete(e.pointerId)
 canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(dragged)return
 const a=cx+(e.offsetX-W/2)/k,b=cz-(e.offsetY-H/2)/k
 const dist=(t,j=0)=>Math.hypot(a-t[j],b-t[j+1])
+if(enabled("vehicles")){
+ for(const [i,line] of fleet.entries()){
+  if($("line").value!==""&&+$("line").value!==i)continue
+  const p=current(line)
+  if(Math.hypot(a-p.x,b-p.z)*k<9&&!p.stopped){$("line").value=String(i);return $("line").onchange()}
+ }
+}
 const stop=T.reduce((u,v)=>dist(u,2)<dist(v,2)?u:v)
 if(enabled("transit")&&dist(stop,2)*k<10)return station(stop)
 let nearest=null,best=9/k
@@ -190,5 +234,68 @@ if(enabled("houses"))for(const t of B){
 }
 if(nearest)return building(nearest)
 zoom(1.85,e.offsetX,e.offsetY)}
+// Only this transparent layer moves. Keep the detailed terrain and parcels cached.
+const fleet=data.traffic||[], layer=$("motion"), ink=layer.getContext("2d")
+let elapsed=60,last=0,running=true
+for(const [i,line] of fleet.entries()){
+ const label=labels[4+modes.indexOf(line.mode)]
+ $("line").add(new Option(label+" · "+line.from+" – "+line.to,i))
+}
+function current(line){
+ const {points,phase}=line,half=points.length-1,time=(elapsed+phase)%(2*half)
+ const back=time>=half,t=time%half
+ // Both terminals hold for eight seconds. Mirror only the moving part.
+ const u=back?Math.min(half,half+8-t):t,i=Math.min(half-1,Math.floor(u)),f=u-i
+ const a=points[i],b=points[i+1],d=back?-1:1
+ const x=(a[0]+(b[0]-a[0])*f)/10,z=(a[1]+(b[1]-a[1])*f)/10
+ return {x,z,angle:Math.atan2(d*(a[1]-b[1]),d*(b[0]-a[0])),stopped:t<8,back}
+}
+function drawTraffic(){
+ const d=devicePixelRatio
+ ink.setTransform(d,0,0,d,0,0);ink.clearRect(0,0,W,H)
+ if(!enabled("vehicles")){$("trip").textContent="Capa de tráfico oculta";return}
+ const X=x=>W/2+(x-cx)*k,Y=z=>H/2-(z-cz)*k
+ const selected=$("line").value
+ let caption="Reproducción de los recorridos del juego"
+ for(const [i,line] of fleet.entries()){
+  if(selected!==""&&+selected!==i)continue
+  const p=current(line),color=colors[4+modes.indexOf(line.mode)]
+  if(selected!==""){
+   ink.beginPath()
+   for(const [x,z] of line.points)ink.lineTo(X(x/10),Y(z/10))
+   ink.lineJoin="round";ink.strokeStyle="#fff9";ink.lineWidth=6;ink.stroke()
+   ink.strokeStyle=color;ink.lineWidth=3;ink.stroke()
+   caption=(p.stopped?"En "+(p.back?line.to:line.from):"Hacia "+(p.back?line.from:line.to))+" · X "+Math.round(p.x)+" · Z "+Math.round(p.z)
+  }
+  ink.save();ink.translate(X(p.x),Y(p.z));ink.rotate(p.angle)
+  const scale=selected===""?1:1.5
+  ink.scale(scale,scale);ink.beginPath()
+  if(p.stopped)ink.rect(-5,-5,10,10)
+  else{ink.moveTo(9,0);ink.lineTo(-6,6);ink.lineTo(-3,0);ink.lineTo(-6,-6);ink.closePath()}
+  ink.lineJoin="round";ink.fillStyle=color;ink.strokeStyle="white";ink.lineWidth=2
+  ink.stroke();ink.fill();ink.restore()
+ }
+ if($("trip").textContent!==caption)$("trip").textContent=caption
+}
+function animate(now){
+ if(last&&running&&enabled("vehicles"))elapsed+=Math.min(.15,(now-last)/1000)*Number($("rate").value)
+ last=now
+ if(running&&enabled("vehicles"))drawTraffic()
+ requestAnimationFrame(animate)
+}
+$("run").onclick=()=>{
+ running=!running;$("run").textContent=running?"Pausar":"Reanudar";drawTraffic()
+}
+$("line").onchange=()=>{
+ $("vehicles").checked=true
+ const route=fleet[$("line").value]
+ if(!route)return reset()
+ selected=null;focus=null;card.innerHTML=intro;$("place").value=$("station").value=""
+ const x=route.points.map(p=>p[0]/10),z=route.points.map(p=>p[1]/10)
+ const l=Math.min(...x),r=Math.max(...x),t=Math.min(...z),b=Math.max(...z)
+ move((l+r)/2,(t+b)/2,Math.min((W-100)/(r-l+160),(H-100)/(b-t+160)))
+}
 base();window.onresize=resize;resize()
+if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)$("run").onclick()
+requestAnimationFrame(animate)
 </script></html>

@@ -1,5 +1,17 @@
 # Progress log
 
+## December 17, 2026 · ASTRA 3 coastal traffic and access
+
+New Game → Kessel Coast (10 km) → World seed 20261107 → Start reproduces the compact world. Both landscapes stay on world version 3. Existing saves keep their original content IDs. The old basin retains its roads, cargo facilities and parcel layout. The scheduled vehicles and complete building census below apply to the coast.
+
+The [20 circulating vehicles](world/COVERAGE.md#kessel-coast-coast1) serve all 24 stops. Fourteen buses and four railcars follow signed segments from the production survey. A ferry and a helicopter connect the piers and landing pads. The simulation clock determines departures, braking, stops and returns, including after loading. The player renders nearby bodies. At the Gullhaven crate press E, then Board or Send. All 234 same-mode directed bookings use the separate accelerated travel and cargo service. The moving vehicles have no manual controls or onboard passenger camera.
+
+A player physics search found 3,320 unreachable rooms before the stair and furniture corrections. The new [test](world/INTERIOR_GENERATION.md#kessel-coast-verification) passed all 5,997 entrance sweeps and reached 49,137 rooms across 7,037 floors in 3,407 furnished plans. Each test uses the standing capsule just outside the building in an isolated scene with doors open. The furniture tour separately hit all 76,918 interactive volumes from prepared points. The domain suite verifies commands. These tests do not walk the streets, collect keys or navigate by keyboard to each object.
+
+The [performance comparison](performance/BENCHMARKS.md#coastal-traffic-and-interior-access) covers bounded navigation work, sparse terrain masks, map sampling, two drives and repeated district visits. Both drives kept detailed terrain at 100 m in all 24,496 moving samples and at the two stops. See the individual timings for remaining long frames and host load.
+
+The [checks](TESTING.md#kessel-coast-and-native-player) passed 499 .NET tests, eight focused Unity EditMode tests and all 20 PlayMode tests. The new ad hoc signed application is in `Builds/macOS/ASTRA3/AFTERFALL-ASTRA3-Transit-macOS.zip`. The [map exporter](../tools/geography/README.md#kessel-coast-world-version-3) combines the production survey and the optional room TSV. The local archive `Builds/Cartografia/Kessel-Coast-ASTRA3-Transit.zip` includes the interactive map, 8K overview, 27 player captures and room and travel reports. The original link at `Builds/Cartografia/Landings/Kessel-Basin-revision.html` also opens the updated map. Only the macOS player was exercised in this pass.
+
 ## December 17, 2026 · Kessel Coast for ASTRA 3
 
 Game commit 60f3713 adds a compact default to world version 3. In New Game choose Kessel Coast (10 km) and enter seed 20261107 to match the [survey](world/COVERAGE.md#kessel-coast-coast1). The 10,240 m square adapts southern Isle of Man geography from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik](https://download.geofabrik.de/europe/isle-of-man.html). The [snapshot, licence and offline generation steps](../tools/geography/README.md#kessel-coast-world-version-3) reproduce the checked-in data. The original 65,536 m world remains a separate choice. The save mapper keeps existing content IDs, including unvisited parcels. The same engine generates and exports both maps.

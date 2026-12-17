@@ -87,7 +87,13 @@ namespace Afterfall.Domain.World
 
         private void EnsureBiomeGrid()
         {
-            if (_mapDensity != null) return;
+            // The Parallel.For delegate captures this. Even a cache hit used to
+            // allocate its display class on every pixel on Mono and IL2CPP.
+            if (System.Threading.Volatile.Read(ref _mapDensity) == null) BuildBiomeGrid();
+        }
+
+        private void BuildBiomeGrid()
+        {
             lock (_biomeLock)
             {
                 if (_mapDensity != null) return;

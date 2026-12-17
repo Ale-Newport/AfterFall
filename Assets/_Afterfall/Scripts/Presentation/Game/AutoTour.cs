@@ -1493,19 +1493,31 @@ namespace Afterfall.Presentation
         }
 
         private List<float> _wallFrames;
-        private double _lastWallFrame;
+        private double _lastWallFrame, _lateFrame;
+        private float _longestUpdate, _longestRemainder;
+
+        private void LateUpdate()
+        {
+            if (_wallFrames != null) _lateFrame = Time.realtimeSinceStartupAsDouble;
+        }
 
         private void BeginFrameSample(List<float> samples)
         {
             _wallFrames = samples;
             _lastWallFrame = double.NaN;
+            _longestUpdate = _longestRemainder = 0;
         }
 
         private void Update()
         {
             if (_wallFrames == null) return;
             double now = Time.realtimeSinceStartupAsDouble;
-            if (!double.IsNaN(_lastWallFrame)) _wallFrames.Add((float)((now - _lastWallFrame) * 1000.0));
+            if (!double.IsNaN(_lastWallFrame))
+            {
+                _wallFrames.Add((float)((now - _lastWallFrame) * 1000.0));
+                _longestUpdate = Mathf.Max(_longestUpdate, (float)((_lateFrame - _lastWallFrame) * 1000.0));
+                _longestRemainder = Mathf.Max(_longestRemainder, (float)((now - _lateFrame) * 1000.0));
+            }
             _lastWallFrame = now;
         }
 
@@ -1538,6 +1550,7 @@ namespace Afterfall.Presentation
             _wallFrames = null;
             ms.Sort();
             if (ms.Count == 0) yield break;
+            Line($"Frame peaks at {label} · Update to LateUpdate {_longestUpdate:F2} ms, LateUpdate to next Update {_longestRemainder:F2} ms");
             // Each interval spans two Update calls, including frames spent waiting on the render thread.
             float fps = ms.Count / Mathf.Max(0.001f, Time.realtimeSinceStartup - start);
             Line($"Wall frame time at {label}: avg {ms.Average():0.0} ms, p95 {ms[(int)(ms.Count * 0.95f)]:0.0} ms, p50 {ms[ms.Count / 2]:0.0} ms, p99 {ms[(int)(ms.Count * 0.99f)]:0.0} ms, worst {ms[ms.Count - 1]:0.0} ms over {ms.Count} frames ({fps:0} fps by the clock)");

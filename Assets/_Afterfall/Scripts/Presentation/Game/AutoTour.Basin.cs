@@ -35,11 +35,16 @@ namespace Afterfall.Presentation
             WorldLayout l = s.World.Layout;
             s.Threats.SpawningEnabled = false;
             s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
-            SkipTo(gc, 15.5);
+            bool traffic = coast && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-fleet") >= 0;
+            SkipTo(gc, traffic ? 9.0 : 15.5);
             if (coast)
             {
                 Check(l.Size == 10240 && gc.NavReady, $"Coastal world playable after {loaded:F1} s, navigation ready {gc.NavReady}");
-                if (driveOnly) yield return CoastDrive(gc);
+                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-rooms") >= 0)
+                    yield return CoastalRooms(gc);
+                else if (traffic)
+                    yield return FollowTraffic(gc);
+                else if (driveOnly) yield return CoastDrive(gc);
                 else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-fittings") >= 0)
                     yield return InspectCoastColliders(l);
                 else yield return CoastServices(gc);
@@ -836,6 +841,48 @@ namespace Afterfall.Presentation
                     }
                 }
             Check(buildings == 3407 && total == 76918 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
+        }
+
+        private IEnumerator FollowTraffic(GameController gc)
+        {
+            var s = gc.Session;
+            var lines = ((BasinWorld)s.World.Layout.Chunks).Lines;
+            Check(gc.Fleet != null && gc.Fleet.Vehicles.Length == 20, "All coastal shuttles present");
+            foreach (string mode in new[] { "Rail", "Air", "Bus", "Ferry" })
+            {
+                int i = 0;
+                while (lines[i].From.Mode != mode) i++;
+                var line = lines[i];
+                RemoveZombies(gc);
+                yield return gc.TeleportTo(line.From.Arrival.ToUnity(), line.Key, false, P(60));
+                // Skip to daylight departure in this disposable tour only. Motion
+                // below is measured over normal simulation frames, with no skips.
+                double cycle = line.HalfPeriod * 2;
+                double advance = (11 - (s.Now + line.Phase) % cycle + cycle) % cycle;
+                s.World.Clock.Advance(advance);
+                yield return Seconds(.5f);
+                Transform vehicle = gc.Fleet.Body(i);
+                Check(vehicle != null && vehicle.gameObject.activeInHierarchy, "Loaded " + line.Key);
+                if (vehicle == null) continue;
+                var before = vehicle.position.ToWorld();
+                var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+                brain.enabled = false;
+                var camera = gc.CameraRig.Camera.transform;
+                float until = Time.realtimeSinceStartup + 1.6f;
+                while (Time.realtimeSinceStartup < until)
+                {
+                    Vector3 target = vehicle.position + Vector3.up * 1.6f;
+                    camera.position = target + vehicle.right * (mode == "Bus" ? 7 : 13) +
+                        vehicle.forward * (mode == "Bus" ? 6 : 11) + Vector3.up * (mode == "Air" ? 1 : 4);
+                    camera.LookAt(target);
+                    yield return null;
+                }
+                float moved = Vector3.Distance(before, vehicle.position.ToWorld());
+                Check(moved > 1 && (gc.Fleet.Vehicles[i].Position.ToUnity() - vehicle.position).magnitude < .1f,
+                    $"{line.Key} moved {moved:F1} m with the simulation clock");
+                yield return Capture("moving_" + mode);
+                brain.enabled = true;
+            }
         }
 
         private IEnumerator CoastServices(GameController gc)

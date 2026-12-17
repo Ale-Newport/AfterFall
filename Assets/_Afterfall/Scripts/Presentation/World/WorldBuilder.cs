@@ -64,6 +64,21 @@ namespace Afterfall.Presentation
             int res = Mathf.RoundToInt(TileSize / hf.CellSize) + 1;
             int gx0 = Mathf.RoundToInt(tx * TileSize / hf.CellSize), gz0 = Mathf.RoundToInt(tz * TileSize / hf.CellSize);
             var heights = reuse != null && reuse.GetLength(0) == res ? reuse : new float[res, res];
+            if (hf is TiledHeightField tiles && res == TiledHeightField.TileCells + 1)
+            {
+                // The interior is contiguous. Keep the canonical shared-edge
+                // samples without switching tile cache keys twice on every row.
+                var source = tiles.Tile(tx, tz);
+                for (int z = 0; z < res - 1; z++)
+                {
+                    for (int x = 0; x < res - 1; x++)
+                        heights[z, x] = source[z * res + x] / hf.MaxHeight;
+                    heights[z, res - 1] = hf.Get(gx0 + res - 1, gz0 + z) / hf.MaxHeight;
+                }
+                for (int x = 0; x < res; x++)
+                    heights[res - 1, x] = hf.Get(gx0 + x, gz0 + res - 1) / hf.MaxHeight;
+                return heights;
+            }
             for (int z = 0; z < res; z++)
                 for (int x = 0; x < res; x++)
                     heights[z, x] = hf.Get(gx0 + x, gz0 + z) / hf.MaxHeight;
@@ -128,6 +143,7 @@ namespace Afterfall.Presentation
             go.transform.localPosition = new Vector3(tx * TileSize, 0f, tz * TileSize);
             go.layer = Layers.Terrain;
             Terrain t = go.GetComponent<Terrain>();
+            t.allowAutoConnect = false; // Neighbours are managed by TerrainStreamer.
             t.materialTemplate = TerrainMaterial();
             t.heightmapPixelError = 3f;
             t.basemapDistance = 240f;
@@ -245,40 +261,85 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Soft masks stamped around objects on the ground, at splat resolution.</summary>
-        private sealed class Stamps
+        private sealed class Stamps : IDisposable
         {
+            // Pack 64 x 64 texels in each page. Most masks cover only a few
+            // parcels. An untouched page represents all zeroes without an array.
+            public sealed class Mask
+            {
+                private readonly float[][] _pages;
+                private readonly GroundWeights.Pool _pool;
+
+                public Mask(int count, GroundWeights.Pool pool)
+                {
+                    _pages = new float[count][];
+                    _pool = pool;
+                }
+
+                public float this[int i]
+                {
+                    get => _pages[i >> 12]?[i & 4095] ?? 0;
+                    set
+                    {
+                        var page = _pages[i >> 12] ??= _pool?.RentMask() ?? new float[4096];
+                        page[i & 4095] = value;
+                    }
+                }
+
+                public void Release()
+                {
+                    if (_pool == null) return;
+                    foreach (var page in _pages)
+                        if (page != null) _pool.ReturnMask(page);
+                }
+            }
+
             public readonly int Res;
             public readonly float Cell, X0, Z0;
-            public readonly float[] Forest, Dirt, Gravel, Rock, Asphalt, Grass;
+            public readonly Mask Forest, Dirt, Gravel, Rock, Asphalt, Grass;
 
-            public Stamps(int res, float x0, float z0, float size)
+            public Stamps(int res, float x0, float z0, float size, GroundWeights.Pool pool)
             {
                 Res = res;
                 X0 = x0;
                 Z0 = z0;
                 Cell = size / (res - 1);
-                Forest = new float[res * res];
-                Dirt = new float[res * res];
-                Gravel = new float[res * res];
-                Rock = new float[res * res];
-                Asphalt = new float[res * res];
-                Grass = new float[res * res];
+                int count = (res >> 6) * (res >> 6);
+                Forest = new Mask(count, pool);
+                Dirt = new Mask(count, pool);
+                Gravel = new Mask(count, pool);
+                Rock = new Mask(count, pool);
+                Asphalt = new Mask(count, pool);
+                Grass = new Mask(count, pool);
+            }
+
+            public int Index(int x, int z) =>
+                (((z >> 6) * (Res >> 6) + (x >> 6)) << 12) | ((z & 63) << 6) | (x & 63);
+
+            public void Dispose()
+            {
+                Forest.Release();
+                Dirt.Release();
+                Gravel.Release();
+                Rock.Release();
+                Asphalt.Release();
+                Grass.Release();
             }
 
             /// <summary>Max-blends a soft disc: full inside <paramref name="inner"/>, fading out to <paramref name="outer"/>.</summary>
-            public void Disc(float[] mask, float cx, float cz, float inner, float outer, float strength, int seed)
+            public void Disc(Mask mask, float cx, float cz, float inner, float outer, float strength, int seed)
             {
                 Rect(mask, cx, cz, 0f, 0f, 0f, inner, outer, strength, seed);
             }
 
             /// <summary>Like <see cref="Rect"/> with a crisper, less ragged edge (paving).</summary>
-            public void Paved(float[] mask, float cx, float cz, float hx, float hz, float yaw, float inner, float outer, float strength, int seed)
+            public void Paved(Mask mask, float cx, float cz, float hx, float hz, float yaw, float inner, float outer, float strength, int seed)
             {
                 Rect(mask, cx, cz, hx, hz, yaw, inner, outer, strength, seed, 0.06f);
             }
 
             /// <summary>Max-blends a soft rounded rectangle (half extents, yaw in degrees) widened by <paramref name="inner"/> and fading to <paramref name="outer"/>.</summary>
-            public void Rect(float[] mask, float cx, float cz, float hx, float hz, float yaw, float inner, float outer, float strength, int seed, float rough = 0.25f)
+            public void Rect(Mask mask, float cx, float cz, float hx, float hz, float yaw, float inner, float outer, float strength, int seed, float rough = 0.25f)
             {
                 float reach = Mathf.Sqrt(hx * hx + hz * hz) + outer + 1f;
                 int x0 = Mathf.Max(0, Mathf.FloorToInt((cx - reach - X0) / Cell)), x1 = Mathf.Min(Res - 1, Mathf.CeilToInt((cx + reach - X0) / Cell));
@@ -294,7 +355,7 @@ namespace Afterfall.Presentation
                         float d = Mathf.Sqrt(Mathf.Max(lx, 0f) * Mathf.Max(lx, 0f) + Mathf.Max(lz, 0f) * Mathf.Max(lz, 0f));
                         d += Noise.Value(seed, x * Cell * 0.9f, z * Cell * 0.9f) * outer * rough;
                         float w = Mathf.Clamp01((outer - d) / Mathf.Max(0.01f, outer - inner)) * strength;
-                        int i = z * Res + x;
+                        int i = Index(x, z);
                         if (w > mask[i]) mask[i] = w;
                     }
                 }
@@ -304,9 +365,9 @@ namespace Afterfall.Presentation
         private static bool Near(float x, float z, float x0, float z0, float size, float margin) =>
             x >= x0 - margin && z >= z0 - margin && x <= x0 + size + margin && z <= z0 + size + margin;
 
-        private static Stamps BuildStamps(TileFeatures f, int seed, float ox, float oz, float size, int resolution)
+        private static Stamps BuildStamps(TileFeatures f, int seed, float ox, float oz, float size, int resolution, GroundWeights.Pool pool)
         {
-            var s = new Stamps(resolution, ox, oz, size);
+            var s = new Stamps(resolution, ox, oz, size, pool);
             foreach (NodeSeed n in f.Nodes)
             {
                 float x = n.Position.X, z = n.Position.Z, k = n.Scale;
@@ -496,7 +557,7 @@ namespace Afterfall.Presentation
             int layers = hasPavements ? RoadPaintLayer + 1 : TerrainSurfaces.Count;
             var map = new GroundWeights(res, layers, ox, oz, size, pool);
             float cell = size / (res - 1);
-            Stamps stamps = BuildStamps(features, seed, ox, oz, size, res);
+            using Stamps stamps = BuildStamps(features, seed, ox, oz, size, res, pool);
             // Bucket by each road's influence. A wide airport apron must not enlarge every lane's bucket.
             const int block = 16;
             int across = (res + block - 1) / block;
@@ -557,7 +618,7 @@ namespace Afterfall.Presentation
             // Shores follow the nearest river or lake; the valley lake uses the water line.
             layout.WaterNear(x, z, 8f, out float water);
             bool region = layout.Version >= 2;
-            int si = sz * stamps.Res + sx;
+            int si = stamps.Index(sx, sz);
 
             // Natural ground: meadow, drying out in broad patches, higher up and on the slopes.
             w[TerrainSurfaces.Meadow] = 1f;
@@ -956,6 +1017,28 @@ namespace Afterfall.Presentation
         // Workers overwrite every channel, every height and every texel before publication.
         public sealed class Pool
         {
+            // Scratch belongs to this world. Keep at most 16 MiB of idle pages,
+            // and never hand another worker an uncleared mask.
+            private readonly Stack<float[]> _masks = new Stack<float[]>();
+
+            internal float[] RentMask()
+            {
+                float[] page;
+                lock (_masks)
+                {
+                    if (_masks.Count == 0) return null;
+                    page = _masks.Pop();
+                }
+                Array.Clear(page, 0, page.Length);
+                return page;
+            }
+
+            internal void ReturnMask(float[] page)
+            {
+                lock (_masks)
+                    if (_masks.Count < 1024) _masks.Push(page);
+            }
+
             private readonly List<GroundWeights> _spares = new List<GroundWeights>(2);
 
             internal GroundWeights Rent(int resolution, int layers)

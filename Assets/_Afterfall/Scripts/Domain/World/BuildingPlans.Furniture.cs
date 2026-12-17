@@ -104,6 +104,12 @@ namespace Afterfall.Domain.World
                             box.Z + box.HalfZ >= room.Z0 && box.Z - box.HalfZ <= room.Z1) _solids.Add(box);
                     }
                 }
+                // In deep south-facing flats the dining table can trap a person
+                // behind the open leaf. Leave a turning space past the end of
+                // its swing, keeping the same fittings and persistence keys.
+                if (plan.Coastal && room.Function == "living kitchen" && room.Z1 < 0 &&
+                    room.X1 - room.X0 < 4.1f && room.Z1 - room.Z0 > 7f)
+                    _standing.Add(new FurnitureBox(room.X0 + 1.55f, room.Z1 - 1.4f, 1.1f, 2.8f));
                 _firstBody = _solids.Count;
             }
 

@@ -13,10 +13,15 @@ uv venv --python 3.12 Logs/coast/env
 uv pip install --python Logs/coast/env/bin/python -r tools/geography/coast/requirements.txt
 Logs/coast/env/bin/python tools/geography/coast/compile.py tools/geography/coast/south.json.gz Logs/coast/rebuilt.cs
 cmp Logs/coast/rebuilt.cs Assets/_Afterfall/Scripts/Domain/World/CoastGeography.cs
+Logs/coast/env/bin/python tools/geography/coast/routes.py
 dotnet run -c Release --project tools/dotnet/ArtPreview -- coast Logs/coast 20261107
 Logs/coast/env/bin/python tools/geography/coast/check.py Logs/coast/coast.json
 python3 tools/geography/coast/publish.py Logs/coast/coast.json Builds/Cartografia/Costa/Kessel-Coast.html
 ```
+
+The route compiler reads the committed geography and rewrites `CoastLines.cs`. The bus and rail links span the stations in each mode, using shortest paths on paved roads or rails. Signed indices point to production segments. The departure search checks spacing every half second over a shared 48-minute cycle. Ferry waypoints skirt the headland. The flight connects the two marked pads. The offline viewer interpolates one-second position samples from the game. It does not read a live save. Select a line, click a moving arrow, or pause and change playback speed.
+
+After the [room tour](../../docs/TESTING.md#kessel-coast-and-native-player), optionally append `Logs/coast/rooms/routes.tsv` to the publish command to include the room-by-room evidence. The publisher rejects missing and duplicate room indices or zero-step routes.
 
 The viewer works offline. Choose a locality or dispatch stop, search for a building by row number or plan ID, or enter two space-separated metre coordinates. The 8K button redraws all layers into an 8,192 × 8,192 PNG including the attribution. A 2D canvas of that size needs at least 256 MiB for pixels. A device with a smaller canvas limit can use the interactive map or the pre-rendered file.
 

@@ -6,6 +6,8 @@ The compact geography is the first selection on the new game screen. Both it and
 
 Gullhaven, Saltcombe, Greater Millbrook and Kesselmouth share the southern plain. Service buildings also stand in secondary settlements. Terrain grades, reservoirs and tree cover occupy the northern half. Service desks support timed journeys and shipments between stops on the same network. The original basin keeps its freight lockers, roads and settlements.
 
+Twenty scheduled vehicles now circulate on the coast. The simulator positions them from saved world time and the player creates nearby bodies on demand. Booking a trip still advances time at the dispatch desk. With seed 20261107 a standing capsule reached 49,137 rooms from outside the 3,407 furnished buildings in isolated physics scenes. See the [access criteria](INTERIOR_GENERATION.md#kessel-coast-verification) and [performance logs](../performance/BENCHMARKS.md#coastal-traffic-and-interior-access). The historical regional ledgers below refer to the original basin.
+
 The [coastal player run](../performance/BENCHMARKS.md#kessel-coast-december-17) covers the timetable, a passenger and a shipment per mode, an in-memory save round trip and a coastal drive. Buses depart every ten game minutes, rail every fifteen, ferry every thirty and air every hour. Full lockers retain incoming manifests. Unvisited lockers do not force their destination to load. Journeys advance game time and check the destination terrain. Continuous vehicle motion on the transport networks and exhaustive walks to every piece of furniture are outside the verified coverage.
 
 ## Original reconstruction

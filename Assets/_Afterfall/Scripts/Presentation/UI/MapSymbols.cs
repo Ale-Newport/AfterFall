@@ -54,6 +54,19 @@ namespace Afterfall.Presentation.UI
                 into.Add(new MapSymbol { Kind = MapSymbolKind.Settlement, X = home.X, Z = home.Z, Label = "Your settlement" });
             foreach (ColonistState c in w.Colonists.Values)
                 if (c.Recruited && !c.Vitals.IsDead) into.Add(new MapSymbol { Kind = MapSymbolKind.Survivor, X = c.Position.X, Z = c.Position.Z, Label = c.Name, Ref = c.Id });
+            if (gc.Fleet != null && w.Layout.Chunks is BasinWorld coast)
+                for (int i = 0; i < coast.Lines.Count; i++)
+                {
+                    var v = gc.Fleet.Vehicles[i];
+                    TransitLine line = coast.Lines[i];
+                    if (!revealAll && !w.Exploration.DiscoveredPois.Contains(line.From.Key) &&
+                        !w.Exploration.DiscoveredPois.Contains(line.To.Key) && Vec3.DistanceXZ(v.Position, w.Player.Position) > 150) continue;
+                    into.Add(new MapSymbol
+                    {
+                        Kind = MapSymbolKind.Vehicle, X = v.Position.X, Z = v.Position.Z, Heading = v.Yaw,
+                        Label = $"{line.From.Mode} · {line.From.Name} – {line.To.Name}"
+                    });
+                }
             foreach (Afterfall.Domain.Vehicles.VehicleState v in w.Vehicles.Values)
             {
                 // Only vehicles the survivor knows about: ones they have been in, inspected or claimed.

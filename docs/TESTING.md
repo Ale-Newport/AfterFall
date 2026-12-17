@@ -383,17 +383,23 @@ run_coast_check() {
 }
 run_coast_check final-trip -afterfall-tour-coast
 run_coast_check fit -afterfall-tour-coast -afterfall-tour-fittings
+run_coast_check rooms -afterfall-tour-coast -afterfall-tour-rooms
+run_coast_check traffic -afterfall-tour-coast -afterfall-tour-fleet
 run_coast_check drive -afterfall-tour-coast -afterfall-tour-drive
 run_coast_check legacy -afterfall-tour-drive
 run_coast_check stress -afterfall-tour-atlas -afterfall-tour-extremes \
     'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
 ```
 
-Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first three commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
+Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first five player commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
+
+The room tour writes `rooms/routes.tsv`. Check the positive step count for each plan and room index and the final count of outside entrances. Positions in the last two columns are local metres. The test uses the standing capsule and open doors in an isolated PhysX scene. The fitting tour separately probes the collider of every interactive furnishing. See [interior verification](world/INTERIOR_GENERATION.md#kessel-coast-verification).
+
+The fleet tour starts at 09:00, moves the test character to each dispatch point and advances the disposable simulation clock to a departure. It then samples the active vehicle body for 1.6 seconds of normal frames, compares world and scene positions and saves four screenshots. The route test in CoastTests covers all 20 lines and save recovery. The timetable test covers all 234 directed passenger and freight bookings. Those bookings use the dispatch desk and advance the clock. They do not depend on hitting a passing vehicle.
 
 For manual testing, choose Kessel Coast and seed 20261107. At the Gullhaven dispatch crate press E, load an item, then use Send next to a destination. Save before departure, reopen the save, then board the same service on foot. Check the arrival locker. Repeat with a full destination crate and free a slot after arrival. The pending item should transfer only once. The automated transport tour calls the station view, dispatch and travel commands and round-trips the save in memory. It does not click through a manual save slot.
 
-To assemble a local comparison sheet, place the earlier Millbrook and district captures under `Logs/links-recovery-drive` and `Logs/links-recovery-stress` and run `python3 tools/geography/coast/evidence.py Logs/coast Builds/Cartografia/Costa Logs` after the five tours and cartographic export. Omit the last argument if earlier captures are unavailable. Place the optional 8K image beside the interactive map as `Kessel-Coast-8K.png`. See [observations and limits](performance/BENCHMARKS.md#kessel-coast-december-17).
+To assemble a local comparison sheet, place the earlier Millbrook and district captures under `Logs/links-recovery-drive` and `Logs/links-recovery-stress` and run `python3 tools/geography/coast/evidence.py Logs/coast Builds/Cartografia/Costa Logs` after the tours and cartographic export. Omit the last argument if earlier captures are unavailable. Place the optional 8K image beside the interactive map as `Kessel-Coast-8K.png`. See [observations and limits](performance/BENCHMARKS.md#coastal-traffic-and-interior-access).
 
 ### Diagnosing the district loop
 
@@ -416,5 +422,7 @@ run_coast_check normal -afterfall-tour-game-timing -afterfall-tour-atlas -afterf
 run_coast_check unlimited -afterfall-tour-atlas -afterfall-tour-extremes \
     'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
 ```
+
+To repeat with the packaged build, set `player="$PWD/Builds/macOS/ASTRA3/AFTERFALL.app/Contents/MacOS/AFTERFALL"` in the same shell. Use `confirmnormal` and `confirmstress` as the output names for the second pair. Run the evidence exporter afterwards to include their individual reports. The frame peak line records the longest Update to LateUpdate and LateUpdate to next Update intervals independently. The two maxima may belong to different frames.
 
 The Atlas line reports the effective VSync and target frame rate. Streaming lines show the current resident terrain and painting counts at the end of each interval, the change in `GC.CollectionCount(0)` during sampling and the cumulative floor peak. Collection counts are runtime counters, not measurements of pause length or bytes reclaimed.

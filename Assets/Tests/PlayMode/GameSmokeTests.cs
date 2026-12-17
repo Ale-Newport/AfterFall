@@ -54,6 +54,32 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void CancelledPaintLeavesNoResidueAtPageEdges()
+        {
+            var layout = WorldGenerator.Generate(20261107, 3, coast: true);
+            var pool = new GroundWeights.Pool();
+            var old = new WorldBuilder.TileFeatures { Segments = System.Array.Empty<WorldBuilder.Segment>() };
+            var next = new WorldBuilder.TileFeatures { Segments = System.Array.Empty<WorldBuilder.Segment>() };
+            // The first stamp straddles four pages. The next paint must clear
+            // all rented pages, including texels outside its own footprint.
+            old.Freight.Add(new Afterfall.Core.Vec3(1088, 0, 3648));
+            next.Freight.Add(new Afterfall.Core.Vec3(1090, 0, 3650));
+            int checks = 0;
+            Assert.IsNull(WorldBuilder.PaintSplat(layout, 20261107, 1024, 3584, 512, old,
+                false, pool, () => ++checks > 3));
+            var reused = WorldBuilder.PaintSplat(layout, 20261107, 1024, 3584, 512, next, false, pool);
+            var fresh = WorldBuilder.PaintSplat(layout, 20261107, 1024, 3584, 512, next, false);
+            float[] a = new float[reused.Layers], b = new float[fresh.Layers];
+            for (int z = 3638; z <= 3658; z++)
+                for (int x = 1078; x <= 1098; x++)
+                {
+                    reused.Sample(x, z, a);
+                    fresh.Sample(x, z, b);
+                    CollectionAssert.AreEqual(b, a);
+                }
+        }
+
+        [Test]
         public void VehicleTerrainQueueFollowsTravelBeforeNearbyScenery()
         {
             Vector3 car = new Vector3(513, 85, 513);

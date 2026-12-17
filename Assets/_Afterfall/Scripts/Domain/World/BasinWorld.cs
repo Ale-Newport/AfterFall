@@ -556,28 +556,28 @@ namespace Afterfall.Domain.World
         private const int MapGridRes = 1025;
         private readonly object _mapLock = new object();
 
+        // Keep delegate creation off the rasterizer's hot path.
+        private float[] BuildMapGrid()
+        {
+            lock (_mapLock)
+            {
+                if (_mapGrid != null) return _mapGrid;
+                var grid = new float[MapGridRes * MapGridRes];
+                float cell = WorldSize / (MapGridRes - 1);
+                System.Threading.Tasks.Parallel.For(0, MapGridRes, zi =>
+                {
+                    for (int xi = 0; xi < MapGridRes; xi++) grid[zi * MapGridRes + xi] = CoarseHeight(xi * cell, zi * cell);
+                });
+                Volatile.Write(ref _mapGrid, grid);
+                return grid;
+            }
+        }
+
         /// <summary>Coarse heights on a 64 m grid for the world map (made once, on first use, ~1 s on a worker).</summary>
         public float MapHeight(float x, float z)
         {
             if (IsCoast) return _coast.Height(x, z);
-            float[] g = _mapGrid;
-            if (g == null)
-            {
-                lock (_mapLock)
-                {
-                    if (_mapGrid == null)
-                    {
-                        var grid = new float[MapGridRes * MapGridRes];
-                        float cell = WorldSize / (MapGridRes - 1);
-                        System.Threading.Tasks.Parallel.For(0, MapGridRes, zi =>
-                        {
-                            for (int xi = 0; xi < MapGridRes; xi++) grid[zi * MapGridRes + xi] = CoarseHeight(xi * cell, zi * cell);
-                        });
-                        Volatile.Write(ref _mapGrid, grid);
-                    }
-                    g = _mapGrid;
-                }
-            }
+            float[] g = Volatile.Read(ref _mapGrid) ?? BuildMapGrid();
             float c = WorldSize / (MapGridRes - 1);
             float fx = Math.Max(0f, Math.Min(MapGridRes - 1.001f, x / c)), fz = Math.Max(0f, Math.Min(MapGridRes - 1.001f, z / c));
             int ix = (int)fx, iz = (int)fz;

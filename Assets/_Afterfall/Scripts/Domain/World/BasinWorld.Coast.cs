@@ -148,6 +148,7 @@ namespace Afterfall.Domain.World
                 _stops.Add(stop);
                 _layout.Pois.Add(new PoiInfo { Id = stop.Key, Center = stop.Position, Kind = "station", Name = s.Name + " · " + s.Mode, Radius = 12, Risk = "Low", Description = "Passengers and cargo" });
             }
+            PlanLines();
             _layout.PlayerSpawn = _stops[0].Arrival;
             foreach (var edge in _coast.Roads)
             {

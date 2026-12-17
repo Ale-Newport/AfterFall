@@ -81,8 +81,21 @@ internal static class CoastSurvey
                 var b = basin.MapBiome(x * 8, z * 8);
                 field[z * 1281 + x] = (byte)(world.CoarseWaterAt(x * 8, z * 8, out _) ? 0 : b.Forest > .5f ? 1 : b.City > 0 ? 2 : 3 + h);
             }
-        var totals = new { seed, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = keys.Count, issues = issues.Count, kinds, fittings };
-        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field }));
+        // Sample production motion once per second for the self-contained viewer.
+        // The return leg traverses these positions in the opposite order.
+        var traffic = basin.Lines.Select(line =>
+        {
+            var vehicle = line.CreateVehicle();
+            var points = new List<int[]>();
+            for (int t = 0; t <= line.HalfPeriod; t++)
+            {
+                line.Locate(2 * line.HalfPeriod - line.Phase + t, vehicle);
+                points.Add(new[] { (int)Math.Round(vehicle.Position.X * 10), (int)Math.Round(vehicle.Position.Z * 10) });
+            }
+            return new { mode = line.From.Mode, from = line.From.Name, to = line.To.Name, phase = line.Phase, points };
+        }).ToList();
+        var totals = new { seed, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = keys.Count, issues = issues.Count, kinds, fittings };
+        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(dir, "counts.json"), counts);

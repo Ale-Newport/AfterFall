@@ -27,6 +27,23 @@ namespace Afterfall.Tests.EditMode
             return new System.WeakReference(layout.Height);
         }
 
+#if !UNITY_5_3_OR_NEWER
+        [Test]
+        public void WarmBasinMapSamplesAllocateNoPerPixelState()
+        {
+            var basin = (BasinWorld)WorldGenerator.Generate(20261107, 3, 3).Chunks;
+            float Sample(int x, int z) => basin.MapHeight(x, z) + basin.MapBiome(x, z).City + basin.MapDensity(x, z);
+            float total = Sample(40000, 28000);
+            long start = System.GC.GetAllocatedBytesForCurrentThread();
+            for (int z = 28000; z < 28128; z++)
+                for (int x = 40000; x < 40128; x++)
+                    total += Sample(x, z);
+            long cost = System.GC.GetAllocatedBytesForCurrentThread() - start;
+            Assert.Greater(total, 0);
+            Assert.Less(cost, 1024, "Map queries allocated inside the sample loop");
+        }
+#endif
+
         [Test]
         public void LastSampleDoesNotRootThePreviousWorld()
         {
@@ -35,6 +52,68 @@ namespace Afterfall.Tests.EditMode
             System.GC.WaitForPendingFinalizers();
             System.GC.Collect();
             Assert.IsFalse(old.IsAlive);
+        }
+
+        [Test]
+        public void ShuttlesVisitEveryStopAndResumeOnTheirOwnNetwork()
+        {
+            var g = Start();
+            var layout = g.World.Layout;
+            var basin = (BasinWorld)layout.Chunks;
+            g.World.Clock.Advance(1324.75);
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(g.World, "traffic", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            var routes = ((BasinWorld)loaded.Layout.Chunks).Lines;
+            Assert.AreEqual(20, basin.Lines.Count);
+            Assert.AreEqual(20, routes.Select(l => l.Key).Distinct().Count());
+            CollectionAssert.AreEquivalent(basin.Stops, basin.Lines.SelectMany(l => new[] { l.From, l.To }).Distinct());
+            foreach (var line in basin.Lines)
+            {
+                var v = line.CreateVehicle();
+                var next = routes.Single(r => r.Key == v.SeedKey);
+                var copy = next.CreateVehicle();
+                line.Locate(g.Now, v);
+                next.Locate(loaded.Clock.ElapsedSeconds, copy);
+                Assert.AreEqual(v.Position, copy.Position);
+                Assert.AreEqual(v.Yaw, copy.Yaw);
+                Assert.AreEqual(line.From.Mode, line.To.Mode);
+                double start = line.HalfPeriod * 2 - line.Phase;
+                line.Locate(start, v);
+                var a = v.Position;
+                line.Locate(start + 7, v);
+                Assert.AreEqual(a, v.Position);
+                line.Locate(start + line.HalfPeriod, v);
+                Assert.Less(Vec3.DistanceXZ(v.Position, line.To.Position), line.From.Mode == "Ferry" ? 55 : 40, line.Key);
+                Assert.Less(Vec3.DistanceXZ(a, line.From.Position), line.From.Mode == "Ferry" ? 55 : 40, line.Key);
+                Assert.Greater(Vec3.DistanceXZ(v.Position, a), 500);
+                line.Locate(start + 2 * line.HalfPeriod, v);
+                Assert.AreEqual(a, v.Position);
+                Vec3 last = a;
+                for (int i = 1; i <= line.HalfPeriod * 2; i++)
+                {
+                    line.Locate(start + i * .5, v);
+                    var p = v.Position;
+                    Assert.Less(Vec3.DistanceXZ(p, last), 21, line.Key);
+                    Assert.IsTrue(layout.IsInsideMap(p.X, p.Z), line.Key);
+                    last = p;
+                    if (line.From.Mode == "Ferry")
+                    {
+                        Assert.IsTrue(layout.CoarseWaterAt(p.X, p.Z, out float level), line.Key);
+                        Assert.AreEqual(level, p.Y, .01f);
+                    }
+                    else if (line.From.Mode == "Air")
+                    {
+                        Assert.GreaterOrEqual(p.Y + .05f, basin.CoarseHeight(p.X, p.Z), line.Key);
+                    }
+                    else if (i % 10 == 0)
+                    {
+                        bool rail = line.From.Mode == "Rail";
+                        Assert.IsTrue(layout.Roads.Any(r => r.Rail == rail && !r.FootOnly &&
+                            WorldLayout.DistanceToSegmentXZ(p.X, p.Z, r.Points[0], r.Points[1], out _) < .01f), line.Key);
+                    }
+                }
+            }
         }
 
         [Test]

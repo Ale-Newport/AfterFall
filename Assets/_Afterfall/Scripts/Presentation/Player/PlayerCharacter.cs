@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
         public const float CrouchSpeed = 1.7f;
         public const float JumpHeight = 1.05f;
         public const float Gravity = -22f;
-        private const float StandHeight = 1.8f;
+        internal const float StandHeight = 1.8f, BodyRadius = .35f;
         private const float CrouchHeight = 1.15f;
 
         private GameController _gc;
@@ -95,7 +95,7 @@ namespace Afterfall.Presentation
             go.transform.SetPositionAndRotation(position, Quaternion.Euler(0, yaw, 0));
             var cc = go.AddComponent<CharacterController>();
             cc.height = StandHeight;
-            cc.radius = 0.35f;
+            cc.radius = BodyRadius;
             cc.center = new Vector3(0, StandHeight * 0.5f, 0);
             cc.slopeLimit = 50f;
             cc.stepOffset = 0.45f;

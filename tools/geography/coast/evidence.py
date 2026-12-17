@@ -50,6 +50,30 @@ def report(folder, label):
     parts.append(f'<a href="Capturas/{name}">{escape(label)}</a> &nbsp; ')
 
 
+if (runs / "traffic").is_dir():
+    parts.append("<h2>Vehículos en circulación</h2><section>")
+    for mode, label in [
+        ("Bus", "Autobús de Gullhaven a Harrowgate"),
+        ("Rail", "Tren de Gullhaven a Ashford"),
+        ("Ferry", "Ferri de Saltcombe a Kesselmouth"),
+        ("Air", "Helicóptero de Greater Millbrook a Gullhaven"),
+    ]:
+        capture(runs / "traffic", "moving_" + mode, label)
+    parts.append("</section><p>")
+    report(runs / "traffic", "Movimiento de los cuatro vehículos")
+    parts.append("</p>")
+
+if (runs / "rooms").is_dir():
+    copyfile(runs / "rooms/routes.tsv", images / "routes.tsv")
+    parts.append(
+        "<h2>Acceso a las viviendas y edificios públicos</h2>"
+        "<p>En cada edificio se probó el paso desde fuera del portal hasta cada habitación "
+        "con una cápsula del tamaño del personaje y las puertas abiertas. Las coordenadas "
+        "del registro son locales al edificio.</p><p>"
+    )
+    report(runs / "rooms", "Resultado del recorrido")
+    parts.append('<a href="Capturas/routes.tsv" download>Registro por habitación (TSV)</a></p>')
+
 parts.append("<h2>Viajeros y mercancías</h2><section>")
 trip = runs / "final-trip"
 capture(trip, "coast_Bus", "Salida de Gullhaven")
@@ -107,6 +131,14 @@ for tour, shots in [
         if tour == "drive"
         else "Dos vueltas por los distritos",
     )
+    if tour == "stress":
+        for extra, label in [
+            ("normal", "Con sincronización"),
+            ("confirmnormal", "Repetición con sincronización"),
+            ("confirmstress", "Repetición sin límite de FPS"),
+        ]:
+            if (runs / extra / "tour-report.txt").is_file():
+                report(runs / extra, label)
 parts.append(
     '<footer>Geografía adaptada de <a href="https://www.openstreetmap.org/copyright">'
     '© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">'

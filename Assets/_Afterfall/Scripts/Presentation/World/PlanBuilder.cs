@@ -1230,7 +1230,9 @@ namespace Afterfall.Presentation
             {
                 if (only >= 0 && s.FromFloor != only) continue;
                 float run = Mathf.Abs(s.ZEnd - s.ZStart), dir = Mathf.Sign(s.ZEnd - s.ZStart);
-                float len = Mathf.Sqrt(run * run + p.FloorHeight * p.FloorHeight) + 0.3f;
+                // The sloping surface must finish flush with the landing. Extending
+                // through it leaves a raised lip right across the stair mouth.
+                float len = Mathf.Sqrt(run * run + p.FloorHeight * p.FloorHeight);
                 float angle = Mathf.Atan2(p.FloorHeight, run) * Mathf.Rad2Deg;
                 float xa = Mathf.Min(s.X0, s.X1), xb = Mathf.Max(s.X0, s.X1);
                 float y0 = p.FloorY(s.FromFloor);

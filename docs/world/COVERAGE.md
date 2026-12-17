@@ -16,12 +16,16 @@ The default new game is the compact version-three package. [Reproduction and att
 | Interactive decor | 76,918 volumes across 26 kinds. The separate 42,828 surface and wall details have no volume |
 | Fixed objects | 130,861 keyed fixtures including 42,139 doors, 10,394 beds, 7,843 stoves and 70,485 storage fixtures |
 | Transport | 141 parked vehicles, 15 bus stops, five rail stations, two ferry stops and two air stops |
+| Moving fleet | 14 buses, four reversible railcars, one ferry and one helicopter, with all 24 stops served |
+| PhysX room search | 5,997 entrance sweeps and 49,137 distinct rooms reached from outside across all 3,407 buildings |
 
 The independent Python screen rotates actual footprints, buffers road, rail and airport centrelines by each half-width and checks the access paths against all footprints. It found no overlapping buildings, intersections with traffic surfaces or obstructed or missing approach lines. A 1 cm tolerance covers the float conversion. The pier connectors terminate at the deck. Other paths meet the road network.
 
 The nearest named settlement to each building gives 701 for Gullhaven, 556 for Greater Millbrook, 517 for Kesselmouth, 395 for Saltcombe, 346 for Harrowgate, 337 for Ashford, 154 for Stonebridge and 401 shared across the other eight localities. These are proximity counts, including rural buildings. Physical travel is reported [separately](../performance/BENCHMARKS.md).
 
-The simulator warmed all 24 stops, verified access to their crates and accepted 234 directed journeys between distinct stops on the same service. Each of the four modes has a save and full-locker test. The native tour boarded one route per mode. Its [physical furniture test](INTERIOR_GENERATION.md#kessel-coast-verification) checks the collider on every volume separately. The corresponding simulation test runs each action and checks doors, storage, beds and stoves. No test navigated from the street to all 49,137 rooms.
+The simulator warmed all 24 stops, verified access to their crates and accepted 234 directed journeys between distinct stops on the same service. Each of the four modes has a save and full-locker test. The native tour boarded one route per mode. Its [physical furniture test](INTERIOR_GENERATION.md#kessel-coast-verification) checks the collider on every volume separately. The corresponding simulation test runs each action and checks doors, storage, beds and stoves. The [capsule search](INTERIOR_GENERATION.md#kessel-coast-verification) began just outside the entrance of each furnished building and used open doors. It excluded surrounding terrain, road approaches and live actors. No keyboard tour entered every room from the street.
+
+The 20 moving lines form the local service network. Each has a stable vehicle key. Its position, direction and terminal layover follow the saved simulation clock, independently of which sectors are loaded. They appear on the map when nearby or when a serving stop is known. The 234 passenger and freight combinations form a separate booking network. Boarding and shipping still use the dispatch desk, including trips that cross multiple local lines.
 
 ## Original 65,536 m basin
 

@@ -1,5 +1,59 @@
 # Reconstruction benchmarks
 
+## Coastal traffic and interior access
+
+December 17, 2026. The [scripted runs](../TESTING.md#kessel-coast-and-native-player) use Unity 6000.3.28f1, macOS IL2CPP, Metal on Apple M2 Max, High at 1920 × 1080 windowed, three job workers and patience 2. All start from survival seed 20261107. The legacy route uses the original basin, parcel 3, cottages1/links1. Coast uses the 10,240 m coast1 survey. Each player process gets a separate save folder. The new runs use the same ad hoc signed application for both maps.
+
+### Frame delays on the original basin
+
+The control is the [earlier native timing probe](#development-and-normal-timing-controls) at 70fdfc8. The tower, terminal, residential block and market are visited in that order twice. P95 and P99 are medians of eight four-second windows at mapped ground floors. Worst is the longest frame in those windows. Unity and textures are the highest sampled counters, in MiB. Terrain and navigation columns are cumulative maximum main-thread stage and initiation times. These counters have different scopes. Load times start at the world switch.
+
+| Player | VSync / cap | Load s | P95 ms | P99 ms | Worst ms | Unity | Textures | Terrain ms | Nav ms | JobTempAlloc |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 70fdfc8 | 1 / 120 | 2.8 | 9.45 | 15.65 | 257.6 | 736 | 641 | 11.82 | 5.96 | 0 |
+| Traffic | 1 / 120 | 4.7 | 15.60 | 16.70 | 49.2 | 674 | 609 | 15.96 | 9.60 | 0 |
+| Traffic repeat | 1 / 120 | 4.6 | 12.55 | 16.75 | 50.6 | 714 | 609 | 17.35 | 5.58 | 0 |
+| 70fdfc8 | 0 / −1 | 3.1 | 3.65 | 6.75 | 165.6 | 733 | 641 | 14.34 | 8.81 | 0 |
+| Traffic | 0 / −1 | 4.6 | 7.35 | 11.05 | 30.6 | 654 | 577 | 15.63 | 7.26 | 0 |
+| Traffic repeat | 0 / −1 | 3.4 | 9.75 | 19.55 | 38.6 | 629 | 545 | 23.85 | 6.24 | 0 |
+
+The first two new runs passed all 16 entries. At normal pacing the return to Carver Avenue peaked at 32.2 ms. Uncapped, the return to Foundry Tower peaked at 15.1 ms. The floor loader also measured one indivisible 62.87 ms slice outside the uncapped frame windows. The corresponding maximum with normal pacing was 20.80 ms. The largest in-window stalls decreased. The load times and median upper percentiles grew. Host contention varies. In particular, the one-minute system load was 110 during the following drive versus about 17.5 at launch of the earlier controls. There is no general frame-rate or load-time guarantee.
+
+Normal pacing activated 65 tiles and ended with 181 descriptors, estimated at 27,189,808 bytes after 117 evictions. Uncapped activated 66 tiles and ended at 228 descriptors, 29,193,808 estimated bytes and 61 evictions. Protected sectors can exceed the 224 target. The managed collection counter changed by as much as 106 in an early sample, then by two per sample in the second normal lap. These runs cannot establish long-term memory stability.
+
+Repeating the same pair in reverse order after the functional checks gave another 16 successful entries. One-minute host loads at launch were 80.34 and 71.52. Under normal pacing the second tower visit peaked at 17.1 ms and the residential return at 50.6 ms. Uncapped, the corresponding peaks were 38.6 and 22.1 ms. Cumulative floor peaks were 36.09 and 10.72 ms. Neither repeat produced a tour error, temporary allocation warning or premature thread message. Individual terrain uploads can still exceed a 16.7 ms budget.
+
+### Allocation and contention checks
+
+An interim run with terrain changes alone still reached 114.4 ms on the second tower visit and logged a temporary allocation at age 12. After the map cache change an uncapped process still reported ages six and seven. A separate native stack sample during the return found the main thread waiting in PhysX while all three job workers were computing navigation tiles. The windowed surface now limits simultaneous bake workers to one on this configuration. The allocation diagnostic did not identify which subsystem originally owned the temporary memory. The timed runs exclude the profiler.
+
+The warm map allocation probe in .NET iterated 1,048,576 points starting at (40000, 28000) on the legacy seed, summing MapHeight, MapBiome.City and MapDensity. The first full pass after warm-up measured 142,606,336 current-thread bytes before and zero after moving captured parallel delegates into grid initialization. Both runs gave the same accumulated sums on two passes. This measures a particular loop. Other threads, first-use grids, rendered terrain and native memory are outside its scope. PlayMode exercises cancellation and reuse of the sparse paint pages. See [streaming](../world/STREAMING.md#coastal-terrain-and-scene-lifetime).
+
+### Highway controls
+
+| Route | Player | Load s | Distance m | Ground 100 m ahead | Frames | P50 ms | P95 ms | P99 ms |
+|---|---|---:|---:|---|---:|---:|---:|---:|
+| Strandhall | 60f3713 | 1.0 | 1,814 | 17,137 / 17,137 | 17,367 | 8.4 | 10.8 | 15.9 |
+| Strandhall | Traffic | 1.2 | 1,814 | 15,893 / 15,893 | 16,106 | 8.6 | 12.7 | 19.4 |
+| Millbrook | 60f3713 | 4.2 | 1,427 | 8,640 / 8,640 | 8,848 | 8.4 | 10.9 | 18.0 |
+| Millbrook | Traffic | 5.7 | 1,427 | 8,603 / 8,603 | 8,804 | 8.4 | 12.9 | 18.1 |
+
+Both new drives used normal pacing and finished with 100% body condition. The final stopped probe passed on both roads. The coast run ended within one metre of the target, the old basin within 11 m. All 24,496 moving probes at 20 km/h and above found detailed terrain. The frame percentiles on the drives did not improve.
+
+### Compact coast validation
+
+Testing the first fully furnished builds with the standing capsule found routes to 45,817 of 49,137 rooms. Correcting the ramp collider raised this to 49,109. Moving 14 tables cleared the remaining bedroom and bathroom pairs in five apartment blocks. The packaged player passed 5,997 of 5,997 entrance sweeps and reached every room, including 26,651 above ground. The exported rows have distinct (plan, room index) pairs and positive step counts. The key comparison used the same seed and the prior managed assembly. All 3,407 plan IDs, fixture key sequences, interactive counts and decor kind sequences matched. [Access criteria and limits](../world/INTERIOR_GENERATION.md#kessel-coast-verification) include open doors, standing clearance, support and no other buildings or live actors.
+
+The native fleet tour compared scene bodies and simulated positions over 1.6 s of ordinary frames after staging each departure. The bus moved 10.3 m, train 27.0 m, ferry 8.8 m and helicopter 68.8 m. These are four short moving samples. The simulation tests cover the full network and saved clock. The separate passenger and freight test uses the accelerated desk service.
+
+The collider tour hit all 76,918 interactive pieces from prepared use points. In separate passenger tests the player reached Redrock by bus, Kesselmouth by ferry, Greater Millbrook by train and Gullhaven by air and recovered a bandage on every leg. A save round trip restored a bus shipment before delivery. The tours invoke game actions and scripted controls. Timings from the concurrent room, fleet, furnishing and travel validation processes are excluded from the frame and driving comparisons.
+
+### Shutdown and package
+
+The eight native processes in the first pass exited without tour failures, JobTempAlloc diagnostics or premature thread finalization messages. Unity EditMode logged four premature thread messages with three workers and PlayMode logged fourteen with the default worker count. Neither logged JobTempAlloc. The [empty editor control](#shutdown-and-memory) also reproduces thread finalization without the game. No filtering or change to the installed editor was made. The test version of the editor used a temporary local copy with the matching IL2CPP module.
+
+The macOS Transit ZIP extracted without file differences. Its ad hoc code signature passed deep strict verification. It has no Apple notarization. SHA-256 `2026295434bc0859519ce7462727e5eb9a71b5bb602e35bbaa09bf00a7fca8d1`.
+
 ## Kessel Coast, December 17
 
 [Reproduction](../TESTING.md#kessel-coast-and-native-player) runs survival seed 20261107 in Unity 6000.3.28f1, Apple M2 Max, Metal, High, 1920 × 1080 windowed, three job workers and tour patience 2. The shipping runs use the same signed universal macOS IL2CPP application built from 60f3713. The drives, fitting and passenger tests inherit GameBootstrap timing (VSync 1, target 120). Only AtlasTour explicitly disables VSync and the frame cap, both here and at 5df336b. This corrects the broader attribution of uncapped timing to driving in the older entry below. The ZIP extracted with no file differences and passed strict signature verification. It is signed ad hoc and has no Apple notarization. SHA-256 `e2b36019393767543e79a6d7697ab487a6503c9f92ea0ee742780b9bf2f8cb76`.

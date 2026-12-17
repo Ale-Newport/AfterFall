@@ -39,7 +39,7 @@ FastNoise Lite v1.1.1 is vendored under MIT with its source header. EffekseerFor
 
 ### Kessel Coast
 
-The southern Isle of Man extract, `tools/geography/coast/south.json.gz`, generated `CoastGeography.cs` and derived geographic database in the map are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), adapted from [Geofabrik](https://download.geofabrik.de/europe/isle-of-man.html). These data are distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [source snapshot and recipe](../tools/geography/README.md#kessel-coast-world-version-3). AFTERFALL supplies its own game geometry, interiors, names and service logic.
+The southern Isle of Man extract, `tools/geography/coast/south.json.gz`, generated `CoastGeography.cs` and `CoastLines.cs`, and the derived geographic database in the map are © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), adapted from [Geofabrik](https://download.geofabrik.de/europe/isle-of-man.html). These data are distributed under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). See the [source snapshot and recipe](../tools/geography/README.md#kessel-coast-world-version-3). AFTERFALL supplies its own game geometry, interiors, names and service logic.
 
 ### Revision two
 
