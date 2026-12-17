@@ -2,6 +2,8 @@
 
 ## December 17, 2026 · Kessel Basin district links and usable furniture
 
+**Latest 1080p verification.** After host load fell, the same 5df336b ZIP passed the [rendered drive and both district loops](performance/BENCHMARKS.md#rendered-drive-after-host-load-fell). The sedan covered 1,426 m. Detailed ground was resident at all 8,822 forward samples and at the final check. The player reached all eight interiors. Median P95 across stops was 5.50 ms and the peak was 28.1 ms. No JobTempAlloc message appeared. Four thread shutdown warnings remained per run. These results do not establish stability under severe contention. The local comparison is `Builds/Cartografia/Autopista-ASTRA3.html`.
+
 Game commit 78b8fd0 adds `/cottages1/links1` to new Kessel Basin games. Choose world version 3 and seed 20261107 for the measured placement. Old saves retain their road and building layout, including unvisited sectors. [Both projections](world/COVERAGE.md#district-links-and-freight-december-17) now find one component with all 240,688 route records. The 37 formerly detached records remain in place. All 1,057,875 footprints match the previous binary rows. This check includes footpaths and cannot establish a driving route.
 
 The [offline map](../tools/geography/README.md#links-and-freight) compares the 44 new links and locates 23 station lockers, five freight sites and two Aldwater landings. The player walked all 15 new district paths, both airport connections, the west cargo lane and the two pier approaches. Both decks have accessible storage. These additions provide access and inventory space. They do not simulate freight traffic or scheduled passenger service.
@@ -14,7 +16,7 @@ The initial macOS package missed its 100 m highway terrain check. Commit 5df336b
 
 The second batch tour reached seven of eight targets. The return to the terminal timed out while the ground was still painting. The host slept during the tour. Both batch runs had screenshot errors and neither reproduced the JobTempAlloc warning. Shutdown thread messages remain. For this package, use `Builds/macOS/Links1-road/AFTERFALL-Kessel-Links1-road-macOS.zip` and `Builds/Cartografia/Kessel-Basin-Links1.zip`. The map's gallery records earlier rendered visits from this increment.
 
-The [rendered retry](performance/BENCHMARKS.md#rendered-retry-of-the-road-build) also timed out entering Foundry Tower and Tanner Air Terminal after a 352.6 s load with the host CPU saturated. That run was stopped without an interior sample. Terrain painting at the destination remained unfinished despite completed sector generation. The road update has no validated frame-time gain at 1080p.
+The [rendered retry](performance/BENCHMARKS.md#rendered-retry-of-the-road-build) also timed out entering Foundry Tower and Tanner Air Terminal after a 352.6 s load with the host CPU saturated. That run was stopped without an interior sample. Terrain painting at the destination remained unfinished despite completed sector generation. That failed attempt remains excluded from the timing table.
 
 ## December 17, 2026 · Kessel Basin cottages and street access
 

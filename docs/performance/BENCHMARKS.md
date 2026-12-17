@@ -2,7 +2,7 @@
 
 ## District links and freight, December 17
 
-Game 78b8fd0, macOS, Unity 6000.3.28f1, Apple M2 Max with Metal. Each [run](../TESTING.md#district-links-and-freight) starts a new Kessel Basin survival game at seed 20261107. Both extracted players used 1920 × 1080, High, three job workers, no frame cap and no VSync. The old executable is the earlier cottages1 package. The new executable uses the same world and plan revisions with the links1 suffix.
+Game 78b8fd0 and road follow-up 5df336b, macOS, Unity 6000.3.28f1, Apple M2 Max with Metal. Each [run](../TESTING.md#district-links-and-freight) starts a new Kessel Basin survival game at seed 20261107. Both extracted players used 1920 × 1080, High, three job workers, no frame cap and no VSync. The old executable is the earlier cottages1 package. The new executable uses the same world and plan revisions with the links1 suffix.
 
 ### Repeated visits
 
@@ -15,6 +15,7 @@ The P95, P99 and typical maximum columns are medians of eight separate window st
 | cottages1 baseline | 9.8 | 11.55 | 13.60 | 111.10 | 118.7 | 540 | 497 | 1 |
 | links1 first | 9.9 | 10.65 | 21.40 | 25.35 | 56.6 | 506 | 434 | 0 |
 | links1 repeat | 25.6 | 169.50 | 423.65 | 423.65 | 7,369.0 | 486 | 339 | 0 |
+| links1 road follow-up | 9.2 | 5.50 | 9.75 | 19.60 | 28.1 | 509 | 426 | 0 |
 
 The first links1 run reduced the peak in the return to Carver Avenue from 113.7 to 29.0 ms. Median P99 worsened. The second run showed that long pauses remain possible. Its first visit to the tower included an 872 ms frame. The second Carver Avenue sample collected only three frames and the 7,369 ms pause dominated that window. System load varied widely. During the repeat the one-minute host load rose from 13.9 to over 80. A six-second process sample between the tower and terminal found the main thread waiting on a semaphore in 150 of 327 stacks. It missed the worst frame and cannot establish its cause.
 
@@ -41,6 +42,16 @@ The separate batch stress run reached seven of eight ground-floor targets on the
 After the desktop unlocked, the 5df336b player wrote 1920 × 1080 screenshots on Metal. The first attempt loaded Kessel Basin in 33.3 s, then timed out transferring to the highway. The sector at 4,1 was generated but painting was in progress. The sedan failed to appear. The drive never started. The player reported zero Unity errors despite the failed gameplay assertion. The batch result cannot establish that the highway approach is ready in rendered play.
 
 A second rendered attempt loaded the basin in 352.6 s. Unity reported 3,262 ms while unloading assets during the scene switch, of which 2,643 ms were spent marking objects. A host sample showed 226 runnable processes and 0% idle CPU. Both transfers to Foundry Tower and Tanner Air Terminal hit the 120 s allowance with sectors present and terrain still painting. The log recorded two active paints at the first timeout and one at the next. I stopped this failed run under continued saturation. There are no valid interior samples from it. Without an uninterrupted rendered run under comparable load, the queue changes cannot establish a frame-time improvement for the final executable. Neither failed rendered attempt logged JobTempAlloc.
+
+### Rendered drive after host load fell
+
+The same 5df336b executable ran from the verified ZIP after a host restart. A change in host conditions prevents attributing the full difference to code. The one-minute system load was 13.71 at launch. The game loaded the basin in 10.1 s and the car reached the same end of the highway. It covered 1,426 m, stopped within 11 m of the endpoint and retained 100% body condition. The running probe detected detailed terrain 100 m ahead in all 8,822 samples at 20 km/h or faster. The arrival probe passed. In the 1920 × 1080 arrival image the detailed road continued ahead where the earlier image showed a break.
+
+Across 9,065 driving frames P50/P95/P99 were 8.4/9.7/13.1 ms. For the old cottages1 package the same route produced 10.5/40.5/49.4 ms. The new run reported zero errors, zero failed checks and no JobTempAlloc warning. Four possible premature thread finalization messages remained at shutdown. The earlier high-load failures remain relevant to reliability.
+
+The separate 1080p stress run started with a one-minute load of 9.36. It completed both loops and entered the expected ground floor on the navigation mesh at all eight stops. The highest frame time was 28.1 ms on the first visit to the terminal. The two Carver Avenue peaks were 26.6 and 16.7 ms. The peak terrain stage was 28.70 ms and navigation initiation peaked at 8.52 ms over the entire tour. By the last stop there were 24 tile activations, 220 live sectors, 27,816,496 estimated descriptor bytes and 62 evictions. Neither process reported a delayed temporary allocation. Both printed four thread warnings at shutdown and left the player's save directory untouched.
+
+The local `Builds/Cartografia/Autopista-ASTRA3.html` comparison embeds both highway arrival captures and the complete frame tables. An offline browser check decoded both images at 1920 × 1080, checked 12 result rows and verified that the page fits a 390 px wide viewport. This separate report was created after the map archive.
 
 ### Walking, furniture and persistence
 

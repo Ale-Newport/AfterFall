@@ -343,6 +343,12 @@ The comparison accepts one or more complete player logs. It checks the reported 
 
 Use the labels `visible-drive` and `visible-stress` with the two road commands above to reproduce the subsequent rendered retry. A transfer timeout followed by a missing vehicle fails the drive, even if Unity logs no engine errors.
 
+The rendered follow-up uses the same road build, settings and routes. Run the drive and stress commands again under `recovery-drive` and `recovery-stress`. The visual check compares `90j_highway_arrival.png` in the original `links-drive` and updated `links-recovery-drive` capture folders. Reproduce the four complete timing rows from the checkout root with the following command.
+
+```sh
+python3 tools/geography/cartography/timing.py Logs/links-baseline.log Logs/links-stress.log Logs/links-repeat.log Logs/links-recovery-stress.log
+```
+
 For the gameplay-only checks on a locked Mac, use the same executable and working directory. In the shell function above add `-batchmode` immediately after `"$player"`. Use separate labels, as below.
 
 ```sh
