@@ -460,7 +460,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Paints the splat of one terrain tile from gathered features (pure C#, safe on a worker thread).</summary>
-        public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features)
+        public static GroundWeights PaintSplat(WorldLayout layout, int seed, float ox, float oz, float size, TileFeatures features, bool priority = true)
         {
             bool hasPavements = Array.Exists(features.Segments, s => s.HasPavements);
             bool ruralBasin = layout.Version == 3 && (ox >= BasinWorld.BlockSize || oz >= BasinWorld.BlockSize) && !hasPavements;
@@ -489,15 +489,12 @@ namespace Afterfall.Presentation
             }
             var roads = Array.ConvertAll(candidates, list => list?.ToArray() ?? Array.Empty<Segment>());
 
-            // TerrainStreamer already runs two background tiles. Limit each paint to
-            // two independent stripes so a teleport cannot fan out across the whole pool.
-            // Rows share neither weights nor writes. Each texel uses its original inputs.
-            const int stripes = 2;
-            Parallel.For(0, stripes, stripe =>
+            // Background tiles already have a worker. Keep their paint serial to avoid
+            // nested thread-pool work. Split the initial load or a requested destination.
+            void Rows(int start, int end)
             {
                 var w = new float[layers];
-                int end = (stripe + 1) * res / stripes;
-                for (int z = stripe * res / stripes; z < end; z++)
+                for (int z = start; z < end; z++)
                 {
                     float wz = oz + z * cell;
                     for (int x = 0; x < res; x++)
@@ -508,7 +505,9 @@ namespace Afterfall.Presentation
                         map.Set(x, z, w);
                     }
                 }
-            });
+            }
+            if (priority) Parallel.Invoke(() => Rows(0, res / 2), () => Rows(res / 2, res));
+            else Rows(0, res);
             return map;
         }
 

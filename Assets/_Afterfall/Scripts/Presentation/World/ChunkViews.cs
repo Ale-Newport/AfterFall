@@ -57,6 +57,7 @@ namespace Afterfall.Presentation
         // retain whole chunks here. Count both workers and completed meshes awaiting upload.
         private const int MaxCityJobs = 3;
         private int _cityJobs;
+        private int _nextSkylineFrame;
         private readonly List<(float Distance, long Key)> _cityQueue = new List<(float, long)>();
         private Vector3 _propFocus;
         private float _scan;
@@ -195,13 +196,6 @@ namespace Afterfall.Presentation
         private void Scan(Vector3 f)
         {
             float size = WorldLayout.ChunkSize;
-            // Distant city chunks are made (on workers) just for the skyline.
-            if (_basin != null)
-                ForChunks(f, SkylineRadius, (x, z, d) =>
-                {
-                    if (_layout.HasChunk(x, z) || _layout.IsChunkPending(x, z) || _layout.PendingChunks >= 2) return; // near chunks first
-                    if (_basin.CityDensity((x + 0.5f) * size, (z + 0.5f) * size) > 0.08f) _layout.RequestChunk(x, z);
-                });
             _layout.IntegrateReady(6);
 
             _cityQueue.Clear();
@@ -225,6 +219,33 @@ namespace Afterfall.Presentation
                     _cityQueue.Add((d, c.Key));
             });
             _cityQueue.Sort((a, b) => b.Distance.CompareTo(a.Distance));
+
+            // Use spare capacity to extend the skyline. A large jump can leave hundreds of
+            // optional descriptors competing with terrain and colliders at the new location.
+            // Keep full resolution and sight distance, but spend a frame budget on prefetch.
+            bool needDetail = _cityQueue.Count > 0 && _cityQueue[_cityQueue.Count - 1].Distance < CityDetailRadius;
+            if (_basin != null && !_gc.Teleporting && !needDetail && _layout.PendingChunks < 2 &&
+                Time.frameCount >= _nextSkylineFrame && _cityJobs < MaxCityJobs)
+            {
+                bool busy = _propQueue.Count > 0 || _gc.NavBaking ||
+                    (_gc.TerrainTiles != null && _gc.TerrainTiles.PaintingTiles > 0);
+                _nextSkylineFrame = Time.frameCount + (busy ? 30 : 12);
+                float first = float.PositiveInfinity, second = float.PositiveInfinity;
+                int ax = -1, az = -1, bx = -1, bz = -1;
+                ForChunks(f, SkylineRadius, (x, z, d) =>
+                {
+                    if (d >= second || _layout.HasChunk(x, z) || _layout.IsChunkPending(x, z)) return;
+                    if (_basin.CityDensity((x + .5f) * size, (z + .5f) * size) <= .08f) return;
+                    if (d < first)
+                    {
+                        (second, bx, bz) = (first, ax, az);
+                        (first, ax, az) = (d, x, z);
+                    }
+                    else (second, bx, bz) = (d, x, z);
+                });
+                if (ax >= 0) _layout.RequestChunk(ax, az);
+                if (!busy && bx >= 0 && _layout.PendingChunks < 2) _layout.RequestChunk(bx, bz);
+            }
 
             if (_propQueue.Count > 0 && (addedProps || (f - _propFocus).sqrMagnitude > 64f * 64f))
             {

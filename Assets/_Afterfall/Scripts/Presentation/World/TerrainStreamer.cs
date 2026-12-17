@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
         public const float LoadRadius = 700f;
         public const float UnloadRadius = 1100f;
 
-        // Each paint already parallelizes its rows. Keep worker capacity available for physics, navigation and a destination probe.
+        // Each background tile occupies one worker. A priority destination can split its rows.
         private const int MaxBackgroundPaints = 2;
 
         private sealed class Tile
@@ -149,7 +149,7 @@ namespace Afterfall.Presentation
             int seed = _seed;
             float ox = x * WorldBuilder.TileSize, oz = z * WorldBuilder.TileSize;
             WorldBuilder.TileFeatures features = WorldBuilder.CollectFeatures(layout, ox, oz, WorldBuilder.TileSize);
-            return Task.Run(() => WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features));
+            return Task.Run(() => WorldBuilder.PaintSplat(layout, seed, ox, oz, WorldBuilder.TileSize, features, now || destination));
         }
 
         private void Finish(Tile t)
@@ -184,9 +184,22 @@ namespace Afterfall.Presentation
             int painting = 0;
             Vector3 focus = Time.unscaledTime < _holdUntil ? _hold : survivor;
             float nearest = float.PositiveInfinity;
+            _drop.Clear();
             foreach (Tile t in _tiles.Values)
             {
                 if (t.Painting == null) continue;
+                if (t.Painting.IsCompletedSuccessfully)
+                {
+                    float x = t.X * WorldBuilder.TileSize, z = t.Z * WorldBuilder.TileSize;
+                    // A previous destination may finish after a long jump. Discard its weights
+                    // without uploading textures, building physics or dirtying the new NavMesh.
+                    if (!Near(survivor, x, z, UnloadRadius) && !Near(p, x, z, UnloadRadius) &&
+                        !Near(focus, x, z, LoadRadius))
+                    {
+                        _drop.Add(Key(t.X, t.Z));
+                        continue;
+                    }
+                }
                 painting++;
                 if (!t.Painting.IsCompleted) continue;
                 float dx = (t.X + 0.5f) * WorldBuilder.TileSize - focus.x;
@@ -194,6 +207,7 @@ namespace Afterfall.Presentation
                 float distance = dx * dx + dz * dz;
                 if (distance < nearest) { nearest = distance; ready = t; }
             }
+            foreach (int key in _drop) _tiles.Remove(key);
             PaintingTiles = painting;
             if (ready != null)
             {
