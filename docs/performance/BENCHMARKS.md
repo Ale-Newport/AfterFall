@@ -13,6 +13,19 @@ December 19, 2026. [Paired neighbourhood checks](../TESTING.md#kessel-coast-and-
 
 The downtown sample loaded eight detailed buildings in coast3 and three in coast2. P95 was the same for both packages. Downtown P99 rose by 3.5 ms and the Unity allocation sample rose by 7 MiB. A building heading survey included parcels west of X 2380 between Z 5870 and Z 8110. Rounding yaw to the nearest 10° modulo 180° put 1,001 of 1,225 coast2 parcels in the 0° or 90° bin, compared with 174 of 1,755 in coast3. The new frontages use all 18 bins. [Coverage](../world/COVERAGE.md#kessel-coast-coast3) distinguishes these generated placements from physical room routes.
 
+A second comparison reversed the run order and started after the other player, Editor checks and archive export had finished. The same binary, scene, camera, seed and resolution produced the following isolated samples.
+
+| View | Frames | Mean ms | P95 ms | P99 ms | Peak ms | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Gullhaven front room, coast2 | 475 | 8.4 | 9.8 | 12.8 | 17.0 | 343 |
+| Gullhaven front room, coast3 | 466 | 8.6 | 10.8 | 13.8 | 16.3 | 343 |
+| Interchange, coast2 | 477 | 8.4 | 9.0 | 9.6 | 13.0 | 351 |
+| Interchange, coast3 | 478 | 8.4 | 9.4 | 9.7 | 13.8 | 358 |
+
+In this pair the downtown P99 difference was 0.1 ms. The 7 MiB difference remained, and the front room P95 increased by 1.0 ms. These observations are specific to the two four-second views.
+
+The separate continuous Strandhall drive covered 1,814 m with full body condition and finished within 1 m. Of 17,888 frames the median was 8.3 ms, P95 was 9.6 ms and P99 was 13.6 ms. Detailed terrain was present 100 m ahead in all 17,611 samples at or above 20 km/h. During the transport tour the largest upload took 6.95 ms across 63 activations. The Gullhaven to Northbridge booking took 22.1 game minutes and retained the consignment through save and restore. All four modes delivered cargo. The rolling vehicle checks separately observed 9.7 m of bus movement, 26.9 m by rail, 8.5 m by ferry and 69.5 m by helicopter. The seven native runs and two isolated repeats reported no tour errors, temporary job allocator warnings or premature thread finalization messages.
+
 The Editor and CoreCLR initially disagreed on seven street placements. Truncating the weighted sum of the two original segment endpoints in double precision removed the intermediate float rounding. A comparison of exported type and location found a match within 5 mm for all 1,700 street items. The native room check found 98,824 capsule routes through open doors and the fitting check hit 130,539 colliders at use points.
 
 ### macOS Editor shutdown
