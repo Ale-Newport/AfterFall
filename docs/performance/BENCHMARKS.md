@@ -14,6 +14,8 @@ A single fixed-camera pair cannot establish a speedup. The room P99 increased by
 
 In this player, the isolated PhysX search found a standing capsule path from outside to 91,505 of 91,505 room targets and swept 7,646 of 7,646 entrances with doors open across 4,632 buildings. The independent furniture pass hit 117,443 of 117,443 solid fittings from their use points. The EditMode command test also exercised 253,189 keyed fixtures, including locked and unlocked doors, stoves, beds and containers. These checks do not establish live NavMesh traversal by an agent through every room, or traversal with locked doors or player-built obstacles. The native tour entered the sample house with the character and reached the downtown stop.
 
+A separate `-afterfall-tour-coast -afterfall-tour-drive` run of the same signed player followed the southern road through Strandhall. Over 17,750 frames the median was 8.4 ms, P95 was 10.6 ms and P99 was 13.7 ms. Detailed terrain was present 100 m ahead in 17,477 of 17,477 samples at or above 20 km/h. The sedan covered 1,814 m, finished within 1 m, retained full body condition and had 44.8 L left. This is a continuous coastal drive, separate from the staged downtown sample. The seven standalone logs ended with zero tour errors and no JobTempAlloc or thread finalization notices.
+
 The build log still records five Mono thread finalization notices on Editor exit. The [empty-project control](#frame-pacing-and-scene-changes) below reproduces these outside the game.
 
 ## Frame pacing and scene changes

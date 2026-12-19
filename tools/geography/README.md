@@ -16,7 +16,7 @@ Logs/coast/env/bin/python -B tools/geography/coast/check.py Logs/metro/coast.jso
 python3 tools/geography/coast/publish.py Logs/metro/coast.json Builds/Cartografia/Northbridge/Northbridge.html
 ```
 
-For the comparison gallery, collect the neighbourhood, previous neighbourhood, rooms, fittings, fleet and transport runs in `Logs/metro/{city,before,rooms,fit,fleet,trip}` respectively. Run `python3 tools/geography/coast/evidence.py Logs/metro Builds/Cartografia/Northbridge --northbridge` to package the unedited player screenshots, tour reports and room evidence.
+For the comparison gallery, collect the neighbourhood, previous neighbourhood, rooms, fittings, fleet and transport runs in `Logs/metro/{city,before,rooms,fit,fleet,trip}` respectively. Include the continuous road test in `Logs/metro/drive` for the driving comparison. Run `python3 tools/geography/coast/evidence.py Logs/metro Builds/Cartografia/Northbridge --northbridge` to package the unedited player screenshots, tour reports and room evidence.
 
 Append `Logs/metro/rooms/routes.tsv` to the last command after running the [native room tour](../../docs/TESTING.md#kessel-coast-and-native-player) with that output directory. Publication with evidence requires one positive route for every room. The offline HTML contains one gzip packet per building from the same plans that spawn in the player. In a browser with DecompressionStream, select **Northbridge**, **Ver vivienda**, or any footprint and **Ver plano amueblado**. Switch floors in the plan and select a furnishing for its name. Blue marks denote windows and ochre lines denote openings. Symbols show local positions and footprints rounded to centimetres. Surface decoration and wall hangings are omitted. The 8K export draws the regional map.
 

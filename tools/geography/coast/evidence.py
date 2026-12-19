@@ -122,6 +122,12 @@ parts.append("</section><p>")
 report(trip, "Viajes y guardado")
 report(runs / "fit", "Colisiones del mobiliario")
 if metro:
+    if (runs / "drive/tour-report.txt").is_file():
+        parts.append("</p><h2>Carretera del sur · Strandhall</h2><section>")
+        capture(runs / "drive", "90h_highway_drive", "Conducción entre sectores")
+        capture(runs / "drive", "90j_highway_arrival", "Llegada a la costa")
+        parts.append("</section><p>")
+        report(runs / "drive", "Tiempos de fotograma y carga de terreno")
     parts.append(
         '</p><footer>Datos geográficos de <a href="https://www.openstreetmap.org/copyright">'
         '© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">'
