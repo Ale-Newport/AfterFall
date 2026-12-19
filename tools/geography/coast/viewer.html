@@ -35,6 +35,7 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 #rooms b{background:#123f3b;border-radius:50%;color:#fff;text-align:center;min-width:21px;line-height:21px;font-size:11px}
 #rooms small{margin-left:auto;white-space:nowrap}#item{padding:12px;background:#e1ebdf;font-size:13px}
 #destinations:not([hidden]){display:flex;gap:6px}#destinations button{flex:1;font-size:13px}
+[hidden]{display:none!important}
 #metro,#card button{background:#155449;color:white}#card button{margin-top:12px;width:100%}
 @media(max-width:720px){#blueprint article{display:block;max-height:none}#drawing svg{height:46dvh}#blueprint .bar{flex-wrap:wrap}#address{font-size:20px}#level{margin:0}}
 </style>
@@ -57,6 +58,8 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 <label><input type="checkbox" id="houses" checked>Edificios <b id="buildingTotal"></b></label>
 <label><input type="checkbox" id="roads" checked>Carreteras y vías</label>
 <label><input type="checkbox" id="transit" checked>Paradas <b id="stopTotal"></b></label>
+<label id="streetsLayer" hidden><input type="checkbox" id="streets" checked>Arbolado y mobiliario</label>
+<label id="peopleLayer" hidden><input type="checkbox" id="people">Supervivientes iniciales</label>
 <label><input type="checkbox" id="names" checked>Topónimos</label>
 <label><input type="checkbox" id="vehicles" checked>Vehículos en marcha</label></div>
 <div id="key"></div>
@@ -84,6 +87,10 @@ if(data.plans?.length)$("key").innerHTML+='<span><i style="background:#432d4b"><
 for(const [i,p] of P.entries())$("place").add(new Option(p[0],i))
 for(const [i,s] of T.entries())$("station").add(new Option(labels[stopIndex(s)]+" · "+s[1],i))
 let W,H,fit,k,cx=N/2,cz=N/2,selected=null,focus=null,scheduled=false
+const hillside=B.some(b=>b[11].endsWith("|5c"))
+$("streetsLayer").hidden=!data.streets?.length
+$("peopleLayer").hidden=!data.neighbours?.length
+const streetStyle={Signal:["Semáforo","#a33027"],Tree:["Árbol","#387447"],Lamp:["Farola","#ba7214"],Bench:["Banco","#863e29"],Telephone:["Cabina","#b43528"],Planter:["Jardinera","#51865c"],Bin:["Papelera","#384b4d"],Sign:["Señal","#076563"]}
 const enabled=id=>$(id).checked
 function base(){
  const n=1281,F=atob(data.field),v=i=>F.charCodeAt(i)||0
@@ -110,7 +117,7 @@ function resize(){
 }
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
 function redraw(){if(scheduled)return;scheduled=true;requestAnimationFrame(()=>{scheduled=false;paint(canvas,W,H,k,cx,cz,devicePixelRatio,false);drawTraffic()})}
-function paint(out,w,h,s,x,z,p,print){
+function paint(out,w,h,s,x,z,p,print,cityPrint=false){
  const c=out.getContext("2d"), scale=print?Math.max(1,w/1420):1
  c.setTransform(p,0,0,p,0,0);c.fillStyle="#d8e4df";c.fillRect(0,0,w,h)
  const X=t=>w/2+(t-x)*s,Z=t=>h/2-(t-z)*s,visible=(a,b,m=24)=>X(a)>-m&&Z(b)>-m&&X(a)<w+m&&Z(b)<h+m
@@ -147,10 +154,24 @@ function paint(out,w,h,s,x,z,p,print){
  else if(!print&&s>.65&&enabled("names")&&["Hospital","TownHall","PoliceStation","School","MarketHall"].includes(b[6]))
  label(title(b),X(b[0]),Z(b[1])+13,10,"#832f27")
  }
+ if(!print&&s>.45&&enabled("streets"))for(const [a,b,kind] of data.streets||[]){
+ if(!visible(a,b))continue
+ const [name,ink]=streetStyle[kind],r=kind==="Tree"?Math.max(1.3,1.8*s):Math.max(.95,Math.min(4,.65*s))
+ c.fillStyle=ink
+ if(kind==="Tree"||kind==="Lamp"){c.beginPath();c.arc(X(a),Z(b),r,0,Math.PI*2);c.fill()}
+ else c.fillRect(X(a)-r,Z(b)-r,2*r,2*r)
+ if(s>6)label(name,X(a),Z(b)+r+9,10,ink)
+ }
+ if(!print&&enabled("people"))for(const [a,b,key] of data.neighbours||[]){
+ if(!visible(a,b))continue
+ const size=s>.4?5:3
+ c.beginPath();c.arc(X(a),Z(b),size,0,Math.PI*2);c.fillStyle="#542689";c.fill();c.strokeStyle="white";c.lineWidth=1.5;c.stroke()
+ if(s>1.4)label(key.startsWith("transit:")?"Mozo de estación":"Superviviente",X(a),Z(b)-14,11,"#542689")
+ }
  if(print||enabled("names"))for(const [i,[name,a,b]] of P.entries()){
  if(!visible(a,b,75))continue
  const main=i<4||i===18,regional=i>=15&&i<18
- if(i>18&&(print||s<.25))continue
+ if(i>18&&((print&&!cityPrint)||s<.25))continue
  if(!main&&!regional&&s<.085&&[9,11,13,14].includes(i))continue
  if(s>1.5&&!print)continue
  label(name,X(a),Z(b)-(main?19:14)*scale,main?14:regional?13:11,regional?"#3f614d":"#183835",main?750:500)
@@ -163,8 +184,8 @@ function paint(out,w,h,s,x,z,p,print){
  if(focus&&!print){c.strokeStyle="#173430";c.lineWidth=2;c.beginPath();c.arc(X(focus[0]),Z(focus[1]),17,0,Math.PI*2);c.stroke()}
  c.restore()
  if(print){
- c.fillStyle="#153c35";c.textAlign="left";c.font="bold "+22*scale+"px Georgia";c.fillText("Kessel Coast   /   ASTRA 3",34*scale,48*scale)
- c.font=12*scale+"px Arial";c.fillText("10,24 × 10,24 km     ·     "+data.totals.seed+"     ·     © OpenStreetMap contributors, ODbL 1.0",34*scale,72*scale)
+ c.fillStyle="#153c35";c.textAlign="left";c.font="bold "+22*scale+"px Georgia";c.fillText((cityPrint?"Northbridge":"Kessel Coast")+"   /   ASTRA 3",34*scale,48*scale)
+ c.font=12*scale+"px Arial";c.fillText((cityPrint?"2,31 × 2,31 km":"10,24 × 10,24 km")+"     ·     "+data.totals.seed+"     ·     © OpenStreetMap contributors, ODbL 1.0",34*scale,72*scale)
  }else{
  let d=[1000,500,200,100,50,20,10,5].find(d=>s*d<150)||5
  const a=clamp(X(0)+20,18,w-190)
@@ -214,19 +235,21 @@ const b=B[+q-1]||B.find(b=>b[11].toLowerCase()===q||title(b).toLowerCase()===q),
 if(b)return building(b);if(p)return place(p);if(xy.length===2&&xy.every(v=>v>=0&&v<=N))return show("Coordenadas","Punto del mundo",...xy,2)
 card.textContent="Sin coincidencias. Prueba con un número de edificio del 1 al "+B.length+"."}
 $("plus").onclick=()=>zoom(1.65);$("minus").onclick=()=>zoom(.61);$("reset").onclick=$("home").onclick=reset
-$("print").onclick=async()=>{
- const button=$("print"), out=document.createElement("canvas")
+$("print").onclick=()=>exportMap($("print"),false)
+async function exportMap(button,city){
+ const text=button.textContent,out=document.createElement("canvas"),size=city?4096:8192
  button.disabled=true;button.textContent="Preparando el mapa…"
  try{
-  out.width=out.height=8192
-  paint(out,8192,8192,8192/N,N/2,N/2,1,true)
+  out.width=out.height=size
+  if(city)paint(out,size,size,size/2310,1350,6920,1,true,true)
+  else paint(out,size,size,size/N,N/2,N/2,1,true)
   const blob=await new Promise(resolve=>out.toBlob(resolve,"image/png"))
   if(!blob)throw Error("canvas")
   const link=document.createElement("a"),url=URL.createObjectURL(blob)
-  link.href=url;link.download="Kessel-Coast-8K.png";link.click()
+  link.href=url;link.download=city?"Northbridge-4K.png":"Kessel-Coast-8K.png";link.click()
   setTimeout(()=>URL.revokeObjectURL(url),60000)
- }catch{card.textContent="No se pudo exportar la imagen de 8192 × 8192. Prueba en un equipo con más memoria disponible."}
- finally{out.width=out.height=1;button.disabled=false;button.textContent="Descargar mapa en 8K"}
+ }catch{card.textContent="No se pudo exportar la imagen de "+size+" × "+size+". Prueba en un equipo con más memoria disponible."}
+ finally{out.width=out.height=1;button.disabled=false;button.textContent=text}
 }
 document.querySelectorAll('[type=checkbox]').forEach(t=>t.onchange=redraw)
 canvas.onwheel=e=>{e.preventDefault();zoom(Math.exp(-clamp(e.deltaY,-140,140)*.0045),e.offsetX,e.offsetY)}
@@ -326,6 +349,7 @@ $("buildingTotal").textContent=number(B.length)
 $("stopTotal").textContent=number(T.length)
 $("trips").textContent=data.totals.shuttles
 const houseNames={
+ entrance:"Entrada",cloakroom:"Aseo",
  Corridor:"Pasillo", Reception:"Recepción", Waiting:"Sala de espera", Pharmacy:"Farmacia", Consulting:"Consulta", Treatment:"Sala de curas",
  Washrooms:"Aseos", Supply:"Suministros", "Break room":"Sala de descanso", Ward:"Hospitalización", Nurses:"Enfermería", Council:"Pleno",
  Office:"Oficina", Records:"Archivo", Staff:"Personal", Concourse:"Galería", Grocer:"Alimentación", Hardware:"Ferretería", Loading:"Muelle de carga",
@@ -354,7 +378,7 @@ async function openPlan(b){
  let s='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Distribución de estancias" viewBox="'+[-w/2-55,-h/2-65,w+110,h+140].join(" ")+'">'
  const rect=(x,y,a,d,fill,stroke="none",r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+d+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>'
  for(const [type,x,z,u,v,key,finish] of rooms){
- const color=key==="bathroom"?"#c7dce2":key.includes("kitchen")?"#dfd9ad":key.includes("bedroom")?"#edcfba":finish==="carpet"?"#cddbcc":finish==="planks"?"#f0dfc4":"#e4e5dd"
+ const color=["bathroom","cloakroom"].includes(key)?"#c7dce2":key.includes("kitchen")?"#dfd9ad":key.includes("bedroom")?"#edcfba":finish==="carpet"?"#cddbcc":finish==="planks"?"#f0dfc4":"#e4e5dd"
  s+=rect(x,-v,u-x,v-z,color)
  }
  for(const [type,x,z,u,v,key,yaw] of list){
@@ -389,7 +413,7 @@ async function openPlan(b){
  }
  }
  const tags=rooms.map(([,x,z,u,v,key],i)=>{
- const name=houseNames[key]||key.replace(/, hall$/, " · Vestíbulo").replace(/, landing$/, " · Rellano")
+ const name=houseNames[key]||key.replace(/, hall$/, " · Vestíbulo").replace(/, entrance$/, " · Entrada").replace(/, landing$/, " · Rellano")
  const X=(x+u)/2,Y=-(z+v)/2
  s+='<g pointer-events="none" transform="translate('+X+' '+Y+')"><circle r="'+sz*.72+'" fill="#123f3b" stroke="white" stroke-width="2"/><text dominant-baseline="central" text-anchor="middle" font-size="'+sz*.8+'" fill="white">'+(i+1)+'</text></g>'
  return '<li><b>'+(i+1)+'</b> '+escText(name)+' <small>'+((u-x)*(v-z)/10000).toFixed(1)+' m²</small></li>'
@@ -406,14 +430,20 @@ async function openPlan(b){
 $("metro").onclick=()=>{
  const n=P.findIndex(t=>t[0]==="Northbridge")
  if(n<0)return
- const [name,x,z]=P[n],district=B.filter(b=>b[0]<2220&&b[1]>6180&&b[1]<7960)
+ const [name,x,z]=P[n],district=B.filter(b=>hillside?b[0]<2380&&b[1]>5870&&b[1]<8110:b[0]<2220&&b[1]>6180&&b[1]<7960)
+ const tallest=district.reduce((top,b)=>b[7]>top[7]?b:top)
+ const sample=hillside?"|1243_6136|":"|1291_6562|"
  $("place").value=String(n);$("station").value=$("line").value=""
- show(name,number(district.length)+" edificios · "+district.filter(b=>b[5]==="tower").length+" torres · 3 paradas de autobús<br>Del centro a Freight End y Crown Hill.",x,z,Math.min(W,H)/2090)
+ show(name,number(district.length)+" edificios · "+district.filter(b=>b[5]==="tower").length+" torres · 3 paradas de autobús<br>Del centro a Freight End y Crown Hill.",x,hillside?6920:z,Math.min(W,H)/(hillside?2320:2090))
  focus=null
- for(const [label,b] of [["Casa de Dalton Avenue",district.find(t=>t[11].includes("|1291_6562|"))],["Torre de 24 plantas",district.find(b=>b[7]===24)],["Hospital",district.find(b=>b[6]==="Hospital")]]){
+ for(const [label,b] of [[hillside?"Casa con aseo de invitados":"Casa de Dalton Avenue",district.find(t=>t[11].includes(sample))],["Torre de "+tallest[7]+" plantas",tallest],["Hospital",district.find(b=>b[6]==="Hospital")]]){
  if(!b)continue
  const button=document.createElement("button")
  button.textContent=label;button.onclick=()=>{building(b);openPlan(b)};card.append(button)
+ }
+ if(hillside){
+ const save=document.createElement("button")
+ save.textContent="Descargar Northbridge en 4K";save.onclick=()=>exportMap(save,true);card.append(save)
  }
 }
 $("example").onclick=()=>{

@@ -1,5 +1,13 @@
 # Progress log
 
+## December 19, 2026 · Northbridge hills and public spaces
+
+New **Kessel Coast (10 km)** games load coast3. The original 3,407 coastal sites remain and Northbridge now has 1,755 sites across eight neighbourhoods. Three approaches, winding local streets and a freight bypass connect the districts. The 43 towers range from nine to twenty storeys. New details include stepped crowns, tanks, balcony runs, shop awnings, two parks, a signalised junction, working benches and 18 recruitable survivors by public buildings. The previous two surveys still load with their own plans, traffic and address keys.
+
+The [coverage survey](world/COVERAGE.md#kessel-coast-coast3) includes domestic layouts, entrance sweeps, solid fittings and fixtures. A downstairs WC now fits beside the stairs in 1,169 homes. Larger kitchens can turn the work surface onto the next wall with room for the refrigerator. The new [offline atlas](../tools/geography/README.md#northbridge-on-the-hills) includes plans for every floor, a 4K Northbridge export, optional initial survivor locations and a street furniture layer.
+
+The [benchmarks](performance/BENCHMARKS.md#hillside-northbridge) compare the two most recent packages in one signed macOS player. All 511 .NET tests, 17 coastal EditMode cases and 25 PlayMode tests passed. Raw Editor shutdown notices decreased but remain reproducible without game code. The local player is `Builds/macOS/ASTRA3-Northbridge-Coast3/AFTERFALL.app`. The adjacent ZIP passed verification with SHA-256 `301593a63ac8e139f1ea16fb9f464f248ea2eddc9d4e93d1e5cf4e7fe1f6d2f0`.
+
 ## December 19, 2026 · Northbridge and household layouts
 
 New **Kessel Coast (10 km)** games use coast2 on the same version-three map. Existing games retain their original package, saved IDs and transport graph. From the Gullhaven dispatch crate use the bus to Northbridge. [Coverage](world/COVERAGE.md#kessel-coast-coast2) distinguishes the 1,225 additional buildings from the 4,632 buildings across the whole map.

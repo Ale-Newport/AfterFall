@@ -74,6 +74,10 @@ namespace Afterfall.Domain.World
                     Need("bed_double", "bed");
                     Need("loot_wardrobe", "loot_drawers");
                     break;
+                case "cloakroom":
+                    Need("toilet");
+                    Need("loot_sink");
+                    break;
                 case "bathroom":
                     Need("toilet");
                     Need("loot_sink");

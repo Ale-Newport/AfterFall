@@ -600,7 +600,7 @@ namespace Afterfall.Presentation
             float inside = -Outward(w);
             WallBox(w, pc, inside * .46f, .01f, out var point, out _);
             string room = p.RoomAt(w.Floor, point.x, point.z)?.Function;
-            bool blind = room == "bathroom" || room == "utility" || room == "kitchen" || room == "kitchen-diner";
+            bool blind = room == "bathroom" || room == "cloakroom" || room == "utility" || room == "kitchen" || room == "kitchen-diner";
             if (!blind && room != "front room" && room != "living kitchen" && room != "bedroom" &&
                 room != "main bedroom" && room != "studio" && room != "hotel room") return;
             int tone = (int)(p.Width + p.Depth) + w.Floor;
@@ -616,7 +616,7 @@ namespace Afterfall.Presentation
             Panel(Wood, a - .08f, b + .08f, y + .01f, y + .065f, .061f);
             if (blind)
             {
-                float hem = room == "bathroom" ? pc.V0 + .03f : y - .38f;
+                float hem = room == "bathroom" || room == "cloakroom" ? pc.V0 + .03f : y - .38f;
                 Panel(FabricOf(tone), a, b, hem, y + .01f, .04f);
                 Panel(Trim, a, b, hem, hem + .04f, .063f);
                 return;
@@ -769,6 +769,9 @@ namespace Afterfall.Presentation
             int style = Frontage.Style(p);
             if (FacadeWalls(p))
                 Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
+            if (p.Hillside)
+                HillsideArchitecture.Build(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth,
+                    p.TotalHeight, p.Floors, p.PitchedRoof, p.Use);
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
@@ -1182,7 +1185,7 @@ namespace Afterfall.Presentation
                     break;
                 case "nightstand":
                     Box(Wood, new Vector3(0f, 0.27f, 0f), new Vector3(0.45f, 0.54f, 0.4f), 0.01f);
-                    if (p.InteriorRevision == 3)
+                    if (p.InteriorRevision == 3 || p.Hillside)
                     {
                         Box(Steel, new Vector3(0, .39f, .217f), new Vector3(.095f, .025f, .035f));
                         if ((d.Variant & 1) == 0)

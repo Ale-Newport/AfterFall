@@ -116,7 +116,7 @@ namespace Afterfall.Domain.World
             // metre cell for identity only. PlacedPlan still uses the full-precision transform.
             bool grid = b.InteriorRevision >= 3 && (b.MetreKey || b.PoiId == "kesselmouth");
             string location = grid ? U(b.Position.X, b.Position.Z) : F(b.Position.X) + "_" + F(b.Position.Z);
-            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? (b.InteriorRevision == 4 ? "|4c" : "|3c") : b.InteriorRevision == 3 ? "|3" : "");
+            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? (b.InteriorRevision == 5 ? "|5c" : b.InteriorRevision == 4 ? "|4c" : "|3c") : b.InteriorRevision == 3 ? "|3" : "");
         }
 
         /// <summary>Resolve an inspector id against the actual owner. Never generate a building from unchecked dimensions.</summary>
@@ -124,8 +124,8 @@ namespace Afterfall.Domain.World
         {
             if (layout == null || !layout.IsChunked || string.IsNullOrEmpty(id) || id.Length > 180) return null;
             string[] parts = id.Split('|');
-            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c");
-            if (revised && (parts[7] == "3c" || parts[7] == "4c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
+            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c");
+            if (revised && (parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
             if ((!revised && parts.Length != 7) || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
             string[] position = parts[2].Split('_');
             bool Read(string text, out float result) =>
@@ -195,7 +195,7 @@ namespace Afterfall.Domain.World
             }
             if (parts.Length < 7) return null;
             float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c"));
+            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c" || parts[7] == "5c"));
             lock (CityCache)
             {
                 // A concurrent inspection may have published the same plan during generation.
@@ -460,7 +460,11 @@ namespace Afterfall.Domain.World
                 }
                 PlanWall core = Wall(p, f, xCore, -inZ, xCore, inZ, Part, false);
                 string hall = home ? (f == 0 ? "hall" : "landing") : f == 0 ? "Entrance hall" : $"Floor {f} · stair hall";
-                Room(p, f, prefix + hall, xa, -inZ, xCore, inZ, f == 0 ? (home ? "planks" : "tiles") : home ? "carpet" : "lino");
+                bool downstairs = p.Hillside && home && f == 0 && walkX - xa >= 2.8f && inZ - stairN >= 5.35f;
+                if (downstairs)
+                    EntryWashroom(p, prefix, tag, xa, xCore, inZ);
+                else
+                    Room(p, f, prefix + hall, xa, -inZ, xCore, inZ, f == 0 ? (home ? "planks" : "tiles") : home ? "carpet" : "lino");
                 if (p.Lift && stairN + 1.7f <= inZ) Decor(p, f, "lift", xa + 0.12f, stairN + 1.0f, 90f);
                 float ex0 = xCore + Part * 0.5f;
                 string label = prefix + (home ? (f == 0 ? "ground floor" : f == 1 ? "first floor" : f == 2 ? "second floor" : "top floor") : f == 0 ? "Ground floor" : $"Floor {f}");
@@ -485,7 +489,7 @@ namespace Afterfall.Domain.World
                 {
                     // The hall: a runner by the front door and coats on the hooks; pictures up the stairs.
                     float wall = xCore - Part * 0.5f;
-                    if (p.DomesticRevision && inZ - stairN > 3.15f)
+                    if (p.DomesticRevision && !downstairs && inZ - stairN > 3.15f)
                     {
                         // Use the recess beside the entry, leaving the entire stair lane clear.
                         Container(p, $"f{f}:{tag}hall:storage", f, f == 0 ? "loot_wardrobe" : "loot_drawers",

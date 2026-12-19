@@ -6,6 +6,11 @@ set -uo pipefail
 cd "$(dirname "$0")/.." || exit 1
 
 UNITY="${UNITY:-/Applications/Unity/Hub/Editor/6000.3.28f1/Unity.app/Contents/MacOS/Unity}"
+# Avoid Mono worker teardown races on macOS. Keep the player and interactive Editor unchanged.
+editor_args=(-batchmode)
+if [[ "$(uname -s)" == Darwin ]]; then
+  editor_args+=(-job-worker-count "${AFTERFALL_EDITOR_WORKERS:-0}" -disableManagedDebugger)
+fi
 OUT="Logs/unity-checks"
 mkdir -p "$OUT"
 steps=("$@")
@@ -16,9 +21,12 @@ run_tests() {
   local platform="$1" name="$2"
   # A run that does not compile writes no results: never report the previous run's file instead.
   rm -f "$OUT/$name.xml"
-  "$UNITY" -batchmode -projectPath . -runTests -testPlatform "$platform" \
+  "$UNITY" "${editor_args[@]}" -projectPath . -runTests -testPlatform "$platform" \
     -testResults "$PWD/$OUT/$name.xml" -logFile "$OUT/$name.log"
   local code=$?
+  if [[ -f "$OUT/$name.log" ]]; then
+    echo "$name: $(grep -c 'may have been prematurely finalized' "$OUT/$name.log" || true) Mono thread finalization notices"
+  fi
   if [ -f "$OUT/$name.xml" ]; then
     python3 - "$OUT/$name.xml" <<'EOF'
 import sys, xml.etree.ElementTree as ET
@@ -40,7 +48,7 @@ for step in "${steps[@]}"; do
     editmode) run_tests EditMode editmode || status=1 ;;
     playmode) run_tests PlayMode playmode || status=1 ;;
     build)
-      "$UNITY" -batchmode -quit -projectPath . -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacOS -logFile "$OUT/build.log" \
+      "$UNITY" "${editor_args[@]}" -quit -projectPath . -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacOS -logFile "$OUT/build.log" \
         && echo "build: Builds/macOS/AFTERFALL.app" || { echo "build: FAILED, see $OUT/build.log"; status=1; } ;;
     tour)
       rm -rf "$OUT/tour"

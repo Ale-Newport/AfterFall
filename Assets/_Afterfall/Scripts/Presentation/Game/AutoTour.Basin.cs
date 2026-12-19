@@ -22,7 +22,8 @@ namespace Afterfall.Presentation
             bool coast = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast") >= 0;
             bool homes = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-neighbourhood") >= 0;
             bool legacy = homes && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast1") >= 0;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3, coast, legacy);
+            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3, coast, legacy,
+                homes && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast2") >= 0);
             float timeout = Time.realtimeSinceStartup + P(240f);
             while ((_boot.Game == null || _boot.Game == previous || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;
@@ -843,7 +844,7 @@ namespace Afterfall.Presentation
                         if (++buildings % 10 == 0) yield return null;
                     }
                 }
-            Check(buildings == 4632 && total == 117443 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
+            Check(buildings == 5162 && total == 130539 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
         }
 
         private IEnumerator FollowTraffic(GameController gc)

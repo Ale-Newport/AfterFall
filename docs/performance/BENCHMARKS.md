@@ -1,5 +1,32 @@
 # Reconstruction benchmarks
 
+## Hillside Northbridge
+
+December 19, 2026. [Paired neighbourhood checks](../TESTING.md#kessel-coast-and-native-player) ran in one locally signed IL2CPP build on Apple M2 Max, Metal, Unity 6000.3.28f1, three player workers, 1920 × 1080, Survival seed 20261107. Both runs stage the same corner of the Gullhaven front room, then the same street camera relative to the Northbridge interchange. The coast3 run came first and overlapped a road tour in another process. Treat these four-second observations as spot checks. The samples exclude streaming into the district and cannot establish a performance change in isolation.
+
+| View | Frames | Mean ms | P95 ms | P99 ms | Peak ms | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Gullhaven front room, coast2 | 469 | 8.5 | 10.4 | 13.8 | 18.6 | 343 |
+| Gullhaven front room, coast3 | 467 | 8.6 | 10.4 | 15.1 | 21.9 | 343 |
+| Interchange, coast2 | 479 | 8.4 | 9.4 | 9.6 | 13.1 | 351 |
+| Interchange, coast3 | 474 | 8.4 | 9.4 | 13.1 | 14.5 | 358 |
+
+The downtown sample loaded eight detailed buildings in coast3 and three in coast2. P95 was the same for both packages. Downtown P99 rose by 3.5 ms and the Unity allocation sample rose by 7 MiB. A building heading survey included parcels west of X 2380 between Z 5870 and Z 8110. Rounding yaw to the nearest 10° modulo 180° put 1,001 of 1,225 coast2 parcels in the 0° or 90° bin, compared with 174 of 1,755 in coast3. The new frontages use all 18 bins. [Coverage](../world/COVERAGE.md#kessel-coast-coast3) distinguishes these generated placements from physical room routes.
+
+The Editor and CoreCLR initially disagreed on seven street placements. Truncating the weighted sum of the two original segment endpoints in double precision removed the intermediate float rounding. A comparison of exported type and location found a match within 5 mm for all 1,700 street items. The native room check found 98,824 capsule routes through open doors and the fitting check hit 130,539 colliders at use points.
+
+### macOS Editor shutdown
+
+A control with an empty project reproduced three Mono premature thread finalization messages with three job workers, two with one worker and one with zero. A separate instrumented run correlated the thread IDs in the log with a native process sample. Two belonged to Unity job workers, the other to `PreloadManager::Run`. Disabling graphics did not resolve this. macOS batch checks now request zero workers and disable the managed debugger. Interactive settings and the standalone player are unchanged.
+
+| Raw log | Previous batch | New batch |
+|---|---:|---:|
+| Editor building the IL2CPP player | 5 | 2 |
+| Focused EditMode | 4 | 1 |
+| PlayMode including reloads | 14 | 3 |
+
+The remaining messages occurred in the Editor. The tooling preserves them in the raw logs. The final build and EditMode run had no C# compiler warnings. This experiment does not establish a way to eliminate the engine messages or guarantee identical counts for an interactive Editor session.
+
 ## Northbridge and Vine Avenue
 
 December 19, 2026. The [neighbourhood runs](../TESTING.md#kessel-coast-and-native-player) use the same locally signed macOS IL2CPP application, Apple M2 Max, Metal, Unity 6000.3.28f1, 1920 × 1080, three workers, Survival, seed 20261107 and clear weather. The script starts the visit at 15:30 game time, walks through the front door and stages the camera for each room. At the same Gullhaven parcel the 12.6 × 10.8 m shell contains six rooms in coast1 and nine in coast2. The generated street name changes from 107 Elm Avenue to 45 Vine Avenue. The frame marker uses the new name in both runs.

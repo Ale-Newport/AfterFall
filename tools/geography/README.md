@@ -1,10 +1,37 @@
 # Kessel Basin geography
 
+## Northbridge on the hills
+
+Kessel Coast now selects the coast3 packet for new games. Use the [pinned coastal environment](#kessel-coast-world-version-3). With the archived southern Isle of Man input, the compiler retains the 3,407 existing coastal sites and adds a new version of Northbridge. Its original roads use cubic splines sampled at intervals of up to 33 m along the chord parameter. Junctions are inserted before road routing and the lot planner aligns each frontage with a nearby street. Three gateways join the regional network. The adapted database uses the same ODbL attribution as the original survey.
+
+For a reproducibility check, build in a scratch tree. The service compiler reads the packet relative to the current working directory.
+
+```sh
+root="$PWD"
+world=Assets/_Afterfall/Scripts/Domain/World
+mkdir -p "Logs/height/rebuild/$world"
+(
+  set -e
+  cd Logs/height/rebuild
+  "$root/Logs/coast/env/bin/python" -B "$root/tools/geography/coast/compile.py" "$root/tools/geography/coast/south.json.gz" "$world/HillsideGeography.cs" --hillside
+  "$root/Logs/coast/env/bin/python" -B "$root/tools/geography/coast/routes.py" --hillside
+  cmp "$world/HillsideGeography.cs" "$root/$world/HillsideGeography.cs"
+  cmp "$world/HillsideLines.cs" "$root/$world/HillsideLines.cs"
+)
+dotnet build tools/dotnet/ArtPreview -c Release
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll hillside Logs/height 20261107
+Logs/coast/env/bin/python -B tools/geography/coast/check.py Logs/height/coast.json
+python3 tools/geography/coast/publish.py Logs/height/coast.json Builds/Cartografia/Hillside/Northbridge.html Logs/height/rooms/routes.tsv
+python3 tools/geography/coast/evidence.py Logs/height Builds/Cartografia/Hillside --northbridge
+```
+
+Run the [native checks](../../docs/TESTING.md#kessel-coast-and-native-player) with `Logs/height` as the output root before the last two commands. Omit the TSV argument for a map without physical evidence. Export the 8K overview and the 4K district map next to the HTML before creating the gallery. The street layer shows the planted verges, lighting, street furniture and signals at close zoom. The optional survivor layer reports starting positions. It does not track a running save.
+
 ## Northbridge and household plans
 
 Use the [coast environment and snapshot](#kessel-coast-world-version-3) below. The new survey is an adapted database under the same ODbL licence. The Northbridge street plan, parcels, district names, household layouts and programmes are original. The source geography for the rest of the coast comes from the archived Isle of Man extract. No other game's street or building data is required.
 
-From the repository root run the following commands. The compiler writes a separate packet for new games. The route compiler reads that packet from the production directory. For an independent geography check, use `Logs/metro/rebuild/NorthbridgeGeography.cs` as the compiler output and compare with the production file using `cmp`.
+From the repository root run the following commands. These commands reproduce the previous coast2 packet for existing saves. The route compiler reads that packet from the production directory. For an independent geography check, use `Logs/metro/rebuild/NorthbridgeGeography.cs` as the compiler output and compare with the production file using `cmp`.
 
 ```sh
 mkdir -p Logs/metro

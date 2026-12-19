@@ -32,12 +32,17 @@ from shapely import (
 from shapely.affinity import rotate
 from shapely.ops import nearest_points, polygonize, unary_union
 
-metro = "--northbridge" in sys.argv
+hillside = "--hillside" in sys.argv
+metro = "--northbridge" in sys.argv or hillside
+packet = "HillsideGeography" if hillside else "NorthbridgeGeography" if metro else "CoastGeography"
 if metro:
-    import northbridge
-    sys.argv.remove("--northbridge")
-    if len(sys.argv) != 3 or pathlib.Path(sys.argv[2]).name != "NorthbridgeGeography.cs":
-        raise SystemExit("Provide the coastal snapshot and NorthbridgeGeography.cs")
+    if hillside:
+        import hillside as northbridge
+    else:
+        import northbridge
+    sys.argv.remove("--hillside" if hillside else "--northbridge")
+    if len(sys.argv) != 3 or pathlib.Path(sys.argv[2]).name != packet + ".cs":
+        raise SystemExit(f"Provide the coastal snapshot and {packet}.cs")
 source = pathlib.Path(sys.argv[1])
 original = "9e2db0a1e94967179bff7b5a668e2455a95da6c21a8c9d1c760dca4f43a2fbdd"
 project = Transformer.from_crs(4326, 32630, always_xy=True)
@@ -189,7 +194,7 @@ air = [
 ]
 edges.extend((LineString([a, b]), w) for a, b, w in air)
 if metro:
-    northbridge.streets(edges)
+    local_roads = northbridge.streets(edges)
 lines = [line for line, w in edges]
 paths = STRtree(lines)
 flanks = STRtree([line.buffer(w * 0.5 + 1.7) for line, w in edges])
@@ -282,7 +287,7 @@ for idx, x, y in [(3, 8115, 3495), (0, 1620, 3620)]:
 
 if metro:
     for index, (name, i, j) in enumerate(northbridge.districts):
-        x, z = northbridge.node(i, j)
+        x, z = (i, j) if hillside else northbridge.node(i, j)
         places.append((name, x, z))
         if index < 3:
             stop("Bus", len(places) - 1, x, z)
@@ -401,7 +406,10 @@ for p, kind, key, area in sorted(lots, key=lambda v: (-v[3], v[2])):
         place(p, int(area > 120), w, 12.6, 2) or place(p, 0, 12.6, 10.8, 2)
 if metro:
     print("coastal lots", len(plots))
-    northbridge.develop(place)
+    if hillside:
+        northbridge.develop(place, local_roads)
+    else:
+        northbridge.develop(place)
 print("buildings", len(plots), collections.Counter(b[0] for b in plots))
 
 # Height and land cover are sampled by the engine at 8 m intervals. Carve coastal
@@ -455,6 +463,8 @@ height = (
 if metro:
     # Grade the plateau at its approaches. A gentle slope drains towards Southgate.
     falloff = np.maximum.reduce([510 - x, x - 2180, 6190 - y, y - 7920, np.zeros_like(x)])
+    if hillside:
+        falloff = np.maximum.reduce([340 - x, x - 2310, 6000 - y, y - 7990, np.zeros_like(x)])
     strength = np.clip(1 - falloff / 390, 0, 1)
     height += strength * strength * (3 - 2 * strength) * (44 + .002*(y-7000) - height)
 # Settle road and house pads on a gentle grade and keep vegetation away from approaches.
@@ -569,7 +579,7 @@ namespace Afterfall.Domain.World
     {
         internal static readonly string[] Data =
         {
-""".replace("class CoastGeography", "class NorthbridgeGeography" if metro else "class CoastGeography"))
+""".replace("class CoastGeography", "class " + packet))
     for i in range(0, len(encoded), 4096):
         f.write('            "' + encoded[i : i + 4096] + '",\n')
     f.write("        };\n    }\n}\n")

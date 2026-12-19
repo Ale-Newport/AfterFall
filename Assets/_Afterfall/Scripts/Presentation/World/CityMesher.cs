@@ -111,7 +111,13 @@ namespace Afterfall.Presentation
                 prep.Colliders.Add((pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth), draw));
                 if (!draw) continue;
                 kit.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
-                Exterior(kit, shape, Frontage.Style(p), p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision == 4);
+                int style = Frontage.Style(p);
+                var use = (Programme)(p.Variant >> 4);
+                Exterior(kit, shape, style, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 4,
+                    p.InteriorRevision == 5 && HillsideArchitecture.HasAwning(use));
+                if (p.InteriorRevision == 5)
+                    HillsideArchitecture.Build(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
+                        shape.Floors, shape.PitchedRoof, use);
             }
             foreach (RoadPath r in c.Streets) StreetFurniture(kit, r, prep.Origin);
             foreach (var side in c.StreetSides)
@@ -120,15 +126,31 @@ namespace Afterfall.Presentation
                 var at = new Vector3(p.X, p.Y, p.Z) - prep.Origin;
                 kit.Matrix = Matrix4x4.TRS(at, Quaternion.Euler(0, side.Yaw, 0), Vector3.one);
                 int seed = (int)(p.X * 29 + p.Z * 11);
-                if (side.Tree) AvenueTree(kit[Wood], seed);
-                else Lamp(kit);
+                switch (side.Detail)
+                {
+                    case ChunkContent.Kerb.Tree: AvenueTree(kit[Wood], seed); break;
+                    case ChunkContent.Kerb.Bin: Bin(kit, Hash(seed, 1)); break;
+                    case ChunkContent.Kerb.Telephone: PhoneBox(kit); break;
+                    case ChunkContent.Kerb.Bench:
+                        Bench(kit, Hash(seed, 0));
+                        kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, 0)), kit.Matrix.rotation, new Vector3(1.6f, .45f, .46f)));
+                        break;
+                    case ChunkContent.Kerb.Planter: Planter(kit[Wood], seed); break;
+                    case ChunkContent.Kerb.Sign: Fingerpost(kit[Paint]); break;
+                    case ChunkContent.Kerb.Signal: Crossing(kit[Paint]); break;
+                    default:
+                        Lamp(kit);
+                        if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision == 5 && seed % 3 == 0)
+                            Pennant(kit[Paint], seed);
+                        break;
+                }
             }
             kit.Matrix = Matrix4x4.identity;
             return prep;
         }
 
         /// <summary>A city building's outside in its own frame (origin at the middle of its base, front +Z).</summary>
-        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, float seedF, bool metro)
+        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, float seedF, bool metro, bool awning)
         {
             int seed = Mathf.Abs((int)seedF);
             float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
@@ -167,7 +189,7 @@ namespace Afterfall.Presentation
                 // Proxy only. When the shell is replaced the entrance comes from the real plan.
                 MeshBuilder fascia = kit[Wood];
                 fascia.Color = Frontage.Trim(style);
-                fascia.Box(new Vector3(0, 2.96f, hz + .6f), new Vector3(s.Width - 1, .26f, 1.3f));
+                if (!awning) fascia.Box(new Vector3(0, 2.96f, hz + .6f), new Vector3(s.Width - 1, .26f, 1.3f));
                 fascia.Color = new Color(.045f, .09f, .105f);
                 for (float u = -hx + 2; u < hx - 1; u += 3.6f)
                     fascia.Box(new Vector3(u, 1.48f, hz + .045f), new Vector3(3.34f, 2.36f, .105f));
@@ -287,6 +309,77 @@ namespace Afterfall.Presentation
             m.Sphere(new Vector3(-w * .62f, h - .62f, -.6f), new Vector3(w * .72f, w * .82f, w * .73f), 0, false);
         }
 
+        private static void Crossing(MeshBuilder m)
+        {
+            // This unpowered signal faces traffic approaching the junction.
+            // The crossing slopes with the graded city centre. Keep the road surface clear.
+            m.Color = new Color(.094f, .105f, .095f);
+            m.Cylinder(Vector3.down * .22f, Vector3.up * 5.55f, .13f, .092f, 8);
+            m.Cylinder(Vector3.up * 5.48f, new Vector3(5.27f, 5.48f, 0), .11f, .073f, 8);
+            m.Cylinder(Vector3.up * 4.34f, new Vector3(2.34f, 5.48f, 0), .064f, .045f, 6);
+            void Lights(float x, float y)
+            {
+                m.Color = new Color(.32f, .19f, .045f);
+                m.Box(new Vector3(x, y, .17f), new Vector3(.52f, 1.31f, .38f), bevel: .035f);
+                for (int i = 0; i < 3; i++)
+                {
+                    var lens = new Vector3(x, y + (1 - i) * .39f, .37f);
+                    m.Color = new Color(.038f, .04f, .038f);
+                    m.Box(lens + new Vector3(0, .17f, .06f), new Vector3(.36f, .047f, .26f));
+                    m.Color = i == 0 ? new Color(.46f, .037f, .025f) :
+                        i == 1 ? new Color(.32f, .15f, .015f) : new Color(.04f, .18f, .12f);
+                    m.Cylinder(lens, lens + Vector3.forward * .035f, .14f, .14f, 10);
+                }
+            }
+            Lights(0, 3.13f);
+            Lights(4.95f, 5.25f);
+            m.Color = new Color(.73f, .71f, .59f);
+            for (int i = -3; i <= 3; i++)
+                m.Box(new Vector3(6.62f + i * 1.27f, .02f, .2f), new Vector3(.65f, .08f, 2.71f));
+        }
+
+        private static void Pennant(MeshBuilder m, int seed)
+        {
+            m.Color = LampGreen;
+            m.Box(new Vector3(-.52f, 4.96f, 0), new Vector3(1.2f, .06f, .06f));
+            m.Color = (seed & 1) == 1 ? new Color(.018f, .18f, .17f) : new Color(.41f, .08f, .036f);
+            m.Box(new Vector3(-.6f, 4.04f, 0), new Vector3(.84f, 1.82f, .035f));
+            m.Color = new Color(.83f, .72f, .53f);
+            m.Box(new Vector3(-.6f, 4.2f, 0), new Vector3(.45f, .45f, .046f), Quaternion.Euler(0, 0, 45));
+            m.Box(new Vector3(-.6f, 3.44f, 0), new Vector3(.85f, .09f, .045f));
+        }
+
+        private static void Planter(MeshBuilder m, int seed)
+        {
+            m.Color = new Color(.4f, .33f, .25f);
+            m.Box(new Vector3(0, .21f, 0), new Vector3(1.7f, .54f, .73f), bevel: .053f);
+            m.Color = new Color(.18f, .11f, .076f);
+            m.Box(new Vector3(0, .48f, 0), new Vector3(1.58f, .08f, .61f));
+            for (int n = -1; n <= 1; n++)
+            {
+                m.Color = Color.Lerp(new Color(.088f, .16f, .042f), new Color(.29f, .33f, .09f), Hash(seed, n + 3));
+                m.Sphere(new Vector3(n * .5f, .58f, 0), new Vector3(.48f, .24f + .33f * Hash(seed, n + 2), .37f), 0, false);
+            }
+        }
+
+        private static void Fingerpost(MeshBuilder m)
+        {
+            m.Color = LampGreen;
+            m.Cylinder(Vector3.down * .1f, Vector3.up * 3, .07f, .045f, 6);
+            for (int n = 0; n < 2; n++)
+            {
+                Quaternion rot = Quaternion.Euler(0, 90 * n, 0);
+                var centre = new Vector3(0, 2.48f + n * .32f, 0);
+                m.Color = new Color(.78f, .72f, .57f);
+                m.Box(centre, new Vector3(1.42f, .29f, .104f), rot);
+                m.Color = new Color(.062f, .18f, .14f);
+                m.Box(centre, new Vector3(1.37f, .24f, .112f), rot);
+                m.Color = new Color(.78f, .72f, .57f);
+                m.Box(centre, new Vector3(.68f, .046f, .12f), rot);
+                m.Box(centre + rot * Vector3.right * .45f, new Vector3(.14f, .14f, .12f), rot * Quaternion.Euler(0, 0, 45));
+            }
+        }
+
         private static void Bin(Kit kit, float roll)
         {
             MeshBuilder p = kit[Paint];
@@ -362,7 +455,10 @@ namespace Afterfall.Presentation
                 mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
                 if (shape.PitchedRoof) HouseRoof.Build(mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
                 else if (shape.Floors >= 10)
-                    Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision == 4);
+                    Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision >= 4);
+                if (p.InteriorRevision == 5)
+                    HillsideArchitecture.Build(mb, style, shape.Width, shape.Depth, h, shape.Floors,
+                        shape.PitchedRoof, (Programme)(p.Variant >> 4), true);
             }
             return prep;
         }

@@ -80,21 +80,21 @@ namespace Afterfall.Presentation
             }
         }
 
-        public void StartNewGame(DifficultyPreset preset, int seed, GameMode mode = GameMode.Survival, int worldVersion = 1, bool coast = false, bool legacyCoast = false)
+        public void StartNewGame(DifficultyPreset preset, int seed, GameMode mode = GameMode.Survival, int worldVersion = 1, bool coast = false, bool legacyCoast = false, bool previousCity = false)
         {
             EndGame();
             Ui.HideMainMenu();
             Ui.ShowLoading("Generating world…");
-            StartCoroutine(NewGameRoutine(preset, seed, mode, worldVersion, coast, legacyCoast));
+            StartCoroutine(NewGameRoutine(preset, seed, mode, worldVersion, coast, legacyCoast, previousCity));
         }
 
-        private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion, bool coast, bool legacyCoast)
+        private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion, bool coast, bool legacyCoast, bool previousCity)
         {
             yield return null; // let the loading screen render before the synchronous generation step
             GameSettings settings = GameSettings.FromPreset(preset);
             settings.Mode = mode;
             settings.WorldVersion = worldVersion;
-            if (worldVersion == 3 && coast) settings.BasinContent = legacyCoast ? GameSettings.CoastContent : GameSettings.NorthbridgeContent;
+            if (worldVersion == 3 && coast) settings.BasinContent = legacyCoast ? GameSettings.CoastContent : previousCity ? GameSettings.NorthbridgeContent : GameSettings.HillsideContent;
             GameSession session = NewGameFactory.Create(Content, seed, settings);
             _game = GameController.Create(this, session, "save1");
         }

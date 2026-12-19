@@ -1,8 +1,26 @@
 # Kessel Basin coverage, seed 20261107
 
+## Kessel Coast, coast3
+
+**Kessel Coast (10 km)** starts on version 3, parcel revision 3, package `basin3.3/plan5/catalogue3/kessel-coast3`. The map remains 10,240 m square. The save mapper selects the recorded coast1, coast2 or coast3 packet, transit paths and plan keys, even in unvisited sectors. The new addresses end in `|5c`. See [reproduction and attribution](../../tools/geography/README.md#northbridge-on-the-hills).
+
+| Survey | Seed 20261107 |
+|---|---|
+| Placements | 5,162 buildings, 12,190 floors and 241 parked vehicles |
+| Northbridge | 1,755 sites including 810 semis, 329 terraces, 503 mid-rise blocks, 70 sheds and 43 towers. Heights reach 20 floors at three sites |
+| Streets | 14,054 road segments covering 342.64 km and 14.06 km of rail. Each graph is connected. There are 5,191 approaches to buildings or stations |
+| Public space | Two small parks, 487 trees, 663 lamps, 209 benches, 147 planters, 68 telephone boxes, 60 signs, 62 bins and four unpowered traffic signals |
+| People and transport | 18 recruitable ward survivors plus 18 bus porters. 27 stops, 23 moving services and 330 directed bookings |
+| Interiors | 98,824 rooms, 268,999 keyed fixtures, 130,539 solid fittings and 83,358 decorative placements |
+| Domestic plans | 7,341 front rooms paired with main bedrooms. 7,057 kitchen-diners and 284 separate kitchens and dining rooms. 1,169 additional downstairs toilets, 3,345 utility rooms and 1,095 dressing rooms |
+
+The independent geometry check compares rotated footprints to each other, road surfaces and approaches. It also checks the base of street props and initial survivor positions against those three layers. It reported zero issues. The production floor-plan validator and furnishing checks reported zero issues at seeds 20261107, 1123 and 77777 with 98,824, 99,156 and 99,078 rooms respectively. Only the first seed received a complete physical sweep.
+
+The native player found a standing-capsule route with open doors to all 98,824 targets and swept 8,316 entrance openings. Its separate collider pass hit 130,539 fittings from use points. Live play checked the Gullhaven front door and downtown arrival. These isolated PhysX checks do not cover live AI navigation through every floor, closed doors, later player construction or moving obstacles. Street benches use the existing seat interaction. The other roadside props are scenery.
+
 ## Kessel Coast, coast2
 
-New games under **Kessel Coast (10 km)** use world version 3, parcel revision 3 and package `basin3.3/plan4/catalogue3/kessel-coast2`. Existing coast1 saves still select their original geography, schedules and `|3c` plan keys, including in unvisited chunks. Only coast2 resolves the new `|4c` addresses. The 64 km basin remains separately selectable. [Data and reproduction](../../tools/geography/README.md#northbridge-and-household-plans) describe the offline pipeline.
+Saved coast2 games use world version 3, parcel revision 3 and package `basin3.3/plan4/catalogue3/kessel-coast2`. Existing coast1 saves still select their original geography, schedules and `|3c` plan keys, including in unvisited chunks. Only coast2 resolves the new `|4c` addresses. The 64 km basin remains separately selectable. [Data and reproduction](../../tools/geography/README.md#northbridge-and-household-plans) describe the offline pipeline.
 
 | Survey | Result |
 |---|---|

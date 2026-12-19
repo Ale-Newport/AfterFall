@@ -5,6 +5,21 @@ namespace Afterfall.Domain.World
 {
     public static partial class BuildingPlans
     {
+        // An L-shaped hall leaves the stair and street door clear. Separate
+        // rectangles let the navigator see the open seam beside the powder room.
+        private static void EntryWashroom(BuildingPlan p, string prefix, string tag, float west, float east, float north)
+        {
+            const float length = 3.6f;
+            float split = west + 1.8f, end = north - length;
+            Wall(p, 0, west, end, split, end, Part, false);
+            PlanWall returnWall = Wall(p, 0, split, end, split, north, Part, false);
+            Door(returnWall, length * .5f, 1.6f, 2.3f);
+            Fixture(p, $"f0:{tag}door:wc", 0, "door_interior", split, end + length * .5f, 90f);
+            Room(p, 0, prefix + "hall", west, -north, east, end, "planks");
+            Room(p, 0, prefix + "entrance", split, end, east, north, "tiles");
+            FittedRoom(p, 0, prefix + "ground floor", "cloakroom", $"f0:{tag}wc:", west, end, split, north, 0, "tiles");
+        }
+
         // West stair hall, kitchen to the rear. Give the principal rooms full daylight.
         // A service bay is only affordable if the living and cooking zones still fit.
         private static void HouseRooms(BuildingPlan p, int floor, string label, string tag, PlanWall core,
@@ -117,11 +132,19 @@ namespace Afterfall.Domain.World
                 for (int k = 0; k < 4; k++)
                 {
                     int side = (3 + k) & 3;
+                    // Leave a corner for a return without entering the fridge's opening arc.
+                    if (_plan.Hillside && side == 3 && Width >= 6.4f && Depth >= 4.5f &&
+                        (_room.Function == "kitchen" || _room.Function == "kitchen-diner") &&
+                        Group(() => Along(0, Width - 1.84f, "prep") &&
+                            Along(3, 1.4f, "loot_fridge", "fridge") && Along(3, 2.36f, "loot_cabinet", "kitchen") &&
+                            Along(3, 3.22f, "stove") && Along(3, 3.93f, "loot_sink", "kitchen"))) return true;
                     if (Group(() => Along(side, .54f, "loot_fridge", "fridge") &&
                         Along(side, 1.5f, "loot_cabinet", "kitchen") && Along(side, 2.36f, "stove") &&
                         Along(side, 3.07f, "loot_sink", "kitchen")))
                     {
-                        if (_room.Function == "kitchen-diner" && Depth >= 5.7f)
+                        if (_plan.Hillside && _room.Function == "kitchen" && side == 3 && Width >= 6.4f)
+                            Along(0, Width - 2.73f, "prep");
+                        else if (_room.Function == "kitchen-diner" && Depth >= 5.7f)
                             Along(side, 4.4f, "prep");
                         return true;
                     }
@@ -153,7 +176,16 @@ namespace Afterfall.Domain.World
                         At("coffee_table", side, x, z);
                     if (profile == 0 || profile == 6) Add("loot_bookshelf", 0, "study");
                     else if (Width * Depth >= 23) Add("sideboard", 0);
-                    if (Width * Depth >= 26) Add(profile == 1 ? "plant" : "armchair", 2, use: profile != 1);
+                    if (Width * Depth >= 26)
+                    {
+                        if (_plan.Hillside)
+                        {
+                            // Turn an occasional chair towards the low table.
+                            if (!At("armchair", across ? 0 : 3, x + (across ? 0 : 1.62f), z - (across ? 1.62f : 0)))
+                                Add("plant", 2, use: false);
+                        }
+                        else Add(profile == 1 ? "plant" : "armchair", 2, use: profile != 1);
+                    }
                     return true;
                 }
                 return false;
@@ -184,6 +216,10 @@ namespace Afterfall.Domain.World
                 float x = (_room.X0 + _room.X1) * .5f, z = (_room.Z0 + _room.Z1) * .5f;
                 switch (_room.Function)
                 {
+                    case "cloakroom":
+                        Along(0, Width * .5f, "toilet");
+                        Along(2, Width * .5f, "loot_sink", "bathroom");
+                        return true;
                     case "kitchen": return Galley();
                     case "kitchen-diner":
                         if (!Galley()) return false;
@@ -211,6 +247,11 @@ namespace Afterfall.Domain.World
                     case "study":
                         if (!Along(3, Depth * .5f, "loot_desk", "office")) Add("loot_desk", 3, "office");
                         Add("loot_bookshelf", 0, "study");
+                        if (_plan.Hillside && Width >= 5.6f)
+                        {
+                            if (Along(0, Width * .47f, "armchair"))
+                                Along(0, Width * .47f + .9f, "nightstand", use: false);
+                        }
                         return true;
                     default: return false;
                 }

@@ -254,7 +254,11 @@ namespace Effekseer.Internal
 
 	public class EffekseerSoundInstance : MonoBehaviour
 	{
+#if UNITY_EDITOR
 		new private AudioSource audio;
+#else
+		private AudioSource audio;
+#endif
 		public string audioTag;
 		public float lastPlayTime;
 

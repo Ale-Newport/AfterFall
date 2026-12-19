@@ -98,7 +98,8 @@ namespace Afterfall.Domain.World
                 }
                 _lines.Add(new TransitLine(this, i, j, seconds, phase, path));
             }
-            if (HasNorthbridge) NorthbridgeLines(Connect);
+            if (HasHillside) HillsideLines(Connect);
+            else if (HasNorthbridge) NorthbridgeLines(Connect);
             else CoastalLines(Connect);
 
             // Berths at the ends of the cargo decks. Keep south of the headland.

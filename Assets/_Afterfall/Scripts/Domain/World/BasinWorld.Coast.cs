@@ -8,7 +8,7 @@ namespace Afterfall.Domain.World
 {
     public static partial class WorldGenerator
     {
-        internal static WorldLayout GenerateCoast(int seed, bool northbridge)
+        internal static WorldLayout GenerateCoast(int seed, bool northbridge, bool hillside)
         {
             var layout = new WorldLayout
             {
@@ -17,7 +17,7 @@ namespace Afterfall.Domain.World
             var basin = new BasinWorld(seed, layout, null);
             layout.Chunks = basin;
             layout.Height = new TiledHeightField(basin, 20, BasinWorld.MaxHeight, 64);
-            basin.PlanCoast(northbridge);
+            basin.PlanCoast(northbridge, hillside);
             return layout;
         }
     }
@@ -46,6 +46,7 @@ namespace Afterfall.Domain.World
     public sealed partial class BasinWorld
     {
         private CoastSurvey _coast;
+        public bool HasHillside { get; private set; }
         public bool HasNorthbridge { get; private set; }
         public bool IsCoast => _coast != null;
         public bool HasCoastBuildings(int x, int z) => IsCoast && (uint)x < 20 && (uint)z < 20 && _coast.Lots[x + 20 * z] != null;
@@ -56,6 +57,7 @@ namespace Afterfall.Domain.World
         private sealed class CoastSurvey
         {
             public static readonly Lazy<CoastSurvey> Original = new Lazy<CoastSurvey>(() => new CoastSurvey(CoastGeography.Data));
+            public static readonly Lazy<CoastSurvey> Hillside = new Lazy<CoastSurvey>(() => new CoastSurvey(HillsideGeography.Data, true));
             public static readonly Lazy<CoastSurvey> Metro = new Lazy<CoastSurvey>(() => new CoastSurvey(NorthbridgeGeography.Data));
             private const int Side = 1281;
             private readonly ushort[] _samples = new ushort[Side * Side];
@@ -64,6 +66,23 @@ namespace Afterfall.Domain.World
             public readonly List<(string Mode, string Name, Vec3 Point, Vec3 Road)> Stops = new List<(string, string, Vec3, Vec3)>();
             public readonly int[,] Distances;
             public readonly List<(int Width, Vec3 A, Vec3 B)> Roads = new List<(int, Vec3, Vec3)>();
+            // Footways can cross chunk edges. Index the whole approach with enough
+            // margin to test street furniture and parked cars without loading a neighbour.
+            private readonly Dictionary<long, List<int>> _walkIndex = new Dictionary<long, List<int>>();
+            private readonly List<(Vec3 A, Vec3 B)> _walks = new List<(Vec3, Vec3)>();
+
+            public bool OnApproach(Vec3 p, float radius)
+            {
+                long cell = ((long)(int)Math.Floor(p.X / SegCell) << 32) ^ (uint)(int)Math.Floor(p.Z / SegCell);
+                if (!_walkIndex.TryGetValue(cell, out var walks)) return false;
+                foreach (int i in walks)
+                {
+                    var w = _walks[i];
+                    if (WorldLayout.DistanceToSegmentXZ(p.X, p.Z, w.A, w.B, out _) < radius) return true;
+                }
+                return false;
+            }
+
             public readonly List<Lot>[] Lots = new List<Lot>[400];
             public struct Lot
             {
@@ -72,7 +91,7 @@ namespace Afterfall.Domain.World
                 public float Width, Depth, Yaw;
             }
 
-            private CoastSurvey(string[] packet)
+            private CoastSurvey(string[] packet, bool hillside = false)
             {
                 using var bytes = new MemoryStream(Convert.FromBase64String(string.Concat(packet)));
                 using var gzip = new GZipStream(bytes, CompressionMode.Decompress);
@@ -94,6 +113,12 @@ namespace Afterfall.Domain.World
                     };
                     int k = WorldLayout.ChunkOf(lot.Centre.X) + 20 * WorldLayout.ChunkOf(lot.Centre.Z);
                     (Lots[k] ??= new List<Lot>()).Add(lot);
+                    if (hillside)
+                    {
+                        Vec3 front = lot.Centre + WorldGenerator.Rotate(new Vec3(0, 0, lot.Depth / 2), lot.Yaw);
+                        AddToIndex(_walkIndex, SegCell, front, lot.Road, 5f, _walks.Count);
+                        _walks.Add((front, lot.Road));
+                    }
                 }
                 byte[] field = r.ReadBytes(_samples.Length * 2);
                 if (field.Length != _samples.Length * 2 || r.BaseStream.ReadByte() != -1) throw new InvalidDataException("Coastal survey length");
@@ -128,10 +153,11 @@ namespace Afterfall.Domain.World
             return i < 0 || j < 0 ? 0 : _coast.Distances[i, j];
         }
 
-        internal void PlanCoast(bool northbridge)
+        internal void PlanCoast(bool northbridge, bool hillside)
         {
             HasNorthbridge = northbridge;
-            _coast = (northbridge ? CoastSurvey.Metro : CoastSurvey.Original).Value;
+            HasHillside = hillside;
+            _coast = (hillside ? CoastSurvey.Hillside : northbridge ? CoastSurvey.Metro : CoastSurvey.Original).Value;
             foreach (var lake in _coast.Lakes)
                 _layout.Lakes.Add(new LakeInfo
                 {
@@ -195,11 +221,19 @@ namespace Afterfall.Domain.World
                     }
                     c.Blocks.Add(new PropPlacement
                     {
-                        Position = p, Kind = CoastKinds[lot.Kind], Yaw = lot.Yaw, InteriorRevision = HasNorthbridge ? 4 : 3, MetreKey = true, PoiId = place,
+                        Position = p, Kind = CoastKinds[lot.Kind], Yaw = lot.Yaw, InteriorRevision = HasHillside ? 5 : HasNorthbridge ? 4 : 3, MetreKey = true, PoiId = place,
                         Size = new Vec3(lot.Width, lot.Kind == 3 ? 6 : lot.Floors * BuildingPlans.CityFloorHeight + .9f, lot.Depth),
                         Variant = (lot.Use << 4) | rng.Range(0, 8)
                     });
-                    AddStreet(c, p + WorldGenerator.Rotate(new Vec3(0, 0, lot.Depth / 2), lot.Yaw), lot.Road, 2, "entrance");
+                    Vec3 frontage = p + WorldGenerator.Rotate(new Vec3(0, 0, lot.Depth / 2), lot.Yaw);
+                    AddStreet(c, frontage, lot.Road, 2, "entrance");
+                    if (HasHillside && InCity(p) && lot.Use > 0 && lot.Use <= (int)Programme.Hotel)
+                    {
+                        // A recruitable survivor by the entrance, offset from the approach.
+                        Vec3 meet = frontage + WorldGenerator.Rotate(new Vec3(2.4f, 0, 2f), lot.Yaw);
+                        c.Survivors.Add(SurvivorSeeds.Make(_seed, $"survivor:ward:{(int)p.X}:{(int)p.Z}",
+                            G(meet.X, meet.Z), place, "outside the " + (Programme)lot.Use + " in Northbridge"));
+                    }
                 }
 
             foreach (var s in _stops)
@@ -231,12 +265,13 @@ namespace Afterfall.Domain.World
                     if (a.X > 2250 || a.Z < 6180 || a.Z > 7960 || route.StreetClass != "entrance") continue;
                     Vec3 street = Vec3.Lerp(a, b, .43f);
                     if (_stops.Exists(stop => Vec3.DistanceXZ(stop.Position, street) < 26f)) continue;
+                    if (HasHillside && c.Survivors.Exists(s => Vec3.DistanceXZ(s.Position, street) < 36f)) continue;
                     if (c.ZombieSpawns.Exists(other => Vec3.DistanceXZ(other, street) < 44f)) continue;
                     c.ZombieSpawns.Add(G(street.X, street.Z));
                     if (c.ZombieSpawns.Count >= 32) break;
                 }
             }
-            if (HasNorthbridge)
+            if (HasNorthbridge && !HasHillside)
             {
                 // Two pedestrian squares. Keep the axes and the centre of the plaza clear.
                 void Grove(int x, int z, int columns, int rows, int pitch, bool square)
@@ -249,30 +284,72 @@ namespace Afterfall.Domain.World
                             int u = x + i * pitch, v = z + j * pitch;
                             if (i == columns / 2 || j == rows / 2 || (square && Math.Abs(u - 1415) <= 18 && Math.Abs(v - 7015) <= 18)) continue;
                             var pos = G(u, v);
-                            if (Inside(pos) && !NearRoad(u, v, 5)) c.StreetSides.Add((pos, (i * 67 + j * 49) % 360, true));
+                            if (Inside(pos) && !NearRoad(u, v, 5)) c.StreetSides.Add((pos, (i * 67 + j * 49) % 360, ChunkContent.Kerb.Tree));
                         }
                 }
                 Grove(1375, 6985, 9, 7, 10, true);
                 Grove(800, 7095, 11, 9, 19, false);
             }
+            if (HasHillside)
+            {
+                // Two pocket parks on reserved ground. The benches face the
+                // paved ring. Leave the axial walks and the centre unobstructed.
+                void Common(int x, int z, int count, float radius)
+                {
+                    if (!Inside(new Vec3(x, 0, z))) return;
+                    for (int i = 0; i < count; i++)
+                    {
+                        float yaw = (i + .5f) * 360 / count;
+                        void Place(float distance, ChunkContent.Kerb kind)
+                        {
+                            var offset = WorldGenerator.Rotate(new Vec3(0, 0, distance), yaw);
+                            c.StreetSides.Add((G(x + offset.X, z + offset.Z), yaw + 180, kind));
+                        }
+                        Place(radius + 6 + i % 3, ChunkContent.Kerb.Tree);
+                        Place(radius + 2.7f, i % 2 == 0 ? ChunkContent.Kerb.Bench :
+                            i % 4 == 1 ? ChunkContent.Kerb.Lamp : ChunkContent.Kerb.Planter);
+                    }
+                }
+                Common(1465, 7069, 16, 22);
+                Common(857, 7063, 12, 19);
+            }
             int parked = 0;
+            var stalls = DeterministicRandom.Derive(_seed, $"kerb:{c.X}:{c.Z}");
             foreach (Seg seg in SegsInChunk(c))
             {
                 Vec3 p = Vec3.Lerp(seg.A, seg.B, .5f);
                 if (!Inside(p)) continue;
                 float length = Vec3.DistanceXZ(seg.A, seg.B);
                 float yaw = (float)(Math.Atan2(seg.B.X - seg.A.X, seg.B.Z - seg.A.Z) * 180 / Math.PI);
+                if (HasHillside && seg.Half == 5 && length > 15)
+                {
+                    // Signal poles at the four approaches to the central interchange.
+                    var centre = new Vec3(1360, 0, 6970);
+                    bool start = Vec3.DistanceXZ(centre, seg.A) < .1f;
+                    if (start || Vec3.DistanceXZ(centre, seg.B) < .1f)
+                    {
+                        float heading = start ? yaw : yaw + 180;
+                        var pole = centre + WorldGenerator.Rotate(new Vec3(-6.62f, 0, 10), heading);
+                        c.StreetSides.Add((G(pole.X, pole.Z), heading, ChunkContent.Kerb.Signal));
+                    }
+                }
                 if (HasNorthbridge && InCity(p) && !seg.Rail && length >= 24 && seg.Half >= 2.5f)
                 {
                     // The road network already owns the segment. Its midpoint owns both
                     // verges. Keep a clear strip for paths, platforms and corner turns.
-                    int cell = (int)(p.X * 5 + p.Z * 7);
+                    // Use the original packet endpoints. Rounding an intermediate float midpoint
+                    // before truncation can switch kerb sides on Mono versus CoreCLR.
+                    int cell = HasHillside
+                        ? (int)(((double)seg.A.X + seg.B.X) * 2.5 + ((double)seg.A.Z + seg.B.Z) * 3.5)
+                        : (int)(p.X * 5 + p.Z * 7);
                     for (int side = -1; side <= 1; side += 2)
                     {
                         bool tree = side == ((cell & 1) == 0 ? 1 : -1);
                         if (!tree && seg.Half < 3.5f && cell % 3 != 0) continue;
                         Vec3 kerb = p + WorldGenerator.Rotate(new Vec3(side * (seg.Half + (tree ? 2.25f : .7f)), 0, 0), yaw);
                         if (_stops.Exists(s => Vec3.DistanceXZ(s.Position, kerb) < 9f)) continue;
+                        if (HasHillside && (NearRoad(kerb.X, kerb.Z, tree ? 1.12f : .35f) ||
+                            _coast.OnApproach(kerb, 2.8f))) continue;
                         bool clear = true;
                         foreach (RoadPath path in c.Streets)
                             if (WorldLayout.DistanceToSegmentXZ(kerb.X, kerb.Z, path.Points[0], path.Points[1], out _) < 2.8f)
@@ -280,11 +357,46 @@ namespace Afterfall.Domain.World
                                 clear = false;
                                 break;
                             }
-                        if (clear) c.StreetSides.Add((G(kerb.X, kerb.Z), yaw - side * 90, tree));
+                        if (!clear) continue;
+                        var type = tree ? ChunkContent.Kerb.Tree : ChunkContent.Kerb.Lamp;
+                        if (HasHillside && tree)
+                        {
+                            int choice = (cell / 2) % 15;
+                            if (choice < 3) type = ChunkContent.Kerb.Bench;
+                            else if (choice < 5) type = ChunkContent.Kerb.Planter;
+                            else if (choice == 5) type = ChunkContent.Kerb.Telephone;
+                            else if (choice == 6) type = ChunkContent.Kerb.Bin;
+                            else if (choice == 7) type = ChunkContent.Kerb.Sign;
+                        }
+                        c.StreetSides.Add((G(kerb.X, kerb.Z), yaw - side * 90, type));
                     }
                 }
                 if (seg.Rail && length > .1f)
                     c.Props.Add(new PropPlacement { Position = p, Kind = "rail", Size = new Vec3(3.2f, .4f, length), Yaw = yaw });
+                else if (HasHillside && InCity(p))
+                {
+                    // Only use the outer lane on wide streets. Keep intersections,
+                    // the centreline bus path, footways and station aprons clear.
+                    if (length < 24 || seg.Half < 4 || stalls.NextFloat() > .34f) continue;
+                    Vec3 bay = p + WorldGenerator.Rotate(new Vec3(seg.Half - 1.05f, 0, 0), yaw);
+                    if (!Inside(bay) || _stops.Exists(s => Vec3.DistanceXZ(s.Position, bay) < 15)) continue;
+                    if (_coast.OnApproach(bay, 4.2f)) continue;
+                    bool free = true;
+                    long cellKey = ((long)(int)Math.Floor(bay.X / SegCell) << 32) ^ (uint)(int)Math.Floor(bay.Z / SegCell);
+                    if (!_segIndex.TryGetValue(cellKey, out List<int> near)) continue;
+                    foreach (int index in near)
+                    {
+                        Seg other = _segs[index];
+                        if (other.A.Equals(seg.A) && other.B.Equals(seg.B)) continue;
+                        if (WorldLayout.DistanceToSegmentXZ(bay.X, bay.Z, other.A, other.B, out _) < other.Half + 3.5f)
+                        {
+                            free = false;
+                            break;
+                        }
+                    }
+                    if (free) c.Vehicles.Add(WorldGenerator.ParkedVehicle(stalls, $"vehicle:ward:{(int)p.X}:{(int)p.Z}",
+                        G(bay.X, bay.Z), yaw, "Northbridge", true));
+                }
                 else if (length > 19 && seg.Half >= 3 && seg.Half <= 5 && rng.NextFloat() < .04f)
                 {
                     Vec3 spot = p + WorldGenerator.Rotate(new Vec3(seg.Half - 1.3f, 0, 0), yaw);

@@ -68,6 +68,15 @@ for i, line in enumerate(access):
         continue
     if len(street.query(end, predicate="dwithin", distance=0.01)) == 0:
         issues.append(["access missing", i])
+# Test the base of the street prop, not the outer edge of a tree canopy.
+if data.get("streets"):
+    walks = STRtree([line.buffer(.9) for line in access])
+    radius = {"Bench": .86, "Planter": .94, "Telephone": .71, "Bin": .42}
+    for x, z, kind in data["streets"] + data["neighbours"]:
+        p = Point(x, z)
+        for index, label in ((tree, "building"), (surfaces, "traffic"), (walks, "approach")):
+            if len(index.query(p, predicate="dwithin", distance=radius.get(kind, .26))):
+                issues.append(["street placement on " + label, kind, x, z])
 towns = data["places"][:15] + data["places"][18:]
 counts = collections.Counter(
     min(towns, key=lambda p: math.dist(p[1:], b[:2]))[0] for b in data["buildings"]
@@ -79,6 +88,7 @@ results = dict(
     roadKm=round(sum(line.length for line, _ in roads) / 1000, 2),
     railKm=round(sum(line.length for line, _ in rail) / 1000, 2),
     accesses=len(access),
+    kerb=collections.Counter(k for _, _, k in data.get("streets", [])),
     nearestTown=counts,
     issues=len(issues),
     examples=issues[:12],

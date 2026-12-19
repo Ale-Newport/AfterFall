@@ -11,11 +11,11 @@ namespace Afterfall.Tests.EditMode
 {
     public sealed class CoastTests
     {
-        private static GameSession Start(bool metro = false)
+        private static GameSession Start(bool metro = false, bool hillside = false)
         {
             var settings = GameSettings.FromPreset(DifficultyPreset.Survival);
             settings.WorldVersion = 3;
-            settings.BasinContent = metro ? GameSettings.NorthbridgeContent : GameSettings.CoastContent;
+            settings.BasinContent = hillside ? GameSettings.HillsideContent : metro ? GameSettings.NorthbridgeContent : GameSettings.CoastContent;
             return NewGameFactory.Create(TestSupport.Content, 20261107, settings);
         }
 
@@ -54,11 +54,12 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(old.IsAlive);
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void ShuttlesVisitEveryStopAndResumeOnTheirOwnNetwork(bool metro)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void ShuttlesVisitEveryStopAndResumeOnTheirOwnNetwork(bool metro, bool hillside)
         {
-            var g = Start(metro);
+            var g = Start(metro, hillside);
             var layout = g.World.Layout;
             var basin = (BasinWorld)layout.Chunks;
             g.World.Clock.Advance(1324.75);
@@ -66,6 +67,7 @@ namespace Afterfall.Tests.EditMode
             var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(g.World, "traffic", 1), TestSupport.Content, warnings);
             Assert.IsEmpty(warnings);
             Assert.AreEqual(metro, loaded.Settings.HasNorthbridge());
+            Assert.AreEqual(hillside, loaded.Settings.HasHillside());
             var routes = ((BasinWorld)loaded.Layout.Chunks).Lines;
             Assert.AreEqual(metro ? 23 : 20, basin.Lines.Count);
             Assert.AreEqual(metro ? 23 : 20, routes.Select(l => l.Key).Distinct().Count());
@@ -118,11 +120,12 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void TimetableConnectsEveryStopAndRefusesRemoteBoarding(bool metro)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void TimetableConnectsEveryStopAndRefusesRemoteBoarding(bool metro, bool hillside)
         {
-            var g = Start(metro);
+            var g = Start(metro, hillside);
             var w = g.World;
             var coast = (BasinWorld)w.Layout.Chunks;
             Assert.AreEqual(10240, w.Layout.Size);
@@ -161,11 +164,12 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void SavedCoastalAddressRetainsItsOwnHouseAndFurnishings(bool metro)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void SavedCoastalAddressRetainsItsOwnHouseAndFurnishings(bool metro, bool hillside)
         {
-            var g = Start(metro);
+            var g = Start(metro, hillside);
             BuildingPlan House(WorldLayout layout)
             {
                 var lot = layout.EnsureChunk(WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)).Blocks
@@ -173,7 +177,7 @@ namespace Afterfall.Tests.EditMode
                 return BuildingPlans.PlaceCityBlock(lot).Plan;
             }
             var plan = House(g.World.Layout);
-            StringAssert.EndsWith(metro ? "|4c" : "|3c", plan.Id);
+            StringAssert.EndsWith(hillside ? "|5c" : metro ? "|4c" : "|3c", plan.Id);
             if (metro)
             {
                 Assert.IsTrue(plan.Rooms.Any(r => r.Function == "utility" && r.Floor == 1));
@@ -237,24 +241,48 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(2, restored.StructureAtKey(b.Key).Storage.Count("bandage"));
         }
 
-        [TestCase(false)]
-        [TestCase(true)]
-        public void AllCoastalFurnitureHasAWorkingCommandAtItsUsePoint(bool metro)
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(true, true)]
+        public void AllCoastalFurnitureHasAWorkingCommandAtItsUsePoint(bool metro, bool hillside)
         {
-            var g = Start(metro);
+            var g = Start(metro, hillside);
             var world = g.World.Layout;
             var ids = new HashSet<string>();
             int used = 0, fixtures = 0;
+            int towers = 0, twentyStoreys = 0, cloakrooms = 0, seats = 0, locals = 0, streetItems = 0;
+            var neighbours = new HashSet<string>();
             var audit = new List<string>();
             for (int x = 0; x < world.ChunksAcross; x++)
                 for (int z = 0; z < world.ChunksAcross; z++)
                 {
                     var c = new ChunkContent(x, z);
                     world.Chunks.Populate(world, c);
+                    if (hillside)
+                    {
+                        streetItems += c.StreetSides.Count;
+                        seats += c.StreetSides.Count(s => s.Detail == ChunkContent.Kerb.Bench);
+                        foreach (var npc in c.Survivors)
+                        {
+                            Assert.IsTrue(neighbours.Add(npc.Key), npc.Key);
+                            if (npc.Key.StartsWith("survivor:ward:")) locals++;
+                        }
+                    }
                     foreach (var b in c.Blocks)
                     {
                         var placed = BuildingPlans.PlaceCityBlock(b);
                         var p = placed.Plan;
+                        if (hillside)
+                        {
+                            Assert.IsTrue(p.Hillside);
+                            cloakrooms += p.Rooms.Count(r => r.Floor == 0 && r.Function == "cloakroom");
+                            if (b.Position.X < 2380 && b.Position.Z > 5870 && b.Position.Z < 8110 && b.Kind == "city_tower")
+                            {
+                                Assert.That(p.Floors, Is.InRange(9, 20));
+                                towers++;
+                                if (p.Floors == 20) twentyStoreys++;
+                            }
+                        }
                         audit.Add(p.Id + "\t" + p.Decor.Count(d => d.TryVolume(out _)) + "\t" + p.Fixtures.Count);
                         if (!ids.Add(p.Id)) Assert.Fail("Duplicate plan " + p.Id);
                         g.City.SeedFloors(placed, 0, p.Floors - 1);
@@ -313,15 +341,24 @@ namespace Afterfall.Tests.EditMode
                         }
                     }
                 }
+            if (hillside)
+            {
+                Assert.AreEqual(43, towers);
+                Assert.AreEqual(3, twentyStoreys);
+                Assert.AreEqual(1169, cloakrooms);
+                Assert.AreEqual(1700, streetItems);
+                Assert.AreEqual(209, seats);
+                Assert.AreEqual(18, locals);
+            }
             // Counts per building also catch cancellations hidden by world totals.
             audit.Sort(System.StringComparer.Ordinal);
             uint digest = 2166136261;
             foreach (string row in audit)
                 foreach (char c in row) digest = unchecked((digest ^ c) * 16777619);
-            Assert.AreEqual(metro ? 4632 : 3407, audit.Count);
-            Assert.AreEqual(metro ? 0x465914ccu : 0x4a26bbaeu, digest);
-            Assert.AreEqual(metro ? 117443 : 76918, used);
-            Assert.AreEqual(metro ? 253189 : 130861, fixtures);
+            Assert.AreEqual(hillside ? 5162 : metro ? 4632 : 3407, audit.Count);
+            Assert.AreEqual(hillside ? 0x26519aa9u : metro ? 0x465914ccu : 0x4a26bbaeu, digest);
+            Assert.AreEqual(hillside ? 130539 : metro ? 117443 : 76918, used);
+            Assert.AreEqual(hillside ? 268999 : metro ? 253189 : 130861, fixtures);
         }
     }
 }

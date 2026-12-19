@@ -48,9 +48,9 @@ internal static class CoastSurvey
         return Convert.ToBase64String(bytes.ToArray());
     }
 
-    internal static int Write(string dir, int seed, bool northbridge = false)
+    internal static int Write(string dir, int seed, bool northbridge = false, bool hillside = false)
     {
-        var world = WorldGenerator.Generate(seed, 3, coast: true, northbridge: northbridge);
+        var world = WorldGenerator.Generate(seed, 3, coast: true, northbridge: northbridge, hillside: hillside);
         var basin = (BasinWorld)world.Chunks;
         var issues = new List<string>();
         var buildings = new List<object>();
@@ -59,6 +59,8 @@ internal static class CoastSurvey
         var kinds = new SortedDictionary<string, int>();
         var fittings = new SortedDictionary<string, int>();
         var paths = new List<float[]>();
+        var streets = new List<object[]>();
+        var neighbours = new List<object[]>();
         var keys = new HashSet<string>();
         int floors = 0, rooms = 0, usable = 0, fixtures = 0, cars = 0, dressing = 0;
         foreach (var r in world.Roads)
@@ -73,6 +75,11 @@ internal static class CoastSurvey
                 var owner = new ChunkContent(x, z);
                 basin.Populate(world, owner);
                 cars += owner.Vehicles.Count;
+                if (hillside)
+                {
+                    foreach (var side in owner.StreetSides) streets.Add(new object[] { side.Point.X, side.Point.Z, side.Detail.ToString() });
+                    foreach (var survivor in owner.Survivors) neighbours.Add(new object[] { survivor.Position.X, survivor.Position.Z, survivor.Key });
+                }
                 foreach (var deck in owner.Props.Where(o => o.Kind == "landing"))
                 {
                     var p = deck.Position;
@@ -137,7 +144,7 @@ internal static class CoastSurvey
             return new { mode = line.From.Mode, from = line.From.Name, to = line.To.Name, phase = line.Phase, points };
         }).ToList();
         var totals = new { seed, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = keys.Count, issues = issues.Count, kinds, fittings };
-        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans }));
+        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(dir, "counts.json"), counts);

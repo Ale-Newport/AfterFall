@@ -440,7 +440,7 @@ namespace Afterfall.Presentation
                     case "city_midrise":
                     case "city_tower":
                     case "city_church":
-                        if (p.InteriorRevision == 4 && (p.Kind == "city_midrise" || p.Kind == "city_tower"))
+                        if (p.InteriorRevision >= 4 && (p.Kind == "city_midrise" || p.Kind == "city_tower"))
                         {
                             s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 6f, 7.25f, .91f, seed + 15);
                             s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 6.7f, 9f, .62f, seed + 12);
@@ -740,7 +740,19 @@ namespace Afterfall.Presentation
             Over(w, TerrainSurfaces.Asphalt, stamps.Asphalt[si] * (0.9f + n4 * 0.1f));
             if (snow > 0.01f) Over(w, TerrainSurfaces.Snow, snow);
 
-            if (terrain != null && terrain.HasNorthbridge && w.Length > PavingLayer &&
+            if (terrain != null && terrain.HasHillside && w.Length > PavingLayer &&
+                z > 7007 && z < 7131 && x > 813 && x < 1527)
+            {
+                bool common = x < 1000;
+                float east = x - (common ? 857 : 1465), north = z - (common ? 7063 : 7069);
+                float r = Mathf.Sqrt(east * east + north * north);
+                float path = Mathf.Abs(r - (common ? 19 : 22));
+                float axis = Mathf.Min(Mathf.Abs(east), Mathf.Abs(north));
+                float walk = Mathf.Max(Smooth(2.5f, 1.4f, path),
+                    Smooth(2.6f, 1.4f, axis) * (common ? Smooth(40, 36, r) : Smooth(39, 36, r)));
+                Over(w, PavingLayer, Mathf.Max(walk, Smooth(common ? 5 : 10, common ? 4 : 9, r)));
+            }
+            if (terrain != null && terrain.HasNorthbridge && !terrain.HasHillside && w.Length > PavingLayer &&
                 x > 1360 && x < 1470 && z > 6970 && z < 7060)
             {
                 // Cross paths, civic apron and a lawn in the block east of the bus stop.
@@ -748,10 +760,10 @@ namespace Afterfall.Presentation
                 float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
                 Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
             }
-            PaintRoad(segs, x, z, n3, n4, w);
+            PaintRoad(segs, x, z, n3, n4, w, terrain != null && terrain.HasHillside);
         }
 
-        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float[] w)
+        private static void PaintRoad(Segment[] segs, float x, float z, float n3, float n4, float[] w, bool hillside)
         {
             float best = float.MaxValue;
             int bi = -1;
@@ -790,7 +802,15 @@ namespace Afterfall.Presentation
                     float along = Mathf.Abs(r.Ax - r.Bx) > Mathf.Abs(r.Az - r.Bz) ? x : z;
                     float crossing = Mathf.Max(Mathf.Abs(x - 1360), Mathf.Abs(z - 6970));
                     float paint = Smooth(.4f, .07f, Mathf.Abs(dist - (half - .5f)));
-                    if (crossing > 8 && crossing < 12)
+                    if (hillside)
+                    {
+                        // Four crossings use mesh stripes at the boulevard. Keep edge
+                        // paint off the intersection and soften it on the curving lanes.
+                        paint *= crossing < 13 ? 0 : .48f;
+                        if (crossing > 14 && Mathf.Repeat(along, 10) < 5)
+                            paint = Mathf.Max(paint, .65f * Smooth(.41f, .05f, dist));
+                    }
+                    else if (crossing > 8 && crossing < 12)
                         paint = Smooth(.59f, .23f, Mathf.Abs(Mathf.Repeat(dist + .75f, 1.5f) - .75f));
                     else if (crossing > 14 && Mathf.Repeat(along, 10) < 5)
                         paint = Mathf.Max(paint, Smooth(.47f, .1f, dist));

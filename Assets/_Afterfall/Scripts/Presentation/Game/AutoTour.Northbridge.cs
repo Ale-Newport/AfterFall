@@ -34,6 +34,10 @@ namespace Afterfall.Presentation
             float fov = camera.fieldOfView;
             var overlays = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
                 .Where(c => c.enabled && c.renderMode != RenderMode.WorldSpace).ToArray();
+            var documents = Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)
+                .Select(doc => doc.rootVisualElement).Where(root => root != null)
+                .Select(root => (root, opacity: root.style.opacity)).ToArray();
+            foreach (var doc in documents) doc.root.style.opacity = 0;
             foreach (var canvas in overlays) canvas.enabled = false;
             brain.enabled = false;
             camera.fieldOfView = 72;
@@ -46,10 +50,11 @@ namespace Afterfall.Presentation
                 camera.transform.LookAt(At(r.X1 - 1.3f, (r.Z0 + r.Z1) * .5f - .48f, .92f));
                 yield return Seconds(.9f);
                 yield return Capture("house_" + use.Replace(" ", "_"));
-                if (use == "front room") yield return MeasureFrames("Vine Avenue front room", 4f);
+                if (use == "front room") yield return MeasureFrames("Gullhaven front room", 4f);
             }
             camera.fieldOfView = fov;
             brain.enabled = true;
+            foreach (var doc in documents) doc.root.style.opacity = doc.opacity;
             foreach (var canvas in overlays) if (canvas != null) canvas.enabled = true;
             if (!world.Settings.HasNorthbridge()) yield break;
             var centre = ((BasinWorld)layout.Chunks).Stops.Single(t => t.Name == "Northbridge");
@@ -60,6 +65,7 @@ namespace Afterfall.Presentation
                 $"Downtown ready with {gc.CityBuildings.Count} detailed buildings");
             brain.enabled = false;
             foreach (var canvas in overlays) if (canvas != null) canvas.enabled = false;
+            foreach (var doc in documents) doc.root.style.opacity = 0;
             camera.fieldOfView = 61;
             var target = layout.Ground(1360, 6970).ToUnity();
             camera.transform.position = target + new Vector3(98, 103, -113);
@@ -71,8 +77,20 @@ namespace Afterfall.Presentation
             yield return Seconds(2);
             yield return Capture("high_street");
             yield return MeasureFrames("Northbridge central avenue", 4f);
+            if (world.Settings.HasHillside())
+            {
+                camera.transform.position = target + new Vector3(3, 1.72f, -12);
+                camera.transform.LookAt(target + new Vector3(-18, 7, 52));
+                yield return Seconds(2);
+                yield return Capture("boulevard");
+                camera.transform.position = target + new Vector3(-131, 62, 89);
+                camera.transform.LookAt(target + new Vector3(26, 18, -21));
+                yield return Seconds(2);
+                yield return Capture("skyline");
+            }
             camera.fieldOfView = fov;
             brain.enabled = true;
+            foreach (var doc in documents) doc.root.style.opacity = doc.opacity;
             foreach (var canvas in overlays) if (canvas != null) canvas.enabled = true;
         }
     }

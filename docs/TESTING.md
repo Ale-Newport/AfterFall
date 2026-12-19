@@ -366,11 +366,11 @@ Use Unity 6000.3.28f1 with the macOS IL2CPP module and Xcode command line tools.
 ```sh
 mkdir -p Logs/coast
 dotnet test tools/dotnet/AfterfallSim.Tests -c Release
-"$UNITY" -batchmode -job-worker-count 3 -projectPath "$PWD" -runTests -testPlatform EditMode \
+"$UNITY" -batchmode -job-worker-count 0 -disableManagedDebugger -projectPath "$PWD" -runTests -testPlatform EditMode \
     -testFilter Afterfall.Tests.EditMode.CoastTests -testResults "$PWD/Logs/coast/edit.xml" -logFile "$PWD/Logs/coast/edit.log"
-"$UNITY" -batchmode -job-worker-count 3 -projectPath "$PWD" -runTests -testPlatform PlayMode \
+"$UNITY" -batchmode -job-worker-count 0 -disableManagedDebugger -projectPath "$PWD" -runTests -testPlatform PlayMode \
     -testResults "$PWD/Logs/coast/play.xml" -logFile "$PWD/Logs/coast/play.log"
-AFTERFALL_BUILD_DIRECTORY="$PWD/Builds/macOS/Coast-native" "$UNITY" -batchmode -job-worker-count 3 \
+AFTERFALL_BUILD_DIRECTORY="$PWD/Builds/macOS/Coast-native" "$UNITY" -batchmode -job-worker-count 0 -disableManagedDebugger \
     -projectPath "$PWD" -quit -executeMethod Afterfall.EditorTools.BuildCommands.BuildMacNative -logFile "$PWD/Logs/coast/native.log"
 
 player="$PWD/Builds/macOS/Coast-native/AFTERFALL.app/Contents/MacOS/AFTERFALL"
@@ -381,12 +381,12 @@ run_coast_check() {
         -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 \
         -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/coast/$name.log"
 }
-run_coast_check before -afterfall-tour-coast -afterfall-tour-neighbourhood -afterfall-tour-coast1
+run_coast_check before -afterfall-tour-coast -afterfall-tour-neighbourhood -afterfall-tour-coast2
 run_coast_check city -afterfall-tour-coast -afterfall-tour-neighbourhood
-run_coast_check final-trip -afterfall-tour-coast
+run_coast_check trip -afterfall-tour-coast -afterfall-tour-services
 run_coast_check fit -afterfall-tour-coast -afterfall-tour-fittings
 run_coast_check rooms -afterfall-tour-coast -afterfall-tour-rooms
-run_coast_check traffic -afterfall-tour-coast -afterfall-tour-fleet
+run_coast_check fleet -afterfall-tour-coast -afterfall-tour-fleet
 run_coast_check drive -afterfall-tour-coast -afterfall-tour-drive
 run_coast_check legacy -afterfall-tour-drive
 run_coast_check stress -afterfall-tour-atlas -afterfall-tour-extremes \
@@ -395,11 +395,13 @@ run_coast_check stress -afterfall-tour-atlas -afterfall-tour-extremes \
 
 Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first seven player commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
 
-The two neighbourhood commands enter the same Gullhaven parcel at X 952, Z 3657 (107 Elm Avenue in coast1, 45 Vine Avenue in coast2) in a disposable game and place the camera at the same local front-room corner for four seconds. The first selects the saved coast1 recipe. The second uses the new coast2 package and continues to the Northbridge bus stop for an aerial view, a street view and a separate four-second frame sample. Screenshots from these cameras show staged views. The tour checks the front door with the live character. For default play, open the app, select **New Game** then **Kessel Coast (10 km)**. At Gullhaven use the departures crate and select Northbridge by bus.
+On macOS the unattended Editor checks in `tools/run-unity-checks.sh` select zero job workers and disable the managed debugger. Set `AFTERFALL_EDITOR_WORKERS=3` to compare against the previous worker count. This setting is confined to the batch Editor. Keep three workers for all native player comparisons. Count Mono notices in the raw logs, including the domain reloads. Do not filter them or infer a clean exit from the XML result.
+
+Both neighbourhood commands enter the Gullhaven parcel at X 952, Z 3657, walk through the entrance and sample the front room for four seconds. The previous package uses 45 Vine Avenue. In coast3 the address is 43 Pilgrim Avenue. Both continue to the Northbridge bus stop and use the same aerial and street cameras. The new package adds two views after timing. To inspect coast1 at 107 Elm Avenue use `-afterfall-tour-coast1` instead of `-afterfall-tour-coast2`. The first package lacks the city. To play the new survey choose **New Game**, **Kessel Coast (10 km)** and use the Gullhaven departures crate to take a bus to Northbridge.
 
 The room tour writes `rooms/routes.tsv`. Check the positive step count for each plan and room index and the final count of outside entrances. Positions in the last two columns are local metres. The test uses the standing capsule and open doors in an isolated PhysX scene. The fitting tour separately probes the collider of every interactive furnishing. See [interior verification](world/INTERIOR_GENERATION.md#kessel-coast-verification).
 
-The fleet tour starts at 09:00, moves the test character to each dispatch point and advances the disposable simulation clock to a departure. It then samples the active vehicle body for 1.6 seconds of normal frames, compares world and scene positions and saves four screenshots. The route test in CoastTests covers all 20 lines and save recovery. The timetable test covers all 234 directed passenger and freight bookings. Those bookings use the dispatch desk and advance the clock. They do not depend on hitting a passing vehicle.
+The fleet tour starts at 09:00, moves the test character to each dispatch point and advances the disposable simulation clock to a departure. It then samples the active vehicle body for 1.6 seconds of normal frames, compares world and scene positions and saves four screenshots. The route test in CoastTests covers the original 20 lines and the 23 lines in each Northbridge package, including save recovery. The timetable test checks the 234 or 330 directed passenger and freight bookings for each network. Those bookings use the dispatch desk and advance the clock. They do not depend on hitting a passing vehicle.
 
 For manual testing, choose Kessel Coast and seed 20261107. At the Gullhaven dispatch crate press E, load an item, then use Send next to a destination. Save before departure, reopen the save, then board the same service on foot. Check the arrival locker. Repeat with a full destination crate and free a slot after arrival. The pending item should transfer only once. The automated transport tour calls the station view, dispatch and travel commands and round-trips the save in memory. It does not click through a manual save slot.
 

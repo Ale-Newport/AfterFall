@@ -3,6 +3,7 @@
 from html import escape
 from pathlib import Path
 from shutil import copyfile
+import re
 import sys
 
 runs, output = map(Path, sys.argv[1:3])
@@ -51,17 +52,38 @@ def report(folder, label):
     parts.append(f'<a href="Capturas/{name}">{escape(label)}</a> &nbsp; ')
 
 
+def house_address(folder):
+    report_text = (runs / folder / "tour-report.txt").read_text(encoding="utf-8")
+    match = re.search(r"Entered (.+?), cb\|city_semi\|952_3657\|", report_text)
+    if not match:
+        raise ValueError("Expected the Gullhaven house entry check")
+    return escape(match.group(1))
+
+
 if metro:
     parts[0] = parts[0].replace("Kessel-Coast.html", "Northbridge.html")
+    if (output / "Northbridge-4K.png").is_file():
+        parts[0] = parts[0].replace(
+            "</nav>", ' &nbsp; <a href="Northbridge-4K.png">Northbridge en 4K</a></nav>'
+        )
     parts.append(
         '<h2>Northbridge</h2><p><a href="Northbridge.html#northbridge">Ver los barrios en el mapa</a>'
         ' · <a href="Northbridge.html#vivienda">Explorar una vivienda por plantas</a></p><section>'
     )
-    capture(runs / "city", "northbridge", "Centro urbano y plaza del intercambiador")
-    capture(runs / "city", "high_street", "Avenida central a pie de calle")
+    if (runs / "before/northbridge.png").exists():
+        capture(runs / "before", "northbridge", "Centro anterior · coast2")
+        capture(runs / "city", "northbridge", "Nuevo trazado de Northbridge · coast3")
+        capture(runs / "before", "high_street", "Cruce anterior")
+        capture(runs / "city", "high_street", "Cruce del intercambiador")
+        capture(runs / "city", "boulevard", "Vista desde la avenida")
+        capture(runs / "city", "skyline", "Perfil del centro desde el noroeste")
+    else:
+        capture(runs / "city", "northbridge", "Centro urbano y plaza del intercambiador")
+        capture(runs / "city", "high_street", "Avenida central a pie de calle")
     parts.append(
-        "</section><h2>45 Vine Avenue · Gullhaven</h2>"
-        "<p>La misma parcela en dos partidas nuevas. Antes se llamaba 107 Elm Avenue. Las cámaras se colocan dentro de las "
+        f"</section><h2>{house_address('city')} · Gullhaven</h2>"
+        f"<p>La misma parcela en dos partidas nuevas. Antes se llamaba {house_address('before')}. "
+        "Las cámaras se colocan dentro de las "
         "estancias del juego para comparar la distribución. El recorrido del personaje "
         "comprueba la entrada. La prueba de paso por todas las estancias se documenta aparte.</p>"
     )
@@ -82,9 +104,12 @@ if metro:
 
 traffic = runs / ("fleet" if metro else "traffic")
 if traffic.is_dir():
+    movement = (traffic / "tour-report.txt").read_text(encoding="utf-8")
+    bus = re.search(r"service:transit:Bus:([^:]+):([^:]+?) moved ", movement)
+    route = f"Autobús de {bus.group(1)} a {bus.group(2)}" if bus else "Autobús"
     parts.append("<h2>Vehículos en circulación</h2><section>")
     for mode, label in [
-        ("Bus", "Autobús de Northbridge a Crown Hill" if metro else "Autobús de Gullhaven a Harrowgate"),
+        ("Bus", route),
         ("Rail", "Tren de Gullhaven a Ashford"),
         ("Ferry", "Ferri de Saltcombe a Kesselmouth"),
         ("Air", "Helicóptero de Greater Millbrook a Gullhaven"),
