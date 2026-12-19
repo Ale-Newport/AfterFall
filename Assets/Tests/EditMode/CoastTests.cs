@@ -11,11 +11,11 @@ namespace Afterfall.Tests.EditMode
 {
     public sealed class CoastTests
     {
-        private static GameSession Start()
+        private static GameSession Start(bool metro = false)
         {
             var settings = GameSettings.FromPreset(DifficultyPreset.Survival);
             settings.WorldVersion = 3;
-            settings.BasinContent = GameSettings.CoastContent;
+            settings.BasinContent = metro ? GameSettings.NorthbridgeContent : GameSettings.CoastContent;
             return NewGameFactory.Create(TestSupport.Content, 20261107, settings);
         }
 
@@ -54,19 +54,21 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(old.IsAlive);
         }
 
-        [Test]
-        public void ShuttlesVisitEveryStopAndResumeOnTheirOwnNetwork()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void ShuttlesVisitEveryStopAndResumeOnTheirOwnNetwork(bool metro)
         {
-            var g = Start();
+            var g = Start(metro);
             var layout = g.World.Layout;
             var basin = (BasinWorld)layout.Chunks;
             g.World.Clock.Advance(1324.75);
             var warnings = new List<string>();
             var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(g.World, "traffic", 1), TestSupport.Content, warnings);
             Assert.IsEmpty(warnings);
+            Assert.AreEqual(metro, loaded.Settings.HasNorthbridge());
             var routes = ((BasinWorld)loaded.Layout.Chunks).Lines;
-            Assert.AreEqual(20, basin.Lines.Count);
-            Assert.AreEqual(20, routes.Select(l => l.Key).Distinct().Count());
+            Assert.AreEqual(metro ? 23 : 20, basin.Lines.Count);
+            Assert.AreEqual(metro ? 23 : 20, routes.Select(l => l.Key).Distinct().Count());
             CollectionAssert.AreEquivalent(basin.Stops, basin.Lines.SelectMany(l => new[] { l.From, l.To }).Distinct());
             foreach (var line in basin.Lines)
             {
@@ -116,14 +118,15 @@ namespace Afterfall.Tests.EditMode
             }
         }
 
-        [Test]
-        public void TimetableConnectsEveryStopAndRefusesRemoteBoarding()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void TimetableConnectsEveryStopAndRefusesRemoteBoarding(bool metro)
         {
-            var g = Start();
+            var g = Start(metro);
             var w = g.World;
             var coast = (BasinWorld)w.Layout.Chunks;
             Assert.AreEqual(10240, w.Layout.Size);
-            Assert.AreEqual(24, coast.Stops.Count);
+            Assert.AreEqual(metro ? 27 : 24, coast.Stops.Count);
             Assert.Greater(w.Layout.Lakes.Count, 0);
             foreach (var lake in w.Layout.Lakes) Assert.IsTrue(w.Layout.IsWater(lake.Center.X, lake.Center.Z));
             int routes = 0;
@@ -143,7 +146,7 @@ namespace Afterfall.Tests.EditMode
                         Assert.IsFalse(g.CheckDeparture(stop, next, out _).Ok);
                 }
             }
-            Assert.AreEqual(234, routes);
+            Assert.AreEqual(metro ? 330 : 234, routes);
             foreach (var stop in coast.Stops)
             {
                 g.Player.Position = stop.Arrival;
@@ -156,6 +159,37 @@ namespace Afterfall.Tests.EditMode
                     Assert.Greater(due, g.Now);
                 }
             }
+        }
+
+        [TestCase(false)]
+        [TestCase(true)]
+        public void SavedCoastalAddressRetainsItsOwnHouseAndFurnishings(bool metro)
+        {
+            var g = Start(metro);
+            BuildingPlan House(WorldLayout layout)
+            {
+                var lot = layout.EnsureChunk(WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)).Blocks
+                    .Single(b => System.Math.Round(b.Position.X) == 952 && System.Math.Round(b.Position.Z) == 3657);
+                return BuildingPlans.PlaceCityBlock(lot).Plan;
+            }
+            var plan = House(g.World.Layout);
+            StringAssert.EndsWith(metro ? "|4c" : "|3c", plan.Id);
+            if (metro)
+            {
+                Assert.IsTrue(plan.Rooms.Any(r => r.Function == "utility" && r.Floor == 1));
+                Assert.AreEqual(1, plan.Decor.Count(d => d.Kind == "dining"));
+                var couch = plan.Decor.Single(d => d.Kind == "sofa");
+                var tv = plan.Decor.Single(d => d.Kind == "tv");
+                Assert.AreEqual(180, System.Math.Abs(couch.Yaw - tv.Yaw));
+                Assert.Less(System.Math.Abs(couch.X - tv.X) + System.Math.Abs(couch.Z - tv.Z), 5);
+            }
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(g.World, "house", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            var restored = House(loaded.Layout);
+            Assert.AreEqual(plan.Id, restored.Id);
+            CollectionAssert.AreEqual(plan.Fixtures.Select(f => f.Key), restored.Fixtures.Select(f => f.Key));
+            CollectionAssert.AreEqual(plan.Rooms.Select(r => r.Function), restored.Rooms.Select(r => r.Function));
         }
 
         [TestCase("Bus")]
@@ -203,10 +237,11 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(2, restored.StructureAtKey(b.Key).Storage.Count("bandage"));
         }
 
-        [Test]
-        public void AllCoastalFurnitureHasAWorkingCommandAtItsUsePoint()
+        [TestCase(false)]
+        [TestCase(true)]
+        public void AllCoastalFurnitureHasAWorkingCommandAtItsUsePoint(bool metro)
         {
-            var g = Start();
+            var g = Start(metro);
             var world = g.World.Layout;
             var ids = new HashSet<string>();
             int used = 0, fixtures = 0;
@@ -283,10 +318,10 @@ namespace Afterfall.Tests.EditMode
             uint digest = 2166136261;
             foreach (string row in audit)
                 foreach (char c in row) digest = unchecked((digest ^ c) * 16777619);
-            Assert.AreEqual(3407, audit.Count);
-            Assert.AreEqual(0x4a26bbaeu, digest);
-            Assert.AreEqual(76918, used);
-            Assert.AreEqual(130861, fixtures);
+            Assert.AreEqual(metro ? 4632 : 3407, audit.Count);
+            Assert.AreEqual(metro ? 0x465914ccu : 0x4a26bbaeu, digest);
+            Assert.AreEqual(metro ? 117443 : 76918, used);
+            Assert.AreEqual(metro ? 253189 : 130861, fixtures);
         }
     }
 }

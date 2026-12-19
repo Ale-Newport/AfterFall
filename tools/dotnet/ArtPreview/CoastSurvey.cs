@@ -2,18 +2,59 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.IO.Compression;
 using System.Text.Json;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 
 internal static class CoastSurvey
 {
-    internal static int Write(string dir, int seed)
+    // One packet per plot lets the offline viewer open a floor without decoding
+    // tens of thousands of other rooms. Local horizontal coordinates are centimetres.
+    private static string FloorPacket(BuildingPlan p)
     {
-        var world = WorldGenerator.Generate(seed, 3, coast: true);
+        int Cm(float n) => (int)Math.Round(n * 100);
+        var groups = Enumerable.Range(0, p.Floors).Select(f => new List<object[]>()).ToArray();
+        foreach (var r in p.Rooms)
+            groups[r.Floor].Add(new object[] { "r", Cm(r.X0), Cm(r.Z0), Cm(r.X1), Cm(r.Z1),
+                r.Function == "" || r.Function == "suite" ? r.Name.Split('·').Last().Trim() : r.Function, r.Finish });
+        foreach (var s in p.Stairs)
+            groups[s.FromFloor].Add(new object[] { "s", Cm(s.X0), Cm(s.ZStart), Cm(s.X1), Cm(s.ZEnd) });
+        foreach (var h in p.Holes)
+            groups[h.Floor].Add(new object[] { "h", Cm(h.X0), Cm(h.Z0), Cm(h.X1), Cm(h.Z1) });
+        foreach (var w in p.Walls)
+        {
+            groups[w.Floor].Add(new object[] { "w", Cm(w.X0), Cm(w.Z0), Cm(w.X1), Cm(w.Z1), Cm(w.Thickness) });
+            foreach (var o in w.Openings)
+            {
+                BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
+                float dx = w.AlongX ? o.Width / 2 : 0, dz = w.AlongX ? 0 : o.Width / 2;
+                groups[w.Floor].Add(new object[] { o.Kind == PlanOpeningKind.Window ? "g" : "d",
+                    Cm(x - dx), Cm(z - dz), Cm(x + dx), Cm(z + dz), Cm(w.Thickness) });
+            }
+        }
+        void Fitting(int floor, string id, float x, float z, float yaw)
+        {
+            var (width, depth) = FurnitureBox.Dimensions(id);
+            groups[floor].Add(new object[] { "f", Cm(x), Cm(z), Cm(width), Cm(depth), id, (int)Math.Round(yaw) });
+        }
+        foreach (var f in p.Fixtures)
+            if (!f.DefId.StartsWith("door", StringComparison.Ordinal)) Fitting(f.Floor, f.DefId, f.X, f.Z, f.Yaw);
+        foreach (var d in p.Decor)
+            if (d.TryVolume(out _)) Fitting(d.Floor, d.Kind, d.X, d.Z, d.Yaw);
+        using var bytes = new MemoryStream();
+        using (var zip = new GZipStream(bytes, CompressionLevel.Fastest, true))
+            JsonSerializer.Serialize(zip, new { name = p.Name, levels = groups });
+        return Convert.ToBase64String(bytes.ToArray());
+    }
+
+    internal static int Write(string dir, int seed, bool northbridge = false)
+    {
+        var world = WorldGenerator.Generate(seed, 3, coast: true, northbridge: northbridge);
         var basin = (BasinWorld)world.Chunks;
         var issues = new List<string>();
         var buildings = new List<object>();
+        var plans = new List<string>();
         var ids = new HashSet<string>();
         var kinds = new SortedDictionary<string, int>();
         var fittings = new SortedDictionary<string, int>();
@@ -46,6 +87,7 @@ internal static class CoastSurvey
                 {
                     var plan = BuildingPlans.PlaceCityBlock(b).Plan;
                     if (!ids.Add(plan.Id)) issues.Add("duplicate " + plan.Id);
+                    if (northbridge) plans.Add(FloorPacket(plan));
                     void Issue(string text) => issues.Add(plan.Id + "\t" + text);
                     foreach (var issue in BuildingPlanValidator.Check(plan)) Issue(issue);
                     foreach (var r in plan.Rooms)
@@ -95,7 +137,7 @@ internal static class CoastSurvey
             return new { mode = line.From.Mode, from = line.From.Name, to = line.To.Name, phase = line.Phase, points };
         }).ToList();
         var totals = new { seed, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = keys.Count, issues = issues.Count, kinds, fittings };
-        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic }));
+        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(dir, "counts.json"), counts);

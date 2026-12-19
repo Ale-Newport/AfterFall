@@ -381,6 +381,8 @@ run_coast_check() {
         -afterfall-tour-patience 2 -job-worker-count 3 -screen-fullscreen 0 \
         -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/coast/$name.log"
 }
+run_coast_check before -afterfall-tour-coast -afterfall-tour-neighbourhood -afterfall-tour-coast1
+run_coast_check city -afterfall-tour-coast -afterfall-tour-neighbourhood
 run_coast_check final-trip -afterfall-tour-coast
 run_coast_check fit -afterfall-tour-coast -afterfall-tour-fittings
 run_coast_check rooms -afterfall-tour-coast -afterfall-tour-rooms
@@ -391,7 +393,9 @@ run_coast_check stress -afterfall-tour-atlas -afterfall-tour-extremes \
     'cb|city_tower|40622_28508|37.8|217|28.8|7|3' 'cb|city_semi|41725_48903|21.6|7.8|12.6|5|3'
 ```
 
-Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first five player commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
+Read each tour-report.txt and the corresponding log through shutdown. Look for assertions, missing captures, timeouts, exceptions, JobTempAlloc and thread finalization messages. A clean exit code alone is insufficient. The first seven player commands use Kessel Coast. The last two use the original basin. Compare repeated stages on the same player before drawing conclusions from timings.
+
+The two neighbourhood commands enter the same Gullhaven parcel at X 952, Z 3657 (107 Elm Avenue in coast1, 45 Vine Avenue in coast2) in a disposable game and place the camera at the same local front-room corner for four seconds. The first selects the saved coast1 recipe. The second uses the new coast2 package and continues to the Northbridge bus stop for an aerial view, a street view and a separate four-second frame sample. Screenshots from these cameras show staged views. The tour checks the front door with the live character. For default play, open the app, select **New Game** then **Kessel Coast (10 km)**. At Gullhaven use the departures crate and select Northbridge by bus.
 
 The room tour writes `rooms/routes.tsv`. Check the positive step count for each plan and room index and the final count of outside entrances. Positions in the last two columns are local metres. The test uses the standing capsule and open doors in an isolated PhysX scene. The fitting tour separately probes the collider of every interactive furnishing. See [interior verification](world/INTERIOR_GENERATION.md#kessel-coast-verification).
 

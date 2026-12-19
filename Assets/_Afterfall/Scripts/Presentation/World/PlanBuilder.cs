@@ -464,6 +464,18 @@ namespace Afterfall.Presentation
                 if (only >= 0 && w.Floor != only) continue;
                 foreach (Piece pc in Pieces(p, w))
                 {
+                    float deck = p.FloorY(w.Floor);
+                    if (p.DomesticRevision && pc.V0 <= deck + .015f && pc.V1 >= deck + .15f)
+                    {
+                        Piece skirt = pc;
+                        skirt.V0 = deck + .01f;
+                        skirt.V1 = deck + .145f;
+                        float offset = w.Exterior ? -Outward(w) * w.Thickness * .5f : 0;
+                        WallBox(w, skirt, offset, w.Exterior ? .048f : w.Thickness + .048f, out var pos, out var size);
+                        var board = kit[Wood];
+                        board.Color = new Color(.55f, .50f, .46f);
+                        board.Box(pos, size);
+                    }
                     if (w.Exterior)
                     {
                         float o = Outward(w);
@@ -501,6 +513,10 @@ namespace Afterfall.Presentation
                 if (only < 0 || r.Floor == only) Rail(kit, p.FloorY(r.Floor), new Vector3(r.X0, 0f, r.Z0), new Vector3(r.X1, 0f, r.Z1));
             if (only < 0) Roof(kit, p);
             if (only <= 0) Entrance(kit, p);
+            if (p.DomesticRevision)
+                foreach (var f in p.Fixtures)
+                    if ((only < 0 || f.Floor == only) && f.DefId == "loot_cabinet")
+                        WallCupboard(kit, p, f);
             foreach (PlanDecor d in p.Decor)
                 if (only < 0 || d.Floor == only) Decor(kit, p, d);
         }
@@ -548,6 +564,71 @@ namespace Afterfall.Presentation
 
         private static M FabricOf(int variant) => Mat(Surface.Fabric, Fabrics[((variant % Fabrics.Length) + Fabrics.Length) % Fabrics.Length]);
 
+        // Fit upper doors to the existing base unit, only on an unbroken wall.
+        private static void WallCupboard(PlanKit kit, BuildingPlan p, PlanFixture f)
+        {
+            var room = p.RoomAt(f.Floor, f.X, f.Z);
+            if (room == null || !(room.Function.Contains("kitchen") || room.Function == "utility")) return;
+            var turn = Quaternion.Euler(0, f.Yaw, 0);
+            var foot = new Vector3(f.X, p.FloorY(f.Floor), f.Z);
+            Vector3 front = turn * Vector3.forward;
+            foreach (var w in p.Walls)
+            {
+                if (w.Floor != f.Floor || w.AlongX != (Mathf.Abs(front.z) > .5f)) continue;
+                float along = w.AlongX ? f.X - w.X0 : f.Z - w.Z0;
+                float distance = w.AlongX ? (f.Z - w.Z0) * front.z : (f.X - w.X0) * front.x;
+                if (along < .5f || along > w.Length - .5f || distance < .3f || distance > .62f) continue;
+                foreach (var opening in w.Openings)
+                    if (Mathf.Abs(along - opening.Center) < opening.Width * .5f + .58f) return;
+                Vector3 back = foot - front * (distance - w.Thickness * .5f);
+                var timber = kit[Wood];
+                timber.Color = new Color(.75f, .71f, .63f);
+                timber.Box(back + turn * new Vector3(0, 1.88f, .15f), new Vector3(.99f, .73f, .3f), turn);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    timber.Color = Color.white;
+                    timber.Box(back + turn * new Vector3(side * .247f, 1.88f, .312f), new Vector3(.48f, .71f, .04f), turn);
+                    kit[Steel].Box(back + turn * new Vector3(side * .052f, 1.68f, .345f), new Vector3(.02f, .14f, .032f), turn);
+                }
+                return;
+            }
+        }
+
+        // Fitted to the inside face and batched with the existing floor mesh.
+        private static void WindowDress(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc)
+        {
+            float inside = -Outward(w);
+            WallBox(w, pc, inside * .46f, .01f, out var point, out _);
+            string room = p.RoomAt(w.Floor, point.x, point.z)?.Function;
+            bool blind = room == "bathroom" || room == "utility" || room == "kitchen" || room == "kitchen-diner";
+            if (!blind && room != "front room" && room != "living kitchen" && room != "bedroom" &&
+                room != "main bedroom" && room != "studio" && room != "hotel room") return;
+            int tone = (int)(p.Width + p.Depth) + w.Floor;
+            void Panel(M finish, float left, float right, float bottom, float top, float inset)
+            {
+                var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
+                WallBox(w, part, inside * (w.Thickness * .5f + inset), .035f, out var c, out var s);
+                var mesh = kit[finish];
+                mesh.Color = Color.white;
+                mesh.Box(c, s);
+            }
+            float a = pc.U0, b = pc.U1, y = pc.V1;
+            Panel(Wood, a - .08f, b + .08f, y + .01f, y + .065f, .061f);
+            if (blind)
+            {
+                float hem = room == "bathroom" ? pc.V0 + .03f : y - .38f;
+                Panel(FabricOf(tone), a, b, hem, y + .01f, .04f);
+                Panel(Trim, a, b, hem, hem + .04f, .063f);
+                return;
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float dx = i * .075f - .06f, inset = i == 1 ? .078f : .05f;
+                Panel(FabricOf(tone), a + dx, a + dx + .08f, pc.V0 - .12f, y + .01f, inset);
+                Panel(FabricOf(tone), b - dx - .08f, b - dx, pc.V0 - .12f, y + .01f, inset);
+            }
+        }
+
         private static void OpeningTrim(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o)
         {
             float floor = p.FloorY(w.Floor);
@@ -556,6 +637,7 @@ namespace Afterfall.Presentation
             trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
             if (o.Kind == PlanOpeningKind.Window)
             {
+                if (w.Exterior && p.DomesticRevision) WindowDress(kit, p, w, pc);
                 // Glazing in the middle of the wall, a sill outside and a frame.
                 WallBox(w, pc, 0f, 0.03f, out Vector3 c, out Vector3 s);
                 kit[Glass].Color = new Color(1f, 1f, 1f, 1f);
@@ -686,7 +768,7 @@ namespace Afterfall.Presentation
             float y = p.RoofY, hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             int style = Frontage.Style(p);
             if (FacadeWalls(p))
-                Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof);
+                Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
@@ -914,6 +996,10 @@ namespace Afterfall.Presentation
                     for (int i = -1; i <= 1; i++)
                         Box(cloth, new Vector3(i * 0.55f, 0.38f, 0.055f), new Vector3(0.54f, 0.17f, 0.71f), 0.04f);
                     Box(cloth, new Vector3(0f, 0.6f, -0.33f), new Vector3(2.0f, 0.5f, 0.2f), 0.06f, 0.9f);
+                    if (p.DomesticRevision)
+                        for (int i = -1; i <= 1; i += 2)
+                            Box(FabricOf(d.Variant + (i < 0 ? 1 : 3)), new Vector3(i * .64f, .64f, -.11f),
+                                new Vector3(.36f, .37f, .18f), .06f);
                     Box(cloth, new Vector3(-0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
                     Box(cloth, new Vector3(0.93f, 0.55f, 0f), new Vector3(0.2f, 0.3f, 0.85f), 0.05f, 0.92f);
                     break;
@@ -1065,6 +1151,13 @@ namespace Afterfall.Presentation
                     foreach (float sx in new[] { -0.62f, 0.62f })
                         foreach (float sz in new[] { -0.33f, 0.33f })
                             Box(Wood, new Vector3(sx, 0.36f, sz), new Vector3(0.06f, 0.72f, 0.06f), 0.005f, 0.85f);
+                    if (d.Kind == "dining" && p.DomesticRevision)
+                    {
+                        float ceiling = p.FloorHeight - p.SlabThickness;
+                        Box(Steel, new Vector3(0, (ceiling + 2.25f) * .5f, 0), new Vector3(.018f, ceiling - 2.25f, .018f), 0);
+                        Box(FabricOf(d.Variant + 2), new Vector3(0, 2.17f, 0), new Vector3(.43f, .23f, .43f), .035f);
+                        Box(Porcelain, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
+                    }
                     if (d.Kind == "dining" && p.InteriorRevision == 3)
                     {
                         for (int seat = 0; seat < 2 + (d.Variant % 3); seat++)

@@ -1,5 +1,21 @@
 # Reconstruction benchmarks
 
+## Northbridge and Vine Avenue
+
+December 19, 2026. The [neighbourhood runs](../TESTING.md#kessel-coast-and-native-player) use the same locally signed macOS IL2CPP application, Apple M2 Max, Metal, Unity 6000.3.28f1, 1920 × 1080, three workers, Survival, seed 20261107 and clear weather. The script starts the visit at 15:30 game time, walks through the front door and stages the camera for each room. At the same Gullhaven parcel the 12.6 × 10.8 m shell contains six rooms in coast1 and nine in coast2. The generated street name changes from 107 Elm Avenue to 45 Vine Avenue. The frame marker uses the new name in both runs.
+
+| Four-second view | Frames | Mean ms | P95 ms | P99 ms | Max ms | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Gullhaven front room, coast1 | 475 | 8.4 | 9.6 | 12.2 | 15.9 | 343 |
+| Gullhaven front room, coast2 | 473 | 8.5 | 10.0 | 12.6 | 14.2 | 344 |
+| Northbridge central avenue, coast2 | 475 | 8.4 | 9.4 | 10.9 | 13.7 | 351 |
+
+A single fixed-camera pair cannot establish a speedup. The room P99 increased by 0.4 ms while the peak decreased by 1.7 ms. The new avenue has no coast1 equivalent. These samples exclude travel and initial scene loads. Two last-frame draw counters returned zero despite rendered captures. Those counters are excluded.
+
+In this player, the isolated PhysX search found a standing capsule path from outside to 91,505 of 91,505 room targets and swept 7,646 of 7,646 entrances with doors open across 4,632 buildings. The independent furniture pass hit 117,443 of 117,443 solid fittings from their use points. The EditMode command test also exercised 253,189 keyed fixtures, including locked and unlocked doors, stoves, beds and containers. These checks do not establish live NavMesh traversal by an agent through every room, or traversal with locked doors or player-built obstacles. The native tour entered the sample house with the character and reached the downtown stop.
+
+The build log still records five Mono thread finalization notices on Editor exit. The [empty-project control](#frame-pacing-and-scene-changes) below reproduces these outside the game.
+
 ## Frame pacing and scene changes
 
 December 17, 2026. The [reproduction steps](../TESTING.md#frame-pacing-and-editor-shutdown) use Unity 6000.3.28f1, macOS IL2CPP on Apple M2 Max, Metal, High at 1920 × 1080 windowed, three job workers, patience 2 and survival seed 20261107. Both ad hoc signed players start with a separate save directory. The control is a fresh run of d5b9146 on this machine. Earlier measurements below were taken under different host load.

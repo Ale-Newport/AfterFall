@@ -1,8 +1,25 @@
 # Kessel Basin coverage, seed 20261107
 
+## Kessel Coast, coast2
+
+New games under **Kessel Coast (10 km)** use world version 3, parcel revision 3 and package `basin3.3/plan4/catalogue3/kessel-coast2`. Existing coast1 saves still select their original geography, schedules and `|3c` plan keys, including in unvisited chunks. Only coast2 resolves the new `|4c` addresses. The 64 km basin remains separately selectable. [Data and reproduction](../../tools/geography/README.md#northbridge-and-household-plans) describe the offline pipeline.
+
+| Survey | Result |
+|---|---|
+| Generated placements | 4,632 buildings, 11,353 floors, 171 parked vehicles |
+| Northbridge | 1,225 additional buildings across the central ward and seven named districts, including 47 towers of 9 to 24 storeys, 544 mid-rise blocks, 560 residential blocks and 74 sheds |
+| Network | 14,113 road segments, 352.05 km in one component, 14.06 km of connected rail and 4,661 frontage or station paths |
+| Transport | 18 bus, five rail, two ferry and two air stops, 23 moving services and 330 directed station pairs on the same mode |
+| Generated interiors | 91,505 rooms, 253,189 fixtures including doors, stoves, beds and storage, 117,443 solid fittings and 77,260 decorative elements |
+| Semi-detached and terraced homes | 6,622 domestic units, each with a front room, a main bedroom and a bathroom. 6,366 kitchen-diners and 256 kitchens with separate dining rooms. 2,756 utility rooms and 643 walk-through dressing rooms |
+
+The new city occupies the north-west of the existing 10,240 m square. Freight End connects to Harrowgate by bus. Local buses link Northbridge to Freight End and Crown Hill. The central hospital, civic buildings, schools and shops use the same production plan and inventory system as other settlements. The street trees and facade trim are render geometry. A station pair can have a timetable without a dedicated vehicle running directly between it and every other stop.
+
+The rotated footprint and street screen found no overlaps, traffic-surface intrusions or obstructed access lines. Floor-plan validators returned zero issues on seeds 20261107, 1123 and 77777 (91,505, 91,838 and 91,992 rooms respectively). Repeating the reference seed produced a byte-identical survey. [Physical checks and limits](../performance/BENCHMARKS.md#northbridge-and-vine-avenue) are separate from these counts.
+
 ## Kessel Coast, coast1
 
-The default new game is the compact version-three package. [Reproduction and attribution](../../tools/geography/README.md#kessel-coast-world-version-3) cover the offline snapshot, compiled database and map. All figures in this section use seed 20261107.
+The first compact version-three package remains available to existing saves. [Reproduction and attribution](../../tools/geography/README.md#kessel-coast-world-version-3) cover the offline snapshot, compiled database and map. All figures in this section use seed 20261107.
 
 | Survey | Result |
 |---|---|

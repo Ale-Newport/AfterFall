@@ -54,7 +54,7 @@ namespace Afterfall.Presentation
 
         internal static int Style(PropPlacement b)
         {
-            bool grid = b.InteriorRevision == 3 && (b.MetreKey || b.PoiId == "kesselmouth");
+            bool grid = b.InteriorRevision >= 3 && (b.MetreKey || b.PoiId == "kesselmouth");
             int Cell(float v) => (int)Math.Round(grid ? v : Math.Round((double)v, 3), MidpointRounding.AwayFromZero);
             return Mix(Cell(b.Position.X), Cell(b.Position.Z), b.Variant & 7);
         }
@@ -76,7 +76,7 @@ namespace Afterfall.Presentation
             return Mix(Cell(start), Cell(p.Id.IndexOf('_', start) + 1), p.FacadeTint);
         }
 
-        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false)
+        internal static void Accents(MeshBuilder m, int style, float width, float depth, float top, int floors, bool pitched, bool skyline = false, bool metro = false)
         {
             float x = width * .5f, z = depth * .5f;
             int profile = (style >> 6) & 3;
@@ -92,6 +92,29 @@ namespace Afterfall.Presentation
                 {
                     m.Color = Color.Lerp(trim, Color.white, .32f);
                     m.Box(Vector3.up * (top + h - .4f), new Vector3(side * .74f, 1.1f, side * .74f));
+                }
+            }
+            if (metro && !pitched && floors >= 9)
+            {
+                // Articulate the floor plates between glazing bands, with narrow
+                // vertical piers on the bay grid for two of the four tower profiles.
+                m.Color = Color.Lerp(trim, new Color(.06f, .10f, .12f), .46f);
+                int stride = skyline ? 5 : 2 + profile;
+                for (int f = 1; f < floors; f += stride)
+                {
+                    float y = f * BuildingPlans.CityFloorHeight + .2f;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        m.Box(new Vector3(0, y, side * (z + .09f)), new Vector3(width + .46f, .38f, .26f));
+                        m.Box(new Vector3(side * (x + .09f), y, 0), new Vector3(.26f, .38f, depth));
+                    }
+                }
+                if (!skyline && profile % 2 == 0)
+                {
+                    for (int side = -1; side <= 1; side += 2)
+                        for (float u = -x + BuildingPlans.CityBay; u < x - .5f; u += BuildingPlans.CityBay)
+                            m.Box(new Vector3(u, (top + 3.6f) * .5f, side * (z + .13f)),
+                                new Vector3(.42f, top - 3.6f, .31f));
                 }
             }
             if (skyline || floors < 2) return;

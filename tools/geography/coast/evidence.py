@@ -6,7 +6,8 @@ from shutil import copyfile
 import sys
 
 runs, output = map(Path, sys.argv[1:3])
-previous = Path(sys.argv[3]) if len(sys.argv) > 3 else None
+metro = "--northbridge" in sys.argv[3:]
+previous = Path(sys.argv[3]) if len(sys.argv) > 3 and not metro else None
 images = output / "Capturas"
 images.mkdir(parents=True, exist_ok=True)
 parts = [
@@ -50,17 +51,47 @@ def report(folder, label):
     parts.append(f'<a href="Capturas/{name}">{escape(label)}</a> &nbsp; ')
 
 
-if (runs / "traffic").is_dir():
+if metro:
+    parts[0] = parts[0].replace("Kessel-Coast.html", "Northbridge.html")
+    parts.append(
+        '<h2>Northbridge</h2><p><a href="Northbridge.html#northbridge">Ver los barrios en el mapa</a>'
+        ' · <a href="Northbridge.html#vivienda">Explorar una vivienda por plantas</a></p><section>'
+    )
+    capture(runs / "city", "northbridge", "Centro urbano y plaza del intercambiador")
+    capture(runs / "city", "high_street", "Avenida central a pie de calle")
+    parts.append(
+        "</section><h2>45 Vine Avenue · Gullhaven</h2>"
+        "<p>La misma parcela en dos partidas nuevas. Antes se llamaba 107 Elm Avenue. Las cámaras se colocan dentro de las "
+        "estancias del juego para comparar la distribución. El recorrido del personaje "
+        "comprueba la entrada. La prueba de paso por todas las estancias se documenta aparte.</p>"
+    )
+    for name, label in [
+        ("kitchen-diner", "Cocina y comedor"),
+        ("front_room", "Salón"),
+        ("main_bedroom", "Dormitorio principal"),
+        ("bathroom", "Baño y zona de lavado"),
+    ]:
+        parts.append(f"<h3>{label}</h3><section>")
+        capture(runs / "before", "house_" + name, "Vivienda anterior")
+        capture(runs / "city", "house_" + name, "Nueva distribución")
+        parts.append("</section>")
+    parts.append("<p>")
+    report(runs / "before", "Medición anterior")
+    report(runs / "city", "Medición actual")
+    parts.append("</p>")
+
+traffic = runs / ("fleet" if metro else "traffic")
+if traffic.is_dir():
     parts.append("<h2>Vehículos en circulación</h2><section>")
     for mode, label in [
-        ("Bus", "Autobús de Gullhaven a Harrowgate"),
+        ("Bus", "Autobús de Northbridge a Crown Hill" if metro else "Autobús de Gullhaven a Harrowgate"),
         ("Rail", "Tren de Gullhaven a Ashford"),
         ("Ferry", "Ferri de Saltcombe a Kesselmouth"),
         ("Air", "Helicóptero de Greater Millbrook a Gullhaven"),
     ]:
-        capture(runs / "traffic", "moving_" + mode, label)
+        capture(traffic, "moving_" + mode, label)
     parts.append("</section><p>")
-    report(runs / "traffic", "Movimiento de los cuatro vehículos")
+    report(traffic, "Movimiento de los cuatro vehículos")
     parts.append("</p>")
 
 if (runs / "rooms").is_dir():
@@ -75,11 +106,11 @@ if (runs / "rooms").is_dir():
     parts.append('<a href="Capturas/routes.tsv" download>Registro por habitación (TSV)</a></p>')
 
 parts.append("<h2>Viajeros y mercancías</h2><section>")
-trip = runs / "final-trip"
+trip = runs / ("trip" if metro else "final-trip")
 capture(trip, "coast_Bus", "Salida de Gullhaven")
 capture(trip, "coast_timetable", "Horarios y envío de carga")
 for mode, origin, target in [
-    ("Bus", "Gullhaven", "Redrock"),
+    ("Bus", "Gullhaven", "Northbridge" if metro else "Redrock"),
     ("Ferry", "Saltcombe", "Kesselmouth"),
     ("Rail", "Gullhaven", "Greater Millbrook"),
     ("Air", "Greater Millbrook", "Gullhaven"),
@@ -90,6 +121,15 @@ for mode, origin, target in [
 parts.append("</section><p>")
 report(trip, "Viajes y guardado")
 report(runs / "fit", "Colisiones del mobiliario")
+if metro:
+    parts.append(
+        '</p><footer>Datos geográficos de <a href="https://www.openstreetmap.org/copyright">'
+        '© OpenStreetMap contributors</a> · <a href="https://opendatacommons.org/licenses/odbl/1-0/">'
+        'ODbL 1.0</a> · Localidades ficticias</footer></html>'
+    )
+    (output / "Recorrido.html").write_text("\n".join(parts), encoding="utf-8")
+    sys.exit(0)
+
 parts.append("</p><h2>Carretera del sur</h2><section>")
 capture(runs / "drive", "90h_highway_drive", "Salida en coche")
 capture(runs / "drive", "90j_highway_arrival", "Final del recorrido")

@@ -26,25 +26,37 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 #fleet .controls{display:flex;gap:6px;margin-top:6px;align-items:center}
 #fleet .controls>*{margin:0;padding:6px 9px;font-size:13px}
 #run{min-width:89px}#trip{font-size:12px;margin-top:6px;color:#3d655a}
+#blueprint{width:min(1080px,96vw);padding:0;border:0;border-radius:12px;background:#faf9f3;color:#173634}
+#blueprint::backdrop{background:#0d2828a6}#blueprint .bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:17px 24px;border-bottom:1px solid #d3dbd2}
+#address{font:normal 24px Georgia,serif}#dimensions{font:12px monospace;margin-top:6px}#level{width:auto;margin:0 0 0 auto}
+#blueprint article{display:grid;grid-template-columns:1fr 269px;max-height:74dvh}#drawing{padding:16px;background:#eef1e9}
+#drawing svg{width:100%;height:min(67dvh,720px);display:block}#drawing .fixture{cursor:pointer}#drawing .fixture:hover rect{stroke:#bc4025;stroke-width:6}
+#legend{padding:22px;overflow:auto}#rooms{padding:0;list-style:none;font-size:13px}#rooms li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #d3dbd2}
+#rooms b{background:#123f3b;border-radius:50%;color:#fff;text-align:center;min-width:21px;line-height:21px;font-size:11px}
+#rooms small{margin-left:auto;white-space:nowrap}#item{padding:12px;background:#e1ebdf;font-size:13px}
+#destinations:not([hidden]){display:flex;gap:6px}#destinations button{flex:1;font-size:13px}
+#metro,#card button{background:#155449;color:white}#card button{margin-top:12px;width:100%}
+@media(max-width:720px){#blueprint article{display:block;max-height:none}#drawing svg{height:46dvh}#blueprint .bar{flex-wrap:wrap}#address{font-size:20px}#level{margin:0}}
 </style>
 <main>
 <aside>
 <header>AFTERFALL &nbsp; / &nbsp; ASTRA 3</header>
-<div><h1>Kessel Coast</h1><p>10,24 × 10,24 km · Semilla 20261107</p></div>
+<div><h1>Kessel Coast</h1><p>10,24 × 10,24 km · Semilla <span id="seed"></span></p></div>
+<div id="destinations" hidden><button id="metro">Northbridge</button><button id="example">Ver vivienda</button></div>
 <div><h2>Explorar</h2>
 <select id="place" aria-label="Elegir localidad"><option value="">Todo el territorio</option></select>
 <select id="station" aria-label="Elegir parada"><option value="">Pasajeros y mercancías</option></select>
 <form id="search"><input id="query" aria-label="Buscar por nombre, número, plano o coordenadas" placeholder="Lugar, edificio, ID o X Z"><button>Ir</button></form></div>
-<div id="card" aria-live="polite"><strong>15 localidades</strong><p>Elige una localidad o acerca el mapa y pulsa sobre una casa para ver sus plantas, habitaciones e inventario de mobiliario.</p></div>
-<div id="fleet"><h2>Tráfico · 20 vehículos</h2>
+<div id="card" aria-live="polite"><strong>Localidades y barrios</strong><p>Elige una localidad o acerca el mapa y pulsa sobre una casa para ver sus plantas, habitaciones e inventario de mobiliario.</p></div>
+<div id="fleet"><h2>Tráfico · <span id="trips"></span> vehículos</h2>
 <select id="line" aria-label="Resaltar línea"><option value="">Todas las líneas</option></select>
 <div class="controls"><button id="run">Pausar</button>
 <select id="rate" aria-label="Velocidad de reproducción"><option value="1">Tiempo real</option><option value="10" selected>10×</option><option value="40">40×</option></select></div>
 <p id="trip">Reproducción de los recorridos del juego</p></div>
 <div><h2>Capas del mapa</h2>
-<label><input type="checkbox" id="houses" checked>Edificios <b>3.407</b></label>
+<label><input type="checkbox" id="houses" checked>Edificios <b id="buildingTotal"></b></label>
 <label><input type="checkbox" id="roads" checked>Carreteras y vías</label>
-<label><input type="checkbox" id="transit" checked>Paradas <b>24</b></label>
+<label><input type="checkbox" id="transit" checked>Paradas <b id="stopTotal"></b></label>
 <label><input type="checkbox" id="names" checked>Topónimos</label>
 <label><input type="checkbox" id="vehicles" checked>Vehículos en marcha</label></div>
 <div id="key"></div>
@@ -55,15 +67,20 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 <section><canvas id="map" aria-label="Cartografía de Kessel Coast"></canvas><canvas id="motion" aria-hidden="true"></canvas>
 <nav><button id="plus" aria-label="Acercar">+</button><button id="minus" aria-label="Alejar">−</button><button id="reset" aria-label="Volver al inicio">⌂</button></nav><div id="readout"></div></section>
 </main>
+<dialog id="blueprint" aria-labelledby="address">
+<div class="bar"><div><div id="address"></div><p id="dimensions"></p></div><select id="level" aria-label="Planta"></select><form method="dialog"><button aria-label="Cerrar">✕</button></form></div>
+<article><div id="drawing"></div><div id="legend"><h2>Estancias</h2><ol id="rooms"></ol><p id="item"></p></div></article>
+</dialog>
 <script>
 const data=/*SURVEY*/, $=id=>document.getElementById(id), canvas=$("map"), card=$("card"), intro=card.innerHTML
 const {buildings:B,paths:R,places:P,stops:T}=data, N=10240, land=document.createElement("canvas")
 const colors=["#8e5c43","#525a81","#b13728","#885991","#077f89","#c36623","#1b5391","#8f3767"]
 const modes=["Bus","Rail","Ferry","Air"],labels=["Vivienda","Nave","Servicio","Iglesia","Autobús","Tren","Ferri","Aéreo"]
-const types={semi:"Casa pareada",terrace:"Casa adosada",midrise:"Edificio",shed:"Nave",church:"Iglesia",Flats:"Apartamentos",Store:"Comercio",MarketHall:"Mercado",Hospital:"Hospital",School:"Escuela",Library:"Biblioteca",TownHall:"Ayuntamiento",FireStation:"Bomberos",PoliceStation:"Comisaría",Terminal:"Terminal aérea",Hostel:"Albergue",Works:"Talleres",Barracks:"Cuartel",Clinic:"Clínica",Hotel:"Hotel",Pub:"Taberna"}
-const number=n=>n.toLocaleString('es-ES'), id=b=>B.indexOf(b)+1, title=b=>types[b[6]]||types[b[5]], category=b=>b[5]==="shed"?1:b[5]==="church"?3:b[6]==="Standard"||b[6]==="Flats"?0:2
-const bcol=b=>colors[category(b)],stopIndex=s=>4+modes.indexOf(s[0])
+const types={tower:"Torre",semi:"Casa pareada",terrace:"Casa adosada",midrise:"Edificio",shed:"Nave",church:"Iglesia",Flats:"Apartamentos",Store:"Comercio",MarketHall:"Mercado",Hospital:"Hospital",School:"Escuela",Library:"Biblioteca",TownHall:"Ayuntamiento",FireStation:"Bomberos",PoliceStation:"Comisaría",Terminal:"Terminal aérea",Hostel:"Albergue",Works:"Talleres",Barracks:"Cuartel",Clinic:"Clínica",Hotel:"Hotel",Pub:"Taberna"}
+const number=n=>n.toLocaleString("es-ES",{useGrouping:"always"}), id=b=>B.indexOf(b)+1, title=b=>types[b[6]]||types[b[5]], category=b=>b[5]==="shed"?1:b[5]==="church"?3:b[6]==="Standard"||b[6]==="Flats"?0:2
+const bcol=b=>b[5]==="tower"?"#432d4b":colors[category(b)],stopIndex=s=>4+modes.indexOf(s[0])
 labels.forEach((l,i)=>$("key").innerHTML+='<span><i style="background:'+colors[i]+'"></i>'+l+'</span>')
+if(data.plans?.length)$("key").innerHTML+='<span><i style="background:#432d4b"></i>Torre</span>'
 for(const [i,p] of P.entries())$("place").add(new Option(p[0],i))
 for(const [i,s] of T.entries())$("station").add(new Option(labels[stopIndex(s)]+" · "+s[1],i))
 let W,H,fit,k,cx=N/2,cz=N/2,selected=null,focus=null,scheduled=false
@@ -127,10 +144,13 @@ function paint(out,w,h,s,x,z,p,print){
  if(b===selected&&!print){c.lineWidth=3;c.strokeStyle="#ffce45";c.strokeRect(-a/2-2,-d/2-2,a+4,d+4)}
  c.restore()
  if(a>42&&!print)label(String(id(b)),X(b[0]),Z(b[1]),11)
+ else if(!print&&s>.65&&enabled("names")&&["Hospital","TownHall","PoliceStation","School","MarketHall"].includes(b[6]))
+ label(title(b),X(b[0]),Z(b[1])+13,10,"#832f27")
  }
  if(print||enabled("names"))for(const [i,[name,a,b]] of P.entries()){
  if(!visible(a,b,75))continue
- const main=i<4,regional=i>=15
+ const main=i<4||i===18,regional=i>=15&&i<18
+ if(i>18&&(print||s<.25))continue
  if(!main&&!regional&&s<.085&&[9,11,13,14].includes(i))continue
  if(s>1.5&&!print)continue
  label(name,X(a),Z(b)-(main?19:14)*scale,main?14:regional?13:11,regional?"#3f614d":"#183835",main?750:500)
@@ -144,7 +164,7 @@ function paint(out,w,h,s,x,z,p,print){
  c.restore()
  if(print){
  c.fillStyle="#153c35";c.textAlign="left";c.font="bold "+22*scale+"px Georgia";c.fillText("Kessel Coast   /   ASTRA 3",34*scale,48*scale)
- c.font=12*scale+"px Arial";c.fillText("10,24 × 10,24 km     ·     20261107     ·     © OpenStreetMap contributors, ODbL 1.0",34*scale,72*scale)
+ c.font=12*scale+"px Arial";c.fillText("10,24 × 10,24 km     ·     "+data.totals.seed+"     ·     © OpenStreetMap contributors, ODbL 1.0",34*scale,72*scale)
  }else{
  let d=[1000,500,200,100,50,20,10,5].find(d=>s*d<150)||5
  const a=clamp(X(0)+20,18,w-190)
@@ -158,6 +178,12 @@ function reset(){$("line").value="";selected=null;focus=null;card.innerHTML=intr
 function zoom(f,a=W/2,b=H/2){let n=clamp(k*f,fit,Math.max(10,fit*130));if(n===fit){move(N/2,N/2,fit);return}move(cx+(a-W/2)*(1/k-1/n),cz-(b-H/2)*(1/k-1/n),n)}
 function show(title,desc,a,b,s,extra=""){card.innerHTML="<strong>"+title+"</strong><p>"+desc+"</p><small>X "+a.toFixed(1)+" · Z "+b.toFixed(1)+extra+"</small>";focus=[a,b];selected=null;move(a,b,s)}
 function building(b){$("houses").checked=true;show(title(b)+" · "+id(b),b[7]+" plantas · "+b[8]+" estancias<br>"+b[9]+" muebles de uso · "+b[10]+" elementos fijos y puertas<br>"+b[2].toFixed(1)+" × "+b[3].toFixed(1)+" m",b[0],b[1],Math.max(k,3),"<br>"+b[11]);selected=b;focus=null
+ if(data.plans?.length){
+ const open=document.createElement("button")
+ open.textContent="Ver plano amueblado"
+ open.onclick=()=>openPlan(b)
+ card.append(open)
+ }
  const entries=data.rooms?.[b[11]]
  if(!entries)return
  const details=document.createElement("details"), summary=document.createElement("summary")
@@ -295,7 +321,112 @@ $("line").onchange=()=>{
  const l=Math.min(...x),r=Math.max(...x),t=Math.min(...z),b=Math.max(...z)
  move((l+r)/2,(t+b)/2,Math.min((W-100)/(r-l+160),(H-100)/(b-t+160)))
 }
+$("seed").textContent=data.totals.seed
+$("buildingTotal").textContent=number(B.length)
+$("stopTotal").textContent=number(T.length)
+$("trips").textContent=data.totals.shuttles
+const houseNames={
+ Corridor:"Pasillo", Reception:"Recepción", Waiting:"Sala de espera", Pharmacy:"Farmacia", Consulting:"Consulta", Treatment:"Sala de curas",
+ Washrooms:"Aseos", Supply:"Suministros", "Break room":"Sala de descanso", Ward:"Hospitalización", Nurses:"Enfermería", Council:"Pleno",
+ Office:"Oficina", Records:"Archivo", Staff:"Personal", Concourse:"Galería", Grocer:"Alimentación", Hardware:"Ferretería", Loading:"Muelle de carga",
+ Stock:"Almacén", Outfitters:"Ropa", Bookshop:"Librería", Electronics:"Electrónica", Furniture:"Mueblería", Café:"Cafetería", Restaurant:"Restaurante",
+ Kitchen:"Cocina", Pantry:"Despensa", Interview:"Entrevistas", Custody:"Calabozos", Equipment:"Equipos", Changing:"Vestuarios", Tickets:"Taquillas",
+ "Check-in":"Facturación", Baggage:"Equipajes", Dispatch:"Despacho", Plant:"Cuarto de máquinas", Dining:"Comedor", Classroom:"Aula",
+ Library:"Biblioteca", Maintenance:"Mantenimiento", Reading:"Sala de lectura", Bunks:"Dormitorio común", Clinic:"Consulta",
+ "dressing room":"Vestidor","front room":"Sala de estar","hall":"Vestíbulo","landing":"Rellano","study":"Estudio","utility":"Lavadero","kitchen-diner":"Cocina y comedor","dining room":"Comedor","bedroom":"Dormitorio","main bedroom":"Dormitorio principal","living kitchen":"Sala y cocina","studio":"Estudio","bathroom":"Baño","hotel room":"Habitación","corridor":"Pasillo","stair hall":"Rellano","Entrance hall":"Vestíbulo","lobby":"Recepción","warehouse":"Almacén","nave":"Nave","office":"Oficina","shop":"Tienda","kitchen":"Cocina","café":"Cafetería"}
+const itemNames={bench:"Banco",table:"Mesa",trolley:"Carrito",reading:"Mesa de lectura",pallet:"Palé",workbench:"Banco de trabajo",pew:"Banco de iglesia",display:"Expositor",shop_rack:"Estante comercial",kitchen:"Cocina",mailboxes:"Buzones",bed_double:"Cama doble",bed:"Cama",sofa:"Sofá",armchair:"Sillón",coffee_table:"Mesa de centro",tv:"Televisor",sideboard:"Aparador",nightstand:"Mesita",loot_cabinet:"Alacena",loot_sink:"Lavabo o fregadero",loot_fridge:"Frigorífico",stove:"Cocina",loot_wardrobe:"Armario",loot_bookshelf:"Estantería",loot_drawers:"Cómoda",loot_medcab:"Botiquín",loot_desk:"Escritorio",dining:"Comedor",toilet:"Inodoro",shower:"Ducha",bathtub:"Bañera",washer:"Lavadora",plant:"Planta",prep:"Encimera",loot_locker:"Taquilla",loot_toolbox:"Herramientas",loot_counter:"Mostrador",loot_shelf:"Estante",loot_crate:"Cajón"}
+const escText=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+async function openPlan(b){
+ const panel=$("blueprint"),level=$("level"),sheet=$("drawing")
+ panel.showModal()
+ sheet.textContent="Abriendo plano…"
+ $("rooms").replaceChildren()
+ $("address").textContent=title(b)
+ try{
+ const raw=Uint8Array.from(atob(data.plans[id(b)-1]),v=>v.charCodeAt(0))
+ const plan=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).json()
+ $("address").textContent=plan.name
+ $("dimensions").textContent="#"+id(b)+"   ·   "+b[2].toFixed(1)+" × "+b[3].toFixed(1)+" m   ·   "+b[7]+" plantas"
+ level.replaceChildren(...plan.levels.map((_,i)=>new Option(i?"Planta "+i:"Planta baja",i)))
+ function drawLevel(){
+ const n=Number(level.value),list=plan.levels[n],rooms=list.filter(t=>t[0]==="r")
+ const w=b[2]*100,h=b[3]*100,sz=Math.max(w,h)/42
+ let s='<svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Distribución de estancias" viewBox="'+[-w/2-55,-h/2-65,w+110,h+140].join(" ")+'">'
+ const rect=(x,y,a,d,fill,stroke="none",r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+a+'" height="'+d+'" rx="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="2"/>'
+ for(const [type,x,z,u,v,key,finish] of rooms){
+ const color=key==="bathroom"?"#c7dce2":key.includes("kitchen")?"#dfd9ad":key.includes("bedroom")?"#edcfba":finish==="carpet"?"#cddbcc":finish==="planks"?"#f0dfc4":"#e4e5dd"
+ s+=rect(x,-v,u-x,v-z,color)
+ }
+ for(const [type,x,z,u,v,key,yaw] of list){
+ if(type==="w"||type==="g"||type==="d"){
+ const line=(color,t)=>'<path d="M'+x+' '+(-z)+'L'+u+' '+(-v)+'" stroke="'+color+'" stroke-width="'+t+'"/>'
+ s+=line(type==="w"?"#293d3d":type==="d"?"#fff8e9":"#95c6d6",type==="w"?key:key+1)
+ if(type==="g")s+=line("#38647a",3)
+ if(type==="d")s+=line("#bc8b4a",4)
+ }else if(type==="h"||type==="s"){
+ s+=rect(x,-v,u-x,v-z,"#eadfce","#6c6253")
+ for(let i=z+25;i<v;i+=25)s+=rect(x,-i,u-x,2,"#a49380")
+ }else if(type==="f"){
+ const seat=/sofa|armchair|bench/.test(key),bed=/^bed/.test(key),wet=/toilet|shower|tub|sink|washer/.test(key)
+ const name=itemNames[key]||key.replaceAll("_"," ")
+ s+='<g class="fixture" data-label="'+escText(name)+'" transform="translate('+x+' '+(-z)+') rotate('+yaw+')"><title>'+escText(name)+'</title>'
+ if(key==="dining"){
+ for(const a of [-35,35])for(const j of [-65,65])s+=rect(a-20,j-20,40,40,"#946849","#64432c",6)
+ s+=rect(-70,-40,140,80,"#c59765","#684827",4)
+ }else{
+ s+=rect(-u/2,-v/2,u,v,wet?"#fff":seat?"#618681":bed?"#a48077":"#bc906a",wet?"#658d9b":"#564939",seat?12:4)
+ if(key==="bed"){s+=rect(-u/2+4,-v/2+4,u*.67,v-8,"#f7eee1","none",4);s+=rect(u*.24,-v*.39,u*.2,v*.78,"#fff","none",4)}
+ else if(bed){s+=rect(-u/2+4,-v/2+4,u-8,v*.67,"#f7eee1","none",4);s+=rect(-u*.39,v*.24,u*.78,v*.2,"#fff","none",4)}
+ if(seat)s+=rect(-u/2+5,v/2-19,u-10,14,"#385951","none",6)
+ if(wet)s+=rect(-u*.34,-v*.35,u*.68,v*.7,"#dbeaec","none",10)
+ if(key==="tv")s+=rect(-u*.48,-3,u*.96,8,"#152d2c")
+ if(key==="stove")for(const a of [-12,12])for(const j of [-12,12])s+='<circle cx="'+a+'" cy="'+j+'" r="8" fill="#493c31"/>'
+ if(key==="loot_fridge")s+=rect(-u*.45,v*.2,u*.9,4,"#f5eee5")
+ if(key==="loot_wardrobe")for(const i of [-1,1])s+=rect(i*u*.24-u*.225,-v*.42,u*.45,v*.84,"#d4ad81","#735c43",2)
+ if(key==="loot_desk")s+=rect(-19,-v*.35,38,24,"#f5eee5")
+ }
+ s+='</g>'
+ }
+ }
+ const tags=rooms.map(([,x,z,u,v,key],i)=>{
+ const name=houseNames[key]||key.replace(/, hall$/, " · Vestíbulo").replace(/, landing$/, " · Rellano")
+ const X=(x+u)/2,Y=-(z+v)/2
+ s+='<g pointer-events="none" transform="translate('+X+' '+Y+')"><circle r="'+sz*.72+'" fill="#123f3b" stroke="white" stroke-width="2"/><text dominant-baseline="central" text-anchor="middle" font-size="'+sz*.8+'" fill="white">'+(i+1)+'</text></g>'
+ return '<li><b>'+(i+1)+'</b> '+escText(name)+' <small>'+((u-x)*(v-z)/10000).toFixed(1)+' m²</small></li>'
+ })
+ sheet.innerHTML=s+'</svg>'
+ $("rooms").innerHTML=tags.join("")
+ $("item").textContent="Pulsa un mueble para identificarlo"
+ sheet.querySelectorAll(".fixture").forEach(g=>g.onclick=()=>$("item").textContent=g.dataset.label)
+ }
+ level.onchange=drawLevel
+ drawLevel()
+ }catch(e){sheet.textContent="Para abrir el plano usa un navegador actualizado con descompresión gzip.";console.error(e)}
+}
+$("metro").onclick=()=>{
+ const n=P.findIndex(t=>t[0]==="Northbridge")
+ if(n<0)return
+ const [name,x,z]=P[n],district=B.filter(b=>b[0]<2220&&b[1]>6180&&b[1]<7960)
+ $("place").value=String(n);$("station").value=$("line").value=""
+ show(name,number(district.length)+" edificios · "+district.filter(b=>b[5]==="tower").length+" torres · 3 paradas de autobús<br>Del centro a Freight End y Crown Hill.",x,z,Math.min(W,H)/2090)
+ focus=null
+ for(const [label,b] of [["Casa de Dalton Avenue",district.find(t=>t[11].includes("|1291_6562|"))],["Torre de 24 plantas",district.find(b=>b[7]===24)],["Hospital",district.find(b=>b[6]==="Hospital")]]){
+ if(!b)continue
+ const button=document.createElement("button")
+ button.textContent=label;button.onclick=()=>{building(b);openPlan(b)};card.append(button)
+ }
+}
+$("example").onclick=()=>{
+ const b=B.find(b=>b[11].includes("|952_3657|"))||B.find(b=>b[5]==="semi")
+ building(b);openPlan(b)
+}
+$("destinations").hidden=!data.plans?.length
+
 base();window.onresize=resize;resize()
+if(data.plans?.length){
+ if(location.hash==="#northbridge")$("metro").click()
+ if(location.hash==="#vivienda")$("example").click()
+}
 if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)$("run").onclick()
 requestAnimationFrame(animate)
 </script></html>

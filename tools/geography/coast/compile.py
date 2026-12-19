@@ -32,6 +32,12 @@ from shapely import (
 from shapely.affinity import rotate
 from shapely.ops import nearest_points, polygonize, unary_union
 
+metro = "--northbridge" in sys.argv
+if metro:
+    import northbridge
+    sys.argv.remove("--northbridge")
+    if len(sys.argv) != 3 or pathlib.Path(sys.argv[2]).name != "NorthbridgeGeography.cs":
+        raise SystemExit("Provide the coastal snapshot and NorthbridgeGeography.cs")
 source = pathlib.Path(sys.argv[1])
 original = "9e2db0a1e94967179bff7b5a668e2455a95da6c21a8c9d1c760dca4f43a2fbdd"
 project = Transformer.from_crs(4326, 32630, always_xy=True)
@@ -182,6 +188,8 @@ air = [
     ((8240, 3409), (8254, 3339), 12),
 ]
 edges.extend((LineString([a, b]), w) for a, b, w in air)
+if metro:
+    northbridge.streets(edges)
 lines = [line for line, w in edges]
 paths = STRtree(lines)
 flanks = STRtree([line.buffer(w * 0.5 + 1.7) for line, w in edges])
@@ -271,6 +279,13 @@ for idx, x, y in [(1, 2090, 2480), (2, 7040, 2130)]:
     stop("Ferry", idx, x, y, True)
 for idx, x, y in [(3, 8115, 3495), (0, 1620, 3620)]:
     stop("Air", idx, x, y)
+
+if metro:
+    for index, (name, i, j) in enumerate(northbridge.districts):
+        x, z = northbridge.node(i, j)
+        places.append((name, x, z))
+        if index < 3:
+            stop("Bus", len(places) - 1, x, z)
 
 # Retain street orientation. Move a house back when it needs a deeper lot.
 plots = []
@@ -384,6 +399,9 @@ for p, kind, key, area in sorted(lots, key=lambda v: (-v[3], v[2])):
     else:
         w = 14.4 + 1.8 * (key % 3)
         place(p, int(area > 120), w, 12.6, 2) or place(p, 0, 12.6, 10.8, 2)
+if metro:
+    print("coastal lots", len(plots))
+    northbridge.develop(place)
 print("buildings", len(plots), collections.Counter(b[0] for b in plots))
 
 # Height and land cover are sampled by the engine at 8 m intervals. Carve coastal
@@ -434,6 +452,11 @@ height = (
     + np.clip(shore * 1.6, -10, 3)
     + np.clip((shore - 1) / 16, 0, 1) * (uplands + relief)
 )
+if metro:
+    # Grade the plateau at its approaches. A gentle slope drains towards Southgate.
+    falloff = np.maximum.reduce([510 - x, x - 2180, 6190 - y, y - 7920, np.zeros_like(x)])
+    strength = np.clip(1 - falloff / 390, 0, 1)
+    height += strength * strength * (3 - 2 * strength) * (44 + .002*(y-7000) - height)
 # Settle road and house pads on a gentle grade and keep vegetation away from approaches.
 wild = grove + 0.36 * broad + 0.44 * edges_noise + np.clip((y - 6700) / 1400, -2, 0.8)
 woodland = ((np.asarray(wood) > 0) | (wild > 1.05)) & (dist > 2)
@@ -546,7 +569,7 @@ namespace Afterfall.Domain.World
     {
         internal static readonly string[] Data =
         {
-""")
+""".replace("class CoastGeography", "class NorthbridgeGeography" if metro else "class CoastGeography"))
     for i in range(0, len(encoded), 4096):
         f.write('            "' + encoded[i : i + 4096] + '",\n')
     f.write("        };\n    }\n}\n")

@@ -90,7 +90,7 @@ namespace Afterfall.Presentation.UI
                 world = v;
                 foreach (var kv in worldButtons) UiKit.SetClass(kv.Value, "btn--selected", kv.Key == v);
                 worldDesc.text = v == 4
-                    ? "Kessel Coast · 10.24 × 10.24 km. Coastal towns, farms, rail, ferries and air links. Start at Gullhaven bus stop. Geography © OpenStreetMap contributors · openstreetmap.org/copyright"
+                    ? "Kessel Coast · 10.24 × 10.24 km. Northbridge, coastal towns, farms, rail, ferries and flights. Start at Gullhaven bus stop. Geography © OpenStreetMap contributors · openstreetmap.org/copyright"
                     : v >= 3
                     ? "The Kessel Basin — 64 × 64 km around Greater Millbrook: the Greyspine mountains with snow, the High Moor, a lake district, the red badlands of the Scar, farmland, marshes and a coast, a dozen towns and villages, and the metropolis of Kesselmouth, about the size of Greater London. Generated as you travel."
                     : v >= 2

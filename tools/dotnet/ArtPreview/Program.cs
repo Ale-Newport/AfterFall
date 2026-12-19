@@ -43,7 +43,7 @@ internal static class Program
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
         string filter = args.Length > 2 ? args[2] : null;
         Directory.CreateDirectory(outDir);
-        if (mode == "coast") return CoastSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
+        if (mode == "coast" || mode == "northbridge") return CoastSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter), mode == "northbridge");
         if (mode == "plan-cost") return PlanCost.Write(outDir);
         if (mode == "textures" || mode == "all") Textures(outDir, filter);
         if (mode == "icons" || mode == "all") Icons(outDir, filter);

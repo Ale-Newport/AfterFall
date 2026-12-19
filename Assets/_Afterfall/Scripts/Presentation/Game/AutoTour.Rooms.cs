@@ -60,7 +60,7 @@ namespace Afterfall.Presentation
                             if ((count & 3) == 0) yield return null;
                         }
                     }
-                Check(count == 3407 && rooms == 49137 && reached == rooms && missed == 0 && doors == 5997,
+                Check(count == 4632 && rooms == 91505 && reached == rooms && missed == 0 && doors == 7646,
                     $"Capsule routes from outside {reached}/{rooms}, {doors - missed}/{doors} entrances, {count} buildings");
             }
             finally { SceneManager.UnloadSceneAsync(test); }

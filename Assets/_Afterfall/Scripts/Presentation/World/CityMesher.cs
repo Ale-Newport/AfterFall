@@ -111,14 +111,24 @@ namespace Afterfall.Presentation
                 prep.Colliders.Add((pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth), draw));
                 if (!draw) continue;
                 kit.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
-                Exterior(kit, shape, Frontage.Style(p), p.Position.X * 7.1f + p.Position.Z * 3.3f);
+                Exterior(kit, shape, Frontage.Style(p), p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision == 4);
             }
             foreach (RoadPath r in c.Streets) StreetFurniture(kit, r, prep.Origin);
+            foreach (var side in c.StreetSides)
+            {
+                var p = side.Point;
+                var at = new Vector3(p.X, p.Y, p.Z) - prep.Origin;
+                kit.Matrix = Matrix4x4.TRS(at, Quaternion.Euler(0, side.Yaw, 0), Vector3.one);
+                int seed = (int)(p.X * 29 + p.Z * 11);
+                if (side.Tree) AvenueTree(kit[Wood], seed);
+                else Lamp(kit);
+            }
+            kit.Matrix = Matrix4x4.identity;
             return prep;
         }
 
         /// <summary>A city building's outside in its own frame (origin at the middle of its base, front +Z).</summary>
-        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, float seedF)
+        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, float seedF, bool metro)
         {
             int seed = Mathf.Abs((int)seedF);
             float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
@@ -151,7 +161,17 @@ namespace Afterfall.Presentation
                     }
                 }
             }
-            Frontage.Accents(kit[Wood], style, s.Width, s.Depth, top, s.Floors, s.PitchedRoof);
+            Frontage.Accents(kit[Wood], style, s.Width, s.Depth, top, s.Floors, s.PitchedRoof, metro: metro);
+            if (metro && !s.PitchedRoof && s.Floors >= 3)
+            {
+                // Proxy only. When the shell is replaced the entrance comes from the real plan.
+                MeshBuilder fascia = kit[Wood];
+                fascia.Color = Frontage.Trim(style);
+                fascia.Box(new Vector3(0, 2.96f, hz + .6f), new Vector3(s.Width - 1, .26f, 1.3f));
+                fascia.Color = new Color(.045f, .09f, .105f);
+                for (float u = -hx + 2; u < hx - 1; u += 3.6f)
+                    fascia.Box(new Vector3(u, 1.48f, hz + .045f), new Vector3(3.34f, 2.36f, .105f));
+            }
             if (s.PitchedRoof)
             {
                 HouseRoof.Build(kit[s.HippedRoof ? Tiles : Slate], kit[Brick], s.Width, s.Depth, top, s.HippedRoof, style & 7, true);
@@ -250,6 +270,23 @@ namespace Afterfall.Presentation
             g.Box(new Vector3(0f, 6.08f, 1.25f), new Vector3(0.28f, 0.08f, 0.45f));
         }
 
+        // Keep the street canopy in the same chunk mesh as the fascias. Vary
+        // crown silhouette, height and foliage without instantiating tree prefabs.
+        private static void AvenueTree(MeshBuilder m, int seed)
+        {
+            float h = 4.3f + 2f * Hash(seed, 4);
+            float w = 1.8f + Hash(seed, 6);
+            m.Color = new Color(.15f, .096f, .063f);
+            m.Cylinder(Vector3.down * .3f, Vector3.up * h, .22f, .11f, 6);
+            var leaf = Color.Lerp(new Color(.045f, .112f, .037f), new Color(.24f, .26f, .055f), Hash(seed, 2));
+            m.Color = leaf;
+            m.Sphere(new Vector3(0, h, 0), new Vector3(w, w * 1.25f, w), 1, false);
+            m.Color = Tone(leaf, 1.26f);
+            m.Sphere(new Vector3(w * .48f, h + .96f, .32f), new Vector3(w * .77f, w * .91f, w * .74f), 0, false);
+            m.Color = Tone(leaf, .83f);
+            m.Sphere(new Vector3(-w * .62f, h - .62f, -.6f), new Vector3(w * .72f, w * .82f, w * .73f), 0, false);
+        }
+
         private static void Bin(Kit kit, float roll)
         {
             MeshBuilder p = kit[Paint];
@@ -325,7 +362,7 @@ namespace Afterfall.Presentation
                 mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
                 if (shape.PitchedRoof) HouseRoof.Build(mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
                 else if (shape.Floors >= 10)
-                    Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true);
+                    Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision == 4);
             }
             return prep;
         }

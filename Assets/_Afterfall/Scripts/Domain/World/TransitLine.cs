@@ -85,7 +85,7 @@ namespace Afterfall.Domain.World
 
         private void PlanLines()
         {
-            CoastalLines((i, j, seconds, phase, edges) =>
+            void Connect(int i, int j, int seconds, int phase, int[] edges)
             {
                 var path = new Vec3[edges.Length + 1];
                 for (int k = 0; k < edges.Length; k++)
@@ -97,7 +97,9 @@ namespace Afterfall.Domain.World
                     path[k + 1] = b;
                 }
                 _lines.Add(new TransitLine(this, i, j, seconds, phase, path));
-            });
+            }
+            if (HasNorthbridge) NorthbridgeLines(Connect);
+            else CoastalLines(Connect);
 
             // Berths at the ends of the cargo decks. Keep south of the headland.
             Vec3 Berth(int i) => _stops[i].Position - new Vec3(0, 0, 53);

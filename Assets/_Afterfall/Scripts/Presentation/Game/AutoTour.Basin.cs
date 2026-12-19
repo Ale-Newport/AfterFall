@@ -20,7 +20,9 @@ namespace Afterfall.Presentation
             Line("— The Kessel Basin (world version 3) —");
             float t0 = Time.realtimeSinceStartup;
             bool coast = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast") >= 0;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3, coast);
+            bool homes = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-neighbourhood") >= 0;
+            bool legacy = homes && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast1") >= 0;
+            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3, coast, legacy);
             float timeout = Time.realtimeSinceStartup + P(240f);
             while ((_boot.Game == null || _boot.Game == previous || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;
@@ -40,7 +42,8 @@ namespace Afterfall.Presentation
             if (coast)
             {
                 Check(l.Size == 10240 && gc.NavReady, $"Coastal world playable after {loaded:F1} s, navigation ready {gc.NavReady}");
-                if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-rooms") >= 0)
+                if (homes) yield return Neighbourhood(gc);
+                else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-rooms") >= 0)
                     yield return CoastalRooms(gc);
                 else if (traffic)
                     yield return FollowTraffic(gc);
@@ -840,18 +843,21 @@ namespace Afterfall.Presentation
                         if (++buildings % 10 == 0) yield return null;
                     }
                 }
-            Check(buildings == 3407 && total == 76918 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
+            Check(buildings == 4632 && total == 117443 && hits == total, $"Furniture colliders hit from use points {hits}/{total}, {buildings} buildings");
         }
 
         private IEnumerator FollowTraffic(GameController gc)
         {
             var s = gc.Session;
             var lines = ((BasinWorld)s.World.Layout.Chunks).Lines;
-            Check(gc.Fleet != null && gc.Fleet.Vehicles.Length == 20, "All coastal shuttles present");
+            Check(gc.Fleet != null && gc.Fleet.Vehicles.Length == 23, "All coastal shuttles present");
             foreach (string mode in new[] { "Rail", "Air", "Bus", "Ferry" })
             {
                 int i = 0;
-                while (lines[i].From.Mode != mode) i++;
+                while (i < lines.Count && (lines[i].From.Mode != mode ||
+                    (mode == "Bus" && lines[i].From.Name != "Northbridge" && lines[i].To.Name != "Northbridge"))) i++;
+                Check(i < lines.Count, "Found " + mode + " route");
+                if (i == lines.Count) continue;
                 var line = lines[i];
                 RemoveZombies(gc);
                 yield return gc.TeleportTo(line.From.Arrival.ToUnity(), line.Key, false, P(60));
@@ -889,12 +895,12 @@ namespace Afterfall.Presentation
         {
             var s = gc.Session;
             var stops = ((BasinWorld)s.World.Layout.Chunks).Stops;
-            Check(stops.Count == 24, "Coast passenger and cargo stops " + stops.Count);
+            Check(stops.Count == 27, "Coast passenger and cargo stops " + stops.Count);
             foreach (var mode in new[] { "Bus", "Ferry", "Rail", "Air" })
             {
                 RemoveZombies(gc);
                 var from = stops.First(o => o.Mode == mode);
-                var to = stops.Last(o => o.Mode == mode);
+                var to = mode == "Bus" ? stops.First(o => o.Name == "Northbridge") : stops.Last(o => o.Mode == mode);
                 if (Vec3.DistanceXZ(s.Player.Position, from.Position) > 4)
                     yield return gc.TeleportTo(from.Arrival.ToUnity(), from.Key, false, P(60));
                 yield return Seconds(2);

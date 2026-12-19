@@ -440,6 +440,12 @@ namespace Afterfall.Presentation
                     case "city_midrise":
                     case "city_tower":
                     case "city_church":
+                        if (p.InteriorRevision == 4 && (p.Kind == "city_midrise" || p.Kind == "city_tower"))
+                        {
+                            s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 6f, 7.25f, .91f, seed + 15);
+                            s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 6.7f, 9f, .62f, seed + 12);
+                            break;
+                        }
                         s.Paved(s.Asphalt, x, z, hx, hz, p.Yaw, 0.5f, 3.2f, 0.9f, seed + 15);
                         s.Rect(s.Gravel, x, z, hx, hz, p.Yaw, 1f, 5f, 0.5f, seed + 12);
                         break;
@@ -734,6 +740,14 @@ namespace Afterfall.Presentation
             Over(w, TerrainSurfaces.Asphalt, stamps.Asphalt[si] * (0.9f + n4 * 0.1f));
             if (snow > 0.01f) Over(w, TerrainSurfaces.Snow, snow);
 
+            if (terrain != null && terrain.HasNorthbridge && w.Length > PavingLayer &&
+                x > 1360 && x < 1470 && z > 6970 && z < 7060)
+            {
+                // Cross paths, civic apron and a lawn in the block east of the bus stop.
+                float dx = Mathf.Abs(x - 1415), dz = Mathf.Abs(z - 7015);
+                float walk = Mathf.Min(Mathf.Min(dx, dz), Mathf.Min(53 - dx, 43 - dz));
+                Over(w, PavingLayer, Mathf.Max(Smooth(3.5f, 2.5f, walk), Smooth(16, 15, Mathf.Max(dx, dz))));
+            }
             PaintRoad(segs, x, z, n3, n4, w);
         }
 
@@ -767,10 +781,22 @@ namespace Afterfall.Presentation
 
             if (r.HasPavements)
             {
-                float width = r.HalfWidth >= 5.5f ? 2.8f : 1.8f;
+                bool avenue = r.StreetClass == "avenue";
+                float width = avenue ? 3.6f : r.HalfWidth >= 5.5f ? 2.8f : 1.8f;
                 Over(w, PavingLayer, Smooth(half + width + 0.25f, half + width - 0.2f, dist));
                 Over(w, TerrainSurfaces.Asphalt, Smooth(half + 0.18f, half - 0.18f, dist));
-                if (half >= 5.5f && dist < half - 0.5f)
+                if (avenue && dist < half && nearestT > 0 && nearestT < 1)
+                {
+                    float along = Mathf.Abs(r.Ax - r.Bx) > Mathf.Abs(r.Az - r.Bz) ? x : z;
+                    float crossing = Mathf.Max(Mathf.Abs(x - 1360), Mathf.Abs(z - 6970));
+                    float paint = Smooth(.4f, .07f, Mathf.Abs(dist - (half - .5f)));
+                    if (crossing > 8 && crossing < 12)
+                        paint = Smooth(.59f, .23f, Mathf.Abs(Mathf.Repeat(dist + .75f, 1.5f) - .75f));
+                    else if (crossing > 14 && Mathf.Repeat(along, 10) < 5)
+                        paint = Mathf.Max(paint, Smooth(.47f, .1f, dist));
+                    Over(w, RoadPaintLayer, paint * (.77f + n4 * .14f));
+                }
+                else if (half >= 5.5f && dist < half - 0.5f)
                 {
                     float along = r.StartDistance + nearestT * r.Length;
                     float fromJunction = Mathf.Min(along, r.StreetLength - along);

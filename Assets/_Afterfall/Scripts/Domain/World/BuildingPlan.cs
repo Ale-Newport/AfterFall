@@ -158,7 +158,8 @@ namespace Afterfall.Domain.World
     /// </summary>
     public sealed class BuildingPlan
     {
-        internal bool Coastal => Id.EndsWith("|3c", System.StringComparison.Ordinal);
+        public bool DomesticRevision => Id.EndsWith("|4c", System.StringComparison.Ordinal);
+        internal bool Coastal => DomesticRevision || Id.EndsWith("|3c", System.StringComparison.Ordinal);
         public string Id = "";
         public string Name = "";
         public float Width, Depth;

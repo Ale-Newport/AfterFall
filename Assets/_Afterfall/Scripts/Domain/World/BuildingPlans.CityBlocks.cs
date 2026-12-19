@@ -114,9 +114,9 @@ namespace Afterfall.Domain.World
         {
             // Both grid warping and decimal float formatting can vary across runtimes. Use the
             // metre cell for identity only. PlacedPlan still uses the full-precision transform.
-            bool grid = b.InteriorRevision == 3 && (b.MetreKey || b.PoiId == "kesselmouth");
+            bool grid = b.InteriorRevision >= 3 && (b.MetreKey || b.PoiId == "kesselmouth");
             string location = grid ? U(b.Position.X, b.Position.Z) : F(b.Position.X) + "_" + F(b.Position.Z);
-            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? "|3c" : b.InteriorRevision == 3 ? "|3" : "");
+            return $"{CityBlockKind}|{b.Kind}|{location}|{F(b.Size.X)}|{F(b.Size.Y)}|{F(b.Size.Z)}|{b.Variant}" + (b.MetreKey ? (b.InteriorRevision == 4 ? "|4c" : "|3c") : b.InteriorRevision == 3 ? "|3" : "");
         }
 
         /// <summary>Resolve an inspector id against the actual owner. Never generate a building from unchecked dimensions.</summary>
@@ -124,8 +124,8 @@ namespace Afterfall.Domain.World
         {
             if (layout == null || !layout.IsChunked || string.IsNullOrEmpty(id) || id.Length > 180) return null;
             string[] parts = id.Split('|');
-            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c");
-            if (revised && (parts[7] == "3c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
+            bool revised = parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c");
+            if (revised && (parts[7] == "3c" || parts[7] == "4c") != (layout.Chunks is BasinWorld basin && basin.IsCoast)) return null;
             if ((!revised && parts.Length != 7) || parts[0] != CityBlockKind || !IsCityBlock(parts[1])) return null;
             string[] position = parts[2].Split('_');
             bool Read(string text, out float result) =>
@@ -152,7 +152,7 @@ namespace Afterfall.Domain.World
                             // accept arbitrary nearby coordinates as identities.
                             if (revised && (b.MetreKey || b.PoiId == "kesselmouth"))
                             {
-                                if (b.InteriorRevision == 3 && CityBlockPlanId(b) == id) return PlaceCityBlock(b);
+                                if (b.InteriorRevision >= 3 && CityBlockPlanId(b) == id) return PlaceCityBlock(b);
                                 continue;
                             }
                             if (b.Kind != parts[1] || b.Variant != variant || (b.InteriorRevision == 3) != revised ||
@@ -195,7 +195,7 @@ namespace Afterfall.Domain.World
             }
             if (parts.Length < 7) return null;
             float P(string v) => float.Parse(v, CultureInfo.InvariantCulture);
-            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c"));
+            BuildingPlan plan = MakeCityBuilding(id, parts[1], P(parts[3]), P(parts[4]), P(parts[5]), int.Parse(parts[6], CultureInfo.InvariantCulture), parts.Length == 8 && (parts[7] == "3" || parts[7] == "3c" || parts[7] == "4c"));
             lock (CityCache)
             {
                 // A concurrent inspection may have published the same plan during generation.
@@ -468,6 +468,10 @@ namespace Afterfall.Domain.World
                 string finish = palette[rng.Range(0, palette.Length)];
                 switch (use)
                 {
+                    case FloorUse.HouseGround when p.DomesticRevision:
+                    case FloorUse.HouseUpper when p.DomesticRevision:
+                        HouseRooms(p, f, label, tag, core, ex0, xb, inZ);
+                        break;
                     case FloorUse.Public: PublicFloor(p, f, core, ex0, xb, inZ); break;
                     case FloorUse.Lobby: Lobby(p, f, core, ex0, xb, inZ, rng); break;
                     case FloorUse.Shop: ShopFloor(p, f, core, ex0, xb, inZ, rng, false); break;
@@ -481,6 +485,12 @@ namespace Afterfall.Domain.World
                 {
                     // The hall: a runner by the front door and coats on the hooks; pictures up the stairs.
                     float wall = xCore - Part * 0.5f;
+                    if (p.DomesticRevision && inZ - stairN > 3.15f)
+                    {
+                        // Use the recess beside the entry, leaving the entire stair lane clear.
+                        Container(p, $"f{f}:{tag}hall:storage", f, f == 0 ? "loot_wardrobe" : "loot_drawers",
+                            "wardrobe", xa + .46f, inZ - 1.15f, 90);
+                    }
                     if (f == 0)
                     {
                         Decor(p, 0, "rug", walkX, inZ - 2.0f, 90f, rng.Range(0, 6));

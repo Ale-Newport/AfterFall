@@ -1,5 +1,25 @@
 # Kessel Basin geography
 
+## Northbridge and household plans
+
+Use the [coast environment and snapshot](#kessel-coast-world-version-3) below. The new survey is an adapted database under the same ODbL licence. The Northbridge street plan, parcels, district names, household layouts and programmes are original. The source geography for the rest of the coast comes from the archived Isle of Man extract. No other game's street or building data is required.
+
+From the repository root run the following commands. The compiler writes a separate packet for new games. The route compiler reads that packet from the production directory. For an independent geography check, use `Logs/metro/rebuild/NorthbridgeGeography.cs` as the compiler output and compare with the production file using `cmp`.
+
+```sh
+mkdir -p Logs/metro
+Logs/coast/env/bin/python -B tools/geography/coast/compile.py tools/geography/coast/south.json.gz Assets/_Afterfall/Scripts/Domain/World/NorthbridgeGeography.cs --northbridge
+Logs/coast/env/bin/python -B tools/geography/coast/routes.py --northbridge
+dotnet build tools/dotnet/ArtPreview -c Release
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll northbridge Logs/metro 20261107
+Logs/coast/env/bin/python -B tools/geography/coast/check.py Logs/metro/coast.json
+python3 tools/geography/coast/publish.py Logs/metro/coast.json Builds/Cartografia/Northbridge/Northbridge.html
+```
+
+For the comparison gallery, collect the neighbourhood, previous neighbourhood, rooms, fittings, fleet and transport runs in `Logs/metro/{city,before,rooms,fit,fleet,trip}` respectively. Run `python3 tools/geography/coast/evidence.py Logs/metro Builds/Cartografia/Northbridge --northbridge` to package the unedited player screenshots, tour reports and room evidence.
+
+Append `Logs/metro/rooms/routes.tsv` to the last command after running the [native room tour](../../docs/TESTING.md#kessel-coast-and-native-player) with that output directory. Publication with evidence requires one positive route for every room. The offline HTML contains one gzip packet per building from the same plans that spawn in the player. In a browser with DecompressionStream, select **Northbridge**, **Ver vivienda**, or any footprint and **Ver plano amueblado**. Switch floors in the plan and select a furnishing for its name. Blue marks denote windows and ochre lines denote openings. Symbols show local positions and footprints rounded to centimetres. Surface decoration and wall hangings are omitted. The 8K export draws the regional map.
+
 ## Kessel Coast, world version 3
 
 Geography © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), supplied by [Geofabrik](https://download.geofabrik.de/europe/isle-of-man.html). The [snapshot](coast/south.json.gz), the [compiled geography](../../Assets/_Afterfall/Scripts/Domain/World/CoastGeography.cs) and the derived geographic database in exports are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). The game and offline map keep the attribution visible. Keep the notice when redistributing maps.

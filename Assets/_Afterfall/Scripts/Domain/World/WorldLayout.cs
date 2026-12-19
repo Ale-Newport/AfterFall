@@ -409,6 +409,7 @@ namespace Afterfall.Domain.World
             long bytes = 1024L + (c.Blocks.Count + c.Props.Count) * 192L + c.Nodes.Count * 144L +
                 (c.Containers.Count + c.Fixtures.Count + c.Vehicles.Count + c.Survivors.Count + c.Animals.Count) * 384L +
                 c.ZombieSpawns.Count * 16L;
+            bytes += c.StreetSides.Count * 24;
             foreach (var road in c.Streets) bytes += 160 + road.Points.Count * 16;
             foreach (var placed in c.Plans)
             {

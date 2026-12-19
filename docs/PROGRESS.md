@@ -1,5 +1,13 @@
 # Progress log
 
+## December 19, 2026 · Northbridge and household layouts
+
+New **Kessel Coast (10 km)** games use coast2 on the same version-three map. Existing games retain their original package, saved IDs and transport graph. From the Gullhaven dispatch crate use the bus to Northbridge. [Coverage](world/COVERAGE.md#kessel-coast-coast2) distinguishes the 1,225 additional buildings from the 4,632 buildings across the whole map.
+
+The domestic plan now separates living and sleeping areas. Kitchen runs, serving openings, paired seating, wet rooms, storage and dressing areas follow the room size and household. The offline [map workflow](../tools/geography/README.md#northbridge-and-household-plans) includes per-floor drawings from production geometry and selectable fittings. The interactive map and the gallery are `Builds/Cartografia/Northbridge/Northbridge.html` and `Recorrido.html`.
+
+The signed macOS IL2CPP player is `Builds/macOS/ASTRA3-Northbridge/AFTERFALL.app`. The neighbouring ZIP passed archive verification with SHA-256 `5d3fcfb451ace9b7851d4b07721c14c97518c41e12f9e794d841645e6bfbfafd`. All 507 .NET tests, 13 coastal EditMode cases and 25 PlayMode cases passed. The player reached all 91,505 room targets with open doors and hit all 117,443 interactive decor volumes. The bus passenger and cargo test reached Northbridge from Gullhaven and the local vehicle travelled 13.2 m towards Crown Hill during its sample. [Matched runs and limits](performance/BENCHMARKS.md#northbridge-and-vine-avenue) record the frame measurements and remaining Editor exit notices.
+
 ## December 17, 2026 · ASTRA 3 terrain uploads and scene cleanup
 
 [Frame pacing measurements](performance/BENCHMARKS.md#frame-pacing-and-scene-changes) compare the signed macOS build with d5b9146 at the same eight district entries and on the same coastal drive. The [streamer](world/STREAMING.md#frame-pacing-and-resource-lifetime) now spreads height imports across frames. It gives ground and navigation priority over new props and interiors. Generated meshes release CPU data and follow their owners through scene changes. The local map reuses its output and stops recentering against an unreachable position at world edges.

@@ -68,7 +68,7 @@ for i, line in enumerate(access):
         continue
     if len(street.query(end, predicate="dwithin", distance=0.01)) == 0:
         issues.append(["access missing", i])
-towns = data["places"][:15]
+towns = data["places"][:15] + data["places"][18:]
 counts = collections.Counter(
     min(towns, key=lambda p: math.dist(p[1:], b[:2]))[0] for b in data["buildings"]
 )

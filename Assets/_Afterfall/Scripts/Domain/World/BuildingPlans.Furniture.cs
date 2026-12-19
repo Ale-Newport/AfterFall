@@ -77,7 +77,7 @@ namespace Afterfall.Domain.World
             "Designer · studio", "Retired couple · music", "Student · shared", "Shopkeeper · family"
         };
 
-        private sealed class RoomFit
+        private sealed partial class RoomFit
         {
             private readonly BuildingPlan _plan;
             private readonly PlanRoom _room;
@@ -379,6 +379,7 @@ namespace Afterfall.Domain.World
 
             public void Dress(int profile)
             {
+                if (_plan.DomesticRevision && Home(profile)) return;
                 int side = _random.Range(0, 4);
                 void Sleep()
                 {
@@ -415,6 +416,7 @@ namespace Afterfall.Domain.World
                         Sit();
                         Add("dining", 2);
                         break;
+                    case "kitchen": Cook(); break;
                     case "kitchen-diner":
                         Cook();
                         Add("washer", 3);
@@ -466,6 +468,7 @@ namespace Afterfall.Domain.World
                         Add("loot_cabinet", 0, "general");
                         break;
                 }
+                if (_plan.DomesticRevision) return;
                 if (_room.Function != "kitchen-diner" && _room.Function != "utility")
                 {
                     switch (profile)
