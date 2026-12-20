@@ -87,6 +87,11 @@ if metro:
     )
     if (runs / "before/northbridge.png").exists():
         same_survey = "|5c," in (runs / "before/tour-report.txt").read_text(encoding="utf-8")
+        if same_survey and (runs / "city/junction.png").is_file() and house_address("before") == house_address("city"):
+            copyfile(Path(__file__).with_name("compare.html"), output / "Comparativa.html")
+            parts[0] = parts[0].replace(
+                "</nav>", ' &nbsp; <a href="Comparativa.html">Comparar antes y ahora</a></nav>'
+            )
         capture(runs / "before", "northbridge", "Centro anterior · coast3" if same_survey else "Centro anterior · coast2")
         capture(runs / "city", "northbridge", "Centro actual · coast3" if market else "Nuevo trazado de Northbridge · coast3")
         capture(runs / "before", "high_street", "Cruce anterior")

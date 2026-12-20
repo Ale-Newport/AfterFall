@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AFTERFALL · Calles y viviendas</title>
+<style>
+:root{color-scheme:light;--ink:#143531;--paper:#f6f4ed;--line:#c6ccc0;--faded:#465f57;--gold:#eeb660}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+main{width:min(95%,1440px,171vh);margin:0 auto;padding:0 0 2rem}a{color:inherit;text-underline-offset:4px}
+header,.title,footer,.paging,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header{border-bottom:1px solid var(--line);padding:17px 0;font-size:13px}header strong{letter-spacing:.13em;font-size:12px}
+header strong:before{display:inline-block;content:"";width:14px;height:14px;vertical-align:-2px;background:linear-gradient(120deg,var(--ink) 43%,transparent 44% 56%,var(--ink) 57%);margin-right:12px}
+nav{gap:20px}h1{font:normal clamp(2rem,4.3vw,4.7rem)/1 Georgia,serif;letter-spacing:-.04em;margin:0}
+.title{margin:19px 0;align-items:flex-end}small{display:block;color:var(--faded);font:600 11px/1.6 system-ui;letter-spacing:.125em;margin:0 0 5px;text-transform:uppercase}
+button{font:inherit;color:var(--ink);background:transparent;cursor:pointer;border:1px solid var(--line);border-radius:5px;padding:7px 13px}
+button:hover,button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,a:focus-visible,figure:focus-within{outline:3px solid #bc7222;outline-offset:3px}
+figure{--split:43%;margin:0;position:relative;aspect-ratio:16/9;background:#1b3530;isolation:isolate;overflow:hidden}
+figure img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0;object-fit:contain}
+#old{clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#bar{background:#fff;position:absolute;left:var(--split);height:100%;width:2px;transform:translateX(-50%);box-shadow:0 0 4px #08160966}
+#bar span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:2px solid white;background:var(--ink);color:white;font-size:20px;width:43px;height:43px;border-radius:50%;display:grid;place-items:center}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y;z-index:2}
+figure b{font-size:11px;letter-spacing:.13em;text-transform:uppercase;position:absolute;top:15px;padding:6px 10px;background:#112820e8;color:white;border-radius:3px}
+#left{left:15px}#right{right:15px;color:#14261f;background:var(--gold)}
+footer{margin:13px 0 0;align-items:start;gap:20px}p{margin:0;max-width:74ch;color:var(--faded)}
+.paging{font:13px system-ui;gap:6px}.paging button{min-width:40px}
+#views{display:flex;gap:6px;flex-wrap:wrap;font:14px system-ui;margin:12px 0}
+#step{padding:0 9px;font-variant-numeric:tabular-nums}
+.note{border-top:1px solid var(--line);margin-top:16px;padding-top:13px;font-size:12px;color:var(--faded)}
+@media(max-width:720px){main{width:93%}header{gap:9px;padding:13px 0}h1{font-size:2.5rem}.title{margin:13px 0}#views{font-size:12px}button{padding:6px 8px}figure b{font-size:9px;padding:4px 6px;top:6px}#left{left:6px}#right{right:6px}#bar span{width:29px;height:29px}p{font-size:14px}}
+</style></head><body><main>
+<header><strong>AFTERFALL &nbsp; / &nbsp; ASTRA 3</strong><nav><a href="Northbridge.html#trafico">Mapa en movimiento</a><a href="Recorrido.html">Recorrido completo</a></nav></header>
+<div class="title"><div><small id="place"></small><h1 id="scene"></h1></div>
+<div class="paging"><button id="prev" aria-label="Vista anterior">←</button><span id="step"></span><button id="next" aria-label="Vista siguiente">→</button></div></div>
+<div id="views" role="group" aria-label="Elegir vista"></div>
+<figure id="frame"><img id="fresh" alt=""><img id="old" alt=""><b id="left">Antes</b><b id="right">Ahora</b><div id="bar"><span>↔</span></div>
+<input type="range" id="split" aria-label="Porcentaje de la imagen anterior" min="0" max="100" value="43"></figure>
+<footer><p id="explain" aria-live="polite"></p><div class="paging"><button data-p="100">Antes</button><button data-p="50">Comparar</button><button data-p="0">Ahora</button></div></footer>
+<div class="note">Arrastra el separador o usa las flechas del teclado. Capturas del juego en la misma parcela y con la misma cámara. &nbsp; Semilla 20261107 &nbsp; · &nbsp; 1920 × 1080 &nbsp; · &nbsp; Metal &nbsp; · &nbsp; <a id="full" href="">Abrir captura actual</a></div>
+</main>
+<script>
+const views=[
+ ["high_street","Avenida","El cruce de Northbridge","Mira las ventanas del primer piso, los balcones y el bordillo derecho. Por esta avenida pasan turismos y camionetas. Los vecinos se detienen a hablar si te acercas."],
+ ["northbridge","Panorámica","El centro desde el aire","Los dos recorridos conservan las mismas calles y parcelas. Fíjate en las distintas fachadas que rodean el intercambiador."],
+ ["house_kitchen-diner","Cocina","Cocina y comedor","La lámpara cuelga sobre la mesa. Las persianas de lamas dejan pasar la luz y la mesa tiene platos y cubiertos."],
+ ["house_front_room","Salón","El salón","Los colores de las telas se eligen por vivienda. La ventana, los asientos y la mesa mantienen sus posiciones."],
+ ["house_main_bedroom","Dormitorio","Dormitorio principal","Observa las costuras del edredón, las almohadas y el tejido de los cojines junto al cabecero."],
+ ["house_bathroom","Baño","Baño y colada","Fíjate en los accesorios del lavabo, la ropa doblada y la persiana que protege la intimidad de la habitación."]
+]
+const $=id=>document.getElementById(id)
+let index=0
+function setSplit(n){
+ $("split").value=n;$("frame").style.setProperty("--split",n+"%")
+ $("left").hidden=n<16;$("right").hidden=n>84;$("bar").hidden=n==0||n==100
+}
+function openScene(i){
+ index=(i+views.length)%views.length
+ const [file,name,title,desc]=views[index]
+ $("place").textContent=index<2?"Northbridge · Distrito central":"Gullhaven · 43 Pilgrim Avenue"
+ $("scene").textContent=title;$("explain").textContent=desc
+ $("step").textContent=(index+1)+" / "+views.length
+ $("full").href=$("fresh").src="Capturas/city-"+file+".png";$("old").src="Capturas/before-"+file+".png"
+ $("fresh").alt=title+" actual";$("old").alt=title+" anterior"
+ document.querySelectorAll("#views button").forEach((b,j)=>b.setAttribute("aria-pressed",j===index))
+ setSplit(43)
+}
+views.forEach((v,i)=>{const b=document.createElement("button");b.textContent=v[1];b.onclick=()=>openScene(i);$("views").append(b)})
+$("prev").onclick=()=>openScene(index-1);$("next").onclick=()=>openScene(index+1)
+$("split").oninput=e=>setSplit(e.target.value)
+document.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>setSplit(+b.dataset.p))
+openScene(Math.max(0,views.findIndex(v=>v[0]===location.hash.slice(1))))
+</script></body></html>

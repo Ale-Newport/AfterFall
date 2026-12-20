@@ -17,6 +17,12 @@ The avenue mean held steady with 37 active agent components. P95 rose 0.4 ms, P9
 
 An early run moved four of ten nearby cars over five metres. After reserving lanes against parking, seven of seven in the final sample cleared five metres and matched their simulated position within 0.6 m. Thirteen of fourteen pedestrians on the NavMesh within 120 m moved over a metre. The square check saw four of four residents walk. These samples do not exercise all 48 cars and 38 new walkers at once. Separate isolated player tests reached all 98,824 room targets and 8,316 entrance openings and probed 130,539 fitting colliders.
 
+### Coast3 driving and transport
+
+The same Strandhall drive covered 1,814 m in each build. Markets recorded 18,113 frames at 8.3 / 9.4 / 10.9 ms for P50 / P95 / P99. Traffic recorded 18,180 frames at 8.3 / 9.2 / 9.6 ms. Detailed terrain 100 m ahead was available at all 17,904 qualifying samples at or above 20 km/h in the new run. The route is outside the downtown traffic area.
+
+The fleet check observed one moving body per service type. Separate passenger and freight checks reached Northbridge by bus, Kesselmouth by ferry, Greater Millbrook by rail and Gullhaven by air. The trip reported a peak upload of 3.52 ms over 63 activations. All six final native runs exited with zero errors, Mono thread notices or temporary allocator diagnostics. This does not cover every booking or a full day of live traffic.
+
 ### Editor control across patches
 
 The project build, coastal EditMode and PlayMode logs recorded two, one and three premature thread finalization notices respectively. The native neighbourhood, room and fitting runs logged zero. No temporary allocator diagnostics appeared in those runs. The [empty-project control](../../tools/check-unity-exit.sh) returned zero for every invocation on macOS 27.2.1 arm64.

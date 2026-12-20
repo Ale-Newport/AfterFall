@@ -11,7 +11,7 @@ cmp Logs/height/NorthbridgeLanes.cs Assets/_Afterfall/Scripts/Domain/World/North
 
 The script reads the road union and eight city blocks, samples car footprints every third of a metre and checks parked cars, kerb fixtures, approaches and pedestrians. It excludes the exported walkers themselves when regenerating their routes. Omitting the output path updates the runtime table. Rebuild ArtPreview and repeat the survey and clearance checks after a road change.
 
-Use `#trafico` to open the central crossing at normal speed. Each shared circuit exports four samples per second with the car phases, models and paint indices. The traffic layer draws parked cars in grey. The purple dots use the same path endpoints as the game, with illustrative timing. The viewer has no running simulation of threats or delays. Compare against the gallery's junction and commute captures for actual play.
+Use `#trafico` to open the central crossing at normal speed. Each shared circuit exports four samples per second with the car phases, models and paint indices. The traffic layer draws parked cars in grey. The purple dots use the same path endpoints as the game, with illustrative timing. The viewer has no running simulation of threats or delays. Compare against the gallery's junction and commute captures for actual play. When `before` and `city` contain the same coast3 house and the new player captured the junction, `evidence.py` also bundles `Comparativa.html`. It reveals the original PNGs with a draggable divider. Keep the whole output directory together.
 
 ## Northbridge markets
 
