@@ -83,6 +83,41 @@ namespace Afterfall.Presentation
                 camera.transform.LookAt(target + new Vector3(-18, 7, 52));
                 yield return Seconds(2);
                 yield return Capture("boulevard");
+
+                var people = world.Colonists.Values.Where(c => c.SeedKey.StartsWith("survivor:walk:", System.StringComparison.Ordinal) &&
+                    (target - c.Position.ToUnity()).sqrMagnitude < 120 * 120 && gc.Sync.ColonistViewOf(c.Id)?.OnNavMesh == true).ToArray();
+                var feet = people.Select(c => c.Position).ToArray();
+                var cars = gc.Session.Traffic.Cars;
+                var traffic = Enumerable.Range(0, cars.Count).Where(i => gc.Fleet.LocalBody(i) != null &&
+                    gc.Fleet.LocalBody(i).gameObject.activeInHierarchy &&
+                    (target - gc.Fleet.LocalBody(i).position).sqrMagnitude < 120 * 120).ToArray();
+                var bodies = traffic.Select(i => gc.Fleet.LocalBody(i).position).ToArray();
+                camera.transform.position = target + new Vector3(-5.2f, 4.4f, -7);
+                camera.transform.LookAt(target + new Vector3(4, 1.2f, 4));
+                yield return Seconds(1);
+                yield return Capture("junction");
+                camera.transform.position = target + new Vector3(3.7f, 1.68f, 14.6f);
+                camera.transform.LookAt(target + new Vector3(-2, 1.8f, 28));
+                yield return Seconds(3);
+                yield return Capture("pavement");
+                int walking = people.Where((c, i) => gc.Sync.ColonistViewOf(c.Id)?.OnNavMesh == true &&
+                    Afterfall.Core.Vec3.DistanceXZ(feet[i], c.Position) > 1).Count();
+                int driving = traffic.Where((id, i) => gc.Fleet.LocalBody(id).gameObject.activeInHierarchy &&
+                    (gc.Fleet.LocalBody(id).position - bodies[i]).magnitude > 5 &&
+                    (gc.Fleet.LocalBody(id).position - cars[id].Vehicle.Position.ToUnity()).magnitude < .6f).Count();
+                Check(walking >= 2, $"Avenue walkers travelling over one metre on NavMesh {walking}/{people.Length}");
+                Check(driving >= 2, $"Avenue vehicles travelling over five metres {driving}/{traffic.Length}, {cars.Count} scheduled");
+                var nearest = traffic.OrderBy(i => (cars[i].Vehicle.Position.ToUnity() - target).sqrMagnitude).FirstOrDefault();
+                if (traffic.Length > 0)
+                {
+                    var car = cars[nearest].Vehicle;
+                    Vector3 point = car.Position.ToUnity();
+                    Quaternion yaw = Quaternion.Euler(0, car.Yaw, 0);
+                    camera.transform.position = point + yaw * new Vector3(5, 1.63f, 10);
+                    camera.transform.LookAt(point + yaw * new Vector3(0, 1.42f, 2));
+                    yield return Seconds(.28f);
+                    yield return Capture("commute");
+                }
                 camera.transform.position = target + new Vector3(-131, 62, 89);
                 camera.transform.LookAt(target + new Vector3(26, 18, -21));
                 yield return Seconds(2);

@@ -38,6 +38,7 @@ namespace Afterfall.Services
             Content = content ?? throw new ArgumentNullException(nameof(content));
             World = world ?? throw new ArgumentNullException(nameof(world));
             if (World.Layout == null) World.Layout = WorldGenerator.Generate(World.Seed, World.Settings.WorldVersion, World.Settings.BasinParcelRevision, World.Settings.HasCottageUpgrades(), World.Settings.HasDistrictLinks(), World.Settings.IsCoast(), northbridge: World.Settings.HasNorthbridge(), hillside: World.Settings.HasHillside());
+            Traffic = new StreetTraffic(world);
             Events = new EventBus();
             Scheduler = new TickScheduler();
             Rng = World.SessionRng;
@@ -128,6 +129,7 @@ namespace Afterfall.Services
         public ContentDatabase Content { get; }
         public WorldState World { get; }
         public EventBus Events { get; }
+        public StreetTraffic Traffic { get; }
         public TickScheduler Scheduler { get; }
         public DeterministicRandom Rng { get; }
         public TechnologyService Tech { get; }
@@ -195,6 +197,7 @@ namespace Afterfall.Services
             World.Clock.Advance(dt);
             ItemClock.Now = World.Clock.GameHours;
             Scheduler.Advance(dt);
+            Traffic.Step(dt);
             if (World.Freight.Count > 0) UnloadFreight();
             Scheduler.StorePhases(World.TickPhases);
         }

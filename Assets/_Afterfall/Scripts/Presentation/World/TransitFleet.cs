@@ -10,6 +10,8 @@ namespace Afterfall.Presentation
         private GameController _game;
         private BasinWorld _coast;
         private Transform[] _body, _rotor;
+        private VehicleView.Commuter[] _local;
+        internal Transform LocalBody(int index) => _local[index]?.Root;
         public VehicleState[] Vehicles { get; private set; }
         public Transform Body(int index) => _body[index];
 
@@ -17,6 +19,7 @@ namespace Afterfall.Presentation
         {
             _game = game;
             _coast = coast;
+            _local = new VehicleView.Commuter[game.Session.Traffic.Cars.Count];
             int n = coast.Lines.Count;
             _body = new Transform[n];
             _rotor = new Transform[n];
@@ -25,10 +28,37 @@ namespace Afterfall.Presentation
             LateUpdate();
         }
 
+        private void UpdateStreetTraffic(Vector3 eye)
+        {
+            bool created = false;
+            var cars = _game.Session.Traffic.Cars;
+            for (int i = 0; i < cars.Count; i++)
+            {
+                var car = cars[i];
+                Vector3 at = car.Vehicle.Position.ToUnity();
+                float d = Mathf.Min((at - eye).sqrMagnitude, (at - _game.Player.transform.position).sqrMagnitude);
+                if (d > 225 * 225)
+                {
+                    if (_local[i] != null && _local[i].Root.gameObject.activeSelf)
+                        _local[i].Root.gameObject.SetActive(false);
+                    continue;
+                }
+                if (_local[i] == null)
+                {
+                    // Limit first-time construction in a newly streamed neighbourhood.
+                    if (created) continue;
+                    _local[i] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId));
+                    created = true;
+                }
+                _local[i].Pose(car, d);
+            }
+        }
+
         private void LateUpdate()
         {
             double now = _game.Session.World.Clock.ElapsedSeconds;
             var eye = _game.CameraRig.Camera.transform.position;
+            UpdateStreetTraffic(eye);
             for (int i = 0; i < Vehicles.Length; i++)
             {
                 TransitLine line = _coast.Lines[i];

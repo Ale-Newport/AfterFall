@@ -6,15 +6,19 @@
 
 | Survey | Seed 20261107 |
 |---|---|
-| Placements | 5,162 buildings, 12,190 floors and 241 parked vehicles |
+| Placements | 5,162 buildings, 12,190 floors and 220 parked vehicles |
 | Northbridge | 1,755 sites including 810 semis, 329 terraces, 503 mid-rise blocks, 70 sheds and 43 towers. Heights reach 20 floors at three sites |
 | Streets | 14,054 road segments covering 342.64 km and 14.06 km of rail. Each graph is connected. There are 5,191 approaches to buildings or stations |
 | Public space | Two small parks, 487 trees, 663 lamps, 209 benches, 147 planters, 68 telephone boxes, 60 signs, 62 bins, four unpowered traffic signals and ten covered stalls with keyed exterior counters |
-| People and transport | 18 recruitable ward survivors, ten market residents and 18 bus porters. 27 stops, 23 moving services and 330 directed bookings |
+| People and transport | 18 ward survivors, ten market residents, 38 pavement walkers and 18 bus porters. 48 commuters, 27 stops, 23 moving services and 330 directed bookings |
 | Interiors | 98,824 rooms, 268,999 keyed fixtures, 130,539 solid fittings and 83,358 decorative placements |
 | Domestic plans | 7,341 front rooms paired with main bedrooms. 7,057 kitchen-diners and 284 separate kitchens and dining rooms. 1,169 additional downstairs toilets, 3,345 utility rooms and 1,095 dressing rooms |
 
 A separate count of the exported floor plans found a toilet and basin inside each of the 1,169 downstairs WCs. All 17,098 full bathrooms had both fixtures and a shower or bathtub. The preparation surface was perpendicular to the stove in 2,049 kitchens or kitchen-diners. In 1,035 studies, an armchair and side table form a reading area.
+
+Northbridge has eight clockwise driving circuits on wide streets. The [lane compiler](../../tools/geography/coast/streets.py) sweeps 4.60 × 1.86 m footprints against the actual road union, buildings and parallel parking. Its 38 pavement paths avoid road surfaces and fixed street furniture. A path may cross a driveway, but both waiting positions clear the approach. The check covers geometry for this seed. Threats, conversation and local avoidance can interrupt a walk in play.
+
+The parking generator tries the opposite kerb when a moving lane occupies a bay. For this seed, 21 of 241 former placements had no safe alternative. The original random draw precedes the clearance check, keeping subsequent parked vehicle keys and contents stable. Vehicles already present in saved games retain their positions and can cause queues. Through traffic uses kinematic bodies near the player, without driving controls or passenger bookings. Traffic signals remain unpowered. The atlas reproduces the unobstructed timetable and estimates walking phases independently of a live session.
 
 Market checks use the existing coast3 packet. Northbridge Common and West Common each have four stalls. The central junction has two. The ten shelter envelopes and 4.8 m aisles were checked against roads, buildings and approaches. The simulation test covers daytime movement, stopping for conversation, return at night, old visited tiles and inventory persistence. The native tour checks the four central square agents. The atlas shows starting positions and intended aisles.
 

@@ -78,6 +78,13 @@ if data.get("streets"):
         for index, label in ((tree, "building"), (surfaces, "traffic"), (walks, "approach")):
             if len(index.query(p, predicate="dwithin", distance=radius.get(kind, .26))):
                 issues.append(["street placement on " + label, kind, x, z])
+    for x, z, u, v in data.get("walks", []):
+        path = LineString([(x, z), (u, v)])
+        if len(walks.query(path.boundary, predicate="dwithin", distance=.45)):
+            issues.append(["pavement stop on approach", x, z])
+        for index, label in ((tree, "building"), (surfaces, "traffic")):
+            if len(index.query(path, predicate="dwithin", distance=.45)):
+                issues.append(["pavement route on " + label, x, z])
     for x, z, key in data["neighbours"]:
         if not key.startswith("survivor:market:"):
             continue

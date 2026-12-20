@@ -61,6 +61,13 @@ def house_address(folder):
 
 
 if metro:
+    if (runs / "city/junction.png").is_file():
+        parts.append(
+            '<h2>Un paseo por el centro</h2><p><a href="Northbridge.html#trafico">Ver coches y peatones en el mapa</a></p><section>'
+        )
+        capture(runs / "city", "junction", "Cruce de Northbridge")
+        capture(runs / "city", "commute", "Tráfico de la mañana")
+        parts.append("</section>")
     market = (runs / "city/market.png").is_file()
     if market:
         parts.append(

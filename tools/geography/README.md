@@ -1,5 +1,18 @@
 # Kessel Basin geography
 
+## Northbridge street traffic
+
+After the [coast3 survey](#northbridge-on-the-hills), verify the derived driving and pavement paths in the same pinned environment.
+
+```sh
+Logs/coast/env/bin/python -B tools/geography/coast/streets.py Logs/height/coast.json Logs/height/NorthbridgeLanes.cs
+cmp Logs/height/NorthbridgeLanes.cs Assets/_Afterfall/Scripts/Domain/World/NorthbridgeLanes.cs
+```
+
+The script reads the road union and eight city blocks, samples car footprints every third of a metre and checks parked cars, kerb fixtures, approaches and pedestrians. It excludes the exported walkers themselves when regenerating their routes. Omitting the output path updates the runtime table. Rebuild ArtPreview and repeat the survey and clearance checks after a road change.
+
+Use `#trafico` to open the central crossing at normal speed. Each shared circuit exports four samples per second with the car phases, models and paint indices. The traffic layer draws parked cars in grey. The purple dots use the same path endpoints as the game, with illustrative timing. The viewer has no running simulation of threats or delays. Compare against the gallery's junction and commute captures for actual play.
+
 ## Northbridge markets
 
 The current coast3 viewer reads ten keyed stalls and ten residents from the same production export. The `#mercado` link zooms to Northbridge Common. Select a striped roof to see the stock category or use the buttons for West Common and the junction. The dashed line indicates the daytime aisle. The street survey also tests the aisle with a 45 cm clearance and the full canopy envelope against buildings and traffic.

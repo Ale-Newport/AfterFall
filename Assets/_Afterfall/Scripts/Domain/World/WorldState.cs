@@ -138,6 +138,7 @@ namespace Afterfall.Domain.World
         public Dictionary<EntityId, Structure> Structures { get; } = new Dictionary<EntityId, Structure>();
         public List<PowerLink> PowerLinks { get; } = new List<PowerLink>();
         public Dictionary<EntityId, ResourceNodeState> ResourceNodes { get; } = new Dictionary<EntityId, ResourceNodeState>();
+        public Dictionary<string, double> TrafficDelays { get; } = new Dictionary<string, double>();
         public List<Consignment> Freight { get; } = new List<Consignment>();
         public Structure StructureAtKey(string key) => key != null && _structureKeys.TryGetValue(key, out EntityId id) && Structures.TryGetValue(id, out var s) ? s : null;
         public Dictionary<EntityId, FittedStore> FittedStores { get; } = new Dictionary<EntityId, FittedStore>();

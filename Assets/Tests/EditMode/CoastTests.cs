@@ -197,6 +197,100 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void CommutersYieldQueueAndResumeAcrossSave()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            var cars = game.Traffic.Cars;
+            Assert.AreEqual(48, cars.Count);
+            Assert.AreEqual(48, cars.Select(c => c.Vehicle.SeedKey).Distinct().Count());
+            var first = cars[0];
+            var target = first.Route.Sample(first.Phase + .95, out _, out _);
+            game.Player.Position = w.Layout.Ground(target.X, target.Z);
+            var origin = first.Vehicle.Position;
+            for (int i = 0; i < 160; i++)
+            {
+                w.Clock.Advance(.25);
+                game.Traffic.Step(.25);
+                Assert.Greater(Vec3.DistanceXZ(first.Vehicle.Position, target), 3.8f);
+                for (int j = 0; j < 8; j++)
+                    Assert.Greater(Vec3.DistanceXZ(cars[j].Vehicle.Position, cars[(j + 1) % 8].Vehicle.Position), 5.7f);
+            }
+            Assert.Greater(first.Delay, 35);
+            Assert.Greater(Vec3.DistanceXZ(origin, first.Vehicle.Position), 2);
+            Assert.Greater(cars[7].Delay, 10);
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "traffic", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            var resumed = new GameSession(TestSupport.Content, loaded);
+            for (int i = 0; i < cars.Count; i++)
+            {
+                var copy = resumed.Traffic.Cars[i].Vehicle;
+                Assert.AreEqual(cars[i].Vehicle.SeedKey, copy.SeedKey);
+                Assert.Less(Vec3.DistanceXZ(cars[i].Vehicle.Position, copy.Position), .01f);
+            }
+            resumed.Player.Position = w.Layout.Ground(1465, 7069);
+            for (int i = 0; i < 24; i++)
+            {
+                loaded.Clock.Advance(.25);
+                resumed.Traffic.Step(.25);
+            }
+            Assert.Greater(Vec3.DistanceXZ(first.Vehicle.Position, resumed.Traffic.Cars[0].Vehicle.Position), 20);
+            Assert.IsEmpty(Start(true).Traffic.Cars);
+        }
+
+        [Test]
+        public void CommuterCircuitsLeaveParkedCarsClearForAFullLap()
+        {
+            var game = Start(true, true);
+            var world = game.World.Layout;
+            var parked = new List<VehicleSeed>();
+            for (int x = 0; x < world.ChunksAcross; x++)
+                for (int z = 0; z < world.ChunksAcross; z++)
+                {
+                    var chunk = new ChunkContent(x, z);
+                    world.Chunks.Populate(world, chunk);
+                    parked.AddRange(chunk.Vehicles);
+                }
+            Assert.AreEqual(220, parked.Count);
+            var routes = game.Traffic.Cars.Select(c => c.Route).Distinct().ToArray();
+            Assert.AreEqual(8, routes.Length);
+            foreach (var route in routes)
+                for (double t = 0; t < route.Period; t += .1)
+                {
+                    var position = route.Sample(t, out _, out _);
+                    foreach (var car in parked)
+                        if (Vec3.DistanceXZ(position, car.Position) < 2.65f)
+                            Assert.Fail("Commuter passes too close to " + car.Key);
+                }
+        }
+
+        [Test]
+        public void PavementWalkersKeepTheirRoutesAndStopForConversation()
+        {
+            var game = Start(true, true);
+            var world = game.World;
+            game.Player.Position = world.Layout.Ground(1360, 6970);
+            game.Streaming.Warm(game.Player.Position);
+            var locals = world.Colonists.Values.Where(c => c.SeedKey.StartsWith("survivor:walk:") &&
+                Vec3.DistanceXZ(c.Position, game.Player.Position) < 55).ToArray();
+            Assert.GreaterOrEqual(locals.Length, 4);
+            var origins = locals.Select(c => c.Position).ToArray();
+            var distances = new float[locals.Length];
+            for (int step = 0; step < 128; step++)
+            {
+                world.Clock.Advance(.25);
+                game.Colony.Tick(.25);
+                for (int i = 0; i < locals.Length; i++)
+                    distances[i] = System.Math.Max(distances[i], Vec3.DistanceXZ(origins[i], locals[i].Position));
+            }
+            foreach (var distance in distances) Assert.Greater(distance, 8);
+            game.Player.Position = locals[0].Position;
+            game.Colony.Tick(.25);
+            Assert.IsFalse(locals[0].HasMoveTarget);
+        }
+
+        [Test]
         public void LeavingWorldJoinsPendingTilesWithoutPublishingThem()
         {
             var layout = WorldGenerator.Generate(20261107, 3, coast: true);
@@ -439,6 +533,7 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(209, seats);
                 Assert.AreEqual(18, locals);
                 Assert.AreEqual(10, markets);
+                Assert.AreEqual(38, neighbours.Count(k => k.StartsWith("survivor:walk:")));
             }
             // Counts per building also catch cancellations hidden by world totals.
             audit.Sort(System.StringComparer.Ordinal);

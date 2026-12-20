@@ -443,9 +443,15 @@ namespace Afterfall.Domain.Colony
             foreach (AI.ZombieState z in _world.Zombies.Values)
                 if (!z.IsDead && (z.Mode == AI.ZombieMode.Chase || z.Mode == AI.ZombieMode.Attack || z.Mode == AI.ZombieMode.Investigate)
                     && Vec3.DistanceXZ(z.Position, c.Position) < HideRadius) threat = true;
+            bool walking = BasinWorld.WalkEnd(c.SeedKey, out var end);
             bool market = c.SeedKey.StartsWith("survivor:market:", StringComparison.Ordinal);
             // Stagger each stall's short shift. Anchors survive recruitment checks and saves.
             long slot = market ? (long)Math.Floor((now + c.Id.Value % 19) / 11.0) : (long)Math.Floor(now / RoutineSlot);
+            if (walking)
+            {
+                double period = Vec3.DistanceXZ(c.Anchor, end) / (WalkSpeed * .6) + 3 + c.Id.Value % 4;
+                slot = (long)Math.Floor((now + c.Id.Value % 23) / period);
+            }
             Vec3 goal = c.Anchor;
             string doing, going;
             bool work = false;
@@ -458,6 +464,12 @@ namespace Afterfall.Domain.Colony
             {
                 doing = "Holed up for the night";
                 going = "Heading back to their hideout";
+            }
+            else if (walking)
+            {
+                if ((slot & 1) == 0) goal = _world.Layout.Ground(end.X, end.Z);
+                doing = "Watching the street";
+                going = "Walking the neighbourhood";
             }
             else if (market)
             {
@@ -482,8 +494,8 @@ namespace Afterfall.Domain.Colony
                 going = "Going about their day";
             }
             bool blocked = _blockedErrand.TryGetValue(c.Id, out long b) && b == slot;
-            float arrival = market ? .48f : .8f;
-            if (!blocked && Vec3.DistanceXZ(c.Position, goal) > (market ? arrival : 1f))
+            float arrival = market || walking ? .48f : .8f;
+            if (!blocked && Vec3.DistanceXZ(c.Position, goal) > (market || walking ? arrival : 1f))
             {
                 c.MoveTarget = goal;
                 c.HasMoveTarget = true;

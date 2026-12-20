@@ -65,6 +65,70 @@ namespace Afterfall.Presentation
                 mesh.Box(new Vector3(px, py, pz), new Vector3(w, h, d));
             }
             int finish = (style >> 8) & 7;
+            if (!far && floors >= 2)
+            {
+                // Separate the return elevations by address. The horizontal trim stays
+                // between the upper window head and the slab, even on the narrowest lot.
+                int profile = (style >> 16) & 3;
+                Color pale = Color.Lerp(Limestone, Color.white, .4f);
+                Color oxide = Color.Lerp(new Color(.41f, .088f, .036f), accent, .27f);
+                float firstBay = -z + BuildingPlans.BayOffset(depth) + .5f * pitch;
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    float edge = side * (x + .19f);
+                    if (floors >= 9)
+                    {
+                        for (float u = firstBay + pitch / 2; u < z - .55f; u += pitch)
+                        {
+                            Panel(profile < 2 ? pale : oxide, edge, (top + 4) * .5f, u, .64f, top - 4, .44f);
+                            if (profile == 1 || profile == 3)
+                                Panel(Rail, edge + side * .34f, (top + 4) * .5f, u, .09f, top - 4, .16f);
+                        }
+                        Panel(profile < 2 ? Copper : Bronze, edge, 4.03f, 0, .98f, .3f, depth + .8f);
+                        continue;
+                    }
+                    if (profile == 0 || profile == 1)
+                    {
+                        // Alternating terracotta arches and stone keys on the piano nobile.
+                        for (float u = firstBay; u < z - 1; u += pitch)
+                        {
+                            float y = pitch + 2.56f;
+                            for (int n = -3; n <= 3; n++)
+                            {
+                                float a = n * .22f;
+                                mesh.Color = n == 0 ? pale : profile == 0 ? oxide : Bronze;
+                                mesh.Box(new Vector3(edge, y - .02f + 1.44f * (Mathf.Cos(a) - .76f),
+                                    u + 1.44f * Mathf.Sin(a)), new Vector3(.31f, n == 0 ? .35f : .19f, .304f),
+                                    Quaternion.Euler(a * Mathf.Rad2Deg, 0, 0));
+                            }
+                            Panel(pale, edge, pitch + .92f, u, .36f, .14f, 1.98f);
+                        }
+                    }
+                    else
+                    {
+                        // Deep window hoods with matching brackets or fluted vertical piers.
+                        for (float u = firstBay; u < z - 1; u += pitch)
+                        {
+                            if (profile == 2)
+                            {
+                                Panel(accent, edge, pitch + 2.73f, u, .92f, .13f, 2.23f);
+                                for (int j = -1; j <= 1; j += 2)
+                                    Panel(Rail, edge, pitch + 2.54f, u + j * .91f, .48f, .34f, .086f);
+                            }
+                            else if (u + 2.1f < z)
+                            {
+                                Panel(oxide, edge, top * .5f, u + 1.8f, .36f, top - 1.73f, .61f);
+                                Panel(pale, edge + side * .21f, top * .5f, u + 1.8f, .08f, top - 2, .19f);
+                            }
+                        }
+                    }
+                    if (floors > 2)
+                    {
+                        Panel(profile % 2 == 0 ? Bronze : Copper, edge, .48f, 0, .27f, .52f, depth);
+                        Panel(pale, edge, .756f, 0, .34f, .082f, depth);
+                    }
+                }
+            }
             if (!far && pitched)
             {
                 // Joinery runs between bays, leaving the full width of the ground-floor doors clear.
@@ -121,8 +185,8 @@ namespace Afterfall.Presentation
                     {
                         for (float bay = -z + BuildingPlans.BayOffset(depth) + 1.8f; bay < z - 1; bay += pitch)
                         {
-                            Panel(stone, edge, pitch + .88f, bay, .31f, .14f, 1.91f);
-                            Panel(stone, edge, pitch + 2.69f, bay, .27f, .22f, 1.91f);
+                            if (((style >> 16) & 3) >= 2) Panel(stone, edge, pitch + .88f, bay, .31f, .14f, 1.91f);
+                            if (((style >> 16) & 3) == 3) Panel(stone, edge, pitch + 2.69f, bay, .27f, .22f, 1.91f);
                             if (form > 1)
                             {
                                 Panel(accent, edge, pitch + 1.75f, bay - 1.06f, .18f, 1.6f, .39f);
@@ -259,7 +323,19 @@ namespace Afterfall.Presentation
                     for (float bay = first + (form == 2 && (floor & 1) == 0 ? pitch : 0); bay < x - 1.25f; bay += 7.2f)
                     {
                         Panel(Limestone, bay, y, z + .59f, 3.18f, .18f, 1.24f);
-                        Panel(accent, bay, y + .58f, z + 1.14f, 3.08f, .96f, .12f);
+                        if (finish % 2 == 0)
+                            Panel(accent, bay, y + .58f, z + 1.14f, 3.08f, .96f, .12f);
+                        else
+                        {
+                            Panel(Rail, bay, y + .24f, z + 1.14f, 3.08f, .19f, .097f);
+                            for (int j = -4; j <= 4; j++)
+                                Panel(Rail, bay + j * .326f, y + .68f, z + 1.14f, .053f, .84f, .053f);
+                        }
+                        if ((style + floor + Mathf.RoundToInt(bay)) % 4 == 0)
+                        {
+                            Panel(Bronze, bay + .61f, y + 1.08f, z + 1.22f, 1.21f, .28f, .35f);
+                            Panel(new Color(.088f, .21f, .063f), bay + .61f, y + 1.29f, z + 1.22f, 1.14f, .19f, .3f);
+                        }
                         Panel(Rail, bay, y + 1.1f, z + 1.14f, 3.14f, .08f, .17f);
                         for (int side = -1; side <= 1; side += 2)
                             Panel(accent, bay + side * 1.5f, y + .58f, z + .59f, .12f, .96f, 1.1f);

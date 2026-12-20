@@ -25,6 +25,7 @@ namespace Afterfall.Persistence
                 Seed = w.Seed,
                 Settings = w.Settings,
                 ElapsedSeconds = w.Clock.ElapsedSeconds,
+                TrafficDelays = w.TrafficDelays.Count == 0 ? null : new Dictionary<string, double>(w.TrafficDelays),
                 DayLengthSeconds = w.Clock.DayLengthSeconds,
                 StartTimeOfDay = w.Clock.StartTimeOfDay,
                 NextId = w.Ids.NextValue,
@@ -252,6 +253,10 @@ namespace Afterfall.Persistence
             }
             WorldLayout layout = WorldGenerator.Generate(dto.Seed, settings.WorldVersion, settings.BasinParcelRevision, settings.HasCottageUpgrades(), settings.HasDistrictLinks(), settings.IsCoast(), northbridge: settings.HasNorthbridge(), hillside: settings.HasHillside());
             var w = new WorldState(dto.Seed, settings, clock, new IdAllocator(dto.NextId), layout.Size);
+            if (settings.HasHillside() && dto.TrafficDelays != null)
+                foreach (var entry in dto.TrafficDelays)
+                    if (entry.Key.StartsWith("commuter:", StringComparison.Ordinal) && entry.Value >= 0 && entry.Value < 3600)
+                        w.TrafficDelays[entry.Key] = entry.Value;
             w.Rng.State = dto.RngState;
             if (dto.SessionRngState != 0) w.SessionRng.State = dto.SessionRngState;
             if (dto.ZombieRngState != 0) w.ZombieRng.State = dto.ZombieRngState;

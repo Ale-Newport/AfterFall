@@ -1,5 +1,13 @@
 # Progress log
 
+## December 20, 2026 · Northbridge street traffic
+
+Coast3 adds 38 recruitable pedestrians and 48 cars on eight one-way circuits. Drivers follow the clock, yield to obstacles and preserve queues across saves. In the [neighbourhood check](performance/BENCHMARKS.md#northbridge-street-traffic), 13 of 14 nearby walkers moved over a metre on the NavMesh and all seven nearby cars moved over five metres. The [coverage survey](world/COVERAGE.md#kessel-coast-coast3) distinguishes parked vehicles, through traffic and scheduled passenger services.
+
+Arched window surrounds, balcony rails and planters, blinds, bedding, dining settings and bathroom details use the existing building and furniture models. All exported floor packets, approaches, building records and transit lines match the markets release for seed 20261107. The atlas adds a `#trafico` view with sampled lanes and illustrative foot traffic.
+
+The .NET suite passed 517 tests. Unity passed 23 coastal EditMode cases and 25 PlayMode tests. The signed IL2CPP player passed all 98,824 room targets, 8,316 entrance sweeps and 130,539 fitting probes. Independent macOS Editor controls still report Mono notices on both 6000.3.28f1 and 6000.3.31f1. The project remains pinned to .28.
+
 ## December 20, 2026 · Northbridge markets
 
 Ten covered stalls now have named trades, persistent storage and recruitable survivors with staggered daytime shifts. The previous coast3 survey and this one match on all exported building packets, roads, transport, terrain and stops. The [coverage survey](world/COVERAGE.md#kessel-coast-coast3) records the new street placements and their test scope. New joinery, masonry, brick cornices, suspended ironwork, enamel signs and shop awnings use the existing facade meshes. Wall finishes, kitchen hoods, bathroom mirrors and prints follow the interior wall openings. The shared sink mesh now carries the tap and soap dispenser. Only the plan can place a bathroom mirror.

@@ -49,7 +49,7 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 <select id="station" aria-label="Elegir parada"><option value="">Pasajeros y mercancías</option></select>
 <form id="search"><input id="query" aria-label="Buscar por nombre, número, plano o coordenadas" placeholder="Lugar, edificio, ID o X Z"><button>Ir</button></form></div>
 <div id="card" aria-live="polite"><strong>Localidades y barrios</strong><p>Elige una localidad o acerca el mapa y pulsa sobre una casa para ver sus plantas, habitaciones e inventario de mobiliario.</p></div>
-<div id="fleet"><h2>Tráfico · <span id="trips"></span> vehículos</h2>
+<div id="fleet"><h2>Transporte · <span id="trips"></span> líneas</h2>
 <select id="line" aria-label="Resaltar línea"><option value="">Todas las líneas</option></select>
 <div class="controls"><button id="run">Pausar</button>
 <select id="rate" aria-label="Velocidad de reproducción"><option value="1">Tiempo real</option><option value="10" selected>10×</option><option value="40">40×</option></select></div>
@@ -61,7 +61,8 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 <label id="streetsLayer" hidden><input type="checkbox" id="streets" checked>Arbolado y mobiliario</label>
 <label id="peopleLayer" hidden><input type="checkbox" id="people">Supervivientes iniciales</label>
 <label><input type="checkbox" id="names" checked>Topónimos</label>
-<label><input type="checkbox" id="vehicles" checked>Vehículos en marcha</label></div>
+<label><input type="checkbox" id="vehicles" checked>Transporte público</label>
+<label id="localLayer" hidden><input type="checkbox" id="localTraffic" checked>Coches y peatones</label></div>
 <div id="key"></div>
 <button id="home">Ver el mapa completo</button>
 <button id="print" title="8192 × 8192 píxeles, todas las capas">Descargar mapa en 8K</button>
@@ -190,7 +191,14 @@ function paint(out,w,h,s,x,z,p,print,cityPrint=false){
  else c.fillRect(X(a)-r,Z(b)-r,2*r,2*r)
  if(s>6||stall&&s>3)label(name,X(a),Z(b)+r+9,10,ink)
  }
+ if(!print&&s>=1.5&&enabled("localTraffic"))for(const [a,b,yaw] of data.bays||[]){
+ if(!visible(a,b))continue
+ c.save();c.translate(X(a),Z(b));c.rotate(yaw*Math.PI/180)
+ c.fillStyle="#59625f";c.fillRect(-.9*s,-2.16*s,1.8*s,4.32*s)
+ c.fillStyle="#c5ceca";c.fillRect(-.72*s,-1.05*s,1.44*s,2.1*s);c.restore()
+ }
  if(!print&&enabled("people"))for(const [a,b,key] of data.neighbours||[]){
+ if(s>=.55&&data.walks?.length&&enabled("localTraffic")&&key.startsWith("survivor:walk:"))continue
  if(!visible(a,b))continue
  const size=s>.4?5:3
  c.beginPath();c.arc(X(a),Z(b),size,0,Math.PI*2);c.fillStyle="#542689";c.fill();c.strokeStyle="white";c.lineWidth=1.5;c.stroke()
@@ -334,11 +342,42 @@ function current(line){
  const x=(a[0]+(b[0]-a[0])*f)/10,z=(a[1]+(b[1]-a[1])*f)/10
  return {x,z,angle:Math.atan2(d*(a[1]-b[1]),d*(b[0]-a[0])),stopped:t<8,back}
 }
+const circuits=data.local||[],walks=data.walks||[]
+$("localLayer").hidden=!circuits.length
+if(!circuits.length)$("localTraffic").checked=false
+const moving=()=>enabled("vehicles")||enabled("localTraffic")&&circuits.length>0
+// The atlas plays the shared lanes without obstacles. Walker timing is illustrative.
+function drawLocal(X,Y){
+ if(k<.55||!enabled("localTraffic"))return
+ const visible=(u,v)=>u>-50&&u<W+50&&v>-50&&v<H+50
+ for(const {period,points,cars} of circuits)for(const [phase,model,paint] of cars){
+  const t=((elapsed+phase)%period)/period*points.length,i=Math.floor(t),f=t-i
+  const a=points[i],b=points[(i+1)%points.length]
+  const x=X((a[0]+(b[0]-a[0])*f)/10),y=Y((a[1]+(b[1]-a[1])*f)/10)
+  if(!visible(x,y))continue
+  const u=Math.max(2.2,k),len=model==="pickup"?2.3:2.1
+  ink.save();ink.translate(x,y);ink.rotate(Math.atan2(a[1]-b[1],b[0]-a[0]))
+  ink.lineWidth=1;ink.strokeStyle="#fff";ink.lineJoin="round"
+  ink.fillStyle=["#8f3925","#1b5364","#20423c","#a46820","#67223d"][paint%5]
+  ink.beginPath();ink.rect(-len*u,-.91*u,len*2*u,1.82*u);ink.fill();ink.stroke()
+  ink.fillStyle="#cde2df";ink.fillRect(.48*u,-.72*u,.65*u,1.44*u)
+  ink.fillStyle="#fde2a0";ink.fillRect((len-.3)*u,-.72*u,.25*u,1.44*u);ink.restore()
+ }
+ for(const [i,[x,z,a,b]] of walks.entries()){
+  const seconds=Math.hypot(a-x,b-z)/1.92,leg=seconds+3+i%4,t=(elapsed+i*7)%(2*leg)
+  const f=Math.min(1,(t%leg)/seconds),u=t>=leg?1-f:f
+  const px=X(x+(a-x)*u),py=Y(z+(b-z)*u)
+  if(!visible(px,py))continue
+  ink.beginPath();ink.arc(px,py,Math.max(3,.43*k),0,Math.PI*2)
+  ink.fillStyle="#542689";ink.strokeStyle="#fff";ink.lineWidth=1.5;ink.fill();ink.stroke()
+ }
+}
 function drawTraffic(){
  const d=devicePixelRatio
  ink.setTransform(d,0,0,d,0,0);ink.clearRect(0,0,W,H)
- if(!enabled("vehicles")){$("trip").textContent="Capa de tráfico oculta";return}
  const X=x=>W/2+(x-cx)*k,Y=z=>H/2-(z-cz)*k
+ drawLocal(X,Y)
+ if(!enabled("vehicles")){$("trip").textContent="Transporte público oculto";return}
  const selected=$("line").value
  let caption="Reproducción de los recorridos del juego"
  for(const [i,line] of fleet.entries()){
@@ -362,9 +401,9 @@ function drawTraffic(){
  if($("trip").textContent!==caption)$("trip").textContent=caption
 }
 function animate(now){
- if(last&&running&&enabled("vehicles"))elapsed+=Math.min(.15,(now-last)/1000)*Number($("rate").value)
+ if(last&&running&&moving())elapsed+=Math.min(.15,(now-last)/1000)*Number($("rate").value)
  last=now
- if(running&&enabled("vehicles"))drawTraffic()
+ if(running&&moving())drawTraffic()
  requestAnimationFrame(animate)
 }
 $("run").onclick=()=>{
@@ -476,6 +515,17 @@ function visitMarket(kiosk,location=["Plaza central",1465,7069]){
  }
  focus=null
 }
+function visitTraffic(){
+ $("localTraffic").checked=$("roads").checked=true
+ $("rate").value="1";$("line").value=$("station").value=$("place").value=""
+ show("Tráfico de Northbridge",data.totals.commuters+" coches en "+circuits.length+" circuitos y "+walks.length+" peatones en la ciudad. Los puntos morados recorren las aceras. Los coches grises están aparcados. Reproducción orientativa, sin obstáculos.",1360,6970,Math.min(W,H)/155)
+ for(const [name,x,z] of [["Centro",1360,6970],["Suroeste",1140,6830],["Norte",1840,7500]]){
+ const button=document.createElement("button")
+ button.textContent=name;button.onclick=()=>{move(x,z,Math.min(W,H)/155);card.querySelector("small").textContent="X "+x+" · Z "+z}
+ card.append(button)
+ }
+ focus=null
+}
 $("metro").onclick=()=>{
  const n=P.findIndex(t=>t[0]==="Northbridge")
  if(n<0)return
@@ -489,6 +539,11 @@ $("metro").onclick=()=>{
  if(!b)continue
  const button=document.createElement("button")
  button.textContent=label;button.onclick=()=>{building(b);openPlan(b)};card.append(button)
+ }
+ if(circuits.length){
+ const button=document.createElement("button")
+ button.id="trafficButton";button.textContent="Tráfico del centro";button.onclick=visitTraffic
+ card.append(button)
  }
  if(kiosks.length){
  const market=document.createElement("button")
@@ -509,6 +564,7 @@ $("destinations").hidden=!data.plans?.length
 base();window.onresize=resize;resize()
 if(data.plans?.length){
  if(location.hash==="#northbridge")$("metro").click()
+ if(location.hash==="#trafico"&&circuits.length)visitTraffic()
  if(location.hash==="#mercado"&&kiosks.length)visitMarket()
  if(location.hash==="#vivienda")$("example").click()
 }

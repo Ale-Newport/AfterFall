@@ -197,6 +197,20 @@ namespace Afterfall.Domain.World
             }
         }
 
+        private static string WalkKey(int x, int z) => $"survivor:walk:{x}:{z}";
+
+        private static readonly Dictionary<string, Vec3> WalkEnds = Sidewalks();
+
+        private static Dictionary<string, Vec3> Sidewalks()
+        {
+            var ends = new Dictionary<string, Vec3>(StringComparer.Ordinal);
+            foreach (var lane in NorthbridgeLanes.Pavements)
+                ends.Add(WalkKey(lane.X, lane.Z), new Vec3(lane.EndX * .01f, 0, lane.EndZ * .01f));
+            return ends;
+        }
+
+        public static bool WalkEnd(string key, out Vec3 end) => WalkEnds.TryGetValue(key, out end);
+
         private static readonly string[] CoastKinds = { "city_semi", "city_terrace", "city_midrise", "city_shed", "city_church", "city_tower" };
 
         private static bool InCity(Vec3 p) => p.X > 440 && p.X < 2220 && p.Z > 6180 && p.Z < 7960;
@@ -342,6 +356,14 @@ namespace Afterfall.Domain.World
                 Market(857, 7063, "westcommon");
                 Stall(1383, 6965, -1, "northbridge", ChunkContent.Kerb.Books, "study");
                 Stall(1340, 6950, -1, "northbridge", ChunkContent.Kerb.Grocer, "kitchen");
+
+                foreach (var lane in NorthbridgeLanes.Pavements)
+                {
+                    var start = new Vec3(lane.X * .01f, 0, lane.Z * .01f);
+                    if (!Inside(start)) continue;
+                    c.Survivors.Add(SurvivorSeeds.Make(_seed, WalkKey(lane.X, lane.Z), G(start.X, start.Z),
+                        "northbridge", "walking the avenues in Northbridge"));
+                }
             }
             int parked = 0;
             var stalls = DeterministicRandom.Derive(_seed, $"kerb:{c.X}:{c.Z}");
@@ -408,24 +430,37 @@ namespace Afterfall.Domain.World
                     // Only use the outer lane on wide streets. Keep intersections,
                     // the centreline bus path, footways and station aprons clear.
                     if (length < 24 || seg.Half < 4 || stalls.NextFloat() > .34f) continue;
-                    Vec3 bay = p + WorldGenerator.Rotate(new Vec3(seg.Half - 1.05f, 0, 0), yaw);
-                    if (!Inside(bay) || _stops.Exists(s => Vec3.DistanceXZ(s.Position, bay) < 15)) continue;
-                    if (_coast.OnApproach(bay, 4.2f)) continue;
-                    bool free = true;
-                    long cellKey = ((long)(int)Math.Floor(bay.X / SegCell) << 32) ^ (uint)(int)Math.Floor(bay.Z / SegCell);
-                    if (!_segIndex.TryGetValue(cellKey, out List<int> near)) continue;
-                    foreach (int index in near)
+                    bool ClearBay(Vec3 point)
                     {
-                        Seg other = _segs[index];
-                        if (other.A.Equals(seg.A) && other.B.Equals(seg.B)) continue;
-                        if (WorldLayout.DistanceToSegmentXZ(bay.X, bay.Z, other.A, other.B, out _) < other.Half + 3.5f)
+                        if (!Inside(point) || _stops.Exists(s => Vec3.DistanceXZ(s.Position, point) < 15)) return false;
+                        if (_coast.OnApproach(point, 4.2f)) return false;
+                        long cellKey = ((long)(int)Math.Floor(point.X / SegCell) << 32) ^ (uint)(int)Math.Floor(point.Z / SegCell);
+                        if (!_segIndex.TryGetValue(cellKey, out List<int> near)) return false;
+                        foreach (int index in near)
                         {
-                            free = false;
-                            break;
+                            Seg other = _segs[index];
+                            if (other.A.Equals(seg.A) && other.B.Equals(seg.B)) continue;
+                            if (WorldLayout.DistanceToSegmentXZ(point.X, point.Z, other.A, other.B, out _) < other.Half + 3.5f)
+                                return false;
                         }
+                        return true;
                     }
-                    if (free) c.Vehicles.Add(WorldGenerator.ParkedVehicle(stalls, $"vehicle:ward:{(int)p.X}:{(int)p.Z}",
-                        G(bay.X, bay.Z), yaw, "Northbridge", true));
+
+                    Vec3 offset = WorldGenerator.Rotate(new Vec3(seg.Half - 1.05f, 0, 0), yaw);
+                    Vec3 bay = p + offset;
+                    if (!ClearBay(bay)) continue;
+                    // Draw the original seed before testing the moving lanes. A lost bay must
+                    // not reroll the contents, paint or keys of subsequent parked vehicles.
+                    var vehicle = WorldGenerator.ParkedVehicle(stalls, $"vehicle:ward:{(int)p.X}:{(int)p.Z}",
+                        G(bay.X, bay.Z), yaw, "Northbridge", true);
+                    if (StreetTraffic.Reserved(bay))
+                    {
+                        bay = p - offset;
+                        if (!ClearBay(bay) || StreetTraffic.Reserved(bay)) continue;
+                        vehicle.Position = G(bay.X, bay.Z);
+                        vehicle.Yaw += 180;
+                    }
+                    c.Vehicles.Add(vehicle);
                 }
                 else if (length > 19 && seg.Half >= 3 && seg.Half <= 5 && rng.NextFloat() < .04f)
                 {
@@ -456,7 +491,8 @@ namespace Afterfall.Domain.World
             }
             if (HasHillside && c.Survivors.Count != 0)
                 c.ZombieSpawns.RemoveAll(spawn => c.Survivors.Exists(s =>
-                    s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) && Vec3.DistanceXZ(spawn, s.Position) < 24));
+                    (s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) || WalkEnds.ContainsKey(s.Key)) &&
+                    Vec3.DistanceXZ(spawn, s.Position) < 24));
         }
     }
 }

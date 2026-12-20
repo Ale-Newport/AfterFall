@@ -630,6 +630,14 @@ namespace Afterfall.Presentation
             if (bed)
             {
                 Part(FabricOf(tone), 0, .594f, .54f, 1.57f, .065f, .48f);
+                for (int side = -1; side <= 1; side += 2)
+                {
+                    Part(FabricOf(tone + 1), side * .57f, .646f, -.58f, .34f, .245f, .155f);
+                    Part(Porcelain, side * .57f, .648f, -.498f, .31f, .024f, .013f);
+                }
+                if (tone % 2 == 0)
+                    for (int seam = -3; seam <= 3; seam++)
+                        Part(FabricOf(tone + 1), seam * .214f, .628f, .49f, .014f, .009f, .345f);
                 Part(FabricOf(tone + 2), 0, .632f, .66f, 1.57f, .013f, .054f);
             }
             foreach (var w in p.Walls)
@@ -738,7 +746,7 @@ namespace Afterfall.Presentation
             bool blind = room == "bathroom" || room == "cloakroom" || room == "utility" || room == "kitchen" || room == "kitchen-diner";
             if (!blind && room != "front room" && room != "living kitchen" && room != "bedroom" &&
                 room != "main bedroom" && room != "studio" && room != "hotel room") return;
-            int tone = (int)(p.Width + p.Depth) + w.Floor;
+            int tone = p.Hillside ? (Frontage.Style(p) & 7) + w.Floor : (int)(p.Width + p.Depth) + w.Floor;
             void Panel(M finish, float left, float right, float bottom, float top, float inset)
             {
                 var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
@@ -754,6 +762,13 @@ namespace Afterfall.Presentation
                 float hem = room == "bathroom" || room == "cloakroom" ? pc.V0 + .03f : y - .38f;
                 Panel(FabricOf(tone), a, b, hem, y + .01f, .04f);
                 Panel(Trim, a, b, hem, hem + .04f, .063f);
+                if (p.Hillside)
+                {
+                    float height = y - hem;
+                    for (float rise = .15f; rise < height - .04f; rise += .142f)
+                        Panel(FabricOf(tone + 2), a, b, hem + rise, hem + rise + .024f, .062f);
+                    Panel(Trim, b - .07f, b - .052f, hem - .13f, y, .08f);
+                }
                 return;
             }
             for (int i = 0; i < 3; i++)
@@ -1131,6 +1146,13 @@ namespace Afterfall.Presentation
             }
             if (p.Hillside && (d.Kind == "sofa" || d.Kind == "toilet"))
                 HomeDetails(kit, p, d.Kind, d.Floor, d.X, d.Z, d.Yaw);
+            void Round(M m, Vector3 basePoint, float height, float bottom, float top)
+            {
+                var mesh = kit[m];
+                mesh.Color = Color.white;
+                Vector3 a = o + r * basePoint;
+                mesh.Cylinder(a, a + Vector3.up * height, bottom, top, 12);
+            }
             switch (d.Kind)
             {
                 case "sofa":
@@ -1276,8 +1298,25 @@ namespace Afterfall.Presentation
                     }
                     break;
                 case "bathtub":
-                    Box(Porcelain, new Vector3(0f, 0.3f, 0f), new Vector3(1.7f, 0.6f, 0.75f), 0.08f);
-                    Box(Steel, new Vector3(0f, 0.58f, 0f), new Vector3(1.5f, 0.03f, 0.55f), 0f, 0.55f);
+                    if (p.Hillside)
+                    {
+                        Box(Porcelain, new Vector3(0, .1f, 0), new Vector3(1.65f, .2f, .72f), .06f);
+                        for (int i = -1; i <= 1; i += 2)
+                        {
+                            Box(Porcelain, new Vector3(0, .33f, i * .326f), new Vector3(1.7f, .54f, .095f), .032f);
+                            Box(Porcelain, new Vector3(i * .77f, .33f, 0), new Vector3(.15f, .54f, .636f), .045f);
+                        }
+                        Round(Steel, new Vector3(-.62f, .2f, 0), .01f, .042f, .042f);
+                        Round(Steel, new Vector3(-.76f, .596f, 0), .155f, .019f, .019f);
+                        Box(Steel, new Vector3(-.685f, .75f, 0), new Vector3(.18f, .034f, .037f));
+                        Box(FabricOf(d.Variant), new Vector3(.434f, .62f, .326f), new Vector3(.39f, .046f, .169f));
+                        Box(FabricOf(d.Variant), new Vector3(.434f, .46f, .393f), new Vector3(.39f, .34f, .042f));
+                    }
+                    else
+                    {
+                        Box(Porcelain, new Vector3(0f, 0.3f, 0f), new Vector3(1.7f, 0.6f, 0.75f), 0.08f);
+                        Box(Steel, new Vector3(0f, 0.58f, 0f), new Vector3(1.5f, 0.03f, 0.55f), 0f, 0.55f);
+                    }
                     break;
                 case "pew":
                     Box(Wood, new Vector3(0f, 0.45f, 0f), new Vector3(3.4f, 0.06f, 0.45f), 0.01f, 0.8f);
@@ -1310,8 +1349,19 @@ namespace Afterfall.Presentation
                     {
                         float ceiling = p.FloorHeight - p.SlabThickness;
                         Box(Steel, new Vector3(0, (ceiling + 2.25f) * .5f, 0), new Vector3(.018f, ceiling - 2.25f, .018f), 0);
-                        Box(FabricOf(d.Variant + 2), new Vector3(0, 2.17f, 0), new Vector3(.43f, .23f, .43f), .035f);
-                        Box(Porcelain, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
+                        if (p.Hillside)
+                        {
+                            Round(Steel, Vector3.up * (ceiling - .054f), .054f, .074f, .09f);
+                            Round(FabricOf(d.Variant + 2), Vector3.up * 2.055f, .22f, .26f,
+                                d.Variant % 2 == 0 ? .1f : .225f);
+                            Round(Porcelain, Vector3.up * 2.047f, .018f, .246f, .258f);
+                            Round(Steel, Vector3.up * 2.268f, .064f, .052f, .043f);
+                        }
+                        else
+                        {
+                            Box(FabricOf(d.Variant + 2), new Vector3(0, 2.17f, 0), new Vector3(.43f, .23f, .43f), .035f);
+                            Box(Porcelain, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
+                        }
                     }
                     if (d.Kind == "dining" && p.InteriorRevision == 3)
                     {
@@ -1319,14 +1369,31 @@ namespace Afterfall.Presentation
                         {
                             float x = seat % 2 == 0 ? -.35f : .35f, z = seat < 2 ? -.21f : .21f;
                             Box(FabricOf(d.Variant + 1), new Vector3(x, .76f, z), new Vector3(.48f, .008f, .31f), 0);
-                            Box(Porcelain, new Vector3(x, .778f, z), new Vector3(.24f, .025f, .24f), .012f);
-                            Box(Porcelain, new Vector3(x + .18f, .822f, z), new Vector3(.082f, .116f, .082f), .02f);
+                            if (p.Hillside)
+                            {
+                                Round(Porcelain, new Vector3(x, .766f, z), .024f, .097f, .119f);
+                                Round(Trim, new Vector3(x + .18f, .766f, z), .112f, .035f, .042f);
+                                Box(Steel, new Vector3(x - .153f, .771f, z), new Vector3(.014f, .009f, .172f), 0);
+                                Box(Steel, new Vector3(x - .153f, .773f, z + .064f), new Vector3(.031f, .009f, .05f), 0);
+                            }
+                            else
+                            {
+                                Box(Porcelain, new Vector3(x, .778f, z), new Vector3(.24f, .025f, .24f), .012f);
+                                Box(Porcelain, new Vector3(x + .18f, .822f, z), new Vector3(.082f, .116f, .082f), .02f);
+                            }
                         }
                     }
                     if (d.Kind == "dining")
                         foreach (float sz in new[] { -0.65f, 0.65f })
                             foreach (float sx in new[] { -0.35f, 0.35f })
+                            {
                                 Chair(Box, new Vector3(sx, 0f, sz), sz > 0f ? 180f : 0f);
+                                if (p.Hillside)
+                                {
+                                    Box(FabricOf(d.Variant + 1), new Vector3(sx, .49f, sz), new Vector3(.408f, .04f, .35f));
+                                    Box(FabricOf(d.Variant + 1), new Vector3(sx, .742f, sz * 1.25f), new Vector3(.34f, .287f, .04f));
+                                }
+                            }
                     break;
                 case "chair":
                     Chair(Box, Vector3.zero, 0f);
@@ -1381,7 +1448,21 @@ namespace Afterfall.Presentation
                     break;
                 case "washer":
                     Box(Porcelain, new Vector3(0f, 0.43f, 0f), new Vector3(0.6f, 0.86f, 0.6f), 0.03f);
-                    Box(Steel, new Vector3(0f, 0.5f, 0.3f), new Vector3(0.36f, 0.36f, 0.02f), 0.01f, 0.6f);
+                    if (p.Hillside)
+                    {
+                        var rim = kit[Steel];
+                        rim.Color = Color.white;
+                        rim.Cylinder(o + r * new Vector3(0, .408f, .29f), o + r * new Vector3(0, .408f, .336f), .22f, .216f, 16);
+                        var door = kit[Glass];
+                        door.Color = Color.white;
+                        door.Cylinder(o + r * new Vector3(0, .408f, .335f), o + r * new Vector3(0, .408f, .355f), .165f, .155f, 16);
+                        Box(Trim, new Vector3(0, .753f, .309f), new Vector3(.549f, .127f, .024f));
+                        Box(Steel, new Vector3(.18f, .753f, .334f), new Vector3(.103f, .08f, .031f), .01f, .6f);
+                        Box(Glass, new Vector3(-.124f, .756f, .33f), new Vector3(.211f, .059f, .021f));
+                        for (int i = 0; i < 2; i++)
+                            Box(FabricOf(d.Variant + i), new Vector3(0, .9f + i * .079f, -.07f), new Vector3(.42f, .077f, .31f));
+                    }
+                    else Box(Steel, new Vector3(0f, 0.5f, 0.3f), new Vector3(0.36f, 0.36f, 0.02f), 0.01f, 0.6f);
                     break;
                 case "shop_rack":
                     for (int i = 0; i < 3; i++) Box(Steel, new Vector3(0f, 0.25f + i * 0.5f, 0f), new Vector3(2.4f, 0.04f, 0.7f));

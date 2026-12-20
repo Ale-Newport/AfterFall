@@ -1,5 +1,33 @@
 # Reconstruction benchmarks
 
+## Northbridge street traffic
+
+December 20, 2026. The reference is the markets release. Both runs used seed 20261107, coast3, the [same scripted stops and cameras](../TESTING.md#kessel-coast-and-native-player), a locally signed Unity 6000.3.28f1 IL2CPP player, Apple M2 Max, Metal, three player workers and 1920 × 1080. Each timing window lasted four seconds.
+
+| View | Frames | Mean ms | P95 ms | P99 ms | Peak ms | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Gullhaven front room, markets | 472 | 8.5 | 9.9 | 15.3 | 17.6 | 346 |
+| Gullhaven front room, traffic | 470 | 8.5 | 10.2 | 13.8 | 15.9 | 346 |
+| Central avenue, markets | 476 | 8.4 | 9.0 | 10.3 | 15.4 | 362 |
+| Central avenue, traffic | 479 | 8.4 | 9.4 | 9.5 | 14.1 | 364 |
+| Market square, markets | 477 | 8.4 | 9.0 | 11.0 | 12.0 | 362 |
+| Market square, traffic | 479 | 8.3 | 8.6 | 9.3 | 9.5 | 365 |
+
+The avenue mean held steady with 37 active agent components. P95 rose 0.4 ms, P99 fell 0.8 ms and Unity allocation rose 2 MiB. These short samples exclude the subsequent motion captures and cannot rule out longer traversal spikes. Per-frame managed allocation and graphics driver memory were unavailable.
+
+An early run moved four of ten nearby cars over five metres. After reserving lanes against parking, seven of seven in the final sample cleared five metres and matched their simulated position within 0.6 m. Thirteen of fourteen pedestrians on the NavMesh within 120 m moved over a metre. The square check saw four of four residents walk. These samples do not exercise all 48 cars and 38 new walkers at once. Separate isolated player tests reached all 98,824 room targets and 8,316 entrance openings and probed 130,539 fitting colliders.
+
+### Editor control across patches
+
+The project build, coastal EditMode and PlayMode logs recorded two, one and three premature thread finalization notices respectively. The native neighbourhood, room and fitting runs logged zero. No temporary allocator diagnostics appeared in those runs. The [empty-project control](../../tools/check-unity-exit.sh) returned zero for every invocation on macOS 27.2.1 arm64.
+
+| Editor | Cold, 0 workers | Warm, 3 workers | Warm, 0 workers | Headless, 0 workers |
+|---|---:|---:|---:|---:|
+| 6000.3.28f1 | 1 | 3 | 1 | 1 |
+| 6000.3.31f1, separate install | 1 | 3 | 1 | 1 |
+
+Two further .28 runs with zero job workers and `-gc-helper-count 0` printed one notice each. The second also used `-standbyWorkerCount 0 -nographics -noUpm` in the empty project. See the [thread correlation](#macos-editor-shutdown). The Editor warning remains reproducible without game code. No log filtering, engine changes or global preference changes were applied.
+
 ## Northbridge markets
 
 December 20, 2026. Same [neighbourhood stages](../TESTING.md#kessel-coast-and-native-player), seed 20261107, Apple M2 Max, macOS IL2CPP, Metal, Unity 6000.3.28f1, three player workers, 1920 × 1080. The reference is the isolated coast3 run from December 19. Each build entered 43 Pilgrim Avenue and loaded eight detailed downtown buildings. The market is a new stage. The four-second samples exclude startup and teleport time.

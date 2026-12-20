@@ -1,0 +1,188 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Vehicles;
+
+namespace Afterfall.Domain.World
+{
+    /// <summary>Commuters on the eight one-way circuits derived from Northbridge's avenues.
+    /// The clock drives the timetable. Only time lost to obstructions must survive a save.</summary>
+    public sealed class StreetTraffic
+    {
+        public sealed class Circuit
+        {
+            private readonly Vec3[] _points;
+            private readonly float[] _distance, _seconds;
+            public float Period => _seconds[_seconds.Length - 1];
+            public float Length => _distance[_distance.Length - 1];
+
+            internal Circuit(int[] coords)
+            {
+                int n = coords.Length / 2;
+                _points = new Vec3[n + 1];
+                _distance = new float[n + 1];
+                _seconds = new float[n + 1];
+                for (int i = 0; i < n; i++)
+                    _points[i] = new Vec3(coords[2 * i] * .01f, 0, coords[2 * i + 1] * .01f);
+                _points[n] = _points[0];
+                // Brake on the approach to a corner. Blend the speed over the length of a car.
+                var speeds = new float[n + 1];
+                for (int i = 0; i < n; i++)
+                {
+                    Vec3 incoming = (_points[i] - _points[(i + n - 1) % n]).Normalized;
+                    Vec3 outgoing = (_points[i + 1] - _points[i]).Normalized;
+                    float turn = (outgoing - incoming).Magnitude;
+                    speeds[i] = Math.Max(3.4f, 8.8f - 24 * turn);
+                }
+                speeds[n] = speeds[0];
+                for (int i = 1; i <= n; i++)
+                {
+                    float segment = Vec3.DistanceXZ(_points[i - 1], _points[i]);
+                    _distance[i] = _distance[i - 1] + segment;
+                    _seconds[i] = _seconds[i - 1] + 2 * segment / (speeds[i - 1] + speeds[i]);
+                }
+            }
+
+            private Vec3 Point(float distance)
+            {
+                if (distance < 0) distance += Length;
+                if (distance >= Length) distance -= Length;
+                int i = Array.BinarySearch(_distance, distance);
+                if (i >= 0) return _points[i];
+                i = ~i;
+                return Vec3.Lerp(_points[i - 1], _points[i],
+                    (distance - _distance[i - 1]) / (_distance[i] - _distance[i - 1]));
+            }
+
+            public Vec3 Sample(double elapsed, out Vec3 direction, out float distance)
+            {
+                float s = (float)(elapsed % Period);
+                if (s < 0) s += Period;
+                int i = Array.BinarySearch(_seconds, s);
+                if (i < 0) i = ~i;
+                distance = i == 0 ? 0 : _distance[i - 1] + (_distance[i] - _distance[i - 1]) *
+                    ((s - _seconds[i - 1]) / (_seconds[i] - _seconds[i - 1]));
+                direction = (Point(distance + 1.8f) - Point(distance - 1.8f)).Normalized;
+                return Point(distance);
+            }
+        }
+
+        public sealed class Car
+        {
+            public VehicleState Vehicle { get; }
+            public Circuit Route { get; }
+            public double Phase { get; }
+            public double Delay { get; internal set; }
+            public float Metres { get; private set; }
+            public float Slope { get; private set; }
+            public Vec3 Forward { get; private set; }
+            internal int Leader;
+            internal double Hold;
+
+            internal Car(int circuit, int index, int count, Circuit route)
+            {
+                Route = route;
+                Phase = (index + .18 + circuit * .23) * route.Period / count;
+                Vehicle = new VehicleState
+                {
+                    SeedKey = $"commuter:{circuit}:{index}", DefId = (index + circuit) % 3 == 0 ? "pickup" : "sedan",
+                    Paint = index * 3 + circuit, EngineOn = true, Locked = true
+                };
+            }
+
+            internal void Place(BasinWorld basin, double now)
+            {
+                var p = Route.Sample(now + Phase - Delay, out var axis, out float distance);
+                Metres = distance;
+                Forward = axis;
+                Vec3 front = p + axis * 1.4f, back = p - axis * 1.4f;
+                float a = basin.CoarseHeight(front.X, front.Z), b = basin.CoarseHeight(back.X, back.Z);
+                p.Y = (a + b) * .5f + .045f;
+                Slope = (a - b) / 2.8f;
+                Vehicle.Position = p;
+                Vehicle.Yaw = (float)(Math.Atan2(axis.X, axis.Z) * 180 / Math.PI);
+            }
+
+            // Relative position in the moving lane. Allow extra room for a stopped vehicle.
+            internal void YieldTo(Vec3 obstacle, float lateral, float stop)
+            {
+                Vec3 delta = obstacle - Vehicle.Position;
+                if (Math.Abs(delta.Y) > 3 || Math.Abs(delta.X * Forward.Z - delta.Z * Forward.X) > lateral) return;
+                float ahead = delta.X * Forward.X + delta.Z * Forward.Z;
+                if (ahead > 0 && ahead < stop + 7) Hold = Math.Max(Hold, Math.Min(1, 1 - (ahead - stop) / 7));
+            }
+        }
+
+        // Ward parking is parallel to the lane, at least twelve metres from a corner.
+        internal static bool Reserved(Vec3 bay)
+        {
+            foreach (var coords in NorthbridgeLanes.Circuits)
+            {
+                var a = new Vec3(coords[coords.Length - 2] * .01f, 0, coords[coords.Length - 1] * .01f);
+                for (int i = 0; i < coords.Length; i += 2)
+                {
+                    var b = new Vec3(coords[i] * .01f, 0, coords[i + 1] * .01f);
+                    if (WorldLayout.DistanceToSegmentXZ(bay.X, bay.Z, a, b, out _) < 2.7f) return true;
+                    a = b;
+                }
+            }
+            return false;
+        }
+
+        private readonly WorldState _world;
+        private readonly BasinWorld _basin;
+        private readonly List<Car> _cars = new List<Car>();
+        public IReadOnlyList<Car> Cars => _cars;
+
+        public StreetTraffic(WorldState world)
+        {
+            _world = world;
+            _basin = world.Layout.Chunks as BasinWorld;
+            if (_basin == null || !_basin.HasHillside) return;
+            for (int i = 0; i < NorthbridgeLanes.Circuits.Length; i++)
+            {
+                var route = new Circuit(NorthbridgeLanes.Circuits[i]);
+                int count = i < 4 ? 8 : 4;
+                int first = _cars.Count;
+                for (int j = 0; j < count; j++)
+                {
+                    var car = new Car(i, j, count, route) { Leader = first + (j + 1) % count };
+                    if (world.TrafficDelays.TryGetValue(car.Vehicle.SeedKey, out double delay)) car.Delay = delay;
+                    car.Place(_basin, world.Clock.ElapsedSeconds);
+                    _cars.Add(car);
+                }
+            }
+        }
+
+        public void Step(double dt)
+        {
+            if (_cars.Count == 0 || _world.Player == null) return;
+            var eye = _world.Player.Position;
+            // Away from town, preserve the timetable offset without ticking distant vehicles.
+            if (eye.X > 2700 || eye.Z < 5700 || eye.Z > 8400) return;
+            double now = _world.Clock.ElapsedSeconds;
+            foreach (var car in _cars)
+            {
+                car.Hold = 0;
+                var leader = _cars[car.Leader];
+                double gap = (leader.Phase - leader.Delay - car.Phase + car.Delay) % car.Route.Period;
+                if (gap < 0) gap += car.Route.Period;
+                if (gap < 3.5) car.Hold = Math.Clamp(3.5 - gap, 0, 1);
+                if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 180) continue;
+                car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
+                foreach (var person in _world.Colonists.Values) car.YieldTo(person.Position, 1.55f, 4.2f);
+                foreach (var parked in _world.Vehicles.Values) car.YieldTo(parked.Position, 2.35f, 5.8f);
+            }
+            // Commit together so a queue reacts the same way on either side of the loop seam.
+            foreach (var car in _cars)
+            {
+                if (car.Hold > 0)
+                {
+                    car.Delay = (car.Delay + car.Hold * dt) % car.Route.Period;
+                    _world.TrafficDelays[car.Vehicle.SeedKey] = car.Delay;
+                }
+                car.Place(_basin, now);
+            }
+        }
+    }
+}

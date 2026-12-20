@@ -443,6 +443,7 @@ namespace Afterfall.Persistence
         public List<StructureDto> Structures { get; set; } = new List<StructureDto>();
         public List<long[]> PowerLinks { get; set; } = new List<long[]>();
         public List<NodeDto> Nodes { get; set; } = new List<NodeDto>();
+        public Dictionary<string, double> TrafficDelays { get; set; }
         public List<ConsignmentDto> Freight { get; set; } = new List<ConsignmentDto>();
         public List<FittedStoreDto> FittedStores { get; set; } = new List<FittedStoreDto>();
         public List<DropDto> Drops { get; set; } = new List<DropDto>();

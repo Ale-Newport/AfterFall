@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.IO.Compression;
 using System.Text.Json;
+using Afterfall.Core;
 using Afterfall.Domain.World;
 using Afterfall.Services;
 
@@ -61,6 +62,8 @@ internal static class CoastSurvey
         var paths = new List<float[]>();
         var streets = new List<object[]>();
         var neighbours = new List<object[]>();
+        var bays = new List<object[]>();
+        var walks = new List<object[]>();
         var keys = new HashSet<string>();
         int floors = 0, rooms = 0, usable = 0, fixtures = 0, cars = 0, dressing = 0;
         foreach (var r in world.Roads)
@@ -75,10 +78,18 @@ internal static class CoastSurvey
                 var owner = new ChunkContent(x, z);
                 basin.Populate(world, owner);
                 cars += owner.Vehicles.Count;
+                foreach (var v in owner.Vehicles)
+                    bays.Add(new object[] { v.Position.X, v.Position.Z, v.Yaw, v.Key });
                 if (hillside)
                 {
                     foreach (var side in owner.StreetSides) streets.Add(new object[] { side.Point.X, side.Point.Z, side.Detail.ToString() });
-                    foreach (var survivor in owner.Survivors) neighbours.Add(new object[] { survivor.Position.X, survivor.Position.Z, survivor.Key });
+                    foreach (var survivor in owner.Survivors)
+                    {
+                        var p = survivor.Position;
+                        neighbours.Add(new object[] { p.X, p.Z, survivor.Key });
+                        if (BasinWorld.WalkEnd(survivor.Key, out var end))
+                            walks.Add(new object[] { p.X, p.Z, end.X, end.Z });
+                    }
                 }
                 foreach (var deck in owner.Props.Where(o => o.Kind == "landing"))
                 {
@@ -143,8 +154,25 @@ internal static class CoastSurvey
             }
             return new { mode = line.From.Mode, from = line.From.Name, to = line.To.Name, phase = line.Phase, points };
         }).ToList();
-        var totals = new { seed, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
-        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours }));
+        // Export each shared circuit once. Playback follows the unobstructed timetable.
+        var settings = new GameSettings();
+        var state = new WorldState(seed, settings, new SimulationClock(settings.DayLengthMinutes * 60.0),
+            new IdAllocator(), world.Size)
+        { Layout = world };
+        var commuters = new StreetTraffic(state).Cars;
+        var local = commuters.GroupBy(car => car.Route).Select(group =>
+        {
+            var period = group.Key.Period;
+            int n = (int)Math.Ceiling(period * 4);
+            var samples = Enumerable.Range(0, n).Select(i =>
+            {
+                var p = group.Key.Sample(i * period / n, out _, out _);
+                return new[] { (int)Math.Round(p.X * 10), (int)Math.Round(p.Z * 10) };
+            });
+            return new { period, points = samples, cars = group.Select(c => new object[] { c.Phase, c.Vehicle.DefId, c.Vehicle.Paint }) };
+        });
+        var totals = new { seed, commuters = commuters.Count, walkers = walks.Count, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
+        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours, local, walks, bays }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(dir, "counts.json"), counts);
