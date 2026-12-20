@@ -37,7 +37,7 @@ namespace Afterfall.Presentation
             LateUpdate();
         }
 
-        private void UpdateStreetTraffic(Vector3 eye)
+        private void UpdateStreetTraffic(Vector3 eye, Vector3 player)
         {
             bool created = false;
             var cars = _game.Session.Traffic.Cars;
@@ -46,7 +46,7 @@ namespace Afterfall.Presentation
                 var car = cars[i];
                 int slot = car.Slot;
                 Vector3 at = car.Vehicle.Position.ToUnity();
-                float d = Mathf.Min((at - eye).sqrMagnitude, (at - _game.Player.transform.position).sqrMagnitude);
+                float d = Mathf.Min((at - eye).sqrMagnitude, (at - player).sqrMagnitude);
                 if (d > 225 * 225)
                 {
                     if (_local[slot] != null && _local[slot].Root.gameObject.activeSelf)
@@ -78,7 +78,8 @@ namespace Afterfall.Presentation
                 _signals?.Show(near, now, _game.Session.Traffic);
                 DistrictViews(now);
             }
-            UpdateStreetTraffic(eye);
+            Vector3 player = _game.Player.transform.position;
+            UpdateStreetTraffic(eye, player);
             for (int i = 0; i < Vehicles.Length; i++)
             {
                 TransitLine line = _coast.Lines[i];
@@ -87,7 +88,7 @@ namespace Afterfall.Presentation
                 Vector3 p = v.Position.ToUnity();
                 float range = line.From.Mode == "Air" ? 750 : 400;
                 if ((eye - p).sqrMagnitude > range * range &&
-                    (_game.Player.transform.position - p).sqrMagnitude > range * range)
+                    (player - p).sqrMagnitude > range * range)
                 {
                     if (_body[i] != null && _body[i].gameObject.activeSelf) _body[i].gameObject.SetActive(false);
                     continue;

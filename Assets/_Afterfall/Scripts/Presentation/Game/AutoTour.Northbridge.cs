@@ -124,6 +124,62 @@ namespace Afterfall.Presentation
             yield return Capture("settler");
         }
 
+        // Optional motion review with the real character controller, terrain probes and pedestrians.
+        // Fixed capture time is confined to this shot. File encoding is outside the frame benchmarks.
+        private IEnumerator RecordStride(GameController gc, Camera camera)
+        {
+            const int rate = 30;
+            const float dt = 1f / rate;
+            var player = gc.Player;
+            var start = NorthbridgeJunction.Point(0, 17.5f, -6.5f);
+            var ground = gc.Session.World.Layout.Ground(start.X, start.Z).ToUnity();
+            var along = (NorthbridgeJunction.Point(0, 18.5f, -6.5f).ToUnity() - start.ToUnity()).normalized;
+            var right = Vector3.Cross(Vector3.up, along);
+            string folder = System.IO.Path.Combine(_dir, "stride");
+            System.IO.Directory.CreateDirectory(folder);
+            float oldStep = Time.captureDeltaTime;
+            float oldFov = camera.fieldOfView;
+            var endOfFrame = new WaitForEndOfFrame();
+            player.Teleport(ground + Vector3.up * .08f);
+            camera.fieldOfView = 35;
+            try
+            {
+                Time.captureDeltaTime = dt;
+                for (int i = -30; i < rate * 10; i++)
+                {
+                    float t = i * dt;
+                    float speed = i < -12 ? 1f : t >= 2 && t < 6 ? 1.4f : t >= 7 && t < 8.5f ? 3.6f : 0f;
+                    Vector3 pos = player.transform.position;
+                    float track = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(1.5f, 8.5f, t));
+                    float angle = Mathf.Lerp(27, 122, track) * Mathf.Deg2Rad;
+                    Vector3 offset = (along * Mathf.Cos(angle) + right * Mathf.Sin(angle)) * 4.1f;
+                    camera.transform.position = pos + Vector3.up * 1.25f + offset;
+                    camera.transform.LookAt(pos + Vector3.up);
+                    Vector3 axis = camera.transform.forward;
+                    axis.y = 0;
+                    axis.Normalize();
+                    var input = new Vector2(Vector3.Dot(along, Vector3.Cross(Vector3.up, axis)), Vector3.Dot(along, axis));
+                    player.SetScriptedMove(input * (speed / PlayerCharacter.RunSpeed), false);
+                    if (i >= 0)
+                    {
+                        yield return endOfFrame;
+                        var image = ScreenCapture.CaptureScreenshotAsTexture();
+                        try { System.IO.File.WriteAllBytes(System.IO.Path.Combine(folder, $"{i:D4}.jpg"), image.EncodeToJPG(94)); }
+                        finally { Destroy(image); }
+                    }
+                    yield return null;
+                }
+                float travelled = Vector3.Dot(player.transform.position - ground, along);
+                Check(travelled > 9, $"Street motion, 300 frames at 30 Hz, travelled {travelled:F2} m along the pavement");
+            }
+            finally
+            {
+                player.SetScriptedMove(Vector2.zero, false);
+                Time.captureDeltaTime = oldStep;
+                camera.fieldOfView = oldFov;
+            }
+        }
+
         // Observe a full live phase, then use the same handover as the player's interact key.
         private IEnumerator Intersection(GameController gc, Camera camera)
         {
@@ -184,7 +240,7 @@ namespace Afterfall.Presentation
                 for (int i = 0; i < cars.Count; i++)
                 {
                     var c = cars[i];
-                    if (c.Route.Arm < 0 || c.ToStop < 27 || c.ToStop > 65 || c.Speed < 4 || c.InJunction) continue;
+                    if (c.Route.Arm < 0 || c.ToStop < 27 || c.ToStop > 65 || c.Speed < 4 || !c.CanPullOver(P(.1f) + .1f)) continue;
                     var body = gc.Fleet.LocalBody(i);
                     if (body != null && body.gameObject.activeInHierarchy)
                     {
@@ -303,6 +359,8 @@ namespace Afterfall.Presentation
             yield return Seconds(2);
             yield return Capture("high_street");
             yield return MeasureFrames("Northbridge central avenue", 4f);
+            bool sustained = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cadence") >= 0;
+            if (sustained) yield return MeasureFrames("sustained avenue", 20f);
             if (world.Settings.HasHillside())
             {
                 camera.transform.position = target + new Vector3(3, 1.72f, -12);
@@ -348,6 +406,8 @@ namespace Afterfall.Presentation
                 camera.transform.LookAt(target + new Vector3(26, 18, -21));
                 yield return Seconds(2);
                 yield return Capture("skyline");
+                if (System.Environment.GetCommandLineArgs().Contains("-afterfall-tour-motion"))
+                    yield return RecordStride(gc, camera);
                 if (System.Environment.GetCommandLineArgs().Contains("-afterfall-tour-signals"))
                     yield return Intersection(gc, camera);
 
@@ -378,6 +438,8 @@ namespace Afterfall.Presentation
                 yield return Seconds(1);
                 yield return Capture("market");
                 yield return MeasureFrames("Northbridge market", 4f);
+                if (sustained) yield return MeasureFrames("sustained market", 20f);
+                Line($"Reused city buffers for {gc.Chunks.DetailedReuses} detailed chunks and {gc.Chunks.SkylineReuses} skylines");
                 end = Time.realtimeSinceStartup + P(12);
                 while (Time.realtimeSinceStartup < end)
                 {

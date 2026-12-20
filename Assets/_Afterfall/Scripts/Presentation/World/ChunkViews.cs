@@ -57,6 +57,12 @@ namespace Afterfall.Presentation
         // retain whole chunks here. Count both workers and completed meshes awaiting upload.
         private const int MaxCityJobs = 3;
         private int _cityJobs;
+        // The main thread hands each job an exclusive workspace. At most three of
+        // each kind can exist, including those still in flight. Nothing is static.
+        private readonly Stack<CityMesher.Kit> _cityBuffers = new Stack<CityMesher.Kit>(MaxCityJobs);
+        private readonly Stack<MeshBuilder> _skyBuffers = new Stack<MeshBuilder>(MaxCityJobs);
+        internal int DetailedReuses { get; private set; }
+        internal int SkylineReuses { get; private set; }
         private int _nextSkylineFrame;
         private readonly List<(float Distance, long Key)> _cityQueue = new List<(float, long)>();
         private Vector3 _propFocus;
@@ -109,7 +115,9 @@ namespace Afterfall.Presentation
             if (_gc.DeferScenery(ref _deferred)) return;
             double started = Time.realtimeSinceStartupAsDouble;
 
-            float propDeadline = Time.realtimeSinceStartup + integrationBudgetMs / 1000f;
+            // Ground and navigation can have spent part of this frame already. Keep
+            // the deadline in double precision even after a long session.
+            double propDeadline = started + Mathf.Max(.2f, integrationBudgetMs - _gc.StreamingThisFrameMs) * .001;
             // Finish at most one prepared city chunk, then a few props, per frame.
             foreach (var kv in _views)
             {
@@ -140,12 +148,24 @@ namespace Afterfall.Presentation
                     v.Skyline = null;
                 }
                 else if (v.Detail == null && v.Skyline == null) v.Skyline = CityMesher.Finish(prep, _root);
+                // Obstacles copy their seats from the kit. Return only after that copy.
+                if (prep.Kit != null)
+                {
+                    prep.Kit.Recycle();
+                    _cityBuffers.Push(prep.Kit);
+                }
+                else
+                {
+                    int remaining = 1024 * 1024;
+                    prep.Sky.Recycle(ref remaining);
+                    _skyBuffers.Push(prep.Sky);
+                }
                 break;
             }
             // A chunk's buildings are obstacles (and floors) for the NavMesh once they all stand.
             for (int i = 0; i < 6 && _propQueue.Count > 0; i++)
             {
-                if (Time.realtimeSinceStartup >= propDeadline) break;
+                if (Time.realtimeSinceStartupAsDouble >= propDeadline) break;
                 int last = _propQueue.Count - 1;
                 (long key, GameObject owner, PropPlacement p) = _propQueue[last];
                 _propQueue.RemoveAt(last);
@@ -157,7 +177,9 @@ namespace Afterfall.Presentation
                 Shapes.SetLayerRecursive(go, Layers.Prop);
             }
 
-            if (_scan <= 0f)
+            // Avoid stacking a neighbourhood scan onto an expensive mesh upload.
+            // Cap the extra wait even during continuous arrivals.
+            if (_scan <= 0f && (_scan <= -.05f || Time.realtimeSinceStartupAsDouble < propDeadline))
             {
                 _scan = 0.4f;
                 Scan(f);
@@ -185,13 +207,17 @@ namespace Afterfall.Presentation
                     v.PendingDetail = true;
                     v.Dirty = false;
                     HashSet<string> skip = Excluded?.Invoke(key);
-                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareDetailed(c, skip));
+                    if (_cityBuffers.Count > 0) DetailedReuses++;
+                    var kit = _cityBuffers.Count > 0 ? _cityBuffers.Pop() : new CityMesher.Kit();
+                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareDetailed(c, skip, kit));
                 }
                 else
                 {
                     if (v.Detail != null || v.Skyline != null) continue;
                     v.PendingDetail = false;
-                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareSkyline(c));
+                    if (_skyBuffers.Count > 0) SkylineReuses++;
+                    var sky = _skyBuffers.Count > 0 ? _skyBuffers.Pop() : new MeshBuilder();
+                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareSkyline(c, sky));
                 }
                 _cityJobs++;
             }

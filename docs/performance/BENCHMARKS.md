@@ -1,5 +1,78 @@
 # Reconstruction benchmarks
 
+## Northbridge frame times and character movement
+
+December 20, 2026. macOS arm64, Apple M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, 1920 × 1080, normal vertical sync, three player workers. Both builds used Survival, coast3 seed 20261107, starting in the same nine-room house at 43 Pilgrim Avenue. The [signal tour](../TESTING.md#kessel-coast-and-native-player) samples four seconds at the avenue before the handover and four at the market afterwards. Use `tools/geography/coast/timing.py` on complete logs. Frame intervals come from wall time between Updates. Counts above each threshold are cumulative. The previous player (`52a2131`) did not report counts. GPU time averages Unity timing samples. Draw calls and triangles are single frame readings at the end of the window. Zero readings are marked unavailable. Memory is the Unity allocation counter, excluding any unreported driver allocations.
+
+The intermediate package already included visual detail, animation and UI changes. It preceded the shared prop deadline, scan changes and braking fix. It saw a scenery peak of 10.03 ms on the second avenue pass. The first previous run overlapped a module download. The second previous run overlapped a short traffic probe and test compilation. The third previous run overlapped a local gallery preview during the approach to Gullhaven. The first intermediate market window was close to a native sampling session. Treat these as observations under variable system load. The shared budget package added braking and streaming changes. The current build also reuses city geometry buffers. Both ran after local builds, simulation and Unity tests finished.
+
+### Avenue before handover
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Draw calls | Triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Previous 1 | 469 | 8.5 | 8.7 | 19.4 | 25.9 | n/a | n/a | n/a | 5.99 | 1,970 | 3,212,006 | 365 |
+| Intermediate 1 | 462 | 8.7 | 11.6 | 13.4 | 38.6 | 2 | 1 | 0 | 5.61 | 1,503 | 2,756,350 | 365 |
+| Previous 2 | 412 | 9.7 | 17.1 | 26.1 | 47.2 | n/a | n/a | n/a | 5.63 | 1,969 | 3,211,918 | 365 |
+| Intermediate 2 | 388 | 10.3 | 20.9 | 27.3 | 46.4 | 33 | 6 | 0 | 5.54 | 1,499 | 2,756,250 | 366 |
+| Shared budget | 455 | 8.8 | 12.1 | 14.9 | 15.3 | 0 | 0 | 0 | 5.44 | n/a | n/a | 365 |
+| Previous 3 | 356 | 11.2 | 17.0 | 24.4 | 38.3 | n/a | n/a | n/a | 5.75 | 1,969 | 3,211,918 | 365 |
+| Shared budget ZIP | 342 | 11.7 | 21.0 | 30.2 | 44.7 | 36 | 6 | 0 | 5.51 | n/a | n/a | 365 |
+| Current | 414 | 9.7 | 16.6 | 23.6 | 27.6 | 19 | 3 | 0 | 7.14 | 1,515 | 2,864,876 | 367 |
+| Current ZIP | 429 | 9.3 | 12.8 | 13.3 | 16.7 | 1 | 0 | 0 | 5.24 | 1,499 | 2,756,438 | 368 |
+
+### Market after handover
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Draw calls | Triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Previous 1 | 462 | 8.7 | 8.9 | 26.1 | 35.5 | n/a | n/a | n/a | 5.62 | 1,749 | 3,322,924 | 376 |
+| Intermediate 1 | 278 | 14.4 | 16.0 | 18.1 | 25.9 | 6 | 1 | 0 | 10.07 | 1,289 | 2,839,152 | 376 |
+| Previous 2 | 400 | 10.0 | 17.2 | 28.3 | 54.8 | n/a | n/a | n/a | 5.31 | 1,754 | 3,322,384 | 376 |
+| Intermediate 2 | 451 | 8.9 | 11.1 | 22.7 | 25.1 | 14 | 1 | 0 | 5.29 | 1,408 | 2,944,220 | 371 |
+| Shared budget | 430 | 9.3 | 12.6 | 13.0 | 16.3 | 0 | 0 | 0 | 8.40 | 1,411 | 2,944,044 | 375 |
+| Previous 3 | 390 | 10.2 | 13.4 | 16.0 | 16.5 | n/a | n/a | n/a | 9.44 | 1,754 | 3,326,052 | 376 |
+| Shared budget ZIP | 422 | 9.5 | 13.3 | 16.4 | 25.0 | 3 | 0 | 0 | 8.93 | 1,399 | 2,936,272 | 375 |
+| Current | 479 | 8.3 | 9.0 | 9.2 | 9.4 | 0 | 0 | 0 | 7.56 | 1,409 | 2,937,840 | 373 |
+| Current ZIP | 403 | 9.9 | 13.0 | 13.3 | 16.3 | 0 | 0 | 0 | 8.64 | 2,804 | 5,882,184 | 373 |
+
+The medians of the individual P99 measurements changed from 24.4 to 18.45 ms on the avenue and 26.1 to 11.25 ms in the market. The P95 medians changed from 17.0 to 14.7 ms on the avenue and 13.4 to 11.0 ms in the market. These are medians of separate windows. Three previous and two current passes provide a small sample. Times include display and OS scheduling. Zero graphics counters are excluded from geometry comparisons. The avenue median of valid last-frame draw counts was 1,507 compared with 1,969 previously. The market median of valid last-frame draw counts was 2,106.5 compared with 1,754 previously. The last market readings were 1,409 draws and 2,937,840 triangles in the current player, then 2,804 and 5,882,184 in the extracted ZIP. Keep both readings. They do not support a market geometry reduction. The median GPU timing sample means rose from 5.75 to 6.19 ms on the avenue and 5.62 to 8.10 ms at the market. The shorter wall-time tail did not translate into a consistent reduction in GPU time.
+
+Distant parked cars change renderers while keeping their door colliders, wheels and interactions. The city swaps small trim earlier, retaining rooflines and awnings. Distant character poses run on staggered frames. Nearby characters and working colonists get full updates. No pedestrians or traffic routes were removed. The minimap skips redundant work when the player and camera are still. Damage, input and aiming retain immediate feedback. Prop creation shares the remaining integration budget with navigation and ground. A busy streamer can delay a neighbourhood scan by up to 50 ms plus frame granularity.
+
+A session reuses vertex and index buffers after copying seats and colliders. Each of three concurrent jobs can leave up to 8 MiB of detailed vertex and index arrays plus 1 MiB for skylines. No UV channel storage is populated until the first textured quad. The player, extracted ZIP and extended run reused workspaces for 38/50, 36/48, 36/48 detailed/skyline jobs respectively. These counts measure reuse events. The incremental GC counter cannot tell us which frame a collection interrupted or how many bytes the cache saved.
+
+### Extended observation
+
+The extended tour holds the same two views for another twenty seconds each. It changes the traffic clock going into the crossing, so its figures are reported separately. Scenery is the peak sum of measured main-thread integration work in a frame. It excludes worker computation and graphics presentation. The change in `GC.CollectionCount(0)` is a runtime counter, not a duration or evidence of a complete blocking collection.
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Draw calls | Triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Shared budget / Avenue 4 s | 434 | 9.2 | 12.7 | 15.3 | 41.1 | 2 | 1 | 0 | 5.76 | 1,503 | 2,756,350 | 365 |
+| Shared budget / Avenue 20 s | 2,213 | 9.0 | 12.6 | 13.2 | 21.0 | 3 | 0 | 0 | 5.72 | 3,096 | 5,732,592 | 365 |
+| Shared budget / Market 4 s | 417 | 9.6 | 13.1 | 16.3 | 21.1 | 2 | 0 | 0 | 5.47 | 1,130 | 2,831,522 | 375 |
+| Shared budget / Market 20 s | 1,922 | 10.4 | 16.1 | 21.3 | 33.4 | 58 | 8 | 0 | 6.02 | 2,322 | 5,691,326 | 376 |
+| Current / Avenue 4 s | 439 | 9.1 | 14.1 | 15.9 | 17.7 | 3 | 0 | 0 | 5.27 | 1,503 | 2,756,350 | 365 |
+| Current / Avenue 20 s | 2,323 | 8.6 | 10.8 | 13.7 | 16.3 | 0 | 0 | 0 | 5.19 | 1,548 | 2,866,296 | 365 |
+| Current / Market 4 s | 463 | 8.6 | 10.7 | 14.5 | 24.1 | 1 | 0 | 0 | 7.72 | 1,129 | 2,831,522 | 376 |
+| Current / Market 20 s | 2,033 | 9.8 | 16.5 | 18.8 | 31.3 | 82 | 6 | 0 | 9.29 | 1,163 | 2,845,711 | 376 |
+
+In the shared budget package, three avenue frames and 58 market frames exceeded 16.67 ms during the 20 s observations. The latter included eight over 25 ms. Neither exceeded 50 ms. Both recorded a counter delta of one. Peak scenery was 0.11 and 0.10 ms respectively. The initial avenue sample still had a 41.1 ms frame, including a peak of 29.06 ms between Update and LateUpdate in that window. These observations do not establish the cause of each spike. The last graphics readings in both of its extended windows are roughly double those of nearby frames and are retained as reported. The four-second and twenty-second results are separate.
+
+These figures cover the 20 s windows in the current package. All 2,323 avenue frames took less than 16.67 ms. P99 was 13.7 ms, with a 16.3 ms peak. The GC counter changed by 1 and measured scenery peaked at 0.14 ms. The market recorded 82 of 2,033 frames over 16.67 ms, 6 over 25 ms and 0 over 50 ms. P99 was 18.8 ms, with a 31.3 ms peak. The GC counter changed by 1 and measured scenery peaked at 0.12 ms. The current market window had fewer frames above 25 ms but a higher proportion above 16.67 ms (4.0% versus 3.0%). It still shows sporadic frame delays.
+
+An early prototype threw three exceptions before the camera was available. The final view defaults to full updates until the camera exists. The failed prototype and the first extended run with a moving driver are excluded from the tables.
+
+### Movement and stopping
+
+The character gallery sampled a full idle loop. Lateral chest displacement fell from ±2.3 to ±0.9 cm, fore and aft from ±0.7 to ±0.3 cm, and peak tilt from 3° to 2°. PlayMode measured 1.82 cm peak-to-peak sway and 15.2° upper-arm travel at 1.3 m/s, 49.3° at 3.6 m/s. At the 7.2 m/s sprint the revised cycle covers 3.6 m, with two cycles per second. It lengthens flight while retaining contact distance. The tests integrate complete cycles at different frame rates. Speeds, directed actions and save format are unchanged. The separate pavement recording used a fixed capture step at 30 Hz. Its 300 frames are excluded from all timing comparisons.
+
+The first extended tour observed a signalled commuter still doing 2.6 m/s when checked. A route probe found a second stop line 27.59 m before the main lights on that approach and reproduced a late stop on another approach. The driver now checks braking distance at all crossings, and tracks a decreasing speed limit independently of route sampling. The interaction test still requires a full stop before taking the wheel. The [street survey](../../tools/geography/README.md#coast3-junctions-and-local-traffic) saw 1,468 local pedestrian groups and 796 local cars move across 408 windows, with 44,288 entries and zero non-green entries. This is a finite simulation sample. The regenerated lane and signal files matched the repository byte for byte.
+
+### Shutdown controls
+
+All 530 .NET, 35 coast EditMode and 30 PlayMode tests passed. Two PlayMode checks cover quitting before loading finishes and repeated quit during play. The game prevents new work before joining map, terrain and building tasks. The native IL2CPP runs recorded zero errors, Mono thread notices or temporary allocator diagnostics.
+
+The pinned macOS Editor still emitted 2, 1 and 3 Mono thread finalization notices across the build, coast EditMode and PlayMode reloads and exit respectively. All commands exited successfully. No C# compiler, TLS allocator or JobTempAlloc diagnostics were recorded. Four additional package-free [empty project controls](../../tools/check-unity-exit.sh) also returned zero and emitted one notice apiece. All used zero job workers and the managed debugger disabled. The first was cold, the second warm, the third used `-nographics -noUpm -disable-assembly-updater` and the fourth `-force-gfx-direct -disable-assembly-updater`. This reproduces the message without AFTERFALL code. The underlying Editor issue remains open. The game does not filter the logs.
+
 ## Recruiting pedestrians in Kessel Coast
 
 December 20, 2026. Alternating [neighbourhood and signal tours](../TESTING.md#kessel-coast-and-native-player), previous traffic package (`b68b661`) and new pedestrian package. Both used coast3 seed 20261107, Survival, 1920 × 1080, macOS arm64, M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, normal vertical sync and three player job workers. Each stage measures four seconds with the same scripted camera. GPU time averages the available frame timing samples. Draw calls, triangle count and Unity allocated memory are end readings. The ZIP run rendered the avenue but returned zero for both last-frame graphics counters. Those two values are marked unavailable and excluded from geometry comparisons. The same run counted exactly twice as many market triangles as the preceding new run. That reading is retained. The order of the rows is the run order.

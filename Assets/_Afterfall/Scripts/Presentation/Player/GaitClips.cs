@@ -137,16 +137,40 @@ namespace Afterfall.Presentation
         /// <summary>How much of the run is mixed in at a speed (m/s): all walk below 2 m/s, all run above 3.6.</summary>
         public static float RunWeight(float speed) => Mathf.Clamp01((speed - 2f) / 1.6f);
 
-        /// <summary>Metres per cycle at a speed (the walk's and run's strides mixed).</summary>
-        public static float Stride(float speed) => Mathf.Lerp(Walk.stride, Run.stride, RunWeight(speed));
+        /// <summary>Metres per full gait cycle. At a sprint, cover more ground in flight.</summary>
+        public static float Stride(float speed)
+        {
+            if (speed <= 3.6f) return Mathf.Lerp(Walk.stride, Run.stride, RunWeight(speed));
+            float cycles = Mathf.Lerp(3.6f / Run.stride, 2f, Mathf.InverseLerp(3.6f, PlayerCharacter.SprintSpeed, speed));
+            return speed / cycles;
+        }
+
+        // Phase remains in capture space across changes of speed. During the first half of each
+        // step the planted foot tracks the ground at the original rate. Only the flight portion
+        // stretches. Integrate across step boundaries without depending on the rendering rate.
+        public static float Advance(float phase, float speed, float dt)
+        {
+            float stride = Stride(speed);
+            if (speed <= 3.6f) return Mathf.Repeat(phase + speed * dt / stride, 1f);
+            float step = phase * 2f;
+            float foot = Mathf.Floor(step);
+            float planted = Run.stride * .25f;
+            float airborne = stride * .5f - planted;
+            float u = (step - foot) * 2f;
+            float distance = foot * stride * .5f + Mathf.Min(1, u) * planted + Mathf.Max(0, u - 1) * airborne;
+            distance = Mathf.Repeat(distance + speed * dt, stride);
+            foot = distance < stride * .5f ? 0f : 1f;
+            distance -= foot * stride * .5f;
+            u = distance < planted ? distance / planted : 1f + (distance - planted) / airborne;
+            return foot * .5f + u * .25f;
+        }
 
         /// <summary>The walk and run mixed at <paramref name="phase"/> (0..1, from the left heel strike).</summary>
         public static Sample At(float phase, float runWeight)
         {
-            Sample a = At(Walk, phase), b = At(Run, phase);
-            if (runWeight <= 0f) return a;
-            if (runWeight >= 1f) return b;
-            return Mix(a, b, runWeight);
+            if (runWeight <= 0f) return At(Walk, phase);
+            if (runWeight >= 1f) return At(Run, phase);
+            return Mix(At(Walk, phase), At(Run, phase), runWeight);
         }
 
         /// <summary>One clip at <paramref name="phase"/> (0..1 through its cycle or loop).</summary>

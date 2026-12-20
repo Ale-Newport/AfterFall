@@ -23,6 +23,9 @@ namespace Afterfall.Presentation.UI
         private readonly Label _info;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
         private int _zoom = 2;
+        private float _nextRefresh, _lastHeading, _lastScale;
+        private Vector3 _lastPosition;
+        private bool _lastRotation;
 
         public VisualElement Root { get; }
 
@@ -88,13 +91,26 @@ namespace Afterfall.Presentation.UI
         {
             if (Suspended) visible = false;
             UiKit.Show(Root, visible);
-            if (!visible) return;
+            if (!visible)
+            {
+                _nextRefresh = 0;
+                return;
+            }
             MapTextures maps = _gc.Maps;
             WorldState w = _gc.Session.World;
             float mpp = Zooms[_zoom];
             Vector3 me = _gc.Player.transform.position.ToWorld();
             float heading = _gc.CameraRig.ViewTransform.eulerAngles.y;
             bool rotate = _gc.Settings.MinimapRotate;
+            // Avoid rebuilding routes, place labels and all symbols at display frequency
+            // when the camera is steady. A moving or turning player still gets a live map.
+            if (Time.unscaledTime < _nextRefresh && (me - _lastPosition).sqrMagnitude < .0001f &&
+                Mathf.Abs(Mathf.DeltaAngle(_lastHeading, heading)) < .1f && rotate == _lastRotation && mpp == _lastScale) return;
+            _lastPosition = me;
+            _lastHeading = heading;
+            _lastScale = mpp;
+            _lastRotation = rotate;
+            _nextRefresh = Time.unscaledTime + .08f;
             float rot = rotate ? heading : 0f;
             var view = new MapView(me.x, me.z, mpp, Size, Size, rot);
 
@@ -102,8 +118,9 @@ namespace Afterfall.Presentation.UI
             float mapPx = w.Layout.Size / mpp;
             float left = Size * 0.5f - me.x / mpp;
             float top = Size * 0.5f - (w.Layout.Size - me.z) / mpp;
-            foreach (VisualElement e in new[] { _image, _fog })
+            for (int i = 0; i < 2; i++)
             {
+                VisualElement e = i == 0 ? _image : _fog;
                 e.style.left = left;
                 e.style.top = top;
                 e.style.width = mapPx;

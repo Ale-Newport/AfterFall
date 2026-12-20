@@ -141,6 +141,7 @@ namespace Afterfall.Presentation
         {
             if (_game == null) return;
             Ui.DetachGame();
+            _game.FinishBackgroundWork();
             Destroy(_game.gameObject);
             _game = null;
             // Terrain data, generated textures, meshes and NavMesh data of the old session.
@@ -178,6 +179,8 @@ namespace Afterfall.Presentation
 
         private void FinishBackgroundWork()
         {
+            // A new game or load can still be waiting for its first frame.
+            StopAllCoroutines();
             if (_game != null) _game.FinishBackgroundWork();
             try
             {

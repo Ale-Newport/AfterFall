@@ -6,6 +6,7 @@ import sys
 
 
 STAGES = ("central avenue", "market")
+SUSTAINED = ("sustained avenue", "sustained market")
 
 
 def counter(value):
@@ -34,38 +35,51 @@ def measure(path):
                   f"Wall frame time at Northbridge {STAGES[1]}"]:
         raise ValueError(f"{path}: expected the avenue, a vehicle handover and the market in order")
 
+    if "[Tour] Street motion," in log:
+        raise ValueError(f"{path}: exclude fixed-step motion recordings from frame comparisons")
+    extended = "Wall frame time at sustained " in log
+    names = STAGES + SUSTAINED if extended else STAGES
+    budgets = "Frame budgets at Northbridge " in log
     rows = {}
-    for stage in STAGES:
+    for stage in names:
+        label = f"Northbridge {stage}" if stage in STAGES else stage
         mean, p95, p99, peak, count = one(
-            rf"Wall frame time at Northbridge {stage}: avg ([\d.]+) ms, p95 ([\d.]+) ms, "
+            rf"Wall frame time at {label}: avg ([\d.]+) ms, p95 ([\d.]+) ms, "
             r"p50 [\d.]+ ms, p99 ([\d.]+) ms, worst ([\d.]+) ms over (\d+) frames")
-        calls, triangles = one(rf"Last frame at Northbridge {stage}: draw calls (\d+|unavailable), "
+        calls, triangles = one(rf"Last frame at {label}: draw calls (\d+|unavailable), "
                                r"triangles (\d+|unavailable)")
-        gpu, memory = one(rf"Timing at Northbridge {stage} \(ms\): .* GPU ([\d.]+|unavailable); "
+        gpu, memory = one(rf"Timing at {label} \(ms\): .* GPU ([\d.]+|unavailable); "
                           r"Unity allocated (\d+) MiB")
-        rows[stage] = (count, mean, p95, p99, peak, gpu, counter(calls), counter(triangles), memory)
+        late = ("n/a",) * 3
+        if budgets or extended:
+            late = one(rf"Frame budgets at {label}: over 16.67 ms (\d+), over 25 ms (\d+), over 50 ms (\d+),")
+            if not (int(count) >= int(late[0]) >= int(late[1]) >= int(late[2])):
+                raise ValueError(f"{path}: inconsistent frame counts at {label}")
+        rows[stage] = (count, mean, p95, p99, peak, *late, gpu, counter(calls), counter(triangles), memory)
     return (system, workers, house), rows
 
 
 def compare(paths):
     results = [measure(path) for path in paths]
     system, workers, house = results[0][0]
-    for path, (settings, _) in zip(paths, results):
+    for path, (settings, rows) in zip(paths, results):
         if settings != results[0][0]:
             raise ValueError(f"{path}: different Unity version, device, resolution, workers or starting house")
+        if rows.keys() != results[0][1].keys():
+            raise ValueError(f"{path}: compare extended tours separately because the traffic clock differs")
 
     print(f"{system}, {workers} workers. Starting house {house}")
-    for stage in STAGES:
+    for stage in results[0][1]:
         print(f"\n### Northbridge {stage}\n")
-        print("| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | GPU ms | Draw calls | Triangles | Unity MiB |")
-        print("|---|" + "---:|" * 9)
+        print("| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Draw calls | Triangles | Unity MiB |")
+        print("|---|" + "---:|" * 12)
         for path, (_, rows) in zip(paths, results):
             print("| " + " | ".join((path.stem, *rows[stage])) + " |")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 3:
-        sys.exit("Usage: python3 tools/geography/coast/timing.py first.log second.log [repeat.log ...]")
+    if len(sys.argv) < 2:
+        sys.exit("Usage: python3 tools/geography/coast/timing.py first.log [repeat.log ...]")
     try:
         compare([Path(arg) for arg in sys.argv[1:]])
     except (ValueError, OSError) as exc:

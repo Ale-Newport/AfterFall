@@ -342,6 +342,34 @@ namespace Afterfall.Tests.PlayMode
                 }
         }
 
+        [Test]
+        public void FacadeAfterPlainGeometryKeepsUVsAligned()
+        {
+            var builder = new MeshBuilder();
+            builder.Box(Vector3.zero, Vector3.one);
+            var plain = builder.Build("Plain");
+            builder.FacadeQuad(Vector3.zero, Vector3.right * 2, 1, 4, Vector3.forward, 3);
+            builder.Box(Vector3.up, Vector3.one);
+            var mixed = builder.Build("Mixed");
+            try
+            {
+                Assert.IsEmpty(plain.uv);
+                var uv = mixed.uv;
+                Assert.AreEqual(mixed.vertexCount, uv.Length);
+                int start = plain.vertexCount;
+                for (int i = 0; i < start; i++) Assert.AreEqual(Vector2.zero, uv[i]);
+                Assert.AreEqual(new Vector2(3, 1), uv[start]);
+                Assert.AreEqual(new Vector2(5, 4), uv[start + 2]);
+                for (int i = start + 4; i < uv.Length; i++) Assert.AreEqual(Vector2.zero, uv[i]);
+                Assert.AreEqual(24, plain.vertexCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(plain);
+                Object.DestroyImmediate(mixed);
+            }
+        }
+
         [TestCase(0f, 24, 12)]
         [TestCase(.03f, 96, 44)]
         public void BoxFacesShareOnlyCoplanarVertices(float bevel, int vertices, int triangles)
@@ -399,14 +427,14 @@ namespace Afterfall.Tests.PlayMode
             }
         }
 
-        private static IEnumerator StartGame(int seed)
+        private static IEnumerator StartGame(int seed, bool coast = false)
         {
             SceneManager.LoadScene(MainScene);
             yield return null;
             GameBootstrap boot = Object.FindAnyObjectByType<GameBootstrap>();
             Assert.IsNotNull(boot, "Main scene must contain the bootstrap");
             Assert.IsNull(boot.ContentError, "content must load without errors");
-            boot.StartNewGame(DifficultyPreset.Exploration, seed);
+            boot.StartNewGame(DifficultyPreset.Exploration, seed, worldVersion: coast ? 3 : 1, coast: coast);
             float timeout = Time.realtimeSinceStartup + 90f;
             while ((boot.Game == null || !boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             Assert.IsNotNull(boot.Game);
@@ -417,15 +445,112 @@ namespace Afterfall.Tests.PlayMode
         private static GameController Game => Object.FindAnyObjectByType<GameBootstrap>().Game;
 
         [UnityTest]
-        public IEnumerator QuittingJoinsMapWorkersBeforeDestroyingTheWorld()
+        public IEnumerator StandingAndWalkingKeepSmallWeightShiftsAndFullFootTravel()
         {
             yield return StartGame(4332);
+            var rig = HumanoidRig.Create(Game.transform, PlayerCharacter.SurvivorPalette, false);
+            var chest = rig.transform.Find("Body/Chest");
+            var arm = chest.Find("ArmL");
+            var foot = rig.transform.Find("Body/LegL/ShinL/FootL");
+            Assert.IsTrue(GaitClips.Available);
+            Assert.IsNotNull(GaitClips.Idle);
+            float Range(float speed, float time, int steps, System.Func<float> sample)
+            {
+                float low = float.MaxValue, high = float.MinValue;
+                for (int i = 0; i < steps; i++)
+                {
+                    rig.Animate(speed, false, true, time / steps);
+                    float value = sample();
+                    low = Mathf.Min(low, value);
+                    high = Mathf.Max(high, value);
+                }
+                return high - low;
+            }
+            foreach (float speed in new[] { PlayerCharacter.RunSpeed, PlayerCharacter.SprintSpeed })
+            {
+                float duration = GaitClips.Stride(speed) / speed;
+                Assert.GreaterOrEqual(duration, .5f);
+                // The first 30 cm are covered by the same part of the stance at any speed.
+                Assert.AreEqual(.3f / GaitClips.Run.stride, GaitClips.Advance(0, speed, .3f / speed), .0001f);
+                foreach (int frames in new[] { 15, 60 })
+                {
+                    float phase = .07f;
+                    for (int i = 0; i < frames; i++) phase = GaitClips.Advance(phase, speed, duration / frames);
+                    Assert.AreEqual(.07f, phase, .0001f);
+                }
+            }
+            float sway = Range(0, GaitClips.Idle.duration, 360, () => chest.position.x);
+            Assert.That(sway, Is.InRange(.008f, .028f));
+            foreach (float speed in new[] { 1.3f, 3.6f })
+            {
+                float time = GaitClips.Stride(speed) / speed;
+                float Arc() => Mathf.DeltaAngle(0, arm.localEulerAngles.x);
+                float swing = Range(speed, time, 120, Arc);
+                if (speed < 2) Assert.That(swing, Is.InRange(12f, 20f));
+                else Assert.That(swing, Is.InRange(42f, 57f));
+                Assert.AreEqual(swing, Range(speed, time, 30, Arc), 2f);
+                Assert.Greater(Range(speed, time, 120, () => foot.position.z), .35f);
+                Debug.Log($"Gait {speed:F1} m/s, arm excursion {swing:F1} degrees, idle sway {sway * 100:F2} cm peak to peak");
+            }
+            Object.Destroy(rig.gameObject);
+        }
+
+        [UnityTest]
+        public IEnumerator DistantParkedCarKeepsWorkingDoorAndCollision()
+        {
+            yield return StartGame(20261107, coast: true);
+            var game = Game;
+            var view = Object.FindObjectsByType<VehicleView>(FindObjectsSortMode.None)
+                .First(v => v.Def.Doors > 0 && v.TryGetComponent<LODGroup>(out _));
+            var state = game.Session.World.Vehicles[view.Id];
+            var lod = view.GetComponent<LODGroup>();
+            var levels = lod.GetLODs();
+            Assert.Greater(levels[0].renderers.Length, 4);
+            Assert.AreEqual(1, levels[1].renderers.Length);
+            var door = view.transform.Find("Model/Door0");
+            var hit = door.Find("DoorCollider").GetComponent<BoxCollider>();
+            state.Locked = false;
+            lod.ForceLOD(1);
+            Assert.IsTrue(Afterfall.Domain.Vehicles.VehicleRules.SetDoor(state, view.Def, 0, true, game.Session.Player.Inventory).Ok);
+            yield return new WaitForSeconds(.8f);
+            Assert.IsTrue(hit.enabled && hit.gameObject.activeInHierarchy);
+            Assert.Greater(Quaternion.Angle(Quaternion.identity, door.localRotation), 45f);
+            lod.ForceLOD(0);
+            Assert.IsTrue(Afterfall.Domain.Vehicles.VehicleRules.SetDoor(state, view.Def, 0, false, game.Session.Player.Inventory).Ok);
+            yield return new WaitForSeconds(.8f);
+            Assert.Less(Quaternion.Angle(Quaternion.identity, door.localRotation), .1f);
+            Assert.IsTrue(hit.enabled && hit.gameObject.activeInHierarchy);
+            lod.ForceLOD(-1);
+        }
+
+        [UnityTest]
+        public IEnumerator QuitDuringTheLoadingScreenCannotStartAnotherWorld()
+        {
+            SceneManager.LoadScene(MainScene);
+            yield return null;
+            var app = Object.FindAnyObjectByType<GameBootstrap>();
+            app.StartNewGame(DifficultyPreset.Exploration, 4332);
+            app.SendMessage("OnApplicationQuit");
+            yield return null;
+            yield return null;
+            Assert.IsNull(app.Game);
+        }
+
+        [UnityTest]
+        public IEnumerator QuittingJoinsMapWorkersBeforeDestroyingTheWorld()
+        {
+            yield return StartGame(20261107, coast: true);
             var app = Object.FindAnyObjectByType<GameBootstrap>();
             var game = app.Game;
             Assert.IsFalse(game.Maps.WorkersStopped);
             // Invoke the same quit notification without terminating the test runner.
             app.SendMessage("OnApplicationQuit");
             Assert.IsFalse(game.Running);
+            Assert.IsFalse(game.TerrainTiles.enabled);
+            Assert.IsFalse(game.Chunks.enabled);
+            Assert.IsFalse(game.NavBaking);
+            yield return null;
+            yield return null;
             Assert.IsTrue(game.Maps.WorkersStopped);
             Assert.AreEqual(0, game.TerrainTiles.PaintingTiles);
             Assert.AreEqual(0, game.Session.World.Layout.PendingChunks);

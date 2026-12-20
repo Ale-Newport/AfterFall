@@ -118,22 +118,50 @@ namespace Afterfall.Domain.World
             public int Slot { get; }
             public bool OnDuty { get; internal set; } = true;
             public double HailedUntil { get; private set; }
-            public void HoldForDriver(double now) => HailedUntil = now + 12;
+            private const float Deceleration = 8f;
+            private double _hailSpeed;
+
+            public void HoldForDriver(double now)
+            {
+                if (now >= HailedUntil) _hailSpeed = Math.Min(8.8f, Speed);
+                HailedUntil = now + 12;
+            }
+
+            internal void BrakeForDriver(double now, double dt)
+            {
+                if (now >= HailedUntil || InJunction) return;
+                // Do not feed tiny rounding errors from the sampled route back into the next
+                // speed limit. Other traffic and red lights may still slow us down faster.
+                _hailSpeed = Math.Max(0, Math.Min(_hailSpeed, Speed) - Deceleration * dt);
+                Hold = Math.Max(Hold, 1 - _hailSpeed / 8.8);
+            }
+
             public float ToStop => (Route.StopMetres - Metres + Route.Length) % Route.Length;
             internal Car Leader;
             internal int CircuitId;
             internal double Cursor;
             public Stop[] Stops { get; internal set; } = Array.Empty<Stop>();
-            public bool InJunction
+            public bool InJunction => NearJunction(0);
+
+            // Include the other signals along an avenue. A driver must not promise a stop
+            // that would carry the car through a second crossing before the main lights.
+            public bool CanPullOver(float reactionSeconds = 0)
             {
-                get
-                {
-                    if (Vec3.DistanceXZ(Vehicle.Position, NorthbridgeJunction.Centre) < 14) return true;
-                    foreach (var mark in Stops)
-                        if ((Metres - mark.Metres + Route.Length) % Route.Length < 14f) return true;
-                    return false;
-                }
+                float v = Math.Min(8.8f, Speed);
+                return !NearJunction(v * (reactionSeconds + v / (2 * Deceleration)));
             }
+
+            private bool NearJunction(float ahead)
+            {
+                if (Vec3.DistanceXZ(Vehicle.Position, NorthbridgeJunction.Centre) < 14 + ahead) return true;
+                foreach (var mark in Stops)
+                {
+                    float since = (Metres - mark.Metres + Route.Length) % Route.Length;
+                    if (since < 14f || (ahead > 0 && Route.Length - since <= ahead)) return true;
+                }
+                return false;
+            }
+
             internal double Hold;
             public bool Braking => Hold > .07;
 

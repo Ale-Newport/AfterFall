@@ -182,7 +182,7 @@ namespace Afterfall.Presentation
             _v.Add(Matrix.MultiplyPoint3x4(p));
             _n.Add(Unit(Matrix.MultiplyVector(n), Vector3.up));
             _c.Add(c);
-            _uv.Add(Vector2.zero);
+            if (_hasUV) _uv.Add(Vector2.zero);
             return _v.Count - 1;
         }
 
@@ -196,6 +196,13 @@ namespace Afterfall.Presentation
         {
             Vector3 p0 = new Vector3(a.x, y0, a.z), p1 = new Vector3(b.x, y0, b.z), p2 = new Vector3(b.x, y1, b.z), p3 = new Vector3(a.x, y1, a.z);
             float len = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(b.x, 0f, b.z));
+            // Most street meshes never use UVs. If a facade follows untextured
+            // vertices, backfill once and keep the channel aligned from here on.
+            if (!_hasUV)
+            {
+                _hasUV = true;
+                while (_uv.Count < VertexCount) _uv.Add(Vector2.zero);
+            }
             int start = VertexCount;
             void Corner(Vector3 point, float u)
             {
@@ -208,7 +215,6 @@ namespace Afterfall.Presentation
             Corner(p3, u0);
             Vector3 n = Vector3.Cross(p1 - p0, p3 - p0);
             QuadIndices(start, Vector3.Dot(n, outward) < 0f);
-            _hasUV = true;
         }
 
         /// <summary>
@@ -556,6 +562,23 @@ namespace Afterfall.Presentation
                 else Triangle(start + tris[t], start + tris[t + 1], start + tris[t + 2]);
             }
             Matrix = saved;
+        }
+
+        // Mesh.Set* copies the data. Release the builder only after the upload, never
+        // while a worker is filling it. Keep unusually large blocks out of the cache.
+        internal void Recycle(ref int remainingBytes)
+        {
+            _v.Clear();
+            _n.Clear();
+            _c.Clear();
+            _t.Clear();
+            _uv.Clear();
+            _hasUV = false;
+            Matrix = Matrix4x4.identity;
+            Color = Color.white;
+            int bytes = 12 * (_v.Capacity + _n.Capacity) + 16 * _c.Capacity + 8 * _uv.Capacity + 4 * _t.Capacity;
+            if (bytes <= remainingBytes) remainingBytes -= bytes;
+            else _v.Capacity = _n.Capacity = _c.Capacity = _t.Capacity = _uv.Capacity = 0;
         }
 
         public Mesh Build(string name)

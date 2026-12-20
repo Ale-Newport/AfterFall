@@ -421,10 +421,11 @@ namespace Afterfall.Presentation
             speed *= _gc.Session.SpeedMultiplier;
             if (auto) speed = autoSpeed;
             Vector3 target = wish * speed;
-            float accel = _cc.isGrounded ? 14f : 3f;
+            // Ease into a stride over about 140 ms. Stops stay short enough for doorways.
+            float accel = !_cc.isGrounded ? 3f : !moving ? 11f : 7f;
             // Steps of its own are short and exact (they must end on the spot); the player's are eased.
             if (auto) _velocity = target;
-            else _velocity = Vector3.MoveTowards(_velocity, target, accel * speed * dt + 0.01f);
+            else _velocity = Vector3.MoveTowards(_velocity, target, accel * Mathf.Max(speed, 1f) * dt);
 
             if (_cc.isGrounded)
             {
@@ -450,7 +451,15 @@ namespace Afterfall.Presentation
                 if (face.sqrMagnitude > 0.04f)
                 {
                     float targetYaw = Quaternion.LookRotation(face).eulerAngles.y;
-                    _yaw = Mathf.MoveTowardsAngle(_yaw, targetYaw, 720f * dt);
+                    // Taper ordinary turns as the body lines up. Keep precise aiming and contacts responsive.
+                    bool directed = _aiming || auto || _gc.Build.IsPlacing || Time.time < _faceAimUntil || Time.time < _actFaceUntil;
+                    float step = 720f * dt;
+                    if (!directed)
+                    {
+                        float angle = Mathf.Abs(Mathf.DeltaAngle(_yaw, targetYaw));
+                        step = angle < .25f ? angle : Mathf.Min(510f * dt, angle * (1f - Mathf.Exp(-17f * dt)));
+                    }
+                    _yaw = Mathf.MoveTowardsAngle(_yaw, targetYaw, step);
                     transform.rotation = Quaternion.Euler(0, _yaw, 0);
                 }
             }

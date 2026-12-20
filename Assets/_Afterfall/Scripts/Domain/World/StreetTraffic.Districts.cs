@@ -285,8 +285,7 @@ namespace Afterfall.Domain.World
 
         private void LocalObstacles(Car car, Vec3 eye, double now, double dt)
         {
-            if (now < car.HailedUntil && !car.InJunction)
-                car.Hold = Math.Max(car.Hold, Math.Clamp(1 - (car.Speed - 8 * dt) / 8.8, 0, 1));
+            car.BrakeForDriver(now, dt);
             if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 250) return;
             car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
             foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f);

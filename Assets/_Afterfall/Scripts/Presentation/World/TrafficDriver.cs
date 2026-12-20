@@ -18,7 +18,7 @@ namespace Afterfall.Presentation
 
         public string Prompt(GameController gc)
         {
-            if (Car.InJunction)
+            if (!Car.CanPullOver())
                 return "Wait for the driver to clear the crossing";
             if (Ready(gc)) return "[E] Take the wheel";
             if (Car.HailedUntil > gc.Session.Now)

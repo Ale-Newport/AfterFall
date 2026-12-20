@@ -538,6 +538,53 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void SignalRespectsStoppingDistanceAtSecondaryLights()
+        {
+            var game = Start(true, true);
+            var traffic = game.Traffic;
+            game.Player.Position = game.World.Layout.Ground(1360, 6970);
+            for (int i = 0; i < 480; i++)
+            {
+                game.World.Clock.Advance(1d / 30);
+                traffic.Step(1d / 30);
+                foreach (var car in traffic.Cars)
+                {
+                    if (car.Speed < 5 || car.InJunction) continue;
+                    foreach (var mark in car.Stops)
+                    {
+                        float gap = (mark.Metres - car.Metres + car.Route.Length) % car.Route.Length;
+                        if (gap > 1) continue;
+                        game.Player.Position = car.Vehicle.Position + car.Forward * 8;
+                        Assert.IsFalse(car.CanPullOver());
+                        Assert.IsFalse(game.Vehicles.Hail(car).Ok);
+                        Assert.AreEqual(0, car.HailedUntil);
+                        return;
+                    }
+                }
+            }
+            Assert.Fail("No car approached a secondary stop line.");
+        }
+
+        [Test]
+        public void SignalledDriverHoldsStillAtVariableFrameRates()
+        {
+            var game = Start(true, true);
+            var car = game.Traffic.Cars[1];
+            game.Player.Position = car.Vehicle.Position + new Vec3(car.Forward.Z, 0, -car.Forward.X) * 3;
+            Assert.IsTrue(game.Vehicles.Hail(car).Ok);
+            var start = car.Vehicle.Position;
+            for (int i = 0; i < 480; i++)
+            {
+                double dt = i % 2 == 0 ? 1d / 90 : 1d / 180;
+                game.World.Clock.Advance(dt);
+                game.Traffic.Step(dt);
+                Assert.IsFalse(car.InJunction);
+                if (i > 144) Assert.Less(car.Speed, .1f);
+            }
+            Assert.That(Vec3.DistanceXZ(start, car.Vehicle.Position), Is.InRange(.1f, 4.9f));
+        }
+
+        [Test]
         public void FlagDownTakeWheelAndReloadWithoutRespawning()
         {
             var game = Start(true, true);

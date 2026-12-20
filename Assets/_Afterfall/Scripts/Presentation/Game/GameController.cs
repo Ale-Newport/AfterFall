@@ -356,6 +356,8 @@ namespace Afterfall.Presentation
         private int _integrationFrame = -1;
         private float _integrationMs;
 
+        internal float StreamingThisFrameMs => _integrationFrame == Time.frameCount ? _integrationMs : 0f;
+
         internal void RecordStreamingTime(float milliseconds)
         {
             if (_integrationFrame != Time.frameCount)
@@ -399,9 +401,22 @@ namespace Afterfall.Presentation
             return job;
         }
 
+        private bool _stopping;
+
         internal void FinishBackgroundWork()
         {
+            if (_stopping) return;
+            _stopping = true;
             Running = false;
+            // Loading, trips and the streaming components can queue work even while Running is
+            // false. Stop the producers first, including during a partial load or script reload.
+            StopAllCoroutines();
+            if (Chunks != null) Chunks.enabled = false;
+            if (TerrainTiles != null) TerrainTiles.enabled = false;
+            if (CityBuildings != null) CityBuildings.StopAllCoroutines();
+            if (_surface != null && _surface.navMeshData != null && NavBaking)
+                UnityEngine.AI.NavMeshBuilder.Cancel(_surface.navMeshData);
+            _navOp = null;
             Maps?.FinishRendering();
             if (TerrainTiles != null) TerrainTiles.FinishPainting();
             foreach (var job in _scenery)
@@ -425,7 +440,6 @@ namespace Afterfall.Presentation
             if (_surface != null)
             {
                 NavMeshData data = _surface.navMeshData;
-                if (data != null && NavBaking) UnityEngine.AI.NavMeshBuilder.Cancel(data);
                 _surface.RemoveData();
                 if (data != null) Destroy(data);
             }
@@ -529,8 +543,9 @@ namespace Afterfall.Presentation
         private void UpdateCursor()
         {
             bool free = Ui.AnyWindowOpen || CameraRig.TacticalActive || IsDead;
-            Cursor.lockState = free ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = free;
+            CursorLockMode mode = free ? CursorLockMode.None : CursorLockMode.Locked;
+            if (Cursor.lockState != mode) Cursor.lockState = mode;
+            if (Cursor.visible != free) Cursor.visible = free;
         }
 
         private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow;

@@ -88,18 +88,14 @@ namespace Afterfall.Presentation.UI
             PlayerState p = _gc.Session.Player;
             SurvivalState v = p.Vitals;
             ItemCatalog items = _gc.Session.Content.Items;
-            _health.Set(v.Health / v.MaxHealth, $"Health {v.Health:0}/{v.MaxHealth:0}{(WoundRules.IsBleeding(v) ? "  BLEEDING" : "")}");
-            _stamina.Set(v.Stamina / v.MaxStamina, $"Stamina {v.Stamina:0}");
-            _hunger.Set(v.Hunger / 100f, $"Food {v.Hunger:0}%{(v.Hunger < 20 ? "  STARVING" : "")}");
-            _thirst.Set(v.Thirst / 100f, $"Water {v.Thirst:0}%{(v.Thirst < 20 ? "  THIRSTY" : "")}");
-            SurvivalConfig sc = _gc.Session.Content.Survival;
-            bool cold = SurvivalRules.IsCold(v, sc);
-            string trend = p.FeltTemperatureC < sc.ComfortTemperatureC ? " cooling" : v.Warmth < 99.5f ? " warming" : "";
-            _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%{(v.Warmth <= 0f ? " FREEZING" : cold ? " COLD" : "")} · {p.FeltTemperatureC:0} °C{trend}");
-            _warmth.SetColor(cold ? ColdColor : WarmColor);
-            float carried = _gc.Session.CarriedWeight;
-            _carry.text = $"Carrying {carried:0.0} / {PlayerState.CarryMaxKg:0} kg{(carried > PlayerState.CarryComfortKg ? "  (encumbered)" : "")}";
-            UiKit.SetClass(_carry, "warn", carried > PlayerState.CarryComfortKg);
+            // Sample survival readouts at 10 Hz. Damage still updates immediately. Keep
+            // input feedback, interaction, crafting progress and the crosshair frame-synchronous.
+            if (Time.unscaledTime >= _readoutAt || _lastHealth != v.Health)
+            {
+                _readoutAt = Time.unscaledTime + .1f;
+                _lastHealth = v.Health;
+                RefreshReadouts(p, v);
+            }
             ItemDefinition eq = _gc.Session.EquippedItem;
             _equipped.text = eq == null ? "Bare hands" : $"In hand: {eq.Name}";
             if ((eq?.Id ?? "") != _equippedShown)
@@ -109,12 +105,6 @@ namespace Afterfall.Presentation.UI
             }
             // Icons are drawn on a worker thread at the start of a game; upload the finished ones a few per frame.
             ItemIcons.WarmUp(items, 4);
-
-            var clock = _gc.Session.World.Clock;
-            WeatherReadout weather = _gc.Session.WeatherNow;
-            GameSettings gs = _gc.Session.World.Settings;
-            string tag = gs.IsCreative() ? "CREATIVE  ·  " : gs.DeveloperTools ? "DEV TOOLS  ·  " : "";
-            _clock.text = $"{tag}{clock.FormatTime()}{(clock.IsNight ? " (night)" : "")}  ·  {WeatherTuning.Describe(weather.Kind)}{(weather.ColdSnap > 0.05f ? ", cold snap" : "")}  {weather.OutdoorC:0} °C";
 
             bool tactical = _gc.CameraRig.TacticalActive;
             bool windows = _ui.AnyWindowOpen;
@@ -151,7 +141,6 @@ namespace Afterfall.Presentation.UI
             else _mode.text = "";
             UiKit.Show(_mode, _mode.text.Length > 0);
 
-            _warnings.text = Warnings(v, carried);
             AudioDirector audio = _gc.Audio;
             bool caption = audio != null && Time.unscaledTime < audio.CaptionUntil && !string.IsNullOrEmpty(audio.Caption);
             _caption.text = caption ? audio.Caption : "";
@@ -229,6 +218,31 @@ namespace Afterfall.Presentation.UI
         private static readonly Color ColdColor = new Color(0.5f, 0.75f, 0.98f);
 
         private static void SetTone(VisualElement e, string tone) => UiKit.SetTone(e, tone);
+
+        private float _readoutAt, _lastHealth = -1;
+
+        private void RefreshReadouts(PlayerState p, SurvivalState v)
+        {
+            _health.Set(v.Health / v.MaxHealth, $"Health {v.Health:0}/{v.MaxHealth:0}{(WoundRules.IsBleeding(v) ? "  BLEEDING" : "")}");
+            _stamina.Set(v.Stamina / v.MaxStamina, $"Stamina {v.Stamina:0}");
+            _hunger.Set(v.Hunger / 100f, $"Food {v.Hunger:0}%{(v.Hunger < 20 ? "  STARVING" : "")}");
+            _thirst.Set(v.Thirst / 100f, $"Water {v.Thirst:0}%{(v.Thirst < 20 ? "  THIRSTY" : "")}");
+            SurvivalConfig sc = _gc.Session.Content.Survival;
+            bool cold = SurvivalRules.IsCold(v, sc);
+            string trend = p.FeltTemperatureC < sc.ComfortTemperatureC ? " cooling" : v.Warmth < 99.5f ? " warming" : "";
+            _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%{(v.Warmth <= 0f ? " FREEZING" : cold ? " COLD" : "")} · {p.FeltTemperatureC:0} °C{trend}");
+            _warmth.SetColor(cold ? ColdColor : WarmColor);
+            float carried = _gc.Session.CarriedWeight;
+            _carry.text = $"Carrying {carried:0.0} / {PlayerState.CarryMaxKg:0} kg{(carried > PlayerState.CarryComfortKg ? "  (encumbered)" : "")}";
+            UiKit.SetClass(_carry, "warn", carried > PlayerState.CarryComfortKg);
+            var clock = _gc.Session.World.Clock;
+            WeatherReadout weather = _gc.Session.WeatherNow;
+            GameSettings gs = _gc.Session.World.Settings;
+            string tag = gs.IsCreative() ? "CREATIVE  ·  " : gs.DeveloperTools ? "DEV TOOLS  ·  " : "";
+            _clock.text = $"{tag}{clock.FormatTime()}{(clock.IsNight ? " (night)" : "")}  ·  {WeatherTuning.Describe(weather.Kind)}{(weather.ColdSnap > 0.05f ? ", cold snap" : "")}  {weather.OutdoorC:0} °C";
+
+            _warnings.text = Warnings(v, carried);
+        }
 
         private string Warnings(SurvivalState v, float carried)
         {

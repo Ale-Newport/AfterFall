@@ -1494,18 +1494,20 @@ namespace Afterfall.Presentation
 
         private List<float> _wallFrames;
         private double _lastWallFrame, _lateFrame;
-        private float _longestUpdate, _longestRemainder;
+        private float _longestUpdate, _longestRemainder, _peakStreaming;
 
         private void LateUpdate()
         {
-            if (_wallFrames != null) _lateFrame = Time.realtimeSinceStartupAsDouble;
+            if (_wallFrames == null) return;
+            _lateFrame = Time.realtimeSinceStartupAsDouble;
+            if (_boot.Game != null) _peakStreaming = Mathf.Max(_peakStreaming, _boot.Game.StreamingThisFrameMs);
         }
 
         private void BeginFrameSample(List<float> samples)
         {
             _wallFrames = samples;
             _lastWallFrame = double.NaN;
-            _longestUpdate = _longestRemainder = 0;
+            _longestUpdate = _longestRemainder = _peakStreaming = 0;
         }
 
         private void Update()
@@ -1532,6 +1534,7 @@ namespace Afterfall.Presentation
             using var triangles = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
             using var gcAlloc = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
             using var gfx = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "Gfx Used Memory");
+            int collections = GC.CollectionCount(0);
             long allocatedBefore = GC.GetAllocatedBytesForCurrentThread();
             float start = Time.realtimeSinceStartup, end = start + seconds;
             BeginFrameSample(ms);
@@ -1548,15 +1551,18 @@ namespace Afterfall.Presentation
                 }
             }
             _wallFrames = null;
+            int collected = GC.CollectionCount(0) - collections;
+            double frameEnd = Time.realtimeSinceStartupAsDouble;
             ms.Sort();
             if (ms.Count == 0) yield break;
             Line($"Frame peaks at {label} · Update to LateUpdate {_longestUpdate:F2} ms, LateUpdate to next Update {_longestRemainder:F2} ms");
             // Each interval spans two Update calls, including frames spent waiting on the render thread.
-            float fps = ms.Count / Mathf.Max(0.001f, Time.realtimeSinceStartup - start);
+            float fps = ms.Count / Mathf.Max(0.001f, (float)frameEnd - start);
             Line($"Wall frame time at {label}: avg {ms.Average():0.0} ms, p95 {ms[(int)(ms.Count * 0.95f)]:0.0} ms, p50 {ms[ms.Count / 2]:0.0} ms, p99 {ms[(int)(ms.Count * 0.99f)]:0.0} ms, worst {ms[ms.Count - 1]:0.0} ms over {ms.Count} frames ({fps:0} fps by the clock)");
             string Counter(Unity.Profiling.ProfilerRecorder counter) => counter.Valid && counter.Count > 0 ? counter.LastValue.ToString() : "unavailable";
             long mainBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
             string allocation = mainBytes > 0 ? $"{mainBytes / Mathf.Max(1, ms.Count)} bytes/frame" : "unavailable";
+            Line($"Frame budgets at {label}: over 16.67 ms {ms.Count(x => x > 1000f / 60)}, over 25 ms {ms.Count(x => x > 25)}, over 50 ms {ms.Count(x => x > 50)}, collections {collected}, peak scenery {_peakStreaming:F2} ms, peak GPU {(gpu.Count > 0 ? gpu.Max().ToString("F2") : "unavailable")} ms");
             ulong textureBytes = Texture.currentTextureMemory;
             long driverBytes = UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver();
             string driver = driverBytes > 0 ? $"{driverBytes / 1048576} MiB" : "unavailable";

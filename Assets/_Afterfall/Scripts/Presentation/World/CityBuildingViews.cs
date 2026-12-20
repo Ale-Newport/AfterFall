@@ -131,7 +131,9 @@ namespace Afterfall.Presentation
                     if (e.Root != null && !e.Leaving && Step(e)) break;
             }
 
-            if (_scan <= 0f)
+            // A finished floor and a block scan can otherwise consume two full slices.
+            if (_scan <= 0f && (_scan <= -.05f ||
+                _gc.StreamingThisFrameMs + (Time.realtimeSinceStartupAsDouble - started) * 1000 < SliceBudgetMs))
             {
                 _scan = 0.25f;
                 Scan(me);

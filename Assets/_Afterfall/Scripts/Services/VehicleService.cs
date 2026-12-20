@@ -87,7 +87,7 @@ namespace Afterfall.Services
             if (Player.InVehicle || Player.Vitals.IsDead) return OpResult.Fail("busy", "You cannot signal a car now.");
             var d = Player.Position - car.Vehicle.Position;
             if (d.Magnitude > HailRange) return OpResult.Fail("too_far", "Move closer to the car.");
-            if (car.InJunction)
+            if (!car.CanPullOver())
                 return OpResult.Fail("crossing", "Wait for the car to clear the crossing.");
             car.HoldForDriver(_s.Now);
             return OpResult.Success("The driver is stopping. Approach the car and press E to take the wheel.");

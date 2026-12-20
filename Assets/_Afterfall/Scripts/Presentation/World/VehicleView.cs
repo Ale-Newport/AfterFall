@@ -182,6 +182,20 @@ namespace Afterfall.Presentation
             _obstacle.carving = true;
             _obstacle.carveOnlyStationary = true;
 
+            // The door hitboxes are children of the model. Select the renderers only,
+            // keeping all contacts, wheel physics, lights and tow connections live.
+            if (Def.Category != VehicleCategory.Atv && _gc.Session.World.Settings.HasHillside())
+            {
+                var near = model.GetComponentsInChildren<MeshRenderer>(true);
+                Mesh hull = MeshFactory.DistantCar(m, Def.Category == VehicleCategory.Pickup, paint,
+                    Def.WheelRadius, Def.WheelHalfTrack, Def.WheelFrontZ, Def.WheelRearZ);
+                var far = Shapes.Mesh(transform, "Distant body", hull, PaintMat, Vector3.zero, null, false);
+                var lod = gameObject.AddComponent<LODGroup>();
+                lod.SetLODs(new[] { new LOD(.058f, near), new LOD(0, new Renderer[] { far.GetComponent<Renderer>() }) });
+                lod.localReferencePoint = hull.bounds.center;
+                lod.size = Def.SizeZ;
+            }
+
             _colliders = GetComponentsInChildren<Collider>(true);
             Shapes.SetLayerRecursive(gameObject, Layers.Vehicle);
             _lastPos = transform.position;
@@ -262,6 +276,7 @@ namespace Afterfall.Presentation
                 bool open = (v.DoorsOpen & (1 << i)) != 0 || (i == 0 && _doorHold > 0f);
                 // Doors ease open and swing shut a little faster, as a pushed door does.
                 float target = open ? DoorOpenDegrees : 0f;
+                if (_doorAngles[i] == target) continue;
                 float speed = open ? 150f : 230f;
                 _doorAngles[i] = Mathf.MoveTowards(_doorAngles[i], target, speed * dt * (0.35f + 0.65f * Mathf.Sin(Mathf.Clamp01(Mathf.Abs(_doorAngles[i] - target) / DoorOpenDegrees + 0.15f) * Mathf.PI * 0.5f)));
                 _doors[i].localRotation = Quaternion.Euler(0f, -_doorSides[i] * _doorAngles[i], 0f);
@@ -416,7 +431,7 @@ namespace Afterfall.Presentation
 
         private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)
         {
-            if (panel == null) return;
+            if (panel == null || angle == target) return;
             angle = Mathf.MoveTowards(angle, target, speed * dt);
             panel.localRotation = Quaternion.Euler(angle, 0f, 0f);
         }

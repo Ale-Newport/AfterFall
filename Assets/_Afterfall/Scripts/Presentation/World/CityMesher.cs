@@ -94,6 +94,19 @@ namespace Afterfall.Presentation
                 }
             }
 
+            internal void Recycle()
+            {
+                int remaining = 8 * 1024 * 1024;
+                foreach (var b in _parts.Values) b.Recycle(ref remaining);
+                foreach (var pair in _trim.Values)
+                {
+                    pair.Close.Recycle(ref remaining);
+                    pair.Far.Recycle(ref remaining);
+                }
+                Seats.Clear();
+                Matrix = Matrix4x4.identity;
+            }
+
             public void Spawn(Transform parent, string name, bool shadows)
             {
                 foreach (var pair in _trim.Values)
@@ -104,7 +117,9 @@ namespace Afterfall.Presentation
                     var close = pair.Close.Build("Facade details");
                     var near = Shapes.Mesh(cell.transform, "Facade details", close, Wood, Vector3.zero).GetComponent<Renderer>();
                     var group = cell.AddComponent<LODGroup>();
-                    var high = new LOD(.4f, new Renderer[] { near });
+                    // Reduce tiny trim before it aliases at street level. The cell still draws
+                    // its broad accents, roofline, façade, entrances and street furniture.
+                    var high = new LOD(.68f, new Renderer[] { near });
                     if (pair.Far.VertexCount > 0)
                     {
                         var far = Shapes.Mesh(cell.transform, "Rooflines and awnings", pair.Far.Build("Distant trim"),
@@ -130,10 +145,12 @@ namespace Afterfall.Presentation
         /// <paramref name="exclude"/> (plan ids) are left out: they stand there for real, built with their
         /// insides. Geometry only, safe on a worker thread.
         /// </summary>
-        public static Prepared PrepareDetailed(ChunkContent c, HashSet<string> exclude = null)
+        public static Prepared PrepareDetailed(ChunkContent c, HashSet<string> exclude = null) =>
+            PrepareDetailed(c, exclude, new Kit());
+
+        internal static Prepared PrepareDetailed(ChunkContent c, HashSet<string> exclude, Kit kit)
         {
-            var prep = new Prepared { Kit = new Kit(), Origin = new Vector3(c.MinX, 0f, c.MinZ), Name = $"City {c.X},{c.Z}" };
-            Kit kit = prep.Kit;
+            var prep = new Prepared { Kit = kit, Origin = new Vector3(c.MinX, 0f, c.MinZ), Name = $"City {c.X},{c.Z}" };
             foreach (PropPlacement p in c.Blocks)
             {
                 if (!BuildingPlans.IsCityBlock(p.Kind)) continue;
@@ -498,10 +515,11 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The chunk's buildings as plain boxes in one mesh, for the skyline far away (worker thread): the real buildings' sizes.</summary>
-        public static Prepared PrepareSkyline(ChunkContent c)
+        public static Prepared PrepareSkyline(ChunkContent c) => PrepareSkyline(c, new MeshBuilder());
+
+        internal static Prepared PrepareSkyline(ChunkContent c, MeshBuilder mb)
         {
-            var prep = new Prepared { Sky = new MeshBuilder(), Origin = new Vector3(c.MinX, 0f, c.MinZ), Name = $"Skyline {c.X},{c.Z}" };
-            MeshBuilder mb = prep.Sky;
+            var prep = new Prepared { Sky = mb, Origin = new Vector3(c.MinX, 0f, c.MinZ), Name = $"Skyline {c.X},{c.Z}" };
             foreach (PropPlacement p in c.Blocks)
             {
                 if (!BuildingPlans.IsCityBlock(p.Kind)) continue;

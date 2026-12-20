@@ -19,6 +19,8 @@ namespace Afterfall.Presentation
         private GameController _gc;
         private Vector3 _lastPos;
         private float _speed;
+        private float _poseTime, _poseDistance;
+        private int _posePeriod;
 
         public bool HoldToInteract => false;
         public bool PrimaryHarvests => false;
@@ -195,7 +197,20 @@ namespace Afterfall.Presentation
             Vector3 pos = transform.position;
             _speed = Mathf.Lerp(_speed, new Vector3(pos.x - _lastPos.x, 0, pos.z - _lastPos.z).magnitude / dt, dt * 8f);
             _lastPos = pos;
-            Rig.Animate(_speed, c.Activity == ColonistActivity.Resting, true, dt);
+            // Navigation, targeting and interaction still update above on every frame.
+            // Stagger the cost of retargeting the skeleton. Preserve distance through skipped poses.
+            // WorldSync creates the first survivors one frame before the camera.
+            var camera = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
+            float range = camera != null ? (camera.transform.position - pos).sqrMagnitude : 0f;
+            int period = range < 22 * 22 ? 1 : range < 52 * 52 ? 2 : range < 100 * 100 ? 4 : 6;
+            if (c.Activity == ColonistActivity.Working) period = 1;
+            _poseDistance += _speed * dt;
+            _poseTime += dt;
+            if (period == _posePeriod && (Time.frameCount + Id.Value) % period != 0 &&
+                _poseTime < (period == 2 ? .034f : .067f)) return;
+            _posePeriod = period;
+            Rig.Animate(_poseDistance / _poseTime, c.Activity == ColonistActivity.Resting, true, _poseTime);
+            _poseTime = _poseDistance = 0;
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();
         }
 

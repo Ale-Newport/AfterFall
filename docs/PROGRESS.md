@@ -1,5 +1,13 @@
 # Progress log
 
+## December 20, 2026 · Northbridge frame times and character movement
+
+The survivor shifts less weight at rest, swings the arms less, eases into ordinary turns and takes longer strides at a sprint. The [movement checks](TESTING.md#kessel-coast-and-native-player) sample a complete standing loop and a ten-second pavement shot. Side-to-side chest motion dropped from ±2.3 cm to ±0.9 cm. Directed interactions and travel speeds are unchanged.
+
+The city reuses mesh buffers and skips texture coordinates on plain surfaces. Nearby buildings and cars retain their detailed models. Distant character poses are staggered and props now use the time left after navigation and ground uploads. Drivers check stopping distance at secondary lights before accepting a signal. The [measurements](performance/BENCHMARKS.md#northbridge-frame-times-and-character-movement) include short and sustained samples. The twenty-second windows peaked at 16.3 ms on the avenue and 31.3 ms in the market. Some frames still exceed the 60 Hz budget.
+
+All 530 .NET, 35 coastal EditMode and 30 PlayMode tests passed. Shutdown now stops new work during a partial load and cancels outstanding NavMesh updates. The native game closed without thread or temporary allocator diagnostics. The macOS Editor still printed the Mono message, including in all four package-free control runs.
+
 ## December 20, 2026 · Recruiting pedestrians in Kessel Coast
 
 All 1,510 walkers now accept the same invitation rules. On foot, aim at a pedestrian within four metres and press **E**. A free bedroll and the requested supplies let them join. A declined offer leaves the supplies with the player. Walkers can finish crossing before stopping to talk. The 1,468 local walkers keep their route keys until acceptance, when the settlement takes over their identities. The [coverage checks](world/COVERAGE.md) include all 38 pavement survivors and four central walkers.
