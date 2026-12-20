@@ -61,12 +61,34 @@ def house_address(folder):
 
 
 if metro:
+    if (runs / "city/at_wheel.png").is_file():
+        parts.append(
+            '<h2>Semáforos y pasos de cebra</h2><p><a href="Northbridge.html#semaforos">'
+            'Ver el ciclo en el cruce</a>. Las dos avenidas se alternan. Los peatones '
+            'inician el cruce con los cuatro accesos en rojo.</p><section>'
+        )
+        for view, caption in [
+            ("green", "Verde · Avance por la avenida"),
+            ("amber", "Ámbar · Fin de la fase de paso"),
+            ("red", "Rojo · Espera detrás de la línea"),
+            ("walk", "Paso de peatones · Tráfico detenido"),
+        ]:
+            capture(runs / "city", view, caption)
+        parts.append(
+            '</section><h2>Al volante</h2><p>Apunta al coche y pulsa <b>E</b> para pedir al conductor '
+            'que pare. Acércate con el coche detenido y pulsa <b>E</b> para conducir. '
+            'Al guardar la partida, el coche conserva su identidad.</p><section>'
+        )
+        capture(runs / "city", "commute", "Vehículo en circulación")
+        capture(runs / "city", "at_wheel", "Vehículo bajo control del jugador")
+        parts.append("</section>")
     if (runs / "city/junction.png").is_file():
         parts.append(
             '<h2>Un paseo por el centro</h2><p><a href="Northbridge.html#trafico">Ver coches y peatones en el mapa</a></p><section>'
         )
         capture(runs / "city", "junction", "Cruce de Northbridge")
-        capture(runs / "city", "commute", "Tráfico de la mañana")
+        if not (runs / "city/at_wheel.png").is_file():
+            capture(runs / "city", "commute", "Tráfico de la mañana")
         parts.append("</section>")
     market = (runs / "city/market.png").is_file()
     if market:

@@ -24,6 +24,13 @@ namespace Afterfall.Presentation
         private static TerrainLayer[] _layers, _basinLayers, _cityLayers, _regionCityLayers;
         private const int PavingLayer = TerrainSurfaces.Count, RoadPaintLayer = PavingLayer + 1;
         private static Task<LayerPixels[]> _pendingLayers;
+
+        internal static Task FinishWarmup()
+        {
+            Task running = _pendingLayers;
+            _pendingLayers = null;
+            return running ?? Task.CompletedTask;
+        }
         private static Material _terrainMaterial, _waterMaterial;
         private static Texture2D _ripples;
 

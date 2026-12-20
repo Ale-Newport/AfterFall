@@ -29,6 +29,18 @@ namespace Afterfall.Services
         private Task<RoadNetwork> _building;
         private int _buildingVersion = -1, _networkVersion = -1;
         private Task<RoadRoute> _routing;
+        private bool _shutdown;
+
+        /// <summary>Finish both independent CPU jobs before the session or its assembly goes away.</summary>
+        public void Shutdown()
+        {
+            if (_shutdown) return;
+            _shutdown = true;
+            Task build = _building, route = _routing;
+            _building = null;
+            _routing = null;
+            Task.WhenAll(build ?? Task.CompletedTask, route ?? Task.CompletedTask).GetAwaiter().GetResult();
+        }
         private int _waypointVersion = -1, _hint;
         private float _sinceBuild, _strayFor;
         private bool _replan;
@@ -63,6 +75,7 @@ namespace Afterfall.Services
         /// <summary>Called every frame with the survivor's position and the real time step.</summary>
         public void Update(Vec3 survivor, float dt)
         {
+            if (_shutdown) return;
             MapNavigation nav = _session.World.Navigation;
             WorldLayout layout = _session.World.Layout;
             _sinceBuild += dt;
@@ -75,7 +88,8 @@ namespace Afterfall.Services
                 int major = layout.FixedRoadCount;
                 _buildingVersion = layout.ChunkVersion;
                 _sinceBuild = 0f;
-                _building = Task.Factory.StartNew(() => RoadNetwork.Build(roads, major), TaskCreationOptions.LongRunning);
+                _building = Task.Factory.StartNew(() => RoadNetwork.Build(roads, major),
+                    System.Threading.CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             }
             if (!nav.HasWaypoint)
             {
@@ -114,7 +128,8 @@ namespace Afterfall.Services
                 _strayFor = 0f;
                 RoadNetwork network = Network;
                 Vec3 to = nav.Waypoint;
-                _routing = Task.Factory.StartNew(() => network.Route(survivor, to), TaskCreationOptions.LongRunning);
+                _routing = Task.Factory.StartNew(() => network.Route(survivor, to),
+                    System.Threading.CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
             }
             if (_routing != null && _routing.IsCompleted)
             {

@@ -50,7 +50,7 @@ namespace Afterfall.Services
             Machines = new MachineSystem(World, Content, Events, Tech);
             Zombies = new ZombieSystem(World, Content, Events);
             Threats = new ThreatDirector(World, Content, Events, Zombies);
-            Colony = new ColonySystem(World, Content, Events, Construction);
+            Colony = new ColonySystem(World, Content, Events, Construction) { CrossingClear = Traffic.CrossingClear };
             Colony.SettlementPowered = SettlementPowered;
             City = new CityInteriors(this);
             Routes = new RoutePlanner(this);

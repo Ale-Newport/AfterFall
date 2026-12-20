@@ -154,12 +154,14 @@ internal static class CoastSurvey
             }
             return new { mode = line.From.Mode, from = line.From.Name, to = line.To.Name, phase = line.Phase, points };
         }).ToList();
-        // Export each shared circuit once. Playback follows the unobstructed timetable.
+        // Export the same traffic simulation used by the game. Keep the shared curves for geometry checks.
         var settings = new GameSettings();
         var state = new WorldState(seed, settings, new SimulationClock(settings.DayLengthMinutes * 60.0),
             new IdAllocator(), world.Size)
         { Layout = world };
-        var commuters = new StreetTraffic(state).Cars;
+        state.Player = new PlayerState { Position = new Vec3(1465, 0, 7069) };
+        var fleet = new StreetTraffic(state);
+        var commuters = fleet.Cars;
         var local = commuters.GroupBy(car => car.Route).Select(group =>
         {
             var period = group.Key.Period;
@@ -171,8 +173,41 @@ internal static class CoastSurvey
             });
             return new { period, points = samples, cars = group.Select(c => new object[] { c.Phase, c.Vehicle.DefId, c.Vehicle.Paint }) };
         });
-        var totals = new { seed, commuters = commuters.Count, walkers = walks.Count, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
-        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours, local, walks, bays }));
+        var crossings = new List<float[]>();
+        var clocks = new List<int[]>();
+        var frames = new List<int[]>();
+        const int hz = 4;
+        if (commuters.Count > 0)
+        {
+            for (int arm = 0; arm < 4; arm++)
+            {
+                var pole = NorthbridgeJunction.Point(arm, 10, -6.62f);
+                var a = NorthbridgeJunction.Pavement(arm, false);
+                var b = NorthbridgeJunction.Pavement(arm, true);
+                crossings.Add(new[] { pole.X, pole.Z, a.X, a.Z, b.X, b.Z });
+            }
+            for (int t = 0; t <= NorthbridgeJunction.Cycle * 4 * hz; t++)
+            {
+                double now = state.Clock.ElapsedSeconds;
+                clocks.Add(new[] { (int)NorthbridgeJunction.Signal(0, now), (int)NorthbridgeJunction.Signal(1, now),
+                    NorthbridgeJunction.Walk(now) ? 1 : NorthbridgeJunction.Clearing(now) ? 2 : 0 });
+                var sample = new int[commuters.Count * 3];
+                foreach (var car in commuters)
+                {
+                    int i = car.Slot * 3;
+                    var vehicle = car.Vehicle;
+                    sample[i] = (int)Math.Round(vehicle.Position.X * 100);
+                    sample[i + 1] = (int)Math.Round(vehicle.Position.Z * 100);
+                    sample[i + 2] = (int)Math.Round(vehicle.Yaw);
+                }
+                frames.Add(sample);
+                state.Clock.Advance(1d / hz);
+                fleet.Step(1d / hz);
+            }
+        }
+        var playback = new { hz, crossings, clocks, frames, cycle = NorthbridgeJunction.Cycle };
+        var totals = new { seed, commuters = commuters.Count, walkers = walks.Count + crossings.Count, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
+        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours, local, walks, bays, playback }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(dir, "counts.json"), counts);

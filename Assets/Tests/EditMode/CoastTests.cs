@@ -197,6 +197,115 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void SignalsHoldAllFourApproachesAndLetPedestriansClearTheRoad()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            game.Player.Position = w.Layout.Ground(1379, 6956);
+            game.Streaming.Warm(game.Player.Position);
+            var walkers = w.Colonists.Values.Where(c => NorthbridgeJunction.Crossing(c.SeedKey) >= 0).ToArray();
+            Assert.AreEqual(4, walkers.Length);
+            var origin = walkers.Select(c => c.Position).ToArray();
+            var stopped = new HashSet<int>();
+            var passed = new HashSet<int>();
+            var cars = game.Traffic.Cars;
+            var previous = new float[cars.Count];
+            for (int tick = 0; tick < 960; tick++)
+            {
+                for (int i = 0; i < cars.Count; i++) previous[i] = cars[i].ToStop;
+                w.Clock.Advance(.25);
+                game.Colony.Tick(.25);
+                game.Traffic.Step(.25);
+                double now = game.Now;
+                for (int i = 0; i < cars.Count; i++)
+                {
+                    var c = cars[i];
+                    int arm = c.Route.Arm;
+                    if (arm < 0) continue;
+                    var light = NorthbridgeJunction.Signal(arm, now);
+                    if (previous[i] < 4 && c.ToStop > 10)
+                    {
+                        Assert.AreEqual(NorthbridgeJunction.Light.Green, light, $"arm {arm} at {now}");
+                        passed.Add(arm);
+                    }
+                    if (c.ToStop < .2f && c.Speed < .1f && light == NorthbridgeJunction.Light.Red) stopped.Add(arm);
+                    if (NorthbridgeJunction.Walk(now))
+                    {
+                        Assert.AreEqual(NorthbridgeJunction.Light.Red, light);
+                        Assert.Greater(Vec3.DistanceXZ(c.Vehicle.Position, NorthbridgeJunction.Centre), 13f);
+                    }
+                }
+                for (int i = 0; i < walkers.Length; i++)
+                {
+                    float d = Vec3.DistanceXZ(origin[i], walkers[i].Position);
+                    if (now < 36) Assert.Less(d, .1f);
+                    if (now == 48) Assert.Greater(d, 11.5f);
+                    if (now == 96) Assert.Less(d, .6f);
+                }
+            }
+            Assert.AreEqual(4, stopped.Count);
+            Assert.AreEqual(4, passed.Count);
+        }
+
+        [Test]
+        public void CrossingRemainsClearWhenArrivingFromAnUnloadedDistrict()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            game.Player.Position = w.Layout.Ground(952, 3657);
+            for (int tick = 0; tick < 960; tick++)
+            {
+                w.Clock.Advance(.125);
+                game.Traffic.Step(.125);
+                if (NorthbridgeJunction.Walk(game.Now))
+                    foreach (var car in game.Traffic.Cars)
+                        Assert.Greater(Vec3.DistanceXZ(car.Vehicle.Position, NorthbridgeJunction.Centre), 13f);
+                if (tick == 670) game.Player.Position = w.Layout.Ground(1379, 6956);
+            }
+        }
+
+        [Test]
+        public void FlagDownTakeWheelAndReloadWithoutRespawning()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            var traffic = game.Traffic;
+            var car = traffic.Cars[1];
+            Assert.IsFalse(game.Vehicles.Hail(car).Ok);
+            game.Player.Position = car.Vehicle.Position + car.Forward * 8;
+            Assert.IsTrue(game.Vehicles.Hail(car).Ok);
+            Assert.IsFalse(game.Vehicles.TakeWheel(car).Ok);
+            for (int i = 0; i < 16; i++)
+            {
+                w.Clock.Advance(.125);
+                traffic.Step(.125);
+            }
+            Assert.Less(car.Speed, .1f);
+            game.Player.Position = car.Vehicle.Position + new Vec3(1.6f, 0, 0);
+            Assert.IsTrue(game.Vehicles.TakeWheel(car).Ok);
+            var v = game.Vehicles.Current;
+            Assert.AreEqual(car.Vehicle.SeedKey, v.SeedKey);
+            Assert.AreEqual(car.Vehicle.Paint, v.Paint);
+            Assert.IsTrue(v.EngineOn && v.KeyInIgnition && v.Fuel > 0 && v.Storage != null);
+            Assert.IsFalse(game.Vehicles.TakeWheel(car).Ok);
+            Assert.AreEqual(47, traffic.Cars.Count);
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "driving", 1), TestSupport.Content, warnings);
+            var resumed = new GameSession(TestSupport.Content, loaded);
+            Assert.IsEmpty(warnings);
+            Assert.AreEqual(v.Id, resumed.Vehicles.Current.Id);
+            Assert.AreEqual(1, loaded.Vehicles.Values.Count(c => c.SeedKey == v.SeedKey));
+            Assert.IsFalse(resumed.Traffic.Cars.Any(c => c.Vehicle.SeedKey == v.SeedKey));
+            Assert.IsTrue(resumed.Vehicles.Exit().Ok);
+            Assert.IsTrue(resumed.Vehicles.Enter(v.Id).Ok);
+            Assert.IsTrue(resumed.Vehicles.ToggleEngine().Ok);
+            // Removal splices the remaining cars together, including the loop seam.
+            loaded.Clock.Advance(.25);
+            resumed.Traffic.Step(.25);
+            Assert.AreEqual(47, resumed.Traffic.Cars.Count);
+        }
+
+        [Test]
         public void CommutersYieldQueueAndResumeAcrossSave()
         {
             var game = Start(true, true);

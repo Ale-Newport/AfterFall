@@ -150,6 +150,20 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Planner_ShutdownJoinsInFlightBuildWithoutPublishingItOrStartingAnother()
+        {
+            var s = TestSupport.NewSession();
+            Assert.IsTrue(s.SetWaypoint(s.World.Layout.Pois[0].Center, "Destination").Ok);
+            s.Routes.Update(s.Player.Position, .1f);
+            int planned = s.Routes.Planned;
+            s.Routes.Shutdown();
+            s.Routes.Update(s.Player.Position, 30f);
+            s.Routes.Shutdown();
+            Assert.IsFalse(s.Routes.Planning);
+            Assert.AreEqual(planned, s.Routes.Planned);
+        }
+
+        [Test]
         public void Planner_FollowsTheSurvivor_AndPlansAgainWhenTheyStray()
         {
             GameSession s = TestSupport.NewSession();

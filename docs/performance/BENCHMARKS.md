@@ -1,5 +1,26 @@
 # Reconstruction benchmarks
 
+## Northbridge crossings and driving
+
+December 20, 2026. Comparison with the preceding street traffic package at the central avenue camera, before any interaction. Both used the same coast3 seed 20261107, 1920 × 1080, Unity 6000.3.28f1 IL2CPP macOS player, M2 Max, Metal and three player workers. Each sample covers four seconds. The signals sample predates the final change to background job shutdown.
+
+| Package | Frames | Mean ms | P95 ms | P99 ms | Peak ms | GPU ms at end | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Street traffic | 479 | 8.4 | 9.4 | 9.5 | 14.1 | 5.96 | 364 |
+| Signals | 468 | 8.5 | 9.4 | 13.7 | 21.8 | 6.17 | 365 |
+
+P95 held steady, P99 rose 4.2 ms and the active agent count rose from 37 to 41. The sample does not measure long-session performance. Thirteen of 15 nearby walkers moved more than a metre and eight of 12 nearby cars moved over five metres during the motion check. Stops and queues are expected. The later market sample follows the handover and is no longer at the same simulation time as the previous package.
+
+The [additional tour stage](../TESTING.md#kessel-coast-and-native-player) observed green, amber, a stopped car on red and the pedestrian phase. All four crossing agents travelled over ten metres on the NavMesh. The scripted interaction stopped a commuter from 8.6 m/s, left 47 in circulation and drove 8.4 m with the player vehicle physics. The tour calls the interaction handler and supplies driving input programmatically. It does not test manual aiming. Separate tests check all approaches for five cycles, travel from outside the district and vehicle identity after reloading.
+
+The companion runs reached all 98,824 room targets through 8,316 entrances and hit 130,539 furniture colliders from use points. The fleet check observed all four service types. Passenger and freight checks reached Northbridge by bus, Kesselmouth by ferry, Greater Millbrook by train and Gullhaven by air. The trip overlapped a build and is excluded from timing comparisons.
+
+### Shutdown controls with signals
+
+Route planning, creative entrance selection, surface pixel generation, icon drawing and terrain preparation now finish before session or menu teardown. A regression test closes the planner during a network build. With these changes the build, coast EditMode and PlayMode logs still contained two, one and three premature thread finalization notices respectively. No JobTempAlloc or unfreed TLS diagnostics appeared. The native neighbourhood player recorded zero thread notices.
+
+The [empty project control](../../tools/check-unity-exit.sh) on macOS 27.2.1 arm64 reproduced counts of 1, 3, 1 and 1 on 6000.3.28f1 for cold, three workers, zero workers and headless. A non-batch launch with zero workers and the managed debugger disabled also emitted one. With incremental GC off in a separate empty control, a default debugger launch and a headless launch with the managed debugger disabled each emitted one. All seven processes returned zero. These observations agree with the [native thread sample](#macos-editor-shutdown). The Editor issue remains open.
+
 ## Northbridge street traffic
 
 December 20, 2026. The reference is the markets release. Both runs used seed 20261107, coast3, the [same scripted stops and cameras](../TESTING.md#kessel-coast-and-native-player), a locally signed Unity 6000.3.28f1 IL2CPP player, Apple M2 Max, Metal, three player workers and 1920 × 1080. Each timing window lasted four seconds.

@@ -382,7 +382,7 @@ run_coast_check() {
         -screen-width 1920 -screen-height 1080 -logFile "$PWD/Logs/coast/$name.log"
 }
 run_coast_check before -afterfall-tour-coast -afterfall-tour-neighbourhood -afterfall-tour-coast2
-run_coast_check city -afterfall-tour-coast -afterfall-tour-neighbourhood
+run_coast_check city -afterfall-tour-coast -afterfall-tour-neighbourhood -afterfall-tour-signals
 run_coast_check trip -afterfall-tour-coast -afterfall-tour-services
 run_coast_check fit -afterfall-tour-coast -afterfall-tour-fittings
 run_coast_check rooms -afterfall-tour-coast -afterfall-tour-rooms
@@ -400,6 +400,8 @@ On macOS the unattended Editor checks in `tools/run-unity-checks.sh` select zero
 Run `tools/check-unity-exit.sh` on macOS to generate an independent shutdown control in a new subdirectory of `Logs/`. The script uses the version in ProjectVersion.txt or the executable in UNITY. It compares cold and warm starts, three workers and no graphics. Successful execution means the batch processes completed. Read the printed counts and inspect the raw logs for diagnostics.
 
 Both neighbourhood commands enter the Gullhaven parcel at X 952, Z 3657, walk through the entrance and sample the front room for four seconds. The previous package uses 45 Vine Avenue. In coast3 the address is 43 Pilgrim Avenue. Both continue to the Northbridge bus stop and use the same aerial and street cameras. The new package adds the boulevard and skyline views after timing. It then takes the player to the Northbridge market at (1465, 7069), checks for four agents on the NavMesh and four storage counters, captures the bookstall and square, records frame times and requires every resident to walk more than one metre. Run the measurement without another player or Editor test competing for resources. To inspect coast1 at 107 Elm Avenue use `-afterfall-tour-coast1` instead of `-afterfall-tour-coast2`. The first package lacks the city. To play the new survey choose **New Game**, **Kessel Coast (10 km)** and use the Gullhaven departures crate to take a bus to Northbridge.
+
+The optional `-afterfall-tour-signals` stage runs after the avenue measurement. Check the green, amber, red and walk captures. The tour must see a stopped queue on red and four pedestrians crossing more than ten metres on the NavMesh. It signals a moving commuter, waits for a complete stop, takes the wheel via the interaction handler and measures travel under player control. Inspect `at_wheel.png`. The coast EditMode suite separately tests all four approaches over five cycles, entry from an unloaded district and a save/load while driving. Leave the flag off when repeating the older player.
 
 For an avenue comparison against the markets build, run the same coast3 neighbourhood command in both players and keep the earlier output under `before`. The traffic player checks motion after the central avenue measurement. It snapshots live pedestrians on the NavMesh and active car bodies within 120 m of X 1360, Z 6970. Look for at least two pedestrians travelling over a metre and two cars travelling over five metres within 0.6 m of their simulated poses. Inspect `junction.png`, `pavement.png` and `commute.png` with both motion counts. The [geometry audit](../tools/geography/README.md#northbridge-street-traffic) covers the rest of each route.
 

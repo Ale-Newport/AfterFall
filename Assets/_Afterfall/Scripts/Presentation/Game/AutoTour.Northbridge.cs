@@ -7,6 +7,115 @@ namespace Afterfall.Presentation
 {
     public sealed partial class AutoTour
     {
+        // Observe a full live phase, then use the same handover as the player's interact key.
+        private IEnumerator Intersection(GameController gc, Camera camera)
+        {
+            var game = gc.Session;
+            var cars = game.Traffic.Cars;
+            var layout = game.World.Layout;
+            var waitAt = NorthbridgeJunction.Point(0, 22, -6.1f);
+            gc.Player.Teleport(layout.Ground(waitAt.X, waitAt.Z).ToUnity());
+            RemoveZombies(gc);
+            yield return Seconds(1);
+            var crossing = game.World.Colonists.Values.Where(c => NorthbridgeJunction.Crossing(c.SeedKey) >= 0).ToArray();
+            var minimum = crossing.Select(c => Afterfall.Core.Vec3.DistanceXZ(c.Position, c.Anchor)).ToArray();
+            var maximum = minimum.ToArray();
+            var moved = new bool[crossing.Length];
+            bool go = false, amber = false, stop = false, walk = false;
+            float deadline = Time.realtimeSinceStartup + 80;
+            var centre = layout.Ground(1360, 6970).ToUnity();
+            var frame = Quaternion.Euler(0, NorthbridgeJunction.Heading(0), 0);
+            camera.fieldOfView = 54;
+            camera.transform.position = centre + frame * new Vector3(-5.3f, 2.45f, 20.8f);
+            camera.transform.LookAt(centre + frame * new Vector3(-3.2f, 2.68f, 9.8f));
+            double begun = game.Now;
+            while (Time.realtimeSinceStartup < deadline && game.Now - begun < 60)
+            {
+                double phase = game.Now % NorthbridgeJunction.Cycle;
+                for (int i = 0; i < crossing.Length; i++)
+                    if (gc.Sync.ColonistViewOf(crossing[i].Id)?.OnNavMesh == true)
+                    {
+                        float offset = Afterfall.Core.Vec3.DistanceXZ(crossing[i].Position, crossing[i].Anchor);
+                        minimum[i] = Mathf.Min(minimum[i], offset);
+                        maximum[i] = Mathf.Max(maximum[i], offset);
+                        moved[i] = maximum[i] - minimum[i] > 10;
+                    }
+                if (!go && phase > 3 && phase < 10) { go = true; yield return Capture("green"); }
+                if (!amber && phase > 12.3 && phase < 14.7) { amber = true; yield return Capture("amber"); }
+                if (!stop && phase > 16 && phase < 46 &&
+                    cars.Any(c => c.Route.Arm == 0 && c.ToStop < .25f && c.Speed < .15f))
+                {
+                    stop = true;
+                    yield return Capture("red");
+                }
+                if (!walk && phase > 38.6 && phase < 40.2)
+                {
+                    walk = true;
+                    yield return Capture("walk");
+                }
+                if (go && amber && stop && walk && moved.All(x => x)) break;
+                yield return null;
+            }
+            Check(go && amber && stop && walk, $"Signal observations green {go}, amber {amber}, held on red {stop}, walk {walk}");
+            Check(crossing.Length == 4 && moved.All(x => x), $"Crossings over ten metres on NavMesh {moved.Count(x => x)}/{crossing.Length}");
+
+            // Pick an approaching car on a straight section, away from the stop line.
+            TrafficDriver driver = null;
+            deadline = Time.realtimeSinceStartup + 15;
+            while (driver == null && Time.realtimeSinceStartup < deadline)
+            {
+                for (int i = 0; i < cars.Count; i++)
+                {
+                    var c = cars[i];
+                    if (c.Route.Arm < 0 || c.ToStop < 27 || c.ToStop > 65 || c.Speed < 4) continue;
+                    var body = gc.Fleet.LocalBody(i);
+                    if (body != null && body.gameObject.activeInHierarchy)
+                    {
+                        driver = body.GetComponent<TrafficDriver>();
+                        break;
+                    }
+                }
+                yield return null;
+            }
+            Check(driver != null, "Found a moving vehicle to flag down");
+            if (driver == null) yield break;
+            var car = driver.Car;
+            string key = car.Vehicle.SeedKey;
+            void Stand(float ahead)
+            {
+                var point = driver.transform.TransformPoint(2.65f, 0, ahead).ToSim();
+                gc.Player.Teleport(layout.Ground(point.X, point.Z).ToUnity());
+            }
+            Stand(10);
+            yield return Seconds(.1f);
+            float approach = car.Speed;
+            driver.Interact(gc);
+            yield return Seconds(1.65f);
+            Check(approach > 1 && car.Speed < .1f && car.HailedUntil > game.Now, $"Signalled {key} at {approach:0.0} m/s, now {car.Speed:0.0} m/s");
+            Stand(0);
+            camera.transform.position = driver.transform.TransformPoint(5, 2, 6);
+            camera.transform.LookAt(driver.FocusPoint);
+            yield return Seconds(.2f);
+            driver.Interact(gc);
+            yield return Seconds(1.25f);
+            var v = gc.Player.Vehicle;
+            Check(v != null && game.Vehicles.Current?.SeedKey == key && !game.Traffic.Active(car), $"Took the wheel of {key}, {cars.Count} still in traffic");
+            if (v == null) yield break;
+            var initial = v.transform.position;
+            gc.ScriptedDriving = new Vector3(0, .65f, 0);
+            yield return Seconds(1.42f);
+            gc.ScriptedDriving = new Vector3(0, 0, 1);
+            float distance = Vector3.Distance(v.transform.position, initial);
+            Check(distance > 1, $"Drove former commuter {distance:0.0} m under player control");
+            camera.transform.position = v.transform.TransformPoint(-4.3f, 1.6f, 5);
+            camera.transform.LookAt(v.transform.position + Vector3.up);
+            yield return Capture("at_wheel");
+            yield return Seconds(1);
+            gc.ScriptedDriving = null;
+            gc.ExitVehicle(true);
+            yield return Seconds(.4f);
+        }
+
         // Compare the same parcel, time, camera and build across both surveys.
         private IEnumerator Neighbourhood(GameController gc)
         {
@@ -122,6 +231,8 @@ namespace Afterfall.Presentation
                 camera.transform.LookAt(target + new Vector3(26, 18, -21));
                 yield return Seconds(2);
                 yield return Capture("skyline");
+                if (System.Environment.GetCommandLineArgs().Contains("-afterfall-tour-signals"))
+                    yield return Intersection(gc, camera);
 
                 brain.enabled = true;
                 var square = layout.Ground(1465, 7069);

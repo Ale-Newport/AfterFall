@@ -3,16 +3,23 @@
 Vehicles are real, saved world entities that can be found, unlocked or hotwired, driven, refuelled, repaired, loaded with cargo, parked and found again after a reload.
 
 ## Vehicles, wrecks and scrap
-Four kinds of car-shaped thing exist, and each looks and behaves differently:
+The controls depend on what you find.
 
 | Kind | What it is | Looks like | E / LMB |
 |---|---|---|---|
+| Northbridge commuter | A car following one of eight circuits | Moving wheels and working brake lights | **E** signals the driver, **E** beside the stopped car takes the wheel |
 | Working vehicle | A `VehicleState` that can be driven (fuel, key or hotwire) | Painted body, glass, wheels, interior | Per part: doors, trunk, glovebox, hood, filler, seat |
 | Abandoned vehicle | A `VehicleState` that needs fuel, a battery, its key or repairs | The same, dirtier | Per part; the window says why it will not start |
 | Burnt-out wreck | A `wreck_car` resource node ("Burnt-Out Wreck") | Stripped, burnt, rusted shell: no glass, no wheels, dark corrosion | **Hold E** for 1.2 s to salvage scrap; LMB does nothing |
 | Salvage prop | Decorative scenery | — | Nothing |
 
 **The scrap bug.** Before this change, `wreck_car` nodes were drawn with the same body as a parked car and harvested on E or a left click, so clicking what looked like a normal car gave scrap. Now wrecks are drawn burnt and stripped, salvaging them is a deliberate hold with its own prompt ("[Hold E] Salvage for scrap — burnt out, not a working vehicle"), and recognisable cars across the world are real vehicles: the valley's gas station has a cream sedan (`vehicle:route9_sedan`, its key in its glovebox, an empty jerrycan in the trunk), the 2 km region parks cars along its roads (`vehicle:parked:{road}:{n}`, about one per 650 m, deterministic from the seed), and the basin parks them on city streets (`vehicle:park:{bi}:{bj}`) and country roads (`vehicle:road:{cx}_{cz}:{n}`). They are keyed seeds, created once, also in older saves (chunks seeded before they existed get them when next visited). A seeded car whose spot turns out to be inside a building or another vehicle is moved by its view to the nearest clear, level ground, and that position is saved.
+
+## Northbridge traffic
+
+On foot, aim at a car within 18 m and press **E**. Let it clear the junction first. A driver waits for up to 12 seconds. Move beside the stopped car and press **E** when the prompt says “Take the wheel”. A car already stopped at a light can be taken directly at close range. The key stays in the ignition and the engine is running. Use W/S to accelerate and brake, A/D to steer and E to get out. Scheduled public transport keeps its passenger and freight controls.
+
+A successful handover removes one autonomous car, reconnects its queue and keeps the model, paint and unique `commuter:<circuit>:<slot>` key on a normal vehicle. The existing vehicle save record keeps its fuel, cargo and condition. When restoring the timetable, the game skips keys already in the vehicle collection. A wave to a passing driver is temporary.
 
 ## Types (Resources/Content/vehicles.json)
 | Id | Category | Drive | Tank | Use | Doors | Trunk | How it starts in the valley |

@@ -120,7 +120,8 @@ namespace Afterfall.Presentation
             agent.speed = ColonySystem.WalkSpeed;
             agent.acceleration = 12f;
             agent.angularSpeed = 360f;
-            agent.stoppingDistance = c.SeedKey.StartsWith("survivor:walk:", System.StringComparison.Ordinal) ||
+            agent.stoppingDistance = c.SeedKey.StartsWith("survivor:cross:", System.StringComparison.Ordinal) ||
+                c.SeedKey.StartsWith("survivor:walk:", System.StringComparison.Ordinal) ||
                 c.SeedKey.StartsWith("survivor:market:", System.StringComparison.Ordinal) ? .45f : .8f;
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             agent.enabled = false;

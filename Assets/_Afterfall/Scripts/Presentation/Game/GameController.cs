@@ -408,6 +408,8 @@ namespace Afterfall.Presentation
                 catch (System.Exception ex) { Debug.LogException(ex); }
             }
             _scenery.Clear();
+            try { Session?.Routes.Shutdown(); }
+            catch (System.Exception ex) { Debug.LogException(ex); }
             try { Session?.World.Layout.FinishChunkRequests(); }
             catch (System.Exception ex) { Debug.LogException(ex); }
             foreach (System.IDisposable s in _subscriptions) s.Dispose();
@@ -668,10 +670,11 @@ namespace Afterfall.Presentation
             AimPoint = null;
             Ray ray = CameraRig.AimRay(false);
             float camToPlayer = Vector3.Distance(ray.origin, Player.transform.position + Vector3.up * 1.4f);
-            if (Physics.Raycast(ray, out RaycastHit hit, camToPlayer + 3.5f, Layers.InteractMask, QueryTriggerInteraction.Collide))
+            if (Physics.Raycast(ray, out RaycastHit hit, camToPlayer + VehicleService.HailRange, Layers.InteractMask, QueryTriggerInteraction.Collide))
             {
                 IInteractable it = hit.collider.GetComponentInParent<IInteractable>();
-                if (it != null && Vector3.Distance(Player.transform.position, hit.point) <= GameSession.InteractRange + 1.2f && InSight(it, hit.point))
+                if (it != null && (hit.distance <= camToPlayer + 3.5f || it is TrafficDriver) &&
+                    Vector3.Distance(Player.transform.position, hit.point) <= (it is TrafficDriver ? VehicleService.HailRange : GameSession.InteractRange + 1.2f) && InSight(it, hit.point))
                 {
                     AimPoint = hit.point;
                     return it;
@@ -1130,6 +1133,40 @@ namespace Afterfall.Presentation
             OpResult r = Session.Vehicles.Enter(v.Id);
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
             if (!r.Ok) yield break;
+            SeatDriver(v);
+        }
+
+        internal void MeetDriver(TrafficDriver driver)
+        {
+            if (_entering || Player.Flight.Active || Player.Vehicle != null) return;
+            var car = driver.Car;
+            bool ready = driver.Ready(this);
+            var result = Session.Vehicles.Hail(car);
+            if (!result.Ok || !ready)
+            {
+                Toast(result.Message, result.Ok ? Severity.Info : Severity.Warning);
+                return;
+            }
+            StartCoroutine(ChangeDriver(driver, Player.Act(BodyAction.EnterVehicle, driver.FocusPoint)));
+        }
+
+        private IEnumerator ChangeDriver(TrafficDriver driver, float delay)
+        {
+            _entering = true;
+            yield return new WaitForSeconds(delay);
+            _entering = false;
+            if (driver == null || Player.Vehicle != null || Player.Flight.Active) yield break;
+            var result = Session.Vehicles.TakeWheel(driver.Car);
+            Toast(result.Message, result.Ok ? Severity.Info : Severity.Warning);
+            if (!result.Ok) yield break;
+            driver.gameObject.SetActive(false);
+            Destroy(driver.gameObject);
+            Sync.Reconcile();
+            SeatDriver(Sync.VehicleViewOf(Session.Player.VehicleId));
+        }
+
+        private void SeatDriver(VehicleView v)
+        {
             v.SwingDriverDoor();
             Player.SitIn(v);
             Audio.PlayAt("door", v.Seat.position, 0.5f);

@@ -22,6 +22,13 @@ namespace Afterfall.Presentation.UI
         private const int BatchSize = 12;
         private static readonly Queue<ItemDefinition> Pending = new Queue<ItemDefinition>();
         private static Task<List<KeyValuePair<string, byte[]>>> _batch;
+
+        internal static Task FinishWarmup()
+        {
+            Task running = _batch;
+            _batch = null;
+            return running ?? Task.CompletedTask;
+        }
         private static ItemCatalog _batchCatalog;
         private static int _uploaded;
         private static Texture2D _slotShade;

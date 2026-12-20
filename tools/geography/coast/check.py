@@ -78,6 +78,14 @@ if data.get("streets"):
         for index, label in ((tree, "building"), (surfaces, "traffic"), (walks, "approach")):
             if len(index.query(p, predicate="dwithin", distance=radius.get(kind, .26))):
                 issues.append(["street placement on " + label, kind, x, z])
+    for sx, sz, x, z, u, v in data.get("playback", {}).get("crossings", []):
+        path = LineString([(x, z), (u, v)])
+        if len(tree.query(path, predicate="dwithin", distance=.5)):
+            issues.append(["crossing obstructed", sx, sz])
+        for end in (Point(x, z), Point(u, v)):
+            for index in (surfaces, walks):
+                if len(index.query(end, predicate="dwithin", distance=.35)):
+                    issues.append(["unsafe waiting position", sx, sz])
     for x, z, u, v in data.get("walks", []):
         path = LineString([(x, z), (u, v)])
         if len(walks.query(path.boundary, predicate="dwithin", distance=.45)):

@@ -331,7 +331,7 @@ namespace Afterfall.Presentation
 
         private static void Crossing(MeshBuilder m)
         {
-            // This unpowered signal faces traffic approaching the junction.
+            // Active lenses and pedestrian aspects are attached by JunctionLights on the main thread.
             // The crossing slopes with the graded city centre. Keep the road surface clear.
             m.Color = new Color(.094f, .105f, .095f);
             m.Cylinder(Vector3.down * .22f, Vector3.up * 5.55f, .13f, .092f, 8);
@@ -346,13 +346,18 @@ namespace Afterfall.Presentation
                     var lens = new Vector3(x, y + (1 - i) * .39f, .37f);
                     m.Color = new Color(.038f, .04f, .038f);
                     m.Box(lens + new Vector3(0, .17f, .06f), new Vector3(.36f, .047f, .26f));
-                    m.Color = i == 0 ? new Color(.46f, .037f, .025f) :
-                        i == 1 ? new Color(.32f, .15f, .015f) : new Color(.04f, .18f, .12f);
+                    m.Color = new Color(.045f, .05f, .043f);
                     m.Cylinder(lens, lens + Vector3.forward * .035f, .14f, .14f, 10);
                 }
             }
             Lights(0, 3.13f);
             Lights(4.95f, 5.25f);
+            m.Color = new Color(.09f, .095f, .09f);
+            m.Cylinder(new Vector3(13.24f, -.15f, 0), new Vector3(13.24f, 2.35f, 0), .075f, .06f, 8);
+            foreach (float x in new[] { 0f, 13.24f })
+                m.Box(new Vector3(x, 2.05f, 0), new Vector3(.3f, .49f, .49f), bevel: .024f);
+            m.Color = new Color(.91f, .88f, .76f);
+            m.Box(new Vector3(4.2f, .021f, 2.22f), new Vector3(4.32f, .08f, .34f));
             m.Color = new Color(.73f, .71f, .59f);
             for (int i = -3; i <= 3; i++)
                 m.Box(new Vector3(6.62f + i * 1.27f, .02f, .2f), new Vector3(.65f, .08f, 2.71f));

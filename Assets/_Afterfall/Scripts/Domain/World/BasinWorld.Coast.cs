@@ -357,6 +357,14 @@ namespace Afterfall.Domain.World
                 Stall(1383, 6965, -1, "northbridge", ChunkContent.Kerb.Books, "study");
                 Stall(1340, 6950, -1, "northbridge", ChunkContent.Kerb.Grocer, "kitchen");
 
+                for (int arm = 0; arm < 4; arm++)
+                {
+                    Vec3 kerb = NorthbridgeJunction.Pavement(arm, false);
+                    if (Inside(kerb))
+                        c.Survivors.Add(SurvivorSeeds.Make(_seed, NorthbridgeJunction.Walker(arm), G(kerb.X, kerb.Z),
+                            "northbridge", "waiting at the crossing"));
+                }
+
                 foreach (var lane in NorthbridgeLanes.Pavements)
                 {
                     var start = new Vec3(lane.X * .01f, 0, lane.Z * .01f);
@@ -491,7 +499,7 @@ namespace Afterfall.Domain.World
             }
             if (HasHillside && c.Survivors.Count != 0)
                 c.ZombieSpawns.RemoveAll(spawn => c.Survivors.Exists(s =>
-                    (s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) || WalkEnds.ContainsKey(s.Key)) &&
+                    (s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) || WalkEnds.ContainsKey(s.Key) || NorthbridgeJunction.Crossing(s.Key) >= 0) &&
                     Vec3.DistanceXZ(spawn, s.Position) < 24));
         }
     }

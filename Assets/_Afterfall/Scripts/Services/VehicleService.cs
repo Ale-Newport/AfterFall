@@ -79,6 +79,42 @@ namespace Afterfall.Services
             return "";
         }
 
+        public const float HailRange = 18f;
+
+        public OpResult Hail(StreetTraffic.Car car)
+        {
+            if (!_s.Traffic.Active(car)) return OpResult.Fail("missing", "The car has gone.");
+            if (Player.InVehicle || Player.Vitals.IsDead) return OpResult.Fail("busy", "You cannot signal a car now.");
+            var d = Player.Position - car.Vehicle.Position;
+            if (d.Magnitude > HailRange) return OpResult.Fail("too_far", "Move closer to the car.");
+            if (Vec3.DistanceXZ(car.Vehicle.Position, NorthbridgeJunction.Centre) < 14)
+                return OpResult.Fail("crossing", "Wait for the car to clear the crossing.");
+            car.HoldForDriver(_s.Now);
+            return OpResult.Success("The driver is stopping. Approach the car and press E to take the wheel.");
+        }
+
+        public OpResult TakeWheel(StreetTraffic.Car car)
+        {
+            if (!_s.Traffic.Active(car)) return OpResult.Fail("missing", "The car has gone.");
+            if (Player.InVehicle || Player.Vitals.IsDead) return OpResult.Fail("busy", "You cannot drive now.");
+            var source = car.Vehicle;
+            var def = Def(source);
+            if (def == null || !InReach(source, def) || Math.Abs(source.Position.Y - Player.Position.Y) > 2.5f)
+                return OpResult.Fail("too_far", "Move closer to the vehicle.");
+            if (_s.Now >= car.HailedUntil || car.Speed > .1f || Vec3.DistanceXZ(source.Position, NorthbridgeJunction.Centre) < 14)
+                return OpResult.Fail("moving", "Signal the driver and wait for a safe stop.");
+            var vehicle = Create(World, _s.Content, def, source.Position, source.Yaw);
+            vehicle.SeedKey = source.SeedKey;
+            vehicle.Paint = source.Paint;
+            vehicle.KeyInIgnition = true;
+            vehicle.EngineOn = true;
+            World.AddVehicle(vehicle);
+            var result = Enter(vehicle.Id);
+            if (result.Ok) _s.Traffic.Retire(car, vehicle);
+            else World.RemoveVehicle(vehicle.Id);
+            return result;
+        }
+
         public OpResult Enter(EntityId id)
         {
             OpResult r = Check(id, out VehicleState v, out VehicleDefinition def);

@@ -1,4 +1,5 @@
 using System.IO;
+using System.Threading.Tasks;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
@@ -173,6 +174,14 @@ namespace Afterfall.Presentation
             if (_game != null) Destroy(_game.gameObject);
             if (Ui != null) Destroy(Ui.gameObject);
             Input?.Dispose();
+            // Quitting at the menu can precede the first upload. Let the CPU-only work
+            // finish before Mono tears down this domain, without allocating any GPU assets.
+            try
+            {
+                Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup())
+                    .GetAwaiter().GetResult();
+            }
+            catch (System.Exception ex) { Debug.LogException(ex); }
         }
 
         /// <summary>The running game, if any (used by tools and PlayMode tests).</summary>

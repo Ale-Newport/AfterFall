@@ -7,7 +7,7 @@ namespace Afterfall.Presentation
     public sealed partial class VehicleView
     {
         // Local through traffic uses the same cached body, closed panels and wheels as the
-        // parked fleet. A kinematic body owns no player controls or independent fuel simulation.
+        // parked fleet. On handover the normal wheel-collider VehicleView takes over.
         internal sealed class Commuter
         {
             internal readonly Transform Root;
@@ -15,8 +15,9 @@ namespace Afterfall.Presentation
             private readonly VehicleMeshes _mesh;
             private readonly float _radius;
             private HumanoidRig _driver;
+            private readonly GameObject _brakeLights;
 
-            internal Commuter(Transform parent, StreetTraffic.Car car, VehicleDefinition def)
+            internal Commuter(Transform parent, StreetTraffic.Car car, VehicleDefinition def, Material brakeMaterial)
             {
                 var state = car.Vehicle;
                 Root = new GameObject(state.SeedKey).transform;
@@ -49,6 +50,13 @@ namespace Afterfall.Presentation
                 Part("Hood", _mesh.Hood, PaintMat, _mesh.HoodHinge);
                 Part("Trunk", _mesh.Lid, PaintMat, _mesh.LidHinge);
                 Part("Tailgate", _mesh.Tailgate, PaintMat, _mesh.TailgateHinge);
+                _brakeLights = new GameObject("Brake lights");
+                _brakeLights.transform.SetParent(Root, false);
+                bool pickup = state.DefId == "pickup";
+                var glass = MeshFactory.Box(new Vector3(.227f, .12f, .012f), .004f);
+                for (int s = -1; s <= 1; s += 2)
+                    Shapes.Mesh(_brakeLights.transform, "Brake", glass, brakeMaterial,
+                        new Vector3(s * .62f, pickup ? .86f : .79f, (pickup ? -2.3f : -2.25f) - .028f), null, false);
                 for (int i = 0; i < 4; i++)
                 {
                     var wheel = new GameObject("Wheel").transform;
@@ -69,6 +77,8 @@ namespace Afterfall.Presentation
                 if (!Root.gameObject.activeSelf) Root.gameObject.SetActive(true);
                 var turn = Quaternion.Euler(car.Metres / _radius * Mathf.Rad2Deg, 0, 0);
                 foreach (var wheel in _wheels) wheel.localRotation = turn;
+                bool braking = car.Braking && distanceSquared < 100 * 100;
+                if (_brakeLights.activeSelf != braking) _brakeLights.SetActive(braking);
                 bool near = distanceSquared < 55 * 55;
                 if (near && _driver == null)
                 {

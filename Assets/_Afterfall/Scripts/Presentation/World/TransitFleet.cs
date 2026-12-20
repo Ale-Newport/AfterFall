@@ -11,7 +11,15 @@ namespace Afterfall.Presentation
         private BasinWorld _coast;
         private Transform[] _body, _rotor;
         private VehicleView.Commuter[] _local;
-        internal Transform LocalBody(int index) => _local[index]?.Root;
+        private JunctionLights _signals;
+        private Material _brakes;
+        internal Transform LocalBody(int index) => _local[_game.Session.Traffic.Cars[index].Slot]?.Root;
+
+        private void OnDestroy()
+        {
+            _signals?.Dispose();
+            if (_brakes != null) Destroy(_brakes);
+        }
         public VehicleState[] Vehicles { get; private set; }
         public Transform Body(int index) => _body[index];
 
@@ -19,7 +27,7 @@ namespace Afterfall.Presentation
         {
             _game = game;
             _coast = coast;
-            _local = new VehicleView.Commuter[game.Session.Traffic.Cars.Count];
+            _local = new VehicleView.Commuter[coast.HasHillside ? StreetTraffic.Capacity : 0];
             int n = coast.Lines.Count;
             _body = new Transform[n];
             _rotor = new Transform[n];
@@ -35,22 +43,26 @@ namespace Afterfall.Presentation
             for (int i = 0; i < cars.Count; i++)
             {
                 var car = cars[i];
+                int slot = car.Slot;
                 Vector3 at = car.Vehicle.Position.ToUnity();
                 float d = Mathf.Min((at - eye).sqrMagnitude, (at - _game.Player.transform.position).sqrMagnitude);
                 if (d > 225 * 225)
                 {
-                    if (_local[i] != null && _local[i].Root.gameObject.activeSelf)
-                        _local[i].Root.gameObject.SetActive(false);
+                    if (_local[slot] != null && _local[slot].Root.gameObject.activeSelf)
+                        _local[slot].Root.gameObject.SetActive(false);
                     continue;
                 }
-                if (_local[i] == null)
+                if (_local[slot] == null)
                 {
                     // Limit first-time construction in a newly streamed neighbourhood.
                     if (created) continue;
-                    _local[i] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId));
+                    if (_brakes == null)
+                        _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
+                    _local[slot] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId), _brakes);
+                    _local[slot].Root.gameObject.AddComponent<TrafficDriver>().Car = car;
                     created = true;
                 }
-                _local[i].Pose(car, d);
+                _local[slot].Pose(car, d);
             }
         }
 
@@ -58,6 +70,12 @@ namespace Afterfall.Presentation
         {
             double now = _game.Session.World.Clock.ElapsedSeconds;
             var eye = _game.CameraRig.Camera.transform.position;
+            if (_coast.HasHillside)
+            {
+                bool near = (eye - NorthbridgeJunction.Centre.ToUnity()).sqrMagnitude < 280 * 280;
+                if (near && _signals == null) _signals = new JunctionLights(transform, _coast);
+                _signals?.Show(near, now, _game.Session.Traffic);
+            }
             UpdateStreetTraffic(eye);
             for (int i = 0; i < Vehicles.Length; i++)
             {

@@ -585,7 +585,7 @@ namespace Afterfall.Presentation.UI
         {
             _finding = true;
             var layout = _gc.Session.World.Layout;
-            var search = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, id));
+            var search = _gc.PrepareScenery(() => BuildingPlans.LocateCityBlock(layout, id));
             while (!search.IsCompleted) yield return null;
             _finding = false;
             if (_gc.Session.World.Layout != layout || Root.panel == null || Root.resolvedStyle.display == DisplayStyle.None) yield break;

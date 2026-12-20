@@ -432,6 +432,12 @@ namespace Afterfall.Domain.Colony
                 c.HasMoveTarget = false;
                 return;
             }
+            int crossing = NorthbridgeJunction.Crossing(c.SeedKey);
+            if (crossing >= 0)
+            {
+                CrossRoad(c, crossing, now, dt, toPlayer < 5f && !player.InVehicle);
+                return;
+            }
             if (toPlayer < 5f)
             {
                 c.HasMoveTarget = false;
@@ -510,6 +516,37 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = false;
             c.Activity = work ? ColonistActivity.Working : ColonistActivity.Idle;
             c.Status = doing;
+        }
+
+        public Func<int, bool> CrossingClear { get; set; }
+
+        private void CrossRoad(ColonistState c, int arm, double now, float dt, bool talking)
+        {
+            Vec3 a = c.Anchor, b = NorthbridgeJunction.Pavement(arm, true);
+            float near = Vec3.DistanceXZ(c.Position, a), far = Vec3.DistanceXZ(c.Position, b);
+            bool onStreet = Math.Min(near, far) > .58f;
+            // Keep the committed destination through clearance and save/load. Never
+            // turn round or start a conversation in a lane when the phase changes.
+            bool committed = c.HasMoveTarget && Vec3.DistanceXZ(c.MoveTarget, c.Position) > .58f;
+            if (!onStreet && !committed)
+            {
+                c.Activity = ColonistActivity.Idle;
+                c.HasMoveTarget = false;
+                c.Status = talking ? "Talking to you" : "Waiting at the crossing";
+                if (talking || _world.Clock.IsNight || !NorthbridgeJunction.Walk(now) ||
+                    CrossingClear?.Invoke(arm) == false) return;
+                var next = near < far ? b : a;
+                c.MoveTarget = _world.Layout.Ground(next.X, next.Z);
+            }
+            else if (!committed)
+            {
+                var safe = near < far ? a : b;
+                c.MoveTarget = _world.Layout.Ground(safe.X, safe.Z);
+            }
+            c.HasMoveTarget = true;
+            c.Activity = ColonistActivity.Moving;
+            c.Status = "Crossing the street";
+            if (Movement.Step(c, WalkSpeed * .6f, .48f, dt)) c.HasMoveTarget = false;
         }
 
         private static bool IsPersonal(JobType t) => t == JobType.Eat || t == JobType.Rest || t == JobType.WarmUp;

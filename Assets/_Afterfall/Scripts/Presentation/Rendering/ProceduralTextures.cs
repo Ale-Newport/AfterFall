@@ -29,6 +29,13 @@ namespace Afterfall.Presentation
         }
 
         private static Task<SurfaceMaps[]> _pending;
+
+        internal static Task FinishWarmup()
+        {
+            Task running = _pending;
+            _pending = null;
+            return running ?? Task.CompletedTask;
+        }
         private static List<Art.Surface> _pendingSurfaces;
 
         /// <summary>Starts generating every declared surface on worker threads as soon as the game launches.</summary>

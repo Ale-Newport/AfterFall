@@ -26,6 +26,16 @@ namespace Afterfall.Domain.World
             Key = "service:" + From.Key + ":" + To.Name;
             HalfPeriod = seconds;
             Phase = phase;
+            // Northbridge buses turn at the approach, clear of the controlled crossing.
+            // Keep the terminal key and timetable for existing passengers and cargo.
+            if (basin.HasHillside && From.Mode == "Bus" && (From.Name == "Northbridge" || To.Name == "Northbridge"))
+            {
+                path = (Vec3[])path.Clone();
+                int end = From.Name == "Northbridge" ? 0 : path.Length - 1;
+                Vec3 toward = path[end == 0 ? 1 : end - 1] - path[end];
+                toward.Y = 0;
+                path[end] += toward.Normalized * Math.Min(21, toward.Magnitude * .85f);
+            }
             _path = path;
             _metres = new float[path.Length];
             for (int i = 1; i < path.Length; i++)

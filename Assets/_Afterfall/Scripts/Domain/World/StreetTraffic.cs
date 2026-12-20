@@ -9,6 +9,8 @@ namespace Afterfall.Domain.World
     /// The clock drives the timetable. Only time lost to obstructions must survive a save.</summary>
     public sealed class StreetTraffic
     {
+        public const int Capacity = 48;
+
         public sealed class Circuit
         {
             private readonly Vec3[] _points;
@@ -16,8 +18,12 @@ namespace Afterfall.Domain.World
             public float Period => _seconds[_seconds.Length - 1];
             public float Length => _distance[_distance.Length - 1];
 
-            internal Circuit(int[] coords)
+            public int Arm { get; }
+            public float StopMetres { get; private set; }
+
+            internal Circuit(int[] coords, int arm)
             {
+                Arm = arm;
                 int n = coords.Length / 2;
                 _points = new Vec3[n + 1];
                 _distance = new float[n + 1];
@@ -40,6 +46,17 @@ namespace Afterfall.Domain.World
                     float segment = Vec3.DistanceXZ(_points[i - 1], _points[i]);
                     _distance[i] = _distance[i - 1] + segment;
                     _seconds[i] = _seconds[i - 1] + 2 * segment / (speeds[i - 1] + speeds[i]);
+                }
+                if (arm < 0) return;
+                // Find the incoming stop line once, in arc length, including the loop seam.
+                var mark = NorthbridgeJunction.Point(arm, NorthbridgeJunction.Stop, -2.42f);
+                float best = float.MaxValue;
+                for (int i = 1; i <= n; i++)
+                {
+                    float d = WorldLayout.DistanceToSegmentXZ(mark.X, mark.Z, _points[i - 1], _points[i], out var t);
+                    if (d >= best) continue;
+                    StopMetres = _distance[i - 1] + t * (_distance[i] - _distance[i - 1]);
+                    best = d;
                 }
             }
 
@@ -76,11 +93,19 @@ namespace Afterfall.Domain.World
             public float Metres { get; private set; }
             public float Slope { get; private set; }
             public Vec3 Forward { get; private set; }
-            internal int Leader;
+            public float Speed { get; internal set; }
+            public int Slot { get; }
+            public double HailedUntil { get; private set; }
+            public void HoldForDriver(double now) => HailedUntil = now + 12;
+            public float ToStop => (Route.StopMetres - Metres + Route.Length) % Route.Length;
+            internal Car Leader;
             internal double Hold;
+            public bool Braking => Hold > .07;
 
-            internal Car(int circuit, int index, int count, Circuit route)
+            internal Car(int circuit, int index, int count, Circuit route, int slot)
             {
+                Slot = slot;
+                Speed = 8.8f;
                 Route = route;
                 Phase = (index + .18 + circuit * .23) * route.Period / count;
                 Vehicle = new VehicleState
@@ -101,6 +126,13 @@ namespace Afterfall.Domain.World
                 Slope = (a - b) / 2.8f;
                 Vehicle.Position = p;
                 Vehicle.Yaw = (float)(Math.Atan2(axis.X, axis.Z) * 180 / Math.PI);
+            }
+
+            // Approach a fixed target with a decreasing speed. A stopped car stays behind the line.
+            internal void Brake(float available)
+            {
+                if (available < 12f)
+                    Hold = Math.Max(Hold, available <= .08f ? 1 : 1 - Math.Min(available / 2.25, Math.Sqrt(available / 12d)));
             }
 
             // Relative position in the moving lane. Allow extra room for a stopped vehicle.
@@ -129,6 +161,7 @@ namespace Afterfall.Domain.World
             return false;
         }
 
+        private double _lastTick;
         private readonly WorldState _world;
         private readonly BasinWorld _basin;
         private readonly List<Car> _cars = new List<Car>();
@@ -137,38 +170,100 @@ namespace Afterfall.Domain.World
         public StreetTraffic(WorldState world)
         {
             _world = world;
+            _lastTick = world.Clock.ElapsedSeconds;
             _basin = world.Layout.Chunks as BasinWorld;
             if (_basin == null || !_basin.HasHillside) return;
+            var transferred = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var vehicle in world.Vehicles.Values) transferred.Add(vehicle.SeedKey);
+            int slot = 0;
             for (int i = 0; i < NorthbridgeLanes.Circuits.Length; i++)
             {
-                var route = new Circuit(NorthbridgeLanes.Circuits[i]);
+                var route = new Circuit(NorthbridgeLanes.Circuits[i], i < 4 ? i : -1);
                 int count = i < 4 ? 8 : 4;
                 int first = _cars.Count;
                 for (int j = 0; j < count; j++)
                 {
-                    var car = new Car(i, j, count, route) { Leader = first + (j + 1) % count };
+                    var car = new Car(i, j, count, route, slot++);
+                    if (transferred.Contains(car.Vehicle.SeedKey)) continue;
                     if (world.TrafficDelays.TryGetValue(car.Vehicle.SeedKey, out double delay)) car.Delay = delay;
                     car.Place(_basin, world.Clock.ElapsedSeconds);
                     _cars.Add(car);
                 }
+                for (int j = first; j < _cars.Count; j++)
+                    _cars[j].Leader = _cars[j + 1 < _cars.Count ? j + 1 : first];
             }
+        }
+
+        public bool CrossingClear(int arm)
+        {
+            foreach (var car in _cars)
+                if (NorthbridgeJunction.Obstructs(car.Vehicle.Position, arm)) return false;
+            foreach (var parked in _world.Vehicles.Values)
+                if (NorthbridgeJunction.Obstructs(parked.Position, arm)) return false;
+            return true;
+        }
+
+        public bool Active(Car car) => car != null && _cars.Contains(car);
+
+        // Only a successful transfer to the world's keyed vehicle collection retires a timetable slot.
+        public void Retire(Car car, VehicleState vehicle)
+        {
+            if (vehicle.SeedKey != car.Vehicle.SeedKey || !_world.Vehicles.ContainsKey(vehicle.Id) || !_cars.Remove(car)) return;
+            foreach (var follower in _cars)
+                if (follower.Leader == car) follower.Leader = car.Leader;
+            _world.TrafficDelays.Remove(vehicle.SeedKey);
         }
 
         public void Step(double dt)
         {
             if (_cars.Count == 0 || _world.Player == null) return;
             var eye = _world.Player.Position;
-            // Away from town, preserve the timetable offset without ticking distant vehicles.
-            if (eye.X > 2700 || eye.Z < 5700 || eye.Z > 8400) return;
             double now = _world.Clock.ElapsedSeconds;
+            // A distant car must still respect red. Otherwise streaming the crossing in the
+            // walk phase can put an unsimulated car on top of a pedestrian. Keep the distant
+            // timetable at four updates a second, without scanning local obstacles.
+            bool distant = eye.X > 2700 || eye.Z < 5700 || eye.Z > 8400;
+            double elapsed = now - _lastTick;
+            if (elapsed <= 0 || (distant && elapsed < .25)) return;
+            if (elapsed > .5) _lastTick = now - dt; // synthetic time skips in the transit tour
+            while (_lastTick + .25 < now)
+            {
+                _lastTick += .25;
+                Advance(_lastTick, .25, eye, distant);
+            }
+            Advance(now, now - _lastTick, eye, distant);
+            _lastTick = now;
+        }
+
+        private void Advance(double now, double dt, Vec3 eye, bool distant)
+        {
             foreach (var car in _cars)
             {
                 car.Hold = 0;
-                var leader = _cars[car.Leader];
-                double gap = (leader.Phase - leader.Delay - car.Phase + car.Delay) % car.Route.Period;
-                if (gap < 0) gap += car.Route.Period;
-                if (gap < 3.5) car.Hold = Math.Clamp(3.5 - gap, 0, 1);
-                if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 180) continue;
+                var leader = car.Leader;
+                if (leader != car)
+                {
+                    float gap = (leader.Metres - car.Metres + car.Route.Length) % car.Route.Length;
+                    car.Brake(gap - 7.4f);
+                }
+                int arm = car.Route.Arm;
+                if (arm >= 0 && car.ToStop < 14)
+                {
+                    bool stop = NorthbridgeJunction.Signal(arm, now) != NorthbridgeJunction.Light.Green;
+                    if (!stop && !distant)
+                        foreach (var person in _world.Colonists.Values)
+                        {
+                            int crossing = NorthbridgeJunction.Crossing(person.SeedKey);
+                            if (crossing != arm && crossing != (arm + 3) % 4) continue;
+                            if (Vec3.DistanceXZ(person.Position, NorthbridgeJunction.Pavement(crossing, false)) > .65f &&
+                                Vec3.DistanceXZ(person.Position, NorthbridgeJunction.Pavement(crossing, true)) > .65f &&
+                                NorthbridgeJunction.Obstructs(person.Position, crossing)) { stop = true; break; }
+                        }
+                    if (stop) car.Brake(car.ToStop);
+                }
+                if (now < car.HailedUntil && Vec3.DistanceXZ(car.Vehicle.Position, NorthbridgeJunction.Centre) > 14)
+                    car.Hold = Math.Max(car.Hold, Math.Clamp(1 - (car.Speed - 8 * dt) / 8.8, 0, 1));
+                if (distant || Vec3.DistanceXZ(eye, car.Vehicle.Position) > 180) continue;
                 car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
                 foreach (var person in _world.Colonists.Values) car.YieldTo(person.Position, 1.55f, 4.2f);
                 foreach (var parked in _world.Vehicles.Values) car.YieldTo(parked.Position, 2.35f, 5.8f);
@@ -181,7 +276,12 @@ namespace Afterfall.Domain.World
                     car.Delay = (car.Delay + car.Hold * dt) % car.Route.Period;
                     _world.TrafficDelays[car.Vehicle.SeedKey] = car.Delay;
                 }
+                float previous = car.Metres;
                 car.Place(_basin, now);
+                float travelled = car.Metres - previous;
+                if (travelled < -car.Route.Length * .5f) travelled += car.Route.Length;
+                else if (travelled < 0) travelled = 0;
+                car.Speed = dt > 0 ? (float)(travelled / dt) : 0;
             }
         }
     }

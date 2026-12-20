@@ -1,5 +1,13 @@
 # Progress log
 
+## December 20, 2026 · Northbridge crossings and driving
+
+The central junction of coast3 now gives opposite traffic lanes separate greens and reserves a pedestrian phase for four marked crossings. Commuters brake at the line, queue and give people time to finish crossing. The [traffic controls](VEHICLE_SYSTEM.md#northbridge-traffic) let the player stop and drive a passing car. Its original key prevents the timetable from bringing it back after loading a save. Public transport retains its existing bookings.
+
+The [scripted neighbourhood run](performance/BENCHMARKS.md#northbridge-crossings-and-driving) recorded four pedestrians crossing, a moving car stopping and a handover to player driving. The coastal survey retained the previous buildings, access paths and floor plans. The .NET suite passed 521 cases. Unity passed all 26 coastal EditMode cases and all 25 PlayMode tests.
+
+Game shutdown now waits for pending routing and menu preparation work. The native player closed cleanly. The macOS Editor still logs premature Mono thread finalization on exit, including with a package-free project and no game code.
+
 ## December 20, 2026 · Northbridge street traffic
 
 Coast3 adds 38 recruitable pedestrians and 48 cars on eight one-way circuits. Drivers follow the clock, yield to obstacles and preserve queues across saves. In the [neighbourhood check](performance/BENCHMARKS.md#northbridge-street-traffic), 13 of 14 nearby walkers moved over a metre on the NavMesh and all seven nearby cars moved over five metres. The [coverage survey](world/COVERAGE.md#kessel-coast-coast3) distinguishes parked vehicles, through traffic and scheduled passenger services.
