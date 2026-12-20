@@ -1,5 +1,6 @@
 """Independent plan-view checks using ArtPreview's production coordinates in metres."""
 
+import base64
 import collections
 import json
 import math
@@ -109,6 +110,35 @@ if data.get("streets"):
                     issues.append(["market aisle on counter", key])
             elif lane.distance(Point(u, v)) < radius.get(kind, .26):
                 issues.append(["market aisle on street furniture", key, kind])
+regions = data.get("districts")
+if regions:
+    # All public junctions must occur once, including grouped forks. The centre
+    # is covered by the original four pedestrian and vehicle records.
+    def cm(point):
+        return tuple(round(x * 100) for x in point)
+    controlled = [cm(p) for area in regions["areas"] for p in area["nodes"]] + [cm((1360, 6970))]
+    expected = [cm(p) for p in ground if ground.degree(p) >= 3]
+    if sorted(controlled) != sorted(expected):
+        issues.append(["junction coverage", len(controlled), len(expected)])
+    samples = len(data["playback"]["frames"])
+    for area in regions["areas"]:
+        x, z, u, v = area["a"]
+        foot = LineString([(x, z), (u, v)])
+        if len(tree.query(foot, predicate="dwithin", distance=.45)):
+            issues.append(["crosswalk intersects a building", x, z])
+        for end in (Point(x, z), Point(u, v)):
+            if len(surfaces.query(end, predicate="dwithin", distance=.4)):
+                issues.append(["crossing refuge on road", x, z])
+        for px, pz, phase, *_ in area["heads"]:
+            if phase not in (0, 1) or any(len(layer.query(Point(px, pz), predicate="dwithin", distance=.22))
+                                           for layer in (tree, surfaces)):
+                issues.append(["signal foundation", px, pz])
+        progress = base64.b64decode(area["samples"], validate=True)
+        if len(progress) != samples or max(progress) != 255:
+            issues.append(["pedestrian failed to reach the opposite kerb", x, z])
+    for car in regions["vehicles"]:
+        if len(base64.b64decode(car["samples"], validate=True)) != 5 * samples:
+            issues.append(["incomplete commuter track", car["x"], car["z"]])
 towns = data["places"][:15] + data["places"][18:]
 counts = collections.Counter(
     min(towns, key=lambda p: math.dist(p[1:], b[:2]))[0] for b in data["buildings"]
@@ -117,6 +147,8 @@ results = dict(
     roadComponents=connections(ground, "roads"),
     railComponents=connections(track, "rail"),
     roadSegments=len(roads),
+    junctions=sum(ground.degree(p) >= 3 for p in ground),
+    controllers=len(regions["areas"]) + 1 if regions else 0,
     roadKm=round(sum(line.length for line, _ in roads) / 1000, 2),
     railKm=round(sum(line.length for line, _ in rail) / 1000, 2),
     accesses=len(access),

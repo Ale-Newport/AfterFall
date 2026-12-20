@@ -1,5 +1,23 @@
 # Kessel Basin geography
 
+## Coast3 junctions and local traffic
+
+Build the [coast3 export](#northbridge-on-the-hills) with the pinned Python environment. The compiler reads actual public streets, widths, building envelopes, parallel parking, station positions, approaches and the eight existing driving loops. It groups close nodes, reserves crossing landings, joins suitable streets into return routes and projects stop lines onto the arclength of each incoming path. The output contains only compact geometry and control data. The `streets` survey below exercises the live traffic code independently of the atlas.
+
+```sh
+dotnet build tools/dotnet/ArtPreview -c Release
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll hillside Logs/network 20261107
+Logs/coast/env/bin/python -B tools/geography/coast/check.py Logs/network/coast.json
+Logs/coast/env/bin/python -B tools/geography/coast/junctions.py Logs/network/coast.json Logs/network/baked.cs
+cmp Logs/network/baked.cs Assets/_Afterfall/Scripts/Domain/World/CoastSignals.cs
+dotnet tools/dotnet/ArtPreview/bin/Release/net10.0/ArtPreview.dll streets Logs/network 20261107
+python3 tools/geography/coast/publish.py Logs/network/coast.json Logs/network/view.html
+```
+
+After a route change, regenerate the existing lanes first, then the junction packet. Rebuild ArtPreview and repeat the geometry and simulation checks. Local vehicle keys derive from their service origins. Treat removal or relocation of those origins as a save compatibility change.
+
+Choose **Tráfico** and select a town, or open `#trafico=Gullhaven`. Local cars and crossing pedestrians replay four recorded cycles from separate simulation windows. The clock and offsets drive the signal heads. Existing pavement walks and movement at the original central crosswalks have illustrative timing.
+
 ## Northbridge street traffic
 
 After the [coast3 survey](#northbridge-on-the-hills), verify the derived driving and pavement paths in the same pinned environment.

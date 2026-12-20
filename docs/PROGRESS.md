@@ -1,5 +1,13 @@
 # Progress log
 
+## December 20, 2026 · Traffic throughout Kessel Coast
+
+The [coast3 junction survey](world/COVERAGE.md) found 1,763 public intersections. Short forks share lights, giving 1,469 controllers. The 48 central cars now share the network with 796 local cars. Each new group has a protected crossing and an ambient pedestrian. Local routes pause outside the simulation window. Pedestrian progress and route clocks use the existing traffic records. The save mapper retains the original vehicle key at handover. Earlier coast revisions retain their layouts.
+
+The [simulation and player results](performance/BENCHMARKS.md#traffic-throughout-kessel-coast) cover every controller in the simulation and visits to all 18 bus stops in the player. Choose **Tráfico** in the [offline map](../tools/geography/README.md#coast3-junctions-and-local-traffic) to select a locality. The map replays recorded cycles and cannot show a player's current queues.
+
+The native game exited without Mono or allocator diagnostics. A second extraction of the pinned macOS Editor reproduced the thread finalization notice with an empty project before any game code was imported. That Editor notice remains open.
+
 ## December 20, 2026 · Northbridge crossings and driving
 
 The central junction of coast3 now gives opposite traffic lanes separate greens and reserves a pedestrian phase for four marked crossings. Commuters brake at the line, queue and give people time to finish crossing. The [traffic controls](VEHICLE_SYSTEM.md#northbridge-traffic) let the player stop and drive a passing car. Its original key prevents the timetable from bringing it back after loading a save. Public transport retains its existing bookings.

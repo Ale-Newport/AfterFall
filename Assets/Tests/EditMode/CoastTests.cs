@@ -197,6 +197,119 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void SignalGroupsCoverEveryCoast3PublicJunction()
+        {
+            var game = Start(true, true);
+            var network = game.Traffic;
+            var world = game.World.Layout;
+            // Count public roads only. The survey stores railways and private approaches too.
+            var edges = world.Roads.Take(world.FixedRoadCount).Where(r => !r.Rail && r.Width >= 3 && r.Width <= 10);
+            (int, int) Key(Vec3 point) => ((int)System.Math.Round(point.X * 100), (int)System.Math.Round(point.Z * 100));
+            var nodes = edges.SelectMany(r => r.Points.Take(2)).GroupBy(Key).Where(g => g.Count() >= 3).Select(g => g.Key);
+            var actual = network.Districts.SelectMany(d => d.Nodes).Select(Key).Append(Key(NorthbridgeJunction.Centre));
+            // The survey serializes floats as decimal metres before rounding to cm.
+            // A midpoint can round to the neighbouring cm in the native packet.
+            var pending = new HashSet<(int, int)>(actual);
+            Assert.AreEqual(1763, pending.Count);
+            foreach (var (x, z) in nodes)
+            {
+                bool found = false;
+                for (int dx = -1; dx <= 1 && !found; dx++)
+                    for (int dz = -1; dz <= 1 && !found; dz++) found = pending.Remove((x + dx, z + dz));
+                Assert.IsTrue(found, $"Missing controller at {x}, {z}");
+            }
+            Assert.IsEmpty(pending);
+            var fleet = network.Cars.Concat(network.LocalCars).ToList();
+            Assert.AreEqual(844, fleet.Select(c => c.Vehicle.SeedKey).Distinct().Count());
+            var controlled = fleet.SelectMany(c => c.Stops).Select(s => s.Head.Group).Distinct();
+            CollectionAssert.AreEquivalent(Enumerable.Range(0, network.Districts.Count).ToArray(), controlled.ToArray());
+            Assert.IsTrue(network.Districts.All(a => a.Heads.Length > 0 && Vec3.DistanceXZ(a.A, a.B) < 17));
+            Assert.IsEmpty(Start(true).Traffic.Districts);
+        }
+
+        [Test]
+        public void TownTrafficKeepsSignalPhasesAndClearsSharedPassages()
+        {
+            var game = Start(true, true);
+            var network = game.Traffic;
+            var w = game.World;
+            // Three lines used to wait on one another for the entire rest of the session here.
+            game.Player.Position = w.Layout.Ground(2049, 2930) + new Vec3(0, 100, 0);
+            var sample = network.LocalCars.Where(c => c.Vehicle.SeedKey == "commuter:local:203790:295770" ||
+                c.Vehicle.SeedKey == "commuter:local:201750:290970" || c.Vehicle.SeedKey == "commuter:local:209080:289990").ToArray();
+            Assert.AreEqual(3, sample.Length);
+            int waits = 0, passes = 0;
+            var before = new float[StreetTraffic.Capacity + network.LocalCars.Count];
+            var moved = new HashSet<int>();
+            for (int tick = 0; tick < 3200; tick++)
+            {
+                foreach (var c in network.NearbyCars) before[c.Slot] = c.Metres;
+                w.Clock.Advance(.25);
+                network.Step(.25);
+                if (tick == 0) continue;
+                foreach (var c in network.NearbyCars)
+                {
+                    float d = (c.Metres - before[c.Slot] + c.Route.Length) % c.Route.Length;
+                    foreach (var mark in c.Stops)
+                    {
+                        var area = network.Districts[mark.Head.Group];
+                        float gap = (mark.Metres - before[c.Slot] + c.Route.Length) % c.Route.Length;
+                        if (gap < .2f && c.Speed < .1f && area.Light(mark.Head, game.Now) == NorthbridgeJunction.Light.Red) waits++;
+                        if (gap >= d || d < .001f) continue;
+                        Assert.AreEqual(NorthbridgeJunction.Light.Green, area.Light(mark.Head, game.Now));
+                        passes++;
+                    }
+                }
+                for (int i = 0; i < sample.Length; i++)
+                {
+                    if (tick > 1600 && sample[i].Speed > 1) moved.Add(i);
+                    for (int j = 0; j < i; j++)
+                        Assert.Greater(Vec3.DistanceXZ(sample[i].Vehicle.Position, sample[j].Vehicle.Position), 4.5f);
+                }
+            }
+            Assert.Greater(waits, 0);
+            Assert.Greater(passes, 0);
+            Assert.AreEqual(3, moved.Count);
+        }
+
+        [Test]
+        public void LocalDriverAndPedestrianKeepTheirStateAcrossStreamingAndReload()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            var network = game.Traffic;
+            var area = network.Districts.OrderBy(d => Vec3.DistanceXZ(d.A, new Vec3(977, 0, 3617))).First();
+            game.Player.Position = w.Layout.Ground(area.A.X, area.A.Z);
+            for (int i = 0; i < 384 && !area.Walking; i++)
+            {
+                w.Clock.Advance(.25);
+                network.Step(.25);
+            }
+            Assert.IsTrue(area.Walking);
+            Assert.IsTrue(NorthbridgeJunction.Walk(game.Now + area.Offset));
+            var progress = area.Progress;
+            var key = area.Key;
+            game.Player.Position = w.Layout.Ground(7043, 2194);
+            w.Clock.Advance(.25);
+            network.Step(.25);
+            Assert.IsFalse(network.Nearby.Contains(area));
+            var car = network.NearbyCars.First(c => !c.InJunction && c.Stops.All(m => Vec3.DistanceXZ(m.Head.Bar, c.Vehicle.Position) > 12));
+            game.Player.Position = car.Vehicle.Position + car.Forward * 8;
+            Assert.IsTrue(game.Vehicles.Hail(car).Ok);
+            for (int i = 0; i < 16; i++) { w.Clock.Advance(.125); network.Step(.125); }
+            game.Player.Position = car.Vehicle.Position + new Vec3(1.6f, 0, 0);
+            Assert.IsTrue(game.Vehicles.TakeWheel(car).Ok);
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "coast", 1), TestSupport.Content, warnings);
+            var resumed = new GameSession(TestSupport.Content, loaded);
+            Assert.IsEmpty(warnings);
+            Assert.AreEqual(progress, resumed.Traffic.Districts.Single(d => d.Key == key).Progress, .001f);
+            Assert.AreEqual(car.Vehicle.SeedKey, resumed.Vehicles.Current.SeedKey);
+            Assert.IsFalse(resumed.Traffic.LocalCars.Any(c => c.Vehicle.SeedKey == car.Vehicle.SeedKey));
+            Assert.AreEqual(network.LocalCars.Count, resumed.Traffic.LocalCars.Count);
+        }
+
+        [Test]
         public void SignalsHoldAllFourApproachesAndLetPedestriansClearTheRoad()
         {
             var game = Start(true, true);

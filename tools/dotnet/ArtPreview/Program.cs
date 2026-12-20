@@ -37,12 +37,13 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
         string filter = args.Length > 2 ? args[2] : null;
         Directory.CreateDirectory(outDir);
+        if (mode == "streets") return StreetSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "coast" || mode == "northbridge" || mode == "hillside") return CoastSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter), mode != "coast", mode == "hillside");
         if (mode == "plan-cost") return PlanCost.Write(outDir);
         if (mode == "textures" || mode == "all") Textures(outDir, filter);

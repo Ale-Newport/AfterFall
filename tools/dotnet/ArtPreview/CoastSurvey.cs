@@ -10,6 +10,70 @@ using Afterfall.Services;
 
 internal static class CoastSurvey
 {
+    // Record each district in a normal simulation window, without a Unity scene.
+    // The survey camera stays above the road and never obstructs traffic.
+    private static object RecordTowns(WorldLayout world, int seed, StreetTraffic reference, int hz)
+    {
+        if (reference.Districts.Count == 0) return null;
+        var areas = new List<object>();
+        var vehicles = new List<object>();
+        var seen = new HashSet<string>();
+        const int seconds = NorthbridgeJunction.Cycle * 4;
+        int n = seconds * hz + 1;
+        var points = reference.Districts.Select(d => d.A).Concat(reference.LocalCars.Select(c => c.Vehicle.Position));
+        // Sample all actors in one cell from the same clock, including the
+        // neighbouring streets in the streaming margin.
+        (int, int) Cell(Vec3 p) => ((int)(p.X / 320), (int)(p.Z / 320));
+        foreach (var cell in points.Select(Cell).Distinct())
+        {
+            var settings = new GameSettings();
+            var state = new WorldState(seed, settings, new SimulationClock(2880), new IdAllocator(), world.Size)
+            {
+                Layout = world,
+                Player = new PlayerState { Position = new Vec3(cell.Item1 * 320 + 160, 400, cell.Item2 * 320 + 160) }
+            };
+            var system = new StreetTraffic(state);
+            var zones = system.Districts.Where(d => Cell(d.A) == cell).Select(d => (d, samples: new byte[n])).ToArray();
+            var cars = system.LocalCars.Where(c => Cell(c.Vehicle.Position) == cell)
+                .Select(c => (c, start: c.Vehicle.Position, samples: new byte[n * 5])).ToArray();
+            for (int i = 0; i < n; i++)
+            {
+                if (i > 0) { state.Clock.Advance(1d / hz); system.Step(1d / hz); }
+                foreach (var (zone, samples) in zones) samples[i] = (byte)Math.Round(zone.Progress * 255);
+                foreach (var (car, start, samples) in cars)
+                {
+                    var v = car.Vehicle;
+                    short x = checked((short)Math.Round((v.Position.X - start.X) * 10));
+                    short z = checked((short)Math.Round((v.Position.Z - start.Z) * 10));
+                    int at = i * 5;
+                    samples[at] = (byte)x;
+                    samples[at + 1] = (byte)(x >> 8);
+                    samples[at + 2] = (byte)z;
+                    samples[at + 3] = (byte)(z >> 8);
+                    samples[at + 4] = (byte)Math.Round((v.Yaw + 180) * 255 / 360);
+                }
+            }
+            foreach (var (zone, samples) in zones)
+            {
+                if (!seen.Add(zone.Key)) throw new InvalidDataException(zone.Key);
+                areas.Add(new
+                {
+                    a = new[] { zone.A.X, zone.A.Z, zone.B.X, zone.B.Z },
+                    nodes = zone.Nodes.Select(p => new[] { p.X, p.Z }),
+                    phase = zone.Offset,
+                    heads = zone.Heads.Select(h => new[] { h.Pole.X, h.Pole.Z, h.Phase, h.Bar.X, h.Bar.Z, h.Width }),
+                    samples
+                });
+            }
+            foreach (var (car, start, samples) in cars)
+            {
+                if (!seen.Add(car.Vehicle.SeedKey)) throw new InvalidDataException(car.Vehicle.SeedKey);
+                vehicles.Add(new { x = start.X, z = start.Z, model = car.Vehicle.DefId, paint = car.Vehicle.Paint, samples });
+            }
+        }
+        return new { areas, vehicles };
+    }
+
     // One packet per plot lets the offline viewer open a floor without decoding
     // tens of thousands of other rooms. Local horizontal coordinates are centimetres.
     private static string FloorPacket(BuildingPlan p)
@@ -206,8 +270,10 @@ internal static class CoastSurvey
             }
         }
         var playback = new { hz, crossings, clocks, frames, cycle = NorthbridgeJunction.Cycle };
-        var totals = new { seed, commuters = commuters.Count, walkers = walks.Count + crossings.Count, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
-        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours, local, walks, bays, playback }));
+        var districts = RecordTowns(world, seed, fleet, hz);
+        var junctions = fleet.Districts.Sum(d => d.Nodes.Length) + (hillside ? 1 : 0);
+        var totals = new { seed, junctions, commuters = commuters.Count + fleet.LocalCars.Count, walkers = walks.Count + crossings.Count + fleet.Districts.Count, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
+        File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours, local, walks, bays, playback, districts }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });
         File.WriteAllText(Path.Combine(dir, "counts.json"), counts);

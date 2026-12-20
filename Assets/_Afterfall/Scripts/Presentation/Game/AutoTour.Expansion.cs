@@ -469,13 +469,46 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Drives a vehicle through <paramref name="points"/> (steering toward each, holding a speed), then brakes to a stop.</summary>
-        private IEnumerator DriveRoute(GameController gc, VehicleView v, Vector3[] points, float maxKmh, float timeout, string capture, bool worldCoordinates = false)
+        // Scripted highway driver only. Stay behind other drivers and the stop
+        // line until the signal and the crossing are clear. Keep real collisions.
+        private static float DrivingClearance(GameController gc, Vec3 eye, Vector3 forward)
+        {
+            float gap = 45;
+            var traffic = gc.Session.Traffic;
+            foreach (var area in traffic.Nearby)
+            {
+                foreach (var head in area.Heads)
+                {
+                    if (head.Width != 10) continue;
+                    float yaw = head.Heading * Mathf.Deg2Rad;
+                    float fx = -Mathf.Sin(yaw), fz = -Mathf.Cos(yaw);
+                    if (fx * forward.x + fz * forward.z < .8f) continue;
+                    Vec3 d = head.Bar - eye;
+                    float ahead = d.X * fx + d.Z * fz;
+                    if (ahead <= 0 || ahead >= gap || Mathf.Abs(d.X * fz - d.Z * fx) > head.Width * .5f) continue;
+                    if (area.Walking || area.Light(head, gc.Session.Now) != NorthbridgeJunction.Light.Green)
+                        gap = ahead;
+                }
+            }
+            foreach (var car in traffic.NearbyCars)
+            {
+                Vec3 d = car.Vehicle.Position - eye;
+                float ahead = d.X * forward.x + d.Z * forward.z;
+                if (ahead <= 0 || ahead > gap + 6) continue;
+                float lateral = Mathf.Abs(d.X * forward.z - d.Z * forward.x);
+                if (lateral < 2.15f) gap = Mathf.Min(gap, ahead - 5.8f);
+            }
+            return gap;
+        }
+
+        private IEnumerator DriveRoute(GameController gc, VehicleView v, Vector3[] points, float maxKmh, float timeout, string capture, bool worldCoordinates = false, bool inTraffic = false)
         {
             var drivingFrames = new System.Collections.Generic.List<float>();
             BeginFrameSample(drivingFrames);
             int idx = 0;
             int aheadReady = 0, aheadSamples = 0;
             float end = Time.realtimeSinceStartup + timeout;
+            float report = Time.realtimeSinceStartup + 20f;
             bool captured = capture == null;
             float start = Time.realtimeSinceStartup;
             while (idx < points.Length && Time.realtimeSinceStartup < end && gc.Player.Vehicle == v)
@@ -499,7 +532,21 @@ namespace Afterfall.Presentation
                 }
                 float throttle = kmh < maxKmh ? 0.75f : 0f;
                 if (Mathf.Abs(angle) > 45f && kmh > 18f) throttle = -0.4f;
-                gc.ScriptedDriving = new Vector3(Mathf.Clamp(angle / 28f, -1f, 1f), throttle, 0f);
+                bool hold = false;
+                if (inTraffic)
+                {
+                    float gap = DrivingClearance(gc, v.transform.position.ToSim(), fwd);
+                    float limit = Mathf.Sqrt(Mathf.Max(0, 7 * (gap - .7f)));
+                    if (gap < 1 && v.Speed < 1) hold = true;
+                    if (v.Speed > limit) throttle = v.Speed > .8f ? -.85f : 0;
+                    if (gap < .8f) hold = true;
+                    if (Time.realtimeSinceStartup >= report)
+                    {
+                        report += 20f;
+                        Line($"Highway waypoint {idx}/{points.Length}, {kmh:F1} km/h, clearance {gap:F1} m");
+                    }
+                }
+                gc.ScriptedDriving = new Vector3(Mathf.Clamp(angle / 28f, -1f, 1f), hold ? 0 : throttle, hold ? 1f : 0f);
                 if (!captured && Time.realtimeSinceStartup - start > 1.5f)
                 {
                     captured = true;

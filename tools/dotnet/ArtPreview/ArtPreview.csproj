@@ -16,6 +16,7 @@
     <Compile Include="../../../Assets/_Afterfall/Scripts/Presentation/Art/**/*.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="CoastSurvey.cs" />
+    <Compile Include="StreetSurvey.cs" />
     <Compile Include="BasinCensus.cs" />
     <Compile Include="Diversity.cs" />
     <Compile Include="FurnitureAudit.cs" />

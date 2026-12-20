@@ -7,7 +7,7 @@ namespace Afterfall.Domain.World
 {
     /// <summary>Commuters on the eight one-way circuits derived from Northbridge's avenues.
     /// The clock drives the timetable. Only time lost to obstructions must survive a save.</summary>
-    public sealed class StreetTraffic
+    public sealed partial class StreetTraffic
     {
         public const int Capacity = 48;
 
@@ -29,7 +29,13 @@ namespace Afterfall.Domain.World
                 _distance = new float[n + 1];
                 _seconds = new float[n + 1];
                 for (int i = 0; i < n; i++)
+                {
                     _points[i] = new Vec3(coords[2 * i] * .01f, 0, coords[2 * i + 1] * .01f);
+                    _minX = Math.Min(_minX, _points[i].X);
+                    _maxX = Math.Max(_maxX, _points[i].X);
+                    _minZ = Math.Min(_minZ, _points[i].Z);
+                    _maxZ = Math.Max(_maxZ, _points[i].Z);
+                }
                 _points[n] = _points[0];
                 // Brake on the approach to a corner. Blend the speed over the length of a car.
                 var speeds = new float[n + 1];
@@ -58,6 +64,21 @@ namespace Afterfall.Domain.World
                     StopMetres = _distance[i - 1] + t * (_distance[i] - _distance[i - 1]);
                     best = d;
                 }
+            }
+
+            internal bool Near(Vec3 eye, float radius) =>
+                eye.X >= _minX - radius && eye.X <= _maxX + radius && eye.Z >= _minZ - radius && eye.Z <= _maxZ + radius;
+
+            private readonly float _minX = float.MaxValue, _minZ = float.MaxValue, _maxX, _maxZ;
+
+            internal double TimeAt(float distance)
+            {
+                distance = (distance + Length) % Length;
+                int i = Array.BinarySearch(_distance, distance);
+                if (i >= 0) return _seconds[i];
+                i = ~i;
+                return _seconds[i - 1] + (_seconds[i] - _seconds[i - 1]) *
+                    ((distance - _distance[i - 1]) / (_distance[i] - _distance[i - 1]));
             }
 
             private Vec3 Point(float distance)
@@ -95,16 +116,31 @@ namespace Afterfall.Domain.World
             public Vec3 Forward { get; private set; }
             public float Speed { get; internal set; }
             public int Slot { get; }
+            public bool OnDuty { get; internal set; } = true;
             public double HailedUntil { get; private set; }
             public void HoldForDriver(double now) => HailedUntil = now + 12;
             public float ToStop => (Route.StopMetres - Metres + Route.Length) % Route.Length;
             internal Car Leader;
+            internal int CircuitId;
+            internal double Cursor;
+            public Stop[] Stops { get; internal set; } = Array.Empty<Stop>();
+            public bool InJunction
+            {
+                get
+                {
+                    if (Vec3.DistanceXZ(Vehicle.Position, NorthbridgeJunction.Centre) < 14) return true;
+                    foreach (var mark in Stops)
+                        if ((Metres - mark.Metres + Route.Length) % Route.Length < 14f) return true;
+                    return false;
+                }
+            }
             internal double Hold;
             public bool Braking => Hold > .07;
 
             internal Car(int circuit, int index, int count, Circuit route, int slot)
             {
                 Slot = slot;
+                CircuitId = circuit;
                 Speed = 8.8f;
                 Route = route;
                 Phase = (index + .18 + circuit * .23) * route.Period / count;
@@ -192,6 +228,7 @@ namespace Afterfall.Domain.World
                 for (int j = first; j < _cars.Count; j++)
                     _cars[j].Leader = _cars[j + 1 < _cars.Count ? j + 1 : first];
             }
+            LoadDistricts(transferred);
         }
 
         public bool CrossingClear(int arm)
@@ -203,12 +240,14 @@ namespace Afterfall.Domain.World
             return true;
         }
 
-        public bool Active(Car car) => car != null && _cars.Contains(car);
+        public bool Active(Car car) => car != null && (_cars.Contains(car) || _locals.Contains(car));
 
         // Only a successful transfer to the world's keyed vehicle collection retires a timetable slot.
         public void Retire(Car car, VehicleState vehicle)
         {
-            if (vehicle.SeedKey != car.Vehicle.SeedKey || !_world.Vehicles.ContainsKey(vehicle.Id) || !_cars.Remove(car)) return;
+            if (vehicle.SeedKey != car.Vehicle.SeedKey || !_world.Vehicles.ContainsKey(vehicle.Id) || !(_cars.Remove(car) || _locals.Remove(car))) return;
+            car.OnDuty = false;
+            _running.Remove(car);
             foreach (var follower in _cars)
                 if (follower.Leader == car) follower.Leader = car.Leader;
             _world.TrafficDelays.Remove(vehicle.SeedKey);
@@ -216,9 +255,10 @@ namespace Afterfall.Domain.World
 
         public void Step(double dt)
         {
-            if (_cars.Count == 0 || _world.Player == null) return;
+            if (_districts.Count == 0 || _world.Player == null) return;
             var eye = _world.Player.Position;
             double now = _world.Clock.ElapsedSeconds;
+            LocalStep(eye, now);
             // A distant car must still respect red. Otherwise streaming the crossing in the
             // walk phase can put an unsimulated car on top of a pedestrian. Keep the distant
             // timetable at four updates a second, without scanning local obstacles.
@@ -244,8 +284,10 @@ namespace Afterfall.Domain.World
                 if (leader != car)
                 {
                     float gap = (leader.Metres - car.Metres + car.Route.Length) % car.Route.Length;
-                    car.Brake(gap - 7.4f);
+                    // Curving queues need more arc length to keep the bumpers apart.
+                    car.Brake(gap - ((leader.Forward - car.Forward).SqrMagnitude > .32f ? 10f : 7.4f));
                 }
+                ObserveStops(car, now);
                 int arm = car.Route.Arm;
                 if (arm >= 0 && car.ToStop < 14)
                 {
@@ -261,12 +303,7 @@ namespace Afterfall.Domain.World
                         }
                     if (stop) car.Brake(car.ToStop);
                 }
-                if (now < car.HailedUntil && Vec3.DistanceXZ(car.Vehicle.Position, NorthbridgeJunction.Centre) > 14)
-                    car.Hold = Math.Max(car.Hold, Math.Clamp(1 - (car.Speed - 8 * dt) / 8.8, 0, 1));
-                if (distant || Vec3.DistanceXZ(eye, car.Vehicle.Position) > 180) continue;
-                car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
-                foreach (var person in _world.Colonists.Values) car.YieldTo(person.Position, 1.55f, 4.2f);
-                foreach (var parked in _world.Vehicles.Values) car.YieldTo(parked.Position, 2.35f, 5.8f);
+                if (!distant) LocalObstacles(car, eye, now, dt);
             }
             // Commit together so a queue reacts the same way on either side of the loop seam.
             foreach (var car in _cars)

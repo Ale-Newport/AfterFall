@@ -1,0 +1,215 @@
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
+using UnityEngine;
+using District = Afterfall.Domain.World.StreetTraffic.District;
+
+namespace Afterfall.Presentation
+{
+    public sealed partial class TransitFleet
+    {
+        private readonly Dictionary<District, Intersection> _streets = new Dictionary<District, Intersection>();
+        private readonly Dictionary<StreetTraffic.Car, VehicleView.Commuter> _drivers = new Dictionary<StreetTraffic.Car, VehicleView.Commuter>();
+        private readonly List<District> _leave = new List<District>();
+        private readonly List<StreetTraffic.Car> _departures = new List<StreetTraffic.Car>();
+        private Material[] _lenses;
+        internal bool HasCrossing(District area) => _streets.TryGetValue(area, out var view) && view.Walker != null;
+        internal Transform LocalBody(StreetTraffic.Car car) => _drivers.TryGetValue(car, out var view) ? view.Root : null;
+
+        private void ReleaseDistricts()
+        {
+            foreach (var item in _streets.Values) item.Release();
+            if (_lenses != null) foreach (var m in _lenses) Destroy(m);
+        }
+
+        // Only construct one new street assembly or pedestrian per frame. Separate
+        // entry and retirement radii avoid rebuilding a crossing at the view boundary.
+        private void DistrictViews(double now)
+        {
+            StreetTraffic traffic = _game.Session.Traffic;
+            Vec3 eye = _game.Session.Player.Position;
+            var layout = _game.Session.World.Layout;
+            _leave.Clear();
+            _departures.Clear();
+            District add = null;
+            float closest = 186;
+            foreach (var item in _streets)
+            {
+                if (Vec3.DistanceXZ(eye, item.Key.A) > 222) _leave.Add(item.Key);
+                else item.Value.Show(layout, now, _lenses);
+            }
+            foreach (var area in _leave)
+            {
+                _streets[area].Release();
+                _streets.Remove(area);
+            }
+            foreach (var area in traffic.Nearby)
+            {
+                float distance = Vec3.DistanceXZ(area.A, eye);
+                if (distance < closest && (!_streets.TryGetValue(area, out var view) || (distance < 110 && view.Walker == null)))
+                {
+                    add = area;
+                    closest = distance;
+                }
+            }
+            if (add != null)
+            {
+                if (_lenses == null)
+                {
+                    _lenses = new Material[3];
+                    Color[] colors = { new Color(1f, .022f, .01f), new Color(1f, .48f, .015f), new Color(.02f, 1f, .34f) };
+                    for (int i = 0; i < 3; i++) _lenses[i] = MaterialLibrary.EmissiveInstance(colors[i], colors[i] * 2.8f);
+                }
+                if (_streets.TryGetValue(add, out var other)) other.AddWalker();
+                else _streets[add] = new Intersection(transform, layout, add, _lenses);
+                _streets[add].Show(layout, now, _lenses);
+            }
+
+            StreetTraffic.Car arrival = null;
+            closest = 174;
+            foreach (var car in traffic.NearbyCars)
+            {
+                float distance = Vec3.DistanceXZ(car.Vehicle.Position, eye);
+                if (distance < closest && !_drivers.ContainsKey(car)) { closest = distance; arrival = car; }
+            }
+            if (arrival != null && add == null)
+            {
+                if (_brakes == null)
+                    _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
+                var car = new VehicleView.Commuter(transform, arrival, _game.Session.Content.Vehicle(arrival.Vehicle.DefId), _brakes);
+                car.Root.gameObject.AddComponent<TrafficDriver>().Car = arrival;
+                _drivers.Add(arrival, car);
+            }
+            foreach (var pair in _drivers)
+            {
+                float d = Vec3.DistanceXZ(pair.Key.Vehicle.Position, eye);
+                if (pair.Value.Root == null || d > 212 || !pair.Key.OnDuty) _departures.Add(pair.Key);
+                else pair.Value.Pose(pair.Key, d * d);
+            }
+            foreach (var key in _departures)
+            {
+                if (_drivers[key].Root != null) Destroy(_drivers[key].Root.gameObject);
+                _drivers.Remove(key);
+            }
+        }
+
+        // A single mesh for the poles, housings and markings. The three
+        // emissive inserts can change independently without rebuilding it.
+        private sealed class Intersection
+        {
+            private readonly District _area;
+            private readonly Transform _root;
+            private readonly MeshRenderer[] _lamps = new MeshRenderer[3];
+            private readonly Mesh[] _owned = new Mesh[4];
+            public Transform Walker { get; private set; }
+            private HumanoidRig _rig;
+
+            internal Intersection(Transform parent, WorldLayout layout, District area, Material[] lenses)
+            {
+                _area = area;
+                _root = new GameObject("Crossing " + area.Key).transform;
+                _root.SetParent(parent, false);
+                var paint = new MeshBuilder();
+                var lights = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
+                Vector3 Ground(Vec3 p) => new Vector3(p.X - area.A.X, layout.HeightAt(p.X, p.Z), p.Z - area.A.Z);
+                var metal = new Color(.072f, .085f, .081f);
+                var white = new Color(.92f, .89f, .76f);
+                foreach (var head in area.Heads)
+                {
+                    var facing = Quaternion.Euler(0, head.Heading, 0);
+                    var pos = Ground(head.Pole);
+                    var frame = Matrix4x4.TRS(pos, facing, Vector3.one);
+                    paint.Matrix = frame;
+                    paint.Color = metal;
+                    paint.Cylinder(Vector3.down * .26f, Vector3.up * 3.94f, .11f, .071f, 8);
+                    paint.Cylinder(Vector3.down * .22f, Vector3.up * .32f, .19f, .16f, 8);
+                    paint.Color = new Color(.46f, .245f, .063f);
+                    paint.Box(new Vector3(0, 3.24f, .18f), new Vector3(.58f, 1.48f, .39f), bevel: .045f);
+                    paint.Color = new Color(.031f, .037f, .036f);
+                    paint.Box(new Vector3(0, 3.24f, .39f), new Vector3(.51f, 1.39f, .055f));
+                    for (int j = -1; j <= 1; j++)
+                    {
+                        Vector3 lens = new Vector3(0, 3.24f + j * .43f, .42f);
+                        paint.Cylinder(lens, lens + Vector3.forward * .026f, .167f, .167f, 10);
+                        paint.Box(lens + new Vector3(0, .185f, .07f), new Vector3(.415f, .033f, .23f));
+                    }
+                    var disc = lights[head.Phase];
+                    disc.Matrix = frame;
+                    disc.Cylinder(new Vector3(0, 3.24f, .448f), new Vector3(0, 3.24f, .48f), .152f, .152f, 12);
+                    paint.Color = white;
+                    var right = facing * Vector3.right;
+                    Vec3 stop = head.Bar + new Vec3(right.z, 0, -right.x) * 2.35f;
+                    paint.Matrix = Matrix4x4.TRS(Ground(stop), facing, Vector3.one);
+                    paint.Box(new Vector3(-head.Width * .23f, .038f, 0), new Vector3(head.Width * .42f, .077f, .24f));
+                }
+                Vector3 a = Ground(area.A), b = Ground(area.B);
+                var axis = b - a;
+                axis.y = 0;
+                for (int j = 0; j < 2; j++)
+                {
+                    var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
+                    paint.Matrix = lights[2].Matrix = frame;
+                    paint.Color = new Color(.37f, .34f, .27f);
+                    paint.Box(new Vector3(0, .018f, -.11f), new Vector3(1.75f, .086f, 1.08f));
+                    paint.Color = new Color(.7f, .49f, .175f);
+                    paint.Box(new Vector3(0, .068f, .2f), new Vector3(1.42f, .028f, .4f));
+                    paint.Color = metal;
+                    paint.Cylinder(new Vector3(1.47f, -.21f, 0), new Vector3(1.47f, 2.17f, 0), .074f, .055f, 8);
+                    paint.Box(new Vector3(1.47f, 2.04f, .11f), new Vector3(.44f, .51f, .23f), bevel: .027f);
+                    lights[2].Box(new Vector3(1.47f, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
+                }
+                paint.Color = white;
+                int stripes = Mathf.Max(3, Mathf.RoundToInt((axis.magnitude - 1.5f) / 1.13f));
+                for (int n = 0; n < stripes; n++)
+                {
+                    Vec3 mid = Vec3.Lerp(area.A, area.B, (n + 1f) / (stripes + 1f));
+                    paint.Matrix = Matrix4x4.TRS(Ground(mid), Quaternion.LookRotation(axis), Vector3.one);
+                    paint.Box(Vector3.up * .034f, new Vector3(2.27f, .08f, .57f));
+                }
+                _owned[3] = paint.Build("Signal posts and road paint");
+                Shapes.Mesh(_root, "Intersection", _owned[3], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);
+                for (int i = 0; i < 3; i++)
+                {
+                    if (lights[i].VertexCount == 0) continue;
+                    _owned[i] = lights[i].Build("Signal lenses");
+                    _lamps[i] = Shapes.Mesh(_root, "Aspects", _owned[i], lenses[0], Vector3.zero, null, false).GetComponent<MeshRenderer>();
+                }
+            }
+
+            internal void AddWalker()
+            {
+                Walker = new GameObject("Local pedestrian").transform;
+                Walker.SetParent(_root, false);
+                _rig = HumanoidRig.Create(Walker, ColonistView.PaletteFor(_area.Offset % 3), false);
+                Shapes.SetLayerRecursive(Walker.gameObject, Layers.Character);
+            }
+
+            internal void Show(WorldLayout layout, double now, Material[] lenses)
+            {
+                _root.position = _area.A.ToUnity();
+                double time = now + _area.Offset;
+                for (int i = 0; i < 2; i++)
+                {
+                    if (_lamps[i] == null) continue;
+                    int phase = (int)NorthbridgeJunction.Signal(i, time);
+                    _lamps[i].transform.localPosition = Vector3.up * ((1 - phase) * .43f);
+                    _lamps[i].sharedMaterial = lenses[phase];
+                }
+                _lamps[2].enabled = !NorthbridgeJunction.Clearing(time) || time % 1 < .62;
+                _lamps[2].sharedMaterial = lenses[_area.WalkLit ? 2 : 0];
+                if (Walker == null) return;
+                Vec3 p = _area.Position;
+                Vec3 dir = _area.Returning ? _area.A - _area.B : _area.B - _area.A;
+                Walker.SetPositionAndRotation(layout.Ground(p.X, p.Z).ToUnity(), Quaternion.LookRotation(new Vector3(dir.X, 0, dir.Z)));
+                _rig.Animate(_area.Walking ? 1.76f : 0, false, true, Time.deltaTime);
+            }
+
+            internal void Release()
+            {
+                foreach (var mesh in _owned) if (mesh != null) Destroy(mesh);
+                if (_root != null) Destroy(_root.gameObject);
+            }
+        }
+    }
+}

@@ -39,11 +39,14 @@ namespace Afterfall.Presentation
             s.Threats.SpawningEnabled = false;
             s.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
             bool traffic = coast && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-fleet") >= 0;
-            SkipTo(gc, traffic ? 9.0 : 15.5);
+            bool towns = coast && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-towns") >= 0;
+            SkipTo(gc, traffic || towns ? 9.0 : 15.5);
             if (coast)
             {
                 Check(l.Size == 10240 && gc.NavReady, $"Coastal world playable after {loaded:F1} s, navigation ready {gc.NavReady}");
-                if (homes) yield return Neighbourhood(gc);
+                if (towns)
+                    yield return TownCrossings(gc);
+                else if (homes) yield return Neighbourhood(gc);
                 else if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-rooms") >= 0)
                     yield return CoastalRooms(gc);
                 else if (traffic)
@@ -1194,10 +1197,29 @@ namespace Afterfall.Presentation
                 var v = point.ToUnity().ToWorld();
                 if (path.Count == 0 || Vector3.Distance(path.Last(), v) > 8) path.Add(v);
             }
-            yield return DriveSectors(gc, path, "South coast road", 44f);
+            // The navigator returns road centres. Drive on the right, with a
+            // narrower lane beside the two parallel bays leaving Strandhall.
+            var lane = new List<Vector3>();
+            float travelled = 0;
+            for (int i = 1; i < path.Count; i++)
+            {
+                Vector3 section = path[i] - path[i - 1];
+                float length = Flat(section).magnitude;
+                Vector3 right = Vector3.Cross(Vector3.up, section).normalized;
+                int count = Mathf.CeilToInt(length / 5);
+                for (int j = 0; j < count; j++)
+                {
+                    float t = (float)j / count;
+                    float offset = Mathf.Lerp(1.15f, 2.45f, Mathf.InverseLerp(205, 230, travelled + length * t));
+                    lane.Add(path[i - 1] + t * section + right * offset);
+                }
+                travelled += length;
+                if (i == path.Count - 1) lane.Add(path[i] + right * 2.45f);
+            }
+            yield return DriveSectors(gc, lane, "South coast road", 44f, true);
         }
 
-        private IEnumerator DriveSectors(GameController gc, List<Vector3> path, string roadName, float speed)
+        private IEnumerator DriveSectors(GameController gc, List<Vector3> path, string roadName, float speed, bool inTraffic = false)
         {
             var session = gc.Session;
             var layout = session.World.Layout;
@@ -1224,7 +1246,7 @@ namespace Afterfall.Presentation
             OpResult ignition = session.Vehicles.ToggleEngine();
             Check(ignition.Ok && gc.Player.Vehicle == view, $"Entered the highway sedan and started its engine ({ignition.Message})");
             if (!ignition.Ok || gc.Player.Vehicle != view) yield break;
-            yield return DriveRoute(gc, view, path.ToArray(), speed, P(160f), "90h_highway_drive", true);
+            yield return DriveRoute(gc, view, path.ToArray(), speed, P(inTraffic ? 270f : 160f), "90h_highway_drive", true, inTraffic);
             Vector3 end = view.transform.position.ToWorld();
             float travelled = Vector3.Distance(Flat(from), Flat(end));
             float remaining = Vector3.Distance(Flat(end), Flat(path[path.Count - 1]));

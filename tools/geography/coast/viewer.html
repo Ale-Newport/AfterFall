@@ -34,7 +34,7 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 #legend{padding:22px;overflow:auto}#rooms{padding:0;list-style:none;font-size:13px}#rooms li{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid #d3dbd2}
 #rooms b{background:#123f3b;border-radius:50%;color:#fff;text-align:center;min-width:21px;line-height:21px;font-size:11px}
 #rooms small{margin-left:auto;white-space:nowrap}#item{padding:12px;background:#e1ebdf;font-size:13px}
-#destinations:not([hidden]){display:flex;gap:6px}#destinations button{flex:1;font-size:13px}
+#destinations:not([hidden]){display:flex;gap:6px}#destinations button{flex:1;font-size:13px;padding:8px 6px}#trafficTown{margin-top:9px}
 [hidden]{display:none!important}
 #metro,#card button{background:#155449;color:white}#card button{margin-top:12px;width:100%}
 @media(max-width:720px){#blueprint article{display:block;max-height:none}#drawing svg{height:46dvh}#blueprint .bar{flex-wrap:wrap}#address{font-size:20px}#level{margin:0}}
@@ -43,7 +43,7 @@ footer{margin-top:auto;color:#4b605a;font-size:11px}a{color:inherit}#home{backgr
 <aside>
 <header>AFTERFALL &nbsp; / &nbsp; ASTRA 3</header>
 <div><h1>Kessel Coast</h1><p>10,24 × 10,24 km · Semilla <span id="seed"></span></p></div>
-<div id="destinations" hidden><button id="metro">Northbridge</button><button id="example">Ver vivienda</button></div>
+<div id="destinations" hidden><button id="metro">Northbridge</button><button id="openTraffic" hidden>Tráfico</button><button id="example">Vivienda</button></div>
 <div><h2>Explorar</h2>
 <select id="place" aria-label="Elegir localidad"><option value="">Todo el territorio</option></select>
 <select id="station" aria-label="Elegir parada"><option value="">Pasajeros y mercancías</option></select>
@@ -376,12 +376,62 @@ function drawCrossings(X,Y,time,clock){
   ink.fillStyle="#542689";ink.strokeStyle="#fff";ink.lineWidth=1.5;ink.fill();ink.stroke()
  }
 }
+const regions=data.districts
+if(regions){$("openTraffic").hidden=false;$("openTraffic").onclick=visitTraffic}
+function decodeStreet(item){
+ if(!item.bytes)item.bytes=new DataView(Uint8Array.from(atob(item.samples),c=>c.charCodeAt(0)).buffer)
+ return item.bytes
+}
+function drawDistricts(X,Y,time,j,weight){
+ if(!regions)return
+ const near=(x,z,r)=>Math.abs(x-cx)<W/(2*k)+r&&Math.abs(z-cz)<H/(2*k)+r
+ for(const area of regions.areas){
+  const [x,z,u,v]=area.a
+  if(!near(x,z,96))continue
+  const phase=(time+area.phase)%48
+  const a=X(x),b=Y(z),c=X(u),d=Y(v)
+  const n=Math.max(3,Math.round((Math.hypot(u-x,v-z)-1.5)/1.13))
+  ink.save();ink.translate(a,b);ink.rotate(Math.atan2(d-b,c-a))
+  ink.fillStyle="#fffef3"
+  for(let i=1;i<=n;i++)ink.fillRect(i*Math.hypot(c-a,d-b)/(n+1)-.28*k,-1.13*k,.56*k,2.26*k)
+  ink.restore()
+  for(const [sx,sz,group] of area.heads){
+   const t=phase-17*group
+   ink.beginPath();ink.arc(X(sx),Y(sz),Math.max(3,Math.min(8,.58*k)),0,Math.PI*2)
+   ink.fillStyle=t<0||t>=15?"#f33829":t<12?"#33ed83":"#fec319"
+   ink.strokeStyle="#212f31";ink.lineWidth=1.5;ink.fill();ink.stroke()
+  }
+  const bytes=decodeStreet(area),frac=((1-weight)*bytes.getUint8(j)+weight*bytes.getUint8(j+1))/255
+  ink.beginPath();ink.arc(a+(c-a)*frac,b+(d-b)*frac,Math.max(3,.39*k),0,Math.PI*2)
+  ink.fillStyle="#542689";ink.strokeStyle="#fff";ink.lineWidth=1.5;ink.fill();ink.stroke()
+ }
+ for(const car of regions.vehicles){
+  if(!near(car.x,car.z,560))continue
+  const bytes=decodeStreet(car),at=j*5
+  const value=i=>((1-weight)*bytes.getInt16(at+i,true)+weight*bytes.getInt16(at+i+5,true))/10
+  const x=car.x+value(0),z=car.z+value(2)
+  if(!near(x,z,6))continue
+  const yaw=bytes.getUint8(at+4),delta=bytes.getUint8(at+9)-yaw
+  const turn=delta>127?delta-255:delta< -127?delta+255:delta
+  drawCar(X(x),Y(z),((yaw+weight*turn)*360/255-270)*Math.PI/180,car.model,car.paint)
+ }
+}
+function drawCar(x,y,angle,model,paint){
+  const u=Math.max(2.2,k),len=model==="pickup"?2.3:2.1
+  ink.save();ink.translate(x,y);ink.rotate(angle)
+  ink.lineWidth=1;ink.strokeStyle="#fff";ink.lineJoin="round"
+  ink.fillStyle=["#8f3925","#1b5364","#20423c","#a46820","#67223d"][paint%5]
+  ink.beginPath();ink.rect(-len*u,-.91*u,len*2*u,1.82*u);ink.fill();ink.stroke()
+  ink.fillStyle="#cde2df";ink.fillRect(.48*u,-.72*u,.65*u,1.44*u)
+  ink.fillStyle="#fde2a0";ink.fillRect((len-.3)*u,-.72*u,.25*u,1.44*u);ink.restore()
+}
 function drawLocal(X,Y){
  const status=$("lightStatus")
  if(status)status.hidden=k<.55||!enabled("localTraffic")||Math.hypot(cx-1360,cz-6970)>160
  if(k<.55||!enabled("localTraffic"))return
  const time=trafficTime(),step=play?time*play.hz:0,j=Math.floor(step),weight=step-j
  if(play)drawCrossings(X,Y,time,play.clocks[j])
+ if(regions)drawDistricts(X,Y,time,j,weight)
  let offset=0
  const visible=(u,v)=>u>-50&&u<W+50&&v>-50&&v<H+50
  for(const {period,points,cars} of circuits)for(const [phase,model,paint] of cars){
@@ -398,13 +448,7 @@ function drawLocal(X,Y){
    offset+=3
   }
   if(!visible(x,y))continue
-  const u=Math.max(2.2,k),len=model==="pickup"?2.3:2.1
-  ink.save();ink.translate(x,y);ink.rotate(angle)
-  ink.lineWidth=1;ink.strokeStyle="#fff";ink.lineJoin="round"
-  ink.fillStyle=["#8f3925","#1b5364","#20423c","#a46820","#67223d"][paint%5]
-  ink.beginPath();ink.rect(-len*u,-.91*u,len*2*u,1.82*u);ink.fill();ink.stroke()
-  ink.fillStyle="#cde2df";ink.fillRect(.48*u,-.72*u,.65*u,1.44*u)
-  ink.fillStyle="#fde2a0";ink.fillRect((len-.3)*u,-.72*u,.25*u,1.44*u);ink.restore()
+  drawCar(x,y,angle,model,paint)
  }
  for(const [i,[x,z,a,b]] of walks.entries()){
   const seconds=Math.hypot(a-x,b-z)/1.92,leg=seconds+3+i%4,t=(elapsed+i*7)%(2*leg)
@@ -561,17 +605,36 @@ function visitMarket(kiosk,location=["Plaza central",1465,7069]){
 function visitTraffic(){
  $("localTraffic").checked=$("roads").checked=true
  $("rate").value="1";$("line").value=$("station").value=$("place").value=""
- show("Tráfico de Northbridge",data.totals.commuters+" coches en "+circuits.length+" circuitos y "+(data.totals.walkers||walks.length)+" peatones. "+(play?"Cuatro ciclos grabados de la simulación. El paso de los peatones es orientativo.":"Reproducción orientativa, sin obstáculos."),1360,6970,Math.min(W,H)/(play?74:155))
+ show(regions?"Tráfico de Kessel Coast":"Tráfico de Northbridge",regions?
+  number(data.totals.junctions)+" cruces · "+number(data.totals.commuters)+" coches · "+number(data.totals.walkers)+" peatones. Cuatro ciclos grabados por zonas. Los paseos de las aceras son orientativos.":
+  data.totals.commuters+" coches en "+circuits.length+" circuitos y "+(data.totals.walkers||walks.length)+" peatones. "+(play?"Cuatro ciclos grabados de la simulación. El paso de los peatones es orientativo.":"Reproducción orientativa, sin obstáculos."),1360,6970,Math.min(W,H)/(play?74:155))
  if(play){
   elapsed=27
   const status=document.createElement("p");status.id="lightStatus";status.style.marginTop="8px";card.append(status)
   const button=document.createElement("button");button.textContent="Ver cruce peatonal";button.id="crossing"
-  button.onclick=()=>{elapsed=35;$("localTraffic").checked=true;move(1360,6970,Math.min(W,H)/56);card.querySelector("small").textContent="X 1360 · Z 6970";drawTraffic()}
+  button.onclick=()=>{if($("trafficTown"))$("trafficTown").value="Northbridge";elapsed=35;$("localTraffic").checked=true;move(1360,6970,Math.min(W,H)/56);card.querySelector("small").textContent="X 1360 · Z 6970";drawTraffic()}
   card.append(button)
+  if(regions){
+   const towns=document.createElement("select");towns.id="trafficTown";towns.setAttribute("aria-label","Elegir cruce")
+   const places=P.filter(([name])=>!["The Lake District","The Greyspine","The Thornwood"].includes(name))
+   for(const [name] of places)towns.add(new Option(name,name))
+   towns.value="Northbridge"
+   towns.onchange=()=>{
+    const [name,x,z]=places.find(p=>p[0]===towns.value)
+    if(name==="Northbridge"){button.click();return}
+    const distance=a=>Math.hypot(a.a[0]-x,a.a[1]-z)-11*Math.max(...a.heads.map(h=>h[5]))
+    const site=regions.areas.reduce((best,a)=>distance(a)<distance(best)?a:best)
+    const [u,v]=site.a
+    elapsed=(48-site.phase+35)%48
+    $("localTraffic").checked=true;move(u,v,Math.min(W,H)/77)
+    card.querySelector("small").textContent=name+" · X "+Math.round(u)+" · Z "+Math.round(v);drawTraffic()
+   }
+   card.append(towns)
+  }
  }
  for(const [name,x,z] of [["Centro",1360,6970],["Suroeste",1140,6830],["Norte",1840,7500]]){
  const button=document.createElement("button")
- button.textContent=name;button.onclick=()=>{move(x,z,Math.min(W,H)/(play&&x===1360?74:155));card.querySelector("small").textContent="X "+x+" · Z "+z}
+ button.textContent=name;button.onclick=()=>{if($("trafficTown"))$("trafficTown").value="Northbridge";move(x,z,Math.min(W,H)/(play&&x===1360?74:155));card.querySelector("small").textContent="X "+x+" · Z "+z}
  card.append(button)
  }
  focus=null
@@ -592,7 +655,7 @@ $("metro").onclick=()=>{
  }
  if(circuits.length){
  const button=document.createElement("button")
- button.id="trafficButton";button.textContent="Tráfico del centro";button.onclick=visitTraffic
+ button.id="trafficButton";button.textContent=regions?"Tráfico de las ciudades":"Tráfico del centro";button.onclick=visitTraffic
  card.append(button)
  }
  if(kiosks.length){
@@ -615,6 +678,12 @@ base();window.onresize=resize;resize()
 if(data.plans?.length){
  if(location.hash==="#northbridge")$("metro").click()
  if(location.hash==="#trafico"&&circuits.length)visitTraffic()
+ if(location.hash.startsWith("#trafico=")&&regions){
+  visitTraffic()
+  const select=$("trafficTown")
+  select.value=decodeURIComponent(location.hash.slice(9))
+  if(select.value)select.onchange();else select.value="Northbridge"
+ }
  if(location.hash==="#semaforos"&&play){visitTraffic();$("crossing").click()}
  if(location.hash==="#mercado"&&kiosks.length)visitMarket()
  if(location.hash==="#vivienda")$("example").click()

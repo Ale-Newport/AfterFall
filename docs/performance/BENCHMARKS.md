@@ -1,5 +1,36 @@
 # Reconstruction benchmarks
 
+## Traffic throughout Kessel Coast
+
+December 20, 2026. Same coast3 seed 20261107, central avenue in the neighbourhood tour, 1920 × 1080, macOS arm64, M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, three player job workers. Each sample covers four seconds before the scripted handover. GPU time and allocated memory are end readings.
+
+| Package | Frames | Mean ms | P95 ms | P99 ms | Peak ms | GPU ms | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Central signals, packaged repeat | 477 | 8.4 | 8.6 | 9.5 | 13.1 | 6.41 | 363 |
+| Coast routes, first build | 469 | 8.5 | 8.8 | 15.8 | 19.8 | 5.48 | 367 |
+| Coast routes, during other tests | 297 | 13.5 | 25.3 | 44.6 | 58.8 | 6.03 | 365 |
+| Coast routes, repeat | 410 | 9.7 | 13.7 | 13.9 | 21.9 | 5.85 | 364 |
+
+The first coast build preceded the Kesselmouth stop correction and the waiting pads. The first run of the final traffic layout overlapped .NET validation. With other tests finished, its repeat still took 5.1 ms longer at P95 than the previous packaged repeat and allocated 1 MiB more. These are short samples at one location. The player activated 41 agent components in the avenue sample. The 1,468 additional crossing pedestrians use local route positions and models streamed near the player. They do not all simulate on the NavMesh.
+
+### Junction coverage and motion
+
+The [route and signal compiler](../../tools/geography/README.md#coast3-junctions-and-local-traffic) reproduced the committed packet. The independent graph count found 1,763 junctions on one connected public road network. A route approaches each junction within 4.6 m. The 1,469 signal groups include the existing downtown controller. The first packet allowed a queue to occupy a crossing near Kesselmouth. Reserving the narrow section before the stripes cleared that crossing.
+
+The [simulation survey](../../tools/dotnet/ArtPreview/StreetSurvey.cs) used 408 observation points, five 48-second daylight cycles each, advancing at 250 ms intervals. It saw all 796 local cars travel over 6 m, a moving pedestrian and a passing vehicle in each of 1,468 additional groups, and a stopped car at a red in 1,430 groups. All 44,288 entries across local stop lines were green. No sampled pair of local car centres came within 2.05 m. This checks sampled centres and signal entry. It does not measure continuous body contact, player obstruction, scheduled buses or every possible turn.
+
+The [towns tour](../TESTING.md#kessel-coast-and-native-player) streamed all 18 bus stop areas. The first build saw a pedestrian move over a metre at all 18. The final camera stopped at mid-crossing and measured over a metre at 17 and 0.8 m at Gullhaven. Cars were present in all 18 and moved over a metre in 14 of these short samples on both builds. The central junction test separately observed red, amber, green, a held car and all four pedestrians travelling over 10 m on the NavMesh. A driver stopped from 8.6 m/s, left the autonomous fleet and travelled 8.0 m under scripted player input. The repeat recorded 8.2 m.
+
+The original scripted coastal drive followed the road centre, met an oncoming car and stopped 412 m into the route. It failed the distance check even though all 4,182 eligible terrain samples were ready. The [updated driver](../../Assets/_Afterfall/Scripts/Presentation/Game/AutoTour.Expansion.cs) follows a right-hand lane, narrows the offset beside the departure bays and checks signals, pedestrians and traffic ahead. This changes only the test input. The corrected driver covered 1,813 m, finished within 1 m of the endpoint with 100% body condition and had detailed terrain 100 m ahead at all 19,827 samples above the 20 km/h threshold. Over 33,720 frames, including waits for signals and queues, wall time was 8.3 ms at P50, 8.9 ms at P95 and 9.4 ms at P99. The last build changed the scripted coastal drive only and the Editor again logged two thread notices.
+
+An earlier save from `e8a363f` contained 29 visited chunks. Two loads retained all 83 parked cars at their saved poses, the emptied market stall with ID 793, 38 pavement survivors and four central crossing survivors. Both loaded 48 central and 796 local cars without migration warnings.
+
+### Shutdown control and tests
+
+The pinned macOS installer carried a trusted Unity Technologies installer signature. Its freshly extracted Editor executable matched the installed binary byte for byte. Before adding the IL2CPP module, [the empty project](../../tools/check-unity-exit.sh) again emitted 1, 3, 1 and 1 premature Mono thread finalization notices on cold, three workers, zero workers and headless exits. All four commands exited successfully. See [the earlier native sample](#macos-editor-shutdown).
+
+The initial packaging command for the final traffic layout, coast EditMode and first PlayMode editor exits recorded two, one and three thread notices. The native player logs had zero engine errors, thread notices or temporary allocator diagnostics. No output was filtered from the raw logs. All 525 .NET tests and 30 coast EditMode tests passed. The first PlayMode suite failed to switch the camera back on Tab. A full repeat with the same code passed all 25 tests and again reported three thread notices. The intermittent input failure has no confirmed cause.
+
 ## Northbridge crossings and driving
 
 December 20, 2026. Comparison with the preceding street traffic package at the central avenue camera, before any interaction. Both used the same coast3 seed 20261107, 1920 × 1080, Unity 6000.3.28f1 IL2CPP macOS player, M2 Max, Metal and three player workers. Each sample covers four seconds. The first signals sample predates the change to background job shutdown. The repeat uses the packaged player with that change.

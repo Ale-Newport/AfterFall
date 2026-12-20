@@ -7,7 +7,7 @@ The controls depend on what you find.
 
 | Kind | What it is | Looks like | E / LMB |
 |---|---|---|---|
-| Northbridge commuter | A car following one of eight circuits | Moving wheels and working brake lights | **E** signals the driver, **E** beside the stopped car takes the wheel |
+| Coast3 commuter | A car on a downtown circuit or a local street | Moving wheels and working brake lights | **E** signals the driver, **E** beside the stopped car takes the wheel |
 | Working vehicle | A `VehicleState` that can be driven (fuel, key or hotwire) | Painted body, glass, wheels, interior | Per part: doors, trunk, glovebox, hood, filler, seat |
 | Abandoned vehicle | A `VehicleState` that needs fuel, a battery, its key or repairs | The same, dirtier | Per part; the window says why it will not start |
 | Burnt-out wreck | A `wreck_car` resource node ("Burnt-Out Wreck") | Stripped, burnt, rusted shell: no glass, no wheels, dark corrosion | **Hold E** for 1.2 s to salvage scrap; LMB does nothing |
@@ -19,7 +19,9 @@ The controls depend on what you find.
 
 On foot, aim at a car within 18 m and press **E**. Let it clear the junction first. A driver waits for up to 12 seconds. Move beside the stopped car and press **E** when the prompt says “Take the wheel”. A car already stopped at a light can be taken directly at close range. The key stays in the ignition and the engine is running. Use W/S to accelerate and brake, A/D to steer and E to get out. Scheduled public transport keeps its passenger and freight controls.
 
-A successful handover removes one autonomous car, reconnects its queue and keeps the model, paint and unique `commuter:<circuit>:<slot>` key on a normal vehicle. The existing vehicle save record keeps its fuel, cargo and condition. When restoring the timetable, the game skips keys already in the vehicle collection. A wave to a passing driver is temporary.
+The interaction also works in the other coast3 towns. There are 48 downtown cars and 796 local cars. On narrow sections drivers reserve the whole overlapping stretch before entering. Signals are staggered between nearby streets and the pedestrian phase is exclusive.
+
+A successful handover removes one autonomous car, reconnects any queue and keeps the model, paint and original key on a normal vehicle. The eight older circuits retain `commuter:<circuit>:<slot>`. Local cars use `commuter:local:<x>:<z>` with the service origin in centimetres. The existing vehicle save record keeps its fuel, cargo and condition. When restoring the timetable, the game skips keys already in the vehicle collection. A wave to a passing driver is temporary.
 
 ## Types (Resources/Content/vehicles.json)
 | Id | Category | Drive | Tank | Use | Doors | Trunk | How it starts in the valley |

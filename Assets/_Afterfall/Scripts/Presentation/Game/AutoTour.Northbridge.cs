@@ -7,6 +7,73 @@ namespace Afterfall.Presentation
 {
     public sealed partial class AutoTour
     {
+        // Visit the nearest broad junction in each bus town. Jump the clock to the
+        // pedestrian release only after the actual local meshes have streamed in.
+        private IEnumerator TownCrossings(GameController gc)
+        {
+            var game = gc.Session;
+            var w = game.World;
+            var traffic = game.Traffic;
+            var camera = gc.CameraRig.Camera;
+            var brain = camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            var overlays = Object.FindObjectsByType<Canvas>(FindObjectsSortMode.None)
+                .Where(c => c.enabled && c.renderMode != RenderMode.WorldSpace).ToArray();
+            var documents = Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)
+                .Select(doc => doc.rootVisualElement).Where(root => root != null)
+                .Select(root => (root, opacity: root.style.opacity)).ToArray();
+            int number = 0, crossings = 0, driving = 0;
+            foreach (var town in ((BasinWorld)w.Layout.Chunks).Stops.Where(s => s.Mode == "Bus"))
+            {
+                var area = traffic.Districts.OrderBy(a => Afterfall.Core.Vec3.DistanceXZ(a.A, town.Position)
+                    - a.Heads.Max(h => h.Width) * 11).First();
+                var start = w.Layout.Ground(area.A.X, area.A.Z);
+                var end = w.Layout.Ground(area.B.X, area.B.Z);
+                brain.enabled = true;
+                yield return gc.TeleportTo(start.ToUnity(), town.Name, false, P(60));
+                RemoveZombies(gc);
+                float until = Time.realtimeSinceStartup + 6;
+                while (Time.realtimeSinceStartup < until && !gc.Fleet.HasCrossing(area)) yield return null;
+                Check(gc.Fleet.HasCrossing(area), $"Loaded {town.Name} traffic at {area.Nodes[0]} with {area.Heads.Length} heads");
+                foreach (var doc in documents) doc.root.style.opacity = 0;
+                foreach (var canvas in overlays) canvas.enabled = false;
+                brain.enabled = false;
+                var forward = (end.ToUnity() - start.ToUnity()).normalized;
+                var right = Vector3.Cross(Vector3.up, forward);
+                var target = (start.ToUnity() + end.ToUnity()) * .5f;
+                camera.transform.position = target - right * 13 + Vector3.up * 5.2f - forward * 1.4f;
+                camera.transform.LookAt(target + Vector3.up * 1.48f);
+                camera.fieldOfView = 56;
+                yield return Seconds(1);
+                var cars = traffic.NearbyCars.Where(c => gc.Fleet.LocalBody(c) != null).ToArray();
+                var previous = cars.Select(c => c.Vehicle.Position).ToArray();
+                w.Clock.Advance((35.8 - (game.Now + area.Offset) % 48 + 48) % 48);
+                var origin = area.Position;
+                // Centre the screenshot on the actual crossing, independent of the
+                // machine's tour timeout multiplier. Keep a blocked red on record.
+                double began = game.Now;
+                while (game.Now - began < 6 && (!area.Walking || area.Progress < .44f || area.Progress > .56f))
+                    yield return null;
+                if (Afterfall.Core.Vec3.DistanceXZ(origin, area.Position) > 1) crossings++;
+                if (cars.Where((c, i) => Afterfall.Core.Vec3.DistanceXZ(c.Vehicle.Position, previous[i]) > 1).Any()) driving++;
+                Line($"Local traffic at {town.Name}, visible cars {cars.Length}, crossing travel {Afterfall.Core.Vec3.DistanceXZ(origin, area.Position):F1} m");
+                yield return Capture("town_" + town.Name.Replace(" ", "_"));
+                if (town.Name == "Gullhaven" || town.Name == "Greater Millbrook")
+                {
+                    camera.transform.position = target - right * 19 + Vector3.up * 24;
+                    camera.transform.LookAt(target + right * 12);
+                    camera.fieldOfView = 72;
+                    yield return Seconds(.4f);
+                    yield return Capture("district_" + town.Name.Replace(" ", "_"));
+                }
+                number++;
+            }
+            Line($"Town visits {number}, observed crossings {crossings}, observed car movement {driving}");
+            Check(number >= 16 && crossings > 0 && driving > 0, "Streamed local traffic in the bus towns");
+            brain.enabled = true;
+            foreach (var doc in documents) doc.root.style.opacity = doc.opacity;
+            foreach (var canvas in overlays) if (canvas != null) canvas.enabled = true;
+        }
+
         // Observe a full live phase, then use the same handover as the player's interact key.
         private IEnumerator Intersection(GameController gc, Camera camera)
         {
@@ -67,7 +134,7 @@ namespace Afterfall.Presentation
                 for (int i = 0; i < cars.Count; i++)
                 {
                     var c = cars[i];
-                    if (c.Route.Arm < 0 || c.ToStop < 27 || c.ToStop > 65 || c.Speed < 4) continue;
+                    if (c.Route.Arm < 0 || c.ToStop < 27 || c.ToStop > 65 || c.Speed < 4 || c.InJunction) continue;
                     var body = gc.Fleet.LocalBody(i);
                     if (body != null && body.gameObject.activeInHierarchy)
                     {

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>Traffic runs independently of the lifetime of a chunk. Only nearby bodies are active.</summary>
-    public sealed class TransitFleet : MonoBehaviour
+    public sealed partial class TransitFleet : MonoBehaviour
     {
         private GameController _game;
         private BasinWorld _coast;
@@ -17,6 +17,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            ReleaseDistricts();
             _signals?.Dispose();
             if (_brakes != null) Destroy(_brakes);
         }
@@ -75,6 +76,7 @@ namespace Afterfall.Presentation
                 bool near = (eye - NorthbridgeJunction.Centre.ToUnity()).sqrMagnitude < 280 * 280;
                 if (near && _signals == null) _signals = new JunctionLights(transform, _coast);
                 _signals?.Show(near, now, _game.Session.Traffic);
+                DistrictViews(now);
             }
             UpdateStreetTraffic(eye);
             for (int i = 0; i < Vehicles.Length; i++)

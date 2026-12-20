@@ -1,0 +1,261 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
+using Afterfall.Core;
+
+namespace Afterfall.Domain.World
+{
+    /// <summary>Coast3 intersections. Very short links share one controller and one protected crossing.</summary>
+    public sealed partial class StreetTraffic
+    {
+        public sealed class Signal
+        {
+            public Vec3 Bar { get; internal set; }
+            public Vec3 Pole { get; internal set; }
+            public float Heading { get; internal set; }
+            public int Width { get; internal set; }
+            public int Phase { get; internal set; }
+            public int Group { get; internal set; }
+        }
+
+        public sealed class District
+        {
+            public Vec3[] Nodes { get; internal set; }
+            public Signal[] Heads { get; internal set; }
+            public Vec3 A { get; internal set; }
+            public Vec3 B { get; internal set; }
+            public int Offset { get; internal set; }
+            public string Key { get; internal set; }
+            public float Progress { get; private set; }
+            public bool Returning { get; private set; }
+            public bool Walking { get; private set; }
+            public bool WalkLit { get; private set; }
+            public Vec3 Position => Vec3.Lerp(A, B, Progress);
+            public NorthbridgeJunction.Light Light(Signal head, double now) => NorthbridgeJunction.Signal(head.Phase, now + Offset);
+            internal bool BlockedBy(Vec3 p) => WorldLayout.DistanceToSegmentXZ(p.X, p.Z, A, B, out _) < 3.2f;
+
+            internal void Restore(double phase)
+            {
+                Returning = phase >= 1;
+                Progress = (float)(Returning ? 2 - phase : phase);
+                Walking = Progress > 0 && Progress < 1;
+            }
+
+            internal void Step(StreetTraffic system, double now, float dt)
+            {
+                WalkLit = NorthbridgeJunction.Walk(now + Offset) && system.Clear(this);
+                if (!Walking && (!WalkLit || system._world.Clock.IsNight)) return;
+                float delta = dt * 1.76f / Vec3.DistanceXZ(A, B);
+                Progress = Math.Clamp(Progress + (Returning ? -delta : delta), 0, 1);
+                Walking = Progress > 0 && Progress < 1;
+                if (!Walking) Returning = Progress >= 1;
+                system._world.TrafficDelays[Key] = Returning ? 2d - Progress : Progress;
+            }
+        }
+
+        public readonly struct Stop
+        {
+            public readonly float Metres;
+            public readonly Signal Head;
+
+            internal Stop(float metres, Signal head)
+            {
+                Metres = metres;
+                Head = head;
+            }
+        }
+
+        private readonly struct Passage
+        {
+            public readonly int Other;
+            public readonly float Start, Span;
+
+            public Passage(int other, float start, float span)
+            {
+                Other = other;
+                Start = start;
+                Span = span;
+            }
+        }
+
+        private Car[] _services;
+        private Passage[][] _passages;
+        private readonly List<District> _districts = new List<District>(), _near = new List<District>();
+        private readonly List<Car> _locals = new List<Car>(), _running = new List<Car>();
+        public IReadOnlyList<District> Districts => _districts;
+        public IReadOnlyList<District> Nearby => _near;
+        public IReadOnlyList<Car> LocalCars => _locals;
+        public IReadOnlyList<Car> NearbyCars => _running;
+        private Vec3 _focus;
+        private bool _ready;
+        private double _localTime;
+
+        private static string Coordinate(Vec3 p) => (int)Math.Round(p.X * 100) + ":" + (int)Math.Round(p.Z * 100);
+
+        private void LoadDistricts(HashSet<string> transferred)
+        {
+            _localTime = _world.Clock.ElapsedSeconds;
+            using var stream = new MemoryStream(Convert.FromBase64String(string.Concat(CoastSignals.Data)));
+            using var reader = new BinaryReader(new DeflateStream(stream, CompressionMode.Decompress));
+            int Read() => reader.ReadInt32();
+            Vec3 Point() => new Vec3(Read() * .01f, 0, Read() * .01f);
+            int groups = Read();
+            var heads = new Signal[Read()];
+            int count = Read(), h = 0;
+            for (int i = 0; i < groups; i++)
+            {
+                var nodes = new Vec3[Read()];
+                for (int j = 0; j < nodes.Length; j++) nodes[j] = Point();
+                var area = new District
+                {
+                    Nodes = nodes,
+                    A = Point(),
+                    B = Point(),
+                    Heads = new Signal[Read()],
+                    Key = "commuter:walk:" + Coordinate(nodes[0]),
+                    Offset = ((int)nodes[0].X * 5 + (int)nodes[0].Z * 7 + 11) % NorthbridgeJunction.Cycle
+                };
+                for (int j = 0; j < area.Heads.Length; j++)
+                    heads[h++] = area.Heads[j] = new Signal
+                    {
+                        Bar = Point(), Pole = Point(), Heading = Read() * .01f, Width = Read(), Phase = Read(), Group = i
+                    };
+                if (_world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
+                _districts.Add(area);
+            }
+            _services = new Car[count];
+            _passages = new Passage[count][];
+            int old = NorthbridgeLanes.Circuits.Length;
+            for (int i = 0; i < count + old; i++)
+            {
+                string key = null;
+                float start = 0;
+                int[] points = null;
+                if (i >= old)
+                {
+                    key = "commuter:local:" + Coordinate(Point());
+                    start = Read() * .01f;
+                    var shared = _passages[i - old] = new Passage[Read()];
+                    for (int j = 0; j < shared.Length; j++) shared[j] = new Passage(Read(), Read() * .01f, Read() * .01f);
+                    points = new int[Read() * 2];
+                    for (int j = 0; j < points.Length; j++) points[j] = Read();
+                }
+                var marks = new Stop[Read()];
+                for (int j = 0; j < marks.Length; j++) marks[j] = new Stop(Read() * .01f, heads[Read()]);
+                if (i < old)
+                {
+                    foreach (var existing in _cars)
+                        if (existing.CircuitId == i) existing.Stops = marks;
+                    continue;
+                }
+                if (transferred.Contains(key)) continue;
+                var route = new Circuit(points, -1);
+                var car = new Car(i, 0, 1, route, Capacity + i - old) { Stops = marks };
+                _services[i - old] = car;
+                car.Vehicle.SeedKey = key;
+                car.Cursor = _world.TrafficDelays.TryGetValue(key, out double cursor)
+                    ? cursor % route.Period : route.TimeAt(start);
+                car.Place(_basin, car.Cursor - car.Phase);
+                _locals.Add(car);
+            }
+        }
+
+        // Local circuits are short. Freeze outside the simulation window. Persist their
+        // clocks (including walkers part way across) alongside the eight continuous lines.
+        private void RefreshWindow(Vec3 eye)
+        {
+            if (_ready && Vec3.DistanceXZ(_focus, eye) < 32) return;
+            _ready = true;
+            _focus = eye;
+            _near.Clear();
+            _running.Clear();
+            foreach (var area in _districts)
+                if (Vec3.DistanceXZ(eye, area.A) < 365) _near.Add(area);
+            foreach (var car in _locals)
+                if (car.Route.Near(eye, 305)) _running.Add(car);
+        }
+
+        private bool Clear(District area)
+        {
+            foreach (var car in _running) if (area.BlockedBy(car.Vehicle.Position)) return false;
+            foreach (var car in _cars) if (area.BlockedBy(car.Vehicle.Position)) return false;
+            foreach (var parked in _world.Vehicles.Values) if (area.BlockedBy(parked.Position)) return false;
+            return true;
+        }
+
+        private void ReservePassages(Car car)
+        {
+            int id = car.Slot - Capacity;
+            foreach (var gate in _passages[id])
+            {
+                float gap = (gate.Start - car.Metres + car.Route.Length) % car.Route.Length;
+                if (gap > 12 || gap > car.Route.Length - gate.Span) continue;
+                Car other = _services[gate.Other];
+                if (other == null || !other.OnDuty) continue;
+                foreach (var rival in _passages[gate.Other])
+                {
+                    if (rival.Other != id) continue;
+                    float left = (rival.Start - other.Metres + other.Route.Length) % other.Route.Length;
+                    // Inside the shared track always has priority. Break simultaneous
+                    // arrivals consistently, independent of list order or frame rate.
+                    if (left > other.Route.Length - rival.Span || (left < 3 && gate.Other < id))
+                        car.Brake(gap);
+                }
+            }
+        }
+
+        private void ObserveStops(Car car, double now)
+        {
+            foreach (var mark in car.Stops)
+            {
+                float distance = mark.Metres - car.Metres;
+                if (distance < 0) distance += car.Route.Length;
+                if (distance >= 12) continue;
+                District area = _districts[mark.Head.Group];
+                if ((area.Walking && Vec3.DistanceXZ(_focus, area.A) < 365) || area.Light(mark.Head, now) != NorthbridgeJunction.Light.Green)
+                    car.Brake(distance);
+            }
+        }
+
+        private void LocalObstacles(Car car, Vec3 eye, double now, double dt)
+        {
+            if (now < car.HailedUntil && !car.InJunction)
+                car.Hold = Math.Max(car.Hold, Math.Clamp(1 - (car.Speed - 8 * dt) / 8.8, 0, 1));
+            if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 250) return;
+            car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
+            foreach (var person in _world.Colonists.Values) car.YieldTo(person.Position, 1.55f, 4.2f);
+            foreach (var parked in _world.Vehicles.Values) car.YieldTo(parked.Position, 2.35f, 5.8f);
+            foreach (var area in _near)
+                if (area.Walking) car.YieldTo(area.Position, 1.65f, 4.4f);
+            if (car.Slot < Capacity)
+                foreach (var other in _running) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f);
+            else
+                foreach (var other in _cars) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f);
+        }
+
+        private void LocalStep(Vec3 eye, double now)
+        {
+            float dt = (float)Math.Min(.25, now - _localTime);
+            if (dt <= 0) return;
+            _localTime = now;
+            RefreshWindow(eye);
+            foreach (var area in _near) area.Step(this, now, dt);
+            foreach (var car in _running)
+            {
+                car.Hold = 0;
+                ReservePassages(car);
+                ObserveStops(car, now);
+                LocalObstacles(car, eye, now, dt);
+            }
+            foreach (var car in _running)
+            {
+                car.Cursor = (car.Cursor + dt * (1 - car.Hold)) % car.Route.Period;
+                _world.TrafficDelays[car.Vehicle.SeedKey] = car.Cursor;
+                float old = car.Metres;
+                car.Place(_basin, car.Cursor - car.Phase);
+                car.Speed = ((car.Metres - old + car.Route.Length) % car.Route.Length) / dt;
+            }
+        }
+    }
+}
