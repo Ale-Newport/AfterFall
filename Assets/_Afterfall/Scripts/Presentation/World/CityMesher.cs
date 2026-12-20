@@ -137,6 +137,26 @@ namespace Afterfall.Presentation
                         break;
                     case ChunkContent.Kerb.Planter: Planter(kit[Wood], seed); break;
                     case ChunkContent.Kerb.Sign: Fingerpost(kit[Paint]); break;
+                    case ChunkContent.Kerb.Books:
+                    case ChunkContent.Kerb.Repairs:
+                    case ChunkContent.Kerb.Grocer:
+                    case ChunkContent.Kerb.Cloth:
+                        MarketStall.Build(kit[Wood], side.Detail);
+                        // Link only the matched pair in a square. Corner stalls stand alone.
+                        if (side.Detail == ChunkContent.Kerb.Books || side.Detail == ChunkContent.Kerb.Grocer)
+                        {
+                            foreach (var next in c.StreetSides)
+                            {
+                                if (next.Point.X != p.X + 12 || next.Point.Z != p.Z || next.Yaw != side.Yaw) continue;
+                                if (next.Detail != ChunkContent.Kerb.Repairs && next.Detail != ChunkContent.Kerb.Cloth) continue;
+                                kit.Matrix = Matrix4x4.identity;
+                                var tie = new Vector3(1.58f, 0, side.Yaw == 0 ? .33f : -.33f);
+                                var far = new Vector3(next.Point.X, next.Point.Y, next.Point.Z) - prep.Origin;
+                                MarketStall.Garland(kit[Wood], at + tie, far + new Vector3(-tie.x, 0, tie.z));
+                                break;
+                            }
+                        }
+                        break;
                     case ChunkContent.Kerb.Signal: Crossing(kit[Paint]); break;
                     default:
                         Lamp(kit);

@@ -12,6 +12,42 @@ namespace Afterfall.Presentation
         private static readonly Color Rail = new Color(.055f, .072f, .079f);
         private static readonly Color Copper = new Color(.046f, .21f, .195f);
 
+        private static readonly string[] Shops =
+        {
+            "CORNERSHOP", "HART AND CO", "FOXTONS", "BELL BROS", "WEST TRADING", "GENERAL STORE", "J BLAKE", "NORTH COOP"
+        };
+
+        // A suspended maintenance stair between the first two upper landings.
+        // Like the balconies this is architectural detail, outside the walkable shell.
+        private static void RearIronwork(MeshBuilder mesh, float z)
+        {
+            const float rise = BuildingPlans.CityFloorHeight;
+            mesh.Color = Rail;
+            for (int level = 1; level <= 2; level++)
+            {
+                float y = level * rise + .11f;
+                float x = level == 1 ? -2.31f : 2.31f;
+                mesh.Box(new Vector3(x, y, -z - .72f), new Vector3(1.42f, .12f, 1.49f));
+                mesh.Box(new Vector3(x, y + 1.06f, -z - 1.42f), new Vector3(1.46f, .074f, .078f));
+                for (int n = -2; n <= 2; n++)
+                    mesh.Box(new Vector3(x + n * .34f, y + .54f, -z - 1.42f), new Vector3(.052f, 1.07f, .052f));
+                mesh.Cylinder(new Vector3(x, y - .94f, -z), new Vector3(x, y, -z - 1.39f), .071f, .071f, 5);
+            }
+            for (int step = 0; step < 16; step++)
+            {
+                float x = -1.5f + step * .2f, y = rise + .11f + rise * (step + .5f) / 16;
+                mesh.Box(new Vector3(x, y, -z - .86f), new Vector3(.23f, .066f, 1.11f));
+                if (step % 3 == 0)
+                    mesh.Box(new Vector3(x, y + .53f, -z - 1.39f), new Vector3(.05f, 1.07f, .05f));
+            }
+            for (int i = 0; i < 3; i++)
+            {
+                float depth = -z - (i == 0 ? .34f : 1.39f), offset = i == 2 ? 1.17f : .11f;
+                mesh.Cylinder(new Vector3(-1.6f, rise + offset, depth), new Vector3(1.6f, 2 * rise + offset, depth),
+                    .055f, .055f, 5);
+            }
+        }
+
         internal static bool HasAwning(Programme use) =>
             use == Programme.Store || use == Programme.Pub || use == Programme.MarketHall;
 
@@ -27,6 +63,46 @@ namespace Afterfall.Presentation
             {
                 mesh.Color = c;
                 mesh.Box(new Vector3(px, py, pz), new Vector3(w, h, d));
+            }
+            int finish = (style >> 8) & 7;
+            if (!far && pitched)
+            {
+                // Joinery runs between bays, leaving the full width of the ground-floor doors clear.
+                Color lime = Color.Lerp(Limestone, Color.white, .42f);
+                Color clay = new Color(.48f, .17f, .09f);
+                float line = -x + BuildingPlans.BayOffset(width) + BuildingPlans.CityBay;
+                if (finish < 3)
+                {
+                    Panel(lime, 0, pitch + .31f, z + .12f, width, .41f, .23f);
+                    for (float u = line; u < x - .68f; u += BuildingPlans.CityBay)
+                    {
+                        Panel(Bronze, u, pitch + 1.94f, z + .16f, .18f, 3.49f, .17f);
+                        for (int sign = -1; sign <= 1; sign += 2)
+                            mesh.Box(new Vector3(u + sign * .46f, pitch + 3.13f, z + .165f),
+                                new Vector3(1.29f, .14f, .15f), Quaternion.Euler(0, 0, sign * 44));
+                    }
+                }
+                else if (finish < 6)
+                {
+                    // Painted lap siding in the spandrels, with a deep drip edge.
+                    for (int sign = -1; sign <= 1; sign += 2)
+                    {
+                        for (int j = 0; j < 6; j++)
+                            Panel(Color.Lerp(accent, lime, j % 2 == 0 ? .35f : .21f), 0,
+                                pitch - .69f + j * .246f, sign * (z + .133f), width, .24f, .16f);
+                        Panel(lime, 0, pitch + .7f, sign * (z + .19f), width + .16f, .13f, .31f);
+                    }
+                }
+                else
+                {
+                    for (int sign = -1; sign <= 1; sign += 2)
+                        for (int j = 0; j < 11; j++)
+                        {
+                            float span = j % 2 == 0 ? .67f : .42f;
+                            Panel(j % 3 == 0 ? clay : Limestone, sign * (x - span * .5f), .32f + j * .631f,
+                                z + .125f, span, .57f, .23f);
+                        }
+                }
             }
             if (!far && floors >= 2)
             {
@@ -136,8 +212,31 @@ namespace Afterfall.Presentation
                         }
                 }
             }
-            if (far || floors < 3) return;
-            if (use == Programme.TownHall)
+            if (far) return;
+            if (HasAwning(use))
+            {
+                string title = use == Programme.Pub ? (finish < 4 ? "THE HERON" : "OLD ANCHOR") :
+                    use == Programme.MarketHall ? "PUBLIC MARKET" : Shops[finish];
+                Color enamel = finish % 3 == 0 ? Copper : finish % 3 == 1 ? Bronze : Rail;
+                Panel(Limestone, 0, 3.86f, z + .23f, width - .5f, .84f, .2f);
+                Panel(enamel, 0, 3.86f, z + .34f, width - .74f, .71f, .06f);
+                PlanBuilder.Lettering(mesh, title, new Vector3(0, 3.86f, z + .38f), Vector3.forward, .074f);
+            }
+            if (floors >= 3 && floors <= 8 && (use == Programme.Flats || use == Programme.Hotel))
+            {
+                if (finish < 3) RearIronwork(mesh, z);
+                else if (finish < 6)
+                {
+                    // A continuous brick cornice and projecting dentils.
+                    Panel(Bronze, 0, top - .47f, z + .21f, width + .52f, .24f, .48f);
+                    for (float u = -x + .36f; u < x; u += .9f)
+                        Panel(Limestone, u, top - .78f, z + .17f, .36f, .39f, .39f);
+                }
+                else
+                    for (int f = 1; f < floors; f++)
+                        Panel(Copper, 0, f * pitch + .22f, -z - .22f, width, .36f, .47f);
+            }
+            if (floors >= 3 && use == Programme.TownHall)
             {
                 Panel(Limestone, 0, top + 2, 0, 6, 6, 6);
                 Panel(Copper, 0, top + 5.1f, 0, 7, .55f, 7);

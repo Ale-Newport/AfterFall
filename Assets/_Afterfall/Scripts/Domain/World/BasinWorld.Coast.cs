@@ -312,6 +312,36 @@ namespace Afterfall.Domain.World
                 }
                 Common(1465, 7069, 16, 22);
                 Common(857, 7063, 12, 19);
+
+                // Keep the ring paths and the cross between the stalls open.
+                void Stall(int x, int z, int facing, string ward, ChunkContent.Kerb trade, string table)
+                {
+                    if (!Inside(new Vec3(x, 0, z))) return;
+                    var at = G(x, z);
+                    string id = $"market:{x}:{z}";
+                    float yaw = facing > 0 ? 0 : 180;
+                    c.StreetSides.Add((at, yaw, trade));
+                    c.Fixtures.Add(new FixtureSeed
+                    {
+                        Key = id, Position = at, Yaw = yaw, PoiId = ward, DefId = "loot_counter", LootTable = table
+                    });
+                    var start = G(x - 2.4f, z + facing * 2.3f);
+                    c.Survivors.Add(SurvivorSeeds.Make(_seed, "survivor:" + id, start, ward,
+                        "at the " + trade.ToString().ToLowerInvariant() + " stall in Northbridge"));
+                }
+
+                void Market(int x, int z, string ward)
+                {
+                    Stall(x - 6, z - 9, 1, ward, ChunkContent.Kerb.Books, "study");
+                    Stall(x + 6, z - 9, 1, ward, ChunkContent.Kerb.Repairs, "toolbox");
+                    Stall(x - 6, z + 9, -1, ward, ChunkContent.Kerb.Grocer, "kitchen");
+                    Stall(x + 6, z + 9, -1, ward, ChunkContent.Kerb.Cloth, "wardrobe");
+                }
+
+                Market(1465, 7069, "northbridge");
+                Market(857, 7063, "westcommon");
+                Stall(1383, 6965, -1, "northbridge", ChunkContent.Kerb.Books, "study");
+                Stall(1340, 6950, -1, "northbridge", ChunkContent.Kerb.Grocer, "kitchen");
             }
             int parked = 0;
             var stalls = DeterministicRandom.Derive(_seed, $"kerb:{c.X}:{c.Z}");
@@ -424,6 +454,9 @@ namespace Afterfall.Domain.World
                     roll < .05f ? "bush_berry" : roll < .05f + _coast.Biome(x, z).Forest * .55f ? (i % 3 == 0 ? "tree_birch" : "tree_pine") : null;
                 if (def != null) c.Nodes.Add(new NodeSeed { Key = $"coast:{c.X}:{c.Z}:{i}", Position = p, DefId = def, Yaw = rng.Range(0, 360f), Scale = rng.Range(.8f, 1.3f) });
             }
+            if (HasHillside && c.Survivors.Count != 0)
+                c.ZombieSpawns.RemoveAll(spawn => c.Survivors.Exists(s =>
+                    s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) && Vec3.DistanceXZ(spawn, s.Position) < 24));
         }
     }
 }

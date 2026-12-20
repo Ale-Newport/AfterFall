@@ -1,5 +1,25 @@
 # Reconstruction benchmarks
 
+## Northbridge markets
+
+December 20, 2026. Same [neighbourhood stages](../TESTING.md#kessel-coast-and-native-player), seed 20261107, Apple M2 Max, macOS IL2CPP, Metal, Unity 6000.3.28f1, three player workers, 1920 × 1080. The reference is the isolated coast3 run from December 19. Each build entered 43 Pilgrim Avenue and loaded eight detailed downtown buildings. The market is a new stage. The four-second samples exclude startup and teleport time.
+
+| View | Frames | Mean ms | P95 ms | P99 ms | Peak ms | Unity allocated MiB |
+|---|---:|---:|---:|---:|---:|---:|
+| Front room, earlier coast3 | 466 | 8.6 | 10.8 | 13.8 | 16.3 | 343 |
+| Front room, markets | 472 | 8.5 | 9.9 | 15.3 | 17.6 | 346 |
+| Central avenue, earlier coast3 | 478 | 8.4 | 9.4 | 9.7 | 13.8 | 358 |
+| Central avenue, markets | 476 | 8.4 | 9.0 | 10.3 | 15.4 | 362 |
+| Market square | 477 | 8.4 | 9.0 | 11.0 | 12.0 | 362 |
+
+The avenue used 4 MiB more than the reference. Its P95 was 0.4 ms lower and P99 was 0.6 ms higher. Front room P99 rose by 1.5 ms. These short samples cannot establish a general improvement or rule out traversal spikes. Four market residents moved more than a metre each on the live NavMesh. The route and fitting passes separately checked 98,824 room targets, 8,316 entrance openings and 130,539 solid fitting colliders.
+
+### Session and Editor shutdown
+
+The session now waits for outstanding chunk generation and scenery preparation, including abandoned views. Terrain painting retains its existing cancellation path. The [control script](../../tools/check-unity-exit.sh) uses an empty manifest and no game scripts. The installed Editor returned zero in all four controls and printed one Mono notice cold, three with three workers, one with zero and one with zero and graphics disabled. A separate empty project waited for asset release, garbage collection and pending finalizers before requesting exit. It still emitted one notice. No temporary allocator diagnostic appeared in these controls.
+
+The final build log contained two Mono notices, the coast EditMode log one and the PlayMode log three across reloads. The native logs contained zero. No JobTempAlloc, TLS allocator or C# compiler diagnostics were observed in those checks. The control reproduces the [earlier native-thread finding](#macos-editor-shutdown). The project changes leave the Editor notices visible and unresolved.
+
 ## Hillside Northbridge
 
 December 19, 2026. [Paired neighbourhood checks](../TESTING.md#kessel-coast-and-native-player) ran in one locally signed IL2CPP build on Apple M2 Max, Metal, Unity 6000.3.28f1, three player workers, 1920 × 1080, Survival seed 20261107. Both runs stage the same corner of the Gullhaven front room, then the same street camera relative to the Northbridge interchange. The coast3 run came first and overlapped a road tour in another process. Treat these four-second observations as spot checks. The samples exclude streaming into the district and cannot establish a performance change in isolation.

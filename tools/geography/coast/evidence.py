@@ -61,6 +61,14 @@ def house_address(folder):
 
 
 if metro:
+    market = (runs / "city/market.png").is_file()
+    if market:
+        parts.append(
+            '<h2>Los mercados</h2><p><a href="Northbridge.html#mercado">Explorar los puestos en el plano</a></p><section>'
+        )
+        capture(runs / "city", "market", "Plaza central · alimentación y tejidos")
+        capture(runs / "city", "bookstall", "Librería y reparaciones")
+        parts.append("</section>")
     parts[0] = parts[0].replace("Kessel-Coast.html", "Northbridge.html")
     if (output / "Northbridge-4K.png").is_file():
         parts[0] = parts[0].replace(
@@ -71,8 +79,9 @@ if metro:
         ' · <a href="Northbridge.html#vivienda">Explorar una vivienda por plantas</a></p><section>'
     )
     if (runs / "before/northbridge.png").exists():
-        capture(runs / "before", "northbridge", "Centro anterior · coast2")
-        capture(runs / "city", "northbridge", "Nuevo trazado de Northbridge · coast3")
+        same_survey = "|5c," in (runs / "before/tour-report.txt").read_text(encoding="utf-8")
+        capture(runs / "before", "northbridge", "Centro anterior · coast3" if same_survey else "Centro anterior · coast2")
+        capture(runs / "city", "northbridge", "Centro actual · coast3" if market else "Nuevo trazado de Northbridge · coast3")
         capture(runs / "before", "high_street", "Cruce anterior")
         capture(runs / "city", "high_street", "Cruce del intercambiador")
         capture(runs / "city", "boulevard", "Vista desde la avenida")
@@ -82,7 +91,7 @@ if metro:
         capture(runs / "city", "high_street", "Avenida central a pie de calle")
     parts.append(
         f"</section><h2>{house_address('city')} · Gullhaven</h2>"
-        f"<p>La misma parcela en dos partidas nuevas. Antes se llamaba {house_address('before')}. "
+        f"<p>La misma parcela en dos partidas nuevas. Referencia anterior · {house_address('before')}. "
         "Las cámaras se colocan dentro de las "
         "estancias del juego para comparar la distribución. El recorrido del personaje "
         "comprueba la entrada. La prueba de paso por todas las estancias se documenta aparte.</p>"
@@ -95,7 +104,7 @@ if metro:
     ]:
         parts.append(f"<h3>{label}</h3><section>")
         capture(runs / "before", "house_" + name, "Vivienda anterior")
-        capture(runs / "city", "house_" + name, "Nueva distribución")
+        capture(runs / "city", "house_" + name, "Detalles actuales" if market else "Nueva distribución")
         parts.append("</section>")
     parts.append("<p>")
     report(runs / "before", "Medición anterior")

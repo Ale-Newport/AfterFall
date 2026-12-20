@@ -156,6 +156,7 @@ namespace Afterfall.Presentation
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
             if (OnNavMesh)
             {
+                if (!c.Recruited && !c.HasMoveTarget && !Agent.isStopped) Agent.isStopped = true;
                 c.Position = transform.position.ToSim();
                 if (Agent.velocity.sqrMagnitude > 0.05f)
                 {

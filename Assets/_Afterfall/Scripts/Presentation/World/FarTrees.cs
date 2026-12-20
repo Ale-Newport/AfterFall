@@ -107,7 +107,7 @@ namespace Afterfall.Presentation
                     if (v == null) _views[key] = v = new View();
                     List<(Vector3 P, float Scale, float Yaw, bool Birch)> trees = Collect(c);
                     Vector3 origin = new Vector3(c.MinX, 0f, c.MinZ);
-                    v.Pending = Task.Run(() => Build(trees, origin));
+                    v.Pending = _gc.PrepareScenery(() => Build(trees, origin));
                     started++;
                 }
 

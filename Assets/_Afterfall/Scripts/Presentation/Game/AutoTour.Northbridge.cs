@@ -87,6 +87,44 @@ namespace Afterfall.Presentation
                 camera.transform.LookAt(target + new Vector3(26, 18, -21));
                 yield return Seconds(2);
                 yield return Capture("skyline");
+
+                brain.enabled = true;
+                var square = layout.Ground(1465, 7069);
+                yield return gc.TeleportTo(square.ToUnity(), "Northbridge market", false, P(60));
+                RemoveZombies(gc);
+                end = Time.realtimeSinceStartup + P(25);
+                while ((!gc.NavReady || gc.NavBaking) && Time.realtimeSinceStartup < end) yield return null;
+                yield return Seconds(2);
+                var vendors = world.Colonists.Values.Where(c =>
+                    c.SeedKey.StartsWith("survivor:market:", System.StringComparison.Ordinal) &&
+                    Afterfall.Core.Vec3.DistanceXZ(c.Position, square) < 17).ToArray();
+                Check(vendors.Length == 4 && vendors.All(c => gc.Sync.ColonistViewOf(c.Id)?.OnNavMesh == true &&
+                    world.StructureAtKey(c.SeedKey.Substring("survivor:".Length))?.Storage != null),
+                    $"Market has {vendors.Length} residents on the NavMesh with persistent stalls");
+                var points = vendors.Select(c => c.Position).ToArray();
+                var moved = new bool[vendors.Length];
+                brain.enabled = false;
+                camera.fieldOfView = 64;
+                var plaza = square.ToUnity();
+                camera.transform.position = plaza + new Vector3(-1, 1.74f, 2.7f);
+                camera.transform.LookAt(plaza + new Vector3(-6, 1.73f, -9));
+                yield return Seconds(1);
+                yield return Capture("bookstall");
+                camera.transform.position = plaza + new Vector3(-8, 4.1f, -4.9f);
+                camera.transform.LookAt(plaza + new Vector3(-.5f, 1.5f, 8.5f));
+                yield return Seconds(1);
+                yield return Capture("market");
+                yield return MeasureFrames("Northbridge market", 4f);
+                end = Time.realtimeSinceStartup + P(12);
+                while (Time.realtimeSinceStartup < end)
+                {
+                    for (int n = 0; n < vendors.Length; n++)
+                        if (gc.Sync.ColonistViewOf(vendors[n].Id)?.OnNavMesh == true &&
+                            Afterfall.Core.Vec3.DistanceXZ(points[n], vendors[n].Position) > 1) moved[n] = true;
+                    if (moved.All(m => m)) break;
+                    yield return null;
+                }
+                Check(vendors.Length == 4 && moved.All(m => m), $"Market routes travelled by {moved.Count(m => m)}/4 residents");
             }
             camera.fieldOfView = fov;
             brain.enabled = true;

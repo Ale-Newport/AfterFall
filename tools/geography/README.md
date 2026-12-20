@@ -1,5 +1,11 @@
 # Kessel Basin geography
 
+## Northbridge markets
+
+The current coast3 viewer reads ten keyed stalls and ten residents from the same production export. The `#mercado` link zooms to Northbridge Common. Select a striped roof to see the stock category or use the buttons for West Common and the junction. The dashed line indicates the daytime aisle. The street survey also tests the aisle with a 45 cm clearance and the full canopy envelope against buildings and traffic.
+
+Build the survey and pack the map as below. For a same-package comparison in the gallery, put the earlier coast3 neighbourhood run in `before`, the current run in `city`, and keep the matching room, fitting and transport runs alongside them. The 8K and 4K exports show the overall street and parcel maps. The detail layer is available in the interactive viewer.
+
 ## Northbridge on the hills
 
 Kessel Coast now selects the coast3 packet for new games. Use the [pinned coastal environment](#kessel-coast-world-version-3). With the archived southern Isle of Man input, the compiler retains the 3,407 existing coastal sites and adds a new version of Northbridge. Its original roads use cubic splines sampled at intervals of up to 33 m along the chord parameter. Junctions are inserted before road routing and the lot planner aligns each frontage with a nearby street. Three gateways join the regional network. The adapted database uses the same ODbL attribution as the original survey.

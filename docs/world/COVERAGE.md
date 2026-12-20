@@ -9,16 +9,18 @@
 | Placements | 5,162 buildings, 12,190 floors and 241 parked vehicles |
 | Northbridge | 1,755 sites including 810 semis, 329 terraces, 503 mid-rise blocks, 70 sheds and 43 towers. Heights reach 20 floors at three sites |
 | Streets | 14,054 road segments covering 342.64 km and 14.06 km of rail. Each graph is connected. There are 5,191 approaches to buildings or stations |
-| Public space | Two small parks, 487 trees, 663 lamps, 209 benches, 147 planters, 68 telephone boxes, 60 signs, 62 bins and four unpowered traffic signals |
-| People and transport | 18 recruitable ward survivors plus 18 bus porters. 27 stops, 23 moving services and 330 directed bookings |
+| Public space | Two small parks, 487 trees, 663 lamps, 209 benches, 147 planters, 68 telephone boxes, 60 signs, 62 bins, four unpowered traffic signals and ten covered stalls with keyed exterior counters |
+| People and transport | 18 recruitable ward survivors, ten market residents and 18 bus porters. 27 stops, 23 moving services and 330 directed bookings |
 | Interiors | 98,824 rooms, 268,999 keyed fixtures, 130,539 solid fittings and 83,358 decorative placements |
 | Domestic plans | 7,341 front rooms paired with main bedrooms. 7,057 kitchen-diners and 284 separate kitchens and dining rooms. 1,169 additional downstairs toilets, 3,345 utility rooms and 1,095 dressing rooms |
 
 A separate count of the exported floor plans found a toilet and basin inside each of the 1,169 downstairs WCs. All 17,098 full bathrooms had both fixtures and a shower or bathtub. The preparation surface was perpendicular to the stove in 2,049 kitchens or kitchen-diners. In 1,035 studies, an armchair and side table form a reading area.
 
+Market checks use the existing coast3 packet. Northbridge Common and West Common each have four stalls. The central junction has two. The ten shelter envelopes and 4.8 m aisles were checked against roads, buildings and approaches. The simulation test covers daytime movement, stopping for conversation, return at night, old visited tiles and inventory persistence. The native tour checks the four central square agents. The atlas shows starting positions and intended aisles.
+
 The independent geometry check compares rotated footprints to each other, road surfaces and approaches. It also checks the base of street props and initial survivor positions against those three layers. It reported zero issues. The production floor-plan validator and furnishing checks reported zero issues at seeds 20261107, 1123 and 77777 with 98,824, 99,156 and 99,078 rooms respectively. Only the first seed received a complete physical sweep.
 
-The native player found a standing-capsule route with open doors to all 98,824 targets and swept 8,316 entrance openings. Its separate collider pass hit 130,539 fittings from use points. Live play checked the Gullhaven front door and downtown arrival. These isolated PhysX checks do not cover live AI navigation through every floor, closed doors, later player construction or moving obstacles. Street benches use the existing seat interaction. The other roadside props are scenery.
+The native player found a standing-capsule route with open doors to all 98,824 targets and swept 8,316 entrance openings. Its separate collider pass hit 130,539 fittings from use points. Live play checked the Gullhaven front door and downtown arrival. These isolated PhysX checks do not cover live AI navigation through every floor, closed doors, later player construction or moving obstacles. Street benches use the seat interaction and stall counters use persistent storage. The canopies, garlands, exterior ironwork and wall finishes are visual details.
 
 ## Kessel Coast, coast2
 

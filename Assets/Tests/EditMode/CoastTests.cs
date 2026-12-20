@@ -196,6 +196,90 @@ namespace Afterfall.Tests.EditMode
             CollectionAssert.AreEqual(plan.Rooms.Select(r => r.Function), restored.Rooms.Select(r => r.Function));
         }
 
+        [Test]
+        public void LeavingWorldJoinsPendingTilesWithoutPublishingThem()
+        {
+            var layout = WorldGenerator.Generate(20261107, 3, coast: true);
+            Assert.IsTrue(layout.RequestChunk(2, 13));
+            Assert.AreEqual(1, layout.PendingChunks);
+            layout.FinishChunkRequests();
+            Assert.AreEqual(0, layout.PendingChunks);
+            Assert.IsFalse(layout.HasChunk(2, 13));
+            layout.FinishChunkRequests();
+        }
+
+        [Test]
+        public void VisitedCoastTilesReceiveMarketsOnceAndKeepEmptyShelves()
+        {
+            var g = Start(true, true);
+            var w = g.World;
+            var square = w.Layout.Ground(857, 7063);
+            var tile = w.Layout.EnsureChunk(WorldLayout.ChunkOf(square.X), WorldLayout.ChunkOf(square.Z));
+            const string key = "market:851:7054";
+            // A previously visited tile in a coast3 save has the original seed marker.
+            w.SeededChunks.Add(tile.Key);
+            Assert.IsNull(w.StructureAtKey(key));
+            g.Streaming.Warm(square);
+            var stall = w.StructureAtKey(key);
+            Assert.IsNotNull(stall);
+            Assert.AreEqual(1, w.Colonists.Values.Count(c => c.SeedKey == "survivor:" + key));
+            stall.Storage.ClearAll();
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "empty", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            var resumed = new GameSession(TestSupport.Content, loaded);
+            resumed.Streaming.Warm(square);
+            resumed.Streaming.Warm(square);
+            Assert.AreEqual(1, loaded.Colonists.Values.Count(c => c.SeedKey == "survivor:" + key));
+            Assert.AreEqual(1, loaded.Structures.Values.Count(s => s.SeedKey == key));
+            Assert.AreEqual(stall.Id, loaded.StructureAtKey(key).Id);
+            Assert.IsTrue(loaded.StructureAtKey(key).Storage.IsEmpty);
+        }
+
+        [Test]
+        public void MarketAislesHaveDayShiftsAndPersistentCounters()
+        {
+            var g = Start(true, true);
+            var w = g.World;
+            var square = w.Layout.Ground(1465, 7069);
+            g.Player.Position = square;
+            g.Streaming.Warm(square);
+            const string key = "market:1459:7060";
+            var neighbour = w.Colonists.Values.Single(c => c.SeedKey == "survivor:" + key);
+            var start = neighbour.Position;
+            Assert.IsFalse(w.Clock.IsNight);
+            float walked = 0;
+            for (int i = 0; i < 180; i++)
+            {
+                w.Clock.Advance(.25);
+                g.Colony.Tick(.25);
+                walked = System.Math.Max(walked, Vec3.DistanceXZ(start, neighbour.Position));
+                Assert.AreEqual(start.Z, neighbour.Position.Z, .01f);
+            }
+            Assert.Greater(walked, 3.8f);
+            var counter = w.StructureAtKey(key);
+            g.Player.Position = counter.Position + new Vec3(0, 0, 1.4f);
+            g.Colony.Tick(.25);
+            Assert.IsFalse(neighbour.HasMoveTarget);
+            Assert.IsTrue(g.CanAccess(counter.Storage.Id, out _));
+            counter.Storage.ClearAll();
+            counter.Storage.AddUpTo("bandage", 3);
+
+            var warnings = new List<string>();
+            var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "market", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            var resumed = new GameSession(TestSupport.Content, loaded);
+            resumed.Streaming.Warm(square);
+            var same = loaded.Colonists.Values.Single(c => c.SeedKey == "survivor:" + key);
+            Assert.AreEqual(neighbour.Id, same.Id);
+            Assert.Less(Vec3.DistanceXZ(neighbour.Position, same.Position), .01f);
+            Assert.AreEqual(3, loaded.StructureAtKey(key).Storage.Count("bandage"));
+            loaded.Clock.Advance((23 - loaded.Clock.Hours24) * loaded.Clock.SecondsPerGameHour);
+            resumed.Player.Position = square;
+            for (int i = 0; i < 32; i++) resumed.Colony.Tick(.25);
+            Assert.Less(Vec3.DistanceXZ(start, same.Position), .81f);
+        }
+
         [TestCase("Bus")]
         [TestCase("Rail")]
         [TestCase("Air")]
@@ -250,7 +334,7 @@ namespace Afterfall.Tests.EditMode
             var world = g.World.Layout;
             var ids = new HashSet<string>();
             int used = 0, fixtures = 0;
-            int towers = 0, twentyStoreys = 0, cloakrooms = 0, seats = 0, locals = 0, streetItems = 0;
+            int towers = 0, twentyStoreys = 0, cloakrooms = 0, seats = 0, locals = 0, streetItems = 0, markets = 0;
             var neighbours = new HashSet<string>();
             var audit = new List<string>();
             for (int x = 0; x < world.ChunksAcross; x++)
@@ -266,6 +350,11 @@ namespace Afterfall.Tests.EditMode
                         {
                             Assert.IsTrue(neighbours.Add(npc.Key), npc.Key);
                             if (npc.Key.StartsWith("survivor:ward:")) locals++;
+                            if (npc.Key.StartsWith("survivor:market:"))
+                            {
+                                markets++;
+                                Assert.AreEqual(1, c.Fixtures.Count(f => "survivor:" + f.Key == npc.Key && f.DefId == "loot_counter"));
+                            }
                         }
                     }
                     foreach (var b in c.Blocks)
@@ -346,9 +435,10 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(43, towers);
                 Assert.AreEqual(3, twentyStoreys);
                 Assert.AreEqual(1169, cloakrooms);
-                Assert.AreEqual(1700, streetItems);
+                Assert.AreEqual(1710, streetItems);
                 Assert.AreEqual(209, seats);
                 Assert.AreEqual(18, locals);
+                Assert.AreEqual(10, markets);
             }
             // Counts per building also catch cancellations hidden by world totals.
             audit.Sort(System.StringComparer.Ordinal);

@@ -97,7 +97,14 @@ namespace Afterfall.Services
                 {
                     if (World.DormantChunks.Contains(c.Key)) Wake(c);
                     // Survivors added to the world after this chunk was seeded in an older save.
-                    if (c.Survivors.Count > 0 && _survivorsChecked.Add(c.Key)) WorldSeeding.SeedSurvivors(World, _session.Content, c.Survivors);
+                    if (c.Survivors.Count > 0 && _survivorsChecked.Add(c.Key) &&
+                        WorldSeeding.SeedSurvivors(World, _session.Content, c.Survivors) > 0)
+                    {
+                        // Backfill only the new kiosks on a previously visited coast3 tile.
+                        // Key lookup preserves any opened or emptied counter on reload.
+                        var stalls = c.Fixtures.FindAll(f => f.Key.StartsWith("market:", StringComparison.Ordinal));
+                        if (stalls.Count > 0) WorldSeeding.SeedFixtures(World, _session.Content, stalls, new List<VehicleSeed>());
+                    }
                     // Likewise parked vehicles (each is made once, by its key).
                     if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles);
                     // And livestock, in saves made before there was any.

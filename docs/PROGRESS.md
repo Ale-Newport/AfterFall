@@ -1,5 +1,13 @@
 # Progress log
 
+## December 20, 2026 · Northbridge markets
+
+Ten covered stalls now have named trades, persistent storage and recruitable survivors with staggered daytime shifts. The previous coast3 survey and this one match on all exported building packets, roads, transport, terrain and stops. The [coverage survey](world/COVERAGE.md#kessel-coast-coast3) records the new street placements and their test scope. New joinery, masonry, brick cornices, suspended ironwork, enamel signs and shop awnings use the existing facade meshes. Wall finishes, kitchen hoods, bathroom mirrors and prints follow the interior wall openings. The shared sink mesh now carries the tap and soap dispenser. Only the plan can place a bathroom mirror.
+
+The .NET suite passed 514 tests. Unity passed 20 coast EditMode tests and 25 PlayMode tests. The signed macOS player walked all four central market residents and the complete room and fitting surveys passed. The interactive atlas is `Builds/Cartografia/Mercados/Northbridge.html`. Open `Recorrido.html` beside it for comparisons.
+
+Session teardown joins outstanding scenery workers and chunk generation before releasing the world. [Shutdown measurements](performance/BENCHMARKS.md#northbridge-markets) include a fresh package-free control. The macOS Editor still logs Mono finalization notices. The game uses the locally signed native build at `Builds/macOS/ASTRA3-Northbridge-Markets/AFTERFALL.app`. The adjacent ZIP passed verification with SHA-256 `3960ac3ab9be13fe11df991db58ccd5384a3ad89812db9ec0840f1242de79670`.
+
 ## December 19, 2026 · Northbridge hills and public spaces
 
 New **Kessel Coast (10 km)** games load coast3. The original 3,407 coastal sites remain and Northbridge now has 1,755 sites across eight neighbourhoods. Three approaches, winding local streets and a freight bypass connect the districts. The 43 towers range from nine to twenty storeys. New details include stepped crowns, tanks, balcony runs, shop awnings, two parks, a signalised junction, working benches and 18 recruitable survivors by public buildings. The previous two surveys still load with their own plans, traffic and address keys.

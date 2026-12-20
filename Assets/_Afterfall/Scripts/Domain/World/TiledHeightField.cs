@@ -54,7 +54,7 @@ namespace Afterfall.Domain.World
         public List<Vec3> ZombieSpawns { get; } = new List<Vec3>();
         // Render descriptors for the kerbs of roads owned by the global network.
         // Do not add these roads again to Streets or to the routing graph.
-        public enum Kerb { Lamp, Tree, Bench, Bin, Telephone, Planter, Sign, Signal }
+        public enum Kerb { Lamp, Tree, Bench, Bin, Telephone, Planter, Sign, Signal, Books, Repairs, Grocer, Cloth }
         public List<(Vec3 Point, float Yaw, Kerb Detail)> StreetSides { get; } = new List<(Vec3, float, Kerb)>();
         public List<RoadPath> Streets { get; } = new List<RoadPath>();
         public List<PlacedPlan> Plans { get; } = new List<PlacedPlan>();

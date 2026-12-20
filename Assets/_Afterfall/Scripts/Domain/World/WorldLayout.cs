@@ -526,6 +526,14 @@ namespace Afterfall.Domain.World
         public bool IsChunkPending(int x, int z) => _pending.ContainsKey(ChunkContent.ChunkKey(x, z));
         public int PendingChunks => _pending.Count;
 
+        /// <summary>Join outstanding generators on session teardown without publishing abandoned tiles.</summary>
+        public void FinishChunkRequests()
+        {
+            if (_pending.Count == 0) return;
+            try { System.Threading.Tasks.Task.WhenAll(_pending.Values).GetAwaiter().GetResult(); }
+            finally { _pending.Clear(); }
+        }
+
         /// <summary>Adds up to <paramref name="max"/> chunks whose generation finished (main thread); returns them.</summary>
         public List<ChunkContent> IntegrateReady(int max)
         {

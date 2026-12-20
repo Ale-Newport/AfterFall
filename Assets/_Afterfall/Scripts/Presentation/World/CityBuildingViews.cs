@@ -163,7 +163,7 @@ namespace Afterfall.Presentation
                         if (d < BuildRadius && !_entries.ContainsKey(id))
                         {
                             PropPlacement block = b;
-                            _entries[id] = new Entry { Id = id, Chunk = c.Key, Block = b, Planning = Task.Run(() => BuildingPlans.PlaceCityBlock(block)) };
+                            _entries[id] = new Entry { Id = id, Chunk = c.Key, Block = b, Planning = _gc.PrepareScenery(() => BuildingPlans.PlaceCityBlock(block)) };
                         }
                     }
                 }
@@ -314,7 +314,7 @@ namespace Afterfall.Presentation
                 e.Pending.SetActive(false);
                 e.Pending.transform.SetParent(e.Root.transform, false);
                 int floor = f;
-                e.Prep = Task.Run(() => PlanBuilder.PrepareFloor(plan, floor));
+                e.Prep = _gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, floor));
                 return false;
             }
             return false;

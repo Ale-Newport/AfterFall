@@ -90,7 +90,9 @@ let W,H,fit,k,cx=N/2,cz=N/2,selected=null,focus=null,scheduled=false
 const hillside=B.some(b=>b[11].endsWith("|5c"))
 $("streetsLayer").hidden=!data.streets?.length
 $("peopleLayer").hidden=!data.neighbours?.length
-const streetStyle={Signal:["Semáforo","#a33027"],Tree:["Árbol","#387447"],Lamp:["Farola","#ba7214"],Bench:["Banco","#863e29"],Telephone:["Cabina","#b43528"],Planter:["Jardinera","#51865c"],Bin:["Papelera","#384b4d"],Sign:["Señal","#076563"]}
+const streetStyle={Books:["Puesto de libros","#244679"],Grocer:["Ultramarinos","#197451"],Repairs:["Taller","#914d28"],Cloth:["Tejidos","#802f33"],Signal:["Semáforo","#a33027"],Tree:["Árbol","#387447"],Lamp:["Farola","#ba7214"],Bench:["Banco","#863e29"],Telephone:["Cabina","#b43528"],Planter:["Jardinera","#51865c"],Bin:["Papelera","#384b4d"],Sign:["Señal","#076563"]}
+const kiosks=(data.streets||[]).filter(t=>["Books","Grocer","Repairs","Cloth"].includes(t[2]))
+const pitchSign=(x,z)=>data.neighbours?.find(t=>t[2]==="survivor:market:"+x+":"+z)?.[1]>z?1:-1
 const enabled=id=>$(id).checked
 function base(){
  const n=1281,F=atob(data.field),v=i=>F.charCodeAt(i)||0
@@ -154,19 +156,48 @@ function paint(out,w,h,s,x,z,p,print,cityPrint=false){
  else if(!print&&s>.65&&enabled("names")&&["Hospital","TownHall","PoliceStation","School","MarketHall"].includes(b[6]))
  label(title(b),X(b[0]),Z(b[1])+13,10,"#832f27")
  }
- if(!print&&s>.45&&enabled("streets"))for(const [a,b,kind] of data.streets||[]){
+ if(!print&&s>.35&&enabled("streets"))for(const [a,b,kind] of data.streets||[]){
  if(!visible(a,b))continue
- const [name,ink]=streetStyle[kind],r=kind==="Tree"?Math.max(1.3,1.8*s):Math.max(.95,Math.min(4,.65*s))
+ const stall=["Books","Cloth","Repairs","Grocer"].includes(kind)
+ const [name,ink]=streetStyle[kind],r=stall?Math.max(2.5,s*1.6):kind==="Tree"?Math.max(1.3,1.8*s):Math.max(.95,Math.min(4,.65*s))
  c.fillStyle=ink
+ if(stall&&s>4){
+ const dy=pitchSign(a,b),x=X(a),y=Z(b)+.8*s*dy
+ c.fillStyle="#43312142";c.fillRect(x-1.84*s,y-1.47*s,3.86*s,3.22*s)
+ for(let j=-4;j<=4;j++){c.fillStyle=j%2?"#fff2cf":ink;c.fillRect(x+(j-.5)*s*.42,y-1.59*s,.42*s+1,3.18*s)}
+ c.fillStyle="#34231759";c.fillRect(x-1.89*s,y,3.78*s,1.59*s)
+ c.strokeStyle=ink;c.lineWidth=1;c.strokeRect(x-1.89*s,y-1.59*s,3.78*s,3.18*s)
+ label(name,x,y+dy*(1.6*s+12),12,ink)
+ continue
+ }
+ if(kind==="Tree"&&s>3){
+ const disk=(x,y,radius,tint)=>{c.beginPath();c.arc(x,y,radius,0,2*Math.PI);c.fillStyle=tint;c.fill()}
+ const x=X(a),y=Z(b)
+ disk(x+r*.2,y+r*.28,r,"#29392133")
+ disk(x,y,r,ink)
+ for(let j=0;j<5;j++){
+ const t=a+b+j*Math.PI*.4
+ disk(x+r*(.42*Math.cos(t)-.12),y+r*(.42*Math.sin(t)-.14),r*.51,j%2?"#55864f":"#609154")
+ }
+ disk(x-r*.2,y-r*.24,r*.4,"#74a664")
+ continue
+ }
+ if(kind==="Lamp"&&s>4){
+ c.beginPath();c.arc(X(a),Z(b),r+2,0,Math.PI*2);c.fillStyle="#ffdc75";c.fill();c.strokeStyle="#65523d";c.lineWidth=2;c.stroke()
+ continue
+ }
  if(kind==="Tree"||kind==="Lamp"){c.beginPath();c.arc(X(a),Z(b),r,0,Math.PI*2);c.fill()}
  else c.fillRect(X(a)-r,Z(b)-r,2*r,2*r)
- if(s>6)label(name,X(a),Z(b)+r+9,10,ink)
+ if(s>6||stall&&s>3)label(name,X(a),Z(b)+r+9,10,ink)
  }
  if(!print&&enabled("people"))for(const [a,b,key] of data.neighbours||[]){
  if(!visible(a,b))continue
  const size=s>.4?5:3
  c.beginPath();c.arc(X(a),Z(b),size,0,Math.PI*2);c.fillStyle="#542689";c.fill();c.strokeStyle="white";c.lineWidth=1.5;c.stroke()
- if(s>1.4)label(key.startsWith("transit:")?"Mozo de estación":"Superviviente",X(a),Z(b)-14,11,"#542689")
+ if(s>5&&key.startsWith("survivor:market:")){
+ c.save();c.setLineDash([3,5]);c.lineWidth=2;c.strokeStyle="#542689aa"
+ c.beginPath();c.moveTo(X(a)+6,Z(b));c.lineTo(X(a+4.8),Z(b));c.stroke();c.restore()
+ }else if(s>1.4)label(key.startsWith("transit:")?"Mozo de estación":"Superviviente",X(a),Z(b)-14,11,"#542689")
  }
  if(print||enabled("names"))for(const [i,[name,a,b]] of P.entries()){
  if(!visible(a,b,75))continue
@@ -194,9 +225,9 @@ function paint(out,w,h,s,x,z,p,print,cityPrint=false){
  $("readout").textContent="X "+Math.round(cx)+"   Z "+Math.round(cz)+"   ·   "+(s/fit).toFixed(1)+"×"
  }
 }
-function move(a,b,f){cx=clamp(a,0,N);cz=clamp(b,0,N);k=clamp(f,fit,Math.max(10,fit*130));redraw()}
+function move(a,b,f){cx=clamp(a,0,N);cz=clamp(b,0,N);k=clamp(f,fit,Math.max(24,fit*130));redraw()}
 function reset(){$("line").value="";selected=null;focus=null;card.innerHTML=intro;$("place").value=$("station").value=$("query").value="";move(N/2,N/2,fit)}
-function zoom(f,a=W/2,b=H/2){let n=clamp(k*f,fit,Math.max(10,fit*130));if(n===fit){move(N/2,N/2,fit);return}move(cx+(a-W/2)*(1/k-1/n),cz-(b-H/2)*(1/k-1/n),n)}
+function zoom(f,a=W/2,b=H/2){let n=clamp(k*f,fit,Math.max(24,fit*130));if(n===fit){move(N/2,N/2,fit);return}move(cx+(a-W/2)*(1/k-1/n),cz-(b-H/2)*(1/k-1/n),n)}
 function show(title,desc,a,b,s,extra=""){card.innerHTML="<strong>"+title+"</strong><p>"+desc+"</p><small>X "+a.toFixed(1)+" · Z "+b.toFixed(1)+extra+"</small>";focus=[a,b];selected=null;move(a,b,s)}
 function building(b){$("houses").checked=true;show(title(b)+" · "+id(b),b[7]+" plantas · "+b[8]+" estancias<br>"+b[9]+" muebles de uso · "+b[10]+" elementos fijos y puertas<br>"+b[2].toFixed(1)+" × "+b[3].toFixed(1)+" m",b[0],b[1],Math.max(k,3),"<br>"+b[11]);selected=b;focus=null
  if(data.plans?.length){
@@ -272,6 +303,10 @@ if(enabled("vehicles")){
   const p=current(line)
   if(Math.hypot(a-p.x,b-p.z)*k<9&&!p.stopped){$("line").value=String(i);return $("line").onchange()}
  }
+}
+if(k>2&&enabled("streets")){
+ const kiosk=kiosks.find(([x,z])=>Math.abs(x-a)<2&&Math.abs(z-b+.8*pitchSign(x,z))<1.7)
+ if(kiosk)return visitMarket(kiosk)
 }
 const stop=T.reduce((u,v)=>dist(u,2)<dist(v,2)?u:v)
 if(enabled("transit")&&dist(stop,2)*k<10)return station(stop)
@@ -427,6 +462,20 @@ async function openPlan(b){
  drawLevel()
  }catch(e){sheet.textContent="Para abrir el plano usa un navegador actualizado con descompresión gzip.";console.error(e)}
 }
+function visitMarket(kiosk,location=["Plaza central",1465,7069]){
+ $("streets").checked=$("people").checked=true
+ $("line").value=$("station").value=$("place").value=""
+ const [area,u0,v0]=location,[x,z,trade]=kiosk||[u0,v0,null]
+ const desc=trade?{Books:"Libros y material de estudio",Grocer:"Víveres de cocina",Repairs:"Herramientas",Cloth:"Prendas de vestir"}[trade]+". El mostrador conserva lo que guardes.":"Pulsa un toldo para ver el puesto. Los puntos morados marcan el inicio de la ruta diurna de cada vecino."
+ show(trade?streetStyle[trade][0]:"Mercado · "+area,desc,x,z,Math.min(W,H)/(trade?33:x===1361?86:56))
+ for(const [name,u,v] of [["Plaza central",1465,7069],["West Common",857,7063],["Cruce del centro",1361,6958]]){
+ const button=document.createElement("button")
+ button.textContent=name
+ button.onclick=()=>visitMarket(null,[name,u,v])
+ card.append(button)
+ }
+ focus=null
+}
 $("metro").onclick=()=>{
  const n=P.findIndex(t=>t[0]==="Northbridge")
  if(n<0)return
@@ -440,6 +489,11 @@ $("metro").onclick=()=>{
  if(!b)continue
  const button=document.createElement("button")
  button.textContent=label;button.onclick=()=>{building(b);openPlan(b)};card.append(button)
+ }
+ if(kiosks.length){
+ const market=document.createElement("button")
+ market.id="market";market.textContent="Mercado de Northbridge";market.onclick=()=>visitMarket()
+ card.append(market)
  }
  if(hillside){
  const save=document.createElement("button")
@@ -455,6 +509,7 @@ $("destinations").hidden=!data.plans?.length
 base();window.onresize=resize;resize()
 if(data.plans?.length){
  if(location.hash==="#northbridge")$("metro").click()
+ if(location.hash==="#mercado"&&kiosks.length)visitMarket()
  if(location.hash==="#vivienda")$("example").click()
 }
 if(window.matchMedia?.("(prefers-reduced-motion: reduce)").matches)$("run").onclick()

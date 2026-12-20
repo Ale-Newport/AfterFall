@@ -143,7 +143,7 @@ internal static class CoastSurvey
             }
             return new { mode = line.From.Mode, from = line.From.Name, to = line.To.Name, phase = line.Phase, points };
         }).ToList();
-        var totals = new { seed, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = keys.Count, issues = issues.Count, kinds, fittings };
+        var totals = new { seed, shuttles = traffic.Count, buildings = buildings.Count, floors, rooms, usable, fixtures, dressing, cars, stops = basin.Stops.Count, issues = issues.Count, kinds, fittings };
         File.WriteAllText(Path.Combine(dir, "coast.json"), JsonSerializer.Serialize(new { totals, stops, places, buildings, paths, field, traffic, plans, streets, neighbours }));
         File.WriteAllLines(Path.Combine(dir, "issues.tsv"), issues);
         string counts = JsonSerializer.Serialize(totals, new JsonSerializerOptions { WriteIndented = true });

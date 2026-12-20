@@ -71,12 +71,29 @@ for i, line in enumerate(access):
 # Test the base of the street prop, not the outer edge of a tree canopy.
 if data.get("streets"):
     walks = STRtree([line.buffer(.9) for line in access])
-    radius = {"Bench": .86, "Planter": .94, "Telephone": .71, "Bin": .42}
+    radius = {"Bench": .86, "Planter": .94, "Telephone": .71, "Bin": .42,
+              "Books": 3.1, "Repairs": 3.1, "Grocer": 3.1, "Cloth": 3.1}
     for x, z, kind in data["streets"] + data["neighbours"]:
         p = Point(x, z)
         for index, label in ((tree, "building"), (surfaces, "traffic"), (walks, "approach")):
             if len(index.query(p, predicate="dwithin", distance=radius.get(kind, .26))):
                 issues.append(["street placement on " + label, kind, x, z])
+    for x, z, key in data["neighbours"]:
+        if not key.startswith("survivor:market:"):
+            continue
+        # Check the full swept aisle, including both turning points at the counter.
+        lane = LineString([(x, z), (x + 4.8, z)]).buffer(.45)
+        for index, label in ((tree, "building"), (surfaces, "traffic"), (walks, "approach")):
+            if len(index.query(lane, predicate="intersects")):
+                issues.append(["market aisle on " + label, key])
+        _, _, a, b = key.split(":")
+        for u, v, kind in data["streets"]:
+            if (u, v) == (int(a), int(b)):
+                # The supports project 0.39 m into the aisle on the open side.
+                if lane.distance(Point(u, v)) < .4:
+                    issues.append(["market aisle on counter", key])
+            elif lane.distance(Point(u, v)) < radius.get(kind, .26):
+                issues.append(["market aisle on street furniture", key, kind])
 towns = data["places"][:15] + data["places"][18:]
 counts = collections.Counter(
     min(towns, key=lambda p: math.dist(p[1:], b[:2]))[0] for b in data["buildings"]

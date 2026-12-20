@@ -185,13 +185,13 @@ namespace Afterfall.Presentation
                     v.PendingDetail = true;
                     v.Dirty = false;
                     HashSet<string> skip = Excluded?.Invoke(key);
-                    v.Pending = Task.Run(() => CityMesher.PrepareDetailed(c, skip));
+                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareDetailed(c, skip));
                 }
                 else
                 {
                     if (v.Detail != null || v.Skyline != null) continue;
                     v.PendingDetail = false;
-                    v.Pending = Task.Run(() => CityMesher.PrepareSkyline(c));
+                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareSkyline(c));
                 }
                 _cityJobs++;
             }
@@ -380,7 +380,7 @@ namespace Afterfall.Presentation
             _farTaskCenter = centre;
             WorldLayout layout = _layout;
             BasinWorld basin = _basin;
-            _farTask = Task.Run(() => BuildFar(layout, basin, centre));
+            _farTask = _gc.PrepareScenery(() => BuildFar(layout, basin, centre));
         }
 
         private void OnDestroy()

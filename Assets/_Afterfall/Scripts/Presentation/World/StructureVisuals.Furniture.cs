@@ -144,7 +144,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>A pedestal bathroom sink with a cupboard underneath and a mirror above.</summary>
+        /// <summary>Cupboard basin with a mixer tap. The plan mounts the mirror on a clear bathroom wall.</summary>
         public static void Sink(StructureKit k, float sx, float sy, float sz, Color color)
         {
             float hx = sx * 0.5f, hz = sz * 0.5f;
@@ -153,7 +153,15 @@ namespace Afterfall.Presentation
             k.Span(S.Paint, new Vector3(-hx - 0.02f, sy - 0.12f, -hz), new Vector3(hx + 0.02f, sy, hz), white, 0.03f);
             k.Span(S.Paint, new Vector3(-hx + 0.1f, sy - 0.04f, -hz + 0.1f), new Vector3(hx - 0.1f, sy + 0.002f, hz - 0.08f), Paint(0.6f, 0.62f, 0.62f));
             k.Cylinder(S.Metal, new Vector3(0f, sy, -hz + 0.06f), new Vector3(0f, sy + 0.2f, -hz + 0.06f), 0.015f, 0.015f, 8, T(0.8f));
-            k.Span(S.Glass, new Vector3(-hx + 0.05f, sy + 0.35f, -hz - 0.01f), new Vector3(hx - 0.05f, sy + 0.95f, -hz + 0.01f), T(0.95f));
+            k.Cylinder(S.Metal, new Vector3(0, sy + .19f, -hz + .06f), new Vector3(0, sy + .19f, .022f), .016f, .016f, 8, T(.8f));
+            k.Cylinder(S.Metal, new Vector3(0, sy + .2f, .022f), new Vector3(0, sy + .14f, .022f), .017f, .017f, 8, T(.8f));
+            for (int i = -1; i <= 1; i += 2)
+            {
+                k.Box(S.Metal, new Vector3(i * .094f, sy + .024f, -hz + .052f), new Vector3(.059f, .048f, .049f), T(.78f));
+                k.Box(S.Metal, new Vector3(i * .056f, sy - .26f, hz - .027f), new Vector3(.021f, .118f, .031f), T(.57f));
+            }
+            k.Box(S.Paint, new Vector3(hx - .065f, sy + .083f, -.12f), new Vector3(.079f, .166f, .075f), Paint(.1f, .37f, .29f), .015f);
+            k.Box(S.Metal, new Vector3(hx - .08f, sy + .177f, -.12f), new Vector3(.059f, .022f, .019f), T(.8f));
         }
 
         /// <summary>A freestanding gas stove: four burners, an oven door and knobs.</summary>

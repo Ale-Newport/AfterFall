@@ -443,7 +443,9 @@ namespace Afterfall.Domain.Colony
             foreach (AI.ZombieState z in _world.Zombies.Values)
                 if (!z.IsDead && (z.Mode == AI.ZombieMode.Chase || z.Mode == AI.ZombieMode.Attack || z.Mode == AI.ZombieMode.Investigate)
                     && Vec3.DistanceXZ(z.Position, c.Position) < HideRadius) threat = true;
-            long slot = (long)Math.Floor(now / RoutineSlot);
+            bool market = c.SeedKey.StartsWith("survivor:market:", StringComparison.Ordinal);
+            // Stagger each stall's short shift. Anchors survive recruitment checks and saves.
+            long slot = market ? (long)Math.Floor((now + c.Id.Value % 19) / 11.0) : (long)Math.Floor(now / RoutineSlot);
             Vec3 goal = c.Anchor;
             string doing, going;
             bool work = false;
@@ -457,6 +459,17 @@ namespace Afterfall.Domain.Colony
                 doing = "Holed up for the night";
                 going = "Heading back to their hideout";
             }
+            else if (market)
+            {
+                // The aisle runs east to west in front of each counter, clear of traffic.
+                // Alternate carrying stock, inspecting the awning and watching the lane.
+                int phase = (int)(slot & 3);
+                float east = phase == 0 ? 0 : phase == 2 ? 4.8f : 2.4f;
+                goal = c.Anchor + new Vec3(east, 0, 0);
+                work = phase == 1 || phase == 3;
+                doing = work ? "Sorting supplies at the market" : "Watching the market lane";
+                going = "Walking the market stalls";
+            }
             else
             {
                 DeterministicRandom rng = DeterministicRandom.Derive(_world.Seed, "routine:" + c.Id.Value + ":" + slot);
@@ -469,12 +482,13 @@ namespace Afterfall.Domain.Colony
                 going = "Going about their day";
             }
             bool blocked = _blockedErrand.TryGetValue(c.Id, out long b) && b == slot;
-            if (!blocked && Vec3.DistanceXZ(c.Position, goal) > 1f)
+            float arrival = market ? .48f : .8f;
+            if (!blocked && Vec3.DistanceXZ(c.Position, goal) > (market ? arrival : 1f))
             {
                 c.MoveTarget = goal;
                 c.HasMoveTarget = true;
                 if (Movement.CannotReach(c)) _blockedErrand[c.Id] = slot;
-                else if (!Movement.Step(c, WalkSpeed * (threat ? 1.4f : 0.6f), 0.8f, dt))
+                else if (!Movement.Step(c, WalkSpeed * (threat ? 1.4f : 0.6f), arrival, dt))
                 {
                     c.Activity = ColonistActivity.Moving;
                     c.Status = going;

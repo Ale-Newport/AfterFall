@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
@@ -386,8 +387,29 @@ namespace Afterfall.Presentation
             bus.HandlerFailed += (e, ex) => Debug.LogException(ex);
         }
 
+        // A teleport can discard the view owning a still-running floor, chunk or
+        // tree job. Keep the task until completion even when its result is dropped.
+        // Only CPU work independent of the main thread may be submitted here.
+        private readonly List<Task> _scenery = new List<Task>();
+
+        internal Task<T> PrepareScenery<T>(System.Func<T> build)
+        {
+            var job = Task.Run(build);
+            _scenery.Add(job);
+            return job;
+        }
+
         private void OnDestroy()
         {
+            Running = false;
+            foreach (var job in _scenery)
+            {
+                try { job.GetAwaiter().GetResult(); }
+                catch (System.Exception ex) { Debug.LogException(ex); }
+            }
+            _scenery.Clear();
+            try { Session?.World.Layout.FinishChunkRequests(); }
+            catch (System.Exception ex) { Debug.LogException(ex); }
             foreach (System.IDisposable s in _subscriptions) s.Dispose();
             _subscriptions.Clear();
             Maps?.Dispose();
@@ -405,6 +427,7 @@ namespace Afterfall.Presentation
         private void Update()
         {
             if (!Running) return;
+            if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
             if (!Travelling) HandleGlobalInput();
             UpdateInputMaps();
             Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen;
