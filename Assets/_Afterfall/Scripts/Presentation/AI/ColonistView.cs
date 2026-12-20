@@ -89,6 +89,15 @@ namespace Afterfall.Presentation
             }
         }
 
+        // A street identity keeps the same clothes when its temporary view becomes a colonist.
+        internal static HumanoidRig.Palette SurvivorPalette(string key, int fallback = 0)
+        {
+            if (key == null || !key.StartsWith("survivor:street:", System.StringComparison.Ordinal)) return PaletteFor(fallback);
+            int hash = 0;
+            foreach (char ch in key) hash = unchecked(hash * 31 + ch);
+            return PaletteFor(hash);
+        }
+
         public static ColonistView Create(Transform parent, ColonistState c, GameController gc)
         {
             var go = new GameObject($"Colonist_{c.Name}");
@@ -103,7 +112,7 @@ namespace Afterfall.Presentation
             col.center = new Vector3(0, 0.9f, 0);
             col.height = 1.8f;
             col.radius = 0.3f;
-            view.Rig = HumanoidRig.Create(go.transform, PaletteFor((int)(c.Id.Value % 3)), false);
+            view.Rig = HumanoidRig.Create(go.transform, SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)), false);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Character);
             // Interaction hitbox (trigger) so the survivor can be aimed at.
             var hit = new GameObject("Hitbox");
@@ -173,6 +182,16 @@ namespace Afterfall.Presentation
                 transform.position = Vector3.MoveTowards(transform.position, target, 8f * dt);
                 transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, c.Yaw, 0), dt * 6f);
             }
+            if (!c.Recruited && !c.HasMoveTarget && _gc.Player != null && !_gc.Session.Player.InVehicle)
+            {
+                Vector3 toPlayer = _gc.Player.transform.position - transform.position;
+                toPlayer.y = 0;
+                if (toPlayer.sqrMagnitude > .01f && toPlayer.sqrMagnitude < 16)
+                {
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(toPlayer), dt * 300);
+                    c.Yaw = transform.eulerAngles.y;
+                }
+            }
             Vector3 pos = transform.position;
             _speed = Mathf.Lerp(_speed, new Vector3(pos.x - _lastPos.x, 0, pos.z - _lastPos.z).magnitude / dt, dt * 8f);
             _lastPos = pos;
@@ -185,11 +204,14 @@ namespace Afterfall.Presentation
             if (!gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return null;
             if (c.Activity == ColonistActivity.Down) return $"{c.Name} (dead)";
             if (!c.Recruited)
-                return c.WantsItem.Length > 0 && c.WantsCount > 0
-                    ? $"[E] Talk to {c.Name} — they ask for {c.WantsCount} × {gc.Session.Content.Items.NameOf(c.WantsItem)} and a free bedroll"
-                    : $"[E] Talk to {c.Name} — invite them to your settlement (needs a free bedroll)";
+                return Invitation(gc, c.Name, c.WantsItem, c.WantsCount);
             return $"[E] {c.Name}: {c.Status}  · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}% · morale {c.Morale:0} ({MoraleRules.Describe(c.Morale)})";
         }
+
+        internal static string Invitation(GameController gc, string name, string item, int count) =>
+            item.Length > 0 && count > 0
+                ? $"[E] Talk to {name} — they ask for {count} × {gc.Session.Content.Items.NameOf(item)} and a free bedroll"
+                : $"[E] Talk to {name} — invite them to your settlement (needs a free bedroll)";
 
         public void Interact(GameController gc)
         {

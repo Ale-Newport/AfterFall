@@ -260,8 +260,9 @@ namespace Afterfall.Presentation
             t.Upload = null;
         }
 
-        private void OnDestroy()
+        internal void FinishPainting()
         {
+            PaintingTiles = 0;
             foreach (Tile t in _tiles.Values) t.Abandoned = true;
             foreach (Tile t in _tiles.Values)
             {
@@ -274,9 +275,15 @@ namespace Afterfall.Presentation
                     }
                     catch (System.OperationCanceledException) { }
                     catch (System.Exception e) { Debug.LogException(e); }
+                    t.Painting = null;
                 }
-                Discard(t);
             }
+        }
+
+        private void OnDestroy()
+        {
+            FinishPainting();
+            foreach (Tile t in _tiles.Values) Discard(t);
         }
 
         private void ForTilesNear(Vector3 p, float radius, System.Action<int, int> each)

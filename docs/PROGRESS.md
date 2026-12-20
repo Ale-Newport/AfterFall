@@ -1,5 +1,13 @@
 # Progress log
 
+## December 20, 2026 · Recruiting pedestrians in Kessel Coast
+
+All 1,510 walkers now accept the same invitation rules. On foot, aim at a pedestrian within four metres and press **E**. A free bedroll and the requested supplies let them join. A declined offer leaves the supplies with the player. Walkers can finish crossing before stopping to talk. The 1,468 local walkers keep their route keys until acceptance, when the settlement takes over their identities. The [coverage checks](world/COVERAGE.md) include all 38 pavement survivors and four central walkers.
+
+Northbridge now uses simpler trim and traffic models at distance. Signals update when the display changes. [Measurements and limits](performance/BENCHMARKS.md#recruiting-pedestrians-in-kessel-coast) include the central avenue and the market, a coast3 save from `b68b661` and 18 stops in the packaged player.
+
+Application quit and Editor assembly reload both wait for outstanding game work. The native player exited cleanly. The macOS Editor still logs Mono thread finalization notices, including on an empty project with a clean installation.
+
 ## December 20, 2026 · Traffic throughout Kessel Coast
 
 The [coast3 junction survey](world/COVERAGE.md) found 1,763 public intersections. Short forks share lights, giving 1,469 controllers. The 48 central cars now share the network with 796 local cars. Each new group has a protected crossing and an ambient pedestrian. Local routes pause outside the simulation window. Pedestrian progress and route clocks use the existing traffic records. The save mapper retains the original vehicle key at handover. Earlier coast revisions retain their layouts.

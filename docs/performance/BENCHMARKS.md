@@ -1,5 +1,49 @@
 # Reconstruction benchmarks
 
+## Recruiting pedestrians in Kessel Coast
+
+December 20, 2026. Alternating [neighbourhood and signal tours](../TESTING.md#kessel-coast-and-native-player), previous traffic package (`b68b661`) and new pedestrian package. Both used coast3 seed 20261107, Survival, 1920 × 1080, macOS arm64, M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, normal vertical sync and three player job workers. Each stage measures four seconds with the same scripted camera. GPU time averages the available frame timing samples. Draw calls, triangle count and Unity allocated memory are end readings. The ZIP run rendered the avenue but returned zero for both last-frame graphics counters. Those two values are marked unavailable and excluded from geometry comparisons. The same run counted exactly twice as many market triangles as the preceding new run. That reading is retained. The order of the rows is the run order.
+
+### Central avenue before taking the wheel
+
+| Player | Frames | Mean ms | P95 ms | P99 ms | Peak ms | GPU ms | Draw calls | Triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| New 1 | 446 | 9.0 | 14.0 | 14.6 | 14.8 | 5.38 | 1,968 | 3,211,762 | 365 |
+| Previous 1 | 479 | 8.3 | 8.7 | 9.1 | 9.3 | 5.83 | 2,185 | 6,501,108 | 364 |
+| New 2 | 474 | 8.4 | 8.9 | 12.3 | 17.1 | 5.46 | 1,970 | 3,212,006 | 365 |
+| Previous 2 | 420 | 9.5 | 12.9 | 13.2 | 13.9 | 5.80 | 2,169 | 6,408,160 | 364 |
+| New 3 (ZIP) | 455 | 8.8 | 12.2 | 13.4 | 15.5 | 5.54 | n/a | n/a | 367 |
+| Previous 3 | 466 | 8.6 | 10.7 | 13.2 | 13.5 | 5.52 | 2,169 | 6,408,160 | 364 |
+
+### Market after taking the wheel
+
+| Player | Frames | Mean ms | P95 ms | P99 ms | Peak ms | GPU ms | Draw calls | Triangles | Unity MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| New 1 | 219 | 18.2 | 52.1 | 109.3 | 252.1 | 10.40 | 1,750 | 3,324,596 | 376 |
+| Previous 1 | 480 | 8.3 | 8.8 | 9.4 | 11.2 | 5.69 | 1,985 | 7,972,628 | 374 |
+| New 2 | 463 | 8.6 | 11.0 | 13.4 | 15.2 | 5.45 | 1,749 | 3,322,924 | 376 |
+| Previous 2 | 376 | 10.6 | 13.0 | 13.3 | 13.6 | 6.45 | 1,991 | 7,977,452 | 374 |
+| New 3 (ZIP) | 465 | 8.6 | 10.8 | 13.3 | 13.8 | 5.62 | 3,500 | 6,645,848 | 373 |
+| Previous 3 | 452 | 8.8 | 12.5 | 13.8 | 15.7 | 5.82 | 1,993 | 7,974,200 | 374 |
+
+Across the three runs per version, the median triangle count fell by 49.9% on the avenue and 58.3% in the market. Draw calls fell by 9.2% and 12.1%. Median GPU time changed from 5.8 to 5.46 ms and from 5.82 to 5.62 ms, respectively. The medians of the three run P95s changed from 10.7 to 12.2 ms on the avenue and from 12.5 to 11 ms at the market. Median Unity allocation rose by 1 MiB on the avenue and 2 MiB in the market. The first new market sample reached 252.1 ms, including 238.44 ms between Update and LateUpdate. The first repeat peaked at 15.2 ms. The cause of the spike remains unresolved. The geometry savings do not guarantee consistent frame pacing.
+
+Two exploratory previous-player runs during Editor package preparation recorded avenue means of 16.2 and 13.6 ms and P95 of 18.0 and 24.2 ms. They are outside the alternating comparison. Traffic and the visible set vary with the clock. The player did not expose managed bytes per frame or graphics driver memory in these samples. Unity allocations exclude other process memory.
+
+Near façades keep their detailed trim. Grouped meshes use simpler accents at distance. Distant cars use a cached silhouette with separate thresholds for entering and leaving the detailed view. The simulation still tests moving traffic and crossings. A repeat of the [junction survey](../../tools/geography/README.md#coast3-junctions-and-local-traffic) matched the previous result across 408 simulation windows. All 1,468 local crossing routes and 796 local cars moved. The survey observed 44,288 entries and zero on non-green signals. This is a finite sample with scripted positions.
+
+### Recruitment and saves
+
+The EditMode tests exercise 1,468 independent offers by reusing a test bed between cases, plus 42 original walkers with distinct beds. This checks individual eligibility. It does not measure a colony of 1,510 simultaneous members. The native towns tour checked the interaction target and named offer at 18 of 18 stops. Pedestrians moved over a metre at 17 stops and at least one local car did so at 14 during the brief observations. At Crown Hill the scripted player aimed a physics ray at Hana Hale, tried without a bed, then provided a bedroll and one First Aid Kit. The interaction handler produced one member and one view. The tour calls the handler directly after targeting.
+
+A save from the previous traffic code had 29 visited chunks, 83 parked cars, an emptied stall and a pedestrian in mid-crossing. The new session retained the crossing progress, accepted Bram Fenn and kept the same member, bed and pack through two further reloads. No load warnings, duplicate pedestrian, restocked stall or moved parked cars were observed.
+
+### Shutdown checks
+
+All 528 .NET, 33 coast EditMode and 26 PlayMode tests passed. The shutdown test invokes the quit handler twice on a live session. It checks pending generation, map workers and terrain painting. The native player tours recorded no errors, premature thread finalization messages or temporary allocator diagnostics. The final Editor logs contained two premature thread finalization notices on building the native player, one in EditMode and three across PlayMode reloads. No C# compiler warnings or temporary allocator diagnostics were observed.
+
+A new download of the pinned Editor matched the installed executable byte for byte. Before adding the build module, the [blank project](../../tools/check-unity-exit.sh) produced one Mono notice cold, three with three workers, one with zero and one headless. Five further zero-worker controls on the installed Editor each printed one. All nine completed successfully with no temporary allocator diagnostics. The [native thread sample](#macos-editor-shutdown) identifies engine workers and preload activity. The Editor notice remains reproducible without the game. No log filter or Editor binary change was used.
+
 ## Traffic throughout Kessel Coast
 
 December 20, 2026. Same coast3 seed 20261107, central avenue in the neighbourhood tour, 1920 × 1080, macOS arm64, M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, three player job workers. Each sample covers four seconds before the scripted handover. GPU time and allocated memory are end readings.

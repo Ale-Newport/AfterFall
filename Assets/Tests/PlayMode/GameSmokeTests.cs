@@ -417,6 +417,23 @@ namespace Afterfall.Tests.PlayMode
         private static GameController Game => Object.FindAnyObjectByType<GameBootstrap>().Game;
 
         [UnityTest]
+        public IEnumerator QuittingJoinsMapWorkersBeforeDestroyingTheWorld()
+        {
+            yield return StartGame(4332);
+            var app = Object.FindAnyObjectByType<GameBootstrap>();
+            var game = app.Game;
+            Assert.IsFalse(game.Maps.WorkersStopped);
+            // Invoke the same quit notification without terminating the test runner.
+            app.SendMessage("OnApplicationQuit");
+            Assert.IsFalse(game.Running);
+            Assert.IsTrue(game.Maps.WorkersStopped);
+            Assert.AreEqual(0, game.TerrainTiles.PaintingTiles);
+            Assert.AreEqual(0, game.Session.World.Layout.PendingChunks);
+            app.SendMessage("OnApplicationQuit");
+            Assert.IsTrue(game.Maps.WorkersStopped);
+        }
+
+        [UnityTest]
         public IEnumerator Teleport_ReportsArrivalOnlyForTheRequestThatLanded()
         {
             yield return StartGame(4321);

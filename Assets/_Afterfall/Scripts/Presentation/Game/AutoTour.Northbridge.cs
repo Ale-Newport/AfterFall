@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.World;
 using UnityEngine;
 
@@ -21,7 +22,8 @@ namespace Afterfall.Presentation
             var documents = Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)
                 .Select(doc => doc.rootVisualElement).Where(root => root != null)
                 .Select(root => (root, opacity: root.style.opacity)).ToArray();
-            int number = 0, crossings = 0, driving = 0;
+            int number = 0, crossings = 0, driving = 0, prompts = 0;
+            StreetTraffic.District last = null;
             foreach (var town in ((BasinWorld)w.Layout.Chunks).Stops.Where(s => s.Mode == "Bus"))
             {
                 var area = traffic.Districts.OrderBy(a => Afterfall.Core.Vec3.DistanceXZ(a.A, town.Position)
@@ -34,6 +36,11 @@ namespace Afterfall.Presentation
                 float until = Time.realtimeSinceStartup + 6;
                 while (Time.realtimeSinceStartup < until && !gc.Fleet.HasCrossing(area)) yield return null;
                 Check(gc.Fleet.HasCrossing(area), $"Loaded {town.Name} traffic at {area.Nodes[0]} with {area.Heads.Length} heads");
+                last = area;
+                var walker = gc.Fleet.WalkerAt(area);
+                if (walker != null && walker.Prompt(gc)?.Contains(area.Name) == true &&
+                    walker.TryGetComponent<Collider>(out var hit) && hit.isTrigger && hit.gameObject.layer == Layers.Interactable)
+                    prompts++;
                 foreach (var doc in documents) doc.root.style.opacity = 0;
                 foreach (var canvas in overlays) canvas.enabled = false;
                 brain.enabled = false;
@@ -69,9 +76,52 @@ namespace Afterfall.Presentation
             }
             Line($"Town visits {number}, observed crossings {crossings}, observed car movement {driving}");
             Check(number >= 16 && crossings > 0 && driving > 0, "Streamed local traffic in the bus towns");
-            brain.enabled = true;
+            Check(prompts == number, $"Walking survivors with interaction targets and named offers {prompts}/{number}");
             foreach (var doc in documents) doc.root.style.opacity = doc.opacity;
             foreach (var canvas in overlays) if (canvas != null) canvas.enabled = true;
+            if (last != null) yield return MeetWalker(gc, last, camera);
+            brain.enabled = true;
+        }
+
+        private IEnumerator MeetWalker(GameController gc, StreetTraffic.District area, Camera camera)
+        {
+            var game = gc.Session;
+            var world = game.World;
+            float until = Time.realtimeSinceStartup + 12;
+            while (area.Walking && Time.realtimeSinceStartup < until) yield return null;
+            var walker = gc.Fleet.WalkerAt(area);
+            if (walker == null || area.Walking) { Check(false, "Met a local pedestrian at the kerb"); yield break; }
+            Vector3 axis = (area.B.ToUnity() - area.A.ToUnity()).normalized;
+            Vector3 side = Vector3.Cross(Vector3.up, axis);
+            var position = walker.transform.position;
+            gc.Player.Teleport(position + side * 2.2f + Vector3.up * .1f);
+            gc.Player.transform.rotation = Quaternion.LookRotation(-side);
+            camera.transform.position = position + side * 2.85f + Vector3.up * 1.65f + axis * 3.1f;
+            camera.transform.LookAt(position + Vector3.up * 1.05f + side);
+            camera.fieldOfView = 42;
+            yield return Seconds(.4f);
+            Vector3 eye = gc.Player.transform.position + Vector3.up * 1.4f;
+            bool aimed = Physics.Raycast(eye, walker.FocusPoint - eye, out var hit, 4f, Layers.InteractMask, QueryTriggerInteraction.Collide)
+                && ReferenceEquals(hit.collider.GetComponentInParent<IInteractable>(), walker);
+            Check(aimed, $"Aimed at the crossing survivor {area.Name} from the pavement");
+            if (!aimed) yield break;
+            string prompt = walker.Prompt(gc);
+            int before = world.Colonists.Count;
+            walker.Interact(gc);
+            Check(area.HasPedestrian && world.Colonists.Count == before, $"Without a bed the walker stays. Offer {prompt}");
+            yield return Seconds(.6f);
+            yield return Capture("invitation");
+            // Provide the prerequisites only in the isolated tour world.
+            var bed = StructureFactory.Create(world, game.Content.Building("bed"), (position + side * 7).ToSim(), 0, StructureState.Complete);
+            StructureFactory.InitializeComponents(world, game.Content, bed);
+            world.AddStructure(bed);
+            if (area.WantsCount > 0) game.Player.Inventory.TryAdd(area.WantsItem, area.WantsCount);
+            walker.Interact(gc);
+            yield return Seconds(.45f);
+            var member = world.Colonists.Values.SingleOrDefault(x => x.SeedKey == area.SurvivorKey);
+            Check(member != null && member.Recruited && member.HomeBed == bed.Id && gc.Sync.ColonistViewOf(member.Id) != null &&
+                !gc.Fleet.HasCrossing(area) && world.Colonists.Count == before + 1, $"{area.Name} joined the colony with one view and a bed");
+            yield return Capture("settler");
         }
 
         // Observe a full live phase, then use the same handover as the player's interact key.

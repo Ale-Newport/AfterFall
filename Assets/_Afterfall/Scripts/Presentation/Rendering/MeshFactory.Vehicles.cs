@@ -14,6 +14,7 @@ namespace Afterfall.Presentation
 
         /// <summary>One wheel (tyre and rim) centred on its hub, axle along X.</summary>
         public Mesh WheelRubber, WheelRim;
+        internal Mesh StreetSilhouette;
 
         /// <summary>Where the driver sits (feet origin) in the vehicle's frame.</summary>
         public Vector3 Seat;
@@ -57,6 +58,59 @@ namespace Afterfall.Presentation
             Wheel(m, wheelRadius, visual == "atv");
             VehicleCache[key] = m;
             return m;
+        }
+
+        // The same body sections as the driveable car. At street distance use a single
+        // vertex-coloured mesh, including opaque windows and a simple tyre at each hub.
+        internal static Mesh DistantCar(VehicleMeshes source, bool pickup, Color paint, float radius, float track, float front, float rear)
+        {
+            if (source.StreetSilhouette != null) return source.StreetSilhouette;
+            var m = new MeshBuilder();
+            var tyre = new Color(.033f, .036f, .041f);
+            var glass = new Color(.095f, .16f, .21f);
+            CarWindows(pickup, out float screen, out float roof, out float boot);
+            float back = pickup ? -.6f : -2.25f;
+            var stations = new List<float> { back, -1.92f, boot, roof, -.25f, -.11f, screen, .95f, 1.95f, 2.25f };
+            foreach (float z in new[] { front, rear })
+            {
+                stations.Add(z - .43f);
+                stations.Add(z);
+                stations.Add(z + .43f);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    m.Color = tyre;
+                    m.Cylinder(new Vector3((track - .125f) * s, radius, z),
+                        new Vector3((track + .125f) * s, radius, z), radius, radius, 10);
+                    m.Color = new Color(.32f, .34f, .34f);
+                    m.Cylinder(new Vector3((track + .124f) * s, radius, z),
+                        new Vector3((track + .138f) * s, radius, z), radius * .57f, radius * .57f, 8);
+                }
+            }
+            int Panel(int j, float z)
+            {
+                if (j == 17) return CarUnder;
+                if (j == 8 && ((z > screen && z < .95f) || (z > boot && z < roof))) return CarGlass;
+                if ((j == 5 || j == 11) && z > roof && z < .95f && (pickup || z < -.25f || z > -.11f)) return CarGlass;
+                return CarPaint;
+            }
+            CarLoft(CleanStations(stations, back, 2.25f), 18, (z, pts) => CarSection(z, pickup, front, rear, pts),
+                Panel, tag => m, (tag, p, n) => tag == CarGlass ? glass : tag == CarUnder ? tyre : paint, true, true);
+            if (pickup)
+            {
+                m.Color = paint;
+                m.Box(new Vector3(0, .66f, -1.45f), new Vector3(1.81f, .42f, 1.7f));
+                m.Box(new Vector3(0, .97f, -2.23f), new Vector3(1.81f, .28f, .14f));
+                foreach (float side in new[] { -.84f, .84f })
+                    m.Box(new Vector3(side, .97f, -1.45f), new Vector3(.13f, .28f, 1.7f));
+            }
+            for (int s = -1; s <= 1; s += 2)
+            {
+                m.Color = new Color(.88f, .83f, .64f);
+                m.Box(new Vector3(s * .6f, .74f, 2.24f), new Vector3(.37f, .13f, .06f));
+                m.Color = new Color(.44f, .022f, .012f);
+                m.Box(new Vector3(s * .62f, pickup ? .86f : .79f, pickup ? -2.3f : -2.25f), new Vector3(.27f, .125f, .025f));
+            }
+            return source.StreetSilhouette = m.Build("Street car");
         }
 
         // ------------------------------------------------------------ cars

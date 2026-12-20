@@ -34,6 +34,9 @@ namespace Afterfall.Presentation
 
         private void Awake()
         {
+#if UNITY_EDITOR
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += FinishBackgroundWork;
+#endif
             Application.targetFrameRate = 120;
             QualitySettings.vSyncCount = 1;
             Settings = AppSettings.Load();
@@ -169,19 +172,30 @@ namespace Afterfall.Presentation
 #endif
         }
 
-        private void OnDestroy()
+        // Script reload need not destroy scene objects. Join work before the managed
+        // domain is unloaded, even when the editor is still showing the loading screen.
+        private void OnApplicationQuit() => FinishBackgroundWork();
+
+        private void FinishBackgroundWork()
         {
-            if (_game != null) Destroy(_game.gameObject);
-            if (Ui != null) Destroy(Ui.gameObject);
-            Input?.Dispose();
-            // Quitting at the menu can precede the first upload. Let the CPU-only work
-            // finish before Mono tears down this domain, without allocating any GPU assets.
+            if (_game != null) _game.FinishBackgroundWork();
             try
             {
                 Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup())
                     .GetAwaiter().GetResult();
             }
             catch (System.Exception ex) { Debug.LogException(ex); }
+        }
+
+        private void OnDestroy()
+        {
+#if UNITY_EDITOR
+            UnityEditor.AssemblyReloadEvents.beforeAssemblyReload -= FinishBackgroundWork;
+#endif
+            FinishBackgroundWork();
+            if (_game != null) Destroy(_game.gameObject);
+            if (Ui != null) Destroy(Ui.gameObject);
+            Input?.Dispose();
         }
 
         /// <summary>The running game, if any (used by tools and PlayMode tests).</summary>

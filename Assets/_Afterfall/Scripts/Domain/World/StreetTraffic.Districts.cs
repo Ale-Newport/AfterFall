@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
 using Afterfall.Core;
+using Afterfall.Domain.Colony;
 
 namespace Afterfall.Domain.World
 {
@@ -22,6 +23,17 @@ namespace Afterfall.Domain.World
         public sealed class District
         {
             public Vec3[] Nodes { get; internal set; }
+            public string SurvivorKey { get; internal set; }
+            public bool HasPedestrian { get; internal set; }
+            internal int Seed;
+            internal int Index;
+            private SurvivorSeed _identity;
+            internal SurvivorSeed Identity => _identity ??= SurvivorSeeds.Make(Seed, SurvivorKey, A, "", "on the coast");
+            public string Name => Identity.Name;
+            public string WantsItem => Identity.WantsItem;
+            public int WantsCount => Identity.WantsCount;
+            internal double TalkingUntil;
+            public bool Talking(double now) => HasPedestrian && !Walking && now < TalkingUntil;
             public Signal[] Heads { get; internal set; }
             public Vec3 A { get; internal set; }
             public Vec3 B { get; internal set; }
@@ -29,11 +41,16 @@ namespace Afterfall.Domain.World
             public string Key { get; internal set; }
             public float Progress { get; private set; }
             public bool Returning { get; private set; }
-            public bool Walking { get; private set; }
+            public bool Walking { get; internal set; }
             public bool WalkLit { get; private set; }
             public Vec3 Position => Vec3.Lerp(A, B, Progress);
             public NorthbridgeJunction.Light Light(Signal head, double now) => NorthbridgeJunction.Signal(head.Phase, now + Offset);
-            internal bool BlockedBy(Vec3 p) => WorldLayout.DistanceToSegmentXZ(p.X, p.Z, A, B, out _) < 3.2f;
+            internal bool BlockedBy(Vec3 p)
+            {
+                if (Math.Abs(p.X - A.X) > Math.Abs(A.X - B.X) + 3.2f ||
+                    Math.Abs(p.Z - A.Z) > Math.Abs(A.Z - B.Z) + 3.2f) return false;
+                return WorldLayout.DistanceToSegmentXZ(p.X, p.Z, A, B, out _) < 3.2f;
+            }
 
             internal void Restore(double phase)
             {
@@ -45,7 +62,7 @@ namespace Afterfall.Domain.World
             internal void Step(StreetTraffic system, double now, float dt)
             {
                 WalkLit = NorthbridgeJunction.Walk(now + Offset) && system.Clear(this);
-                if (!Walking && (!WalkLit || system._world.Clock.IsNight)) return;
+                if (!HasPedestrian || (!Walking && (!WalkLit || now < TalkingUntil || system._world.Clock.IsNight))) return;
                 float delta = dt * 1.76f / Vec3.DistanceXZ(A, B);
                 Progress = Math.Clamp(Progress + (Returning ? -delta : delta), 0, 1);
                 Walking = Progress > 0 && Progress < 1;
@@ -93,6 +110,31 @@ namespace Afterfall.Domain.World
 
         private static string Coordinate(Vec3 p) => (int)Math.Round(p.X * 100) + ":" + (int)Math.Round(p.Z * 100);
 
+        public bool CanMeet(District area) => area != null && area.HasPedestrian &&
+            (uint)area.Index < (uint)_districts.Count && _districts[area.Index] == area;
+
+        public OpResult Invite(District area, ColonySystem colony)
+        {
+            if (!CanMeet(area)) return OpResult.Fail("missing", "There is nobody here.");
+            if (_world.Player.InVehicle) return OpResult.Fail("driving", "Get out of the vehicle to talk.");
+            Vec3 p = area.Position;
+            Vec3 ground = _world.Layout.Ground(p.X, p.Z);
+            if (Vec3.Distance(ground, _world.Player.Position) > 4f)
+                return OpResult.Fail("too_far", "Move closer to talk.");
+            // Reserve the identity before the colony publishes the joined event.
+            area.HasPedestrian = false;
+            OpResult result = colony.InviteWalker(area.Identity, ground);
+            if (!result.Ok)
+            {
+                area.HasPedestrian = true;
+                area.TalkingUntil = _world.Clock.ElapsedSeconds + 8;
+                return result;
+            }
+            area.Walking = false;
+            _world.TrafficDelays.Remove(area.Key);
+            return result;
+        }
+
         private void LoadDistricts(HashSet<string> transferred)
         {
             _localTime = _world.Clock.ElapsedSeconds;
@@ -100,6 +142,8 @@ namespace Afterfall.Domain.World
             using var reader = new BinaryReader(new DeflateStream(stream, CompressionMode.Decompress));
             int Read() => reader.ReadInt32();
             Vec3 Point() => new Vec3(Read() * .01f, 0, Read() * .01f);
+            var settled = new HashSet<string>();
+            foreach (var person in _world.Colonists.Values) settled.Add(person.SeedKey);
             int groups = Read();
             var heads = new Signal[Read()];
             int count = Read(), h = 0;
@@ -107,9 +151,14 @@ namespace Afterfall.Domain.World
             {
                 var nodes = new Vec3[Read()];
                 for (int j = 0; j < nodes.Length; j++) nodes[j] = Point();
+                string survivor = "survivor:street:" + Coordinate(nodes[0]);
                 var area = new District
                 {
                     Nodes = nodes,
+                    Seed = _world.Seed,
+                    Index = i,
+                    SurvivorKey = survivor,
+                    HasPedestrian = !settled.Contains(survivor),
                     A = Point(),
                     B = Point(),
                     Heads = new Signal[Read()],
@@ -121,7 +170,7 @@ namespace Afterfall.Domain.World
                     {
                         Bar = Point(), Pole = Point(), Heading = Read() * .01f, Width = Read(), Phase = Read(), Group = i
                     };
-                if (_world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
+                if (area.HasPedestrian && _world.TrafficDelays.TryGetValue(area.Key, out double phase) && phase < 2) area.Restore(phase);
                 _districts.Add(area);
             }
             _services = new Car[count];
@@ -176,11 +225,27 @@ namespace Afterfall.Domain.World
                 if (car.Route.Near(eye, 305)) _running.Add(car);
         }
 
+        // Filter world collections once per step. A vehicle checks obstacles within
+        // 250 m of the player plus its braking distance. Crossings extend to the edge
+        // of the 365 m window, plus 32 m of travel and the full width of a road.
+        private readonly List<Vec3> _people = new List<Vec3>(), _parked = new List<Vec3>();
+        private void GatherObstacles(Vec3 eye)
+        {
+            _people.Clear();
+            _parked.Clear();
+            foreach (var c in _world.Colonists.Values)
+                if (Math.Abs(c.Position.X - eye.X) < 270 && Math.Abs(c.Position.Z - eye.Z) < 270)
+                    _people.Add(c.Position);
+            foreach (var v in _world.Vehicles.Values)
+                if (Math.Abs(v.Position.X - eye.X) < 430 && Math.Abs(v.Position.Z - eye.Z) < 430)
+                    _parked.Add(v.Position);
+        }
+
         private bool Clear(District area)
         {
             foreach (var car in _running) if (area.BlockedBy(car.Vehicle.Position)) return false;
             foreach (var car in _cars) if (area.BlockedBy(car.Vehicle.Position)) return false;
-            foreach (var parked in _world.Vehicles.Values) if (area.BlockedBy(parked.Position)) return false;
+            foreach (var parked in _parked) if (area.BlockedBy(parked)) return false;
             return true;
         }
 
@@ -224,8 +289,8 @@ namespace Afterfall.Domain.World
                 car.Hold = Math.Max(car.Hold, Math.Clamp(1 - (car.Speed - 8 * dt) / 8.8, 0, 1));
             if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 250) return;
             car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
-            foreach (var person in _world.Colonists.Values) car.YieldTo(person.Position, 1.55f, 4.2f);
-            foreach (var parked in _world.Vehicles.Values) car.YieldTo(parked.Position, 2.35f, 5.8f);
+            foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f);
+            foreach (var parked in _parked) car.YieldTo(parked, 2.35f, 5.8f);
             foreach (var area in _near)
                 if (area.Walking) car.YieldTo(area.Position, 1.65f, 4.4f);
             if (car.Slot < Capacity)
@@ -240,6 +305,7 @@ namespace Afterfall.Domain.World
             if (dt <= 0) return;
             _localTime = now;
             RefreshWindow(eye);
+            GatherObstacles(eye);
             foreach (var area in _near) area.Step(this, now, dt);
             foreach (var car in _running)
             {
@@ -253,7 +319,7 @@ namespace Afterfall.Domain.World
                 car.Cursor = (car.Cursor + dt * (1 - car.Hold)) % car.Route.Period;
                 _world.TrafficDelays[car.Vehicle.SeedKey] = car.Cursor;
                 float old = car.Metres;
-                car.Place(_basin, car.Cursor - car.Phase);
+                if (car.Hold < 1) car.Place(_basin, car.Cursor - car.Phase);
                 car.Speed = ((car.Metres - old + car.Route.Length) % car.Route.Length) / dt;
             }
         }

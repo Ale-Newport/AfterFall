@@ -64,6 +64,23 @@ namespace Afterfall.Presentation
         internal sealed class Kit
         {
             private readonly Dictionary<Material, MeshBuilder> _parts = new Dictionary<Material, MeshBuilder>();
+            // Keep shells, colliders and entrances independent of the screen size of small trim.
+            // One LOD group covers several buildings, with meshes prepared entirely on the worker.
+            private readonly Dictionary<(int, int), (MeshBuilder Close, MeshBuilder Far)> _trim =
+                new Dictionary<(int, int), (MeshBuilder, MeshBuilder)>();
+
+            internal void Front(Vector3 position, BuildingPlans.CityShape s, int style, Programme use)
+            {
+                var cell = (Mathf.FloorToInt(position.x / 128), Mathf.FloorToInt(position.z / 128));
+                if (!_trim.TryGetValue(cell, out var pair))
+                    _trim[cell] = pair = (new MeshBuilder(), new MeshBuilder());
+                pair.Close.Matrix = pair.Far.Matrix = Matrix;
+                Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true);
+                HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use);
+                Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: true, metro: true);
+                HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, far: true);
+            }
+
             internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Seats = new List<(Vector3, Quaternion, Vector3)>();
             public Matrix4x4 Matrix = Matrix4x4.identity;
 
@@ -79,6 +96,25 @@ namespace Afterfall.Presentation
 
             public void Spawn(Transform parent, string name, bool shadows)
             {
+                foreach (var pair in _trim.Values)
+                {
+                    if (pair.Close.VertexCount == 0) continue;
+                    var cell = new GameObject("Street frontage");
+                    cell.transform.SetParent(parent, false);
+                    var close = pair.Close.Build("Facade details");
+                    var near = Shapes.Mesh(cell.transform, "Facade details", close, Wood, Vector3.zero).GetComponent<Renderer>();
+                    var group = cell.AddComponent<LODGroup>();
+                    var high = new LOD(.4f, new Renderer[] { near });
+                    if (pair.Far.VertexCount > 0)
+                    {
+                        var far = Shapes.Mesh(cell.transform, "Rooflines and awnings", pair.Far.Build("Distant trim"),
+                            Wood, Vector3.zero, null, false).GetComponent<Renderer>();
+                        group.SetLODs(new[] { high, new LOD(0, new Renderer[] { far }) });
+                    }
+                    else group.SetLODs(new[] { high });
+                    group.localReferencePoint = close.bounds.center;
+                    group.size = 128;
+                }
                 foreach (var kv in _parts)
                     if (kv.Value.VertexCount > 0) Shapes.Mesh(parent, name + " " + kv.Key.name, kv.Value.Build(name), kv.Key, Vector3.zero, null, shadows);
             }
@@ -115,9 +151,9 @@ namespace Afterfall.Presentation
                 var use = (Programme)(p.Variant >> 4);
                 Exterior(kit, shape, style, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 4,
                     p.InteriorRevision == 5 && HillsideArchitecture.HasAwning(use));
-                if (p.InteriorRevision == 5)
-                    HillsideArchitecture.Build(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
-                        shape.Floors, shape.PitchedRoof, use);
+                if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use);
+                else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
+                    shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);
             }
             foreach (RoadPath r in c.Streets) StreetFurniture(kit, r, prep.Origin);
             foreach (var side in c.StreetSides)
@@ -203,7 +239,6 @@ namespace Afterfall.Presentation
                     }
                 }
             }
-            Frontage.Accents(kit[Wood], style, s.Width, s.Depth, top, s.Floors, s.PitchedRoof, metro: metro);
             if (metro && !s.PitchedRoof && s.Floors >= 3)
             {
                 // Proxy only. When the shell is replaced the entrance comes from the real plan.

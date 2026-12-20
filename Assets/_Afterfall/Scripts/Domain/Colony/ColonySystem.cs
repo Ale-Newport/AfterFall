@@ -163,22 +163,44 @@ namespace Afterfall.Domain.Colony
         {
             if (!_world.Colonists.TryGetValue(colonistId, out ColonistState c)) return OpResult.Fail("missing", "There is nobody here.");
             if (c.Recruited) return OpResult.Fail("already", $"{c.Name} already lives in your settlement.");
-            if (Vec3.Distance(c.Position, recruiterPosition) > 4f) return OpResult.Fail("too_far", "Move closer to talk.");
-            if (c.WantsItem.Length > 0 && c.WantsCount > 0)
+            OpResult offer = Offer(c.Name, c.Story, c.WantsItem, c.WantsCount, c.Position, recruiterPosition, pack, out var bed);
+            return offer.Ok ? Welcome(c, bed) : offer;
+        }
+
+        // Street walkers do not need an inventory, an ID or a colony tick until they join.
+        internal OpResult InviteWalker(SurvivorSeed seed, Vec3 position)
+        {
+            OpResult offer = Offer(seed.Name, seed.Story, seed.WantsItem, seed.WantsCount, position,
+                _world.Player.Position, _world.Player.Inventory, out var bed);
+            if (!offer.Ok) return offer;
+            seed.Position = position;
+            return Welcome(NewSurvivor(_world, _content, seed), bed);
+        }
+
+        private OpResult Offer(string name, string story, string item, int count, Vec3 position,
+            Vec3 recruiterPosition, Inventory pack, out Structure bed)
+        {
+            bed = null;
+            if (Vec3.Distance(position, recruiterPosition) > 4f) return OpResult.Fail("too_far", "Move closer to talk.");
+            bool needs = item.Length > 0 && count > 0;
+            if (needs)
             {
-                int have = pack?.Available(c.WantsItem) ?? 0;
-                if (have < c.WantsCount)
-                    return OpResult.Fail("wants", $"{c.Name}: \"{c.Story}\" (You have {have} of {c.WantsCount} {_content.Items.NameOf(c.WantsItem)}.)");
+                int have = pack?.Available(item) ?? 0;
+                if (have < count)
+                    return OpResult.Fail("wants", $"{name}: \"{story}\" (You have {have} of {count} {_content.Items.NameOf(item)}.)");
             }
-            Structure bed = FreeBed();
+            bed = FreeBed();
             if (bed == null)
-                return OpResult.Fail("no_bed", c.Story.Length > 0 ? $"{c.Name}: \"{c.Story}\" Build a bedroll for them first." : $"{c.Name}: \"I'll come if you have a bed for me.\" Build a bedroll first.");
-            if (c.WantsItem.Length > 0 && c.WantsCount > 0)
-            {
-                if (pack == null || !pack.TryRemove(c.WantsItem, c.WantsCount)) return OpResult.Fail("wants", $"{c.Name} needs {c.WantsCount} {_content.Items.NameOf(c.WantsItem)}.");
-                c.WantsItem = "";
-                c.WantsCount = 0;
-            }
+                return OpResult.Fail("no_bed", story.Length > 0 ? $"{name}: \"{story}\" Build a bedroll for them first." : $"{name}: \"I'll come if you have a bed for me.\" Build a bedroll first.");
+            if (needs && (pack == null || !pack.TryRemove(item, count)))
+                return OpResult.Fail("wants", $"{name} needs {count} {_content.Items.NameOf(item)}.");
+            return OpResult.Success();
+        }
+
+        private OpResult Welcome(ColonistState c, Structure bed)
+        {
+            c.WantsItem = "";
+            c.WantsCount = 0;
             double now = _world.Clock.ElapsedSeconds, hour = _world.Clock.SecondsPerGameHour;
             foreach (ColonistState o in _world.Colonists.Values)
                 if (o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} joined", 4f, now, hour, 24f);

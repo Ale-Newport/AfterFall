@@ -273,6 +273,118 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void PavementsAndCentralCrossingsAlsoAcceptInvitations()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            foreach (var p in new[] { w.Layout.Ground(857, 7063), w.Layout.Ground(1360, 6970), w.Layout.Ground(1465, 7069) })
+            {
+                game.Player.Position = p;
+                game.Streaming.Warm(p);
+            }
+            var residents = w.Colonists.Values.Where(c => c.SeedKey.StartsWith("survivor:walk:") ||
+                NorthbridgeJunction.Crossing(c.SeedKey) >= 0).ToArray();
+            Assert.AreEqual(42, residents.Length);
+            var bag = game.Player.Inventory;
+            bag.ClearAll();
+            foreach (var person in residents)
+            {
+                game.Player.Position = person.Position;
+                TestSupport.Build(w, "bed", person.Position + new Vec3(4, 0, 0));
+                if (person.WantsCount > 0) Assert.IsTrue(bag.TryAdd(person.WantsItem, person.WantsCount));
+                Assert.IsTrue(game.Recruit(person.Id).Ok);
+                Assert.IsTrue(person.Recruited);
+            }
+            Assert.AreEqual(42, residents.Select(c => c.HomeBed).Distinct().Count());
+        }
+
+        [Test]
+        public void EveryLocalWalkerCanJoinThroughTheNormalOffer()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            var bag = game.Player.Inventory;
+            bag.ClearAll();
+            int original = w.Colonists.Count;
+            var routes = game.Traffic.Districts;
+            Assert.AreEqual(1468, routes.Count);
+            var keys = new HashSet<string>();
+            var bed = TestSupport.Build(w, "bed", game.Player.Position);
+            foreach (var area in routes)
+            {
+                Assert.IsTrue(keys.Add(area.SurvivorKey));
+                Assert.IsTrue(game.Traffic.CanMeet(area));
+                Assert.IsNotEmpty(area.Name);
+                game.Player.Position = w.Layout.Ground(area.A.X, area.A.Z);
+                if (area.WantsCount > 0) Assert.IsTrue(bag.TryAdd(area.WantsItem, area.WantsCount));
+                var result = game.RecruitPedestrian(area);
+                Assert.IsTrue(result.Ok, result.Message);
+                Assert.IsTrue(bag.IsEmpty);
+                Assert.IsFalse(game.Traffic.CanMeet(area));
+                var joined = w.Colonists.Values.Single(c => c.SeedKey == area.SurvivorKey);
+                Assert.IsTrue(joined.Recruited);
+                Assert.AreEqual(area.Name, joined.Name);
+                Assert.AreEqual(bed.Id, joined.HomeBed);
+                Assert.IsNotEmpty(joined.Story);
+                Assert.AreEqual(2, joined.Skills.Count);
+                // Reuse the same free bed for the next independent invitation.
+                joined.Recruited = false;
+            }
+            Assert.AreEqual(original + routes.Count, w.Colonists.Count);
+        }
+
+        [Test]
+        public void LocalInvitationPreservesThePedestrianAndSuppliesUntilAccepted()
+        {
+            var game = Start(true, true);
+            var world = game.World;
+            var bag = game.Player.Inventory;
+            bag.ClearAll();
+            int initial = world.Colonists.Count;
+            var area = game.Traffic.Districts.First(d => d.WantsCount > 0 && Vec3.DistanceXZ(game.Player.Position, d.A) > 40);
+            Assert.AreEqual("too_far", game.RecruitPedestrian(area).Code);
+            game.Player.Position = world.Layout.Ground(area.A.X, area.A.Z);
+            Assert.AreEqual("wants", game.RecruitPedestrian(area).Code);
+            Assert.IsTrue(bag.TryAdd(area.WantsItem, area.WantsCount));
+            Assert.AreEqual("no_bed", game.RecruitPedestrian(area).Code);
+            Assert.AreEqual(area.WantsCount, bag.Available(area.WantsItem));
+            Assert.AreEqual(initial, world.Colonists.Count);
+            Assert.IsTrue(area.HasPedestrian);
+            var bed = TestSupport.Build(world, "bed", game.Player.Position + new Vec3(4, 0, 0));
+            for (int i = 0; i < 420 && !area.Walking; i++)
+            {
+                world.Clock.Advance(.25);
+                game.Traffic.Step(.25);
+            }
+            Assert.IsTrue(area.Walking);
+            Assert.IsTrue(world.TrafficDelays.ContainsKey(area.Key));
+            game.Player.Position = world.Layout.Ground(area.Position.X, area.Position.Z);
+            Assert.IsTrue(game.RecruitPedestrian(area).Ok);
+            Assert.IsFalse(game.RecruitPedestrian(area).Ok);
+            Assert.IsFalse(area.Walking);
+            Assert.IsTrue(bag.IsEmpty);
+            var person = world.Colonists.Values.Single(c => c.SeedKey == area.SurvivorKey);
+            Assert.AreEqual(person.Position, game.Player.Position);
+            var warnings = new List<string>();
+            for (int i = 0; i < 2; i++)
+            {
+                var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(game.World, "walk", 1), TestSupport.Content, warnings);
+                game = new GameSession(TestSupport.Content, loaded);
+                Assert.IsEmpty(warnings);
+                var resumed = game.Traffic.Districts.Single(d => d.Key == area.Key);
+                Assert.IsFalse(resumed.HasPedestrian);
+                Assert.IsFalse(loaded.TrafficDelays.ContainsKey(area.Key));
+                Assert.IsFalse(game.RecruitPedestrian(resumed).Ok);
+                var member = loaded.Colonists.Values.Single(c => c.SeedKey == area.SurvivorKey);
+                Assert.AreEqual(person.Id, member.Id);
+                Assert.IsTrue(member.Recruited);
+                Assert.AreEqual(person.Carry.Id, member.Carry.Id);
+                Assert.AreEqual(bed.Id, member.HomeBed);
+                Assert.AreEqual(person.Name, member.Name);
+            }
+        }
+
+        [Test]
         public void LocalDriverAndPedestrianKeepTheirStateAcrossStreamingAndReload()
         {
             var game = Start(true, true);

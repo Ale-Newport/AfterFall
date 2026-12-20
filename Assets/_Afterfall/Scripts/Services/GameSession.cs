@@ -1020,6 +1020,8 @@ namespace Afterfall.Services
 
         // ================================================================== colony
 
+        public OpResult RecruitPedestrian(StreetTraffic.District area) => Traffic.Invite(area, Colony);
+
         public OpResult Recruit(EntityId colonistId) => Colony.Recruit(colonistId, Player.Position, Player.Inventory);
 
         public OpResult SetWorkPriority(EntityId colonistId, JobType type, int priority)

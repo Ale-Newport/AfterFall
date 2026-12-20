@@ -606,7 +606,7 @@ function visitTraffic(){
  $("localTraffic").checked=$("roads").checked=true
  $("rate").value="1";$("line").value=$("station").value=$("place").value=""
  show(regions?"Tráfico de Kessel Coast":"Tráfico de Northbridge",regions?
-  number(data.totals.junctions)+" cruces · "+number(data.totals.commuters)+" coches · "+number(data.totals.walkers)+" peatones. Cuatro ciclos grabados por zonas. Los paseos de las aceras son orientativos.":
+  number(data.totals.junctions)+" cruces · "+number(data.totals.commuters)+" coches · "+number(data.totals.walkers)+" peatones reclutables. En el juego, acércate a pie y pulsa E. Cuatro ciclos grabados por zonas. Los paseos de las aceras son orientativos.":
   data.totals.commuters+" coches en "+circuits.length+" circuitos y "+(data.totals.walkers||walks.length)+" peatones. "+(play?"Cuatro ciclos grabados de la simulación. El paso de los peatones es orientativo.":"Reproducción orientativa, sin obstáculos."),1360,6970,Math.min(W,H)/(play?74:155))
  if(play){
   elapsed=27

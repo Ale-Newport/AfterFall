@@ -139,6 +139,7 @@ namespace Afterfall.Presentation.UI
         public Texture2D Fog { get; private set; }
 
         public bool Ready => Overview != null;
+        public bool WorkersStopped => _thread == null && (_detail == null || _detail.IsCompleted);
 
         /// <summary>
         /// Developer view: draw the map without fog. Only the drawing changes; the saved
@@ -158,6 +159,7 @@ namespace Afterfall.Presentation.UI
         /// <summary>Uploads finished work and refreshes the fog. Call once per frame from the main thread.</summary>
         public void Update()
         {
+            if (_thread == null) return;
             if (_failed != null)
             {
                 Debug.LogException(_failed);
@@ -201,7 +203,7 @@ namespace Afterfall.Presentation.UI
             Fog.Apply(false, false);
         }
 
-        public void Dispose()
+        internal void FinishRendering()
         {
             if (_thread == null) return;
             _stop.Cancel();
@@ -209,6 +211,11 @@ namespace Afterfall.Presentation.UI
             _thread = null;
             _detail?.GetAwaiter().GetResult();
             _stop.Dispose();
+        }
+
+        public void Dispose()
+        {
+            FinishRendering();
             if (Detail != null) UnityEngine.Object.Destroy(Detail);
             if (Overview != null) UnityEngine.Object.Destroy(Overview);
             if (Fog != null) UnityEngine.Object.Destroy(Fog);

@@ -15,6 +15,7 @@ namespace Afterfall.Presentation
         private readonly List<StreetTraffic.Car> _departures = new List<StreetTraffic.Car>();
         private Material[] _lenses;
         internal bool HasCrossing(District area) => _streets.TryGetValue(area, out var view) && view.Walker != null;
+        internal StreetPedestrian WalkerAt(District area) => HasCrossing(area) ? _streets[area].Walker.GetComponent<StreetPedestrian>() : null;
         internal Transform LocalBody(StreetTraffic.Car car) => _drivers.TryGetValue(car, out var view) ? view.Root : null;
 
         private void ReleaseDistricts()
@@ -37,7 +38,7 @@ namespace Afterfall.Presentation
             foreach (var item in _streets)
             {
                 if (Vec3.DistanceXZ(eye, item.Key.A) > 222) _leave.Add(item.Key);
-                else item.Value.Show(layout, now, _lenses);
+                else item.Value.Show(layout, now, _lenses, eye.ToUnity());
             }
             foreach (var area in _leave)
             {
@@ -47,7 +48,7 @@ namespace Afterfall.Presentation
             foreach (var area in traffic.Nearby)
             {
                 float distance = Vec3.DistanceXZ(area.A, eye);
-                if (distance < closest && (!_streets.TryGetValue(area, out var view) || (distance < 110 && view.Walker == null)))
+                if (distance < closest && (!_streets.TryGetValue(area, out var view) || (distance < 110 && area.HasPedestrian && view.Walker == null)))
                 {
                     add = area;
                     closest = distance;
@@ -63,7 +64,7 @@ namespace Afterfall.Presentation
                 }
                 if (_streets.TryGetValue(add, out var other)) other.AddWalker();
                 else _streets[add] = new Intersection(transform, layout, add, _lenses);
-                _streets[add].Show(layout, now, _lenses);
+                _streets[add].Show(layout, now, _lenses, eye.ToUnity());
             }
 
             StreetTraffic.Car arrival = null;
@@ -104,6 +105,10 @@ namespace Afterfall.Presentation
             private readonly Mesh[] _owned = new Mesh[4];
             public Transform Walker { get; private set; }
             private HumanoidRig _rig;
+            private int _primary = -1, _secondary = -1, _walk = -1;
+            private float _progress = -1, _idle;
+            private bool _visible;
+            private readonly Quaternion _out, _back;
 
             internal Intersection(Transform parent, WorldLayout layout, District area, Material[] lenses)
             {
@@ -146,6 +151,8 @@ namespace Afterfall.Presentation
                 Vector3 a = Ground(area.A), b = Ground(area.B);
                 var axis = b - a;
                 axis.y = 0;
+                _out = Quaternion.LookRotation(axis);
+                _back = Quaternion.LookRotation(-axis);
                 for (int j = 0; j < 2; j++)
                 {
                     var frame = Matrix4x4.TRS(j == 0 ? a : b, Quaternion.LookRotation(j == 0 ? axis : -axis), Vector3.one);
@@ -181,28 +188,68 @@ namespace Afterfall.Presentation
             {
                 Walker = new GameObject("Local pedestrian").transform;
                 Walker.SetParent(_root, false);
-                _rig = HumanoidRig.Create(Walker, ColonistView.PaletteFor(_area.Offset % 3), false);
+                _rig = HumanoidRig.Create(Walker, ColonistView.SurvivorPalette(_area.SurvivorKey), false);
                 Shapes.SetLayerRecursive(Walker.gameObject, Layers.Character);
+                Walker.gameObject.AddComponent<StreetPedestrian>().Initialize(_area);
             }
 
-            internal void Show(WorldLayout layout, double now, Material[] lenses)
+            internal void Show(WorldLayout layout, double now, Material[] lenses, Vector3 playerPosition)
             {
-                _root.position = _area.A.ToUnity();
+                Vector3 origin = _area.A.ToUnity();
+                if (_root.position != origin) _root.position = origin;
                 double time = now + _area.Offset;
                 for (int i = 0; i < 2; i++)
                 {
                     if (_lamps[i] == null) continue;
                     int phase = (int)NorthbridgeJunction.Signal(i, time);
+                    if (i == 0 ? phase == _primary : phase == _secondary) continue;
+                    if (i == 0) _primary = phase;
+                    else _secondary = phase;
                     _lamps[i].transform.localPosition = Vector3.up * ((1 - phase) * .43f);
                     _lamps[i].sharedMaterial = lenses[phase];
                 }
-                _lamps[2].enabled = !NorthbridgeJunction.Clearing(time) || time % 1 < .62;
-                _lamps[2].sharedMaterial = lenses[_area.WalkLit ? 2 : 0];
+                bool visible = !NorthbridgeJunction.Clearing(time) || time % 1 < .62;
+                if (_visible != visible || _walk < 0)
+                {
+                    _visible = visible;
+                    _lamps[2].enabled = visible;
+                }
+                int walk = _area.WalkLit ? 2 : 0;
+                if (_walk != walk)
+                {
+                    _walk = walk;
+                    _lamps[2].sharedMaterial = lenses[walk];
+                }
                 if (Walker == null) return;
-                Vec3 p = _area.Position;
-                Vec3 dir = _area.Returning ? _area.A - _area.B : _area.B - _area.A;
-                Walker.SetPositionAndRotation(layout.Ground(p.X, p.Z).ToUnity(), Quaternion.LookRotation(new Vector3(dir.X, 0, dir.Z)));
-                _rig.Animate(_area.Walking ? 1.76f : 0, false, true, Time.deltaTime);
+                if (!_area.HasPedestrian)
+                {
+                    Destroy(Walker.gameObject);
+                    Walker = null;
+                    _rig = null;
+                    return;
+                }
+                if (_area.Progress != _progress)
+                {
+                    _progress = _area.Progress;
+                    Vec3 p = _area.Position;
+                    Walker.SetLocalPositionAndRotation(layout.Ground(p.X, p.Z).ToUnity() - origin, _area.Returning ? _back : _out);
+                }
+                if (!_area.Walking)
+                {
+                    Quaternion facing = _area.Returning ? _back : _out;
+                    if (_area.Talking(now))
+                    {
+                        Vector3 toPlayer = playerPosition - Walker.position;
+                        toPlayer.y = 0;
+                        if (toPlayer.sqrMagnitude > .01f && toPlayer.sqrMagnitude < 25) facing = Quaternion.LookRotation(toPlayer);
+                    }
+                    if (Quaternion.Angle(Walker.localRotation, facing) > .05f)
+                        Walker.localRotation = Quaternion.RotateTowards(Walker.localRotation, facing, 320 * Time.deltaTime);
+                }
+                _idle += Time.deltaTime;
+                if (!_area.Walking && _idle < 1f / 15) return;
+                _rig.Animate(_area.Walking ? 1.76f : 0, false, true, _idle);
+                _idle = 0;
             }
 
             internal void Release()

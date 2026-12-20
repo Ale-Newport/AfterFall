@@ -659,7 +659,7 @@ namespace Afterfall.Presentation
                 var plan = placed.Plan;
                 if (index == 0)
                 {
-                    var lookup = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, plan.Id));
+                    var lookup = gc.PrepareScenery(() => BuildingPlans.LocateCityBlock(layout, plan.Id));
                     while (!lookup.IsCompleted) yield return null;
                     Check(lookup.Result?.Plan.Id == plan.Id, "Inspector resolved the building entrance from its production ID");
                 }
@@ -1051,7 +1051,7 @@ namespace Afterfall.Presentation
             const string terminal = "cb|city_midrise|31488_20179.8|28.8|11.7|21.6|134|3";
             foreach (var id in new[] { largest, terminal, densest, arcade, largest, terminal, densest, arcade })
             {
-                var lookup = System.Threading.Tasks.Task.Run(() => BuildingPlans.LocateCityBlock(layout, id));
+                var lookup = gc.PrepareScenery(() => BuildingPlans.LocateCityBlock(layout, id));
                 while (!lookup.IsCompleted) yield return null;
                 var placed = lookup.Result;
                 if (placed == null) { Check(false, "Missing placement " + id); continue; }

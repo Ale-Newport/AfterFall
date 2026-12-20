@@ -399,9 +399,11 @@ namespace Afterfall.Presentation
             return job;
         }
 
-        private void OnDestroy()
+        internal void FinishBackgroundWork()
         {
             Running = false;
+            Maps?.FinishRendering();
+            if (TerrainTiles != null) TerrainTiles.FinishPainting();
             foreach (var job in _scenery)
             {
                 try { job.GetAwaiter().GetResult(); }
@@ -412,6 +414,11 @@ namespace Afterfall.Presentation
             catch (System.Exception ex) { Debug.LogException(ex); }
             try { Session?.World.Layout.FinishChunkRequests(); }
             catch (System.Exception ex) { Debug.LogException(ex); }
+        }
+
+        private void OnDestroy()
+        {
+            FinishBackgroundWork();
             foreach (System.IDisposable s in _subscriptions) s.Dispose();
             _subscriptions.Clear();
             Maps?.Dispose();
