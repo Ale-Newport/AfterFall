@@ -4,7 +4,7 @@
 
 The central junction of coast3 now gives opposite traffic lanes separate greens and reserves a pedestrian phase for four marked crossings. Commuters brake at the line, queue and give people time to finish crossing. The [traffic controls](VEHICLE_SYSTEM.md#northbridge-traffic) let the player stop and drive a passing car. Its original key prevents the timetable from bringing it back after loading a save. Public transport retains its existing bookings.
 
-The [scripted neighbourhood run](performance/BENCHMARKS.md#northbridge-crossings-and-driving) recorded four pedestrians crossing, a moving car stopping and a handover to player driving. The coastal survey retained the previous buildings, access paths and floor plans. The .NET suite passed 521 cases. Unity passed all 26 coastal EditMode cases and all 25 PlayMode tests.
+The [scripted neighbourhood run](performance/BENCHMARKS.md#northbridge-crossings-and-driving) recorded four pedestrians crossing, a moving car stopping and a handover to player driving. The coastal survey retained the previous buildings, access paths and floor plans. The .NET suite passed 522 cases. Unity passed all 27 coastal EditMode cases and all 25 PlayMode tests. The crossing test covers an obstructed road, a second walk phase and two mid-crossing saves.
 
 Game shutdown now waits for pending routing and menu preparation work. The native player closed cleanly. The macOS Editor still logs premature Mono thread finalization on exit, including with a package-free project and no game code.
 

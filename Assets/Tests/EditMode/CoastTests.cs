@@ -248,6 +248,54 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void BlockedCrossingWaitsForNextWalkAndOthersFinishAcrossReload()
+        {
+            var game = Start(true, true);
+            game.Player.Position = game.World.Layout.Ground(1379, 6956);
+            game.Streaming.Warm(game.Player.Position);
+            var point = NorthbridgeJunction.Point(1, 9.4f, 0);
+            var parked = VehicleService.Create(game.World, game.Content, game.Content.Vehicle("sedan"),
+                game.World.Layout.Ground(point.X, point.Z), 0);
+            game.World.AddVehicle(parked);
+
+            float FromKerb(int arm)
+            {
+                var person = game.World.Colonists.Values.Single(c => c.SeedKey == NorthbridgeJunction.Walker(arm));
+                return Vec3.DistanceXZ(person.Position, person.Anchor);
+            }
+
+            void Advance(int ticks)
+            {
+                for (int i = 0; i < ticks; i++)
+                {
+                    game.World.Clock.Advance(.25);
+                    game.Colony.Tick(.25);
+                    game.Traffic.Step(.25);
+                }
+            }
+
+            for (int cycle = 0; cycle < 2; cycle++)
+            {
+                Advance(159); // 39.75 seconds, during pedestrian clearance.
+                var distances = Enumerable.Range(0, 4).Select(FromKerb).ToArray();
+                var warnings = new List<string>();
+                var data = SaveSerializer.Serialize(game.World, "crossing", 1);
+                game = new GameSession(TestSupport.Content, SaveSerializer.Deserialize(data, TestSupport.Content, warnings));
+                Assert.IsEmpty(warnings);
+                game.Streaming.Warm(game.Player.Position);
+                for (int arm = 0; arm < 4; arm++) Assert.AreEqual(distances[arm], FromKerb(arm), .01f);
+                Advance(33);
+                for (int arm = 0; arm < 4; arm++)
+                {
+                    bool far = cycle == 0 ? arm != 1 : arm == 1;
+                    if (far) Assert.Greater(FromKerb(arm), 11.5f);
+                    else Assert.Less(FromKerb(arm), .6f);
+                }
+                if (cycle == 0) game.World.RemoveVehicle(parked.Id);
+            }
+        }
+
+        [Test]
         public void CrossingRemainsClearWhenArrivingFromAnUnloadedDistrict()
         {
             var game = Start(true, true);
