@@ -1,5 +1,13 @@
 # Progress log
 
+## December 21, 2026 · Northbridge market and avenue rendering
+
+Street furnishings share facade detail cells and retain crossings and awnings at distance. Flat surfaces avoid unused texture projections. Ambient occlusion on the PC renderer uses half-width and half-height input. Distant sector changes no longer force a local map upload. The package now includes an optional [Mac launcher](../tools/Jugar.command) to reduce late frames when other windows cover the game.
+
+In the extracted ZIP's 20-second windows the market had one frame over 16.67 ms out of 2,380, the avenue one out of 2,370. Neither exceeded 25 ms. GPU times averaged 4.14 ms and 4.29 ms respectively. Earlier direct launches still had long stalls. [Benchmarks](performance/BENCHMARKS.md#northbridge-street-rendering-and-market-stalls) include both launch modes, a slower GPU control and the discarded experiment.
+
+All 530 simulation, 35 coastal EditMode and 32 Play Mode tests passed in the final checks. The first Play Mode run had an intermittent tactical camera failure. The [Editor control](../tools/check-unity-exit.sh) now reproduces three Mono notices during an empty Play Mode cycle and shutdown. The macOS IL2CPP runs had none. The Editor issue remains open.
+
 ## December 20, 2026 · Northbridge frame times and character movement
 
 The survivor shifts less weight at rest, swings the arms less, eases into ordinary turns and takes longer strides at a sprint. The [movement checks](TESTING.md#kessel-coast-and-native-player) sample a complete standing loop and a ten-second pavement shot. Side-to-side chest motion dropped from ±2.3 cm to ±0.9 cm. Directed interactions and travel speeds are unchanged.

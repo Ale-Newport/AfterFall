@@ -1,5 +1,119 @@
 # Reconstruction benchmarks
 
+## Northbridge street rendering and market stalls
+
+December 20–21, 2026. macOS arm64, Apple M2 Max, Metal, Unity 6000.3.28f1 IL2CPP at 1920 × 1080 with vertical sync and three player workers. The [signal tour](../TESTING.md#kessel-coast-and-native-player) used Survival, coast3 seed 20261107, the nine-room house at 43 Pilgrim Avenue and the same camera placements. Each four-second sample precedes a separate 20-second observation. The avenue precedes the traffic handover. The market follows it. Keep the two durations separate because the extra time changes the traffic clock.
+
+### Rendering and streaming
+
+The scene retains its output resolution. The Medium, High and Ultra profiles share the PC renderer, which now computes ambient occlusion at half width and height with the existing bilateral filter. Contact shadows can look softer. Wall atlas patches sample the one projected colour and cavity they use. Axis-aligned faces also sample one pair of textures. Other faces use three projections with derivatives taken before branching.
+
+Street trees, lamps, signal housings and market stalls share 128 m facade cells. Their distant meshes retain road markings, posts, foliage and the striped stalls. Lamp lenses, merchandise and small details switch out sooner. Signal phases, collision, interactive objects and residents still run independently. Recycled workspaces now include superseded and out-of-range jobs. Local cartography checks the current tile and its neighbouring sectors before collecting features and uploading another 4 MiB texture. Moving during rasterisation can discard an obsolete image before GPU upload.
+
+The tour still reports the final frame counters. New fields give the 95th percentile of positive GPU timings and medians of nonzero render counters. A zero or doubled final counter is unreliable for geometry comparisons. The older player has no sample distributions.
+
+### Frame pacing on macOS
+
+The timer slowed down after the game window had been open for about 40 seconds on this Mac while other render work was running. A five-second process sample of the previous player, between the timed avenue and market windows, found 245 of 346 main-thread samples waiting on a Mach port in the event loop and 313 of 346 graphics worker samples waiting on a semaphore. The sample does not identify the cause of each slow frame.
+
+The [optional launcher](../../tools/Jugar.command) beside the signed application adds `-NSAppSleepDisabled YES` to this process only. The argument may increase CPU use if another window covers the game. It does not write a persistent preference. Directly opening the app bypasses the argument. All wall time measurements retain normal synchronization and the same camera. No tour overlapped compilation, Editor tests or another player.
+
+### Launch with the process argument
+
+Active used the current player. ActiveOld used the previous package (7c8ab24) with the same argument. Retail-run used the launcher from the extracted current ZIP. This series tests launch behaviour independently of changes to the graphics code.
+
+#### Northbridge central avenue
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| active | 428 | 9.3 | 12.2 | 12.4 | 12.6 | 0 | 0 | 0 | 5.65 | 1,628 | 2,289,602 | 367 | 7.65 | 1,766 | 2,536,234 |
+| activeOld | 479 | 8.4 | 8.7 | 9.2 | 15.0 | 0 | 0 | 0 | 5.84 | 1,504 | 2,756,350 | 368 | n/a | n/a | n/a |
+| retail-run | 478 | 8.4 | 8.8 | 9.3 | 13.4 | 0 | 0 | 0 | 4.91 | 1,630 | 2,289,690 | 369 | 6.50 | 1,763 | 2,534,150 |
+
+#### Northbridge market
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| active | 442 | 9.0 | 12.1 | 12.4 | 12.5 | 0 | 0 | 0 | 6.11 | 1,241 | 2,374,250 | 378 | 7.36 | 1,242 | 2,374,250 |
+| activeOld | 478 | 8.4 | 8.7 | 9.3 | 15.9 | 0 | 0 | 0 | 5.27 | 2,261 | 5,663,044 | 373 | n/a | n/a | n/a |
+| retail-run | 480 | 8.3 | 9.0 | 9.2 | 9.5 | 0 | 0 | 0 | 4.14 | 1,241 | 2,377,502 | 375 | 5.44 | 1,241 | 2,377,542 |
+
+#### Northbridge sustained avenue
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| active | 2148 | 9.3 | 12.3 | 12.7 | 15.8 | 0 | 0 | 0 | 5.59 | 1,672 | 2,387,184 | 367 | 7.49 | 1,646 | 2,400,646 |
+| activeOld | 2400 | 8.3 | 8.7 | 8.8 | 9.2 | 0 | 0 | 0 | 4.79 | 1,549 | 2,866,296 | 368 | n/a | n/a | n/a |
+| retail-run | 2370 | 8.4 | 8.9 | 13.7 | 22.5 | 1 | 0 | 0 | 4.29 | 1,673 | 2,387,184 | 369 | 6.27 | 1,647 | 2,392,590 |
+
+#### Northbridge sustained market
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| active | 2137 | 9.4 | 12.3 | 12.6 | 13.6 | 0 | 0 | 0 | 5.71 | 1,277 | 2,392,039 | 378 | 7.62 | 1,259 | 2,390,554 |
+| activeOld | 2399 | 8.3 | 8.7 | 8.8 | 15.2 | 0 | 0 | 0 | 4.99 | 1,162 | 2,845,663 | 373 | n/a | n/a | n/a |
+| retail-run | 2380 | 8.4 | 9.0 | 11.5 | 16.7 | 1 | 0 | 0 | 4.14 | 1,274 | 2,395,243 | 375 | 5.98 | 1,260 | 2,393,806 |
+
+With the launcher, one of 2,380 market frames exceeded 16.67 ms and the maximum rounded to 16.7 ms. The 480 frames immediately before it peaked at 9.5 ms. On the avenue one of 2,370 exceeded the threshold, at 22.5 ms. Neither street had a frame over 25 ms. All four vendors travelled their routes, four pedestrians crossed and a commuter car changed hands.
+
+The 20-second GPU means for the extracted ZIP were 4.29 ms on the avenue and 4.14 ms at the market compared with 4.79 and 4.99 ms for the previous player under the same argument. The earlier run of the current application had higher GPU means at 5.59 and 5.71 ms. The differences between these runs and the variable background workload mean the improvement is not uniform. The two current runs together had one frame over 16.67 ms out of 4,518 on the avenue and one out of 4,517 at the market. These are stationary camera samples with live traffic and pedestrians. They cannot establish uninterrupted performance for arbitrary travel or hardware.
+
+### Ordinary direct launch
+
+The order was current, previous, previous, current ZIP. The players used the same command line without the extra process argument. Other render workloads varied during this series.
+
+#### Northbridge central avenue
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| first | 151 | 26.3 | 44.8 | 57.5 | 62.9 | 112 | 77 | 5 | 5.48 | 1,634 | 2,398,304 | 370 | 8.23 | 1,737 | 2,533,650 |
+| previous | 211 | 18.9 | 40.0 | 42.1 | 42.7 | 95 | 58 | 0 | 6.08 | 1,503 | 2,756,250 | 365 | n/a | n/a | n/a |
+| previous2 | 214 | 18.7 | 36.8 | 40.6 | 41.4 | 107 | 57 | 0 | 6.02 | 1,504 | 2,756,250 | 368 | n/a | n/a | n/a |
+| repeat | 171 | 23.5 | 42.8 | 49.4 | 54.8 | 105 | 72 | 1 | 5.56 | 1,634 | 2,398,304 | 370 | 8.21 | 1,729 | 2,527,184 |
+
+#### Northbridge market
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| first | 128 | 31.2 | 56.4 | 111.2 | 142.7 | 99 | 76 | 10 | 5.18 | 1,232 | 2,376,998 | 375 | 7.97 | 1,236 | 2,377,502 |
+| previous | 243 | 16.4 | 36.3 | 40.5 | 41.7 | 90 | 46 | 0 | 6.08 | 1,129 | 2,831,346 | 375 | n/a | n/a | n/a |
+| previous2 | 183 | 21.7 | 37.1 | 41.2 | 47.1 | 107 | 66 | 0 | 9.78 | 1,131 | 2,831,522 | 373 | n/a | n/a | n/a |
+| repeat | 229 | 17.5 | 41.0 | 44.3 | 45.5 | 111 | 43 | 0 | 5.33 | 1,233 | 2,377,086 | 375 | 7.78 | 1,235 | 2,377,502 |
+
+#### Northbridge sustained avenue
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| first | 868 | 23.0 | 41.0 | 47.0 | 73.4 | 541 | 344 | 5 | 5.49 | 1,653 | 2,386,992 | 370 | 7.96 | 1,641 | 2,387,184 |
+| previous | 838 | 23.9 | 43.0 | 55.0 | 81.2 | 529 | 363 | 14 | 6.07 | 1,548 | 2,866,296 | 365 | n/a | n/a | n/a |
+| previous2 | 861 | 23.2 | 42.0 | 49.7 | 73.0 | 514 | 368 | 8 | 6.16 | 1,549 | 2,866,296 | 368 | n/a | n/a | n/a |
+| repeat | 1081 | 18.5 | 40.7 | 46.8 | 104.2 | 427 | 275 | 5 | 5.56 | 1,654 | 2,404,538 | 370 | 8.15 | 1,641 | 2,387,184 |
+
+#### Northbridge sustained market
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| first | 894 | 22.4 | 41.3 | 52.1 | 75.2 | 540 | 328 | 13 | 5.45 | 1,271 | 2,395,435 | 375 | 7.87 | 1,256 | 2,394,138 |
+| previous | 1070 | 18.7 | 40.4 | 45.0 | 59.7 | 464 | 291 | 1 | 6.04 | 1,161 | 2,845,663 | 375 | n/a | n/a | n/a |
+| previous2 | 791 | 25.3 | 41.8 | 47.7 | 58.6 | 551 | 405 | 3 | 9.70 | 1,162 | 2,845,663 | 373 | n/a | n/a | n/a |
+| repeat | 1026 | 19.5 | 40.8 | 45.5 | 89.0 | 508 | 304 | 8 | 5.25 | 1,269 | 2,395,387 | 375 | 7.81 | 1,256 | 2,394,031 |
+
+With equal weight for each 20-second run, mean GPU times fell from 6.115 to 5.525 ms on the avenue and 7.87 to 5.35 ms at the market. The second market control was much slower on the GPU than the first. Even relative to 6.04 ms in the faster control, the two new market runs measured 5.45 and 5.25 ms. Both new runs recorded 1,256 median draws and approximately 2.39 million median triangles. The street cells add draw calls while reducing distant geometry. Memory at the market was 375 MiB in both new runs.
+
+The avenue median of the two wall P99s went from 52.35 to 46.9 ms. The market went from 46.35 to 48.8 ms. The market had 696/1,861 vs 632/1,920 frames over 25 ms and 4 vs 21 over 50 ms. The initial four seconds at the market included a 142.7 ms stall on first. The extracted ZIP reached 89 ms during the long window. The graphics improvement does not establish a general wall-time improvement. In the previous milestone steady recorded 82/2,033 over 16.67 ms and 6 over 25 ms at the market. Before building, reference recorded 489/704 and 383 over those limits, with an unrelated load spike. Keep these out of the four-run comparison.
+
+A separate experiment used a session-scoped Foundation activity in a native player. It logged two matched start/end pairs in each run, but still had 404/1,236 and 474/1,064 frames over 16.67 ms at the market. The game code for that experiment was removed. The experimental builds are excluded from the shipping comparison.
+
+### Editor and player shutdown
+
+The [independent control](../../tools/check-unity-exit.sh) generated a new package-free project. The four quit runs with cold import, three job workers, warm import and no graphics produced 1, 3, 1 and 1 Mono thread notices. Adding a single Editor script reproduced three more in order, one before entering Play Mode, one when returning to edit mode and one at final shutdown. The same three appeared in two independent control runs. The script now checks both mode transitions and cleanup because an explicit Editor exit omits the normal batch quit banner.
+
+Six additional batch quits with a separate empty project produced one notice with zero job workers, three with `-no-job-workers` alone and one each with both worker counts at zero, with all three options, with graphics and package manager also disabled, and on warm restart with zero job workers. No control reported a temporary allocator warning. All eleven commands in the final control set returned zero.
+
+All 530 simulation tests and 35 coastal EditMode tests passed. The first Play Mode run had 31 passes and one failure returning from the tactical camera after Tab. An unchanged rerun and the final pass after removing the macOS experiment passed all 32 tests, including both regressions for local coverage and street meshes. The intermittent input failure was not reproduced in either rerun. The final Metal build has no Afterfall surface shader diagnostic. Effekseer still emits four integer division and remainder performance warnings.
+
+The final build, EditMode and Play Mode sessions had 2, 1 and 3 Mono premature thread finalization notices respectively. The problem remains reproducible outside the game. The Editor tests and build succeeded with no temporary allocator diagnostics. All ten full player runs in this session exited with zero logged errors, thread notices or temporary allocator warnings. This includes the initial reference, four direct comparisons, the two argument controls, two runs of the experimental package and the final launcher. Each verified four crossings, four market routes, the car handover and the separate save directory. The macOS player uses IL2CPP. The Editor continues to use Mono.
+
 ## Northbridge frame times and character movement
 
 December 20, 2026. macOS arm64, Apple M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, 1920 × 1080, normal vertical sync, three player workers. Both builds used Survival, coast3 seed 20261107, starting in the same nine-room house at 43 Pilgrim Avenue. The [signal tour](../TESTING.md#kessel-coast-and-native-player) samples four seconds at the avenue before the handover and four at the market afterwards. Use `tools/geography/coast/timing.py` on complete logs. Frame intervals come from wall time between Updates. Counts above each threshold are cumulative. The previous player (`52a2131`) did not report counts. GPU time averages Unity timing samples. Draw calls and triangles are single frame readings at the end of the window. Zero readings are marked unavailable. Memory is the Unity allocation counter, excluding any unreported driver allocations.

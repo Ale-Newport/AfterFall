@@ -40,6 +40,24 @@ namespace Afterfall.Tests.PlayMode
         }
 
         [Test]
+        public void OnlyNearbySectorsInvalidateTheLocalMap()
+        {
+            var layout = WorldGenerator.Generate(20261107, 3, 3);
+            var origin = new Vector2(5 * WorldLayout.ChunkSize, 5 * WorldLayout.ChunkSize);
+            ulong Coverage(Vector2 corner) => Afterfall.Presentation.UI.MapTextures.DetailCoverage(layout, corner);
+            ulong city = Coverage(origin);
+            ulong edge = Coverage(Vector2.zero);
+            Assert.NotNull(layout.EnsureChunk(0, 0));
+            Assert.AreEqual(city, Coverage(origin));
+            Assert.AreNotEqual(edge, Coverage(Vector2.zero));
+            Assert.NotNull(layout.EnsureChunk(4, 5)); // crossing the west edge
+            ulong border = Coverage(origin);
+            Assert.AreNotEqual(city, border);
+            Assert.NotNull(layout.EnsureChunk(6, 6));
+            Assert.AreNotEqual(border, Coverage(origin));
+        }
+
+        [Test]
         public void StationaryPlayersAtMapEdgesKeepTheExistingDetailTexture()
         {
             const float size = 10240;
@@ -260,6 +278,45 @@ namespace Afterfall.Tests.PlayMode
                 foreach (var texture in control) Object.Destroy(texture);
                 foreach (var layer in layers) Object.Destroy(layer);
             }
+        }
+
+        [UnityTest]
+        public IEnumerator StreetCellsKeepCrossingsAndMarketAwningsAtDistance()
+        {
+            CityMesher.Prepare();
+            var chunk = new ChunkContent(2, 13);
+            void Place(int x, ChunkContent.Kerb kind) =>
+                chunk.StreetSides.Add((new Afterfall.Core.Vec3(chunk.MinX + x, 0, chunk.MinZ + 20), 0, kind));
+
+            // No buildings in this chunk. The first cell contains only a crossing.
+            Place(20, ChunkContent.Kerb.Signal);
+            Place(152, ChunkContent.Kerb.Books);
+            Place(164, ChunkContent.Kerb.Repairs);
+            Place(275, ChunkContent.Kerb.Lamp);
+            Place(290, ChunkContent.Kerb.Tree);
+            var parent = new GameObject("Street test");
+            try
+            {
+                var cellRoot = CityMesher.Finish(CityMesher.PrepareDetailed(chunk), parent.transform);
+                var groups = cellRoot.GetComponentsInChildren<LODGroup>().OrderBy(g => g.localReferencePoint.x).ToArray();
+                Assert.AreEqual(3, groups.Length);
+                Assert.IsEmpty(cellRoot.GetComponentsInChildren<Collider>());
+                for (int i = 0; i < groups.Length; i++)
+                {
+                    var levels = groups[i].GetLODs();
+                    Assert.AreEqual(2, levels.Length);
+                    Assert.AreEqual(0f, levels[1].screenRelativeTransitionHeight);
+                    var far = levels[1].renderers.Single().GetComponent<MeshFilter>().sharedMesh;
+                    int near = levels[0].renderers.Sum(r => (int)r.GetComponent<MeshFilter>().sharedMesh.GetIndexCount(0));
+                    Assert.That((int)far.GetIndexCount(0), Is.InRange(3, near - 1));
+                    Assert.That(far.bounds.center.x, Is.InRange(128f * i, 128f * (i + 1)));
+                    Assert.Greater(far.bounds.max.y, i == 1 ? 3f : 5f);
+                    Assert.IsTrue(levels[0].renderers.All(r => r.sharedMaterial.shader.isSupported));
+                }
+                Assert.Greater(groups[1].GetLODs()[1].renderers.Single().bounds.size.x, 15f);
+            }
+            finally { Object.Destroy(parent); }
+            yield return null;
         }
 
         [UnityTest]

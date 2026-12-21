@@ -74,7 +74,24 @@ namespace Afterfall.Presentation.UI
         private volatile bool _detailBusy;
         private byte[] _detailSpare;
         private int _detailChunks = -1;
+        private ulong _detailCoverage;
         private float _detailNext;
+
+        // A 1 km tile spans up to three sectors per axis. Include the border on
+        // both sides for roads, trees and buildings that cross a sector edge.
+        // Generated sectors are deterministic, including after eviction.
+        public static ulong DetailCoverage(WorldLayout layout, Vector2 origin)
+        {
+            int x0 = WorldLayout.ChunkOf(origin.x) - 1;
+            int z0 = WorldLayout.ChunkOf(origin.y) - 1;
+            int x1 = WorldLayout.ChunkOf(origin.x + DetailSize) + 1;
+            int z1 = WorldLayout.ChunkOf(origin.y + DetailSize) + 1;
+            ulong mask = 0;
+            for (int z = z0; z <= z1; z++)
+                for (int x = x0; x <= x1; x++)
+                    mask = (mask << 1) | (layout.HasChunk(x, z) ? 1UL : 0UL);
+            return mask;
+        }
 
         public static bool MovedBeyondDetail(Vec3 p, Vector2 origin, float size)
         {
@@ -91,29 +108,43 @@ namespace Afterfall.Presentation.UI
         {
             WorldLayout layout = _world.Layout;
             if (!layout.IsChunked || _world.Player == null) return;
+            Vec3 p = _world.Player.Position;
             byte[] done = _detailPixels;
             if (done != null)
             {
                 _detailPixels = null;
                 _detailBusy = false;
-                if (Detail == null)
-                    Detail = new Texture2D((int)DetailSize, (int)DetailSize, TextureFormat.RGBA32, true, false) { name = "Local map", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
-                Detail.SetPixelData(done, 0);
-                Detail.Apply(true, false);
-                DetailOrigin = _detailPending;
                 _detailSpare = done;
+                // A teleport during rasterisation can make the completed tile obsolete.
+                if (!MovedBeyondDetail(p, _detailPending, layout.Size))
+                {
+                    if (Detail == null)
+                        Detail = new Texture2D((int)DetailSize, (int)DetailSize, TextureFormat.RGBA32, true, false) { name = "Local map", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear, anisoLevel = 4 };
+                    Detail.SetPixelData(done, 0);
+                    Detail.Apply(true, false);
+                    DetailOrigin = _detailPending;
+                }
+                else _detailChunks = -1;
             }
             if (_detailBusy) return;
-            Vec3 p = _world.Player.Position;
             bool moved = Detail == null || MovedBeyondDetail(p, DetailOrigin, layout.Size);
-            // Also redraw when new chunks near the survivor have been generated (their streets and buildings).
-            if (!moved && (layout.ChunkVersion == _detailChunks || Time.realtimeSinceStartup < _detailNext)) return;
+            if (!moved)
+            {
+                if (layout.ChunkVersion == _detailChunks || Time.realtimeSinceStartup < _detailNext) return;
+                // Distant skyline streaming should not rescan the city or upload another 4 MiB.
+                if (_detailChunks >= 0 && DetailCoverage(layout, DetailOrigin) == _detailCoverage)
+                {
+                    _detailChunks = layout.ChunkVersion;
+                    return;
+                }
+            }
             _detailNext = Time.realtimeSinceStartup + 8f;
             _detailChunks = layout.ChunkVersion;
             float x0 = Mathf.Clamp(Mathf.Round(p.X / 64f) * 64f - DetailSize * 0.5f, 0f, layout.Size - DetailSize);
             float z0 = Mathf.Clamp(Mathf.Round(p.Z / 64f) * 64f - DetailSize * 0.5f, 0f, layout.Size - DetailSize);
             MapFeatures features = MapFeatures.Build(layout, x0, z0, x0 + DetailSize, z0 + DetailSize);
             _detailPending = new Vector2(x0, z0);
+            _detailCoverage = DetailCoverage(layout, _detailPending);
             _detailBusy = true;
             int n = (int)DetailSize;
             byte[] spare = _detailSpare;

@@ -40,6 +40,7 @@ def measure(path):
     extended = "Wall frame time at sustained " in log
     names = STAGES + SUSTAINED if extended else STAGES
     budgets = "Frame budgets at Northbridge " in log
+    samples = "Render samples at Northbridge " in log
     rows = {}
     for stage in names:
         label = f"Northbridge {stage}" if stage in STAGES else stage
@@ -55,7 +56,16 @@ def measure(path):
             late = one(rf"Frame budgets at {label}: over 16.67 ms (\d+), over 25 ms (\d+), over 50 ms (\d+),")
             if not (int(count) >= int(late[0]) >= int(late[1]) >= int(late[2])):
                 raise ValueError(f"{path}: inconsistent frame counts at {label}")
-        rows[stage] = (count, mean, p95, p99, peak, *late, gpu, counter(calls), counter(triangles), memory)
+        render = ("n/a",) * 3
+        if samples:
+            gpu95, ng, draws, nd, tris, nt = one(
+                rf"Render samples at {label}: GPU p95 ([\d.]+|unavailable) ms of (\d+), "
+                r"median draws (\d+|unavailable) of (\d+), median triangles (\d+|unavailable) of (\d+)")
+            for value, n in ((gpu95, ng), (draws, nd), (tris, nt)):
+                if (value == "unavailable") != (int(n) == 0):
+                    raise ValueError(f"{path}: inconsistent render sample count at {label}")
+            render = (gpu95 if int(ng) else "n/a", counter(draws), counter(tris))
+        rows[stage] = (count, mean, p95, p99, peak, *late, gpu, counter(calls), counter(triangles), memory, *render)
     return (system, workers, house), rows
 
 
@@ -71,8 +81,8 @@ def compare(paths):
     print(f"{system}, {workers} workers. Starting house {house}")
     for stage in results[0][1]:
         print(f"\n### Northbridge {stage}\n")
-        print("| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Draw calls | Triangles | Unity MiB |")
-        print("|---|" + "---:|" * 12)
+        print("| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |")
+        print("|---|" + "---:|" * len(results[0][1][stage]))
         for path, (_, rows) in zip(paths, results):
             print("| " + " | ".join((path.stem, *rows[stage])) + " |")
 

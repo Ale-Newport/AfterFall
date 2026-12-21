@@ -92,7 +92,6 @@ Shader "Afterfall/Surface"
                 float3 restWS = TransformObjectToWorld(input.positionOS.xyz);
                 half3 normalWS = TransformObjectToWorldNormal(input.normalOS);
                 float3 positionWS = AfterfallApplyWind(restWS);
-                AfterfallMappingSpace(input.positionOS.xyz, input.normalOS, restWS, normalWS, output.mapPos, output.mapNormal);
                 // Facade mode: the mesh's UVs (metres along and up the wall) place the texture, so a
                 // building's window grid starts at its own corner whatever its position and turn.
                 if (_ObjectSpace > 1.5)
@@ -100,6 +99,7 @@ Shader "Afterfall/Surface"
                     output.mapPos = float3(input.uv, 0.0);
                     output.mapNormal = half3(0.0h, 0.0h, 1.0h);
                 }
+                else AfterfallMappingSpace(input.positionOS.xyz, input.normalOS, restWS, normalWS, output.mapPos, output.mapNormal);
 
                 output.positionWS = positionWS;
                 output.normalWS = normalWS;
@@ -126,8 +126,22 @@ Shader "Afterfall/Surface"
                 half4 detail;
                 half3 mappedNormal;
                 half cavity;
-                AfterfallSampleTriplanar(input.mapPos, normalize(input.mapNormal), detail, mappedNormal, cavity);
-                half3 normalWS = _ObjectSpace > 1.5 ? normalize(input.normalWS) : _ObjectSpace > 0.5 ? TransformObjectToWorldNormal(mappedNormal) : mappedNormal;
+                half3 normalWS;
+                UNITY_BRANCH
+                if (_ObjectSpace > 1.5)
+                {
+                    // FacadeQuad always projects onto +Z and uses the geometric wall normal.
+                    // Preserve the projection's mirrored U including its tiling offset.
+                    float2 uv = (input.mapPos.xy * _BaseMap_ST.xy + _BaseMap_ST.zw) * float2(-1, 1);
+                    detail = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
+                    cavity = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv).b;
+                    normalWS = input.normalWS;
+                }
+                else
+                {
+                    AfterfallSampleTriplanar(input.mapPos, normalize(input.mapNormal), detail, mappedNormal, cavity);
+                    normalWS = _ObjectSpace > 0.5 ? TransformObjectToWorldNormal(mappedNormal) : mappedNormal;
+                }
 
                 SurfaceData surfaceData = (SurfaceData)0;
                 surfaceData.albedo = _BaseColor.rgb * detail.rgb * input.color.rgb;

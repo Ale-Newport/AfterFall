@@ -64,6 +64,7 @@ namespace Afterfall.Presentation
         internal int DetailedReuses { get; private set; }
         internal int SkylineReuses { get; private set; }
         private int _nextSkylineFrame;
+        private readonly List<long> _drop = new List<long>();
         private readonly List<(float Distance, long Key)> _cityQueue = new List<(float, long)>();
         private Vector3 _propFocus;
         private float _scan;
@@ -127,7 +128,11 @@ namespace Afterfall.Presentation
                 v.Pending = null;
                 _cityJobs--;
                 ChunkContent.FromKey(kv.Key, out int x, out int z);
-                if (Distance(f, x, z) > (v.PendingDetail ? CityDetailDrop : SkylineDrop)) continue;
+                if (Distance(f, x, z) > (v.PendingDetail ? CityDetailDrop : SkylineDrop))
+                {
+                    Recycle(prep);
+                    continue;
+                }
                 if (v.PendingDetail)
                 {
                     // A more recent exclusion list may have arrived while regenerating the
@@ -135,6 +140,7 @@ namespace Afterfall.Presentation
                     if (v.Dirty && v.Detail != null)
                     {
                         _cityQueue.Add((Distance(f, x, z), kv.Key));
+                        Recycle(prep);
                         continue;
                     }
                     // A rebuild replaces the old mesh only now that the new one is ready (no gap).
@@ -149,17 +155,7 @@ namespace Afterfall.Presentation
                 }
                 else if (v.Detail == null && v.Skyline == null) v.Skyline = CityMesher.Finish(prep, _root);
                 // Obstacles copy their seats from the kit. Return only after that copy.
-                if (prep.Kit != null)
-                {
-                    prep.Kit.Recycle();
-                    _cityBuffers.Push(prep.Kit);
-                }
-                else
-                {
-                    int remaining = 1024 * 1024;
-                    prep.Sky.Recycle(ref remaining);
-                    _skyBuffers.Push(prep.Sky);
-                }
+                Recycle(prep);
                 break;
             }
             // A chunk's buildings are obstacles (and floors) for the NavMesh once they all stand.
@@ -186,6 +182,22 @@ namespace Afterfall.Presentation
             }
             StartCityJobs(f);
             _gc.RecordStreamingTime((float)((Time.realtimeSinceStartupAsDouble - started) * 1000));
+        }
+
+        // A superseded or out-of-range mesh still owns a completed worker's buffers.
+        private void Recycle(CityMesher.Prepared prep)
+        {
+            if (prep.Kit != null)
+            {
+                prep.Kit.Recycle();
+                _cityBuffers.Push(prep.Kit);
+            }
+            else
+            {
+                int remaining = 1024 * 1024;
+                prep.Sky.Recycle(ref remaining);
+                _skyBuffers.Push(prep.Sky);
+            }
         }
 
         private void StartCityJobs(Vector3 focus)
@@ -289,7 +301,8 @@ namespace Afterfall.Presentation
                 _propQueue.Sort((a, b) => Distance(b.Prop).CompareTo(Distance(a.Prop)));
             }
 
-            var drop = new List<long>();
+            var drop = _drop;
+            drop.Clear();
             foreach (var kv in _views)
             {
                 ChunkContent.FromKey(kv.Key, out int x, out int z);

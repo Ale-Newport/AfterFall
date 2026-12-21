@@ -80,9 +80,6 @@ half3 AfterfallDecodeNormal(half4 packed, half strength)
 // Returns albedo (rgb, a = smoothness multiplier), the normal in mapping space and the cavity term.
 void AfterfallSampleTriplanar(float3 pos, half3 nrm, out half4 albedo, out half3 normalOut, out half cavity)
 {
-    half3 blend = pow(abs(nrm), _TriplanarSharpness);
-    blend /= max(dot(blend, half3(1.0h, 1.0h, 1.0h)), 1e-4h);
-
     float2 uvX = pos.zy * _BaseMap_ST.xy + _BaseMap_ST.zw;
     float2 uvY = pos.xz * _BaseMap_ST.xy + _BaseMap_ST.zw;
     float2 uvZ = pos.xy * _BaseMap_ST.xy + _BaseMap_ST.zw;
@@ -91,25 +88,54 @@ void AfterfallSampleTriplanar(float3 pos, half3 nrm, out half4 albedo, out half3
     uvY.x *= axisSign.y;
     uvZ.x *= -axisSign.z;
 
-    half4 aX = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvX);
-    half4 aY = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvY);
-    half4 aZ = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uvZ);
-    albedo = aX * blend.x + aY * blend.y + aZ * blend.z;
+    // Level ground and flat box faces have just one non-zero projection.
+    // Compute derivatives before the per-pixel branch to keep mip selection
+    // valid even when a smoothly shaded triangle spans the branch boundary.
+    float2 dxX = ddx(uvX), dyX = ddy(uvX);
+    float2 dxY = ddx(uvY), dyY = ddy(uvY);
+    float2 dxZ = ddx(uvZ), dyZ = ddy(uvZ);
+    bool xOnly = nrm.y == 0 && nrm.z == 0;
+    bool yOnly = nrm.x == 0 && nrm.z == 0;
+    bool zOnly = nrm.x == 0 && nrm.y == 0;
+    UNITY_BRANCH
+    if (xOnly || yOnly || zOnly)
+    {
+        float2 uv = xOnly ? uvX : yOnly ? uvY : uvZ;
+        float2 dx = xOnly ? dxX : yOnly ? dxY : dxZ;
+        float2 dy = xOnly ? dyX : yOnly ? dyY : dyZ;
+        albedo = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uv, dx, dy);
+        half4 packed = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uv, dx, dy);
+        cavity = packed.b;
+        half3 t = AfterfallDecodeNormal(packed, _BumpScale);
+        half signN = xOnly ? nrm.x : yOnly ? nrm.y : nrm.z;
+        t.x *= zOnly ? -signN : signN;
+        t.z *= signN;
+        normalOut = xOnly ? t.zyx : yOnly ? t.xzy : t.xyz;
+    }
+    else
+    {
+        half3 blend = pow(abs(nrm), _TriplanarSharpness);
+        blend /= max(dot(blend, half3(1.0h, 1.0h, 1.0h)), 1e-4h);
+        half4 aX = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uvX, dxX, dyX);
+        half4 aY = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uvY, dxY, dyY);
+        half4 aZ = SAMPLE_TEXTURE2D_GRAD(_BaseMap, sampler_BaseMap, uvZ, dxZ, dyZ);
+        albedo = aX * blend.x + aY * blend.y + aZ * blend.z;
 
-    half4 bX = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvX);
-    half4 bY = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvY);
-    half4 bZ = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uvZ);
-    half3 tX = AfterfallDecodeNormal(bX, _BumpScale);
-    half3 tY = AfterfallDecodeNormal(bY, _BumpScale);
-    half3 tZ = AfterfallDecodeNormal(bZ, _BumpScale);
-    tX.x *= axisSign.x;
-    tY.x *= axisSign.y;
-    tZ.x *= -axisSign.z;
-    tX = half3(tX.xy + nrm.zy, abs(tX.z) * nrm.x);
-    tY = half3(tY.xy + nrm.xz, abs(tY.z) * nrm.y);
-    tZ = half3(tZ.xy + nrm.xy, abs(tZ.z) * nrm.z);
-    normalOut = normalize(tX.zyx * blend.x + tY.xzy * blend.y + tZ.xyz * blend.z);
-    cavity = bX.b * blend.x + bY.b * blend.y + bZ.b * blend.z;
+        half4 bX = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uvX, dxX, dyX);
+        half4 bY = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uvY, dxY, dyY);
+        half4 bZ = SAMPLE_TEXTURE2D_GRAD(_BumpMap, sampler_BumpMap, uvZ, dxZ, dyZ);
+        half3 tX = AfterfallDecodeNormal(bX, _BumpScale);
+        half3 tY = AfterfallDecodeNormal(bY, _BumpScale);
+        half3 tZ = AfterfallDecodeNormal(bZ, _BumpScale);
+        tX.x *= axisSign.x;
+        tY.x *= axisSign.y;
+        tZ.x *= -axisSign.z;
+        tX = half3(tX.xy + nrm.zy, abs(tX.z) * nrm.x);
+        tY = half3(tY.xy + nrm.xz, abs(tY.z) * nrm.y);
+        tZ = half3(tZ.xy + nrm.xy, abs(tZ.z) * nrm.z);
+        normalOut = normalize(tX.zyx * blend.x + tY.xzy * blend.y + tZ.xyz * blend.z);
+        cavity = bX.b * blend.x + bY.b * blend.y + bZ.b * blend.z;
+    }
 }
 
 #endif

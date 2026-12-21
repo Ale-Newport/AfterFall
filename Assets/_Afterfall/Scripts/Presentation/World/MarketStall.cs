@@ -35,7 +35,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        public static void Build(MeshBuilder mesh, ChunkContent.Kerb trade)
+        public static void Build(MeshBuilder mesh, ChunkContent.Kerb trade, bool distant = false)
         {
             Color cream = new Color(.82f, .71f, .48f);
             Color wood = new Color(.23f, .115f, .046f);
@@ -68,6 +68,12 @@ namespace Afterfall.Presentation
                 Piece(cream, side * 1.29f, 1.96f, .31f, .145f, .19f, .145f);
             }
             Piece(wood, 0, .03f, -.8f, 3.28f, .069f, 2.52f);
+            if (distant)
+            {
+                Piece(dye * .54f, 0, 1.33f, -1.94f, 3.15f, 2.46f, .05f);
+                Piece(wood, 0, .47f, -1.64f, 2.8f, .94f, .41f);
+                return;
+            }
             // Small produce boxes share the footprint of the stall, beside the cash desk.
             for (int side = -1; side <= 1; side += 2)
             {

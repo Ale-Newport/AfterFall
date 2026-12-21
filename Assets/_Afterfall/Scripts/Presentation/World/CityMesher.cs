@@ -66,15 +66,26 @@ namespace Afterfall.Presentation
             private readonly Dictionary<Material, MeshBuilder> _parts = new Dictionary<Material, MeshBuilder>();
             // Keep shells, colliders and entrances independent of the screen size of small trim.
             // One LOD group covers several buildings, with meshes prepared entirely on the worker.
-            private readonly Dictionary<(int, int), (MeshBuilder Close, MeshBuilder Far)> _trim =
-                new Dictionary<(int, int), (MeshBuilder, MeshBuilder)>();
+            internal sealed class Cell
+            {
+                internal readonly MeshBuilder Close = new MeshBuilder(), Far = new MeshBuilder();
+                internal readonly MeshBuilder Posts = new MeshBuilder(), Lenses = new MeshBuilder();
+            }
+
+            private const int CellSize = 128;
+            private readonly Dictionary<(int, int), Cell> _trim = new Dictionary<(int, int), Cell>();
+
+            internal Cell At(Vector3 position)
+            {
+                var key = (Mathf.FloorToInt(position.x / CellSize), Mathf.FloorToInt(position.z / CellSize));
+                if (!_trim.TryGetValue(key, out var cell)) _trim[key] = cell = new Cell();
+                cell.Close.Matrix = cell.Far.Matrix = cell.Posts.Matrix = cell.Lenses.Matrix = Matrix;
+                return cell;
+            }
 
             internal void Front(Vector3 position, BuildingPlans.CityShape s, int style, Programme use)
             {
-                var cell = (Mathf.FloorToInt(position.x / 128), Mathf.FloorToInt(position.z / 128));
-                if (!_trim.TryGetValue(cell, out var pair))
-                    _trim[cell] = pair = (new MeshBuilder(), new MeshBuilder());
-                pair.Close.Matrix = pair.Far.Matrix = Matrix;
+                Cell pair = At(position);
                 Frontage.Accents(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, metro: true);
                 HillsideArchitecture.Build(pair.Close, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use);
                 Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: true, metro: true);
@@ -102,6 +113,8 @@ namespace Afterfall.Presentation
                 {
                     pair.Close.Recycle(ref remaining);
                     pair.Far.Recycle(ref remaining);
+                    pair.Posts.Recycle(ref remaining);
+                    pair.Lenses.Recycle(ref remaining);
                 }
                 Seats.Clear();
                 Matrix = Matrix4x4.identity;
@@ -111,15 +124,28 @@ namespace Afterfall.Presentation
             {
                 foreach (var pair in _trim.Values)
                 {
-                    if (pair.Close.VertexCount == 0) continue;
+                    if (pair.Close.VertexCount == 0 && pair.Posts.VertexCount == 0) continue;
                     var cell = new GameObject("Street frontage");
                     cell.transform.SetParent(parent, false);
-                    var close = pair.Close.Build("Facade details");
-                    var near = Shapes.Mesh(cell.transform, "Facade details", close, Wood, Vector3.zero).GetComponent<Renderer>();
+                    // A crossing can be the only object in a cell. Include its posts
+                    // when locating the group, independent of the building mix.
+                    var near = new Renderer[(pair.Close.VertexCount > 0 ? 1 : 0) +
+                        (pair.Posts.VertexCount > 0 ? 1 : 0) + (pair.Lenses.VertexCount > 0 ? 1 : 0)];
+                    int count = 0;
+                    Bounds bounds = default;
+                    void Add(MeshBuilder builder, Material material, string label)
+                    {
+                        if (builder.VertexCount == 0) return;
+                        var mesh = builder.Build(label);
+                        if (count == 0) bounds = mesh.bounds;
+                        else bounds.Encapsulate(mesh.bounds);
+                        near[count++] = Shapes.Mesh(cell.transform, label, mesh, material, Vector3.zero).GetComponent<Renderer>();
+                    }
+                    Add(pair.Close, Wood, "Facade details");
+                    Add(pair.Posts, Paint, "Street posts");
+                    Add(pair.Lenses, Glass, "Lamp glass");
                     var group = cell.AddComponent<LODGroup>();
-                    // Reduce tiny trim before it aliases at street level. The cell still draws
-                    // its broad accents, roofline, façade, entrances and street furniture.
-                    var high = new LOD(.68f, new Renderer[] { near });
+                    var high = new LOD(.86f, near);
                     if (pair.Far.VertexCount > 0)
                     {
                         var far = Shapes.Mesh(cell.transform, "Rooflines and awnings", pair.Far.Build("Distant trim"),
@@ -127,8 +153,8 @@ namespace Afterfall.Presentation
                         group.SetLODs(new[] { high, new LOD(0, new Renderer[] { far }) });
                     }
                     else group.SetLODs(new[] { high });
-                    group.localReferencePoint = close.bounds.center;
-                    group.size = 128;
+                    group.localReferencePoint = bounds.center;
+                    group.size = CellSize;
                 }
                 foreach (var kv in _parts)
                     if (kv.Value.VertexCount > 0) Shapes.Mesh(parent, name + " " + kv.Key.name, kv.Value.Build(name), kv.Key, Vector3.zero, null, shadows);
@@ -181,7 +207,13 @@ namespace Afterfall.Presentation
                 int seed = (int)(p.X * 29 + p.Z * 11);
                 switch (side.Detail)
                 {
-                    case ChunkContent.Kerb.Tree: AvenueTree(kit[Wood], seed); break;
+                    case ChunkContent.Kerb.Tree:
+                    {
+                        var cell = kit.At(at);
+                        AvenueTree(cell.Close, seed, false);
+                        AvenueTree(cell.Far, seed, true);
+                        break;
+                    }
                     case ChunkContent.Kerb.Bin: Bin(kit, Hash(seed, 1)); break;
                     case ChunkContent.Kerb.Telephone: PhoneBox(kit); break;
                     case ChunkContent.Kerb.Bench:
@@ -194,7 +226,10 @@ namespace Afterfall.Presentation
                     case ChunkContent.Kerb.Repairs:
                     case ChunkContent.Kerb.Grocer:
                     case ChunkContent.Kerb.Cloth:
-                        MarketStall.Build(kit[Wood], side.Detail);
+                    {
+                        var cell = kit.At(at);
+                        MarketStall.Build(cell.Close, side.Detail);
+                        MarketStall.Build(cell.Far, side.Detail, distant: true);
                         // Link only the matched pair in a square. Corner stalls stand alone.
                         if (side.Detail == ChunkContent.Kerb.Books || side.Detail == ChunkContent.Kerb.Grocer)
                         {
@@ -202,20 +237,33 @@ namespace Afterfall.Presentation
                             {
                                 if (next.Point.X != p.X + 12 || next.Point.Z != p.Z || next.Yaw != side.Yaw) continue;
                                 if (next.Detail != ChunkContent.Kerb.Repairs && next.Detail != ChunkContent.Kerb.Cloth) continue;
-                                kit.Matrix = Matrix4x4.identity;
+                                cell.Close.Matrix = Matrix4x4.identity;
                                 var tie = new Vector3(1.58f, 0, side.Yaw == 0 ? .33f : -.33f);
                                 var far = new Vector3(next.Point.X, next.Point.Y, next.Point.Z) - prep.Origin;
-                                MarketStall.Garland(kit[Wood], at + tie, far + new Vector3(-tie.x, 0, tie.z));
+                                MarketStall.Garland(cell.Close, at + tie, far + new Vector3(-tie.x, 0, tie.z));
                                 break;
                             }
                         }
                         break;
-                    case ChunkContent.Kerb.Signal: Crossing(kit[Paint]); break;
-                    default:
-                        Lamp(kit);
-                        if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision == 5 && seed % 3 == 0)
-                            Pennant(kit[Paint], seed);
+                    }
+                    case ChunkContent.Kerb.Signal:
+                    {
+                        var cell = kit.At(at);
+                        Crossing(cell.Posts);
+                        DistantCrossing(cell.Far);
                         break;
+                    }
+                    default:
+                    {
+                        var cell = kit.At(at);
+                        Lamp(cell.Posts, cell.Lenses);
+                        cell.Far.Color = LampGreen;
+                        cell.Far.Box(new Vector3(0, 3.1f, 0), new Vector3(.14f, 6.2f, .14f));
+                        cell.Far.Box(new Vector3(0, 6.15f, .72f), new Vector3(.22f, .16f, 1.53f));
+                        if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision == 5 && seed % 3 == 0)
+                            Pennant(cell.Posts, seed);
+                        break;
+                    }
                 }
             }
             kit.Matrix = Matrix4x4.identity;
@@ -317,7 +365,7 @@ namespace Afterfall.Presentation
                     Vector3 kerb = Vector3.Lerp(a, b, t / len) + right * side * (r.Width * 0.5f + 0.5f);
                     float yaw = Mathf.Atan2(-right.x * side, -right.z * side) * Mathf.Rad2Deg; // facing the road
                     kit.Matrix = Matrix4x4.TRS(kerb, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                    Lamp(kit);
+                    Lamp(kit[Paint], kit[Glass]);
                     float roll = Hash(seed, n);
                     Vector3 along = dir * (roll < 0.5f ? 3f : -3f);
                     if (r.StreetClass == "parking") continue;
@@ -351,22 +399,19 @@ namespace Afterfall.Presentation
         private static readonly Color LampGreen = new Color(0.03f, 0.06f, 0.045f), BinGreen = new Color(0.025f, 0.07f, 0.04f), Grey = new Color(0.22f, 0.23f, 0.23f);
 
         /// <summary>A street lamp, local +Z towards the road: a tapered post and an arm with its lantern over the kerb.</summary>
-        private static void Lamp(Kit kit)
+        private static void Lamp(MeshBuilder p, MeshBuilder g)
         {
-            MeshBuilder p = kit[Paint];
             p.Color = LampGreen;
             p.Cylinder(new Vector3(0f, 0f, 0f), new Vector3(0f, 0.5f, 0f), 0.16f, 0.12f, 8);
             p.Cylinder(new Vector3(0f, 0.5f, 0f), new Vector3(0f, 6.2f, 0f), 0.08f, 0.055f, 6);
             p.Cylinder(new Vector3(0f, 6.1f, 0f), new Vector3(0f, 6.25f, 1.1f), 0.04f, 0.035f, 5);
             p.Box(new Vector3(0f, 6.18f, 1.25f), new Vector3(0.36f, 0.12f, 0.55f));
-            MeshBuilder g = kit[Glass];
             g.Color = new Color(0.8f, 0.78f, 0.66f);
             g.Box(new Vector3(0f, 6.08f, 1.25f), new Vector3(0.28f, 0.08f, 0.45f));
         }
 
-        // Keep the street canopy in the same chunk mesh as the fascias. Vary
-        // crown silhouette, height and foliage without instantiating tree prefabs.
-        private static void AvenueTree(MeshBuilder m, int seed)
+        // Preserve the trunk, colour and silhouette across both levels.
+        private static void AvenueTree(MeshBuilder m, int seed, bool distant)
         {
             float h = 4.3f + 2f * Hash(seed, 4);
             float w = 1.8f + Hash(seed, 6);
@@ -374,7 +419,8 @@ namespace Afterfall.Presentation
             m.Cylinder(Vector3.down * .3f, Vector3.up * h, .22f, .11f, 6);
             var leaf = Color.Lerp(new Color(.045f, .112f, .037f), new Color(.24f, .26f, .055f), Hash(seed, 2));
             m.Color = leaf;
-            m.Sphere(new Vector3(0, h, 0), new Vector3(w, w * 1.25f, w), 1, false);
+            m.Sphere(new Vector3(0, h, 0), new Vector3(w, w * 1.25f, w), distant ? 0 : 1, false);
+            if (distant) return;
             m.Color = Tone(leaf, 1.26f);
             m.Sphere(new Vector3(w * .48f, h + .96f, .32f), new Vector3(w * .77f, w * .91f, w * .74f), 0, false);
             m.Color = Tone(leaf, .83f);
@@ -408,6 +454,25 @@ namespace Afterfall.Presentation
             m.Cylinder(new Vector3(13.24f, -.15f, 0), new Vector3(13.24f, 2.35f, 0), .075f, .06f, 8);
             foreach (float x in new[] { 0f, 13.24f })
                 m.Box(new Vector3(x, 2.05f, 0), new Vector3(.3f, .49f, .49f), bevel: .024f);
+            RoadMarkings(m);
+        }
+
+        // Keep the traffic controller, signal aspects and walk phase independent
+        // of the render LOD. At distance the posts need only silhouette geometry.
+        private static void DistantCrossing(MeshBuilder m)
+        {
+            m.Color = new Color(.094f, .105f, .095f);
+            m.Box(new Vector3(0, 2.67f, 0), new Vector3(.2f, 5.78f, .2f));
+            m.Box(new Vector3(2.64f, 5.48f, 0), new Vector3(5.28f, .18f, .18f));
+            m.Box(new Vector3(13.24f, 1.1f, 0), new Vector3(.15f, 2.5f, .15f));
+            m.Color = new Color(.32f, .19f, .045f);
+            m.Box(new Vector3(0, 3.13f, .17f), new Vector3(.52f, 1.31f, .38f));
+            m.Box(new Vector3(4.95f, 5.25f, .17f), new Vector3(.52f, 1.31f, .38f));
+            RoadMarkings(m);
+        }
+
+        private static void RoadMarkings(MeshBuilder m)
+        {
             m.Color = new Color(.91f, .88f, .76f);
             m.Box(new Vector3(4.2f, .021f, 2.22f), new Vector3(4.32f, .08f, .34f));
             m.Color = new Color(.73f, .71f, .59f);

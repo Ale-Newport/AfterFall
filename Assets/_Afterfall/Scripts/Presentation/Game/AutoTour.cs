@@ -1525,10 +1525,14 @@ namespace Afterfall.Presentation
 
         private IEnumerator MeasureFrames(string label, float seconds, Action frameAction = null)
         {
-            var ms = new List<float>(1024);
-            var cpu = new List<double>(1024);
-            var gpu = new List<double>(1024);
-            var main = new List<double>(1024);
+            // Reserve enough room for the long observation before timing starts.
+            int capacity = Mathf.Clamp(Mathf.CeilToInt(seconds * 180f), 1024, 32768);
+            var ms = new List<float>(capacity);
+            var cpu = new List<double>(capacity);
+            var gpu = new List<double>(capacity);
+            var main = new List<double>(capacity);
+            var drawSamples = new List<long>(capacity);
+            var triangleSamples = new List<long>(capacity);
             var timing = new FrameTiming[1];
             using var draws = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Draw Calls Count");
             using var triangles = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Render, "Triangles Count");
@@ -1542,6 +1546,10 @@ namespace Afterfall.Presentation
             {
                 yield return null;
                 frameAction?.Invoke();
+                // Some render counters read zero or twice the usual count on one
+                // frame. Keep the end reading and report medians across the sample.
+                if (draws.Valid && draws.Count > 0 && draws.LastValue > 0) drawSamples.Add(draws.LastValue);
+                if (triangles.Valid && triangles.Count > 0 && triangles.LastValue > 0) triangleSamples.Add(triangles.LastValue);
                 FrameTimingManager.CaptureFrameTimings();
                 if (FrameTimingManager.GetLatestTimings(1, timing) == 1)
                 {
@@ -1563,6 +1571,15 @@ namespace Afterfall.Presentation
             long mainBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
             string allocation = mainBytes > 0 ? $"{mainBytes / Mathf.Max(1, ms.Count)} bytes/frame" : "unavailable";
             Line($"Frame budgets at {label}: over 16.67 ms {ms.Count(x => x > 1000f / 60)}, over 25 ms {ms.Count(x => x > 25)}, over 50 ms {ms.Count(x => x > 50)}, collections {collected}, peak scenery {_peakStreaming:F2} ms, peak GPU {(gpu.Count > 0 ? gpu.Max().ToString("F2") : "unavailable")} ms");
+            gpu.Sort();
+            string gpu95 = gpu.Count > 0 ? gpu[(int)(gpu.Count * .95f)].ToString("F2") : "unavailable";
+            string Median(List<long> values)
+            {
+                if (values.Count == 0) return "unavailable";
+                values.Sort();
+                return values[values.Count / 2].ToString();
+            }
+            Line($"Render samples at {label}: GPU p95 {gpu95} ms of {gpu.Count}, median draws {Median(drawSamples)} of {drawSamples.Count}, median triangles {Median(triangleSamples)} of {triangleSamples.Count}");
             ulong textureBytes = Texture.currentTextureMemory;
             long driverBytes = UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver();
             string driver = driverBytes > 0 ? $"{driverBytes / 1048576} MiB" : "unavailable";
