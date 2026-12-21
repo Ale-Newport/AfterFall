@@ -1,5 +1,90 @@
 # Reconstruction benchmarks
 
+## Northbridge native startup and GPU time
+
+December 21, 2026. macOS arm64, M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, Survival on coast3 seed 20261107. Same player, 43 Pilgrim Avenue (nine rooms), High at 1920 × 1080 with VSync 1 and a target of 120. The [signal tour](../TESTING.md#kessel-coast-and-native-player) samples the avenue before taking the wheel and the market afterwards. Each 20 s observation follows its own four-second sample. The paired graphics trials ran individually without a launcher, caffeinate or a command-line sleep preference. No Editor test or build overlapped the tours.
+
+### Separating launch and rendering
+
+The original 7eb1583 application opened directly recorded 313 of 1,051 frames above 25 ms on the avenue and 285 of 1,110 in the market. A copy with only the new entry point recorded 0 of 2,342 and 0 of 2,199. This single comparison predates the rise in host load.
+
+[BuildMacNative](../../Assets/_Afterfall/Scripts/Editor/AfterfallEditor.cs) uses a [small application entry point](../../tools/MacPlayer.mm) to register NSAppSleepDisabled before calling PlayerMain in the same process. It leaves the preference domain on disk alone. Covered windows may use more power. The [build step](../../tools/finish-mac-player.sh) matches the executable architectures and minimum macOS version, gives this player a default of three Unity job workers and checks its ad hoc signature. The ZIP contains the app alone. The Editor and ordinary development build keep their own startup policies.
+
+The PC renderer reconstructs normals from depth for half-resolution ambient occlusion after opaque geometry. This removes its need for a depth-normals prepass. Intensity drops from 0.70 to 0.45 because the effect now covers direct light too. Medium and Ultra share this change. High uses a 2048 sun atlas, medium soft shadow filtering, three cascades out to 120 m and the URP 32-bit HDR buffer where supported. Ultra retains its 4096 atlas and four cascades. The change can soften shadow edges and reduce colour precision. Output resolution, render scale, the camera, simulation and saved data are unchanged.
+
+### Alternating runs
+
+Both controls and candidates in the graphics pairs below used the same entry code and three workers. The control was the previous graphics package rebuilt only at the application entry. GPU and geometry columns are medians of run means, P95s and per-run median counters respectively. Frame counts are sums. Use [the timing script](../../tools/geography/coast/timing.py) with `--pairs` and the logs in table order.
+
+| Street | Graphics | GPU ms | GPU P95 ms | Draws | Triangles | Frames | >16.67 ms | >25 ms | >50 ms |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| sustained avenue | Control | 5.72 | 7.74 | 1,643 | 2,396,690 | 4,170 | 114 | 48 | 4 |
+| sustained avenue | Ritmo | 5.46 | 7.12 | 1,037 | 1,613,564 | 4,704 | 23 | 0 | 0 |
+| sustained market | Control | 6.40 | 7.80 | 1,258 | 2,392,346 | 4,701 | 31 | 1 | 0 |
+| sustained market | Ritmo | 5.55 | 7.16 | 824 | 1,673,404 | 4,304 | 146 | 69 | 16 |
+
+Each cell below gives frames / GPU mean ms / worst frame ms / frames over 16.67 / over 25 / over 50. Direct2 ran from the extracted archive. DirectOpen used macOS Launch Services with no worker argument. It is separate from the pairs.
+
+| Run | Avenue | Market |
+|---|---|---|
+| base1 | 2389 / 5.08 / 13.2 / 0 / 0 / 0 | 2367 / 5.17 / 14.0 / 0 / 0 / 0 |
+| direct1 | 2347 / 4.40 / 20.1 / 9 / 0 / 0 | 2122 / 5.55 / 70.1 / 92 / 53 / 8 |
+| base2 | 1781 / 6.37 / 63.2 / 114 / 48 / 4 | 2334 / 7.64 / 26.8 / 31 / 1 / 0 |
+| direct2 | 2357 / 6.51 / 18.5 / 14 / 0 / 0 | 2182 / 5.55 / 103.3 / 54 / 16 / 8 |
+| directOpen | 2010 / 5.06 / 30.6 / 16 / 2 / 0 | 2009 / 5.08 / 30.7 / 23 / 5 / 0 |
+
+High kept its render scale at 1.0 and three cascades were reported in all candidate logs. The median of run means fell by 4.7% on the avenue and 13.3% in the market. The rendering counters fell in both pairs, but only one pair per location had both a lower mean GPU time and a lower GPU P95. The test did not demonstrate a universal GPU reduction. There were zero long-window frames over 25 ms on the candidate avenue and 69 in its two market windows. Of these, 53 came from Direct1, where the peak from LateUpdate to the next Update was 69.48 ms while GPU peaked at 9.40 ms. Direct2 had a 103.3 ms peak, with 81.56 ms between Update and LateUpdate. DirectOpen confirmed a worker count of three and recorded two frames over 25 ms on the avenue and five at the market. These are wall times, including OS scheduling. Background host load changed throughout the tests.
+
+I checked the paired avenue, front room and square views, the bookstall and the skyline at native output size or scaled previews. The house, road crossings, moving residents and market counters remain visible. Shadow contours change, particularly on the floor of 43 Pilgrim Avenue.
+
+### Native application launches
+
+I also measured a temporary build that requested precise timers only while the application was active. Its first run, Focused, had one and four frames over 25 ms. Two further Launch Services pairs used the same original graphics controls with the new entry point. Median GPU means were 5.46 → 4.89 ms on the avenue and 7.03 → 6.64 ms at the market. The market GPU P95 rose from 8.56 to 9.12 ms. These trials changed both graphics and scheduling relative to the control, and did not establish a consistent benefit from the additional activity. I left it out of the shipped application.
+
+| Run | Avenue | Market |
+|---|---|---|
+| focused | 2385 / 4.51 / 26.3 / 4 / 1 / 0 | 2355 / 4.85 / 40.5 / 13 / 4 / 0 |
+| control1 | 2309 / 5.57 / 22.7 / 6 / 0 / 0 | 2386 / 5.48 / 24.6 / 2 / 0 / 0 |
+| app1 | 1924 / 5.09 / 33.5 / 39 / 4 / 0 | 1740 / 7.49 / 17.2 / 2 / 0 / 0 |
+| control2 | 1866 / 5.36 / 27.3 / 12 / 2 / 0 | 1913 / 8.57 / 27.2 / 7 / 2 / 0 |
+| app2 | 2388 / 4.69 / 22.7 / 1 / 0 / 0 | 2272 / 5.80 / 72.4 / 39 / 5 / 1 |
+
+The last two pairs compare the actual original and final packages launched with `open -W -n`. Factory and Original used the previous unmodified app with three workers specified on the command line. Installed and Verified used the new app and its extracted ZIP with the three-worker default and no worker argument. Neither version used the previous launcher. These results include both startup and graphics changes.
+
+| Run | Avenue | Market |
+|---|---|---|
+| factory | 2393 / 5.17 / 25.2 / 1 / 1 / 0 | 2332 / 5.46 / 46.7 / 38 / 4 / 0 |
+| installed | 2347 / 5.32 / 29.2 / 32 / 1 / 0 | 2368 / 4.54 / 33.9 / 16 / 3 / 0 |
+| original | 1868 / 5.76 / 39.8 / 58 / 11 / 0 | 2360 / 4.92 / 68.0 / 8 / 5 / 2 |
+| verified | 2385 / 3.99 / 22.1 / 3 / 0 / 0 | 2394 / 3.86 / 12.5 / 0 / 0 / 0 |
+
+The last two pairs had 14.8% and 19.1% lower median GPU means on the avenue and market respectively. The GPU P95 fell by 11.6% and 14.5%. The first avenue pair went from 5.17 to 5.32 ms, so the improvement did not hold on every run. Sustained frames above 25 ms fell from 12 to 1 on the avenue and from 9 to 3 in the market. None of the 9,494 final frames exceeded 50 ms. The extracted ZIP peaked at 22.1 ms and 12.5 ms respectively. System load fell during that last run. This does not establish a hitch-free guarantee for other hardware, contention levels, camera motion or traversal between districts.
+
+### Earlier runs during concurrent system activity
+
+The first candidate used four cascades, 64-bit HDR and the same new ambient occlusion and shadow atlas. It retained Unity's choice of workers when unspecified. Three alternating pairs had median GPU means of 5.27 → 4.94 ms on the avenue and 7.87 → 7.90 ms at the market. This was insufficient to establish a consistent GPU improvement. The separate stress run preceded the pairs. Defaults used Launch Services without a worker argument.
+
+| Run | Avenue | Market |
+|---|---|---|
+| stress | 2052 / 7.10 / 22.0 / 3 / 0 / 0 | 2068 / 7.99 / 17.2 / 7 / 0 / 0 |
+| stock | 2149 / 4.72 / 40.2 / 36 / 4 / 0 | 2104 / 4.96 / 142.5 / 34 / 18 / 10 |
+| first | 1463 / 5.24 / 251.9 / 281 / 84 / 11 | 2113 / 8.17 / 18.0 / 4 / 0 / 0 |
+| old | 1900 / 5.27 / 83.1 / 72 / 18 / 2 | 2088 / 8.29 / 32.9 / 10 / 2 / 0 |
+| second | 1989 / 4.33 / 46.9 / 32 / 18 / 0 | 2229 / 3.56 / 229.2 / 12 / 7 / 3 |
+| previous | 2244 / 5.37 / 17.8 / 4 / 0 / 0 | 2275 / 7.87 / 32.3 / 8 / 1 / 0 |
+| shipped | 2093 / 4.94 / 66.4 / 23 / 3 / 1 | 2009 / 7.90 / 32.6 / 8 / 1 / 0 |
+| defaults | 1900 / 4.65 / 82.8 / 181 / 65 / 10 | 2172 / 5.40 / 44.8 / 80 / 39 / 0 |
+
+The host was also running other workloads. First recorded a 251.9 ms avenue frame, 243 managed collections and a 239.47 ms peak between Update and LateUpdate. Second recorded a 229.2 ms market frame, a 214.03 ms peak between those callbacks and a peak GPU time of 11.38 ms. It also had 18 avenue frames over 25 ms despite zero managed collections there. These measurements do not identify a single cause. No observations were trimmed. Run-to-run comparisons under different system loads cannot separate host scheduling, GPU frequency and game costs.
+
+### Validation and shutdown
+
+530 .NET and 35 coastal EditMode tests passed. The first Play Mode run failed on the second Tab in the strategic camera test. Press and release had been queued in one update. The test now leaves the key down across a frame and still requires both view changes and positions. Two consecutive 32/32 Play Mode runs passed. No player code changed for this test.
+
+The first and second build sessions recorded one and two Mono notices respectively. The coastal EditMode run had one and each of the three Play Mode sessions had three. All 24 native player tours ended with zero reported errors, premature thread finalization notices or temporary allocator warnings. The local signatures, archive checksums and extracted applications were checked. Both architectures were linked. The Mac used for execution was Apple Silicon.
+
+Two package-free Editor runs with the default and explicit preemptive suspend settings returned zero and each printed one premature finalization notice. Two other isolated suspend modes (hybrid and cooperative) aborted on an internal mini-trampolines.c assertion. Neither was used by the game. A fresh Editor-only control waited for Resources.UnloadUnusedAssets, managed collection, pending finalizers and two seconds of idle updates before requesting a clean exit. Both cold and warm runs exited with status zero and still reported the notice after the idle marker. The [empty project control](../../tools/check-unity-exit.sh) and the [earlier thread identification](#macos-editor-shutdown) are independent of game scripts. No mandatory collection, engine changes or console filters were added to the project.
+
 ## Northbridge street rendering and market stalls
 
 December 20–21, 2026. macOS arm64, Apple M2 Max, Metal, Unity 6000.3.28f1 IL2CPP at 1920 × 1080 with vertical sync and three player workers. The [signal tour](../TESTING.md#kessel-coast-and-native-player) used Survival, coast3 seed 20261107, the nine-room house at 43 Pilgrim Avenue and the same camera placements. Each four-second sample precedes a separate 20-second observation. The avenue precedes the traffic handover. The market follows it. Keep the two durations separate because the extra time changes the traffic clock.

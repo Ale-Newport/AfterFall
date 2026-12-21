@@ -1,5 +1,15 @@
 # Progress log
 
+## December 21, 2026 · Direct macOS startup and Northbridge frame times
+
+The universal IL2CPP player starts directly with a process-local App Nap preference and defaults to three Unity job workers. The Mac ZIP contains the signed application alone. Depth-based ambient occlusion after opaque geometry and an updated High profile reduce geometry and shadow work at full render scale.
+
+Two alternating pairs on the M2 Max reduced median GPU means by 4.7% on the avenue and 13.3% in the market. The new profile had zero frames over 25 ms in the two 20-second avenue observations, and 69 in the market. The mean and P95 did not improve in every pair. [Detailed measurements](performance/BENCHMARKS.md#northbridge-native-startup-and-gpu-time) retain the earlier trials, differing system load and direct launch results.
+
+Two more alternating pairs using macOS Launch Services compared the unmodified Plaza app to the installed Ritmo application and its extracted ZIP. Median GPU means fell by 14.8% and 19.1%. Four of 9,494 measured frames exceeded 25 ms, down from 21 of 8,953. None exceeded 50 ms. The last ZIP run coincided with falling system load.
+
+530 simulation tests, 35 coastal EditMode tests and two repeat runs of 32 Play Mode tests passed after separating key-down and key-up in the intermittent tactical camera test. Native shutdown was clean. The pinned Editor still emits a Mono notice in a package-free project after explicitly completing resource unload and pending finalizers.
+
 ## December 21, 2026 · Northbridge market and avenue rendering
 
 Street furnishings share facade detail cells and retain crossings and awnings at distance. Flat surfaces avoid unused texture projections. Ambient occlusion on the PC renderer uses half-width and half-height input. Distant sector changes no longer force a local map upload. The package now includes an optional [Mac launcher](../tools/Jugar.command) to reduce late frames when other windows cover the game.

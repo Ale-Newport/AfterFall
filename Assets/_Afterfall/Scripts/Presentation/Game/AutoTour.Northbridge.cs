@@ -357,6 +357,7 @@ namespace Afterfall.Presentation
             camera.transform.position = target + new Vector3(0, 2.1f, -16);
             camera.transform.LookAt(target + new Vector3(0, 16, 78));
             yield return Seconds(2);
+            LogRendering();
             yield return Capture("high_street");
             yield return MeasureFrames("Northbridge central avenue", 4f);
             bool sustained = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cadence") >= 0;

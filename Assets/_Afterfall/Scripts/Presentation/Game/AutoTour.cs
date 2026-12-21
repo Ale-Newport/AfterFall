@@ -1448,7 +1448,8 @@ namespace Afterfall.Presentation
             object Prop(string name) => rp?.GetType().GetProperty(name)?.GetValue(rp);
             Light sun = RenderSettings.sun;
             Line($"Quality '{QualitySettings.names[QualitySettings.GetQualityLevel()]}', pipeline '{rp?.name}', main light shadows {Prop("supportsMainLightShadows")}, " +
-                 $"shadow distance {Prop("shadowDistance")}, cascades {Prop("shadowCascadeCount")}");
+                 $"shadow distance {Prop("shadowDistance")}, cascades {Prop("shadowCascadeCount")}, atlas {Prop("mainLightShadowmapResolution")}, " +
+                 $"render scale {Prop("renderScale")}, VSync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}");
             Line(sun == null ? "No RenderSettings.sun" : $"Sun: enabled {sun.enabled}, intensity {sun.intensity:0.00}, shadows {sun.shadows}, rotation {sun.transform.eulerAngles}");
         }
 

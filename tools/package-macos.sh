@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packages the macOS player (Builds/macOS/AFTERFALL.app) as a zip with a SHA-256 checksum.
-# Build it first with: tools/run-unity-checks.sh build tour
+# Use BuildMacNative for the IL2CPP release and its built-in Mac entry point. See docs/TESTING.md.
 # Usage: tools/package-macos.sh <version-tag> [--upload]
 #   --upload attaches both files to the existing GitHub Release for <version-tag> (needs gh).
 set -euo pipefail
@@ -14,8 +14,6 @@ zip="Builds/AFTERFALL-${tag}-macOS-universal.zip"
 rm -f "$zip" "$zip.sha256"
 # ditto keeps the bundle's symlinks, permissions and code signature intact.
 ditto -c -k --sequesterRsrc --keepParent "$app" "$zip"
-# Keep the optional launcher beside the signed bundle, never inside it.
-/usr/bin/zip -qj "$zip" tools/Jugar.command
 (cd Builds && shasum -a 256 "$(basename "$zip")" > "$(basename "$zip").sha256")
 ls -lh "$zip"
 cat "$zip.sha256"

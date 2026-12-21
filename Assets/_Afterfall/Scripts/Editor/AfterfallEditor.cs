@@ -192,7 +192,7 @@ namespace Afterfall.EditorTools
             try
             {
                 PlayerSettings.SetScriptingBackend(target, ScriptingImplementation.IL2CPP);
-                BuildMacOS();
+                Build(BuildTarget.StandaloneOSX, "Builds/macOS/AFTERFALL.app", nativeEntry: true);
             }
             finally { PlayerSettings.SetScriptingBackend(target, previous); }
         }
@@ -205,7 +205,7 @@ namespace Afterfall.EditorTools
         [MenuItem("AFTERFALL/Build/Windows (64-bit)", priority = 81)]
         public static void BuildWindowsMenu() => BuildWindows();
 
-        private static void Build(BuildTarget target, string path, BuildOptions flags = BuildOptions.None)
+        private static void Build(BuildTarget target, string path, BuildOptions flags = BuildOptions.None, bool nativeEntry = false)
         {
             ProjectBootstrap.EnsureSceneInBuildSettings();
             if (!AfterfallMenu.ValidateContent(true))
@@ -228,6 +228,27 @@ namespace Afterfall.EditorTools
                 Fail($"Build failed: {report.summary.result}, {report.summary.totalErrors} error(s).");
                 return;
             }
+#if UNITY_EDITOR_OSX
+            if (nativeEntry)
+            {
+                var start = new ProcessStartInfo("/bin/bash", "tools/finish-mac-player.sh")
+                {
+                    WorkingDirectory = Path.GetDirectoryName(Application.dataPath),
+                    UseShellExecute = false,
+                    RedirectStandardError = true
+                };
+                start.EnvironmentVariables["AFTERFALL_MAC_APP"] = Path.GetFullPath(path);
+                using var finish = Process.Start(start);
+                string output = finish.StandardError.ReadToEnd();
+                finish.WaitForExit();
+                if (finish.ExitCode != 0)
+                {
+                    Fail($"Native macOS entry point failed ({finish.ExitCode}): {output}");
+                    return;
+                }
+                Debug.Log("[Afterfall] Native macOS entry point linked and signature verified.");
+            }
+#endif
             Debug.Log($"[Afterfall] Build succeeded: {path} ({report.summary.totalSize / (1024 * 1024)} MB, {report.summary.totalTime.TotalSeconds:0}s).");
         }
 

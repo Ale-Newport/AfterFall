@@ -666,11 +666,16 @@ namespace Afterfall.Tests.PlayMode
         {
             yield return StartGame(4323);
             GameController gc = Game;
-            PressAndRelease(_keyboard.tabKey);
+            // Keep each key down through an input update, as in the movement test.
+            Press(_keyboard.tabKey);
+            yield return null;
+            Release(_keyboard.tabKey);
             yield return new WaitForSeconds(1.5f);
             Assert.IsTrue(gc.CameraRig.TacticalActive);
             Assert.Greater(Camera.main.transform.position.y, gc.Player.transform.position.y + 15f, "camera is elevated");
-            PressAndRelease(_keyboard.tabKey);
+            Press(_keyboard.tabKey);
+            yield return null;
+            Release(_keyboard.tabKey);
             yield return new WaitForSeconds(1.5f);
             Assert.IsFalse(gc.CameraRig.TacticalActive);
             Assert.Less(Vector3.Distance(Camera.main.transform.position, gc.Player.transform.position), 12f, "back behind the survivor");
