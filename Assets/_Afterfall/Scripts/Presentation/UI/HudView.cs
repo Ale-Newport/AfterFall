@@ -14,6 +14,8 @@ namespace Afterfall.Presentation.UI
     public sealed class HudView
     {
         private readonly UiManager _ui;
+        private Inventory _iconInventory;
+        private int _iconVersion;
         private readonly GameController _gc;
         private readonly Bar _health, _stamina, _hunger, _thirst, _warmth;
         private readonly Label _carry, _equipped, _clock, _prompt, _mode, _warnings, _craftLabel, _placeTitle, _placeReasons, _caption, _vehicle;
@@ -103,7 +105,18 @@ namespace Afterfall.Presentation.UI
                 _equippedShown = eq?.Id ?? "";
                 _equippedIcon.style.backgroundImage = new StyleBackground(eq != null ? ItemIcons.Get(eq) : ItemIcons.Glyph("hand"));
             }
-            // Icons are drawn on a worker thread at the start of a game; upload the finished ones a few per frame.
+            // Avoid rasterising the entire catalogue while the player is exploring.
+            Inventory pack = p.Inventory;
+            if (_iconInventory != pack || _iconVersion != pack.Version)
+            {
+                _iconInventory = pack;
+                _iconVersion = pack.Version;
+                for (int i = 0; i < pack.SlotCount; i++)
+                {
+                    ItemStack stack = pack.GetSlot(i);
+                    if (!stack.IsEmpty && items.TryGet(stack.ItemId, out var def)) ItemIcons.Request(items, def);
+                }
+            }
             ItemIcons.WarmUp(items, 4);
 
             bool tactical = _gc.CameraRig.TacticalActive;

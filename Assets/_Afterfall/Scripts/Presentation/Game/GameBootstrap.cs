@@ -17,6 +17,17 @@ namespace Afterfall.Presentation
     public sealed class GameBootstrap : MonoBehaviour
     {
         private GameController _game;
+        private readonly GameRenderScale _renderScale = new GameRenderScale();
+        internal float RenderScaleFactor => _renderScale.Factor;
+        internal bool FixedTourScale { get; set; }
+        internal bool AdaptiveScaleActive => _renderScale.Active;
+
+#if AFTERFALL_URP && UNITY_STANDALONE_OSX && !UNITY_EDITOR
+        private void LateUpdate()
+        {
+            _renderScale.Update(_game != null && _game.Running && Settings.AdaptiveScale && !FixedTourScale);
+        }
+#endif
 
         public AppSettings Settings { get; private set; }
         public GameInput Input { get; private set; }
@@ -36,6 +47,13 @@ namespace Afterfall.Presentation
         {
 #if UNITY_EDITOR
             UnityEditor.AssemblyReloadEvents.beforeAssemblyReload += FinishBackgroundWork;
+#endif
+#if UNITY_STANDALONE_OSX && ENABLE_IL2CPP && !UNITY_EDITOR
+            // Leave room for the render thread on a busy Mac. Keep incremental
+            // collection enabled and respect any smaller per-slice limit.
+            if (UnityEngine.Scripting.GarbageCollector.isIncremental &&
+                UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds > 1000000UL)
+                UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds = 1000000UL;
 #endif
             Application.targetFrameRate = 120;
             QualitySettings.vSyncCount = 1;
@@ -140,6 +158,7 @@ namespace Afterfall.Presentation
         private void EndGame()
         {
             if (_game == null) return;
+            _renderScale.Restore();
             Ui.DetachGame();
             _game.FinishBackgroundWork();
             Destroy(_game.gameObject);
@@ -153,7 +172,12 @@ namespace Afterfall.Presentation
         private void ApplyQuality()
         {
             int level = System.Array.IndexOf(QualitySettings.names, Settings.GraphicsQuality);
-            if (level >= 0 && level != QualitySettings.GetQualityLevel()) QualitySettings.SetQualityLevel(level, true);
+            if (!Settings.AdaptiveScale) _renderScale.Restore();
+            if (level >= 0 && level != QualitySettings.GetQualityLevel())
+            {
+                _renderScale.Restore();
+                QualitySettings.SetQualityLevel(level, true);
+            }
         }
 
         public void ApplySettings()
@@ -179,6 +203,7 @@ namespace Afterfall.Presentation
 
         private void FinishBackgroundWork()
         {
+            _renderScale.Restore();
             // A new game or load can still be waiting for its first frame.
             StopAllCoroutines();
             if (_game != null) _game.FinishBackgroundWork();

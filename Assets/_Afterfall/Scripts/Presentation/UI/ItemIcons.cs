@@ -19,7 +19,8 @@ namespace Afterfall.Presentation.UI
         private static readonly Dictionary<string, Texture2D> Cache = new Dictionary<string, Texture2D>();
         private static readonly Dictionary<string, Texture2D> Glyphs = new Dictionary<string, Texture2D>();
         // Only one batch can be in flight, even across rapid changes of session or catalogue.
-        private const int BatchSize = 12;
+        private const int BatchSize = 4;
+        private static readonly HashSet<string> Requested = new HashSet<string>();
         private static readonly Queue<ItemDefinition> Pending = new Queue<ItemDefinition>();
         private static Task<List<KeyValuePair<string, byte[]>>> _batch;
 
@@ -27,6 +28,9 @@ namespace Afterfall.Presentation.UI
         {
             Task running = _batch;
             _batch = null;
+            _batchCatalog = _warmCatalog = null;
+            Pending.Clear();
+            Requested.Clear();
             return running ?? Task.CompletedTask;
         }
         private static ItemCatalog _batchCatalog;
@@ -52,32 +56,47 @@ namespace Afterfall.Presentation.UI
         public static Texture2D Get(ItemCatalog catalog, string itemId) =>
             catalog != null && catalog.TryGet(itemId, out ItemDefinition def) ? Get(def) : null;
 
-        /// <summary>
-        /// Prepares every icon of <paramref name="catalog"/> without stalling the game: the first call starts
-        /// a background task that rasterises them (<see cref="IconCanvas"/> is plain C#), and every call turns
-        /// up to <paramref name="uploadsPerFrame"/> finished pixel buffers into textures. The HUD calls it each
-        /// frame, so the backpack and crafting windows open with all icons ready.
-        /// </summary>
+        private static void SelectCatalog(ItemCatalog catalog)
+        {
+            if (_warmCatalog == catalog) return;
+            _warmCatalog = catalog;
+            Pending.Clear();
+            Requested.Clear();
+        }
+
+        // All queue and cache access stays on the main thread. The worker only
+        // sees a snapshot of definitions, never the live inventory or UI.
+        internal static void Request(ItemCatalog catalog, ItemDefinition def)
+        {
+            SelectCatalog(catalog);
+            if (def != null && !IsReady(def) && Requested.Add(def.Id)) Pending.Enqueue(def);
+        }
+
+        /// <summary>Drain icon requests and upload the finished pixels a few at a time.</summary>
         public static void WarmUp(ItemCatalog catalog, int uploadsPerFrame)
         {
             if (catalog == null || uploadsPerFrame <= 0) return;
-            if (_warmCatalog != catalog)
-            {
-                _warmCatalog = catalog;
-                Pending.Clear();
-                foreach (ItemDefinition def in catalog.All)
-                    if (def != null && !IsReady(def)) Pending.Enqueue(def);
-            }
+            SelectCatalog(catalog);
             if (_batch != null)
             {
                 if (!_batch.IsCompleted) return;
-                if (_batch.IsFaulted) Debug.LogWarning("Item icon warm-up stopped: " + _batch.Exception.GetBaseException().Message);
+                if (_batch.IsFaulted)
+                {
+                    Debug.LogWarning("Item icon warm-up stopped: " + _batch.Exception.GetBaseException().Message);
+                    // Let visible rows retry their requests after a failed batch.
+                    if (_batchCatalog == catalog)
+                    {
+                        Requested.Clear();
+                        foreach (var queued in Pending) Requested.Add(queued.Id);
+                    }
+                }
                 else if (_batchCatalog == catalog && !_batch.IsCanceled)
                 {
                     var pixels = _batch.Result;
                     for (int i = 0; i < uploadsPerFrame && _uploaded < pixels.Count; i++)
                     {
                         var done = pixels[_uploaded++];
+                        Requested.Remove(done.Key);
                         if (Cache.TryGetValue(done.Key, out Texture2D t) && t != null) continue;
                         Cache[done.Key] = ToTexture(done.Value, ItemIconArt.DefaultSize, "icon " + done.Key);
                     }
@@ -92,6 +111,7 @@ namespace Afterfall.Presentation.UI
             {
                 var def = Pending.Dequeue();
                 if (!IsReady(def)) jobs.Add(def);
+                else Requested.Remove(def.Id);
             }
             if (jobs.Count == 0) return;
             _uploaded = 0;

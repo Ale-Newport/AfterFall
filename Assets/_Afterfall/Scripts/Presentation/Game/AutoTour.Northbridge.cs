@@ -354,13 +354,19 @@ namespace Afterfall.Presentation
             camera.transform.LookAt(target + Vector3.up * 15);
             yield return Seconds(2);
             yield return Capture("northbridge");
+            string[] timingArgs = System.Environment.GetCommandLineArgs();
+            bool sustained = System.Array.IndexOf(timingArgs, "-afterfall-tour-cadence") >= 0;
+            if (sustained && System.Array.IndexOf(timingArgs, "-afterfall-tour-uncapped") >= 0)
+            {
+                QualitySettings.vSyncCount = 0;
+                Application.targetFrameRate = -1;
+            }
             camera.transform.position = target + new Vector3(0, 2.1f, -16);
             camera.transform.LookAt(target + new Vector3(0, 16, 78));
             yield return Seconds(2);
             LogRendering();
             yield return Capture("high_street");
             yield return MeasureFrames("Northbridge central avenue", 4f);
-            bool sustained = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-cadence") >= 0;
             if (sustained) yield return MeasureFrames("sustained avenue", 20f);
             if (world.Settings.HasHillside())
             {

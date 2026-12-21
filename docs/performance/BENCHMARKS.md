@@ -1,5 +1,151 @@
 # Reconstruction benchmarks
 
+## Northbridge under CPU load
+
+December 21, 2026. macOS arm64, Apple M2 Max with 12 logical CPUs, Metal and Unity 6000.3.28f1. Each native IL2CPP release ran independently via Launch Services with three Unity job workers. No launcher, extra power assertion, Editor test or compilation ran alongside the comparison. The normal profile is High at 1920 × 1080 with VSync 1, a target of 120, render scale 1, three sun shadow cascades, a 2048 atlas and a 120 m shadow distance. The display can limit throughput. Uncapped and 4K checks are separate.
+
+Each fresh Survival session used coast3 seed 20261107 and the same player, beginning at 43 Pilgrim Avenue in Gullhaven, nine rooms. Each timed view follows a four-second sample on the [signal tour](../TESTING.md#kessel-coast-and-native-player). The 20 s sustained avenue observation precedes the vehicle handover and the 20 s market observation follows it. Traffic and pedestrians remain live. Each loaded run added eight CPU tasks during the tour. Background work from outside the test varied considerably.
+
+Times are in milliseconds. Load gives the rounded range of one-minute system load averages sampled across the whole run, including unrelated work. Wall percentiles use Update intervals. CPU and main thread are Unity timing means. The GPU columns use the mean, P95 and maximum of positive GPU timings. Draw calls and triangles are medians of available positive readings. GC gives the change in the collection counter. Unity MiB and texture MiB are end readings and can overlap. Main thread allocation and graphics driver bytes were unavailable. For pairs, each run receives equal weight when computing medians. Counts above each budget are sums across the runs.
+
+### Final release and matched controls
+
+The Mac player can temporarily reduce the internal 3D resolution of the High preset to 85% and then 75% per axis. The Settings toggle defaults to on. The game restores the original scale when the player disables it, leaves gameplay or changes quality. The output window, controls and saved world do not change. At the lowest step a 1920 × 1080 window draws the scene at about 1440 × 810. This trades detail for headroom. It can also introduce a render target resize at a transition.
+
+Each window of 45 valid GPU timings needs at least 12 samples above 16 ms and eight wall frames above 16.67 ms to step down. Recovery requires six windows per step with at least 40 samples below 10.5 ms, at most one GPU miss and at most two wall misses each. Ninety consecutive missing readings reset the scale. The [stress script](../../tools/geography/coast/stress.py) accepts `--fixed-scale` to disable the controller for one run only.
+
+Two alternating pairs compare the final release with itself, automatic first and forced full resolution second. Both have eight extra CPU tasks. Auto2 is the extracted ZIP. Normal2 has no added CPU tasks. Free2 has eight and was measured without VSync or a target frame rate. The final player reported focus and full resolution in every frame of these sustained windows. The step-down path was verified with synthetic frame timings in Play Mode. It was never triggered during these observations.
+
+| Run | Load | Frames | Mean | P50 | P95 | P99 | Peak | >16.67 | >25 | >50 | CPU | Main | GPU | GPU P95 | GPU max | Draws | Triangles | GC | Unity MiB | Texture MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| auto1 avenue | 114–155 | 2226 | 9.0 | 8.4 | 11.1 | 27.9 | 43.7 | 64 | 44 | 0 | 8.98 | 6.24 | 5.49 | 7.12 | 9.88 | 1016 | 1537359 | 1 | 363 | 201 |
+| auto1 market | 114–155 | 2181 | 9.2 | 8.4 | 13.7 | 28.1 | 47.6 | 83 | 46 | 0 | 9.17 | 6.43 | 7.91 | 9.59 | 14.19 | 810 | 1551300 | 0 | 374 | 201 |
+| fixed1 avenue | 84–130 | 2042 | 9.8 | 8.5 | 13.2 | 26.0 | 60.0 | 73 | 26 | 1 | 9.79 | 7.11 | 5.13 | 7.24 | 9.55 | 1014 | 1488602 | 1 | 363 | 201 |
+| fixed1 market | 84–130 | 2056 | 9.7 | 8.5 | 13.4 | 27.7 | 72.3 | 80 | 30 | 1 | 9.71 | 6.23 | 5.40 | 7.32 | 9.90 | 806 | 1553784 | 1 | 374 | 201 |
+| auto2 avenue | 99–132 | 2182 | 9.2 | 8.4 | 13.1 | 29.4 | 40.3 | 84 | 48 | 0 | 9.17 | 6.91 | 5.50 | 7.26 | 10.52 | 1014 | 1546019 | 0 | 364 | 201 |
+| auto2 market | 99–132 | 2175 | 9.2 | 8.4 | 12.5 | 30.1 | 56.7 | 81 | 56 | 2 | 9.19 | 7.03 | 5.68 | 7.21 | 9.60 | 804 | 1551924 | 1 | 369 | 201 |
+| fixed2 avenue | 97–148 | 2098 | 9.5 | 8.4 | 15.7 | 33.3 | 72.9 | 97 | 61 | 6 | 9.52 | 8.37 | 5.08 | 7.06 | 9.19 | 1016 | 1545995 | 1 | 363 | 201 |
+| fixed2 market | 97–148 | 2155 | 9.3 | 8.4 | 12.4 | 29.1 | 62.4 | 84 | 53 | 2 | 9.28 | 8.35 | 5.16 | 7.11 | 9.35 | 807 | 1551316 | 1 | 374 | 201 |
+| normal2 avenue | 36–143 | 1933 | 10.3 | 8.6 | 15.4 | 29.6 | 58.8 | 91 | 51 | 1 | 10.34 | 5.89 | 6.63 | 9.31 | 11.84 | 1014 | 1546019 | 0 | 364 | 201 |
+| normal2 market | 36–143 | 1998 | 10.0 | 8.5 | 15.6 | 30.0 | 50.5 | 97 | 57 | 1 | 10.01 | 5.51 | 8.15 | 9.84 | 13.05 | 804 | 1552804 | 0 | 369 | 201 |
+| free2 avenue | 32–63 | 6388 | 3.1 | 2.7 | 5.4 | 8.8 | 34.0 | 8 | 2 | 0 | 3.13 | 2.95 | 2.80 | 4.70 | 8.94 | 1016 | 1537359 | 1 | 363 | 201 |
+| free2 market | 32–63 | 6361 | 3.1 | 2.8 | 5.1 | 8.7 | 25.5 | 31 | 1 | 0 | 3.14 | 3.01 | 2.79 | 3.39 | 8.29 | 806 | 1551316 | 1 | 374 | 201 |
+
+The following comparison goes from fixed to automatic at normal pacing.
+
+| Street | Median GPU mean (ms) | Median GPU P95 (ms) | Lower mean and P95 | Frames | >16.67 ms | >25 ms | >50 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sustained avenue | 5.11 → 5.50 | 7.15 → 7.19 | 0/2 | 4140 → 4408 | 170 → 148 | 87 → 92 | 7 → 0 |
+| sustained market | 5.28 → 6.79 | 7.21 → 8.40 | 0/2 | 4211 → 4356 | 164 → 164 | 83 → 102 | 3 → 2 |
+
+The two automatic runs yielded 8,764 measured frames. 312 exceeded 16.67 ms, 194 exceeded 25 ms and two exceeded 50 ms. The longest took 56.7 ms. The fixed controls yielded 8,351 frames with 334, 170 and ten above those thresholds. Both modes stayed at full scale. The differences therefore cannot be attributed to rendering fewer pixels. The avenue GPU means were similar across the automatic runs. The market means varied by 2.23 ms. Neither GPU stability under all loads nor hitch-free delivery has been established.
+
+All 194 automatic intervals above 25 ms spent more than half the time after LateUpdate. None coincided with either a collection counter change or 2 ms of recorded scenery integration. The positive GPU samples peaked at 14.19 ms in those four windows. These counters do not pinpoint the remaining waits. Coastal load to playable state took 1.0 seconds on each automatic run. This excludes application startup. No extended soak was performed.
+
+Three of 12,749 frames in free2 exceeded 25 ms and none exceeded 50 ms. The previous uncapped build recorded 317 above 25 ms including 291 on the avenue. Neither employed a reduced resolution in these windows. Different host loads and the earlier result preclude crediting the controller or recommending a blanket change to synchronization.
+
+### Separate 3840 × 2160 check and interrupted control
+
+One final player run completed the same route at 3840 × 2160 with eight added CPU tasks, full scale throughout both timed windows and normal pacing. It is excluded from all 1080p comparisons.
+
+| Run | Load | Frames | Mean | P50 | P95 | P99 | Peak | >16.67 | >25 | >50 | CPU | Main | GPU | GPU P95 | GPU max | Draws | Triangles | GC | Unity MiB | Texture MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| large avenue | 28–52 | 2386 | 8.4 | 8.3 | 9.1 | 9.5 | 33.8 | 4 | 2 | 0 | 8.38 | 5.36 | 6.75 | 7.32 | 8.36 | 1017 | 1545995 | 0 | 366 | 201 |
+| large market | 28–52 | 2375 | 8.4 | 8.3 | 9.1 | 10.8 | 35.6 | 6 | 6 | 0 | 8.42 | 5.55 | 7.46 | 8.13 | 9.74 | 849 | 1569208 | 1 | 371 | 201 |
+
+A second 4K run requested fixed scale. Its log reported loss of the WindowServer connection after starting a new game, before either timed view. macOS later recorded a watchdog panic after 120 seconds without a successful WindowServer check-in. This sequence does not establish a cause. No more load runs were launched. The earlier CPU usage diagnostic for the uncapped player recorded no action. The script now releases its CPU tasks on a logged WindowServer disconnect, loss of log progress, driver exit or workload expiration. These checks were replayed against saved logs with mocked processes.
+
+### Rendering and streaming trials
+
+The first three pairs compare Ritmo at fb59b0c (old1–3) with the rendering, loading and collection changes alone (new1–3). Small street furniture and shelters now share local 128 m facade cells. Close geometry switches to the distant representation at a relative screen height of 0.98, up from 0.86. Crossings, lampposts and market awnings retain distant meshes. Tiny elements can disappear sooner. Terrain with extra urban layers uses the baked colour map beyond 128 m instead of 240 m. Rural terrain keeps the original distance. Bloom starts at quarter resolution in the shared volume. Distant pavement and light halos can appear softer.
+
+The sky rig binds colour setters once. It corrects the missing initial sky reflection capture and spreads probe work across frames. The Mac IL2CPP player limits the incremental collection slice to 1 ms. After a wall frame above 16.67 ms, ordinary play halves the scenery integration budget and admits new city work only when there is no active city job. The threshold to defer scenery falls from 1.5 to 0.6 ms. Jobs in progress continue and deferral still alternates to preserve progress. Initial loads and awaited travel retain their normal budgets. These are scheduling targets. Individual engine operations can run longer. No save keys, generated entities or simulation rules change.
+
+| Run | Load | Frames | Mean | P50 | P95 | P99 | Peak | >16.67 | >25 | >50 | CPU | Main | GPU | GPU P95 | GPU max | Draws | Triangles | GC | Unity MiB | Texture MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| old1 avenue | 81–183 | 1880 | 10.6 | 8.5 | 21.0 | 46.4 | 95.5 | 146 | 48 | 13 | 10.69 | 8.81 | 4.93 | 7.18 | 11.50 | 1032 | 1602341 | 223 | 368 | 493 |
+| old1 market | 81–183 | 2023 | 9.9 | 8.4 | 14.6 | 46.0 | 77.3 | 85 | 47 | 17 | 9.88 | 8.46 | 4.90 | 6.97 | 10.36 | 819 | 1671860 | 0 | 373 | 493 |
+| new1 avenue | 186–246 | 1970 | 10.2 | 8.4 | 21.5 | 41.5 | 101.4 | 134 | 70 | 8 | 10.15 | 6.91 | 5.33 | 7.21 | 9.54 | 1021 | 1547907 | 186 | 372 | 493 |
+| new1 market | 186–246 | 2056 | 9.7 | 8.4 | 15.8 | 37.5 | 76.0 | 91 | 61 | 8 | 9.73 | 6.66 | 5.59 | 7.19 | 8.34 | 808 | 1552804 | 0 | 377 | 493 |
+| old2 avenue | 173–237 | 1851 | 10.8 | 8.5 | 21.4 | 43.0 | 76.9 | 132 | 60 | 10 | 10.81 | 6.87 | 5.44 | 7.38 | 10.06 | 1035 | 1616519 | 203 | 367 | 493 |
+| old2 market | 173–237 | 1953 | 10.2 | 8.5 | 15.5 | 46.3 | 87.5 | 91 | 54 | 13 | 10.25 | 6.22 | 5.67 | 7.41 | 10.32 | 821 | 1673976 | 1 | 373 | 493 |
+| new2 avenue | 198–265 | 1775 | 11.3 | 8.6 | 21.8 | 49.2 | 142.4 | 146 | 63 | 16 | 11.27 | 9.06 | 4.77 | 6.99 | 8.32 | 1016 | 1545995 | 217 | 367 | 493 |
+| new2 market | 198–265 | 1971 | 10.1 | 8.5 | 14.2 | 45.4 | 112.7 | 75 | 40 | 17 | 10.14 | 8.44 | 4.79 | 6.79 | 8.46 | 806 | 1551316 | 0 | 377 | 493 |
+| old3 avenue | 201–233 | 1663 | 12.0 | 11.5 | 21.0 | 50.3 | 90.8 | 126 | 53 | 17 | 12.07 | 8.39 | 5.24 | 7.44 | 9.69 | 1037 | 1616519 | 215 | 367 | 493 |
+| old3 market | 201–233 | 2005 | 10.0 | 8.5 | 13.4 | 30.1 | 78.4 | 58 | 24 | 5 | 10.01 | 7.07 | 4.75 | 7.26 | 9.16 | 824 | 1671860 | 1 | 377 | 493 |
+| new3 avenue | 196–257 | 2102 | 9.5 | 8.5 | 14.0 | 19.9 | 32.8 | 40 | 4 | 0 | 9.51 | 7.78 | 4.03 | 6.89 | 10.45 | 1016 | 1546019 | 163 | 372 | 493 |
+| new3 market | 196–257 | 2102 | 9.5 | 8.7 | 13.6 | 16.2 | 20.7 | 11 | 0 | 0 | 9.51 | 7.75 | 3.90 | 6.34 | 9.28 | 987 | 1634048 | 1 | 378 | 493 |
+
+| Street | Median GPU mean (ms) | Median GPU P95 (ms) | Lower mean and P95 | Frames | >16.67 ms | >25 ms | >50 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sustained avenue | 5.24 → 4.77 | 7.38 → 6.99 | 2/3 | 5394 → 5847 | 404 → 320 | 161 → 137 | 40 → 24 |
+| sustained market | 4.90 → 4.79 | 7.26 → 6.79 | 2/3 | 5981 → 6129 | 234 → 177 | 125 → 101 | 35 → 25 |
+
+Median GPU means fell by 9.0% on the avenue and 2.2% in the market. The GPU P95s fell by 5.3% and 6.5%. Both measures improved in two of three pairs at each location. Median triangle counts fell by 4.4% and 7.1%. Across the two streets there were 238 frames over 25 ms out of 11,976 versus 286 of 11,375. The first pair regressed at 25 ms and the second new avenue run included a 142.4 ms frame.
+
+### Preparing icons on demand
+
+The next build also removed the full 3,506-item icon warm-up during exploration. The HUD queues carried items when the backpack changes. The recipe list requests icons around the visible rows. Batches of four are drawn on a worker and textures are created on the main thread. The existing direct path still handles items needed immediately. Scrolling to a new recipe may briefly show the label before its image arrives.
+
+The next three comparisons reversed the launch order. Each fixed-scale candidate (fresh1–3) ran immediately before Ritmo (old4–6). All six candidate observations reported focus on every frame. Earlier builds lack the focus counter. Normal added no CPU tasks and free added eight and removed the display cap. These two observations are excluded from paired results. Table rows follow execution order. Arrows below go from Ritmo to the candidate.
+
+| Run | Load | Frames | Mean | P50 | P95 | P99 | Peak | >16.67 | >25 | >50 | CPU | Main | GPU | GPU P95 | GPU max | Draws | Triangles | GC | Unity MiB | Texture MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| fresh1 avenue | 17–154 | 2180 | 9.2 | 8.4 | 15.7 | 16.6 | 20.2 | 17 | 0 | 0 | 9.17 | 7.60 | 6.45 | 8.84 | 11.80 | 1018 | 1546019 | 1 | 363 | 201 |
+| fresh1 market | 17–154 | 2055 | 9.7 | 8.7 | 15.4 | 16.3 | 17.9 | 12 | 0 | 0 | 9.74 | 7.96 | 7.76 | 9.36 | 12.92 | 808 | 1552804 | 1 | 374 | 201 |
+| old4 avenue | 121–228 | 1080 | 18.5 | 16.2 | 37.9 | 60.0 | 102.2 | 455 | 195 | 27 | 18.55 | 9.71 | 24.90 | 39.43 | 69.99 | 1038 | 1616519 | 171 | 367 | 493 |
+| old4 market | 121–228 | 1059 | 18.8 | 16.3 | 35.0 | 78.4 | 108.6 | 438 | 190 | 32 | 18.97 | 9.55 | 26.13 | 40.35 | 55.68 | 825 | 1672683 | 0 | 377 | 493 |
+| fresh2 avenue | 170–260 | 2034 | 9.8 | 8.4 | 16.6 | 40.0 | 92.5 | 101 | 52 | 11 | 9.83 | 8.46 | 5.32 | 11.90 | 29.41 | 1012 | 1546019 | 0 | 364 | 201 |
+| fresh2 market | 170–260 | 1014 | 19.7 | 16.6 | 38.0 | 81.9 | 137.9 | 478 | 190 | 32 | 19.70 | 10.10 | 27.04 | 39.14 | 51.12 | 804 | 1551924 | 0 | 370 | 201 |
+| old5 avenue | 211–256 | 1179 | 17.0 | 13.1 | 34.1 | 74.9 | 132.9 | 370 | 187 | 26 | 16.98 | 10.46 | 16.30 | 41.09 | 55.78 | 1040 | 1616519 | 225 | 367 | 470 |
+| old5 market | 211–256 | 988 | 20.2 | 16.6 | 40.3 | 90.8 | 200.4 | 468 | 217 | 38 | 20.24 | 10.36 | 28.22 | 41.18 | 55.11 | 820 | 1673112 | 1 | 373 | 493 |
+| fresh3 avenue | 159–252 | 1998 | 10.0 | 8.4 | 16.6 | 51.2 | 121.5 | 96 | 49 | 20 | 10.02 | 7.55 | 6.22 | 15.49 | 35.01 | 1018 | 1546019 | 1 | 363 | 201 |
+| fresh3 market | 159–252 | 1931 | 10.4 | 8.5 | 21.3 | 34.5 | 138.9 | 154 | 56 | 10 | 10.37 | 7.73 | 7.84 | 25.14 | 39.10 | 807 | 1551924 | 1 | 374 | 201 |
+| old6 avenue | 120–170 | 1622 | 12.3 | 12.0 | 21.3 | 34.4 | 72.6 | 159 | 55 | 4 | 12.35 | 9.12 | 5.30 | 7.76 | 9.95 | 1040 | 1618407 | 299 | 367 | 493 |
+| old6 market | 120–170 | 1911 | 10.5 | 8.6 | 13.9 | 35.8 | 66.1 | 88 | 43 | 7 | 10.46 | 7.14 | 5.41 | 7.64 | 9.69 | 824 | 1672683 | 1 | 377 | 493 |
+| normal avenue | 56–140 | 1927 | 10.4 | 8.5 | 22.5 | 44.2 | 75.7 | 113 | 76 | 14 | 10.37 | 8.51 | 4.69 | 6.91 | 9.81 | 1012 | 1545995 | 1 | 364 | 201 |
+| normal market | 56–140 | 1913 | 10.4 | 8.5 | 24.2 | 46.8 | 102.0 | 131 | 87 | 18 | 10.47 | 7.15 | 6.79 | 16.89 | 40.49 | 804 | 1551924 | 1 | 370 | 201 |
+| free avenue | 52–81 | 1595 | 12.5 | 4.6 | 49.0 | 71.3 | 98.7 | 363 | 291 | 76 | 12.58 | 4.45 | 4.53 | 7.75 | 14.80 | 1018 | 1546019 | 0 | 363 | 201 |
+| free market | 52–81 | 5160 | 3.9 | 3.5 | 5.6 | 9.6 | 73.6 | 39 | 26 | 8 | 3.88 | 3.60 | 2.72 | 3.22 | 10.75 | 806 | 1551316 | 1 | 374 | 201 |
+
+| Street | Median GPU mean (ms) | Median GPU P95 (ms) | Lower mean and P95 | Frames | >16.67 ms | >25 ms | >50 ms |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| sustained avenue | 16.30 → 6.22 | 39.43 → 11.90 | 2/3 | 3881 → 6212 | 984 → 214 | 437 → 101 | 57 → 31 |
+| sustained market | 26.13 → 7.84 | 40.35 → 25.14 | 2/3 | 3958 → 5000 | 994 → 644 | 450 → 246 | 77 → 42 |
+
+The new player reported 201 MiB of current textures in all six observations, compared with 470–493 MiB. Total Unity allocation changed much less. The collection counter advanced by 0–1 per avenue observation versus 171–299. Of 347 candidate frames above 25 ms, just one spent the majority of its time before LateUpdate and none coincided with a collection count change or 2 ms of scenery work.
+
+In old4 Unity's GPU timing exceeded the wall interval on average, so treat GPU readings as engine samples, not additive frame costs. Excluding the entire first pair leaves 242 → 101 avenue and 260 → 246 market frames above 25 ms. Median GPU means in the remaining two pairs are 10.80 → 5.77 ms on the avenue and 16.81 → 17.44 ms in the market. The respective GPU P95s are 24.43 → 13.70 and 24.41 → 32.14 ms. The apparent benefit to market GPU time depends on the runs included.
+
+### Diagnostic controls
+
+A six-second sample of Ritmo captured 44 of 90 main thread observations in a Mach message wait and 23 waiting on a semaphore. Background threads showed inventory icon rasterisation. The sampled run (trace) is excluded from paired timing, as are the preliminary baseline (before) and an experimental build (trial) whose distance cutoff could drop awnings.
+
+The direct run used the first candidate and eight load tasks with `-force-gfx-direct`. The engine logged Direct in place of Threaded. It recorded 14 avenue frames above 25 ms versus four in the preceding threaded run, with zero in both market observations. A temporary application (activity) requested tighter timer precision while active. It lost activation before the tour began. Neither change ships. The light control added zero CPU tasks but had substantial background load and 161 intervals above 25 ms.
+
+| Run | Load | Frames | Mean | P50 | P95 | P99 | Peak | >16.67 | >25 | >50 | CPU | Main | GPU | GPU P95 | GPU max | Draws | Triangles | GC | Unity MiB | Texture MiB |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| before avenue | 37–191 | 1957 | 10.2 | 8.5 | 21.6 | 42.3 | 64.1 | 145 | 56 | 8 | 10.21 | 8.72 | 4.96 | 7.16 | 9.05 | 1032 | 1616519 | 224 | 369 | 493 |
+| before market | 37–191 | 2090 | 9.6 | 8.4 | 16.4 | 32.3 | 62.1 | 102 | 60 | 5 | 9.57 | 8.39 | 5.04 | 7.05 | 8.78 | 818 | 1671860 | 0 | 375 | 493 |
+| trace avenue | 101–198 | 1730 | 11.5 | 10.0 | 19.9 | 32.5 | 91.4 | 138 | 50 | 4 | 14.45 | 8.04 | 5.46 | 8.05 | 19.46 | 1039 | 1616519 | 172 | 367 | 493 |
+| trace market | 101–198 | 1897 | 10.6 | 8.6 | 17.3 | 39.7 | 72.1 | 129 | 46 | 12 | 10.54 | 8.76 | 5.10 | 7.37 | 9.36 | 826 | 1674548 | 1 | 376 | 493 |
+| trial avenue | 32–93 | 2341 | 8.5 | 8.3 | 9.1 | 15.9 | 28.6 | 22 | 7 | 0 | 8.54 | 8.11 | 4.69 | 6.48 | 9.08 | 986 | 1532759 | 1 | 367 | 493 |
+| trial market | 32–93 | 2386 | 8.4 | 8.3 | 8.9 | 9.5 | 27.8 | 3 | 2 | 0 | 8.38 | 8.23 | 4.57 | 5.57 | 7.91 | 783 | 1548836 | 1 | 377 | 493 |
+| direct avenue | 178–227 | 2219 | 9.0 | 8.4 | 15.3 | 18.7 | 33.6 | 57 | 14 | 0 | 9.01 | 8.25 | 4.76 | 6.81 | 9.68 | 1023 | 1540591 | 136 | 353 | 493 |
+| direct market | 178–227 | 2238 | 8.9 | 8.5 | 13.2 | 16.0 | 20.4 | 7 | 0 | 0 | 8.94 | 7.86 | 3.20 | 4.96 | 9.51 | 994 | 1632056 | 1 | 359 | 493 |
+| activity avenue | 140–262 | 2263 | 8.8 | 8.4 | 12.3 | 16.8 | 35.2 | 27 | 5 | 0 | 8.84 | 7.82 | 4.33 | 6.43 | 9.72 | 1023 | 1540591 | 160 | 369 | 493 |
+| activity market | 140–262 | 2356 | 8.5 | 8.4 | 9.3 | 14.7 | 17.9 | 4 | 0 | 0 | 8.49 | 7.83 | 4.78 | 7.22 | 11.54 | 1008 | 1636300 | 0 | 375 | 493 |
+| light avenue | 74–240 | 1852 | 10.8 | 8.5 | 22.8 | 52.1 | 83.0 | 147 | 77 | 23 | 10.80 | 7.55 | 5.20 | 7.12 | 8.73 | 1014 | 1546019 | 194 | 368 | 493 |
+| light market | 74–240 | 1985 | 10.1 | 8.4 | 22.9 | 46.1 | 75.8 | 114 | 84 | 13 | 10.07 | 6.94 | 5.34 | 7.17 | 8.85 | 804 | 1552804 | 1 | 373 | 493 |
+
+### Shutdown controls and release checks
+
+The simulation suite passed 530 tests, coastal EditMode passed 35 and Play Mode passed 35. The new Play Mode checks verify local mesh bounds, icon prefetch and the GPU thresholds. The inventory test places a unique item beyond the hotbar, opens the recipe list, scrolls to the end and verifies that the first and last recipe rows have icons while the unused control item remains unloaded. The first 35-test Play Mode run failed the intermittent Tab camera check. The test now waits for the first controller update, sends one press per transition and checks release as well as both camera positions. That full rerun passed.
+
+The trial build had one Mono premature thread finalization notice. Each of the next three builds had two, each coastal EditMode check had one and each Play Mode run had three. Two independent projects without game code or packages used the [same transition control](../../tools/check-unity-exit.sh) with zero job workers and managed debugging disabled. In the second project only, the control requested DisableDomainReload before entering Play Mode. Assembly reload markers fell from three to two and the play reload banner disappeared. Both logs still contained three notices across the two mode transitions and shutdown. Both commands exited successfully. Previous [thread samples](#macos-editor-shutdown) also identified a Unity preload thread. This remains an Editor issue. The game does not modify the installed Editor, filter messages or change project reload preferences.
+
+All 27 completed native tours recorded zero tour errors, premature thread finalizations and temporary allocator diagnostics. The interrupted 4K control is excluded. The main release and the extracted ZIP passed ad hoc signature checks. The universal executable contains arm64 and x86_64. Only arm64 ran here. The archive passed its SHA-256 and decompression checks. Local signing does not provide notarization.
+
 ## Northbridge native startup and GPU time
 
 December 21, 2026. macOS arm64, M2 Max, Metal, Unity 6000.3.28f1 IL2CPP, Survival on coast3 seed 20261107. Same player, 43 Pilgrim Avenue (nine rooms), High at 1920 × 1080 with VSync 1 and a target of 120. The [signal tour](../TESTING.md#kessel-coast-and-native-player) samples the avenue before taking the wheel and the market afterwards. Each 20 s observation follows its own four-second sample. The paired graphics trials ran individually without a launcher, caffeinate or a command-line sleep preference. No Editor test or build overlapped the tours.

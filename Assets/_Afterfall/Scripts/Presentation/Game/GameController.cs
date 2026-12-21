@@ -368,10 +368,16 @@ namespace Afterfall.Presentation
             _integrationMs += milliseconds;
         }
 
+        // Use the previous wall frame, including OS and render waits, as a backoff
+        // signal. Never slow the initial build or an awaited travel destination.
+        internal bool SceneryUnderLoad => Running && !Teleporting && !Travelling &&
+            Time.unscaledDeltaTime > 1f / 60f;
+
         internal bool DeferScenery(ref bool deferred)
         {
             // Never defer twice in a row, even during a continuous arrival burst.
-            deferred = !deferred && _integrationFrame == Time.frameCount && _integrationMs >= 1.5f;
+            float limit = SceneryUnderLoad ? .6f : 1.5f;
+            deferred = !deferred && _integrationFrame == Time.frameCount && _integrationMs >= limit;
             return deferred;
         }
 

@@ -43,8 +43,9 @@ namespace Afterfall.Presentation
 
         private ReflectionProbe _probe;
         private float _probeElevation = float.NaN;
+        private int _capture = -1;
         private ScriptableObject _gradeProfile;
-        private object _exposure, _contrast, _saturation, _temperature, _tint;
+        private Action<float> _exposure, _contrast, _saturation, _temperature;
 
         /// <summary>The shared skybox material, or null when the sky shader is unavailable (then cameras clear to the fog colour).</summary>
         public static Material SkyMaterial
@@ -76,7 +77,7 @@ namespace Afterfall.Presentation
             _probe = go.AddComponent<ReflectionProbe>();
             _probe.mode = ReflectionProbeMode.Realtime;
             _probe.refreshMode = ReflectionProbeRefreshMode.ViaScripting;
-            _probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.NoTimeSlicing;
+            _probe.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces;
             _probe.clearFlags = ReflectionProbeClearFlags.Skybox;
             _probe.cullingMask = 0;
             _probe.resolution = 128;
@@ -105,7 +106,7 @@ namespace Afterfall.Presentation
             _contrast = Parameter(adjust, "contrast");
             _saturation = Parameter(adjust, "saturation");
             _temperature = Parameter(balance, "temperature");
-            _tint = Parameter(balance, "tint");
+            Parameter(balance, "tint")?.Invoke(2f);
 
             // Configured while inactive so the volume registers with its final priority and profile.
             var go = new GameObject("TimeOfDayGrade");
@@ -145,18 +146,20 @@ namespace Afterfall.Presentation
 
             if (_gradeProfile != null)
             {
-                SetParameter(_exposure, look.Exposure);
-                SetParameter(_contrast, look.Contrast);
-                SetParameter(_saturation, look.Saturation);
-                SetParameter(_temperature, look.Temperature);
-                SetParameter(_tint, 2f);
+                _exposure?.Invoke(look.Exposure);
+                _contrast?.Invoke(look.Contrast);
+                _saturation?.Invoke(look.Saturation);
+                _temperature?.Invoke(look.Temperature);
             }
 
-            // The sky changes slowly: re-capture it every degree of sun travel.
-            if (_probe != null && _probe.isActiveAndEnabled && sky != null && Mathf.Abs(sunElevation - _probeElevation) >= 1f)
+            // The first capture has no previous elevation. Spread it and each
+            // subsequent update over multiple frames, including after a time jump.
+            if (_probe != null && _probe.isActiveAndEnabled && sky != null &&
+                (float.IsNaN(_probeElevation) || Mathf.Abs(sunElevation - _probeElevation) >= 1f) &&
+                (_capture < 0 || _probe.IsFinishedRendering(_capture)))
             {
-                _probeElevation = sunElevation;
-                _probe.RenderProbe();
+                _capture = _probe.RenderProbe();
+                if (_capture >= 0) _probeElevation = sunElevation;
             }
         }
 
@@ -165,31 +168,21 @@ namespace Afterfall.Presentation
 
         private static Color Linear(Color c) => new Color(c.r, c.g, c.b, 1f).linear;
 
-        private static object Parameter(object component, string field)
+        // Resolve URP once when creating the volume. Per-frame reflection used
+        // to box every grade value and repeatedly set the same override flags.
+        private static Action<float> Parameter(object component, string field)
         {
-            FieldInfo f = component?.GetType().GetField(field, BindingFlags.Public | BindingFlags.Instance);
-            object p = f?.GetValue(component);
-            if (p == null) Debug.LogWarning($"[Afterfall] Grade parameter '{field}' not found.");
-            return p;
-        }
-
-        private static void SetParameter(object parameter, float value)
-        {
-            if (parameter == null) return;
-            Type t = parameter.GetType();
-            try
+            const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
+            object parameter = component?.GetType().GetField(field, flags)?.GetValue(component);
+            Type type = parameter?.GetType();
+            MethodInfo setter = type?.GetProperty("value", flags, null, typeof(float), Type.EmptyTypes, null)?.SetMethod;
+            if (setter == null)
             {
-                t.GetProperty("overrideState", BindingFlags.Public | BindingFlags.Instance)?.SetValue(parameter, true);
-                t.GetProperty("value", BindingFlags.Public | BindingFlags.Instance)?.SetValue(parameter, value);
+                Debug.LogWarning($"[Afterfall] Grade parameter '{field}' not found.");
+                return null;
             }
-            catch (AmbiguousMatchException)
-            {
-                // Fall back to the serialized fields the parameter properties wrap.
-                t.GetField("m_OverrideState", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.FlattenHierarchy)?.SetValue(parameter, true);
-                FieldInfo v = null;
-                for (Type b = t; b != null && v == null; b = b.BaseType) v = b.GetField("m_Value", BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.DeclaredOnly);
-                v?.SetValue(parameter, value);
-            }
+            SetMember(parameter, "overrideState", true);
+            return (Action<float>)Delegate.CreateDelegate(typeof(Action<float>), parameter, setter);
         }
 
         private static void SetMember(object target, string name, object value)

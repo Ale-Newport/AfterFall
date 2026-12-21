@@ -246,6 +246,10 @@ namespace Afterfall.Presentation.UI
             Root.Add(UiKit.Text("Settings", "title"));
             var quality = Root.Put(new DropdownField("Graphics quality", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel()));
             quality.RegisterValueChangedCallback(e => { s.GraphicsQuality = e.newValue; Apply(); });
+#if AFTERFALL_URP && UNITY_STANDALONE_OSX && !UNITY_EDITOR
+            var adaptive = Root.Put(new Toggle("Adapt 3D resolution under GPU load (High)") { value = s.AdaptiveScale });
+            adaptive.RegisterValueChangedCallback(e => { s.AdaptiveScale = e.newValue; Apply(); });
+#endif
             var sens = Root.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { value = s.MouseSensitivity });
             sens.RegisterValueChangedCallback(e => { s.MouseSensitivity = e.newValue; Apply(); });
             var fov = Root.Put(new Slider("Field of view", 40f, 80f) { value = s.FieldOfView });

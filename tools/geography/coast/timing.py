@@ -111,6 +111,12 @@ def compare(paths, pairs=False):
         if rows.keys() != results[0][1].keys():
             raise ValueError(f"{path}: compare extended tours separately because the traffic clock differs")
 
+    if pairs:
+        pacing = {mode for path in paths for mode in re.findall(
+            r"\[Tour\] Quality .* VSync (\d+), target (-?\d+)", path.read_text())}
+        if len(pacing) > 1:
+            raise ValueError("compare uncapped and normally paced tours separately")
+
     summary = paired_summary(paths, results) if pairs else None
     print(f"{system}, {workers} workers. Starting house {house}")
     for stage in results[0][1]:

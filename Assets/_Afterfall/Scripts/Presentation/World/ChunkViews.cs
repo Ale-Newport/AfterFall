@@ -118,7 +118,8 @@ namespace Afterfall.Presentation
 
             // Ground and navigation can have spent part of this frame already. Keep
             // the deadline in double precision even after a long session.
-            double propDeadline = started + Mathf.Max(.2f, integrationBudgetMs - _gc.StreamingThisFrameMs) * .001;
+            float budget = _gc.SceneryUnderLoad ? integrationBudgetMs * .5f : integrationBudgetMs;
+            double propDeadline = started + Mathf.Max(.2f, budget - _gc.StreamingThisFrameMs) * .001;
             // Finish at most one prepared city chunk, then a few props, per frame.
             foreach (var kv in _views)
             {
@@ -202,7 +203,9 @@ namespace Afterfall.Presentation
 
         private void StartCityJobs(Vector3 focus)
         {
-            while (_cityJobs < MaxCityJobs && _cityQueue.Count != 0)
+            // Keep active jobs. Limit new work while recovering from a long frame.
+            int limit = _gc.SceneryUnderLoad ? 1 : MaxCityJobs;
+            while (_cityJobs < limit && _cityQueue.Count != 0)
             {
                 int last = _cityQueue.Count - 1;
                 long key = _cityQueue[last].Key;

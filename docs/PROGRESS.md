@@ -1,5 +1,13 @@
 # Progress log
 
+## December 21, 2026 · Northbridge under CPU load
+
+Street furniture now uses local mesh groups. The game schedules less scenery work after a long frame and prepares inventory and recipe icons on demand. In three pairs at full scale, High at 1920 × 1080, Unity reported 201 MiB of current textures in all six new street samples, down from 470–493 MiB. This counter measures only textures. The Mac High preset offers adaptive 3D resolution for sustained GPU pressure.
+
+In the final two automatic runs with eight extra CPU tasks, 194 of 8,764 measured frames exceeded 25 ms and two exceeded 50 ms. Both sustained views stayed at full resolution. The fixed controls had 170 of 8,351 over 25 ms and ten over 50 ms. Hitches remain. The separate uncapped run still had three over 25 ms. [Measurements and limitations](performance/BENCHMARKS.md#northbridge-under-cpu-load) include the previous builds and a separate 4K run. The second 4K session lost WindowServer before entering Northbridge. macOS subsequently logged a watchdog panic. Testing stopped and the incomplete run is excluded.
+
+530 simulation, 35 coastal EditMode and 35 Play Mode tests passed after synchronizing the intermittent Tab test with gameplay input. Both package-free Editor projects logged the same three Mono notices with and without a domain reload on entering play. The Editor issue remains open. The completed IL2CPP tours had no Mono notices.
+
 ## December 21, 2026 · Direct macOS startup and Northbridge frame times
 
 The universal IL2CPP player starts directly with a process-local App Nap preference and defaults to three Unity job workers. The Mac ZIP contains the signed application alone. Depth-based ambient occlusion after opaque geometry and an updated High profile reduce geometry and shadow work at full render scale.

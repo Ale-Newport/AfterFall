@@ -105,7 +105,7 @@ namespace Afterfall.Presentation.UI
             // Hundreds of recipes: the icon is shown once it is warmed up (EnsureIcon), not drawn here for each row.
             _output = WindowBase.OutputOf(r, items);
             _icon = Button.Put(UiKit.ItemIcon(null, "icon-36"));
-            EnsureIcon(false);
+            EnsureIcon(items, default);
             int qty = r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
             Label name = Button.Put(UiKit.Text(qty > 1 ? $"{r.Name}  ×{qty}" : r.Name, "recipe-name"));
             name.pickingMode = PickingMode.Ignore;
@@ -113,15 +113,16 @@ namespace Afterfall.Presentation.UI
             _tag.pickingMode = PickingMode.Ignore;
         }
 
-        /// <summary>Shows the output's icon when it is ready, or draws it now if <paramref name="draw"/>; true if it was drawn.</summary>
-        public bool EnsureIcon(bool draw)
+        public void EnsureIcon(ItemCatalog items, Rect viewport)
         {
-            if (_iconSet || _output == null) return false;
-            bool ready = ItemIcons.IsReady(_output);
-            if (!ready && !draw) return false;
-            UiKit.SetIcon(_icon, _output);
-            _iconSet = true;
-            return !ready;
+            if (_iconSet || _output == null) return;
+            if (ItemIcons.IsReady(_output))
+            {
+                UiKit.SetIcon(_icon, _output);
+                _iconSet = true;
+            }
+            else if (viewport.height > 0 && viewport.Overlaps(Button.worldBound))
+                ItemIcons.Request(items, _output);
         }
 
         public void Set(string tag, string tone, bool selected, bool available)
@@ -805,7 +806,14 @@ namespace Afterfall.Presentation.UI
         private void RefreshRecipes(Inventory inv)
         {
             ItemCatalog items = Gc.Session.Content.Items;
-            int draws = 6; // icons not warmed up yet: a few drawn per refresh rather than all at once
+            // Prefetch a row above and below the visible recipes. Before first layout
+            // the next UI refresh will pick up the actual scroll bounds.
+            Rect viewport = _recipeList.worldBound;
+            if (viewport.height > 0)
+            {
+                viewport.yMin -= 48;
+                viewport.yMax += 48;
+            }
             foreach (KeyValuePair<string, RecipeRow> kv in _recipeRows)
             {
                 if (_recipeMatch != null && !_recipeMatch.Contains(kv.Key))
@@ -818,7 +826,7 @@ namespace Afterfall.Presentation.UI
                 bool show = !_onlyCraftable.value || c.CanCraft || kv.Key == _recipe;
                 UiKit.Show(kv.Value.Button, show);
                 if (!show) continue;
-                if (kv.Value.EnsureIcon(draws > 0)) draws--;
+                kv.Value.EnsureIcon(items, viewport);
                 string where = r.IsHandRecipe ? "By hand" : CraftingRules.StationName(r.Station);
                 bool selected = kv.Key == _recipe;
                 if (c.Locked) kv.Value.Set("Locked", "bad", selected, false);

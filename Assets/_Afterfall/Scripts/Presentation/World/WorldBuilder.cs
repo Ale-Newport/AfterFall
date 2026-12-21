@@ -153,7 +153,9 @@ namespace Afterfall.Presentation
             t.allowAutoConnect = false; // Neighbours are managed by TerrainStreamer.
             t.materialTemplate = TerrainMaterial();
             t.heightmapPixelError = 3f;
-            t.basemapDistance = 240f;
+            // City pavement and paint add another terrain lighting pass. Sample the
+            // baked colour farther down the street while keeping the near markings.
+            t.basemapDistance = data.alphamapLayers > TerrainSurfaces.Count ? 128f : 240f;
             // Instanced terrain needs a hidden normal-map shader that player builds strip, leaving the
             // ground unlit; the regular path lights it from mesh normals.
             t.drawInstanced = false;

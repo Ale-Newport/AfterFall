@@ -8,6 +8,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
+using ItemIcons = Afterfall.Presentation.UI.ItemIcons;
 
 namespace Afterfall.Tests.PlayMode
 {
@@ -278,6 +280,74 @@ namespace Afterfall.Tests.PlayMode
                 foreach (var texture in control) Object.Destroy(texture);
                 foreach (var layer in layers) Object.Destroy(layer);
             }
+        }
+
+        [Test]
+        public void RenderScaleRequiresSustainedGpuPressureAndRecoversGradually()
+        {
+            var budget = new GpuBudget();
+            void Frames(int count, double gpu, double wall)
+            {
+                for (int i = 0; i < count; i++) budget.Sample(gpu, wall);
+            }
+
+            Frames(45, 7, 45); // CPU or display stall
+            Frames(45, 22, 10); // timing backlog with steady delivery
+            Frames(1, 100, 100);
+            Frames(44, 7, 9);
+            Assert.AreEqual(1f, budget.Scale);
+            Frames(45, 23, 24);
+            Assert.AreEqual(.85f, budget.Scale);
+            Frames(90, 23, 24);
+            Assert.AreEqual(.75f, budget.Scale);
+            Frames(270, 14, 14);
+            Frames(269, 8, 9);
+            Assert.AreEqual(.75f, budget.Scale);
+            Frames(1, 8, 9);
+            Assert.AreEqual(.85f, budget.Scale);
+            Frames(270, 8, 9);
+            Assert.AreEqual(1f, budget.Scale);
+            Frames(45, 25, 30);
+            Frames(90, 0, 30);
+            Assert.AreEqual(1f, budget.Scale, "missing GPU timings must restore full resolution");
+        }
+
+        [UnityTest]
+        public IEnumerator SmallStreetFurnitureStaysInItsOwnCell()
+        {
+            CityMesher.Prepare();
+            var chunk = new ChunkContent(2, 13);
+            var pieces = new[] { ChunkContent.Kerb.Bench, ChunkContent.Kerb.Bin,
+                ChunkContent.Kerb.Telephone, ChunkContent.Kerb.Planter, ChunkContent.Kerb.Sign };
+            for (int i = 0; i < pieces.Length; i++)
+            {
+                float x = chunk.MinX + (i < 2 ? 48 : 300) + i * 4;
+                chunk.StreetSides.Add((new Afterfall.Core.Vec3(x, 0, chunk.MinZ + 64), 90, pieces[i]));
+            }
+            var parent = new GameObject("Local street furniture");
+            try
+            {
+                var root = CityMesher.Finish(CityMesher.PrepareDetailed(chunk), parent.transform);
+                var groups = root.GetComponentsInChildren<LODGroup>().OrderBy(g => g.localReferencePoint.x).ToArray();
+                Assert.AreEqual(2, groups.Length);
+                int count = 0;
+                for (int i = 0; i < groups.Length; i++)
+                {
+                    var close = groups[i].GetLODs().Single().renderers;
+                    Assert.AreEqual(i == 0 ? 2 : 3, close.Length, "one batch per local material");
+                    foreach (var renderer in close)
+                    {
+                        var bounds = renderer.GetComponent<MeshFilter>().sharedMesh.bounds;
+                        Assert.That(bounds.min.x, Is.GreaterThan(256f * i));
+                        Assert.That(bounds.max.x, Is.LessThan(256f * i + 128f));
+                        count++;
+                    }
+                }
+                Assert.AreEqual(count, root.GetComponentsInChildren<MeshRenderer>().Length,
+                    "no second copy in a chunk-wide batch");
+            }
+            finally { Object.Destroy(parent); }
+            yield return null;
         }
 
         [UnityTest]
@@ -666,19 +736,75 @@ namespace Afterfall.Tests.PlayMode
         {
             yield return StartGame(4323);
             GameController gc = Game;
-            // Keep each key down through an input update, as in the movement test.
-            Press(_keyboard.tabKey);
+            // Running is set by the loading coroutine. Let the controller finish
+            // its first input-map update before sending a single press per toggle.
             yield return null;
-            Release(_keyboard.tabKey);
-            yield return new WaitForSeconds(1.5f);
-            Assert.IsTrue(gc.CameraRig.TacticalActive);
+            Assert.IsTrue(gc.Input.ToggleTactical.enabled);
+            Assert.IsFalse(gc.Ui.WindowOpen);
+
+            IEnumerator Toggle(bool expected)
+            {
+                Press(_keyboard.tabKey, queueEventOnly: true);
+                float deadline = Time.realtimeSinceStartup + 3f;
+                while (gc.CameraRig.TacticalActive != expected && Time.realtimeSinceStartup < deadline)
+                    yield return null;
+                Release(_keyboard.tabKey, queueEventOnly: true);
+                yield return new WaitForSeconds(1.5f);
+                Assert.AreEqual(expected, gc.CameraRig.TacticalActive, "one Tab press toggles the camera once");
+                Assert.IsFalse(gc.Input.ToggleTactical.IsPressed(), "Tab released before next toggle");
+            }
+
+            yield return Toggle(true);
             Assert.Greater(Camera.main.transform.position.y, gc.Player.transform.position.y + 15f, "camera is elevated");
-            Press(_keyboard.tabKey);
-            yield return null;
-            Release(_keyboard.tabKey);
-            yield return new WaitForSeconds(1.5f);
-            Assert.IsFalse(gc.CameraRig.TacticalActive);
+            yield return Toggle(false);
             Assert.Less(Vector3.Distance(Camera.main.transform.position, gc.Player.transform.position), 12f, "back behind the survivor");
+        }
+
+        [UnityTest]
+        public IEnumerator BackpackWarmsOnlyCarriedItemsAndVisibleRecipes()
+        {
+            yield return StartGame(4332);
+            var gc = Game;
+            var catalog = gc.Session.Content.Items;
+            var pack = gc.Session.Player.Inventory;
+            var id = "smoke_icon_" + System.Guid.NewGuid().ToString("N");
+            var carried = new Afterfall.Domain.Items.ItemDefinition { Id = id, Name = "Carried" };
+            var unused = new Afterfall.Domain.Items.ItemDefinition { Id = id + "_spare", Name = "Spare" };
+            catalog.Add(carried);
+            catalog.Add(unused);
+            // Put it beyond the hotbar so only the backpack prefetch can discover it.
+            int slot = pack.SlotCount - 1;
+            Assert.IsTrue(pack.GetSlot(slot).IsEmpty);
+            Assert.IsTrue(pack.TryAdd(id, 1));
+            int from = Enumerable.Range(0, pack.SlotCount).First(i => pack.GetSlot(i).ItemId == id);
+            if (from != slot) pack.MoveSlot(from, slot);
+            Assert.AreEqual(id, pack.GetSlot(slot).ItemId);
+            float timeout = Time.realtimeSinceStartup + 10f;
+            while (!ItemIcons.IsReady(carried) && Time.realtimeSinceStartup < timeout) yield return null;
+            Assert.IsTrue(ItemIcons.IsReady(carried));
+            Assert.AreEqual(128, ItemIcons.Get(carried).width);
+
+            gc.Ui.OpenInventory(false);
+            try
+            {
+                var root = gc.Ui.CurrentWindow.Root;
+                var rows = root.Query<Button>(className: "recipe-row").ToList();
+                Assert.IsTrue(rows.Count > 1);
+                var scroll = rows[0].GetFirstAncestorOfType<ScrollView>();
+                Assert.IsNotNull(scroll);
+                foreach (var row in new[] { rows.First(), rows.Last() })
+                {
+                    yield return null;
+                    scroll.ScrollTo(row);
+                    var icon = row.Q<VisualElement>(className: "item-icon");
+                    timeout = Time.realtimeSinceStartup + 10f;
+                    while (icon.style.backgroundImage.value.texture == null && Time.realtimeSinceStartup < timeout)
+                        yield return null;
+                    Assert.IsNotNull(icon.style.backgroundImage.value.texture, "visible recipe has an icon");
+                }
+                Assert.IsFalse(ItemIcons.IsReady(unused));
+            }
+            finally { gc.Ui.CloseWindow(); }
         }
 
         [UnityTest]

@@ -296,7 +296,8 @@ namespace Afterfall.Presentation
                 else
                 {
                     var slice = System.Diagnostics.Stopwatch.StartNew();
-                    e.Prepared = PlanBuilder.Realize(e.Pending.transform, work, SliceBudgetMs);
+                    float budget = _gc.SceneryUnderLoad && e.Ride < 0 ? SliceBudgetMs * .5f : SliceBudgetMs;
+                    e.Prepared = PlanBuilder.Realize(e.Pending.transform, work, budget);
                     e.Slices++;
                     e.SlowestSlice = Mathf.Max(e.SlowestSlice, (float)slice.Elapsed.TotalMilliseconds);
                 }

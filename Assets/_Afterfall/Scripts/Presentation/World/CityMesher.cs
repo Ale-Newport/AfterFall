@@ -83,6 +83,10 @@ namespace Afterfall.Presentation
                 return cell;
             }
 
+            // The matrix translation is in chunk space, just like the authoring point
+            // of a placed kerb object. Keep the physics positions in Seats unchanged.
+            internal Cell StreetCell => At(Matrix.GetColumn(3));
+
             internal void Front(Vector3 position, BuildingPlans.CityShape s, int style, Programme use)
             {
                 Cell pair = At(position);
@@ -145,7 +149,9 @@ namespace Afterfall.Presentation
                     Add(pair.Posts, Paint, "Street posts");
                     Add(pair.Lenses, Glass, "Lamp glass");
                     var group = cell.AddComponent<LODGroup>();
-                    var high = new LOD(.86f, near);
+                    // Do not draw the full street furniture of a distant 512 m chunk
+                    // just because one building intersects the shadow frustum.
+                    var high = new LOD(.98f, near);
                     if (pair.Far.VertexCount > 0)
                     {
                         var far = Shapes.Mesh(cell.transform, "Rooflines and awnings", pair.Far.Build("Distant trim"),
@@ -214,14 +220,14 @@ namespace Afterfall.Presentation
                         AvenueTree(cell.Far, seed, true);
                         break;
                     }
-                    case ChunkContent.Kerb.Bin: Bin(kit, Hash(seed, 1)); break;
-                    case ChunkContent.Kerb.Telephone: PhoneBox(kit); break;
+                    case ChunkContent.Kerb.Bin: Bin(kit.StreetCell.Posts, Hash(seed, 1)); break;
+                    case ChunkContent.Kerb.Telephone: PhoneBox(kit.StreetCell); break;
                     case ChunkContent.Kerb.Bench:
-                        Bench(kit, Hash(seed, 0));
+                        Bench(kit.StreetCell, Hash(seed, 0));
                         kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, 0)), kit.Matrix.rotation, new Vector3(1.6f, .45f, .46f)));
                         break;
-                    case ChunkContent.Kerb.Planter: Planter(kit[Wood], seed); break;
-                    case ChunkContent.Kerb.Sign: Fingerpost(kit[Paint]); break;
+                    case ChunkContent.Kerb.Planter: Planter(kit.At(at).Close, seed); break;
+                    case ChunkContent.Kerb.Sign: Fingerpost(kit.At(at).Posts); break;
                     case ChunkContent.Kerb.Books:
                     case ChunkContent.Kerb.Repairs:
                     case ChunkContent.Kerb.Grocer:
@@ -256,10 +262,7 @@ namespace Afterfall.Presentation
                     default:
                     {
                         var cell = kit.At(at);
-                        Lamp(cell.Posts, cell.Lenses);
-                        cell.Far.Color = LampGreen;
-                        cell.Far.Box(new Vector3(0, 3.1f, 0), new Vector3(.14f, 6.2f, .14f));
-                        cell.Far.Box(new Vector3(0, 6.15f, .72f), new Vector3(.22f, .16f, 1.53f));
+                        Lamp(cell);
                         if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision == 5 && seed % 3 == 0)
                             Pennant(cell.Posts, seed);
                         break;
@@ -365,31 +368,31 @@ namespace Afterfall.Presentation
                     Vector3 kerb = Vector3.Lerp(a, b, t / len) + right * side * (r.Width * 0.5f + 0.5f);
                     float yaw = Mathf.Atan2(-right.x * side, -right.z * side) * Mathf.Rad2Deg; // facing the road
                     kit.Matrix = Matrix4x4.TRS(kerb, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                    Lamp(kit[Paint], kit[Glass]);
+                    Lamp(kit.At(kerb));
                     float roll = Hash(seed, n);
                     Vector3 along = dir * (roll < 0.5f ? 3f : -3f);
                     if (r.StreetClass == "parking") continue;
                     if (main && n % 9 == 4)
                     {
                         kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.3f + dir * 6f, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                        Shelter(kit);
+                        Shelter(kit.StreetCell);
                         kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, -.5f)), kit.Matrix.rotation, new Vector3(2.8f, .42f, .35f)));
                     }
                     else if (main && n % 13 == 7)
                     {
                         kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.4f + along, Quaternion.Euler(0f, yaw + 180f, 0f), Vector3.one);
-                        PhoneBox(kit);
+                        PhoneBox(kit.StreetCell);
                     }
                     else if (n % 4 == 2)
                     {
                         kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.1f + along, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                        Bench(kit, roll);
+                        Bench(kit.StreetCell, roll);
                         kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, 0)), kit.Matrix.rotation, new Vector3(1.6f, .45f, .46f)));
                     }
                     else if (n % 3 == 1)
                     {
                         kit.Matrix = Matrix4x4.TRS(kerb + right * side * 0.2f + along * 0.6f, Quaternion.Euler(0f, yaw + roll * 90f, 0f), Vector3.one);
-                        Bin(kit, roll);
+                        Bin(kit.StreetCell.Posts, roll);
                     }
                 }
             }
@@ -399,8 +402,12 @@ namespace Afterfall.Presentation
         private static readonly Color LampGreen = new Color(0.03f, 0.06f, 0.045f), BinGreen = new Color(0.025f, 0.07f, 0.04f), Grey = new Color(0.22f, 0.23f, 0.23f);
 
         /// <summary>A street lamp, local +Z towards the road: a tapered post and an arm with its lantern over the kerb.</summary>
-        private static void Lamp(MeshBuilder p, MeshBuilder g)
+        private static void Lamp(Kit.Cell cell)
         {
+            cell.Far.Color = LampGreen;
+            cell.Far.Box(new Vector3(0, 3.1f, 0), new Vector3(.14f, 6.2f, .14f));
+            cell.Far.Box(new Vector3(0, 6.15f, .72f), new Vector3(.22f, .16f, 1.53f));
+            MeshBuilder p = cell.Posts, g = cell.Lenses;
             p.Color = LampGreen;
             p.Cylinder(new Vector3(0f, 0f, 0f), new Vector3(0f, 0.5f, 0f), 0.16f, 0.12f, 8);
             p.Cylinder(new Vector3(0f, 0.5f, 0f), new Vector3(0f, 6.2f, 0f), 0.08f, 0.055f, 6);
@@ -522,9 +529,8 @@ namespace Afterfall.Presentation
             }
         }
 
-        private static void Bin(Kit kit, float roll)
+        private static void Bin(MeshBuilder p, float roll)
         {
-            MeshBuilder p = kit[Paint];
             p.Color = Tone(BinGreen, 0.85f + roll * 0.3f);
             p.Cylinder(new Vector3(0f, 0f, 0f), new Vector3(0f, 0.85f, 0f), 0.27f, 0.3f, 10);
             p.Color = Grey;
@@ -532,41 +538,41 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>A park bench facing the road (+Z): two cast frames and timber slats.</summary>
-        private static void Bench(Kit kit, float roll)
+        private static void Bench(Kit.Cell cell, float roll)
         {
-            MeshBuilder p = kit[Paint];
+            MeshBuilder p = cell.Posts;
             p.Color = LampGreen;
             for (int s = -1; s <= 1; s += 2)
             {
                 p.Box(new Vector3(s * 0.72f, 0.22f, 0.05f), new Vector3(0.06f, 0.44f, 0.5f));
                 p.Box(new Vector3(s * 0.72f, 0.62f, -0.2f), new Vector3(0.06f, 0.5f, 0.06f), Quaternion.Euler(-12f, 0f, 0f));
             }
-            MeshBuilder w = kit[Wood];
+            MeshBuilder w = cell.Close;
             w.Color = Tone(new Color(0.26f, 0.16f, 0.09f), 0.85f + roll * 0.3f);
             for (int i = 0; i < 3; i++) w.Box(new Vector3(0f, 0.45f, -0.12f + i * 0.14f), new Vector3(1.6f, 0.04f, 0.11f));
             for (int i = 0; i < 2; i++) w.Box(new Vector3(0f, 0.62f + i * 0.17f, -0.24f - i * 0.035f), new Vector3(1.6f, 0.11f, 0.035f), Quaternion.Euler(-12f, 0f, 0f));
         }
 
         /// <summary>A bus shelter, open towards the road (+Z): a steel frame, glass back and sides, a flat roof and a seat.</summary>
-        private static void Shelter(Kit kit)
+        private static void Shelter(Kit.Cell cell)
         {
-            MeshBuilder p = kit[Paint];
+            MeshBuilder p = cell.Posts;
             p.Color = Grey;
             foreach (float x in new[] { -1.8f, 1.8f })
                 foreach (float z in new[] { -0.7f, 0.7f })
                     p.Box(new Vector3(x, 1.25f, z), new Vector3(0.08f, 2.5f, 0.08f));
             p.Box(new Vector3(0f, 2.55f, 0f), new Vector3(3.9f, 0.1f, 1.7f));
             p.Box(new Vector3(0f, 0.5f, -0.5f), new Vector3(2.8f, 0.05f, 0.35f));
-            MeshBuilder g = kit[Glass];
+            MeshBuilder g = cell.Lenses;
             g.Color = new Color(0.55f, 0.6f, 0.62f);
             g.Box(new Vector3(0f, 1.3f, -0.7f), new Vector3(3.5f, 2.2f, 0.03f));
             g.Box(new Vector3(-1.8f, 1.3f, 0f), new Vector3(0.03f, 2.2f, 1.3f));
             g.Box(new Vector3(1.8f, 1.3f, 0f), new Vector3(0.03f, 2.2f, 1.3f));
         }
 
-        private static void PhoneBox(Kit kit)
+        private static void PhoneBox(Kit.Cell cell)
         {
-            MeshBuilder p = kit[Paint];
+            MeshBuilder p = cell.Posts;
             p.Color = new Color(0.42f, 0.02f, 0.015f);
             for (int sx = -1; sx <= 1; sx += 2)
                 for (int sz = -1; sz <= 1; sz += 2)
@@ -574,7 +580,7 @@ namespace Afterfall.Presentation
             p.Box(new Vector3(0f, 2.55f, 0f), new Vector3(1.05f, 0.2f, 1.05f));
             p.Box(new Vector3(0f, 2.72f, 0f), new Vector3(0.9f, 0.14f, 0.9f));
             p.Box(new Vector3(0f, 0.05f, 0f), new Vector3(1.05f, 0.1f, 1.05f));
-            MeshBuilder g = kit[Glass];
+            MeshBuilder g = cell.Lenses;
             g.Color = new Color(0.5f, 0.52f, 0.5f);
             g.Box(new Vector3(0f, 1.3f, 0f), new Vector3(0.84f, 2.2f, 0.84f));
         }

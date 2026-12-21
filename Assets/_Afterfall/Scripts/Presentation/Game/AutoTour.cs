@@ -77,6 +77,7 @@ namespace Afterfall.Presentation
             if (dir == null) return;
             Application.runInBackground = true; // an unfocused player would pause the tour
             var tour = boot.gameObject.AddComponent<AutoTour>();
+            boot.FixedTourScale = Array.IndexOf(args, "-afterfall-tour-fixed-scale") >= 0;
             tour._boot = boot;
             tour._dir = dir;
         }
@@ -1450,6 +1451,9 @@ namespace Afterfall.Presentation
             Line($"Quality '{QualitySettings.names[QualitySettings.GetQualityLevel()]}', pipeline '{rp?.name}', main light shadows {Prop("supportsMainLightShadows")}, " +
                  $"shadow distance {Prop("shadowDistance")}, cascades {Prop("shadowCascadeCount")}, atlas {Prop("mainLightShadowmapResolution")}, " +
                  $"render scale {Prop("renderScale")}, VSync {QualitySettings.vSyncCount}, target {Application.targetFrameRate}");
+            Line($"Adaptive 3D scaling active {_boot.AdaptiveScaleActive}, forced fixed {_boot.FixedTourScale}");
+            Line($"Incremental GC {UnityEngine.Scripting.GarbageCollector.isIncremental}, slice " +
+                 $"{UnityEngine.Scripting.GarbageCollector.incrementalTimeSliceNanoseconds} ns");
             Line(sun == null ? "No RenderSettings.sun" : $"Sun: enabled {sun.enabled}, intensity {sun.intensity:0.00}, shadows {sun.shadows}, rotation {sun.transform.eulerAngles}");
         }
 
@@ -1495,32 +1499,51 @@ namespace Afterfall.Presentation
 
         private List<float> _wallFrames;
         private double _lastWallFrame, _lateFrame;
-        private float _longestUpdate, _longestRemainder, _peakStreaming;
+        private float _longestUpdate, _longestRemainder, _peakStreaming, _frameStreaming;
+        private int _at85, _at75;
+        private int _collectionAtUpdate, _lateCollections, _lateUpdates, _lateStreaming, _focusedSamples;
 
         private void LateUpdate()
         {
             if (_wallFrames == null) return;
             _lateFrame = Time.realtimeSinceStartupAsDouble;
-            if (_boot.Game != null) _peakStreaming = Mathf.Max(_peakStreaming, _boot.Game.StreamingThisFrameMs);
+            _frameStreaming = _boot.Game != null ? _boot.Game.StreamingThisFrameMs : 0f;
+            _peakStreaming = Mathf.Max(_peakStreaming, _frameStreaming);
         }
 
         private void BeginFrameSample(List<float> samples)
         {
             _wallFrames = samples;
             _lastWallFrame = double.NaN;
-            _longestUpdate = _longestRemainder = _peakStreaming = 0;
+            _longestUpdate = _longestRemainder = _peakStreaming = _frameStreaming = 0;
+            _lateCollections = _lateUpdates = _lateStreaming = _focusedSamples = 0;
+            _at85 = _at75 = 0;
         }
 
         private void Update()
         {
             if (_wallFrames == null) return;
             double now = Time.realtimeSinceStartupAsDouble;
+            int collections = GC.CollectionCount(0);
             if (!double.IsNaN(_lastWallFrame))
             {
-                _wallFrames.Add((float)((now - _lastWallFrame) * 1000.0));
+                float duration = (float)((now - _lastWallFrame) * 1000.0);
+                _wallFrames.Add(duration);
+                if (Application.isFocused) _focusedSamples++;
+                if (_boot.RenderScaleFactor == .75f) _at75++;
+                else if (_boot.RenderScaleFactor == .85f) _at85++;
+                // Attribute the slow frame itself. Independent peaks may be hundreds
+                // of frames apart. Correlated events can overlap and do not imply cause.
+                if (duration > 25f)
+                {
+                    if (collections != _collectionAtUpdate) _lateCollections++;
+                    if (_lateFrame - _lastWallFrame >= now - _lateFrame) _lateUpdates++;
+                    if (_frameStreaming >= 2f) _lateStreaming++;
+                }
                 _longestUpdate = Mathf.Max(_longestUpdate, (float)((_lateFrame - _lastWallFrame) * 1000.0));
                 _longestRemainder = Mathf.Max(_longestRemainder, (float)((now - _lateFrame) * 1000.0));
             }
+            _collectionAtUpdate = collections;
             _lastWallFrame = now;
         }
 
@@ -1572,6 +1595,10 @@ namespace Afterfall.Presentation
             long mainBytes = GC.GetAllocatedBytesForCurrentThread() - allocatedBefore;
             string allocation = mainBytes > 0 ? $"{mainBytes / Mathf.Max(1, ms.Count)} bytes/frame" : "unavailable";
             Line($"Frame budgets at {label}: over 16.67 ms {ms.Count(x => x > 1000f / 60)}, over 25 ms {ms.Count(x => x > 25)}, over 50 ms {ms.Count(x => x > 50)}, collections {collected}, peak scenery {_peakStreaming:F2} ms, peak GPU {(gpu.Count > 0 ? gpu.Max().ToString("F2") : "unavailable")} ms");
+            Line($"Focused at {label}: {_focusedSamples} of {ms.Count} sampled frames");
+            Line($"3D scale at {label}: full {ms.Count - _at85 - _at75}, 85% {_at85}, 75% {_at75}");
+            Line($"Slow frames at {label} (>25 ms): collection count changed {_lateCollections}, " +
+                 $"majority between Update and LateUpdate {_lateUpdates}, scenery at least 2 ms {_lateStreaming}");
             gpu.Sort();
             string gpu95 = gpu.Count > 0 ? gpu[(int)(gpu.Count * .95f)].ToString("F2") : "unavailable";
             string Median(List<long> values)
