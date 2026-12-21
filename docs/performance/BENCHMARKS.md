@@ -58,6 +58,38 @@ With the launcher, one of 2,380 market frames exceeded 16.67 ms and the maximum 
 
 The 20-second GPU means for the extracted ZIP were 4.29 ms on the avenue and 4.14 ms at the market compared with 4.79 and 4.99 ms for the previous player under the same argument. The earlier run of the current application had higher GPU means at 5.59 and 5.71 ms. The differences between these runs and the variable background workload mean the improvement is not uniform. The two current runs together had one frame over 16.67 ms out of 4,518 on the avenue and one out of 4,517 at the market. These are stationary camera samples with live traffic and pedestrians. They cannot establish uninterrupted performance for arbitrary travel or hardware.
 
+### Installed launcher without caffeinate
+
+A follow-up at 7eb1583 started the installed Jugar.command directly. We then passed the same process argument to the previous player without caffeinate. Both runs completed the same tour with zero game errors, thread notices or temporary allocator warnings. The current player recorded no frames over 16.67 ms on either street. Its market P99 fell from 12.8 to 9.2 ms while mean GPU time rose from 4.93 to 5.67 ms. The avenue GPU mean fell from 5.35 to 5.10 ms. Across the two actual launcher runs including the ZIP, one of 4,780 sustained market frames and one of 4,769 sustained avenue frames exceeded 16.67 ms. Neither exceeded 25 ms. These checks support the launcher for smoother delivery on this machine. They do not demonstrate consistent GPU savings.
+
+#### Northbridge central avenue
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| launcher | 480 | 8.3 | 9.0 | 9.3 | 9.4 | 0 | 0 | 0 | 4.16 | n/a | n/a | 367 | 5.89 | 1,766 | 2,534,326 |
+| freeOld | 442 | 9.0 | 12.6 | 13.0 | 15.9 | 0 | 0 | 0 | 5.58 | 1,503 | 2,756,350 | 365 | n/a | n/a | n/a |
+
+#### Northbridge market
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| launcher | 480 | 8.3 | 9.0 | 9.2 | 9.5 | 0 | 0 | 0 | 5.10 | 1,240 | 2,377,502 | 378 | 6.80 | 1,240 | 2,378,054 |
+| freeOld | 471 | 8.5 | 9.4 | 12.8 | 13.6 | 0 | 0 | 0 | 5.34 | 1,129 | 2,831,522 | 375 | n/a | n/a | n/a |
+
+#### Northbridge sustained avenue
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| launcher | 2399 | 8.3 | 9.1 | 9.4 | 15.0 | 0 | 0 | 0 | 5.10 | 1,672 | 2,387,184 | 367 | 6.60 | 1,646 | 2,400,646 |
+| freeOld | 2304 | 8.7 | 11.5 | 13.0 | 16.0 | 0 | 0 | 0 | 5.35 | 1,548 | 2,866,296 | 365 | n/a | n/a | n/a |
+
+#### Northbridge sustained market
+
+| Run | Frames | Mean ms | P95 ms | P99 ms | Peak ms | >16.67 ms | >25 ms | >50 ms | GPU ms | Last draws | Last triangles | Unity MiB | GPU P95 ms | Median draws | Median triangles |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| launcher | 2400 | 8.3 | 8.9 | 9.2 | 9.6 | 0 | 0 | 0 | 5.67 | n/a | n/a | 378 | 6.86 | 1,260 | 2,394,138 |
+| freeOld | 2358 | 8.5 | 9.4 | 12.8 | 14.3 | 0 | 0 | 0 | 4.93 | 1,163 | 2,845,711 | 375 | n/a | n/a | n/a |
+
 ### Ordinary direct launch
 
 The order was current, previous, previous, current ZIP. The players used the same command line without the extra process argument. Other render workloads varied during this series.
@@ -112,7 +144,7 @@ Six additional batch quits with a separate empty project produced one notice wit
 
 All 530 simulation tests and 35 coastal EditMode tests passed. The first Play Mode run had 31 passes and one failure returning from the tactical camera after Tab. An unchanged rerun and the final pass after removing the macOS experiment passed all 32 tests, including both regressions for local coverage and street meshes. The intermittent input failure was not reproduced in either rerun. The final Metal build has no Afterfall surface shader diagnostic. Effekseer still emits four integer division and remainder performance warnings.
 
-The final build, EditMode and Play Mode sessions had 2, 1 and 3 Mono premature thread finalization notices respectively. The problem remains reproducible outside the game. The Editor tests and build succeeded with no temporary allocator diagnostics. All ten full player runs in this session exited with zero logged errors, thread notices or temporary allocator warnings. This includes the initial reference, four direct comparisons, the two argument controls, two runs of the experimental package and the final launcher. Each verified four crossings, four market routes, the car handover and the separate save directory. The macOS player uses IL2CPP. The Editor continues to use Mono.
+The final build, EditMode and Play Mode sessions had 2, 1 and 3 Mono premature thread finalization notices respectively. The problem remains reproducible outside the game. The Editor tests and build succeeded with no temporary allocator diagnostics. All ten original player runs exited with zero logged errors, thread notices or temporary allocator warnings. This includes the initial reference, four direct comparisons, the two argument controls, two runs of the experimental package and the final launcher. Each verified four crossings, four market routes, the car handover and the separate save directory. The macOS player uses IL2CPP. The Editor continues to use Mono.
 
 ## Northbridge frame times and character movement
 

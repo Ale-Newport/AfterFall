@@ -6,7 +6,7 @@ Street furnishings share facade detail cells and retain crossings and awnings at
 
 In the extracted ZIP's 20-second windows the market had one frame over 16.67 ms out of 2,380, the avenue one out of 2,370. Neither exceeded 25 ms. GPU times averaged 4.14 ms and 4.29 ms respectively. Earlier direct launches still had long stalls. [Benchmarks](performance/BENCHMARKS.md#northbridge-street-rendering-and-market-stalls) include both launch modes, a slower GPU control and the discarded experiment.
 
-All 530 simulation, 35 coastal EditMode and 32 Play Mode tests passed in the final checks. The first Play Mode run had an intermittent tactical camera failure. The [Editor control](../tools/check-unity-exit.sh) now reproduces three Mono notices during an empty Play Mode cycle and shutdown. The macOS IL2CPP runs had none. The Editor issue remains open.
+All 530 simulation, 35 coastal EditMode and 32 Play Mode tests passed in the final checks. The first Play Mode run had an intermittent tactical camera failure. The [Editor control](../tools/check-unity-exit.sh) now reproduces three Mono notices during an empty Play Mode cycle and shutdown. The macOS IL2CPP runs had none. The Editor issue remains open. A follow-up without caffeinate kept every measured street frame below 16.67 ms in the installed launcher. GPU time improved on the avenue and rose at the market. See the [matched control](performance/BENCHMARKS.md#installed-launcher-without-caffeinate).
 
 ## December 20, 2026 · Northbridge frame times and character movement
 
