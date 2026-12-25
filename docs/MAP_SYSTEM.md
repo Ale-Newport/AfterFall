@@ -39,6 +39,7 @@ Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview 
 - Drag to pan, mouse wheel to zoom around the cursor, +/−, "Centre on me", "Whole map". Labels appear when zoomed in; place names always.
 - Left-click sets the single waypoint; right-click places a custom marker named from the text field (or "Marker n"). Markers are listed with Show, "Go here" (makes it the waypoint) and remove.
 - The side panel shows the cursor's coordinates and distance, the waypoint's distance, compass direction and bearing, exploration progress (share of land and places discovered), the minimap orientation setting and a legend. It scrolls, with thin bars, where the interface scale leaves it less room.
+- "Home" marks the building the survivor is in, sets the waypoint to it, and says how its street doors and ground floor windows stood when they were last there ([INTERIORS.md](INTERIORS.md)). It is the same note as in the journal.
 - The game keeps running while the map is open.
 
 ## Minimap (HUD, bottom right)

@@ -115,6 +115,9 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ what the survivor does
 
+        /// <summary>The window the survivor is at and looks at, or null (diagnostics, the tour).</summary>
+        internal WindowPane WindowAhead => _target as WindowPane;
+
         /// <summary>E at a window: through it when nothing is in the way, otherwise to its latch.</summary>
         internal void UseWindow(WindowPane pane)
         {
@@ -162,7 +165,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>R at a window from inside: its curtains or its blind. True when there was something to draw.</summary>
-        private bool DrawCurtainAhead()
+        internal bool DrawCurtainAhead()
         {
             if (!(_target is WindowPane pane) || pane == null || pane.Window.Dress == WindowDress.None || !pane.Inside(Player.transform.position)) return false;
             OpResult r = Session.DrawCurtain(pane.Key);
