@@ -240,7 +240,6 @@ namespace Afterfall.Presentation
                 Color Stripe(float y, float low, float high, Color cloth) => y < low || y > high ? cloth : y > Mathf.Lerp(low, high, 0.3f) && y < Mathf.Lerp(low, high, 0.7f) ? silver : lime;
                 MeshBuilder jacket = On("Chest", CharacterSurface.Canvas);
                 Sculpt.Loft(jacket, Fine(body, 4), 30, q => Stripe(q.y, -0.19f, -0.12f, Stripe(q.y, 0.03f, 0.1f, Worn(coat, q, 9))), true, false);
-                Strap(jacket, dark, 0.013f, new Vector3(0f, 0.2f, 0.188f), new Vector3(0f, 0.13f, 0.2f), new Vector3(0f, 0.04f, 0.2f), new Vector3(0f, -0.1f, 0.197f), new Vector3(0f, -0.2f, 0.207f));
 
                 Ring[] sleeve = Fine(new[] { new Ring(-0.045f, 0.05f, 0.05f, 0.05f), new Ring(0f, 0.071f, 0.073f, 0.069f), new Ring(0.12f, 0.064f, 0.066f, 0.062f), new Ring(0.25f, 0.06f, 0.062f, 0.058f) }, 3);
                 Sculpt.Loft(On("UpperArm", CharacterSurface.Canvas), sleeve, 18, q => Worn(coat, q, 11), true, true);
