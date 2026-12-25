@@ -145,6 +145,27 @@ It writes a PNG for each step and `tour-report.txt`, then quits. The report has 
 open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -screen-fullscreen 0 -screen-width 1600 -screen-height 900
 ```
 
+### Focused scenes
+`tools/run-unity-checks.sh scene <a,b,…>` (or `-afterfall-tour <dir> -afterfall-tour-scene <a,b,…>`) tours only the named scenes, on the coast unless `AFTERFALL_TOUR_WORLD` (`-afterfall-tour-world`) says `valley`, `region` or `basin`. `AFTERFALL_BUILD_DIRECTORY` sets where the app is built and toured. The report is written line by line; a scene that throws or reports nothing for 480 s (times the patience) is failed by name and left, and after four the tour ends. `AFTERFALL_TOUR_QUIET_MINUTES` (20) is how long the report may stand still before the app is closed. A failed build ends the run with exit code 1; an older app is never toured in its place.
+
+| Scene | What it shows |
+|---|---|
+| `runs` | load screen, typing, pause at the wheel, waking up 2 km away, gamepad, the end of a one-life run |
+| `combat` | each weapon class at contact, shove, knockdown, stomp, takedown, aimed fire (valley or coast) |
+| `horde` | 0, 40 and 90 infected on the Northbridge avenue with frame times; a row of the looks; a street with its own population, a blast that empties the streets, an announced horde |
+| `condition` | icons, panic, the sleep window, a night asleep, a fall |
+| `skills` | the character window, a level-up, reading, the world rules, stopped time |
+| `scavenging` | the arrival, the own house, timed looting, furniture taken apart, planks, the nearby window, the journal, crafting, a forced door, an alarm |
+| `outbreak` | a crossing before, during and after the fall, a walker who turns, an abandoned car, a bulletin, each kind of trace, the map |
+| `facades`, `facades_shops`, `facades_wilds`, `facades_blackout`, `facades_low` | the city by day and night, shopfronts, dark country, a power cut, the Low profile; `facades_old` needs the basin. Run `facades` first when comparing frame costs: buildings visited earlier in the same run add draws |
+| `streets` | roads, kerbs and trees by day, dawn and dusk, in the rain and after it (also valley and region) |
+
+Scenes start a new game with `TourRules()` (unlocked street doors, instant looting) unless they are about those rules.
+
+`dotnet test tools/dotnet/AfterfallSim.Tests/AfterfallSim.Tests.csproj -c Release --filter "Name=TheLongMatrix" --logger "console;verbosity=detailed" -- NUnit.ExplicitMode=Relaxed` lives 15 weeks in the valley and two short lives on the coast and prints a balance table (about 3 minutes). Run it before and after changing needs, loot, weather or the infected, and compare the tables: it shows change, not whether the balance is right.
+
+`SaveCoverageTests` fails for a new state property that is not saved; `BackgroundSaveTests` fails when a save shares live objects with the simulation.
+
 ### Visual review: model gallery and art previews
 Art changes are judged by looking at them. Two tools make that quick:
 

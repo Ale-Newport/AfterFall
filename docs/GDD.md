@@ -35,7 +35,7 @@ Inspirations are used only as genre references (creative construction, dangerous
 - **Vertical slice target:** about 1 km², 8–12 POIs, streaming sectors of about 128 m (not started).
 
 ## 5. Survival model
-Health, stamina, hunger, thirst, carry weight and body warmth are implemented. Fatigue, injuries, infection and clothing are deferred.
+Health, stamina, hunger, thirst, carry weight, body warmth, wounds, clothing, fatigue, nerves and the infection are implemented; 5b and 5c describe the last three and the survivor's skills.
 - The day length is 48 real minutes (configurable).
 - Hunger empties in 2.2 game days and thirst in 1.4 days at drain ×1. Sprinting costs 1.6× and walking 1.1×.
 - At 0 hunger you lose 8 HP per game hour; at 0 thirst, 12 HP per game hour. Health regenerates 4 HP per game hour while hunger and thirst are both ≥ 50.
@@ -44,6 +44,28 @@ Health, stamina, hunger, thirst, carry weight and body warmth are implemented. F
 - **Warmth (0–100):** it falls while the felt temperature is below 10 °C (1.3 points per game hour per degree) and recovers above it. Below 30 you are cold: food and water drain 1.35× faster, stamina returns at 0.6× and health does not regenerate. At 0 you freeze, losing 10 HP per game hour. The felt temperature is the outdoor temperature (about 9 °C before dawn to 20 °C mid-afternoon, lower under clouds, rain and wind) plus 10 °C under a roof or inside a building (where rain and wind are kept off) plus the strongest nearby heat: a lit campfire gives up to +22 °C within 5 m, a burning furnace +12 °C within 3.5 m. Hot food (a baked potato) restores warmth.
 - **Death (standard):** carried items and refunded crafting inputs drop as "Your belongings" (blue beacon). You respawn at your bedroll or at the start camp. **Hardcore:** permadeath.
 - **Difficulty presets:** Exploration, Survival, Hardcore. Each sets enemy density, loot abundance, survival drain, enemy damage, weather severity (storm chance and cold-snap depth), tactical pause and permadeath independently (`GameSettings`).
+
+## 5b. Body and mind
+- **Fatigue** grows by 4.5 points a waking hour and falls by up to 10 an hour asleep, depending on the bed, warmth, dryness, pain and stress. The survivor sleeps in beds, sofas, tents, bedrolls, car seats or on the floor for a chosen number of hours; danger wakes them.
+- **Nerves.** Panic follows the infected close by; stress follows danger, pain, hunger, dirt and the dead; boredom turns into stress. Each has four steps, and the sum of all penalties is limited, so the survivor can always walk away. Remedies: sleep, reading, music, games, sitting down, tea, alcohol, smoking, coffee, painkillers, sleeping pills, beta blockers and antidepressants.
+- **The infection** (option: off, bites, bites and scratches). A bite shows nothing for 12 hours, then queasiness, fever from 36 hours, dying from 60, death at 72. Antibiotics hold it for 12 hours, once. Nothing cures it. The dead survivor rises where they fell and carries everything they had until put down.
+- **Falls:** unhurt to 2.3 m; a leg may break from 3.6 m and always does from 6.5 m.
+- **Defaults:** sleep and nerves on in new games; bites on Survival and Hardcore, off on Exploration; all three off in older saves. Numbers: [CONDITION.md](CONDITION.md).
+
+## 5c. The survivor and the rules of the world
+- **Skills** (levels 0 to 10): Strength, Fitness, Stealth, Blades, Blunt weapons, Firearms, Building, Crafting, Mechanics, Locks, First aid, Cooking, Farming, Fishing, Foraging. Practice is paid for finished work, not for clicks. Skills change how well something is done and never lock a recipe. Learning is scaled by the world's learning rate, the survivor's trade (×1.25), traits, and manuals (×1.5, sets ×2; the best counts).
+- **Occupation and traits.** An occupation gives or costs points and brings skills, things and in two cases technologies. Strengths cost points, weaknesses give them, opposites exclude each other, and the total may not be below zero.
+- **World rules:** length of a day, weather, stopping time in the strategic view, number and strength of the infected and whether they return, hunger and thirst, learning rate, death, loot, looting time and the outbreak. Difficulty sets them all and each can be changed; those that can change in a running world are also in the pause menu.
+- **Runs.** A run is one survivor's game with a name and its own saves. Where one life is the rule, death ends the run: its saves are deleted and the run is remembered with the day, the cause and what was done in it. Otherwise the survivor wakes at their bed, or where they first awoke, and their belongings lie where they fell.
+
+## 5d. The first hours (Kessel Coast)
+- The survivor gets off the bus with the key to their own house nearby, which holds food, water, a dressing, matches and a bag. Everything needed for a first tool and a first barricade can be gathered or taken apart by hand.
+- **Furniture.** Every cupboard, desk and shelf can be searched once; fitted furniture holds less than free-standing containers (0.4 of a normal roll in homes, 0.7 in shops). Wooden pieces give 1 to 3 planks and some nails, are heard 12 m away and never come back.
+- **Doors.** About 30 % of homes and 40 % of shops are locked. A crowbar takes 6 s (18 m of noise), an axe or sledgehammer deals 15 to 35 damage a blow (25 m), and a shoulder has an 8 % chance a try (20 m, 10 stamina, can hurt). A forced lock never locks again, but a padlock still goes on the door.
+- **Alarms.** 25 % of shops and 6 % of homes, until day 10. They ring for 90 s, heard at 120 m, and are silenced at the panel.
+- **Planks.** Up to four on a closed door, one plank and two nails each, 100 health each. They are broken before the door is. Half come off reusable.
+- **Looting** takes time: 1 to 2.5 s for a first look, 0.25 s a stack plus 0.12 s a kilogram. Stepping back, being hurt or closing the window stops it. Can be set to instant.
+- **The journal** gives direction, not rewards.
 
 ## 6. Items & economy
 There are 8 categories: Natural, Salvaged, Processed, Food/Medicine, Tool, Construction, Mechanical, Electrical. Each item has a stable id, name, description, stack size, weight, volume, optional durability, tags, icon code and colour, plus consumable, tool, burn-time or energy data. Economic correctness is a hard requirement (see ARCHITECTURE → Economic invariants).
@@ -84,8 +106,25 @@ Structures with power components form networks: union-find over cables, rebuilt 
 - **Breaching:** infected that stop making progress for 2.5 s next to a player-built barrier (wall, doorway, window wall, barricade) batter it for 1.5× their attack damage. This makes noise (14 m), and the player is warned. Crates and machines are never targeted.
 - **Prey:** the infected chase the nearest visible living target: the survivor or a recruited colonist.
 - **Wanderer:** sight 22 m in a 130° cone (darkness ×0.45–1, crouching ×0.6, sprinting ×1.15), proximity sense 2.5 m (never through walls), hearing of noise events (footsteps 4.5 m, sprinting 13 m, combat 9 m, harvesting 2–10 m). Chase speed 3.1 m/s (slower than running), 12 damage, 1.6 s attack cooldown. It loses the target after 5 s out of sight, then searches the last known position for 12 s.
-- **Threat director:** the population target is 7 by day and 14 by night, multiplied by density, plus heat / 12. Spawns happen 50–150 m from the player and never within 30 m of any player structure. Heat comes from running generators and machines and from lit lamps at night. At heat ≥ 35 at night, a group is announced with a compass direction 30 s before it arrives (15-minute cooldown). A dusk warning is issued every day.
+- **A finite population.** Each 64 m square holds as many infected as its buildings suggest; the first days are gentle and the numbers reach full strength after two and a half days. Those near the survivor step out as bodies, out of sight, and a killed one never returns. The world option "Infected return" decides whether newcomers reach cleared streets: Off, Slow (default: after six days without a visit, 5 % of the missing a day) or Normal (after two days, 25 % a day), never around the base.
+- **Noise is the main lever:** anything heard 40 m away draws the streets around, turns hordes and, as gunfire or explosions, raises the threat heat; walls muffle it.
+- **Hordes and raids.** Hordes of up to about 40 roam from the second day. Raids (up to 16) come out of the streets and hordes within 600 m of the loudest part of the base, so clearing the surroundings prevents them. Groups of six or more are always announced with a direction before the first one appears, and nobody appears in view, within 50 m of the survivor or within 30 m of a base.
+- **Heat** comes from running generators and machines and from lit lamps at night. At heat ≥ 35 at night, a group is announced with a compass direction 30 s before it arrives (15-minute cooldown). A dusk warning is issued every day.
 - Armoured infected, wild animals and human factions are planned (sheep are kept as livestock: 11q).
+
+## 11a. Fighting
+- **Blows are announced.** An infected raises its arms before it strikes (0.5 s, runners 0.3 s); being out of reach or behind a wall when they come down avoids the blow.
+- **Force against poise** decides whether a hit staggers, and a stagger breaks off an attack; after two in a row the infected stands firm for a moment.
+- **Weapon classes:** stab (one body, deep critical), slash (two or three), chop (one, may fell), bash, heavy (three, often fells), thrust (long reach). Big weapons can be drawn back for 1.6 times the damage and stamina. Below a quarter of full stamina blows are weaker and slower. A shove does no harm but makes room; an infected on the ground takes double damage.
+- **Stealth.** Crouching shortens how near the infected sense the survivor, most of all from behind. A takedown needs a crouched approach from behind: a blade kills, anything else fells.
+- **Firearms.** Shots stray by accuracy, aim, movement and rate of fire; head 3.5 times, legs 0.7 times the damage. Blood can be Full, Reduced or Off.
+
+## 11a2. The outbreak (Kessel Coast)
+- The city is alive when the game begins and falls while the player watches. Every named place has an hour at which it falls: St Anne with its hospital first, then Northbridge, the port and the wards on the second day, the towns on the third, the last villages on the fifth; at least one hill village holds out. A place goes from calm to uneasy, evacuation, falling and fallen, and the number of infected follows.
+- The player learns this only by being there or by radio, and the radio is sometimes wrong. People run, hide, get caught and turn; drivers flee or leave their cars; buses, trains, ferries and flights stop before a district falls.
+- On a calm day few people want to leave home; later all they ask for is a bed. Some of those the player does not take in leave, some die, some turn, a few survive.
+- Options: First days (default on the coast), Weeks later, No story; and the pace. Details: [OUTBREAK.md](OUTBREAK.md).
+- **The city at night** still runs on mains power: windows, shops, signs and street lamps burn, and go out as the night goes on. Places without mains (open country, the valley, old Kesselmouth) stay dark.
 
 ## 11b. Colony (Phase 6 foundation)
 - Two survivors (Mara Voss at Dawson Farm, a hauler; Eli Brandt at Hartley's Workshop, a builder) can be recruited by talking to them when you have a free bedroll. The bedroll becomes their home.
@@ -270,4 +309,4 @@ Shows the stockpile, electricity per grid, threat (heat, recently seen infected,
 Everything listed in the brief's §22 that exists in the prototype is saved: seed and settings, time, player, inventories (with reservations and durability), structures (blueprint progress, machine progress and fuel, generator burner, batteries, power state), cables, resource depletion, drops, zombies, tech progress, exploration, threat state, weather (fronts, cold snaps, warnings), campfires and metrics. The terrain and props are regenerated from the seed.
 
 ## 14. Out of scope for the prototype (tracked in the roadmap)
-Further NPC professions (farmer, guard, medic, mechanic), work zones, conveyors and pipes, fires, floods and other disasters, factions, wild animals and livestock other than sheep, firearms, vehicles, multiple regions and streaming, authored animation, models and recorded audio, localisation.
+Further NPC professions, work zones, conveyors and pipes, fires, floods and other disasters, factions, wild animals and livestock other than sheep, recorded audio, multiplayer, localisation.

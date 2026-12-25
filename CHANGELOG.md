@@ -6,6 +6,24 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 
 ### Added
 
+**Survival on the Kessel Coast**
+
+- **The fall of Kessel Coast.** A new coast game begins on the first morning of the outbreak: districts fall one by one on a seeded timeline, streets and services empty, people run, hide, are caught and turn, and the radio tells the story, sometimes wrongly. New Game offers First days, Weeks later or No story, and the pace ([docs/OUTBREAK.md](docs/OUTBREAK.md)).
+- **A finite infected population.** Every street holds a number of infected; a killed one stays dead. Noise empties the streets around it, hordes roam from the second day, and raids are made of those who live near the base. Six models in ninety looks; runners can be told apart by clothes and gait ([docs/INFECTED.md](docs/INFECTED.md)).
+- **Fighting.** Announced infected attacks, stagger, knockback and knockdown; weapon classes with charged blows; shove and stomp (V), finishing blows and silent takedowns; aimed fire with a crosshair that shows the spread, head and leg hits, recoil, muzzle flash and blood with a setting.
+- **A body that tires.** Sleep, fatigue, panic, pain, stress and boredom, a bite infection that kills in three days (an option), falls, wounded limbs, wet clothes, and condition icons on the HUD ([docs/CONDITION.md](docs/CONDITION.md)).
+- **Somebody to be.** Fifteen skills that improve by use, eleven occupations and 26 traits with a points budget, skill manuals that train, a character window (K) and a New Game in three pages with a sandbox page for the world's rules; those that act at once can be changed from the pause menu.
+- **Scavenging.** A starting house marked on the map, wooden furniture that comes apart for planks and nails, locked street doors to force, burglar alarms, boarding up doors, timed looting (an option), a window for everything within reach (G), a journal (J) and a crafting list with headings, favourites and "recipes with this".
+- **Runs.** Every game keeps its own saves, with three rotating autosaves; a one-life run ends with its survivor and leaves an epitaph. The whole game can be played with a gamepad, and prompts name the buttons of the device in use.
+
+**The city and its weather**
+
+- Facades with reflective glass and furnished rooms behind it, shopfronts with displays and lit names, street lamps with real light near the camera, head and tail lights on passing cars; windows light up and go out through the night.
+- Kerbs, worn road markings, manholes, drains, repairs, leaves and litter; street trees with bark, leaf crowns and wind; birches with leaf crowns in every world.
+- Wet streets with puddles that mirror the sky, the walls and their lit windows, rain rings and splashes, dry places below roofs, drifting cloud shadows, and mist on low ground.
+
+**Earlier in this version**
+
 - New Kessel Basin games use four suburban parcel profiles. Wider houses have separate entrances and stairs for each dwelling. Existing basin saves regenerate their previous streets.
 
 
@@ -46,9 +64,19 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Gathering areas.** In the strategic view, "Mark area…" places a gathering area on explored land; toggles choose wood, stone, fiber and food. Colonists with the new Gather work fetch an axe or pickaxe from storage when a node needs one, cut, mine or pick there, and carry the load and the tool back. Each area says what it found and what is missing. The colony panel shows each colonist's warmth and the Gather priority.
 
 ### Changed
+- Asphalt and paving look dry and grey instead of blue and shiny; nights away from lamps are properly dark; facades keep their colour in the sun.
+- Autosaves and quicksaves are written on another thread, and pausing stops physics as well as the simulation.
+- Blows no longer pass through walls, weapon damage follows the weapon's class, and shotguns fire eight or nine pellets.
+- Raids stay away once the surroundings of the base are cleared; walls muffle noise; the strategic view draws only infected the survivor has seen.
+- What named people on the coast say and ask for follows the state of their district.
 - A machine, generator, battery, lamp or pole at or below 30 % health is broken: it stops and leaves its grid until repaired. Broken equipment can be repaired from its prompt or panel.
 
 ### Fixed
+- The sky's reflection probe never rendered, so roads and walls mirrored a daytime sky at night.
+- Typing in a text field no longer triggers hotkeys, opening a window at the wheel no longer pulls the handbrake, and waking up far from the bed waits for the ground.
+- A failed save no longer quits or returns to the menu, and a save of a newer version is reported instead of its backup being loaded.
+- Infected no longer appear in view, and raids aim at the base instead of the average of all structures.
+- The crafting window no longer looks round every structure for every recipe ten times a second.
 - **Ordinary cars no longer give scrap.** Burnt-out wrecks (`wreck_car`) were drawn with the same body as a parked car and harvested on E or a left click, so clicking what looked like a normal car gave scrap. Wrecks are now drawn burnt and stripped, salvaging one takes holding E (a tap or a left click takes nothing), and intact-looking cars are real vehicles.
 - Colonists collecting from a machine or crate now stop at its edge instead of trying to reach within 1.8 m of its centre, so a workshop boxed in by its neighbours no longer keeps a colonist walking in place.
 - A loaded game with colonists could plan their jobs half a second apart from the unsaved game: the colony planner's beat and each colonist's next assignment time were not saved. They are now (regression test included).
