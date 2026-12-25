@@ -202,6 +202,9 @@ namespace Afterfall.Presentation
                 _renderScale.Restore();
                 QualitySettings.SetQualityLevel(level, true);
             }
+            // The adaptive scale works from the chosen one.
+            _renderScale.Restore();
+            SceneResolution.Apply(Settings.SceneScale);
         }
 
         public void ApplySettings()
