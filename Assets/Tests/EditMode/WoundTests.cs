@@ -160,9 +160,11 @@ namespace Afterfall.Tests
             GameSession s = Patient();
             Wound cut = WoundRules.Inflict(s.Player.Vitals, WoundKind.Cut, "left calf");
             cut.Bleeding = false;
-            Hours(s, 2);
-            Assert.Greater(cut.Infection, 5f, "left open and dirty, it goes bad");
+            // Past what the body copes with, before it shows: that window is 10 to 15 now that an infection shows sooner.
+            Hours(s, 2.3);
+            Assert.That(cut.Infection, Is.InRange(WoundRules.Established, WoundRules.InfectionShows), "left open and dirty, it goes bad");
             Assert.IsFalse(WoundRules.InfectionKnown(cut), "not showing yet");
+            Assert.AreEqual("a wound not healing", WoundRules.Status(s.Player.Vitals), "but anyone sees that it does not close");
             Give(s, "scalpel");
             StringAssert.Contains("examine it first", s.TreatProblem(Index(s, cut), Slot(s, "scalpel")));
             Give(s, "stethoscope");
@@ -202,6 +204,151 @@ namespace Afterfall.Tests
             Assert.Less(scratch.Severity, WoundRules.StartSeverity(WoundKind.Scratch));
         }
 
+        /// <summary>Lets hours pass over a wound by the rules alone, tended by <paramref name="care"/> as they go; the hour it healed, or -1.</summary>
+        private static float HealedAfter(SurvivalState v, Wound w, float hours, System.Action<float> care = null, float dirt = 1f)
+        {
+            const float Step = 0.05f;
+            for (int i = 0; i * Step < hours; i++)
+            {
+                care?.Invoke(i * Step);
+                WoundRules.Tick(v, Step, out _, dirt);
+                if (!v.Wounds.Contains(w)) return (i + 1) * Step;
+            }
+            return -1f;
+        }
+
+        [Test]
+        public void ACleanCut_DressedSoon_JustHeals()
+        {
+            foreach (double delay in new[] { 0.0, 1.0 })
+            {
+                GameSession s = Patient();
+                SurvivalState v = s.Player.Vitals;
+                Wound cut = WoundRules.Inflict(v, WoundKind.Cut, "left forearm");
+                Hours(s, delay);
+                Give(s, "bandage");
+                Assert.IsTrue(Treat(s, cut, "bandage").Ok);
+                v.Health = 60f;
+                for (int h = 0; h < 11; h++)
+                {
+                    Hours(s, 1);
+                    v.Hunger = v.Thirst = 100f;
+                    Assert.AreEqual(0f, v.Sickness, $"no fever, {h + 1} h after dressing it");
+                    Assert.IsFalse(WoundRules.IsInfected(v));
+                }
+                CollectionAssert.DoesNotContain(v.Wounds, cut, $"dressed after {delay} h it has closed before the next morning");
+                Assert.Greater(v.Health, 80f, "and nothing kept health from coming back meanwhile");
+            }
+        }
+
+        [Test]
+        public void AWoundLeftOpen_OrUnderADirtyDressing_OrTooDeep_GoesBad()
+        {
+            // A scratch may be left alone.
+            var v = new SurvivalState();
+            Assert.Greater(HealedAfter(v, WoundRules.Inflict(v, WoundKind.Scratch, "neck"), 4f), 0f);
+
+            foreach (WoundKind kind in new[] { WoundKind.Cut, WoundKind.Deep, WoundKind.Bite })
+            {
+                v = new SurvivalState();
+                Wound open = WoundRules.Inflict(v, kind, "left calf");
+                open.Bleeding = false;
+                Assert.AreEqual(-1f, HealedAfter(v, open, 12f), kind + " left open");
+                Assert.IsTrue(WoundRules.InfectionKnown(open), kind + " shows within half a day");
+                Assert.Greater(v.Sickness, 0f);
+            }
+
+            v = new SurvivalState();
+            Wound cut = WoundRules.Inflict(v, WoundKind.Cut, "left calf");
+            WoundRules.Apply(v, cut, WoundRules.Dress, null);
+            cut.DressingHours = WoundRules.DressingLifeHours;
+            Assert.IsTrue(WoundRules.GoingBad(cut));
+            Assert.AreEqual("a dirty dressing", WoundRules.Status(v));
+            Assert.AreEqual(-1f, HealedAfter(v, cut, 12f), "a dirty dressing keeps nothing out");
+
+            // A gash and a bite take longer to close than a dressing keeps clean.
+            foreach (WoundKind kind in new[] { WoundKind.Deep, WoundKind.Bite })
+            {
+                v = new SurvivalState();
+                Wound w = WoundRules.Inflict(v, kind, "left calf");
+                WoundRules.Apply(v, w, WoundRules.Dress, null);
+                Assert.AreEqual(-1f, HealedAfter(v, w, 11f), kind.ToString());
+                Assert.Less(w.Infection, WoundRules.Established, kind + ": there is most of a day to see to it");
+                HealedAfter(v, w, 6f);
+                Assert.IsTrue(WoundRules.InfectionKnown(w), kind + " dressed and forgotten");
+            }
+
+            // Filth gives a cut less time than a clean survivor has.
+            v = new SurvivalState();
+            cut = WoundRules.Inflict(v, WoundKind.Cut, "left calf");
+            Assert.AreEqual(-1f, HealedAfter(v, cut, 24f, t => { if (t >= 1.5f && !cut.Dressed) WoundRules.Apply(v, cut, WoundRules.Dress, null); }, 1.5f));
+        }
+
+        [Test]
+        public void CleaningAWound_IsWorthIt()
+        {
+            FirstAidStats bottle = TestSupport.Content.Items.Get("disinfectant").FirstAid;
+            foreach (WoundKind kind in new[] { WoundKind.Deep, WoundKind.Bite })
+            {
+                // Cleaned and dressed, and seen to again whenever the dressing is dirty.
+                var v = new SurvivalState();
+                Wound w = WoundRules.Inflict(v, kind, "right forearm");
+                float healed = HealedAfter(v, w, 72f, t =>
+                {
+                    if (w.Dressed && !WoundRules.DressingDirty(w)) return;
+                    if (w.Dressed) WoundRules.Apply(v, w, WoundRules.CutDressing, null);
+                    WoundRules.Apply(v, w, WoundRules.Disinfect, bottle);
+                    WoundRules.Apply(v, w, WoundRules.Dress, null);
+                });
+                Assert.Greater(healed, 0f, kind + " heals when it is kept clean");
+                Assert.AreEqual(0f, v.Sickness);
+            }
+
+            // The day an infection shows, anything that cleans turns it back.
+            foreach (ItemDefinition item in TestSupport.Content.Items.All)
+            {
+                FirstAidStats aid = item.FirstAid;
+                if (aid == null || (aid.Act != WoundRules.Disinfect && !aid.Cleans)) continue;
+                var v = new SurvivalState();
+                Wound w = WoundRules.Inflict(v, WoundKind.Cut, "right forearm");
+                w.Bleeding = false;
+                w.Infection = WoundRules.InfectionShows + 1f;
+                Assert.IsTrue(WoundRules.InfectionKnown(w));
+                WoundRules.Apply(v, w, aid.Act, aid);
+                if (!w.Dressed) WoundRules.Apply(v, w, WoundRules.Dress, null);
+                Assert.Greater(HealedAfter(v, w, 24f), 0f, item.Id);
+            }
+        }
+
+        [Test]
+        public void ABadWound_IsSeenInTime()
+        {
+            GameSession s = Patient();
+            SurvivalState v = s.Player.Vitals;
+            int Icon() => ConditionIcons.Level(ConditionIcon.BadWound, s.Player, s.World.Settings, 0f);
+            var told = new List<string>();
+            s.Events.Subscribe<Afterfall.Domain.Events.Notification>(n => { if (n.Message.Contains("infected")) told.Add(n.Message); });
+            Wound cut = WoundRules.Inflict(v, WoundKind.Cut, "left calf");
+            cut.Bleeding = false;
+            Hours(s, 1);
+            Assert.AreEqual(0, Icon());
+            Hours(s, 1.3);
+            Assert.AreEqual(1, Icon(), "it does not close");
+            Assert.IsEmpty(told);
+            float health = v.Health;
+            Hours(s, 3);
+            Assert.AreEqual(2, Icon(), "it shows");
+            Assert.AreEqual(1, told.Count, "and is said once");
+            Assert.Greater(v.Health, health - 5f, "long before it has done harm");
+
+            cut.Infection = 0f;
+            Assert.AreEqual(0, Icon());
+            cut.Dressed = true;
+            cut.DressingHours = WoundRules.DressingLifeHours;
+            Assert.AreEqual(1, Icon(), "a dirty dressing");
+            Assert.IsTrue(WoundRules.NeedsCare(v));
+        }
+
         [Test]
         public void ABrokenLeg_Slows_UntilSplinted_AndKnits()
         {
@@ -229,25 +376,26 @@ namespace Afterfall.Tests
         public void ADirtyDressing_IsCutOff_WithScissorsOrAKnife_BeforeANewOne()
         {
             GameSession s = Patient();
-            Wound cut = WoundRules.Inflict(s.Player.Vitals, WoundKind.Cut, "left shoulder");
+            // A gash: a cut dressed at once has closed before its dressing is dirty.
+            Wound gash = WoundRules.Inflict(s.Player.Vitals, WoundKind.Deep, "left shoulder");
             Give(s, "bandage", 2);
-            Assert.IsTrue(Treat(s, cut, "bandage").Ok);
+            Assert.IsTrue(Treat(s, gash, "bandage").Ok);
             Hours(s, WoundRules.DressingLifeHours + 0.5);
-            StringAssert.Contains("dressing dirty", WoundRules.Describe(cut));
-            StringAssert.Contains("Cut the dirty dressing off", s.TreatProblem(Index(s, cut), Slot(s, "bandage")));
+            StringAssert.Contains("dressing dirty", WoundRules.Describe(gash));
+            StringAssert.Contains("Cut the dirty dressing off", s.TreatProblem(Index(s, gash), Slot(s, "bandage")));
             Give(s, "scissors_blunt_medical");
             int scissors = Slot(s, "scissors_blunt_medical");
-            Assert.IsTrue(s.TreatWound(Index(s, cut), scissors).Ok);
-            Assert.IsFalse(cut.Dressed);
-            StringAssert.Contains("no dressing", s.TreatProblem(Index(s, cut), scissors));
-            Assert.IsTrue(Treat(s, cut, "bandage").Ok, "a fresh dressing goes on");
+            Assert.IsTrue(s.TreatWound(Index(s, gash), scissors).Ok);
+            Assert.IsFalse(gash.Dressed);
+            StringAssert.Contains("no dressing", s.TreatProblem(Index(s, gash), scissors));
+            Assert.IsTrue(Treat(s, gash, "bandage").Ok, "a fresh dressing goes on");
             // Any knife cuts a dressing off as well.
-            cut.DressingHours = WoundRules.DressingLifeHours + 1f;
+            gash.DressingHours = WoundRules.DressingLifeHours + 1f;
             s.Player.Inventory.ClearAll();
             Give(s, "bandage");
             int knife = Give(s, "kitchen_knife");
-            Assert.IsTrue(s.TreatWound(Index(s, cut), knife).Ok, "a knife cuts the dressing off");
-            Assert.IsTrue(Treat(s, cut, "bandage").Ok);
+            Assert.IsTrue(s.TreatWound(Index(s, gash), knife).Ok, "a knife cuts the dressing off");
+            Assert.IsTrue(Treat(s, gash, "bandage").Ok);
         }
 
         [Test]

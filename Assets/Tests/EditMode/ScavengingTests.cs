@@ -4,10 +4,13 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Progress;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -141,6 +144,13 @@ namespace Afterfall.Tests
             var inside = w.Structures.Values.Where(s => s.SeedKey.StartsWith(home.Plan) && s.Storage != null).ToList();
             Structure kitchen = inside.Single(s => s.Storage.Count("matchbox") > 0 && s.Storage.Count("water_bottle") >= 2 && s.Storage.Count("bandage") > 0);
             Assert.GreaterOrEqual(kitchen.Storage.Count("canned_food"), 2);
+            var acts = new List<string>();
+            foreach (LootEntry e in TestSupport.Content.LootTables[StartingHouse.Supplies].Entries)
+            {
+                Assert.GreaterOrEqual(kitchen.Storage.Count(e.ItemId), e.Min, e.ItemId + " is not thrown out by the others");
+                acts.AddRange(WoundRules.ActsOf(TestSupport.Content.Items.Get(e.ItemId)));
+            }
+            CollectionAssert.IsSupersetOf(acts, new[] { WoundRules.Dress, WoundRules.Disinfect, WoundRules.CutDressing }, "A first wound can be treated properly.");
             Assert.IsTrue(inside.Any(s => s.Storage.Count(StartingHouse.Bag) > 0));
             Assert.IsTrue(w.Navigation.HasWaypoint);
             Assert.AreEqual(1, w.Navigation.Markers.Count);

@@ -59,10 +59,13 @@ namespace Afterfall.Services
             p.Sheltered = climate.Sheltered;
             loss += SurvivalRules.TickWarmth(p.Vitals, _session.Content.Survival, p.FeltTemperatureC, dt, w.Clock.SecondsPerGameHour);
             bool wasBleeding = WoundRules.IsBleeding(p.Vitals);
+            int infected = WoundRules.ShowingInfection(p.Vitals);
             loss += WoundRules.Tick(p.Vitals, (float)(dt / w.Clock.SecondsPerGameHour), out int healed, _session.Modifier(Mod.WoundInfection), _session.Modifier(Mod.HealRate));
             if (healed > 0) _session.Events.Publish(new Notification(healed == 1 ? "A wound has healed." : $"{healed} wounds have healed.", Severity.Success));
             if (wasBleeding && !WoundRules.IsBleeding(p.Vitals) && !p.Vitals.IsDead)
                 _session.Events.Publish(new Notification("The bleeding has stopped.", Severity.Info));
+            if (WoundRules.ShowingInfection(p.Vitals) > infected)
+                _session.Events.Publish(new Notification("A wound is red, hot and swollen: it is infected. Uncover it, clean it and dress it again, or take antibiotics.", Severity.Warning));
             if (w.Settings.IsCreative() && w.Settings.CreativeInvulnerable)
             {
                 KeepTopped(p.Vitals);
