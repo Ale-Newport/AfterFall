@@ -129,9 +129,14 @@ namespace Afterfall.Domain.World
                 if (w.Floor != floor || !w.Exterior) continue;
                 foreach (PlanOpening o in w.Openings)
                 {
-                    if (o.Kind != PlanOpeningKind.Window) continue;
                     BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
                     float inward = w.AlongX ? -Math.Sign(w.Z0) : -Math.Sign(w.X0), face = w.Thickness * 0.5f + 0.02f;
+                    if (o.Kind != PlanOpeningKind.Window)
+                    {
+                        // The pane of a street door.
+                        grid.Window(w.AlongX ? x : x + inward * face, w.AlongX ? z + inward * face : z, w.AlongX ? 0f : inward, w.AlongX ? inward : 0f, 0.4f, 0.6f);
+                        continue;
+                    }
                     // A wide window shines from two places.
                     int parts = o.Width > 2f ? 2 : 1;
                     float glass = o.Width / parts * (o.Top - o.Bottom) * 0.85f, rise = (o.Top + o.Bottom) * 0.5f - 1.1f;
