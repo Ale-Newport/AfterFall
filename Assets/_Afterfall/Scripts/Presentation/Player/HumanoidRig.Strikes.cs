@@ -65,6 +65,8 @@ namespace Afterfall.Presentation
             bool head = blow == BodyAction.Club || blow == BodyAction.Chop || blow == BodyAction.Overhead || blow == BodyAction.Punch;
             Vector3 at = head ? HeadPosition + Vector3.up * 0.04f : ChestPosition + Vector3.up * 0.06f, towards = from - at;
             towards.y = 0f;
+            // A long shaft held at the hip runs level into the middle of the trunk.
+            if (blow == BodyAction.Thrust) at.y -= 0.13f;
             return at + towards.normalized * (head ? 0.05f : 0.08f);
         }
 
@@ -112,6 +114,7 @@ namespace Afterfall.Presentation
         private Pose StepIn(Pose p, BodyAction act, float t)
         {
             if (!_actHasTarget) return p;
+            if (act == BodyAction.Takedown || act == BodyAction.Stomp) return CloseIn(p, act, t);
             bool fist = act == BodyAction.Punch;
             Stroke s = default;
             float contact = BodyActions.Contact(act);
@@ -171,7 +174,7 @@ namespace Afterfall.Presentation
             float near = s.Other > 0f ? 0.08f : s.Other < 0f ? 0.2f : 0.3f, arm = Mathf.Clamp(far - length, near, 0.6f);
             // Held close, a long shaft passes beside the ribs, not through them.
             float beside = Mathf.Clamp01((0.42f - arm) / 0.3f);
-            Vector3 fist = at / far * arm + new Vector3(0.06f + 0.12f * beside, (s.Straight ? -0.05f : 0f) - 0.16f * beside, 0f);
+            Vector3 fist = at / far * arm + new Vector3(0.06f + 0.12f * beside, (s.Straight ? -0.05f : 0f) - (s.Other > 0f ? 0.1f : 0.16f) * beside, 0f);
             Vector3 shaft = at - fist;
             var hit = new Grasp(fist.x, fist.y, fist.z, Mathf.Atan2(shaft.x, shaft.z) * Mathf.Rad2Deg, Mathf.Atan2(shaft.y, new Vector2(shaft.x, shaft.z).magnitude) * Mathf.Rad2Deg, s.Edge);
             Quaternion toward = Quaternion.Euler(0f, yaw, 0f);

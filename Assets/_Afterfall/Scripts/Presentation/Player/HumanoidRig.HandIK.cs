@@ -167,6 +167,7 @@ namespace Afterfall.Presentation
 
             PlaceGunHands();
             PlaceStrikingHands();
+            PlaceBareHands();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
@@ -224,6 +225,7 @@ namespace Afterfall.Presentation
             float relaxed = _seated ? 0.35f : Mathf.Lerp(0.4f, 0.66f, run);
             if (right && _heldItem.Length > 0) return 0.85f;
             float hold = right ? _ikWeightR : _ikWeightL;
+            if (_act == BodyAction.Punch) return Mathf.Lerp(relaxed, 0.95f, _actWeight);
             return Mathf.Lerp(relaxed, 0.82f, hold);
         }
 

@@ -24,7 +24,9 @@ namespace Afterfall.Presentation
             }
             ZombieView victim = Sync.ZombieViewOf(id);
             Vector3 neck = (victim != null ? victim.transform.position : BodyOf(id)) + Vector3.up * 1.35f;
-            float contact = Player.Act(BodyAction.Takedown, neck);
+            // The arm stays round the neck as the head is dragged back.
+            float contact = victim == null ? Player.Act(BodyAction.Takedown, neck) :
+                Player.Act(BodyAction.Takedown, neck, () => new HandHold(neck = victim != null ? victim.Rig.NeckPosition : neck, Vector3.zero, Vector3.zero));
             if (!Session.Seize(id, contact + 0.2f).Ok)
             {
                 Player.EndAction();
