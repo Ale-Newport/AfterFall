@@ -145,7 +145,7 @@ namespace Afterfall.Domain.AI
             if (z.IsDead) return d;
 
             z.ModeTime += dt;
-            z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
+            if (z.AttackCooldown > 0f) z.AttackCooldown = Math.Max(0f, z.AttackCooldown - dt);
 
             bool seesTarget = p.TargetVisible && p.TargetAlive;
             if (seesTarget)
@@ -225,7 +225,8 @@ namespace Afterfall.Domain.AI
                     }
                     d.FaceTarget = true;
                     d.FacePosition = p.TargetPosition;
-                    if (z.AttackCooldown <= 0f)
+                    if (z.AttackCooldown <= 0f && p.NoRoom) z.AttackCooldown -= dt;
+                    else if (z.AttackCooldown <= 0f)
                     {
                         d.Attack = true;
                         z.AttackCooldown = a.AttackCooldown;

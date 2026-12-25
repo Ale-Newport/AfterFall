@@ -35,6 +35,46 @@ namespace Afterfall.Domain.AI
 
         private const float Instant = 1e-4f;
 
+        /// <summary>
+        /// Most infected raising their arms against the survivor at once, so a crowd can be read and fought: the others wait
+        /// until one of those blows is over, and whoever has waited longest is next. One fewer on Exploration.
+        /// </summary>
+        public const int StrikersAtOnce = 4, StrikersExploring = 3;
+
+        /// <summary>Those whose turn it is this tick, and how many more may strike without one.</summary>
+        private readonly ZombieState[] _turn = new ZombieState[StrikersAtOnce];
+        private int _turns, _room;
+
+        /// <summary>Hands the free places to those that have waited longest, by nothing but what is saved.</summary>
+        private void GiveTurns()
+        {
+            int free = _world.Settings.Preset == DifficultyPreset.Exploration ? StrikersExploring : StrikersAtOnce;
+            foreach (ZombieState z in _world.Zombies.Values)
+                if (z.WindUp > 0f && !z.WindUpTarget.IsValid && z.WindUpPrey < 0) free--;
+            _turns = 0;
+            _room = Math.Max(0, free);
+            if (_room == 0) return;
+            foreach (EntityId id in _ids)
+            {
+                ZombieState z = _world.Zombies[id];
+                if (z.AttackCooldown >= 0f || z.Mode != ZombieMode.Attack || z.IsDead || z.WindUp > 0f || z.Stagger > 0f || z.Down > 0f) continue;
+                int i = _turns;
+                if (_turns < free) _turns++;
+                else if (z.AttackCooldown < _turn[free - 1].AttackCooldown) i = free - 1;
+                else continue;
+                for (; i > 0 && _turn[i - 1].AttackCooldown > z.AttackCooldown; i--) _turn[i] = _turn[i - 1];
+                _turn[i] = z;
+            }
+            _room = free - _turns;
+        }
+
+        private bool HasTurn(ZombieState z)
+        {
+            for (int i = 0; i < _turns; i++)
+                if (_turn[i] == z) return true;
+            return false;
+        }
+
         /// <summary>Reeling, lying down or striking: the body is busy, so nothing is perceived or decided this tick.</summary>
         private bool Fighting(ZombieState z, ZombieArchetype a, PlayerState player, bool alive, float dt)
         {

@@ -143,6 +143,96 @@ namespace Afterfall.Tests
             public void Strike(int key, EntityId by, float damage) => Struck++;
         }
 
+        /// <summary>Infected in a ring round a place, each within reach of it and facing it.</summary>
+        private static List<ZombieState> Ring(GameSession s, Vec3 at, int count)
+        {
+            var ring = new List<ZombieState>();
+            for (int i = 0; i < count; i++)
+            {
+                double turn = i * 2 * System.Math.PI / count;
+                ZombieState z = s.Zombies.Spawn(at + new Vec3((float)System.Math.Sin(turn), 0f, (float)System.Math.Cos(turn)) * 1.2f, "wanderer", new DeterministicRandom(1));
+                z.Yaw = (float)(turn * 180 / System.Math.PI) + 180f;
+                ring.Add(z);
+            }
+            return ring;
+        }
+
+        private static bool StrikesAtSurvivor(ZombieState z) => z.WindUp > 0f && !z.WindUpTarget.IsValid && z.WindUpPrey < 0;
+
+        [TestCase(DifficultyPreset.Survival, ZombieSystem.StrikersAtOnce)]
+        [TestCase(DifficultyPreset.Hardcore, ZombieSystem.StrikersAtOnce)]
+        [TestCase(DifficultyPreset.Exploration, ZombieSystem.StrikersExploring)]
+        public void ACrowdTakesTurns_AndNeverStrikesAllAtOnce(DifficultyPreset preset, int most)
+        {
+            GameSession s = Session(8160);
+            s.World.Settings.Preset = preset;
+            List<ZombieState> ring = Ring(s, s.Player.Position, 10);
+            ZombieArchetype wanderer = TestSupport.Content.Archetype("wanderer");
+            int landed = 0, mostLanded = 0, mostRaised = 0;
+            var blows = ring.ToDictionary(z => z.Id, _ => 0);
+            using (s.Events.Subscribe<PlayerDamaged>(_ => landed++))
+                for (int i = 0; i < 200; i++)
+                {
+                    s.Player.Vitals.Health = 100f;
+                    landed = 0;
+                    s.Zombies.Tick(0.1);
+                    mostLanded = System.Math.Max(mostLanded, landed);
+                    mostRaised = System.Math.Max(mostRaised, ring.Count(StrikesAtSurvivor));
+                    foreach (ZombieState z in ring)
+                        if (z.WindUp >= wanderer.AttackWindup) blows[z.Id]++;
+                        else if (z.AttackCooldown <= 0f) Assert.AreEqual(0f, z.WindUp, "whoever waits has its arms down");
+                }
+            Assert.AreEqual(most, mostRaised);
+            Assert.That(mostLanded, Is.InRange(1, most));
+            Assert.GreaterOrEqual(blows.Values.Min() * 2, blows.Values.Max(), "nobody is left waiting while others strike again and again: " + string.Join(", ", blows.Values));
+        }
+
+        [Test]
+        public void OnlyBlowsAtTheSurvivor_TakeATurn()
+        {
+            GameSession s = Session(8161);
+            var crowd = new OneWalker { At = new Vec3(s.Player.Position.X + 60f, s.Player.Position.Y, s.Player.Position.Z) };
+            s.Zombies.Crowd = crowd;
+            List<ZombieState> there = Ring(s, crowd.At, 7), here = Ring(s, s.Player.Position, 7);
+            // Far ones think less often.
+            int raised = 0;
+            for (int i = 0; i < 4; i++)
+            {
+                s.Zombies.Tick(0.1);
+                raised = System.Math.Max(raised, there.Count(z => z.WindUp > 0f && z.WindUpPrey == 7));
+            }
+            Assert.AreEqual(there.Count, raised, "nobody waits for a turn at a walker");
+            Assert.AreEqual(ZombieSystem.StrikersAtOnce, here.Count(StrikesAtSurvivor));
+            // One that is knocked down gives its turn to the next.
+            ZombieState struck = here.First(StrikesAtSurvivor);
+            s.Zombies.Push(struck.Id, s.Player.Position, new HitImpact { KnockdownChance = 1f, ByPlayer = true });
+            Assert.IsTrue(struck.IsDown);
+            s.Zombies.Tick(0.1);
+            Assert.AreEqual(ZombieSystem.StrikersAtOnce, here.Count(StrikesAtSurvivor));
+        }
+
+        [Test]
+        public void WhoseTurnItIs_SurvivesASave()
+        {
+            GameSession a = Session(8162);
+            Ring(a, a.Player.Position, 10);
+            void Fight(GameSession s, int ticks)
+            {
+                for (int i = 0; i < ticks; i++)
+                {
+                    s.Player.Vitals.Health = 100f;
+                    s.Update(0.1);
+                }
+            }
+            Fight(a, 9);
+            Assert.IsTrue(a.World.Zombies.Values.Any(StrikesAtSurvivor));
+            Assert.IsTrue(a.World.Zombies.Values.Any(z => z.AttackCooldown < 0f), "some are waiting");
+            GameSession b = Reload(a);
+            Fight(a, 20);
+            Fight(b, 20);
+            Assert.AreEqual(Payload(a), Payload(b));
+        }
+
         // ------------------------------------------------------------------ staggers and knockdowns
 
         [Test]

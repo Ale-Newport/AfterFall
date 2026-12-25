@@ -146,6 +146,7 @@ namespace Afterfall.Domain.AI
             _noisesHeard = Noise.Made;
             SortIds();
             CountBatterers();
+            GiveTurns();
             foreach (EntityId id in _ids)
             {
                 ZombieState z = _world.Zombies[id];
@@ -217,11 +218,18 @@ namespace Afterfall.Domain.AI
 
                 if (TryBreach(z, a, p, fdt, now)) continue;
 
+                bool atSurvivor = !colonistTarget.IsValid && crowdTarget < 0;
+                bool turn = HasTurn(z);
+                p.NoRoom = atSurvivor && !turn && _room <= 0;
                 bool hunted = Hunts(z);
                 ZombieDecision d = ZombieBrain.Think(z, a, p, _rng, fdt);
                 if (!hunted && p.TargetVisible && Hunts(z)) Moan(z, now);
                 // The arms go up now; the blow lands when the wind-up runs out (Fighting).
-                if (d.Attack) StartBlow(z, a, colonistTarget, crowdTarget);
+                if (d.Attack)
+                {
+                    StartBlow(z, a, colonistTarget, crowdTarget);
+                    if (atSurvivor && !turn) _room--;
+                }
                 Adapter.Apply(z, a, d, fdt);
                 TrackProgress(z, d, fdt);
                 if (d.Attack && z.WindUp <= 0f) LandBlow(z, a, player, alive);
