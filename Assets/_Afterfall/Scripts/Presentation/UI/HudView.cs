@@ -151,7 +151,7 @@ namespace Afterfall.Presentation.UI
 
             if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · WASD · Space/Ctrl · Shift boost · wheel speed · F7 land";
             else if (_gc.Build.IsPlacing) _mode.text = (tactical ? "STRATEGIC VIEW · " : "") + "BUILD MODE";
-            else if (tactical) _mode.text = "STRATEGIC VIEW — Tab to return · LMB select · WASD pan · Q/E rotate · wheel zoom";
+            else if (tactical) _mode.text = (_gc.TacticalPaused ? "TIME STANDS STILL · " : "") + "STRATEGIC VIEW — Tab to return · LMB select · WASD pan · Q/E rotate · wheel zoom";
             else _mode.text = "";
             UiKit.Show(_mode, _mode.text.Length > 0);
 

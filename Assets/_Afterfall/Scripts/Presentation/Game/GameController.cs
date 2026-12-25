@@ -460,7 +460,7 @@ namespace Afterfall.Presentation
             if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
             if (!Travelling) HandleGlobalInput();
             UpdateInputMaps();
-            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen;
+            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || TacticalPaused;
             if (!Session.Paused)
             {
                 Session.Update(Time.deltaTime);
