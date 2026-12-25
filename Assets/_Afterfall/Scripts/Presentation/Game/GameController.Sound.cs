@@ -24,7 +24,12 @@ namespace Afterfall.Presentation
 
         partial void SoundKeys()
         {
-            if (!GameplayInputActive || Player.Vehicle == null || !Input.Radio.WasPressedThisFrame()) return;
+            if (GameplayInputActive && Player.Vehicle != null && Input.Radio.WasPressedThisFrame()) TuneCarRadio();
+        }
+
+        /// <summary>The knob of the radio in the car the survivor sits in: off, then every station.</summary>
+        public void TuneCarRadio()
+        {
             OpResult r = Session.TurnCarRadio();
             if (r.Ok) Audio.Radio.Tune();
             Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);

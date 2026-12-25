@@ -167,7 +167,18 @@ namespace Afterfall.Presentation
             CaptionUntil = Time.unscaledTime + 3f;
         }
 
+        /// <summary>What everything heard costs the main thread in a frame now, smoothed (ms).</summary>
+        public float FrameMs { get; private set; }
+
         private void Update()
+        {
+            long began = System.Diagnostics.Stopwatch.GetTimestamp();
+            Listen();
+            float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+            FrameMs += (ms - FrameMs) * 0.05f;
+        }
+
+        private void Listen()
         {
             if (_gc?.Session == null || _gc.Player == null) return;
             UpdateVoices();

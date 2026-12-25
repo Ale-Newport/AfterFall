@@ -48,8 +48,9 @@ namespace Afterfall.Domain.Audio
             {
                 case SoundBus.Ambience: db = ShotDucking * _shot + BlastDucking * _blast + SpeechDucking * 0.5f * _speech; break;
                 case SoundBus.Music: db = ShotDucking * 0.7f * _shot + BlastDucking * _blast + SpeechDucking * _speech; break;
-                case SoundBus.Radio:
-                case SoundBus.Vehicles: db = ShotDucking * 0.5f * _shot + BlastDucking * _blast; break;
+                case SoundBus.Radio: db = ShotDucking * 0.5f * _shot + BlastDucking * _blast; break;
+                // The engine steps back a little under a voice on the car's radio.
+                case SoundBus.Vehicles: db = ShotDucking * 0.5f * _shot + BlastDucking * _blast + SpeechDucking * 0.5f * _speech; break;
                 case SoundBus.Voices:
                 case SoundBus.Effects: db = BlastDucking * 0.6f * _blast; break;
                 default: return 1f;
