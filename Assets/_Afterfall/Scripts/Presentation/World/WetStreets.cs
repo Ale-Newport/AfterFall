@@ -1,0 +1,117 @@
+using System;
+using Afterfall.Core;
+using Afterfall.Domain.Events;
+using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.Weather;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// Rain on the ground: works out how wet the open world is from the weather (<see cref="GroundWetness"/>),
+    /// publishes it to the shaders (AfterfallWet.hlsl), keeps everything below a roof dry (<see cref="RoofMap"/>)
+    /// and lets drops splash around the camera. In dry weather the shaders skip all of it.
+    /// </summary>
+    public sealed class WetStreets : MonoBehaviour
+    {
+        private const float RecastDistance = 9f, RecastSeconds = 12f;
+        private static readonly int WetId = Shader.PropertyToID("_AfterfallWet"), PuddlesId = Shader.PropertyToID("_AfterfallPuddles");
+        private static readonly int CabinId = Shader.PropertyToID("_AfterfallCabin"), CabinSizeId = Shader.PropertyToID("_AfterfallCabinSize");
+
+        private readonly GroundWetness _ground = new GroundWetness();
+        private GameController _gc;
+        private RoofMap _roofs;
+        private RainSplashes _splashes;
+        private double _last;
+        private float _age;
+        private bool _built, _cabin;
+        private IDisposable _raised, _razed;
+
+        /// <summary>0 dry .. 1 soaked, as the shaders see it.</summary>
+        public float Film => _ground.Film;
+        public float Puddles => _ground.Puddles;
+
+        public void Initialize(GameController gc)
+        {
+            _gc = gc;
+            _roofs = new RoofMap();
+            _splashes = new RainSplashes();
+            _raised = gc.Session.Events.Subscribe<BuildingCompleted>(_ => _built = true);
+            _razed = gc.Session.Events.Subscribe<BuildingRemoved>(_ => _built = true);
+            Settle();
+        }
+
+        /// <summary>Jumps to the state the present weather leads to (loading a game, the tour).</summary>
+        public void Settle()
+        {
+            _last = _gc.Session.World.Clock.ElapsedSeconds;
+            _ground.Settle(_gc.Session.WeatherNow.Rain);
+            Publish(_gc.Session.WeatherNow.Rain);
+        }
+
+        private void LateUpdate()
+        {
+            if (_gc == null || !_gc.Running || _gc.CameraRig == null || _gc.CameraRig.Camera == null) return;
+            SimulationClock clock = _gc.Session.World.Clock;
+            float rain = _gc.Session.WeatherNow.Rain, passed = (float)(clock.ElapsedSeconds - _last);
+            _last = clock.ElapsedSeconds;
+            _ground.Step(passed, rain, clock.Daylight01);
+            Publish(rain);
+            if (_ground.Film <= 0f) return;
+
+            Transform view = _gc.CameraRig.Camera.transform;
+            Vector3 focus = view.position;
+            if (_gc.CameraRig.TacticalActive && view.forward.y < -0.1f)
+                focus += view.forward * Mathf.Min(150f, (view.position.y - _gc.Player.transform.position.y) / -view.forward.y);
+            Vector3 world = focus.ToWorld();
+            _age += Time.deltaTime;
+            _roofs.Publish();
+            // NaN before the first map makes the comparison false, so the first is cast at once.
+            bool near = (new Vector2(world.x, world.z) - _roofs.Centre).sqrMagnitude < RecastDistance * RecastDistance;
+            if (!_roofs.Busy && (!near || _built && _age > 1f || _age > RecastSeconds))
+            {
+                _roofs.Cast(world);
+                _age = 0f;
+                _built = false;
+            }
+            Cabin();
+            _splashes.Update(focus, rain, clock.Daylight01, !_gc.CameraRig.TacticalActive, Time.deltaTime, gameObject.layer);
+        }
+
+        private void Publish(float rain)
+        {
+            Shader.SetGlobalFloat(WetId, _ground.Film);
+            Shader.SetGlobalVector(PuddlesId, new Vector4(_ground.Puddles, Mathf.Clamp01(rain * 1.4f), 26f, 0f));
+        }
+
+        // The inside of the car the survivor drives: vehicles move, so they are not part of the roof map.
+        private void Cabin()
+        {
+            VehicleView v = _gc.Player != null ? _gc.Player.Vehicle : null;
+            bool inside = v != null && v.Def.Category != VehicleCategory.Atv;
+            if (!inside && !_cabin) return;
+            _cabin = inside;
+            if (!inside)
+            {
+                Shader.SetGlobalVector(CabinSizeId, Vector4.zero);
+                return;
+            }
+            Transform t = v.transform;
+            Vector3 middle = t.TransformPoint(new Vector3(0f, 0.8f, -0.1f)), ahead = t.forward;
+            float flat = Mathf.Max(0.01f, new Vector2(ahead.x, ahead.z).magnitude);
+            Shader.SetGlobalVector(CabinId, new Vector4(middle.x, middle.y, middle.z, ahead.z / flat));
+            Shader.SetGlobalVector(CabinSizeId, new Vector4(v.Def.SizeX * 0.5f - 0.1f, 0.56f, 1.05f, ahead.x / flat));
+        }
+
+        private void OnDestroy()
+        {
+            _raised?.Dispose();
+            _razed?.Dispose();
+            _roofs?.Dispose();
+            _splashes?.Dispose();
+            Shader.SetGlobalFloat(WetId, 0f);
+            Shader.SetGlobalVector(PuddlesId, Vector4.zero);
+            Shader.SetGlobalVector(CabinSizeId, Vector4.zero);
+        }
+    }
+}

@@ -42,7 +42,7 @@ namespace Afterfall.Presentation
         public static float CloudDrift = 1f;
 
         private ReflectionProbe _probe;
-        private float _probeElevation = float.NaN;
+        private float _probeElevation = float.NaN, _probeCover;
         private int _capture = -1;
         private ScriptableObject _gradeProfile;
         private Action<float> _exposure, _contrast, _saturation, _temperature;
@@ -155,11 +155,16 @@ namespace Afterfall.Presentation
             // The first capture has no previous elevation. Spread it and each
             // subsequent update over multiple frames, including after a time jump.
             if (_probe != null && _probe.isActiveAndEnabled && sky != null &&
-                (float.IsNaN(_probeElevation) || Mathf.Abs(sunElevation - _probeElevation) >= 1f) &&
+                // Wet streets mirror the sky, so a front that moves in counts as much as the sun.
+                (float.IsNaN(_probeElevation) || Mathf.Abs(sunElevation - _probeElevation) >= 1f || Mathf.Abs(CloudCover - _probeCover) >= 0.06f) &&
                 (_capture < 0 || _probe.IsFinishedRendering(_capture)))
             {
                 _capture = _probe.RenderProbe();
-                if (_capture >= 0) _probeElevation = sunElevation;
+                if (_capture >= 0)
+                {
+                    _probeElevation = sunElevation;
+                    _probeCover = CloudCover;
+                }
             }
         }
 
