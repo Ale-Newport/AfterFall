@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
             // What ran out from under it, long dry.
             m.Color = new Color(0.03f, 0.0095f, 0.007f);
             float side = Hash(seed, 2) < 0.5f ? -1f : 1f;
-            var pool = new Vector3(0.36f * side, 0.02f, 0.5f);
+            var pool = new Vector3(0.52f * side, 0.02f, 0.46f);
             const int points = 9;
             Vector3 Rim(int i)
             {
@@ -75,6 +75,8 @@ namespace Afterfall.Presentation
                         + 0.35f * (Hash(seed, 150 + r * 2 + (x < 0f ? 0 : 1)) - 0.5f) - 0.5f;
                     if (c == 0 || c == columns - 1) x *= 1f + 0.26f * uneven;
                     x *= 1f - 0.16f * Mathf.Clamp01(-z - 0.3f) * edge;
+                    // More of the cloth where it goes over the head.
+                    x *= 1f - 0.4f * Mathf.Exp(-(z - 0.8f) * (z - 0.8f) / 0.024f) * (1f - edge);
                     if (r == 0) z += 0.07f * (Hash(seed, 60 + c) - 0.5f) + 0.05f * edge;
                     else if (r == rows - 1) z += 0.12f * (Hash(seed, 80 + c) - 0.5f) - 0.12f * edge;
                     bool hem = c == 0 || c == columns - 1 || r == rows - 1 || (r == 0 && edge > 0.5f);
@@ -115,11 +117,42 @@ namespace Afterfall.Presentation
                 m.Cylinder(new Vector3(x * 0.98f, 0.068f, -0.82f), new Vector3(x, 0.06f, -1f), 0.052f, 0.056f, 6, true, false, false);
                 Quaternion foot = Quaternion.Euler(0f, 0f, roll) * Quaternion.Euler(-14f, 0f, 0f);
                 var heel = new Vector3(x, 0.02f, -1.02f);
-                m.Color = leather;
-                m.Box(heel + foot * new Vector3(0f, 0.125f, 0f), new Vector3(0.094f, 0.262f, 0.07f), foot, 0.02f);
-                m.Box(heel + foot * new Vector3(0f, 0.058f, 0.045f), new Vector3(0.076f, 0.12f, 0.09f), foot * Quaternion.Euler(-16f, 0f, 0f));
-                m.Color = leather * 0.45f + new Color(0.02f, 0.018f, 0.015f);
-                m.Box(heel + foot * new Vector3(0f, 0.125f, -0.036f), new Vector3(0.1f, 0.276f, 0.018f), foot);
+                Shoe(m, heel, foot, leather);
+            }
+        }
+
+        /// <summary>A shoe from the heel to the tip: how far along, half its width, how high the upper and how deep the sole (metres).</summary>
+        private static readonly (float Along, float Width, float Up, float Down)[] ShoeRings =
+        {
+            (0f, 0.029f, 0.046f, 0.038f), (0.018f, 0.037f, 0.064f, 0.042f), (0.1f, 0.036f, 0.05f, 0.036f), (0.18f, 0.048f, 0.016f, 0.042f), (0.238f, 0.042f, -0.002f, 0.039f), (0.266f, 0.022f, -0.014f, 0.033f)
+        };
+
+        /// <summary>The section of a shoe: the sole, the sides and the upper, as shares of its measures.</summary>
+        private static readonly Vector2[] ShoeSection = { new Vector2(-0.86f, -1f), new Vector2(0.86f, -1f), new Vector2(1f, -0.3f), new Vector2(0.55f, 1f), new Vector2(-0.55f, 1f), new Vector2(-1f, -0.3f) };
+
+        private static void Shoe(MeshBuilder m, Vector3 heel, Quaternion foot, Color leather)
+        {
+            Color sole = leather * 0.4f + new Color(0.02f, 0.018f, 0.015f, 1f);
+            sole.a = 1f;
+            int sides = ShoeSection.Length, first = m.VertexCount;
+            foreach (var ring in ShoeRings)
+                foreach (Vector2 at in ShoeSection)
+                {
+                    float up = at.y > 0f ? ring.Up : at.y * ring.Down;
+                    m.Vertex(heel + foot * new Vector3(at.x * ring.Width, ring.Along, up), foot * new Vector3(at.x, 0f, at.y).normalized, at.y > -0.9f ? leather : sole);
+                }
+            for (int k = 0; k + 1 < ShoeRings.Length; k++)
+                for (int i = 0; i < sides; i++)
+                {
+                    int a = first + k * sides + i, b = first + k * sides + (i + 1) % sides;
+                    m.Triangle(a, b + sides, b);
+                    m.Triangle(a, a + sides, b + sides);
+                }
+            int tip = first + (ShoeRings.Length - 1) * sides;
+            for (int i = 1; i + 1 < sides; i++)
+            {
+                m.Triangle(first, first + i, first + i + 1);
+                m.Triangle(tip, tip + i + 1, tip + i);
             }
         }
     }

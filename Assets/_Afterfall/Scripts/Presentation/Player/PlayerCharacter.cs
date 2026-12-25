@@ -302,7 +302,9 @@ namespace Afterfall.Presentation
                     speed = Mathf.Min(_approachSpeed, d / dt);
                     return true;
                 }
+                // It stands: a step that ran on would turn the body after itself and away from what it came for.
                 _approachUntil = 0f;
+                _velocity = Vector3.zero;
             }
             if (Time.time < _keepClearUntil && _keepClearOf != null)
             {
