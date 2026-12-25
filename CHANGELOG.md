@@ -15,11 +15,16 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - **Somebody to be.** Fifteen skills that improve by use, eleven occupations and 26 traits with a points budget, skill manuals that train, a character window (K) and a New Game in three pages with a sandbox page for the world's rules; those that act at once can be changed from the pause menu.
 - **Scavenging.** A starting house marked on the map, wooden furniture that comes apart for planks and nails, locked street doors to force, burglar alarms, boarding up doors, timed looting (an option), a window for everything within reach (G), a journal (J) and a crafting list with headings, favourites and "recipes with this".
 - **Runs.** Every game keeps its own saves, with three rotating autosaves; a one-life run ends with its survivor and leaves an epitaph. The whole game can be played with a gamepad, and prompts name the buttons of the device in use.
+- **People who react.** Walkers, drivers and the people who can be invited notice infected, crowds, shots, screams and alarms in every coast game: they freeze, run to a door on the far side or down the street, hide and come back, or are caught. The player is told by name when somebody they could have invited is lost.
+- **Bags on the back.** 55 bags can be worn: they show on the survivor, have slots of their own and let you carry 2 to 8 kg more.
+- **A living main menu.** The menu stands before a street of Northbridge at dusk (it can be switched off in Settings); loading pages show tips, and a game opens once the streets around the survivor stand.
 
 **The city and its weather**
 
 - Facades with reflective glass and furnished rooms behind it, shopfronts with displays and lit names, street lamps with real light near the camera, head and tail lights on passing cars; windows light up and go out through the night.
 - Kerbs, worn road markings, manholes, drains, repairs, leaves and litter; street trees with bark, leaf crowns and wind; birches with leaf crowns in every world.
+- Rooms are lit by their windows and lamps, worked out from the building's plan, with exposure that follows the eye; street doors have glazed upper halves, corners have soft contact shadows, and hotels and office towers have furnished lobbies.
+- Fallen streets tell stories: a crash with tape and cases, boarded rows, a flight, a looting, a cordon with the dead laid side by side.
 - Wet streets with puddles that mirror the sky, the walls and their lit windows, rain rings and splashes, dry places below roofs, drifting cloud shadows, and mist on low ground.
 
 **Earlier in this version**
@@ -68,10 +73,17 @@ All notable changes, grouped by release and milestone. Dates are UTC. The projec
 - Autosaves and quicksaves are written on another thread, and pausing stops physics as well as the simulation.
 - Blows no longer pass through walls, weapon damage follows the weapon's class, and shotguns fire eight or nine pellets.
 - Raids stay away once the surroundings of the base are cleared; walls muffle noise; the strategic view draws only infected the survivor has seen.
+- Infected come in twelve bodies in dyed and stained clothes; runners wear soaked ones. The fallen lie on the slope of the ground, face down under a pack, and blood soaks into the ground, dries and never piles up.
+- The messages of a fight are joined into one line, at most four show at a time with dangers first, and the journal keeps them all. Prompts give one short line for each key. Signs have smooth lettering.
+- The valley holds more infected, and Hardcore has more of them and less to find.
+- Cars no longer drive into fallen districts.
 - What named people on the coast say and ask for follows the state of their district.
 - A machine, generator, battery, lamp or pole at or below 30 % health is broken: it stops and leaves its grid until repaired. Broken equipment can be repaired from its prompt or panel.
 
 ### Fixed
+- Drivers past their stop line did not see people on a crossing more than three metres above sea level.
+- Walkers caught far from the survivor never turned, and people turned although the infection was switched off.
+- LB + A opens the construction menu; windows and lists fit at an interface scale of 1.6; day and time are no longer doubled.
 - The sky's reflection probe never rendered, so roads and walls mirrored a daytime sky at night.
 - Typing in a text field no longer triggers hotkeys, opening a window at the wheel no longer pulls the handbrake, and waking up far from the bed waits for the ground.
 - A failed save no longer quits or returns to the menu, and a save of a newer version is reported instead of its backup being loaded.

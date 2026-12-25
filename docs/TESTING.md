@@ -152,13 +152,17 @@ open -W -n Builds/macOS/AFTERFALL.app --args -afterfall-tour "$PWD/Logs/tour" -s
 |---|---|
 | `runs` | load screen, typing, pause at the wheel, waking up 2 km away, gamepad, the end of a one-life run |
 | `combat` | each weapon class at contact, shove, knockdown, stomp, takedown, aimed fire (valley or coast) |
-| `horde` | 0, 40 and 90 infected on the Northbridge avenue with frame times; a row of the looks; a street with its own population, a blast that empties the streets, an announced horde |
+| `horde` | bystanders who run, hide and come back; 0, 40 and 90 infected on the Northbridge avenue with frame times; a row of the looks; a street with its own population, a blast that empties the streets, an announced horde |
 | `condition` | icons, panic, the sleep window, a night asleep, a fall |
 | `skills` | the character window, a level-up, reading, the world rules, stopped time |
 | `scavenging` | the arrival, the own house, timed looting, furniture taken apart, planks, the nearby window, the journal, crafting, a forced door, an alarm |
-| `outbreak` | a crossing before, during and after the fall, a walker who turns, an abandoned car, a bulletin, each kind of trace, the map |
+| `outbreak` | a crossing before, during and after the fall; a walker who runs, is caught, lies, rises and has turned; an abandoned car, a bulletin, the stories of a fallen street, the map |
 | `facades`, `facades_shops`, `facades_wilds`, `facades_blackout`, `facades_low` | the city by day and night, shopfronts, dark country, a power cut, the Low profile; `facades_old` needs the basin. Run `facades` first when comparing frame costs: buildings visited earlier in the same run add draws |
+| `menu` | the living main menu, its pages, leaving it by a load at three moments, its frame cost |
+| `screens` | worn bags, inventory and controls at an interface scale of 1.6, the messages of a fight, the journal's log, the map, name plates |
 | `streets` | roads, kerbs and trees by day, dawn and dusk, in the rain and after it (also valley and region) |
+
+Run `horde` before `outbreak` (its bystanders need streets that still stand), and `scavenging` by itself.
 
 Scenes start a new game with `TourRules()` (unlocked street doors, instant looting) unless they are about those rules.
 
