@@ -107,7 +107,7 @@ New game playable after ~9 s. In the basin tour (teleports to the city centre, t
 
 ### Known limits
 - Positions are plain floats: 64 km from the origin they are good to ~4 mm. No jitter was seen in stills; motion at the far corners has not been checked. A floating origin would remove the risk.
-- Only a few city buildings can be entered; towers have no interiors; streets have no pavement kerbs or street furniture yet.
+- Only a few city buildings can be entered; towers have no interiors.
 - Distant forests beyond 300 m show only as the far terrain's colour.
 - The world map's detail covers 1 km around the survivor; elsewhere it shows the overview.
 
