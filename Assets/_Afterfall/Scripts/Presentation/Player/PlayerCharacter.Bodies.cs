@@ -26,11 +26,16 @@ namespace Afterfall.Presentation
             return walk + BodyActions.Duration(action) * BodyActions.Contact(action);
         }
 
-        /// <summary>Both hands reach back and down to the ankles of the body in tow.</summary>
+        /// <summary>The way to the body in tow, which the survivor keeps before them while they walk backwards; zero without one.</summary>
+        private Vector3 WayToTowed() => _gc.Session.DraggedBody.IsValid && _gc.Session.World.Corpses.TryGetValue(_gc.Session.DraggedBody, out Afterfall.Domain.Corpses.CorpseState c)
+            ? Afterfall.Domain.Corpses.CorpseRules.Middle(c).ToUnity() - transform.position : Vector3.zero;
+
+        /// <summary>Bent over, with both hands round the ankles of the body in tow.</summary>
         private void HoldAnkles()
         {
-            Vector3 back = -transform.forward, right = transform.right, at = transform.position + back * 0.36f + Vector3.up * 0.68f;
-            Vector3 fingers = (back * 0.5f + Vector3.down).normalized;
+            Rig.Haul();
+            Vector3 ahead = transform.forward, right = transform.right, at = transform.position + ahead * (HumanoidRig.HaulAhead + 0.27f) + Vector3.up * 0.66f;
+            Vector3 fingers = (ahead * 0.6f + Vector3.down).normalized;
             Rig.SetRail(true, new HandHold(at + right * 0.13f, -right, fingers));
             Rig.SetRail(false, new HandHold(at - right * 0.13f, right, fingers));
         }

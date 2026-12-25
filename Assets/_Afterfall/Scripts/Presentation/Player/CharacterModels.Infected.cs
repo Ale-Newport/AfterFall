@@ -21,6 +21,11 @@ namespace Afterfall.Presentation
         /// <summary>Height on the screen from which a survivor's body shows its full face on an infected (about five metres away).</summary>
         private const float FaceHeight = 0.3f;
 
+        private static Material Glowing() => MaterialLibrary.Emissive(new Color(1f, 0.86f, 0.42f), new Color(1f, 0.74f, 0.2f) * 3.2f);
+
+        /// <summary>What a part is made of once the body is dead: the light goes out of an infected's eyes.</summary>
+        public static Material Dulled(Material m) => m == Glowing() ? MaterialLibrary.Lit(new Color(0.42f, 0.4f, 0.33f), 0.55f) : m;
+
         private static readonly Color SoakedCloth = new Color(0.82f, 0.4f, 0.34f);
 
         /// <summary>What uniforms are dyed, after the dyes of <see cref="Dyes"/>: police, army, fire service.</summary>

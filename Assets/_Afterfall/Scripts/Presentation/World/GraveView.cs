@@ -33,10 +33,11 @@ namespace Afterfall.Presentation
             view.Shown = g.Kind;
             if (g.Kind == GraveKind.Ashes)
             {
-                Shapes.Mesh(go.transform, "Ash", MeshFactory.Ashes(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true), Vector3.zero, null, false);
+                Shapes.Mesh(go.transform, "Soot", view._soot = Scorched(go.transform), SootMaterial(), Vector3.zero, null, false);
+                Shapes.Mesh(go.transform, "Ash", MeshFactory.Ashes(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true, 0.12f), Vector3.zero, null, false);
                 return view;
             }
-            Shapes.Mesh(go.transform, "Mound", MeshFactory.GraveMound(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true), Vector3.zero);
+            Shapes.Mesh(go.transform, "Mound", MeshFactory.GraveMound(), MaterialLibrary.Surface(Art.Surface.Soil, Color.white, null, null, true, 0.22f), Vector3.zero);
             if (g.Kind == GraveKind.Marked) Shapes.Mesh(go.transform, "Marker", MeshFactory.GraveMarker(), MaterialLibrary.Surface(Art.Surface.Wood, Color.white, null, null, true), Vector3.zero);
             var reach = new GameObject("Reach") { layer = Layers.Interactable };
             reach.transform.SetParent(go.transform, false);
@@ -45,6 +46,65 @@ namespace Afterfall.Presentation
             box.center = new Vector3(0f, 0.25f, 0f);
             box.size = new Vector3(1.1f, 0.6f, 2.2f);
             return view;
+        }
+
+        private const int SootCells = 10;
+
+        private static Material _sootMaterial;
+        private Mesh _soot;
+
+        /// <summary>The ground a fire has blackened: a sheet that lies on it, cell by cell.</summary>
+        private static Mesh Scorched(Transform at)
+        {
+            const float halfWidth = 1.05f, halfLength = 1.6f;
+            int n = SootCells + 1;
+            var points = new Vector3[n * n];
+            var uv = new Vector2[n * n];
+            var normals = new Vector3[n * n];
+            var tris = new int[SootCells * SootCells * 6];
+            for (int i = 0, k = 0; i < n * n; i++)
+            {
+                int x = i % n, z = i / n;
+                uv[i] = new Vector2(x / (float)SootCells, z / (float)SootCells);
+                Vector3 p = at.TransformPoint(new Vector3((uv[i].x * 2f - 1f) * halfWidth, 0f, (uv[i].y * 2f - 1f) * halfLength));
+                if (Physics.Raycast(p + Vector3.up * 0.8f, Vector3.down, out RaycastHit hit, 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) p = hit.point;
+                points[i] = at.InverseTransformPoint(p + Vector3.up * 0.015f);
+                normals[i] = Vector3.up;
+                if (x == SootCells || z == SootCells) continue;
+                tris[k++] = i;
+                tris[k++] = i + n;
+                tris[k++] = i + n + 1;
+                tris[k++] = i;
+                tris[k++] = i + n + 1;
+                tris[k++] = i + 1;
+            }
+            var mesh = new Mesh { name = "Scorched ground", vertices = points, uv = uv, normals = normals, triangles = tris };
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static Material SootMaterial()
+        {
+            if (_sootMaterial != null) return _sootMaterial;
+            const int size = 128;
+            var pixels = new Color32[size * size];
+            for (int i = 0; i < pixels.Length; i++)
+            {
+                float x = (i % size + 0.5f) / size * 2f - 1f, y = (i / size + 0.5f) / size * 2f - 1f;
+                float n = Sculpt.Noise3(new Vector3(x * 3.1f, y * 4.3f, 0.5f), 401) * 0.6f + Sculpt.Noise3(new Vector3(x * 11f, y * 15f, 2.5f), 402) * 0.4f;
+                float a = Mathf.SmoothStep(0f, 1f, (0.98f - Mathf.Sqrt(x * x + y * y) - (n - 0.5f) * 0.7f) * 1.7f) * Mathf.Clamp01((1f - Mathf.Max(Mathf.Abs(x), Mathf.Abs(y))) * 9f);
+                byte v = (byte)(14f + 16f * n);
+                pixels[i] = new Color32(v, (byte)(v * 0.95f), (byte)(v * 0.9f), (byte)(a * 215f));
+            }
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "Soot", wrapMode = TextureWrapMode.Clamp };
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            return _sootMaterial = MaterialLibrary.UnlitTransparentTextured(texture);
+        }
+
+        private void OnDestroy()
+        {
+            if (_soot != null) Destroy(_soot);
         }
 
         public string Prompt(GameController gc) => Grave.Kind == GraveKind.Marked ? "A grave" :

@@ -188,7 +188,7 @@ namespace Afterfall.Presentation
         private static Material MaterialFor(Part part, bool infected, int tintIndex)
         {
             // The infected's eyes glow like the procedural ones (the shared emissive material).
-            if (infected && part.kind == "eyes") return MaterialLibrary.Emissive(new Color(1f, 0.86f, 0.42f), new Color(1f, 0.74f, 0.2f) * 3.2f);
+            if (infected && part.kind == "eyes") return Glowing();
             int tone = infected && part.kind == "skin" ? tintIndex >> ToneShift : 0;
             tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
             string key = $"{part.kind}:{part.albedo}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";

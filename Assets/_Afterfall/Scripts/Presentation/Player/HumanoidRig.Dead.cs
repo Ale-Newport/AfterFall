@@ -80,9 +80,34 @@ namespace Afterfall.Presentation
         private static readonly Rest Dragged = new Rest
         {
             HandR = new Vector3(0.26f, 1.92f, 0.05f), ElbowR = new Vector3(1f, 0f, 0f), HandL = new Vector3(-0.32f, 1.86f, 0.05f), ElbowL = new Vector3(-1f, 0f, 0f),
-            AnkleR = new Vector3(0.1f, 0.12f, 0.6f), KneeR = new Vector3(0.3f, 0f, 1f), AnkleL = new Vector3(-0.1f, 0.12f, 0.6f), KneeL = new Vector3(-0.3f, 0f, 1f),
+            AnkleR = new Vector3(0.11f, 0.27f, 0.62f), KneeR = new Vector3(0.3f, 0f, 1f), AnkleL = new Vector3(-0.11f, 0.27f, 0.62f), KneeL = new Vector3(-0.3f, 0f, 1f),
             Chest = new Vector3(-3f, 2f, 0f), Head = new Vector3(-14f, 12f, 3f), ToeR = 6f, ToeL = 10f
         };
+
+        /// <summary>How far ahead of whoever drags a body its feet lie (m), so that its ankles come to their hands.</summary>
+        public const float HaulAhead = 0.25f;
+
+        private float _haul;
+        private bool _hauls, _stowed;
+
+        /// <summary>Drags a body along this frame: bent over it, walking backwards, with nothing else in the hands.</summary>
+        public void Haul() => _hauls = true;
+
+        private Pose BendToHaul(Pose p, float dt)
+        {
+            _haul = Mathf.MoveTowards(_haul, _hauls && !_seated && !_climbing ? 1f : 0f, dt * 3f);
+            _hauls = false;
+            bool stow = _haul > 0.3f;
+            if ((stow || _stowed) && _held != null && _held.gameObject.activeSelf == stow) _held.gameObject.SetActive(!stow);
+            _stowed = stow;
+            if (_haul <= 0f) return p;
+            float k = Ease(_haul);
+            p.Pelvis += new Vector3(0f, -0.07f, -0.1f) * k;
+            p.PelvisRot.x = Mathf.Lerp(p.PelvisRot.x, 27f, k);
+            p.ChestRot.x = Mathf.Lerp(p.ChestRot.x, 27f, k);
+            p.HeadRot.x = Mathf.Lerp(p.HeadRot.x, -20f, k);
+            return p;
+        }
 
         private uint? _lieSeed;
         private BodyFall _fall;
@@ -197,7 +222,7 @@ namespace Afterfall.Presentation
             go.transform.localScale = from.lossyScale;
             go.AddComponent<MeshFilter>().sharedMesh = shape;
             var copy = go.AddComponent<MeshRenderer>();
-            copy.sharedMaterials = r.sharedMaterials;
+            copy.sharedMaterial = CharacterModels.Dulled(r.sharedMaterial);
             copy.shadowCastingMode = r.shadowCastingMode;
             copy.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
             return copy;

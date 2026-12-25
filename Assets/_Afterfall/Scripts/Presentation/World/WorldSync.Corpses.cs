@@ -61,7 +61,7 @@ namespace Afterfall.Presentation
             LayCorpses(w, all);
             if (_corpseViews.Count == 0) return;
             EntityId towed = _gc.Session.DraggedBody;
-            if (towed.IsValid && _corpses.TryGetValue(towed, out CorpseView behind) && behind.InTow && w.Corpses.TryGetValue(towed, out CorpseState t)) behind.Follow(t, Time.deltaTime);
+            if (towed.IsValid && _corpses.TryGetValue(towed, out CorpseView behind) && behind.InTow && w.Corpses.TryGetValue(towed, out CorpseState t)) behind.Follow(t, _gc.Player.transform, Time.deltaTime);
             if (++_litCorpse >= _corpseViews.Count) _litCorpse = 0;
             if (_corpseViews[_litCorpse] != null) _corpseViews[_litCorpse].Light();
         }

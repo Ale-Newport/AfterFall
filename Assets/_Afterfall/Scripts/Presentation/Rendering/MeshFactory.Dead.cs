@@ -12,7 +12,8 @@ namespace Afterfall.Presentation
         {
             if (_graveMound != null) return _graveMound;
             var b = new MeshBuilder { Color = new Color(0.3f, 0.23f, 0.16f).linear };
-            b.Sphere(new Vector3(0f, -0.03f, 0f), new Vector3(0.52f, 0.33f, 1.06f), 3, true, d => 1f + (Hash(301, d) - 0.5f) * 0.16f);
+            // Its rim goes well into the ground, which is nowhere quite level.
+            b.Sphere(new Vector3(0f, -0.11f, 0f), new Vector3(0.56f, 0.41f, 1.1f), 4, true, d => 1f + (Hash(301, d) - 0.5f) * 0.09f);
             // Clods and stones that rolled off it.
             for (int i = 0; i < 26; i++)
             {
@@ -39,19 +40,24 @@ namespace Afterfall.Presentation
             return _graveMarker = b.Build("Grave marker");
         }
 
-        /// <summary>What a pyre leaves: a flat bed of ash with charred pieces in it.</summary>
+        /// <summary>What a pyre leaves: a thin bed of ash with charred pieces in it.</summary>
         public static Mesh Ashes()
         {
             if (_ashes != null) return _ashes;
-            var b = new MeshBuilder { Color = new Color(0.21f, 0.2f, 0.19f).linear };
-            b.Sphere(Vector3.zero, new Vector3(0.5f, 0.035f, 0.98f), 3, true, d => 1f + (Hash(351, new Vector3(d.x, 0f, d.z)) - 0.5f) * 0.55f);
+            var b = new MeshBuilder { Color = new Color(0.36f, 0.35f, 0.33f).linear };
+            // Three heaps run into one another; the ground around them is black with soot (GraveView).
+            for (int i = 0; i < 3; i++)
+            {
+                int salt = 351 + i;
+                b.Sphere(new Vector3((i - 1) * 0.07f, -0.012f, (i - 1) * 0.42f), new Vector3(0.3f - 0.05f * Mathf.Abs(i - 1), 0.052f, 0.4f), 4, true, d => 1f + (Hash(salt, d) - 0.5f) * 0.1f);
+            }
             for (int i = 0; i < 34; i++)
             {
                 float a = Fixed(i, 11) * Mathf.PI * 2f, r01 = Mathf.Sqrt(Fixed(i, 12)) * 0.95f, size = 0.018f + Fixed(i, 13) * 0.05f;
                 float shade = Fixed(i, 14);
                 b.Color = (shade > 0.8f ? new Color(0.55f, 0.53f, 0.49f) : new Color(0.055f, 0.05f, 0.048f) * (0.7f + shade)).linear;
                 int salt = 360 + i;
-                b.Sphere(new Vector3(Mathf.Cos(a) * 0.46f * r01, 0.03f, Mathf.Sin(a) * 0.94f * r01), new Vector3(size * 1.5f, size * 0.55f, size), 1, false, d => 1f + (Hash(salt, d) - 0.5f) * 0.7f);
+                b.Sphere(new Vector3(Mathf.Cos(a) * 0.4f * r01, 0.018f + 0.02f * (1f - r01), Mathf.Sin(a) * 0.86f * r01), new Vector3(size * 1.5f, size * 0.55f, size), 1, false, d => 1f + (Hash(salt, d) - 0.5f) * 0.7f);
             }
             return _ashes = b.Build("Ashes");
         }

@@ -50,11 +50,11 @@ namespace Afterfall.Presentation
         /// <summary>Whether it is being dragged along.</summary>
         internal bool InTow => _held;
 
-        /// <summary>Comes after whoever drags it: the state moves in steps, the view glides.</summary>
-        internal void Follow(CorpseState c, float dt)
+        /// <summary>Its ankles stay in the hands of whoever drags it; the state behind it moves in steps, so the view glides after.</summary>
+        internal void Follow(CorpseState c, Transform by, float dt)
         {
-            float k = 1f - Mathf.Exp(-14f * dt);
-            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, c.Position.ToUnity(), k), Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), k));
+            float k = 1f - Mathf.Exp(-25f * dt);
+            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, by.position + by.forward * HumanoidRig.HaulAhead, k), Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), k));
         }
 
         internal void Burn(GameController gc, CorpseState c)

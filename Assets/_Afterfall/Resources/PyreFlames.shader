@@ -5,7 +5,7 @@ Shader "Afterfall/PyreFlames"
 {
     Properties
     {
-        _Glow("Brightness", Float) = 2.4
+        _Glow("Brightness", Float) = 1.5
     }
     SubShader
     {
@@ -83,10 +83,11 @@ Shader "Afterfall/PyreFlames"
                 float body = 1.0 - abs(c.x + (n - 0.5) * 0.5 * c.y) / max(half_width, 0.02);
                 float heat = saturate(body * 1.25 + (n - 0.62) * 1.7 - c.y * 0.35);
                 heat = heat * heat * (3.0 - 2.0 * heat);
-                half3 colour = lerp(half3(0.85h, 0.13h, 0.015h), half3(1.0h, 0.56h, 0.13h), (half)smoothstep(0.1, 0.65, heat));
-                colour = lerp(colour, half3(1.0h, 0.86h, 0.5h), (half)smoothstep(0.7, 1.0, heat * (1.15 - c.y)));
-                half shown = (half)heat * input.fade;
-                return half4(colour * shown * _Glow, shown * 0.55h);
+                half3 colour = lerp(half3(0.85h, 0.13h, 0.015h), half3(1.0h, 0.46h, 0.08h), (half)smoothstep(0.1, 0.75, heat));
+                colour = lerp(colour, half3(1.0h, 0.74h, 0.3h), (half)smoothstep(0.75, 1.05, heat * (1.15 - c.y)));
+                // It rises out of what burns: no card shows where it begins.
+                half shown = (half)(heat * smoothstep(0.0, 0.2, c.y)) * input.fade;
+                return half4(colour * shown * _Glow, shown * 0.75h);
             }
             ENDHLSL
         }

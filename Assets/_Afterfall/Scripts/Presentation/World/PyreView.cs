@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
         /// <summary>Fires that light the ground around them, at most: the renderer lights a thing by a few lamps only.</summary>
         private const int MostLights = 3;
 
-        private const float DieDownSeconds = 18f, SmokeEvery = 0.55f;
+        private const float DieDownSeconds = 28f, SmokeEvery = 0.55f;
 
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static Material _material;

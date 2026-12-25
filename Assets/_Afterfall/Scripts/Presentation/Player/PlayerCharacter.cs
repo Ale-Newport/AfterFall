@@ -481,6 +481,8 @@ namespace Afterfall.Presentation
                 Vector3 face = Time.time < _faceAimUntil || _gc.Build.IsPlacing || _aiming ? fwd : _velocity;
                 if (Time.time < _actFaceUntil && (HorizontalSpeed < 0.9f || AutoStepping)) face = _actFace - transform.position;
                 else if (Time.time < _actFaceUntil) _actFaceUntil = 0f;
+                Vector3 towed = WayToTowed();
+                if (towed != Vector3.zero) face = towed;
                 face.y = 0;
                 if (face.sqrMagnitude > 0.04f)
                 {
