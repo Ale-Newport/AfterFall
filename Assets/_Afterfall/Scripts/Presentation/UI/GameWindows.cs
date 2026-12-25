@@ -547,6 +547,7 @@ namespace Afterfall.Presentation.UI
             if (d.Radio != null)
             {
                 _detailActions.Add(UiKit.Btn(RadioRules.IsOn(st) ? "Switch off" : "Switch on", () => Report(Gc.Session.ToggleRadio(slot)), "btn--small"));
+                if (RadioRules.IsOn(st)) _detailActions.Add(UiKit.Btn("Next station", () => Report(Gc.TuneCarriedRadio()), "btn--small"));
                 if (!string.IsNullOrEmpty(d.Radio.Refill) && LightRules.Spent(st) > 0f)
                     _detailActions.Add(UiKit.Btn("Fresh batteries", () => Report(Gc.Session.Refill(slot)), "btn--small"));
                 if (d.Radio.Kind == RadioRules.Ham)

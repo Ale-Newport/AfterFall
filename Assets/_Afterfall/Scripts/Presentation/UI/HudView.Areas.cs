@@ -21,6 +21,8 @@ namespace Afterfall.Presentation.UI
         partial void BuildDriving();
         partial void RefreshDriving(bool visible);
         partial void ReadoutDriving();
+        partial void BuildSound();
+        partial void RefreshSound(bool visible);
         partial void BuildRuns();
         partial void RefreshRuns(bool visible);
 
@@ -31,6 +33,7 @@ namespace Afterfall.Presentation.UI
             BuildScavenging();
             BuildOutbreak();
             BuildDriving();
+            BuildSound();
             BuildRuns();
         }
 
@@ -41,6 +44,7 @@ namespace Afterfall.Presentation.UI
             RefreshScavenging(visible);
             RefreshOutbreak(visible);
             RefreshDriving(visible);
+            RefreshSound(visible);
             RefreshRuns(visible);
         }
 

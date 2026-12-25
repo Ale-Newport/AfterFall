@@ -59,6 +59,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Arrancar / apagar el motor | F | Cruceta abajo | | No |
 | Hacer el puente | F (mantener) | Cruceta abajo (mantener) | Necesita un destornillador y cable de cobre | No |
 | Luces | L | Cruceta arriba | Automáticas → siempre encendidas → apagadas | No |
+| Radio del coche | T | Cruceta a la derecha | Apagada y luego cada emisora. Con el motor parado gasta batería, y los infectados la oyen a 14 m | No |
 | Bajar | E | X | Por debajo de 3 m/s | No |
 | Surtidor de la gasolinera | E junto al surtidor | X junto al surtidor | Elige un vehículo al alcance de la manguera o un bidón, Fill (llenar), Stop (parar) | No |
 
