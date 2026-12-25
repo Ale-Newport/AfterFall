@@ -6,6 +6,7 @@ using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
+using Afterfall.Persistence;
 using Afterfall.Presentation.UI;
 using Afterfall.Services;
 using UnityEngine;
@@ -88,25 +89,59 @@ namespace Afterfall.Presentation
             yield return Seconds(0.8f);
             shown = _boot.BackdropView;
             Check(shown != null && !_boot.BackdropReady, "The view is half made when a game is loaded");
+            CheckSwitchingOff("while it is half made");
             _boot.LoadGame(home);
             yield return RunsUntilPlaying(null);
             yield return Seconds(1f);
             CheckMenuGone(shown, home, runs);
 
-            // And quicker still, while its world is worked out in the background.
+            // And quicker still, while its world is worked out in the background: neither the setting nor the load waits for it.
             _boot.ReturnToMainMenu();
-            yield return null;
-            yield return null;
+            yield return Until(() => _boot.MakingMenuWorld, 20f);
+            CheckSwitchingOff("while its world is made");
+            float asked = Time.realtimeSinceStartup;
             _boot.LoadGame(home);
+            yield return null;
+            Check(_boot.MakingMenuWorld && Time.realtimeSinceStartup - asked < 0.5f, $"The loading page is up after {(Time.realtimeSinceStartup - asked) * 1000f:0} ms, with the menu's world still being made");
             yield return RunsUntilPlaying(null);
             yield return Seconds(1f);
             CheckMenuGone(null, home, runs);
+            yield return OpenAtKesselmouth(home);
             _boot.ScriptedMenu = false;
             gc = _boot.Game;
             if (gc == null || !gc.Running) yield break;
             gc.Session.Threats.SpawningEnabled = false;
             gc.Session.Weather.Hold(Afterfall.Domain.Weather.WeatherKind.Clear);
             yield return Until(() => gc.NavReady, 30f);
+        }
+
+        // Off and on again: neither waits for what the menu is making.
+        private void CheckSwitchingOff(string when)
+        {
+            float asked = Time.realtimeSinceStartup;
+            _boot.Settings.LivingMenu = false;
+            _boot.RefreshBackdrop();
+            float took = Time.realtimeSinceStartup - asked;
+            Check(!_boot.LivingMenu && took < 0.1f, $"Switching the view off {when} takes {took * 1000f:0} ms");
+            _boot.Settings.LivingMenu = true;
+            _boot.RefreshBackdrop();
+        }
+
+        // The streets of this town run into land that a load does not make: the loading page has to ask for it, not to give up.
+        private IEnumerator OpenAtKesselmouth(string home)
+        {
+            GameController gc = _boot.Game;
+            if (gc == null || !gc.Running || !gc.Session.World.Settings.IsCoast()) yield break;
+            string there = RunSlots.Quick(gc.Session.World.RunId);
+            yield return Visit(gc, gc.Session.World.Layout.Ground(7043, 2194).ToUnity(), "Kesselmouth");
+            Check(gc.Save(there), "Saved at Kesselmouth");
+            _boot.LoadGame(there);
+            yield return RunsUntilPlaying(gc);
+            gc = _boot.Game;
+            Check(gc != null && gc.Running && gc.OpeningWait < GameController.OpeningPatience, $"Kesselmouth opens once its streets stand, after {gc?.OpeningWait:0.0} s");
+            yield return Capture("menu_kesselmouth");
+            _boot.LoadGame(home);
+            yield return RunsUntilPlaying(gc);
         }
 
         private void CheckMenuGone(GameController shown, string slot, int runs)
