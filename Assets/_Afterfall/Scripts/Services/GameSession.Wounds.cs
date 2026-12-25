@@ -71,7 +71,7 @@ namespace Afterfall.Services
             bool infection = World.Settings.Infection != InfectionMode.Off;
             Wound w = infection ? StruckByInfected(damage) : WoundRules.FromAttack(Player.Vitals, damage, World.SessionRng, Modifier(Mod.WoundChance));
             if (w != null && !infection) Stress(4f);
-            if (w != null && w.Kind != WoundKind.Bite) Events.Publish(new Notification($"The infected leave {WoundRules.Fresh(w)}" + (w.Bleeding ? ": it is bleeding." : "."), Severity.Warning));
+            if (w != null && w.Kind != WoundKind.Bite) Events.Publish(new Notification($"The infected leave {WoundRules.Fresh(w)}" + (w.Bleeding ? ": it is bleeding." : "."), Severity.Warning, w));
             return w;
         }
 
@@ -80,7 +80,7 @@ namespace Afterfall.Services
         {
             if (Player.Vitals.IsDead || (World.Settings.IsCreative() && World.Settings.CreativeInvulnerable)) return null;
             Wound w = WoundRules.Inflict(Player.Vitals, kind, place);
-            Events.Publish(new Notification($"{how} {WoundRules.Fresh(w)}" + (w.Bleeding ? ": it is bleeding." : "."), Severity.Warning));
+            Events.Publish(new Notification($"{how} {WoundRules.Fresh(w)}" + (w.Bleeding ? ": it is bleeding." : "."), Severity.Warning, w));
             return w;
         }
 

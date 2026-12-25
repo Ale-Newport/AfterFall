@@ -126,13 +126,13 @@ namespace Afterfall.Presentation.UI
             var adaptive = _body.Put(new Toggle("Adapt 3D resolution under GPU load (High)") { value = s.AdaptiveScale });
             adaptive.RegisterValueChangedCallback(e => { s.AdaptiveScale = e.newValue; Apply(); });
 #endif
-            var sens = _body.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { value = s.MouseSensitivity });
+            var sens = _body.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { fill = true, value = s.MouseSensitivity });
             sens.RegisterValueChangedCallback(e => { s.MouseSensitivity = e.newValue; Apply(); });
-            var fov = _body.Put(new Slider("Field of view", 40f, 80f) { value = s.FieldOfView });
+            var fov = _body.Put(new Slider("Field of view", 40f, 80f) { fill = true, value = s.FieldOfView });
             fov.RegisterValueChangedCallback(e => { s.FieldOfView = e.newValue; Apply(); });
-            var scale = _body.Put(new Slider("Interface scale", 0.7f, 1.6f) { value = s.UiScale });
+            var scale = _body.Put(new Slider("Interface scale", 0.7f, 1.6f) { fill = true, value = s.UiScale });
             scale.RegisterValueChangedCallback(e => { s.UiScale = e.newValue; Apply(); });
-            var volume = _body.Put(new Slider("Master volume", 0f, 1f) { value = s.MasterVolume });
+            var volume = _body.Put(new Slider("Master volume", 0f, 1f) { fill = true, value = s.MasterVolume });
             volume.RegisterValueChangedCallback(e => { s.MasterVolume = e.newValue; Apply(); });
             var captions = _body.Put(new Toggle("Sound captions (subtitles for important sounds)") { value = s.Captions });
             captions.RegisterValueChangedCallback(e => { s.Captions = e.newValue; Apply(); });

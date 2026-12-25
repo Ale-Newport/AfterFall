@@ -1,0 +1,75 @@
+using Afterfall.Domain.Survival;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace Afterfall.Presentation.UI
+{
+    // What the readouts do while a window is open: whatever it would cut is hidden, and the vitals, which matter most while
+    // eating, dressing a wound or sorting a pack, stand in one row under it.
+    public sealed partial class HudView
+    {
+        private bool _row, _behind;
+        private float _fullHeight = 230f;
+
+        /// <summary>True while the vitals stand in one row under a window (the scripted tour).</summary>
+        public bool VitalsInRow => _row;
+
+        /// <summary>Lays the readouts out for a window over <paramref name="window"/> (empty: none) with <paramref name="room"/> for the row of vitals below it.</summary>
+        internal void SetWindow(Rect window, Rect screen, bool room, float width)
+        {
+            if (!_row && _vitals.worldBound.height > 1f) _fullHeight = _vitals.worldBound.height;
+            var corner = new Rect(screen.xMin, screen.yMax - 18f - _fullHeight, 330f, _fullHeight);
+            bool cut = window.width > 0f && window.Overlaps(corner);
+            _behind = cut && !room;
+            if (_row != (cut && room))
+            {
+                _row = !_row;
+                UiKit.SetClass(_vitals, "hud-vitals--row", _row);
+                // Only the bars: the rest is in the window, and takes no room here.
+                foreach (VisualElement e in _vitals.Children())
+                {
+                    if (e is Bar) continue;
+                    e.style.position = _row ? Position.Absolute : new StyleEnum<Position>(StyleKeyword.Null);
+                    e.style.visibility = _row ? Visibility.Hidden : new StyleEnum<Visibility>(StyleKeyword.Null);
+                }
+                _readoutAt = 0f;
+            }
+            IStyle s = _vitals.style;
+            if (_row)
+            {
+                s.left = window.xMin - screen.xMin;
+                s.width = width;
+                s.bottom = screen.yMax - window.yMax - 40f;
+            }
+            else s.left = s.width = s.bottom = StyleKeyword.Null;
+            if (window.width > 0f) return;
+            foreach (VisualElement e in Root.Children()) e.style.visibility = StyleKeyword.Null;
+        }
+
+        /// <summary>Hides every readout the open window lies over, whole; also those that come up while it is open.</summary>
+        internal void Clear(Rect window)
+        {
+            Rect all = Root.worldBound;
+            for (int i = 0; i < Root.childCount; i++)
+            {
+                VisualElement e = Root[i];
+                Rect r = e.worldBound;
+                // The edges of the screen that redden or darken are no readouts.
+                if (r.width >= all.width - 1f && r.height >= all.height - 1f) continue;
+                bool hide = e == _vitals ? _behind : e == _hotbarRow || e == Minimap.Root ? _row || r.Overlaps(window) : r.width > 0f && r.Overlaps(window);
+                Visibility want = hide ? Visibility.Hidden : Visibility.Visible;
+                if (e.style.visibility != want) e.style.visibility = want;
+            }
+        }
+
+        // Five bars side by side have room for a word and a number each.
+        private void RowReadouts(SurvivalState v)
+        {
+            _health.Set(v.Health / v.MaxHealth, $"Health {v.Health:0}");
+            _stamina.Set(v.Stamina / v.MaxStamina, $"Stamina {v.Stamina:0}");
+            _hunger.Set(v.Hunger / 100f, $"Food {v.Hunger:0}%");
+            _thirst.Set(v.Thirst / 100f, $"Water {v.Thirst:0}%");
+            _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%");
+        }
+    }
+}

@@ -249,6 +249,7 @@ namespace Afterfall.Presentation.UI
             string trend = p.FeltTemperatureC < sc.ComfortTemperatureC ? " cooling" : v.Warmth < 99.5f ? " warming" : "";
             _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%{(v.Warmth <= 0f ? " FREEZING" : cold ? " COLD" : "")} · {p.FeltTemperatureC:0} °C{trend}");
             _warmth.SetColor(cold ? ColdColor : WarmColor);
+            if (_row) RowReadouts(v);
             float carried = _gc.Session.CarriedWeight;
             _carry.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? "  (encumbered)" : "")}";
             UiKit.SetClass(_carry, "warn", carried > _gc.Session.CarryComfort);

@@ -9,7 +9,7 @@ namespace Afterfall.Presentation.UI
     {
         partial void RunsSettings(AppSettings s)
         {
-            var pad = _body.Put(new Slider("Controller sensitivity", 0.2f, 3f) { value = s.PadSensitivity });
+            var pad = _body.Put(new Slider("Controller sensitivity", 0.2f, 3f) { fill = true, value = s.PadSensitivity });
             pad.RegisterValueChangedCallback(e => { s.PadSensitivity = e.newValue; Apply(); });
         }
 

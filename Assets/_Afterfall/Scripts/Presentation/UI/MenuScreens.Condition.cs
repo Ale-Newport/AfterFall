@@ -34,7 +34,7 @@ namespace Afterfall.Presentation.UI
     {
         partial void ConditionSettings(AppSettings s)
         {
-            var panic = _body.Put(new Slider("Panic effects (dark edges, heartbeat)", 0f, 1f) { value = s.PanicEffects });
+            var panic = _body.Put(new Slider("Panic effects (dark edges, heartbeat)", 0f, 1f) { fill = true, value = s.PanicEffects });
             panic.RegisterValueChangedCallback(e => { s.PanicEffects = e.newValue; Apply(); });
         }
     }

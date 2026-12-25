@@ -387,7 +387,7 @@ namespace Afterfall.Presentation
         private void Subscribe()
         {
             EventBus bus = Session.Events;
-            _subscriptions.Add(bus.Subscribe<Notification>(n => Toast(n.Message, n.Severity)));
+            _subscriptions.Add(bus.Subscribe<Notification>(n => Ui.Toast(n.Message, n.Severity, n.Wound)));
             _subscriptions.Add(bus.Subscribe<SaveCompleted>(OnSaved));
             bus.HandlerFailed += (e, ex) => Debug.LogException(ex);
         }

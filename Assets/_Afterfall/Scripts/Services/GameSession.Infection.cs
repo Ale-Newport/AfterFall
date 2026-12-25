@@ -35,7 +35,7 @@ namespace Afterfall.Services
             Stress(bite ? 20f : 4f);
             if (InfectionRules.Carries(w, World.Settings.Infection, rng)) InfectionRules.Infect(c);
             if (bite)
-                Events.Publish(new Notification($"You are bitten in the {w.Place}! It is bleeding. Bites carry the infection: antibiotics hold it back for a while, and nothing cures it.", Severity.Danger));
+                Events.Publish(new Notification($"You are bitten in the {w.Place}! It is bleeding. Bites carry the infection: antibiotics hold it back for a while, and nothing cures it.", Severity.Danger, w));
             return w;
         }
 

@@ -64,14 +64,70 @@
     --unity-selection-color: rgba(200, 160, 70, 0.45);
 }
 .unity-base-field__label { color: rgb(220, 214, 196); }
-/* Drop-down fields (the creative browser's filters): the default theme draws a light grey box. */
+
+/* ---- controls: one look for every list, drop-down, check box and slider (the default theme draws them white and square).
+   The selectors are as exact as the theme's own, or its rules would win. ---- */
+
+/* Scroll bars: a thin groove with a rounded grip, no arrow buttons */
+.unity-scroller { background-color: rgba(0, 0, 0, 0); }
+.unity-scroller--vertical { width: 12px; margin-left: 4px; }
+.unity-scroller--horizontal { height: 12px; margin-top: 4px; }
+.unity-scroller .unity-scroller__low-button, .unity-scroller .unity-scroller__high-button { display: none; }
+.unity-scroller--vertical .unity-scroller__slider { width: 12px; min-width: 12px; margin: 0; }
+.unity-scroller--horizontal .unity-scroller__slider { height: 12px; min-height: 12px; margin: 0; }
+.unity-scroller--vertical .unity-base-slider__tracker {
+    left: 3px; right: 3px; top: 0; bottom: 0; width: auto; border-width: 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0.4);
+}
+.unity-scroller--horizontal .unity-base-slider__tracker {
+    left: 0; right: 0; top: 3px; bottom: 3px; height: auto; border-width: 0; border-radius: 3px; background-color: rgba(0, 0, 0, 0.4);
+}
+.unity-scroller--vertical .unity-base-slider__dragger { left: 2px; width: 8px; min-height: 28px; border-width: 0; border-radius: 4px; background-color: rgb(110, 103, 82); }
+.unity-scroller--horizontal .unity-base-slider__dragger { top: 2px; height: 8px; min-width: 28px; border-width: 0; border-radius: 4px; background-color: rgb(110, 103, 82); }
+.unity-scroller .unity-base-slider__dragger:hover:enabled { background-color: rgb(196, 170, 108); }
+.unity-scroller .unity-base-slider__dragger:active:enabled { background-color: rgb(238, 205, 120); }
+
+/* Sliders: a dark groove that fills up to a round grip */
+.unity-base-slider--horizontal { min-height: 24px; }
+.unity-base-slider--horizontal .unity-base-slider__tracker { height: 6px; margin-top: -3px; border-width: 1px; border-color: rgb(74, 70, 56); border-radius: 3px; background-color: rgb(16, 17, 15); }
+.unity-base-slider--horizontal .unity-base-slider__tracker:hover:enabled { background-color: rgb(24, 25, 21); }
+.unity-base-slider--horizontal .unity-base-slider__fill { height: 6px; margin-top: -3px; border-radius: 3px; background-color: rgb(160, 130, 66); }
+.unity-base-slider--horizontal .unity-base-slider__dragger { width: 16px; height: 16px; margin-top: -8px; border-width: 1px; border-color: rgb(40, 36, 26); border-radius: 8px; background-color: rgb(226, 200, 132); }
+.unity-base-slider--horizontal .unity-base-slider__dragger:hover:enabled { border-color: rgb(255, 242, 200); background-color: rgb(250, 222, 150); }
+.unity-scroller--horizontal .unity-base-slider--horizontal { min-height: 12px; }
+
+/* Check boxes: a dark box, the tick in the colour of the titles */
+.unity-toggle .unity-toggle__checkmark {
+    width: 22px; height: 22px; border-width: 1px; border-radius: 4px;
+    border-color: rgb(120, 112, 86); background-color: rgb(24, 26, 23); -unity-background-image-tint-color: rgb(244, 214, 130);
+}
+.unity-toggle .unity-toggle__input:hover:enabled .unity-toggle__checkmark { border-color: rgb(220, 190, 110); background-color: rgb(40, 40, 33); }
+.unity-toggle .unity-toggle__input:checked .unity-toggle__checkmark { border-color: rgb(190, 160, 90); background-color: rgb(66, 56, 32); }
+.unity-toggle .unity-toggle__input:hover:checked:enabled .unity-toggle__checkmark { border-color: rgb(244, 214, 130); }
+.unity-toggle:focus:enabled .unity-toggle__input .unity-toggle__checkmark, .unity-toggle:focus:enabled .unity-toggle__input:checked .unity-toggle__checkmark { border-color: rgb(255, 242, 200); }
+
+/* Drop-down fields and the lists they open (these are added at the top of the panel) */
 .unity-base-popup-field__input, .unity-popup-field__input {
     background-color: rgb(30, 32, 28);
     border-color: rgb(120, 112, 86);
+    border-radius: 4px;
     color: rgb(236, 230, 214);
 }
+.unity-base-popup-field:hover:enabled .unity-base-popup-field__input { background-color: rgb(44, 45, 38); border-color: rgb(220, 190, 110); }
+.unity-base-popup-field:active:enabled .unity-base-popup-field__input { background-color: rgb(58, 54, 38); border-color: rgb(220, 190, 110); }
+.unity-base-popup-field:focus:enabled .unity-base-popup-field__input { border-color: rgb(255, 242, 200); }
 .unity-base-popup-field__text { color: rgb(236, 230, 214); }
 .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(220, 214, 196); }
+.unity-base-dropdown__container-outer { border-color: rgb(150, 138, 100); border-radius: 5px; background-color: rgb(24, 26, 23); }
+.unity-base-dropdown__container-inner { background-color: rgb(24, 26, 23); border-radius: 5px; padding: 4px 2px; }
+.unity-base-dropdown__item { min-height: 28px; }
+.unity-base-dropdown__item:hover, .unity-base-dropdown__item:hover:enabled { background-color: rgb(98, 82, 44); }
+.unity-base-dropdown__item:focus { background-color: rgb(98, 82, 44); }
+.unity-base-dropdown__label { font-size: 16px; color: rgb(232, 226, 210); }
+.unity-base-dropdown__item:hover:enabled .unity-base-dropdown__item-content .unity-base-dropdown__label { color: rgb(255, 246, 220); }
+.unity-base-dropdown__checkmark { width: 14px; height: 14px; min-width: 14px; min-height: 14px; margin: 7px 6px; -unity-background-image-tint-color: rgb(244, 214, 130); }
+.unity-base-dropdown__item:hover:enabled .unity-base-dropdown__item-content .unity-base-dropdown__checkmark { -unity-background-image-tint-color: rgb(255, 246, 220); }
+.unity-base-dropdown__separator { background-color: rgba(150, 138, 100, 0.5); }
+
 .btn--disabled { opacity: 0.45; }
 .btn--selected { border-color: rgb(250, 210, 110); background-color: rgb(92, 80, 48); }
 .menu-btn { width: 340px; height: 52px; font-size: 22px; }
@@ -166,6 +222,9 @@
 
 /* HUD */
 .hud-vitals { position: absolute; left: 18px; bottom: 18px; width: 300px; }
+/* Under a wide window: the bars alone, side by side (HudView.Layout) */
+.hud-vitals--row { flex-direction: row; padding: 5px 4px; }
+.hud-vitals--row > .bar { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin: 0 3px; }
 .hud-clock { position: absolute; right: 18px; top: 14px; font-size: 20px; -unity-font-style: bold; color: rgb(240, 225, 180); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.9); }
 .hud-hotbar { position: absolute; bottom: 14px; left: 0; right: 0; flex-direction: row; justify-content: center; }
 .hud-prompt {
@@ -192,6 +251,13 @@
 .journal-mark { width: 14px; height: 14px; margin-top: 4px; margin-right: 10px; flex-shrink: 0; border-width: 2px; border-color: rgb(150, 142, 116); border-radius: 3px; }
 .journal-mark--done { background-color: rgb(130, 200, 115); border-color: rgb(130, 200, 115); }
 .journal-text { font-size: 16px; }
+.journal-pages { flex-direction: row; flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.journal-objectives { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.journal-messages { width: 34%; flex-shrink: 0; margin-left: 14px; padding-left: 14px; border-left-width: 1px; border-left-color: rgba(120, 110, 84, 0.45); }
+.journal-messages > .grow { flex-basis: 0; }
+.journal-message { border-left-width: 3px; padding: 2px 8px 3px 8px; margin-bottom: 5px; font-size: 15px; }
+.journal-message.toast--Danger { background-color: rgba(60, 16, 14, 0.5); }
+.journal-message-when { font-size: 12px; color: rgb(160, 156, 145); }
 .hud-hand > .hud-equipped { margin-top: 0; margin-left: 6px; }
 .hud-craft { position: absolute; right: 18px; bottom: 300px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
@@ -208,10 +274,14 @@
 
 .toasts { position: absolute; right: 18px; top: 52px; width: 440px; align-items: flex-end; }
 .toasts--beside-panel { right: 410px; }
+/* In the row under a wide window, one line each; or, where there is no row, over its lower edge (UiManager.Messages) */
+.toasts--row .toast, .toasts--over .toast { padding: 4px 10px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toasts--over .toast { white-space: normal; }
 .toast {
     background-color: rgba(20, 22, 20, 0.92); border-radius: 5px; padding: 6px 10px; margin-bottom: 4px;
     border-left-width: 4px; border-left-color: rgb(160, 160, 150); white-space: normal; font-size: 15px;
 }
+.toast--Info { border-left-color: rgb(160, 160, 150); }
 .toast--Success { border-left-color: rgb(110, 200, 100); }
 .toast--Warning { border-left-color: rgb(240, 170, 60); }
 .toast--Danger { border-left-color: rgb(235, 80, 70); background-color: rgba(60, 16, 14, 0.94); }
@@ -239,6 +309,7 @@
 .runs { width: 960px; max-height: 860px; }
 .runs-window .runs { width: auto; max-height: none; flex-grow: 1; background-color: rgba(0, 0, 0, 0); border-width: 0; }
 .runs-list { flex-shrink: 1; }
+.inventory-rest { flex-grow: 1; flex-shrink: 1; min-height: 0; }
 .run { padding: 8px 10px; margin-bottom: 8px; background-color: rgba(0, 0, 0, 0.28); border-width: 1px; border-color: rgba(120, 110, 84, 0.45); border-radius: 6px; }
 .run-about { flex-shrink: 1; flex-basis: 0; margin-right: 10px; }
 .run-about > .subtitle { margin-top: 0; margin-bottom: 0; }
@@ -284,9 +355,19 @@
 .map-window { left: 2%; right: 2%; top: 3%; bottom: 4%; padding: 8px; }
 .map-viewport { overflow: hidden; background-color: rgb(46, 48, 44); border-radius: 6px; border-width: 1px; border-color: rgba(170, 155, 110, 0.6); }
 .map-layer { position: absolute; left: 0; top: 0; -unity-background-scale-mode: stretch-to-fill; }
-.map-side { width: 360px; margin-right: 10px; }
-.map-markers { max-height: 220px; }
+.map-side { width: 380px; flex-shrink: 0; margin-right: 10px; }
+.map-side > .row { flex-shrink: 0; }
+/* The scrolling part under the head: nothing in it gives up its height */
+.map-rest { flex-grow: 1; flex-shrink: 1; flex-basis: 0; margin-top: 4px; border-top-width: 1px; border-top-color: rgba(120, 110, 84, 0.45); }
+.map-rest > * > * > * { flex-shrink: 0; }
+.map-credit { margin-top: 6px; }
+.map-credit-text { font-size: 11px; color: rgb(150, 146, 134); white-space: normal; flex-shrink: 1; flex-grow: 1; }
 .map-legend { margin-top: 8px; }
+.map-keys { flex-direction: row; flex-wrap: wrap; margin-top: 2px; margin-bottom: 4px; }
+.map-key { flex-direction: row; align-items: center; width: 50%; margin-bottom: 3px; }
+.map-key-patch { width: 18px; height: 13px; flex-shrink: 0; margin-right: 8px; border-width: 1px; border-color: rgba(0, 0, 0, 0.7); border-radius: 2px; }
+.map-key-patch--line { height: 4px; border-width: 0; }
+.map-key-text { font-size: 14px; color: rgb(206, 200, 184); }
 .map-sym { position: absolute; width: 0; height: 0; overflow: visible; }
 .map-sym-icon { position: absolute; -unity-background-scale-mode: scale-to-fit; }
 .map-sym-label {
