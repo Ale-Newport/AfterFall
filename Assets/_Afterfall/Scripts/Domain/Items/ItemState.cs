@@ -221,5 +221,22 @@ namespace Afterfall.Domain.Items
             get => _now;
             set => _now = value;
         }
+
+        /// <summary>Dates everything made until the result is disposed at <paramref name="hours"/>, then goes back to the time it was.</summary>
+        public static Dated At(double hours) => new Dated(hours);
+
+        /// <summary>A stretch of another date (<see cref="At"/>).</summary>
+        public readonly struct Dated : IDisposable
+        {
+            private readonly double _before;
+
+            internal Dated(double hours)
+            {
+                _before = _now;
+                _now = hours;
+            }
+
+            public void Dispose() => _now = _before;
+        }
     }
 }

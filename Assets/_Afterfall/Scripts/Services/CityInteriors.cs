@@ -75,7 +75,7 @@ namespace Afterfall.Services
                 }
             }
             if (floors.Count == 0) return 0;
-            int made = WorldSeeding.SeedFixtures(World, _session.Content, seeds, new List<VehicleSeed>());
+            int made = WorldSeeding.SeedFixtures(World, _session.Content, seeds, new List<VehicleSeed>(), _session.LootDate);
             foreach (string key in floors) World.SeededFloors.Add(key);
             World.MarkChanged();
             return made;

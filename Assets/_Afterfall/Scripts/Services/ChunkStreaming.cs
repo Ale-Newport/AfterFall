@@ -103,7 +103,7 @@ namespace Afterfall.Services
                         // Backfill only the new kiosks on a previously visited coast3 tile.
                         // Key lookup preserves any opened or emptied counter on reload.
                         var stalls = c.Fixtures.FindAll(f => f.Key.StartsWith("market:", StringComparison.Ordinal));
-                        if (stalls.Count > 0) WorldSeeding.SeedFixtures(World, _session.Content, stalls, new List<VehicleSeed>());
+                        if (stalls.Count > 0) WorldSeeding.SeedFixtures(World, _session.Content, stalls, new List<VehicleSeed>(), _session.LootDate);
                     }
                     // Likewise parked vehicles (each is made once, by its key).
                     if (c.Vehicles.Count > 0 && _vehiclesChecked.Add(c.Key)) WorldSeeding.SeedFixtures(World, _session.Content, new List<FixtureSeed>(), c.Vehicles);
@@ -149,7 +149,7 @@ namespace Afterfall.Services
                 StructureFactory.InitializeComponents(w, content, fire);
                 w.AddStructure(fire);
             }
-            WorldSeeding.SeedFixtures(w, content, c.Fixtures, c.Vehicles);
+            WorldSeeding.SeedFixtures(w, content, c.Fixtures, c.Vehicles, _session.LootDate);
             WorldSeeding.SeedSurvivors(w, content, c.Survivors);
             WorldSeeding.SeedAnimals(w, c.Animals);
             var zr = DeterministicRandom.Derive(w.Seed, "zombies:" + c.Key);
@@ -183,6 +183,7 @@ namespace Afterfall.Services
             if (s.Storage != null && content.LootTables.TryGetValue(cs.LootTable, out LootTable table))
             {
                 var rng = DeterministicRandom.Derive(w.Seed, "loot:" + cs.Key);
+                using ItemClock.Dated dated = ItemClock.At(_session.LootDate(cs.Position));
                 foreach (ItemAmount a in table.Roll(rng, w.Settings.LootAbundance)) s.Storage.AddUpTo(a.ItemId, a.Quantity);
                 CatalogLoot.Fill(content, s.Storage, cs.LootTable, w.Seed, cs.Key, w.Settings.LootAbundance);
             }
@@ -198,7 +199,7 @@ namespace Afterfall.Services
                 if (!string.IsNullOrEmpty(s.SeedKey)) present.Add(s.SeedKey);
             foreach (ContainerSeed cs in c.Containers)
                 if (!present.Contains(cs.Key)) CreateContainer(cs);
-            WorldSeeding.SeedFixtures(World, _session.Content, c.Fixtures, new List<VehicleSeed>());
+            WorldSeeding.SeedFixtures(World, _session.Content, c.Fixtures, new List<VehicleSeed>(), _session.LootDate);
             World.DormantChunks.Remove(c.Key);
             World.MarkChanged();
         }

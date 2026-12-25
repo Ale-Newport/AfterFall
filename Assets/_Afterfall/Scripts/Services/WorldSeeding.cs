@@ -62,7 +62,7 @@ namespace Afterfall.Services
             SeedFixtures(world, content, world.Layout.Fixtures, world.Layout.Vehicles);
 
         /// <summary>Creates the given keyed fixtures and vehicles that the world does not have yet; returns how many.</summary>
-        public static int SeedFixtures(WorldState world, ContentDatabase content, List<FixtureSeed> fixtures, List<VehicleSeed> vehicleSeeds)
+        public static int SeedFixtures(WorldState world, ContentDatabase content, List<FixtureSeed> fixtures, List<VehicleSeed> vehicleSeeds, Func<Vec3, double> lootDate = null)
         {
             int created = 0;
             foreach (FixtureSeed f in fixtures)
@@ -91,6 +91,7 @@ namespace Afterfall.Services
                     {
                         // Each fixture rolls from its own stream, so adding fixtures never changes others' loot.
                         var rng = DeterministicRandom.Derive(world.Seed, "fixture:" + f.Key);
+                        using ItemClock.Dated dated = ItemClock.At(lootDate?.Invoke(f.Position) ?? ItemClock.Now);
                         foreach (ItemAmount a in table.Roll(rng, world.Settings.LootAbundance)) s.Storage.AddUpTo(a.ItemId, a.Quantity);
                         CatalogLoot.Fill(content, s.Storage, f.LootTable, world.Seed, "fixture:" + f.Key, world.Settings.LootAbundance);
                     }

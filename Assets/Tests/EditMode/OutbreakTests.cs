@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Outbreak;
@@ -152,6 +154,52 @@ namespace Afterfall.Tests.EditMode
             Assert.IsNull(g.Outbreak.NextFall(g.Now));
             Assert.IsEmpty(told.Where(t => t.Contains("fallen") || t.Contains("Stage")), "Old news is no news");
             Assert.IsTrue(g.Outbreak.When(g.Outbreak.TimeOf(20)).EndsWith("ago"));
+        }
+
+        /// <summary>Perishable food lying in the world's cupboards, and when each was put there (game hours).</summary>
+        private static List<double> FoodDates(GameSession g, Func<Structure, bool> of)
+        {
+            var dates = new List<double>();
+            foreach (Structure s in g.World.Structures.Values.Where(s => s.Storage != null && of(s)))
+                for (int i = 0; i < s.Storage.SlotCount; i++)
+                {
+                    ItemStack st = s.Storage.GetSlot(i);
+                    if (!st.IsEmpty && g.Content.Items.Get(st.ItemId).Food?.Perishable == true) dates.Add(st.State.Created);
+                }
+            return dates;
+        }
+
+        [Test]
+        public void FoodInTheCupboardsIsAsOldAsItsPeopleHaveBeenGone()
+        {
+            GameSession g = Start(OutbreakMode.WeeksLater);
+            bool Found(Structure s) => s.SeedKey.Length > 0 && !s.SeedKey.StartsWith(g.World.Home.Plan, StringComparison.Ordinal);
+            OutbreakTimeline.Place home = g.Outbreak.PlaceAt(g.Player.Position.X, g.Player.Position.Z);
+            double left = g.Outbreak.TimeOf(OutbreakTimeline.HourOf(home, DistrictStage.Evacuation)) / HourSeconds(g);
+            Assert.Less(left, -14 * 24, "Everybody left weeks ago");
+            ChunkContent c = g.World.Layout.EnsureChunk(WorldLayout.ChunkOf(g.Player.Position.X), WorldLayout.ChunkOf(g.Player.Position.Z));
+            foreach (PropPlacement b in c.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)).Take(12)) g.City.SeedFloors(BuildingPlans.PlaceCityBlock(b), 0, 1);
+            List<double> dates = FoodDates(g, Found);
+            Assert.Greater(dates.Count, 5);
+            Assert.Less(dates.Max(), -14 * 24.0, "No fridge holds yesterday's bread");
+            Assert.IsTrue(dates.Any(d => Math.Abs(d - left) < 1e-6));
+            Assert.AreEqual(g.World.Clock.GameHours, ItemClock.Now, 1e-9, "What is made now is dated now");
+
+            CollectionAssert.IsSubsetOf(dates, FoodDates(Reload(g), Found), "The dates stay in the save");
+        }
+
+        [Test]
+        public void FoodStaysFreshWherePeopleStillLive()
+        {
+            GameSession g = Start(OutbreakMode.FirstDays);
+            Vec3 at = g.Player.Position;
+            OutbreakTimeline.Place here = g.Outbreak.PlaceAt(at.X, at.Z);
+            foreach (string kind in new[] { "kitchen", "display" }) Assert.IsTrue(g.UseFitting(kind, "calm:" + kind, at, out _).Ok);
+            Assert.AreEqual(g.World.Clock.GameHours, g.LootDate(at), 1e-9);
+            At(g, here.FallsAt + 30);
+            Assert.AreEqual(g.World.Clock.GameHours - 30 - OutbreakTimeline.EvacuationLead, g.LootDate(at), 0.1, "It has lain there since they were told to leave");
+            OutbreakTimeline.Place safe = g.Outbreak.Places.First(p => p.HoldsOut);
+            Assert.AreEqual(g.World.Clock.GameHours, g.LootDate(safe.Center), 1e-9);
         }
 
         [Test]
