@@ -189,7 +189,8 @@ namespace Afterfall.Presentation.UI
                 int row = list.selectedIndex + step;
                 if (row < 0 || row >= list.itemsSource.Count) return false;
                 list.SetSelection(row);
-                list.ScrollToItem(row);
+                // Choosing may have put the list in another order.
+                if (list.selectedIndex >= 0) list.ScrollToItem(list.selectedIndex);
                 return true;
             }
             return false;
@@ -393,7 +394,7 @@ namespace Afterfall.Presentation.UI
                 case 2: _padHelp.text = ""; break;
                 case 3: _padHelp.text = $"{pick} pick up / put down · {use} use or equip · {half} take half · {back} back"; break;
                 case 4: _padHelp.text = $"left / right change · {back} back"; break;
-                case 5: _padHelp.text = $"up / down choose · {back} back"; break;
+                case 5: _padHelp.text = now.userData is string does ? $"up / down choose · {pick} {does} · {back} back" : $"up / down choose · {back} back"; break;
                 case 6: _padHelp.text = $"type with a keyboard · {back} back"; break;
                 default: _padHelp.text = $"{pick} choose · {back} back"; break;
             }

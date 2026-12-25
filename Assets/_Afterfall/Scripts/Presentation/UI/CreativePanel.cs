@@ -127,7 +127,7 @@ namespace Afterfall.Presentation.UI
             _capability.RegisterValueChangedCallback(_ => Filter());
             var body = items.Put(UiKit.Div("row", "grow"));
             body.style.alignItems = Align.Stretch;
-            _list = body.Put(new ListView(_shown, 34, MakeRow, BindRow) { selectionType = SelectionType.Single });
+            _list = body.Put(new ListView(_shown, 34, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "add to the backpack" });
             _list.AddToClassList("creative-list");
             _list.selectionChanged += sel => Select(sel.OfType<ItemDefinition>().FirstOrDefault());
             _list.itemsChosen += chosen => SpawnSelected(SpawnTarget.Backpack);

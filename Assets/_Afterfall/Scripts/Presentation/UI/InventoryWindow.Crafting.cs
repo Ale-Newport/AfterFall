@@ -66,7 +66,14 @@ namespace Afterfall.Presentation.UI
             _usesRow.Add(UiKit.Btn("Show every recipe", () => ShowUses(""), "btn--small"));
             UiKit.Show(_usesRow, false);
 
-            _recipeList = right.Put(new ListView(_shownRecipes, RowHeight, MakeRow, BindRow) { selectionType = SelectionType.None });
+            _recipeList = right.Put(new ListView(_shownRecipes, RowHeight, MakeRow, BindRow) { selectionType = SelectionType.Single, userData = "go to Craft" });
+            // The gamepad and the arrow keys move the selection; choosing it goes on to the button that makes it.
+            _recipeList.selectionChanged += _ =>
+            {
+                int at = _recipeList.selectedIndex;
+                if (at >= 0 && at < _shownRecipes.Count) Pick(_shownRecipes[at].Recipe.Id);
+            };
+            _recipeList.itemsChosen += _ => _craftButton.Focus();
             _recipeList.AddToClassList("recipe-list");
             _recipeList.style.height = 260;
             // Rows do not change places under the pointer.
@@ -116,17 +123,34 @@ namespace Afterfall.Presentation.UI
             Refresh();
         }
 
+        /// <summary>Shows a recipe under the list.</summary>
+        private void Pick(string recipe)
+        {
+            _recipe = recipe;
+            _panelAt = 0f;
+            SelectPicked();
+            _recipeList.RefreshItems();
+            Refresh();
+        }
+
+        /// <summary>The selection stays with the picked recipe wherever the list puts it; nothing is selected while it is not listed.</summary>
+        private void SelectPicked()
+        {
+            int at = _shownRecipes.FindIndex(e => e.Recipe.Id == _recipe);
+            _recipeList.SetSelectionWithoutNotify(at < 0 ? new int[0] : new[] { at });
+        }
+
         private VisualElement MakeRow()
         {
             var row = new Row();
             row.Button = UiKit.Btn("", () =>
             {
                 if (row.Entry == null) return;
-                _recipe = row.Entry.Recipe.Id;
-                _panelAt = 0f;
-                _recipeList.RefreshItems();
-                Refresh();
+                Pick(row.Entry.Recipe.Id);
+                _recipeList.Focus();
             }, "btn--small", "recipe-row");
+            // The list has the keys, not the row clicked last: rows are reused, and Enter there would pick the old one again.
+            row.Button.focusable = false;
             row.Icon = row.Button.Put(UiKit.ItemIcon(null, "icon-36"));
             row.Name = row.Button.Put(UiKit.Text("", "recipe-name"));
             row.Name.pickingMode = PickingMode.Ignore;
@@ -134,7 +158,10 @@ namespace Afterfall.Presentation.UI
             row.Tag.pickingMode = PickingMode.Ignore;
             row.Button.RegisterCallback<PointerDownEvent>(e =>
             {
-                if (e.button == 1 && row.Entry != null) Favour(row.Entry.Recipe.Id);
+                if (e.button != 1 || row.Entry == null) return;
+                // The list would select whatever slides under the pointer when the favourite moves up.
+                e.StopPropagation();
+                Favour(row.Entry.Recipe.Id);
             });
             _rows.Add(row);
             // The list sets the height of what it is given; the button keeps its own margins inside.
@@ -198,6 +225,7 @@ namespace Afterfall.Presentation.UI
                 if (_recipe == null && _shownRecipes.Count > 0) _recipe = _shownRecipes[0].Recipe.Id;
                 _reselect = false;
                 _revision = _book.Revision;
+                SelectPicked();
                 _recipeList.RefreshItems();
                 UiKit.Show(_emptyLabel, _shownRecipes.Count == 0);
                 _emptyLabel.text = _group == Favourites && _words == null ? "No favourites yet. Right-click a recipe, or use the button below, to keep it at the top."
