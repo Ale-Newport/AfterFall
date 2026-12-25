@@ -25,12 +25,7 @@ namespace Afterfall.Presentation.UI
             col.style.alignItems = Align.Center;
             col.Add(UiKit.Text("AFTERFALL", "logo"));
             col.Add(UiKit.Text("From Survival to Civilization", "tagline"));
-            List<SaveSlotInfo> saves = ui.App.Saves.Store.List();
-            if (saves.Count > 0 && saves[0].Readable)
-            {
-                SaveSlotInfo latest = saves[0];
-                col.Add(UiKit.Btn($"Continue  ({latest.Header.Slot}, day {latest.Header.Day})", () => ui.App.LoadGame(latest.Slot), "menu-btn", "btn--primary"));
-            }
+            AddContinue(col, ui);
             col.Add(UiKit.Btn("New Game", () => ui.ReplaceMainMenuContent(NewGame(ui)), "menu-btn"));
             col.Add(UiKit.Btn("Load Game", () => ui.ReplaceMainMenuContent(LoadGame(ui)), "menu-btn"));
             col.Add(UiKit.Btn("Settings", () => ui.OpenSettings(), "menu-btn"));
@@ -142,66 +137,21 @@ namespace Afterfall.Presentation.UI
 
         public static VisualElement LoadGame(UiManager ui)
         {
-            var col = UiKit.Div("panel", "col");
-            col.style.width = 760;
-            col.Add(UiKit.Text("Load Game", "title"));
-            var list = col.Put(new ScrollView());
-            list.style.maxHeight = 520;
-            List<SaveSlotInfo> saves = ui.App.Saves.Store.List();
-            if (saves.Count == 0) list.Add(UiKit.Text("No saves yet.", "muted"));
-            foreach (SaveSlotInfo s in saves)
-            {
-                SaveSlotInfo slot = s;
-                var row = list.Put(UiKit.Div("list-item"));
-                string info = s.Readable ? $"{s.Header.Slot} — day {s.Header.Day} ({s.Header.TimeOfDay}) · {s.Header.Difficulty}{(string.IsNullOrEmpty(s.Header.Mode) || s.Header.Mode == "Survival" ? "" : " · " + s.Header.Mode)} · seed {s.Header.Seed} · {s.LastWriteUtc.ToLocalTime():g}" : $"{s.Slot} — unreadable header (a backup may still load)";
-                row.Add(UiKit.Text(info, "grow", "wrap"));
-                row.Add(UiKit.Btn("Load", () => ui.App.LoadGame(slot.Slot), "btn--small", "btn--primary"));
-                row.Add(UiKit.Btn("Delete", () =>
-                {
-                    ui.App.Saves.Store.Delete(slot.Slot);
-                    ui.ReplaceMainMenuContent(LoadGame(ui));
-                }, "btn--small", "btn--danger"));
-            }
-            col.Add(UiKit.Btn("Back", () => ui.ShowMainMenu()));
             var wrap = UiKit.Div("col");
             wrap.style.alignItems = Align.Center;
-            wrap.Add(col);
+            wrap.Add(RunList(ui, () => ui.ShowMainMenu()));
             return wrap;
         }
 
-        public static VisualElement DeathScreen(UiManager ui)
-        {
-            var root = UiKit.Div("layer", "death");
-            root.Add(UiKit.Text("YOU DIED", "death-title"));
-            Label info = root.Put(UiKit.Text("", "wrap"));
-            info.style.maxWidth = 700;
-            info.style.unityTextAlign = TextAnchor.MiddleCenter;
-            root.RegisterCallback<AttachToPanelEvent>(_ => { });
-            var row = root.Put(UiKit.Div("row"));
-            Button respawn = row.Put(UiKit.Btn("Wake up", () =>
-            {
-                var r = ui.Game.Session.Respawn();
-                ui.Toast(r.Message, r.Ok ? Severity.Info : Severity.Danger);
-                if (r.Ok) ui.Game.OnRespawned();
-            }, "menu-btn", "btn--primary"));
-            row.Add(UiKit.Btn("Main Menu", () => ui.App.ReturnToMainMenu(), "menu-btn"));
-            root.schedule.Execute(() =>
-            {
-                if (ui.Game == null) return;
-                bool over = ui.Game.Session.GameOver;
-                info.text = over
-                    ? "Hardcore: this run is over. Your settlement will be remembered by no one."
-                    : "Your carried belongings lie where you fell, marked by a blue beacon. You will wake at your bedroll if you built one, otherwise where you first awoke.";
-                UiKit.Show(respawn, !over);
-            }).Every(500);
-            return root;
-        }
+        public static VisualElement DeathScreen(UiManager ui) => Death(ui);
+
+        /// <summary>The same list inside a window of the running game.</summary>
+        public static VisualElement LoadGame(UiManager ui, Action back) => RunList(ui, back);
     }
 
-    public sealed class PauseWindow : IWindow
+    public sealed partial class PauseWindow : IWindow
     {
         private readonly UiManager _ui;
-        private readonly TextField _slot;
 
         public PauseWindow(UiManager ui, GameController gc)
         {
@@ -211,13 +161,7 @@ namespace Afterfall.Presentation.UI
             Root.style.right = new Length(35, LengthUnit.Percent);
             Root.style.top = new Length(18, LengthUnit.Percent);
             Root.Add(UiKit.Text("Paused", "title"));
-            Root.Add(UiKit.Btn("Resume", () => ui.CloseWindow(), "btn--primary"));
-            _slot = Root.Put(new TextField("Save name") { value = gc.CurrentSlot });
-            Root.Add(UiKit.Btn("Save game", () =>
-            {
-                gc.Save(string.IsNullOrWhiteSpace(_slot.value) ? "save" : _slot.value);
-            }));
-            Root.Add(UiKit.Btn("Load game…", () => ui.OpenWindow(new LoadWindow(ui))));
+            Build(gc);
             Root.Add(UiKit.Btn("Settings", () => ui.OpenSettings()));
             Root.Add(UiKit.Btn("Controls & goals", () => ui.OpenHelp()));
             Root.Add(UiKit.Btn("Save & return to main menu", () => Leave(gc, ui.App.ReturnToMainMenu)));
@@ -233,7 +177,7 @@ namespace Afterfall.Presentation.UI
                 leave();
                 return;
             }
-            _ui.Ask("The game could not be saved", "Free some disk space or save under another name, or leave and lose everything since the last save.",
+            _ui.Ask("The game could not be saved", "Free some disk space and try again, or leave and lose everything since the last save.",
                 "Leave without saving", leave, "Stay");
         }
 
@@ -246,9 +190,8 @@ namespace Afterfall.Presentation.UI
     {
         public LoadWindow(UiManager ui)
         {
-            Root = UiKit.Div("window", "window-center");
-            Root.Add(MenuScreens.LoadGame(ui));
-            Root.Add(UiKit.Btn("Close", () => ui.CloseWindow()));
+            Root = UiKit.Div("window", "window-center", "runs-window");
+            Root.Add(MenuScreens.LoadGame(ui, () => ui.OpenPause()));
         }
 
         public VisualElement Root { get; }

@@ -12,6 +12,12 @@ namespace Afterfall.Persistence
         public DateTime LastWriteUtc { get; set; }
         public SaveHeader Header { get; set; }
         public bool Readable => Header != null;
+
+        /// <summary>Written by a later version of the game, which this one cannot load.</summary>
+        public bool FromNewerVersion { get; set; }
+
+        /// <summary>The run it belongs to, by its header or else its name; "" for saves made before runs.</summary>
+        public string RunId => !string.IsNullOrEmpty(Header?.RunId) ? Header.RunId : RunSlots.RunOf(Slot);
     }
 
     /// <summary>
@@ -19,7 +25,7 @@ namespace Afterfall.Persistence
     /// replaces the previous save, and the previous save is kept as a .bak backup used for
     /// recovery if the main file is ever found damaged.
     /// </summary>
-    public sealed class SaveFileStore
+    public sealed partial class SaveFileStore
     {
         public const string Extension = ".afsave";
 
@@ -38,12 +44,7 @@ namespace Afterfall.Persistence
         {
             string path = PathFor(slot);
             string tmp = path + ".tmp";
-            byte[] bytes = new UTF8Encoding(false).GetBytes(content);
-            using (var fs = new FileStream(tmp, FileMode.Create, FileAccess.Write, FileShare.None))
-            {
-                fs.Write(bytes, 0, bytes.Length);
-                fs.Flush(true);
-            }
+            WriteThrough(tmp, new UTF8Encoding(false).GetBytes(content));
             if (File.Exists(path))
             {
                 string bak = BackupPathFor(slot);
@@ -53,6 +54,16 @@ namespace Afterfall.Persistence
             else
             {
                 File.Move(tmp, path);
+            }
+        }
+
+        /// <summary>Writes a file and waits until it is on the disk, not only in its cache.</summary>
+        private static void WriteThrough(string path, byte[] bytes)
+        {
+            using (var fs = new FileStream(path, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                fs.Write(bytes, 0, bytes.Length);
+                fs.Flush(true);
             }
         }
 
@@ -66,20 +77,42 @@ namespace Afterfall.Persistence
             foreach (string file in System.IO.Directory.GetFiles(Directory, "*" + Extension))
             {
                 string slot = System.IO.Path.GetFileNameWithoutExtension(file);
-                SaveHeader header = null;
-                try
+                SaveHeader header = HeadOf(file, out int schema);
+                list.Add(new SaveSlotInfo
                 {
-                    header = SaveSerializer.ReadHeader(File.ReadAllText(file, Encoding.UTF8));
-                }
-                catch (IOException)
-                {
-                    // Locked or unreadable right now: list the slot without its header details.
-                    header = null;
-                }
-                list.Add(new SaveSlotInfo { Slot = slot, Path = file, LastWriteUtc = File.GetLastWriteTimeUtc(file), Header = header });
+                    Slot = slot, Path = file, LastWriteUtc = File.GetLastWriteTimeUtc(file), Header = header,
+                    FromNewerVersion = schema > SaveSerializer.CurrentSchemaVersion
+                });
             }
             list.Sort((a, b) => b.LastWriteUtc.CompareTo(a.LastWriteUtc));
             return list;
+        }
+
+        /// <summary>The header at the start of a save, without reading the world behind it; null when unreadable or locked.</summary>
+        private static SaveHeader HeadOf(string file, out int schema)
+        {
+            schema = 0;
+            try
+            {
+                using (var reader = new StreamReader(file, Encoding.UTF8, false, 4096)) return SaveSerializer.ReadHeader(reader, out schema);
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                return null;
+            }
+        }
+
+        /// <summary>One slot's details, or null when it does not exist.</summary>
+        public SaveSlotInfo Describe(string slot)
+        {
+            string file = PathFor(slot);
+            if (!File.Exists(file)) return null;
+            SaveHeader header = HeadOf(file, out int schema);
+            return new SaveSlotInfo
+            {
+                Slot = Sanitize(slot), Path = file, LastWriteUtc = File.GetLastWriteTimeUtc(file), Header = header,
+                FromNewerVersion = schema > SaveSerializer.CurrentSchemaVersion
+            };
         }
 
         public void Delete(string slot)

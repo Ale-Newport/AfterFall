@@ -71,7 +71,8 @@ namespace Afterfall.Presentation
         public Afterfall.Presentation.UI.MapTextures Maps { get; private set; }
         public bool Running { get; private set; }
         public bool NavReady { get; private set; }
-        public string CurrentSlot { get; set; } = "save1";
+        /// <summary>The slot "Save game" writes: the run's own.</summary>
+        public string CurrentSlot { get; private set; } = "";
         public double Playtime { get; private set; }
         public string CurrentPrompt { get; private set; }
 
@@ -81,13 +82,14 @@ namespace Afterfall.Presentation
         public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen && !Ui.Typing;
         public bool PlacementInputActive => Running && Build.IsPlacing && !Ui.AnyWindowOpen && !IsDead;
 
-        public static GameController Create(GameBootstrap app, GameSession session, string slot)
+        public static GameController Create(GameBootstrap app, GameSession session, string slot, double playtime = 0)
         {
             var go = new GameObject("Game");
             var gc = go.AddComponent<GameController>();
             gc.App = app;
             gc.Session = session;
             gc.CurrentSlot = slot;
+            gc.Playtime = playtime;
             gc.StartCoroutine(gc.BuildWorld());
             return gc;
         }
@@ -524,7 +526,7 @@ namespace Afterfall.Presentation
                 else SetTactical(!CameraRig.TacticalActive);
             }
             if (i.QuickSave.WasPressedThisFrame()) Save(SaveService.QuickSlot);
-            if (i.QuickLoad.WasPressedThisFrame()) App.LoadGame(SaveService.QuickSlot);
+            if (i.QuickLoad.WasPressedThisFrame()) QuickLoad();
             if (i.DebugOverlay.WasPressedThisFrame())
             {
                 Settings.ShowFps = !Settings.ShowFps;
@@ -1041,13 +1043,8 @@ namespace Afterfall.Presentation
             Toast(message, severity);
         }
 
-        /// <summary>Saves under a name; false when the file could not be written (the player has been told why).</summary>
-        public bool Save(string slot)
-        {
-            if (!App.Saves.Save(Session, slot, Playtime, out _)) return false;
-            CurrentSlot = slot;
-            return true;
-        }
+        /// <summary>Saves to a slot; false when the file could not be written (the player has been told why).</summary>
+        public bool Save(string slot) => App.Saves.Save(Session, slot, Playtime, out _);
 
         // ------------------------------------------------------------------ creative: flight and teleport
 

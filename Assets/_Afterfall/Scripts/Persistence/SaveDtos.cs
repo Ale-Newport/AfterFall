@@ -25,6 +25,16 @@ namespace Afterfall.Persistence
 
         /// <summary>"Survival", "Creative" or "Survival · developer tools" (empty in older saves).</summary>
         public string Mode { get; set; } = "";
+
+        // The run, for the Load screen; null in saves made before runs existed.
+        public string RunId { get; set; }
+        public string RunName { get; set; }
+
+        /// <summary>Where the survivor was, by the names they knew.</summary>
+        public string Place { get; set; }
+
+        /// <summary>The map being played.</summary>
+        public string World { get; set; }
     }
 
     public sealed class MapMarkerDto

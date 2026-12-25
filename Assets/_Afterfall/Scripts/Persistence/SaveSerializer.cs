@@ -13,9 +13,13 @@ namespace Afterfall.Persistence
 {
     public sealed class SaveCorruptException : Exception
     {
-        public SaveCorruptException(string message, Exception inner = null) : base(message, inner)
+        public SaveCorruptException(string message, Exception inner = null, bool newerVersion = false) : base(message, inner)
         {
+            NewerVersion = newerVersion;
         }
+
+        /// <summary>The file is sound but was written by a later version of the game: an older backup is no replacement for it.</summary>
+        public bool NewerVersion { get; }
     }
 
     /// <summary>
@@ -53,28 +57,38 @@ namespace Afterfall.Persistence
         public const string Format = "afterfall-save";
         public const int CurrentSchemaVersion = 1;
         public const string GameVersion = "0.1.0-prototype";
+        public const string NewerVersionText = "This save was made by a newer version of the game. Update the game to load it.";
 
         private static readonly JsonSerializerSettings Settings = JsonDefaults.Create(false);
 
-        public static string Serialize(WorldState world, string slot, double playtimeSeconds)
+        public static string Serialize(WorldState world, string slot, double playtimeSeconds) => Write(Capture(world, slot, playtimeSeconds));
+
+        /// <summary>The save's content as data objects, which still share some of the world's own objects.</summary>
+        public static SaveFile Capture(WorldState world, string slot, double playtimeSeconds) => new SaveFile
         {
-            var file = new SaveFile
+            SchemaVersion = CurrentSchemaVersion,
+            Header = new SaveHeader
             {
-                SchemaVersion = CurrentSchemaVersion,
-                Header = new SaveHeader
-                {
-                    Slot = slot,
-                    SavedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
-                    Day = world.Clock.Day,
-                    TimeOfDay = world.Clock.FormatTime(),
-                    PlaytimeSeconds = playtimeSeconds,
-                    Difficulty = world.Settings.Preset.ToString(),
-                    Seed = world.Seed,
-                    GameVersion = GameVersion,
-                    Mode = world.Settings.ModeLabel()
-                },
-                World = WorldStateMapper.ToDto(world)
-            };
+                Slot = slot,
+                SavedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture),
+                Day = world.Clock.Day,
+                TimeOfDay = world.Clock.FormatTime(),
+                PlaytimeSeconds = playtimeSeconds,
+                Difficulty = world.Settings.Preset.ToString(),
+                Seed = world.Seed,
+                GameVersion = GameVersion,
+                Mode = world.Settings.ModeLabel(),
+                RunId = string.IsNullOrEmpty(world.RunId) ? null : world.RunId,
+                RunName = string.IsNullOrEmpty(world.RunName) ? null : world.RunName,
+                Place = world.PlaceName(),
+                World = world.Settings.WorldLabel()
+            },
+            World = WorldStateMapper.ToDto(world)
+        };
+
+        /// <summary>The text of a save file, with its checksum.</summary>
+        public static string Write(SaveFile file)
+        {
             // Hash the same numeric tokens that a reader parses. Retain only the payload text on save.
             string payload = JsonConvert.SerializeObject(file, Formatting.None, Settings);
             using var reader = new JsonTextReader(new StringReader(payload))
@@ -101,22 +115,41 @@ namespace Afterfall.Persistence
         }
 
         /// <summary>Reads only the header (for save slot lists). Returns null if unreadable.</summary>
-        public static SaveHeader ReadHeader(string text)
+        public static SaveHeader ReadHeader(string text) => ReadHeader(new StringReader(text), out _);
+
+        /// <summary>Reads as far as the header, which stands before the world, and the file's schema version (0 if unknown).</summary>
+        public static SaveHeader ReadHeader(TextReader text, out int schema)
         {
+            schema = 0;
             try
             {
-                JObject env = ParseObject(text);
-                return env["payload"]?["Header"]?.ToObject<SaveHeader>(JsonSerializer.Create(Settings));
+                using (var reader = new JsonTextReader(text) { DateParseHandling = DateParseHandling.None, CloseInput = false })
+                {
+                    if (!reader.Read() || reader.TokenType != JsonToken.StartObject) return null;
+                    while (reader.Read() && reader.TokenType == JsonToken.PropertyName)
+                    {
+                        string name = (string)reader.Value;
+                        reader.Read();
+                        if (name == "schema") schema = Convert.ToInt32(reader.Value, CultureInfo.InvariantCulture);
+                        else if (name == "Header") return JsonSerializer.Create(Settings).Deserialize<SaveHeader>(reader);
+                        else if (name != "payload") reader.Skip();
+                        else if (reader.TokenType != JsonToken.StartObject) return null;
+                    }
+                }
             }
-            catch (Exception)
+            catch (Exception ex) when (ex is JsonException || ex is FormatException || ex is InvalidCastException || ex is OverflowException)
             {
-                return null;
+                // Truncated or not a save at all.
             }
+            return null;
         }
 
-        public static WorldState Deserialize(string text, ContentDatabase content, List<string> warnings)
+        public static WorldState Deserialize(string text, ContentDatabase content, List<string> warnings) => Deserialize(text, content, warnings, out _);
+
+        public static WorldState Deserialize(string text, ContentDatabase content, List<string> warnings, out SaveHeader header)
         {
             SaveFile file = Parse(text, warnings);
+            header = file.Header;
             if (file.World == null) throw new SaveCorruptException("Save has no world data.");
             WorldState world = WorldStateMapper.FromDto(file.World, content, warnings);
             List<string> problems = SaveValidator.Validate(world);
@@ -138,7 +171,7 @@ namespace Afterfall.Persistence
             if ((string)env["format"] != Format) throw new SaveCorruptException("Not an AFTERFALL save file.");
             if (!(env["payload"] is JObject payload)) throw new SaveCorruptException("Save file has no payload.");
             int schema = (int?)env["schema"] ?? 0;
-            if (schema > CurrentSchemaVersion) throw new SaveCorruptException($"Save was made by a newer version (schema {schema}).");
+            if (schema > CurrentSchemaVersion) throw new SaveCorruptException(NewerVersionText, null, true);
             string expected = (string)env["checksum"];
             if (string.IsNullOrEmpty(expected) || !string.Equals(expected, Checksum(payload), StringComparison.Ordinal))
                 throw new SaveCorruptException("Save checksum mismatch — the file is damaged or was edited.");

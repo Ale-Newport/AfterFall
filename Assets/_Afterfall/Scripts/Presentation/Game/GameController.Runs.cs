@@ -1,7 +1,10 @@
 using System.Collections;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
+using Afterfall.Persistence;
+using Afterfall.Services;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -36,6 +39,52 @@ namespace Afterfall.Presentation
             if (!_frozen) return;
             _frozen = false;
             if (Time.timeScale == 0f) Time.timeScale = _resumeScale;
+        }
+
+        // ------------------------------------------------------------------ saves and the end of a run
+
+        /// <summary>What the death screen says of the last death.</summary>
+        public sealed class Death
+        {
+            public string Cause;
+            public int Day;
+            public string TimeOfDay;
+            public bool EndsRun;
+            public Epitaph Epitaph;
+        }
+
+        public Death LastDeath { get; private set; }
+
+        partial void InitializeRuns()
+        {
+            _subscriptions.Add(Session.Events.Subscribe<PlayerDied>(OnDied));
+        }
+
+        private void OnDied(PlayerDied e)
+        {
+            WorldState w = Session.World;
+            var death = new Death { Cause = e.Cause, Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(), EndsRun = w.Settings.Permadeath };
+            LastDeath = death;
+            if (!death.EndsRun) return;
+            try
+            {
+                death.Epitaph = App.Saves.EndRun(Session, e.Cause, Playtime);
+            }
+            catch (System.Exception ex) when (ex is System.IO.IOException || ex is System.UnauthorizedAccessException)
+            {
+                Debug.LogException(ex);
+                Toast("The end of this run could not be written down: " + ex.Message, Severity.Danger);
+            }
+        }
+
+        /// <summary>Keeps the game as it is now in a slot nothing else writes to.</summary>
+        public bool SaveCopy() => Save(RunSlots.IsId(Session.World.RunId) ? App.Saves.Store.NextCopy(Session.World.RunId) : CurrentSlot);
+
+        private void QuickLoad()
+        {
+            string slot = RunSlots.IsId(Session.World.RunId) ? RunSlots.Quick(Session.World.RunId) : SaveService.QuickSlot;
+            if (App.Saves.Store.Exists(slot)) App.LoadGame(slot);
+            else ToastThrottled("No quicksave in this run yet.", Severity.Warning);
         }
 
         // ------------------------------------------------------------------ waking up somewhere else
