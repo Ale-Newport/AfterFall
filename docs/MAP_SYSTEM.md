@@ -38,7 +38,7 @@ Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview 
 ## World map (M)
 - Drag to pan, mouse wheel to zoom around the cursor, +/−, "Centre on me", "Whole map". Labels appear when zoomed in; place names always.
 - Left-click sets the single waypoint; right-click places a custom marker named from the text field (or "Marker n"). Markers are listed with Show, "Go here" (makes it the waypoint) and remove.
-- The side panel shows the cursor's coordinates and distance, the waypoint's distance, compass direction and bearing, exploration progress (share of land and places discovered), the minimap orientation setting and a legend.
+- The side panel shows the cursor's coordinates and distance, the waypoint's distance, compass direction and bearing, exploration progress (share of land and places discovered), the minimap orientation setting and a legend. It scrolls, with thin bars, where the interface scale leaves it less room.
 - The game keeps running while the map is open.
 
 ## Minimap (HUD, bottom right)

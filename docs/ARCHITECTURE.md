@@ -127,6 +127,9 @@ Every inventory has its own `EntityId` and is registered in `WorldState` with it
 - **Large-world NavMesh:** a 512 m window around the survivor is rebaked asynchronously when it has moved 80 m, or when new ground or buildings arrive inside it (terrain tiles and city chunks report their rectangle with `MarkNavDirty`), at most every 1.5 s.
 - **Characters:** skinned MakeHuman models driven by the procedural rig, with blend-shape faces, a `LODGroup` and motion-captured walk and run cycles (docs/CHARACTER_PIPELINE.md).
 - **UI:** a single `UIDocument` with layers (HUD, overlay, windows, menus, toasts), built in C# and styled by `Resources/UI/Afterfall.uss`.
+  - **Messages** go through `MessageFeed` (domain, no Unity): it joins repeats and the wounds of one fight, keeps at most four lines on the screen with the dangerous ones first, and keeps the full text for the journal's message log. `UiManager.Messages` only draws it, and lays messages and vitals out around an open window (`Arrange`).
+  - **Interaction prompts** are one string per object; `PromptText.Split` turns it into a title and one short line for each key.
+  - **Living main menu** (`GameBootstrap.Menu`, `GameController.Backdrop`): the menu shows at once on a dark page; meanwhile a throwaway session of the coast is made on a worker thread and built by the ordinary world code with `Backdrop` set, which leaves out controls, HUD, sounds, navigation, saves and every system but the clock and the street traffic. It is never `GameBootstrap.Game`, no run begins with it, and it is torn down with the same steps as a game before the next world is made. Tours, the gallery and PlayMode tests do without it unless they ask (`ScriptedMenu`).
 
 ## Performance
 
