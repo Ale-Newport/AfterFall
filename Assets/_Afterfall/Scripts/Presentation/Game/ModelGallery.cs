@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
     /// <c>-afterfall-gallery-sections a,b</c> limits it to some of: structures, nodes, props,
     /// characters, items (the item model kit), icons, world.
     /// </summary>
-    public sealed class ModelGallery : MonoBehaviour
+    public sealed partial class ModelGallery : MonoBehaviour
     {
         public const string Flag = "-afterfall-gallery";
         public const string SectionsFlag = "-afterfall-gallery-sections";
@@ -487,6 +487,7 @@ namespace Afterfall.Presentation
             }
             yield return Shoot("characters/_action_poses", poses, 30f, 12f);
             Destroy(poses);
+            yield return FightPoses();
 
             // Every tool and weapon in hand.
             ItemDefinition[] tools = _boot.Content.Items.All.Where(i => i.Tool != null && i.Tool.Type != ToolType.None).OrderBy(i => i.Id).ToArray();

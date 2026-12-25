@@ -1,0 +1,283 @@
+using System;
+using System.Collections;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The scripted tour's fight (<c>-afterfall-tour-scene combat</c>): a blow with a weapon of each class, a shove, one on the
+    /// ground and the stamp that ends it, a takedown from behind, an infected's own blow, and shots, seen from the side.
+    /// </summary>
+    public sealed partial class AutoTour
+    {
+        partial void RegisterCombatScenes() => _scenes["combat"] = CombatScene;
+
+        /// <summary>A weapon of each class and the name of its picture.</summary>
+        private static readonly string[] FightWeapons = { "", "hunting_knife", "machete", "metal_axe", "lead_pipe", "baseball_bat", "spear_crafted", "sledgehammer" };
+
+        private IEnumerator CombatScene(GameController gc)
+        {
+            GameSession s = gc.Session;
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            RemoveZombies(gc);
+            SkipTo(gc, 10.0);
+            OpenGround(gc, gc.Player.transform.position, out Vector3 spot, out Vector3 forward);
+            StandAndLook(gc, spot, spot + forward * 10f);
+            yield return Seconds(1f);
+
+            var side = new GameObject("Tour side camera").AddComponent<Camera>();
+            side.CopyFrom(gc.CameraRig.Camera);
+            side.fieldOfView = 42f;
+            side.depth = gc.CameraRig.Camera.depth + 1f;
+            CameraSetup.EnablePostProcessing(side);
+            side.enabled = false;
+            try
+            {
+                int shots = 0;
+                for (int i = 0; i < FightWeapons.Length; i++)
+                {
+                    string weapon = FightWeapons[i], name = weapon.Length > 0 ? weapon : "bare hands";
+                    TakeInHand(s, weapon, default);
+                    ZombieState z = null;
+                    yield return Foe(gc, spot + forward * 1.25f, spot, v => z = v);
+                    LookFromTheSide(side, spot + forward * 0.6f, forward, 3.1f, 1.2f);
+                    BodyAction swing = gc.AttackFor(s.EquippedItem);
+                    bool swung = gc.SwingHeld(false);
+                    yield return UntilContact(gc, swing);
+                    yield return null;
+                    yield return Still($"combat_{++shots:00}_{(weapon.Length > 0 ? weapon : "punch")}");
+                    yield return Until(() => z.Health < MaxHealth(s, z) || z.IsDead, 2f);
+                    Check(swung && (z.IsDead || z.Health < MaxHealth(s, z)), $"A blow with {name} ({swing}) lands: {z.Health:0} of {MaxHealth(s, z):0} health left{(z.IsDown ? ", knocked down" : "")}");
+                    yield return Settle(gc);
+                }
+                Check(gc.Blood.SplatsShown > 0 || gc.Settings.Gore == Gore.Off, $"Blood is left where they were hit ({gc.Blood.SplatsShown} splats)");
+
+                yield return ShoveScene(gc, side, spot, forward);
+                yield return TakedownScene(gc, side, spot, forward);
+                yield return BlowTakenScene(gc, side, spot, forward);
+                yield return ShootingScene(gc, side, spot, forward);
+            }
+            finally
+            {
+                Time.timeScale = 1f;
+                gc.Player.ScriptedAim = false;
+                if (gc.Player.IsCrouching) gc.Player.ToggleCrouch();
+                UnityEngine.Object.Destroy(side.gameObject);
+                bag.ClearAll();
+                RemoveZombies(gc);
+                s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
+            }
+        }
+
+        private IEnumerator ShoveScene(GameController gc, Camera side, Vector3 spot, Vector3 forward)
+        {
+            GameSession s = gc.Session;
+            TakeInHand(s, "metal_axe", default);
+            ZombieState z = null;
+            yield return Foe(gc, spot + forward * 1.1f, spot, v => z = v);
+            LookFromTheSide(side, spot + forward * 0.6f, forward, 3.1f, 1.2f);
+            Vec3 stood = z.Position;
+            bool shoved = gc.ShoveAhead();
+            yield return UntilContact(gc, BodyAction.Shove);
+            yield return null;
+            yield return Still("combat_10_shove");
+            yield return Seconds(0.5f);
+            float back = Vec3.DistanceXZ(stood, z.Position);
+            Check(shoved && back > 0.3f, $"A shove throws the infected back {back:0.0} m{(z.IsDown ? " and off its feet" : "")}");
+
+            // On the ground for certain, then stamped on.
+            z.Down = 0f;
+            z.Stagger = z.StaggerClock = 0f;
+            z.Staggers = 0;
+            s.Zombies.Push(z.Id, s.Player.Position, new HitImpact { Kind = HitKind.Shove, Force = 0.6f, KnockdownChance = 1f, ByPlayer = true });
+            yield return Seconds(1f);
+            LookFromTheSide(side, z.Position.ToUnity(), forward, 3.1f, 0.9f);
+            yield return Still("combat_11_knocked_down");
+            Check(z.IsDown && gc.Sync.ZombieViewOf(z.Id)?.Rig.IsDown == true, $"It lies on the ground ({z.Down:0.0} s until it is up)");
+            z.Down = Mathf.Max(z.Down, 6f);
+            s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
+            Vector3 lies = gc.Sync.ZombieViewOf(z.Id) != null ? gc.Sync.ZombieViewOf(z.Id).Rig.ChestPosition : z.Position.ToUnity();
+            Vector3 beside = Ground(gc, lies - forward * 0.75f);
+            StandAndLook(gc, beside, lies);
+            yield return Seconds(0.3f);
+            float before = z.Health;
+            bool stomped = gc.ShoveAhead();
+            yield return UntilContact(gc, BodyAction.Stomp);
+            yield return null;
+            yield return Still("combat_12_stomp");
+            yield return Until(() => z.Health < before, 2f);
+            Check(stomped && z.Health < before, $"Stamping on it takes {before - z.Health:0} of its {before:0} health");
+            yield return Until(() => gc.Player.Rig.Action != BodyAction.Stomp, 2f);
+            z.Down = Mathf.Max(z.Down, 6f);
+            StandAndLook(gc, beside, lies);
+            if (!z.IsDead)
+            {
+                gc.SwingHeld(false);
+                yield return UntilContact(gc, BodyAction.Overhead);
+                yield return null;
+                yield return Still("combat_13_finisher");
+                yield return Until(() => z.IsDead, 2f);
+                Check(z.IsDead, $"A blow with the axe finishes it on the ground ({z.Health:0} health left)");
+            }
+            // The pool has spread by now.
+            yield return Seconds(8f);
+            LookFromTheSide(side, lies, forward, 2.6f, 1.9f);
+            yield return Still("combat_14_blood_on_the_ground");
+            yield return Settle(gc);
+            StandAndLook(gc, spot, spot + forward * 10f);
+        }
+
+        private IEnumerator TakedownScene(GameController gc, Camera side, Vector3 spot, Vector3 forward)
+        {
+            GameSession s = gc.Session;
+            TakeInHand(s, "hunting_knife", default);
+            if (!gc.Player.IsCrouching) gc.Player.ToggleCrouch();
+            ZombieState z = null;
+            yield return Foe(gc, spot + forward * 1.3f, spot + forward * 5f, v => z = v);
+            LookFromTheSide(side, spot + forward * 0.8f, forward, 2.9f, 1.2f);
+            z.Stagger = 0f;
+            bool can = s.CanTakeDown(z.Id, out string why);
+            bool taken = gc.TakeDown(z.Id);
+            Check(can && taken, $"Crouched behind an infected that has not noticed: it can be taken down {why}");
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.Takedown && gc.Player.Rig.ActionProgress > 0.35f, 4f);
+            yield return Still("combat_20_takedown");
+            yield return Until(() => z.IsDead, 3f);
+            Check(z.IsDead, $"The takedown killed it ({z.Health:0} health left)");
+            yield return Until(() => gc.Player.Rig.Action != BodyAction.Takedown, 2f);
+            if (gc.Player.IsCrouching) gc.Player.ToggleCrouch();
+            yield return Settle(gc);
+            StandAndLook(gc, spot, spot + forward * 10f);
+        }
+
+        private IEnumerator BlowTakenScene(GameController gc, Camera side, Vector3 spot, Vector3 forward)
+        {
+            GameSession s = gc.Session;
+            ZombieState z = null;
+            yield return Foe(gc, spot + forward * 1.2f, spot, v => z = v);
+            LookFromTheSide(side, spot + forward * 0.6f, forward, 3.1f, 1.2f);
+            z.Stagger = 0f;
+            float health = s.Player.Vitals.Health;
+            yield return Until(() => z.WindUp > 0f, 8f);
+            bool announced = z.WindUp > 0f && s.Player.Vitals.Health >= health;
+            yield return Until(() => z.WindUp < 0.15f, 2f);
+            yield return Still("combat_30_infected_strikes");
+            yield return Until(() => s.Player.Vitals.Health < health, 2f);
+            Check(announced && s.Player.Vitals.Health < health, $"The infected raised its arms before its blow landed ({health - s.Player.Vitals.Health:0} damage)");
+            side.enabled = false;
+            yield return Capture("combat_31_hurt_from_ahead");
+            yield return Settle(gc);
+        }
+
+        private IEnumerator ShootingScene(GameController gc, Camera side, Vector3 spot, Vector3 forward)
+        {
+            GameSession s = gc.Session;
+            TakeInHand(s, "pistol", new ItemState(rounds: 7, magazine: s.Content.Items.Get("pistol").Firearm.Magazine));
+            ZombieState z = null;
+            yield return Foe(gc, spot + forward * 6f, spot, v => z = v);
+            gc.Player.ScriptedAim = true;
+            side.enabled = false;
+            float wide = gc.CrosshairSpread;
+            for (int i = 0; i < 20; i++)
+            {
+                AimAt(gc, z.Position.ToUnity() + Vector3.up * 1.6f);
+                yield return Seconds(0.05f);
+            }
+            Vector3 barrel = gc.Player.Rig.Muzzle;
+            Check(gc.AimingGun && gc.Player.Rig.GunRaised > 0.9f && gc.CrosshairSpread < wide, $"The pistol is aimed: shots stray {gc.CrosshairSpread:0.0} degrees instead of {wide:0.0}, barrel {barrel.y - gc.Player.transform.position.y:0.00} m up");
+            yield return Capture("combat_40_pistol_aimed");
+            LookFromTheSide(side, spot + forward * 0.4f, forward, 2.4f, 1.4f);
+            yield return Still("combat_41_pistol_aimed_side");
+            side.enabled = false;
+            float health = z.Health;
+            int fired = gc.ShotsFired;
+            for (int i = 0; i < 4 && z.Health >= health; i++)
+            {
+                AimAt(gc, z.Position.ToUnity() + Vector3.up * 1.6f);
+                yield return Until(() => s.Now >= s.Player.NextActionTime && gc.Player.Rig.Action != BodyAction.Shoot, 2f);
+                int before = gc.ShotsFired;
+                gc.ShootHeld();
+                yield return Until(() => gc.ShotsFired > before, 2f);
+                if (i == 0) yield return Capture("combat_42_pistol_shot");
+            }
+            Check(z.Health < health, $"{gc.ShotsFired - fired} aimed pistol shots took {health - z.Health:0} of its {health:0} health{(z.IsDead ? " and killed it" : "")}");
+            yield return Settle(gc);
+
+            TakeInHand(s, "shotgun", new ItemState(rounds: 2));
+            yield return Foe(gc, spot + forward * 4f, spot, v => z = v);
+            for (int i = 0; i < 20; i++)
+            {
+                AimAt(gc, z.Position.ToUnity() + Vector3.up * 1.2f);
+                yield return Seconds(0.05f);
+            }
+            health = z.Health;
+            LookFromTheSide(side, spot + forward * 2.4f, forward, 4.6f, 1.3f);
+            fired = gc.ShotsFired;
+            gc.ShootHeld();
+            yield return Until(() => gc.ShotsFired > fired, 2f);
+            yield return Still("combat_43_shotgun_hit");
+            yield return null;
+            Check(z.IsDead || z.Health < health, $"The shotgun took {health - z.Health:0} of its {health:0} health at 4 m{(z.IsDead ? " and killed it" : z.IsDown ? " and knocked it down" : "")}");
+            gc.Player.ScriptedAim = false;
+            yield return Settle(gc);
+        }
+
+        private static float MaxHealth(GameSession s, ZombieState z) => s.Content.Archetype(z.Archetype).MaxHealth;
+
+        /// <summary>Everything out of the backpack and this in the hands (nothing for the bare hands).</summary>
+        private void TakeInHand(GameSession s, string item, ItemState state)
+        {
+            Inventory bag = s.Player.Inventory;
+            bag.ClearAll();
+            if (item.Length > 0 && !bag.TryAdd(item, 1, -1, state)) Line($"FAIL: could not take {item}");
+            s.SelectHotbar(0);
+            s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
+            s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
+        }
+
+        /// <summary>An infected standing still at a place and looking at another, once its body is there.</summary>
+        private static IEnumerator Foe(GameController gc, Vector3 at, Vector3 lookingAt, Action<ZombieState> made)
+        {
+            GameSession s = gc.Session;
+            ZombieState z = s.Zombies.Spawn(Ground(gc, at).ToSim(), "wanderer", s.Rng);
+            z.Yaw = Mathf.Atan2(lookingAt.x - at.x, lookingAt.z - at.z) * Mathf.Rad2Deg;
+            made(z);
+            s.Zombies.Hold(z.Id, 60f);
+            float until = Time.realtimeSinceStartup + P(5f);
+            while (gc.Sync.ZombieViewOf(z.Id) == null && Time.realtimeSinceStartup < until) yield return null;
+            yield return Seconds(0.4f);
+        }
+
+        /// <summary>Clears the field and lets the survivor finish what they are doing.</summary>
+        private IEnumerator Settle(GameController gc)
+        {
+            GameSession s = gc.Session;
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.None && s.Now >= s.Player.NextActionTime, 3f);
+            RemoveZombies(gc);
+            s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
+            s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
+            yield return null;
+        }
+
+        private static void LookFromTheSide(Camera side, Vector3 at, Vector3 forward, float distance, float height)
+        {
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            Vector3 from = at + right * distance - forward * 0.35f + Vector3.up * (height + 0.25f);
+            side.transform.SetPositionAndRotation(from, Quaternion.LookRotation(at + Vector3.up * (height * 0.8f) - from));
+            side.enabled = true;
+        }
+
+        /// <summary>A picture with time all but stopped, so the moment asked for is the one in it.</summary>
+        private IEnumerator Still(string name)
+        {
+            Time.timeScale = 0.01f;
+            yield return Capture(name);
+            Time.timeScale = 1f;
+        }
+    }
+}
