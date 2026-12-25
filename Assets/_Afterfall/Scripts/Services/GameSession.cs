@@ -870,6 +870,7 @@ namespace Afterfall.Services
                 pos = store.Position;
             }
             else if (World.Drops.TryGetValue(owner, out WorldDrop d)) pos = d.Position;
+            else if (World.Corpses.TryGetValue(owner, out Afterfall.Domain.Corpses.CorpseState body)) pos = Afterfall.Domain.Corpses.CorpseRules.Middle(body);
             else if (World.Vehicles.TryGetValue(owner, out Afterfall.Domain.Vehicles.VehicleState veh))
             {
                 pos = veh.Position;
@@ -935,6 +936,7 @@ namespace Afterfall.Services
         {
             if (Unsearched(inventoryId)) Did(Deeds.Search);
             if (World.FittedStores.TryGetValue(World.OwnerOf(inventoryId), out FittedStore fitted)) fitted.Unsearched = false;
+            if (World.Corpses.TryGetValue(World.OwnerOf(inventoryId), out Afterfall.Domain.Corpses.CorpseState body)) body.Searched = true;
             if (!World.Structures.TryGetValue(World.OwnerOf(inventoryId), out Structure s)) return;
             s.Searched = true;
         }

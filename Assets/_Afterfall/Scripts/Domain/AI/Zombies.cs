@@ -43,6 +43,9 @@ namespace Afterfall.Domain.AI
         public float SearchSeconds { get; set; } = 12f;
         public float WanderRadius { get; set; } = 14f;
 
+        /// <summary>The loot table of what one of these wears and carries, found on its body ("" for plain clothes).</summary>
+        public string Gear { get; set; } = "";
+
         public static ZombieArchetype Wanderer() => new ZombieArchetype();
     }
 

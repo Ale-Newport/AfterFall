@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Domain.Corpses;
+using Afterfall.Services;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -8,8 +9,11 @@ namespace Afterfall.Presentation
     /// A body that lies there: motionless copies of the meshes it had (<see cref="HumanoidRig.CopyStill"/>), without bones, agent
     /// or anything done in a frame. Whoever moves it lays it out anew.
     /// </summary>
-    public sealed class CorpseView : EntityView
+    public sealed class CorpseView : EntityView, IInteractable
     {
+        /// <summary>How far to the sides a body can be reached (m), and up.</summary>
+        private const float ReachWidth = 0.95f, ReachHeight = 0.5f;
+
         private readonly List<Renderer> _parts = new List<Renderer>();
         private readonly List<Mesh> _baked = new List<Mesh>();
         private static readonly List<Renderer> Nothing = new List<Renderer>();
@@ -29,6 +33,12 @@ namespace Afterfall.Presentation
             view._held = c.Held;
             view._middle = go.transform.InverseTransformPoint(rig.ChestPosition);
             rig.CopyStill(go.transform, view._parts, view._baked);
+            var reach = new GameObject("Reach") { layer = Layers.Interactable };
+            reach.transform.SetParent(go.transform, false);
+            var box = reach.AddComponent<BoxCollider>();
+            box.isTrigger = true;
+            box.center = new Vector3(0f, ReachHeight * 0.5f, (c.OnFace ? 0.5f : -0.5f) * CorpseRules.Length);
+            box.size = new Vector3(ReachWidth, ReachHeight, CorpseRules.Length + 0.1f);
             view.Light();
             return view;
         }
@@ -38,6 +48,16 @@ namespace Afterfall.Presentation
 
         /// <summary>The middle of its chest (world).</summary>
         public Vector3 Middle => transform.TransformPoint(_middle);
+
+        public bool HoldToInteract => true;
+        public bool PrimaryHarvests => false;
+        public Vector3 FocusPoint => Middle;
+
+        public string Prompt(GameController gc) => gc.Session.World.Corpses.TryGetValue(Id, out CorpseState c) ? gc.BodyPrompt(c) : null;
+
+        public void Interact(GameController gc) => gc.TouchBody(this, 0f);
+
+        public void InteractHeld(GameController gc, float dt) => gc.TouchBody(this, dt);
 
         /// <summary>A body in a room is lit as the room is. Asked for one body in a frame.</summary>
         internal void Light() => _inRoom = RoomLighting.Light(_parts, Nothing, Middle, _inRoom);

@@ -112,6 +112,8 @@ namespace Afterfall.Services
                 count++;
                 nearest = Math.Min(nearest, d);
             }
+            foreach (Domain.Corpses.CorpseState body in World.Corpses.Values)
+                if (!c.NearBodies && Vec3.Distance(body.Position, p.Position) <= BodiesRange) c.NearBodies = true;
             bool dark = !p.Sheltered && World.Clock.Daylight01 < 0.4f && LightRadius <= 0f;
             c.Threat = ConditionRules.ThreatPanic(count, nearest, dark, World.Metrics.ZombiesKilled);
         }
