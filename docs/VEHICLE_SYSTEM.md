@@ -44,8 +44,8 @@ Rules (`VehicleRules`), all with a reason when they refuse:
 - **Fuel**: litres = km × L/km × (0.6 + 0.4 × throttle) × (1 + wear) + idling time. The engine stalls when the tank is empty. A sealed fuel can adds 12 L; if the tank cannot take it all, the rest goes into a carried jerrycan with room, and without one the can is not opened (fuel is never spilled).
 - **Repairs** (hammer needed except for the battery): engine +40 % for 2 mechanical parts, body +35 % for 4 scrap metal, tyres +50 % for 1 part and 2 scrap, battery replaced with a battery. With a **car battery** in the backpack the battery repair swaps it in instead: the vehicle takes the car battery's charge and its old battery comes out into the backpack with the vehicle's old charge.
 - **Siphoning** a tank into a jerrycan needs a hose (an item with the `siphon` tool action, the rubber hose).
-- **Crashes**: impacts above 4 m/s damage the body, and the engine once the body is weak; a crash above 14 m/s hurts the driver.
-- **The infected**: running one down kills it from about 25 km/h; infected attacking someone in a vehicle tear at its body instead until it gives way; a running engine is noise heard up to 22–30 m.
+- **Crashes**: impacts above 4 m/s damage the body (from 5 m/s they leave a dent), and the engine once the body is weak; a crash above 14 m/s hurts the driver.
+- **The infected** attacking someone in a vehicle tear at its body until it gives way. Bodies on the bumper have their own section below.
 - **Getting out**: only below 3 m/s; the engine is switched off.
 
 `VehicleSystem` (1 Hz) makes running engines noisy and lets an engine left running idle its fuel away.
@@ -116,6 +116,57 @@ item labelled with the car's lock name opens it (`LockRules.HasKey`), so plain k
 - **Map**: vehicles the survivor has been in, inspected or claimed appear on the map and minimap ("yours" when claimed).
 - **Persistence**: the moving vehicle's transform is written back while driven, and while it settles or is pushed when parked.
 
+## How it drives (Domain/Vehicles/DrivetrainRules.cs, SurfaceRules.cs, HandlingRules.cs)
+The rules are plain figures tested without Unity; `VehicleView.Drive.cs` brings them to the wheels once a physics step.
+
+- **Engine and gears** (`Gearbox`): five gears and reverse, a torque curve with its peak in the middle of the revs, an
+  automatic that shifts up later with the foot down and lets go of the engine while it shifts, engine braking off the
+  throttle. Air and rolling resistance set the pace, not a fixed damping. A worn engine pulls less.
+- **Ground** (`RoadSurface`: asphalt, gravel, dirt, grass, sand, snow, rock): each has a grip dry and wet, a rolling
+  resistance and a roughness. `TerrainStreamer.SurfaceAt` answers from a 2 m grid each terrain tile works out on its
+  loading thread; anything that is not terrain is a road or a floor. Four-wheel drive finds more traction on loose ground.
+- **Steering** turns at the speed of hands and comes back faster; the lock shrinks to what the tyres can hold at a speed.
+- **Brakes** let go of a wheel that locks (ABS) and the drive lets go of one that spins, except on the quad bike. The
+  handbrake locks the rear wheels and takes most of their side grip: a flick of the wheel with it slides the car round.
+- **Instruments** (`DriveDial`): speed, revs with the red end, gear, fuel, and lamps for the lights, the handbrake,
+  the engine and the battery, beside the minimap while somebody drives. The view widens by 10 degrees between 40 and 110 km/h, falls back a
+  little and trembles on rough ground (`CameraRig.Driving.cs`; not with the camera shake switched off).
+- **For sound and effects**: `VehicleView.Rpm`, `Revs`, `Gear`, `Throttle`, `Slip` (0 rolling to 1 a skid), `Surface`,
+  `Wet`, `WheelsDown`, `Braking`.
+
+## Bodies on the bumper (Domain/Vehicles/ImpactRules.cs)
+A vehicle that is driven, or still rolls, goes through people instead of stopping at them as if they were posts; a parked
+one is as solid as before.
+
+| Closing speed | What happens |
+|---|---|
+| below 0.8 m/s | they are pushed aside |
+| from 0.8 m/s | shoved: they stagger, unhurt |
+| from 3 m/s (11 km/h) | knocked down, hurt with the square of the speed |
+| from 6 m/s (22 km/h) | thrown: they fly, slide and lie where they come to rest |
+
+Each body takes its share of the vehicle's speed by its mass, wears the body and the tyres a little, and leaves blood in the
+combat area's pool. A crowd holds the car back by up to half a g, so it bogs down in a horde. The same holds for colonists
+and for the people of the streets, who see a car coming and leap out of its way when there is time, sooner with the horn.
+Someone run over there stays down or dead in the save (`StreetPersonDto.Hurt`).
+
+## Horn, alarms and noise (Domain/Vehicles/CarAlarmRules.cs, Services/VehicleService.Noise.cs)
+- **Horn**: hold **H** at the wheel. It is heard 45 m away and needs a battery.
+- **Car alarms**: one locked car in four has one, the same ones in every game of a seed. A smashed window, a failed hotwiring
+  or a knock from another car sets it off while the battery holds more than 20 points: it rings for 40 s, is heard 60 m
+  away and flashes the indicators. Starting the engine or a flat battery silences it. What is left of the ringing is saved
+  (`VehicleDto.AlarmUntil`).
+- **Engine**: quieter than its figure when it idles, louder with the revs. **Crashes** are heard from 23 m upwards, with speed.
+- A noise that goes on counts once for the streets (`InfectedPopulation.GoesOn`); alarms and crashes nearby wake a sleeper.
+
+## Damage that shows (Domain/Vehicles/DentRules.cs, VehicleView.Damage.cs, MeshFactory.Damage.cs)
+- **Dents**: a crash from 5 m/s leaves a mark where it struck, up to 25 cm deep; one near an old mark deepens it. A vehicle
+  keeps at most 24, one number each (`VehicleDto.Dents`; absent when there are none). The panels they reach get their own
+  bent mesh, with the paint off; undamaged vehicles go on sharing theirs. Each body repair hammers out the worse half.
+- **Lamps**: a mark beside a lamp smashes it: its beam and its glow stay dark. Working lamps glow, brake lamps by day too.
+- **Glass**: a smashed side window leaves its shards in the frame; the windscreen cracks below 50 % body and is crazed below 25 %.
+- **Smoke** comes from under the hood of a running engine below 30 %, thicker below 15 %.
+
 ## Fuel: pumps and jerrycans (Domain/Vehicles/Fuel.cs, Services/FuelService.cs)
 - **Gas station pumps** (`fuel_pump` nodes) hold a station tank: the first time a pump is used it gets 160–700 L from the seed (basin stations are dry one time in five; a pump siphoned in an older save keeps what was left). The amount is saved (`NodeDto.FuelLitres`). E at a pump opens the **pump window**: the litres left, every vehicle whose filler is within the hose's 5.5 m and every jerrycan in the backpack, each with its level and a Fill button (disabled with the reason as a tooltip), the transfer's progress and Stop. Closing the window or walking away stops the pump.
 - **Jerrycans**: `jerrycan_empty` (1.6 kg) and `jerrycan` (20 L). A can holds any amount: the fill is the stack's durability in decilitres, so it survives saves, transfers and trunks; slots and tooltips show "fuel 12.4 / 20 L" and an amber bar.
@@ -134,10 +185,12 @@ A searchable list of every vehicle type with its specification; spawn options fo
 - Headless (`VehicleCompartmentTests`, 10): doors open, close, lock and unlock with the key, and locking shuts them; the trunk, bed, rack and glovebox with their limits and reasons; the hood and engine repairs; pumping over time with fuel conserved; jerrycan fill, partial pours, trunk round trips, siphoning and stopping when walking away; a funnel doubling a can's pour, and no funnel for a pump's hose; a sealed can overflowing into a jerrycan; the new state through a save, and an older save gaining a glovebox; parked cars along the region's roads (deterministic) and in the basin's chunks; the wreck's deliberate salvage.
 - Headless (`VehicleTests`, 7): seeded placement and how each vehicle is reached; locked cars, keys and smashed windows; hotwiring needs, chance, consumption, consequences and determinism; fuel burn, stalling and refuelling; crashes, the infected and repairs; save and load with the trunk, keys and the driver; creative spawn, reset and delete.
 - Headless (`VehiclePartTests`, 7): wheels need a jack and a wrench and fill the tyres; brakes, suspension, muffler and tank change their figures and a smaller tank waits for the fuel to drop; panels, glass, seats, cargo tubs and the glovebox, with the vehicles each suits; the foot pump's gain, cap and refusals; the light bar's lure and drain until the battery is flat; the charger from a powered network, stopping when full and waiting without power; the fitted parts, the light bar and the charger through a save.
+- Headless (`DrivingImpactTests`, `DrivingFeelTests`, `DrivingNoiseTests`, `DrivingDamageTests`): blows by speed, what bodies take from the car, crowds, walkers and colonists; gears, torque, ground, rain, steering, ABS and stopping distances; the horn, which cars have an alarm, what sets it off and silences it, saving while it rings; dents, broken lamps, hammering out and their saves.
+- In the build (`-afterfall-tour-scene driving`): a country road through the gears, braking, the verge and the handbrake; infected at three speeds and a crowd; a crash and the damaged car by day and night; a wet city street at dusk and a car alarm.
 - Headless (`TowingTests`, 2): hitching and its refusals, pulling round a corner on a taut chain, fuel and the odometer, saving, unhitching with the chain's wear, a worn hook snapping, no third vehicle, a missing tower in a save.
 - In the build (tour `TowScene`, `64b`, `64c`): on the road west of the gas station a sedan with an empty tank is hitched behind a pickup with a heavy chain, pulled more than 30 m along the road on the chain, and unhitched from the pickup's back.
 - In the build (tour `VehicleFittingScene`, `20o`): a battered sedan by a fuelled generator gets its tyres pumped, three wheels, a front door, door glass, a windshield, vented brakes, a quiet muffler, a light bar and a hood ornament; its battery charges from the generator and the light bar flashes.
 - In the build (tour `VehicleScene`): the sedan is locked; its key is found in the apartments; get in seated; start; drive more than 100 m along the road to the gas station (fuel and odometer change, upright); get out on safe ground; lock it; save, reload and find it where it was parked with the same fuel, locked, key in the backpack; get into the pickup, fail to start it, hotwire it, start it, run down an infected; ride the quad bike; spawn a pickup from the creative panel.
 
 ## Not done yet
-Passengers and colonists driving, motorcycles, bicycles, trucks, buses and tractors, tyre sounds, damage visuals, towing with a rigid bar or a tow truck, per-door locks (all doors lock together), opening the hood from inside. (Routes by road to the waypoint are in MAP_SYSTEM.md.)
+Passengers and colonists driving, motorcycles, bicycles, trucks, buses and tractors, street furniture that breaks, commuters that swerve or crash, towing with a rigid bar or a tow truck, per-door locks (all doors lock together), opening the hood from inside. (Routes by road to the waypoint are in MAP_SYSTEM.md.)
