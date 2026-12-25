@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 
 namespace Afterfall.Services
 {
@@ -69,6 +70,7 @@ namespace Afterfall.Services
             if (!cut && !pry) return OpResult.Fail("no_tool", "Bolt cutters cut a padlock off; a crowbar prises its hasp off.");
             if (Player.Inventory.GetSlot(slot).Durability <= 0 && tool.HasDurability) return OpResult.Fail("broken", $"The {tool.Name.ToLowerInvariant()} is broken.");
             r = LockRules.Break(s, def, Player.Inventory, new ToolRef { Inventory = Player.Inventory, Slot = slot }, pry);
+            if (r.Ok) Practise(SkillIds.Locks, 3f);
             if (r.Ok && pry) EmitNoise(s.Position, LockRules.PryNoise, "a hasp prised off");
             return Done(r, pry ? LockRules.PrySeconds : LockRules.CutSeconds);
         }
@@ -78,7 +80,8 @@ namespace Afterfall.Services
         {
             OpResult r = LockWork(door, out Structure s, out BuildingDefinition def);
             if (!r.Ok) return r;
-            r = LockRules.Slip(s, def, Player.Inventory, slot, World.SessionRng);
+            r = LockRules.Slip(s, def, Player.Inventory, slot, World.SessionRng, Bonus(Mod.LockChance));
+            if (r.Ok || r.Code == "latch_held") Practise(SkillIds.Locks, r.Ok ? 4f : 1f);
             Player.NextActionTime = Now + LockRules.SlipSeconds;
             Events.Publish(new Notification(r.Message, r.Ok ? Severity.Success : Severity.Info));
             return r;

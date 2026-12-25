@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Progress;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Services
@@ -38,6 +39,7 @@ namespace Afterfall.Services
             if (!Ready(out OpResult fail)) return fail;
             float before = _s.Player.Vitals.Sickness;
             OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng, _s.ToolSources());
+            if (r.Ok) _s.Did(Deeds.Eat);
             return Report(r, before);
         }
 
@@ -46,6 +48,7 @@ namespace Afterfall.Services
             if (!Ready(out OpResult fail)) return fail;
             float before = _s.Player.Vitals.Sickness;
             OpResult r = FluidRules.Drink(Inv, slot, _s.Player.Vitals, _s.Content.Fluids, _s.Rng, out _);
+            if (r.Ok) _s.Did(Deeds.Drink);
             return Report(r, before);
         }
 

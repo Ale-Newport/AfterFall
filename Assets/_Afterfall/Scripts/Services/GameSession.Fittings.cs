@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Progress;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 
@@ -153,17 +154,9 @@ namespace Afterfall.Services
                     return OpResult.Fail("clean", "No dirty drinking vessels in the backpack.");
                 case FittingAction.Store:
                     if (string.IsNullOrEmpty(key)) return OpResult.Fail("address", "Missing furniture address.");
+                    if (World.RemovedFittings.Contains(key)) return OpResult.Fail("missing", "Nothing there.");
                     FittedStore store = World.StoreAt(key);
-                    if (store == null)
-                    {
-                        int slots = kind == "pallet" || kind == "shop_rack" ? 16 : kind == "nightstand" || kind == "mailboxes" ? 3 : 8;
-                        store = new FittedStore
-                        {
-                            Id = World.Ids.Allocate(), Key = key, Position = position,
-                            Contents = new Inventory(World.Ids.Allocate(), Content.Items, slots, label: kind.Replace('_', ' '))
-                        };
-                        World.AddFittedStore(store);
-                    }
+                    if (store == null) store = MakeFittedStore(kind, key, position);
                     if (!CanAccess(store.Contents.Id, out string reason)) return OpResult.Fail("access", reason);
                     storage = store.Contents;
                     return OpResult.Success();
@@ -175,6 +168,7 @@ namespace Afterfall.Services
                     return OpResult.Success();
                 case FittingAction.Rest:
                     v.Stamina = Math.Min(v.MaxStamina, v.Stamina + (kind == "bed" ? 55f : 25f));
+                    if (BehindClosedDoors(Player.Position)) Did(Deeds.Rest);
                     return OpResult.Success($"Rested. Stamina {v.Stamina:0}/{v.MaxStamina:0}.");
                 case FittingAction.Toilet:
                     if (v.Bladder <= 0f) return OpResult.Fail("empty", "No need right now.");
@@ -206,6 +200,20 @@ namespace Afterfall.Services
             }
         }
 
+        /// <summary>The cupboard of a piece of furniture nobody has opened yet, with what lies in it (<see cref="FittedLoot"/>).</summary>
+        private FittedStore MakeFittedStore(string kind, string key, Vec3 position)
+        {
+            int slots = kind == "pallet" || kind == "shop_rack" ? 16 : kind == "nightstand" || kind == "mailboxes" ? 3 : 8;
+            var store = new FittedStore
+            {
+                Id = World.Ids.Allocate(), Key = key, Position = position, Unsearched = true,
+                Contents = new Inventory(World.Ids.Allocate(), Content.Items, slots, label: kind.Replace('_', ' '))
+            };
+            FittedLoot.Fill(Content, store.Contents, kind, key, World.Seed, World.Settings.LootAbundance);
+            World.AddFittedStore(store);
+            return store;
+        }
+
         private static OpResult NoMains() => OpResult.Fail("power", "This needs power at the settlement.");
 
         private OpResult PrepareRefreshment(string kind, Vec3 position)
@@ -223,6 +231,7 @@ namespace Afterfall.Services
                     Player.Vitals.Stamina = Math.Min(Player.Vitals.MaxStamina, Player.Vitals.Stamina + 30f);
                 }
                 Player.Vitals.Thirst = Math.Min(100, Player.Vitals.Thirst + 25f);
+                Did(Deeds.Drink);
                 return OpResult.Success((coffee ? "Brewed a coffee. " : "Had a glass of water. ") + water.Message);
             }
             string ingredient = kind == "toaster" ? "bread" : kind == "popcorn_machine" ? "corn" : "sausage";

@@ -233,9 +233,10 @@ namespace Afterfall.Tests
             var game = NewBasinGame();
             Vec3 at = game.Player.Position;
             Assert.IsTrue(game.UseFitting("desk", "a:desk", at, out var desk).Ok);
+            desk.ClearAll(); // whatever was found in it
             Assert.IsTrue(desk.TryAdd("bandage", 1));
             Assert.IsTrue(game.UseFitting("desk", "b:desk", at, out var other).Ok);
-            Assert.IsTrue(other.IsEmpty);
+            Assert.AreNotEqual(desk.Id, other.Id);
             var save = SaveSerializer.Serialize(game.World, "desk", 1);
             var restored = new GameSession(TestSupport.Content, SaveSerializer.Deserialize(save, TestSupport.Content, new List<string>()));
             Assert.IsTrue(restored.UseFitting("desk", "a:desk", at, out var kept).Ok);

@@ -6,6 +6,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Weather;
+using Afterfall.Domain.Progress;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Services
@@ -255,6 +256,7 @@ namespace Afterfall.Services
             if (!FireStartRules.Strike(Player.Inventory, flame, Content.Items, Rng, wet, out string failed)) return OpResult.Fail("did_not_catch", failed);
             s.Enabled = true;
             s.Heater.Status = "Catching — it will burn in a moment";
+            Did(Deeds.Fire);
             // A brazier or a stove set down from the backpack is named for itself.
             string name = !string.IsNullOrEmpty(s.SourceItem) ? Content.Items.NameOf(s.SourceItem) : Content.Building(s.DefId)?.Name ?? "fire";
             Events.Publish(new Notification($"You light the {name.ToLowerInvariant()} with the {with}.", Severity.Success));
