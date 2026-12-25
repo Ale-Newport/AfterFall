@@ -55,6 +55,9 @@ namespace Afterfall.Domain.Survival
         public float RestStress { get; set; }
         public float RestBoredom { get; set; }
 
+        /// <summary>Game hours until sitting down or a game eases the mind again (<see cref="ConditionRules.EasePerHour"/>).</summary>
+        public float EasedHours { get; set; }
+
         public bool Infected => InfectedHours >= 0f;
 
         /// <summary>Waking after a death: rested enough to go on, calm, and without the infection.</summary>
@@ -66,7 +69,7 @@ namespace Afterfall.Domain.Survival
             Boredom = 0f;
             PainkillerHours = SleepAidHours = CalmHours = MoodHours = WakefulHours = 0f;
             ClearInfection();
-            RestSeconds = 0f;
+            RestSeconds = EasedHours = 0f;
             Threat = 0f;
             NearBodies = false;
         }
@@ -118,6 +121,9 @@ namespace Afterfall.Domain.Survival
 
         /// <summary>How near an infected must be to frighten (m).</summary>
         public const float PanicRange = 20f;
+
+        /// <summary>The stress that sitting down and playing can take away in a game hour, however often one does it.</summary>
+        public const float EasePerHour = 10f;
 
         /// <summary>How much of the fatigue coffee hides while it works.</summary>
         public const float CoffeeLift = 15f;
@@ -181,6 +187,7 @@ namespace Afterfall.Domain.Survival
             c.CalmHours = Math.Max(0f, c.CalmHours - hours);
             c.MoodHours = Math.Max(0f, c.MoodHours - hours);
             c.WakefulHours = Math.Max(0f, c.WakefulHours - hours);
+            c.EasedHours = Math.Max(0f, c.EasedHours - hours);
 
             if (!settings.SleepNeeded) c.Fatigue = 0f;
             else if (i.Asleep) c.Fatigue = Clamp(c.Fatigue - SleepRecoveryPerHour * i.SleepQuality * hours);

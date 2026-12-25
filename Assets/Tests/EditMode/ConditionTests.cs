@@ -186,6 +186,35 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void SittingDownAndPlaying_EaseTheMind_OnlyNowAndThen()
+        {
+            GameSession s = Calm();
+            ConditionState c = s.Player.EnsureCondition();
+            c.Stress = c.Boredom = 80f;
+            Assert.IsTrue(s.UseFitting("instrument", null, s.Player.Position, out _).Ok);
+            TestSupport.Run(s, GameSession.RestDuration + 1);
+            Assert.AreEqual(70f, c.Stress, 1f);
+            Assert.AreEqual(50f, c.Boredom, 1f);
+
+            int heard = s.Zombies.Noise.Events.Count;
+            OpResult again = s.UseFitting("instrument", null, s.Player.Position, out _);
+            Assert.IsFalse(again.Ok);
+            StringAssert.Contains("enough", again.Message);
+            Assert.AreEqual(heard, s.Zombies.Noise.Events.Count, "nothing was played");
+
+            // Catching one's breath still works, for the body alone.
+            s.Player.Vitals.Stamina = 10f;
+            float stress = c.Stress;
+            Assert.IsTrue(s.UseFitting("sofa", null, s.Player.Position, out _).Ok);
+            TestSupport.Run(s, GameSession.RestDuration + 1);
+            Assert.GreaterOrEqual(s.Player.Vitals.Stamina, 35f);
+            Assert.AreEqual(stress, c.Stress, 1f);
+
+            Hours(s, 1.1);
+            Assert.IsTrue(s.UseFitting("instrument", null, s.Player.Position, out _).Ok);
+        }
+
+        [Test]
         public void SittingDown_TakesAMoment_AndMovingEndsIt()
         {
             GameSession s = Calm();

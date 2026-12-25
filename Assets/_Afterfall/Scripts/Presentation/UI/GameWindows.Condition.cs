@@ -65,7 +65,7 @@ namespace Afterfall.Presentation.UI
             Remedy remedy = Remedies.Of(d.Id);
             if (remedy != null) return "Medicine: " + remedy.Does;
             if (!Gc.Session.IsPastime(d)) return "";
-            return Remedies.IsSmoke(d.Id) ? "Smoking one eases stress; it needs a lighter or matches" : "Playing alone for a moment eases boredom and stress";
+            return Remedies.IsSmoke(d.Id) ? "Smoking one eases stress; it needs a lighter or matches" : "Playing alone for a moment, now and then, eases boredom and stress";
         }
     }
 }

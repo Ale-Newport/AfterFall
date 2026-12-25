@@ -119,12 +119,14 @@ namespace Afterfall.Tests
             for (int hour = 0; hour < 80 && !s.Player.Vitals.IsDead; hour++)
             {
                 ConditionTests.Hours(s, 1);
+                if (s.Player.Vitals.IsDead) break;
                 if (stages[stages.Count - 1] != s.Infection) stages.Add(s.Infection);
                 if (s.Infection < InfectionStage.Dying) s.Player.Vitals.Health = 100f;
                 if (s.Asleep) s.WakeUp("", false);
             }
             CollectionAssert.AreEqual(new[] { InfectionStage.Hidden, InfectionStage.Queasy, InfectionStage.Fever, InfectionStage.Dying }, stages);
             Assert.IsTrue(s.Player.Vitals.IsDead);
+            Assert.AreEqual(1, s.World.Turned.Count, "and what it leaves rises");
         }
 
         [Test]

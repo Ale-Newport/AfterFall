@@ -120,8 +120,9 @@ namespace Afterfall.Services
                     return OpResult.Success($"Warmed up. Body warmth {v.Warmth:0}%.");
                 case FittingAction.Play:
                     if (kind != "instrument" && !SettlementPowered()) return NoMains();
-                    EmitNoise(position, kind == "stage" ? 42 : kind == "instrument" ? 24 : 9, kind);
-                    return SitDown(15f, 10f, 30f, "You take a break. The noise may attract infected.");
+                    OpResult played = SitDown(15f, 10f, 30f, "You take a break. The noise may attract infected.", true);
+                    if (played.Ok) EmitNoise(position, kind == "stage" ? 42 : kind == "instrument" ? 24 : 9, kind);
+                    return played;
                 case FittingAction.Appliance:
                     if (!SettlementPowered()) return NoMains();
                     return PrepareRefreshment(kind, position);

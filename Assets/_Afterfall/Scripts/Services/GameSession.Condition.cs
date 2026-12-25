@@ -151,17 +151,20 @@ namespace Afterfall.Services
         public bool Resting => Player?.Condition != null && Player.Condition.RestSeconds > 0f;
 
         /// <summary>
-        /// Sits down for <see cref="RestDuration"/>: stamina comes back over it, and stress and boredom ease. Nobody rests
-        /// while they are hunted.
+        /// Sits down for <see cref="RestDuration"/>: stamina comes back over it, and stress and boredom ease, though not again
+        /// and again (<see cref="ConditionRules.EasePerHour"/>): something done only for that (<paramref name="pastime"/>) is
+        /// refused until then. Nobody rests while they are hunted.
         /// </summary>
-        private OpResult SitDown(float stamina, float stress, float boredom, string text)
+        private OpResult SitDown(float stamina, float stress, float boredom, string text, bool pastime = false)
         {
             if (HuntedWithin(SleepRules.HuntedRange * 0.5f)) return OpResult.Fail("danger", "Not now: the infected are after you.");
             ConditionState c = Player.EnsureCondition();
+            bool eases = World.Settings.Nerves && c.EasedHours <= 0f;
+            if (pastime && World.Settings.Nerves && !eases) return OpResult.Fail("enough", "You have had enough of that for now.");
             c.RestSeconds = RestDuration;
             c.RestStamina = stamina / RestDuration;
-            c.RestStress = World.Settings.Nerves ? stress / RestDuration : 0f;
-            c.RestBoredom = World.Settings.Nerves ? boredom / RestDuration : 0f;
+            c.RestStress = eases ? stress / RestDuration : 0f;
+            c.RestBoredom = eases ? boredom / RestDuration : 0f;
             return OpResult.Success(text);
         }
 
@@ -183,6 +186,7 @@ namespace Afterfall.Services
             SurvivalState v = Player.Vitals;
             v.Stamina = Math.Min(v.MaxStamina, v.Stamina + c.RestStamina * s);
             c.Stress = Math.Max(0f, c.Stress - c.RestStress * s);
+            c.EasedHours += c.RestStress * s / ConditionRules.EasePerHour;
             c.Boredom = Math.Max(0f, c.Boredom - c.RestBoredom * s);
         }
 
@@ -214,7 +218,7 @@ namespace Afterfall.Services
         private OpResult UsePastime(int slot, ItemDefinition def)
         {
             if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
-            if (!Remedies.IsSmoke(def.Id)) return SitDown(10f, 5f, 25f, $"You pass the time with the {Names.Common(def.Name)}.");
+            if (!Remedies.IsSmoke(def.Id)) return SitDown(10f, 5f, 25f, $"You pass the time with the {Names.Common(def.Name)}.", true);
             int flame = FireStartRules.FindFlame(Player.Inventory, Content.Items, -1, slot);
             if (flame < 0) return OpResult.Fail("no_flame", "You need a lighter or matches.");
             float wet = Player.Sheltered ? 0f : WeatherNow.Rain;
