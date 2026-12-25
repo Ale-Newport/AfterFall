@@ -156,7 +156,7 @@ Shader "Afterfall/Blood"
                 half age = input.kind.z;
                 half dry = saturate(age * 1.7h - thick * 0.7h);
                 half wet = saturate(1.0h - age * 2.6h) * saturate(thick * 1.6h);
-                half3 fresh = lerp(half3(0.15h, 0.0062h, 0.005h), half3(0.034h, 0.0016h, 0.0016h), thick);
+                half3 fresh = lerp(half3(0.112h, 0.005h, 0.0042h), half3(0.026h, 0.0013h, 0.0013h), thick);
                 half3 old = lerp(half3(0.056h, 0.019h, 0.0115h), half3(0.0165h, 0.0066h, 0.005h), thick);
                 half3 albedo = lerp(fresh, old, dry);
                 alpha *= lerp(0.72h, 0.96h, thick) * input.kind.w;

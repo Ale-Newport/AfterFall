@@ -26,7 +26,7 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed class BloodEffects : MonoBehaviour
     {
-        private const int Stains = 128, Drops = 96, BoxIndices = 36, DropIndices = 6;
+        private const int Stains = 128, Drops = 160, BoxIndices = 36, DropIndices = 6;
         private const int FirstDrop = Stains * 8, Vertices = FirstDrop + Drops * 4;
 
         /// <summary>Seconds to dry, seconds a pool takes to spread, seconds heavy rain takes to wash a stain off.</summary>
@@ -196,7 +196,7 @@ namespace Afterfall.Presentation
             bool ground = Physics.Raycast(behind + Vector3.up * 0.2f, Vector3.down, out RaycastHit floor, 4f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
             float floorAt = ground ? floor.point.y : at.y - 2f;
 
-            int count = Mathf.RoundToInt(Mathf.Lerp(4f, 20f, Mathf.Clamp01(strength)));
+            int count = Mathf.RoundToInt(Mathf.Lerp(8f, 40f, Mathf.Clamp01(strength)));
             for (int i = 0; i < count; i++)
             {
                 ref Drop d = ref _drops[_nextDrop];
@@ -206,10 +206,10 @@ namespace Afterfall.Presentation
                 d.Velocity = way * Random.Range(0.6f, 3.6f) + Vector3.up * Random.Range(-0.2f, 2.2f) + Random.insideUnitSphere * 1.1f;
                 // Many fine ones and a few heavy.
                 float big = Random.value;
-                d.Size = Mathf.Lerp(0.0035f, 0.0115f, big * big) * Mathf.Lerp(0.85f, 1.2f, strength);
+                d.Size = Mathf.Lerp(0.002f, 0.0075f, big * big * big) * Mathf.Lerp(0.85f, 1.2f, strength);
                 d.Floor = transform.InverseTransformPoint(new Vector3(0f, floorAt, 0f)).y;
                 d.Left = 1.4f;
-                d.Stains = ground && i % 4 == 0;
+                d.Stains = ground && i % 8 == 0;
             }
             float size = Mathf.Lerp(SplashMin, SplashMax, Mathf.Clamp01(strength * Random.Range(0.55f, 1f)));
             if (ground) Splash(floor, flat, size, strength > 0.5f || Random.value < 0.4f ? BloodAtlas.Splash : BloodAtlas.Spray);
@@ -463,15 +463,16 @@ namespace Afterfall.Presentation
                 if (d.Left <= 0f || d.At.y <= d.Floor)
                 {
                     if (d.Stains && d.Left > 0f && Physics.Raycast(transform.TransformPoint(d.At) + Vector3.up * 0.3f, Vector3.down, out RaycastHit floor, 0.8f, Layers.SolidMask, QueryTriggerInteraction.Ignore))
-                        Splash(floor, d.Velocity, Mathf.Clamp(d.Size * 13f, 0.05f, 0.14f), BloodAtlas.Drip);
+                        Splash(floor, d.Velocity, Mathf.Clamp(d.Size * 20f, 0.05f, 0.14f), BloodAtlas.Drip);
                     d.Left = 0f;
                     _flying--;
                     for (int k = 0; k < 4; k++) _corners[v + k].Middle = _corners[v + k].Along = Vector4.zero;
                     continue;
                 }
+                // Drawn out by its flight, as the eye (or a shutter) sees it.
                 float speed = d.Velocity.magnitude;
                 Vector3 way = d.Velocity / Mathf.Max(speed, 0.01f);
-                var middle = new Vector4(d.At.x, d.At.y, d.At.z, d.Size * (1.1f + speed * 0.42f));
+                var middle = new Vector4(d.At.x, d.At.y, d.At.z, d.Size * 1.1f + speed * 0.0055f);
                 var along = new Vector4(way.x, way.y, way.z, d.Size);
                 for (int k = 0; k < 4; k++)
                 {
