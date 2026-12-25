@@ -52,11 +52,11 @@ namespace Afterfall.Presentation
         private static readonly int ReachId = Shader.PropertyToID("_AfterfallLampReach");
 
         // Candela, range, cone, inner cone, and how far it leans towards the street, by LampKind. A post leans over the
-        // road, so little of it falls through the wall behind. A shop's lamp is wide enough for the far wall, which is
-        // what shows over the sill from the pavement; pointing down, it stays out of the flats above.
+        // road, so little of it falls through the wall behind. A shop's lamp only spills on the
+        // pavement: the shop itself is lit by its room (RoomLighting). Pointing down, it stays out of the flats above.
         private static readonly (float Candela, float Range, float Angle, float Inner, float Lean)[] Fittings =
         {
-            (64f, 20f, 124f, 50f, 0.34f), (17f, 11f, 150f, 36f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
+            (64f, 20f, 124f, 50f, 0.34f), (21f, 12f, 150f, 36f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
         };
 
         private struct Pick

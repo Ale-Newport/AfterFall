@@ -102,7 +102,7 @@ namespace Afterfall.Presentation
             }
             Show();
             Publish();
-            Adapt(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position, dt);
+            Adapt(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position, Mathf.InverseLerp(1f, 0.15f, gc.Session.World.Clock.Daylight01), dt);
         }
 
         /// <summary>Takes the nearest buildings and has their storeys worked out (at once without a game).</summary>
@@ -298,9 +298,9 @@ namespace Afterfall.Presentation
         private static float Luminance(Color c) => c.r * 0.3f + c.g * 0.5f + c.b * 0.2f;
 
         // The eye opens slowly in the dark and shuts quickly in the light.
-        private static void Adapt(Vector3 eye, float dt)
+        private static void Adapt(Vector3 eye, float night, float dt)
         {
-            float target = Wanted(eye), now = SkyRig.Adaptation;
+            float target = Wanted(eye, night), now = SkyRig.Adaptation;
             SkyRig.Adaptation = Mathf.Lerp(now, target, 1f - Mathf.Exp(-dt * (target > now ? 0.9f : 2.6f)));
         }
 
@@ -308,11 +308,14 @@ namespace Afterfall.Presentation
         // look darker indoors than it is, and a night stays a night.
         private const float Noon = 0.34f, WideByDay = 2f, WideByNight = 1.5f;
 
-        /// <summary>How many stops the eye opens at a place, against the open air on a clear day.</summary>
-        internal static float Wanted(Vector3 eye)
+        /// <summary>
+        /// How many stops the eye opens at a place, against the open air on a clear day. <paramref name="night"/> is the
+        /// hour's darkness, 0 to 1: a storm that lights the lamps at noon is still a day.
+        /// </summary>
+        internal static float Wanted(Vector3 eye, float night)
         {
             if (!At(eye, out Color even, out _, out _)) return 0f;
-            float night = CityLights.Night, open = Mathf.Max(Luminance(RenderSettings.ambientSkyColor.linear), Noon * (1f - night)), inside = Luminance(even);
+            float open = Mathf.Max(Luminance(RenderSettings.ambientSkyColor.linear), Noon * (1f - night)), inside = Luminance(even);
             return Mathf.Clamp(Mathf.Log(Mathf.Max(open, 1e-4f) / Mathf.Max(inside, 1e-5f), 2f) * Mathf.Lerp(0.58f, 0.45f, night), -0.3f, Mathf.Lerp(WideByDay, WideByNight, night));
         }
     }
