@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Services
@@ -49,7 +50,7 @@ namespace Afterfall.Services
             var seeds = new List<FixtureSeed>();
             var floors = new List<string>();
             Dictionary<string, string> locks = null, spares = null;
-            if (from == 0 && World.Settings.LockedHouses && World.Settings.IsCoast()) locks = FrontDoors.LocksOf(plan, World.Seed, out spares);
+            if (from == 0 && World.Settings.LockedHouses && World.Settings.IsCoast() && !OpenForBusiness(building)) locks = FrontDoors.LocksOf(plan, World.Seed, out spares);
             for (int f = from; f <= to; f++)
             {
                 string key = FloorKey(plan.Id, f);
@@ -80,6 +81,13 @@ namespace Afterfall.Services
             World.MarkChanged();
             return made;
         }
+
+        /// <summary>
+        /// A shop keeps its door open until its district is evacuated. Its floor is dropped and made again when the survivor has been
+        /// far away, so one that nobody touched may be locked after the fall.
+        /// </summary>
+        private bool OpenForBusiness(PlacedPlan building) =>
+            _session.Outbreak != null && AlarmRules.IsShop(building.Plan, true) && _session.Outbreak.StageAt(building.Origin, _session.Now) < DistrictStage.Evacuation;
 
         /// <summary>
         /// Drops seeded floors far from the survivor and every colonist whose doors and furniture are

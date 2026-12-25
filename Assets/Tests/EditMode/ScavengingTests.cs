@@ -556,6 +556,54 @@ namespace Afterfall.Tests
 
         // ------------------------------------------------------------------ planks
 
+        [TestCase(OutbreakMode.FirstDays, 1)]
+        [TestCase(OutbreakMode.WeeksLater, 0)]
+        public void WeeksAfterTheFallNoAlarmHasABatteryLeft(OutbreakMode mode, int ringing)
+        {
+            GameSession g = Bare(9);
+            g.World.Settings.Outbreak = mode;
+            g.World.Outbreak.Begin(mode == OutbreakMode.WeeksLater ? -OutbreakTimeline.WeeksLaterHours * g.World.Clock.SecondsPerGameHour : 0.0);
+            Structure door = Door(g, key: Alarmed(9));
+            door.LockId = "the flat";
+            door.DoorLocked = true;
+            Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
+            Assert.AreEqual(ringing == 0, AlarmRules.BatteriesFlat(g.World));
+            Assert.IsTrue(Keep(() => g.PryDoor(door.Id, 0.2), g).Ok);
+            Assert.AreEqual(ringing, g.World.Alarms.Count);
+        }
+
+        [Test]
+        public void ShopsAreOpenUntilTheirDistrictIsEvacuated()
+        {
+            GameSession g = Coast(s => s.Outbreak = OutbreakMode.FirstDays);
+            WorldState w = g.World;
+            OutbreakTimeline.Place here = g.Outbreak.PlaceAt(w.Home.Door.X, w.Home.Door.Z);
+            Assert.AreEqual(DistrictStage.Calm, g.Outbreak.StageOf(here, g.Now));
+            var shops = new List<PlacedPlan>();
+            var homes = new List<PlacedPlan>();
+            foreach (ChunkContent c in Around(w.Layout, w.Home.Door))
+                foreach (PropPlacement b in c.Blocks)
+                {
+                    if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
+                    PlacedPlan placed = BuildingPlans.PlaceCityBlock(b);
+                    if (placed.Plan.Id == w.Home.Plan || g.Outbreak.PlaceAt(placed.Origin.X, placed.Origin.Z) != here || FrontDoors.LocksOf(placed.Plan, w.Seed, out _).Count == 0) continue;
+                    List<PlacedPlan> kind = AlarmRules.IsShop(placed.Plan, true) ? shops : homes;
+                    if (kind.Count < 4) kind.Add(placed);
+                }
+            Assert.IsNotEmpty(shops);
+            Assert.IsNotEmpty(homes);
+            int Locked(List<PlacedPlan> of) => of.Count(p => w.Structures.Values.Any(s => s.DoorLocked && s.LockId.Length > 0 && s.DefId == FrontDoors.DefId && s.SeedKey.StartsWith(p.Plan.Id + ":", StringComparison.Ordinal)));
+            foreach (PlacedPlan p in shops.Concat(homes)) g.City.SeedFloors(p, 0, 0);
+            Assert.AreEqual(0, Locked(shops), "They are open for business.");
+            Assert.AreEqual(homes.Count, Locked(homes), "People lock up when they are out.");
+
+            // Nobody went in. When the district has fallen and the survivor comes back, their owners have locked them.
+            w.Clock.Advance(g.Outbreak.TimeOf(here.FallsAt) - g.Now);
+            g.City.Prune(w.Home.Door + new Vec3(5000f, 0f, 5000f));
+            foreach (PlacedPlan p in shops) Assert.Greater(g.City.SeedFloors(p, 0, 0), 0);
+            Assert.AreEqual(shops.Count, Locked(shops));
+        }
+
         [Test]
         public void PlanksHoldADoorShutUntilTheyAreTakenOff()
         {

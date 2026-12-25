@@ -21,7 +21,7 @@ namespace Afterfall.Presentation
         public static void HangBells(Transform building, BuildingPlan plan, Services.GameSession session)
         {
             WorldState w = session.World;
-            if (w.Clock.Day > AlarmRules.LastDay || w.SpentAlarms.Contains(plan.Id) || !AlarmRules.Armed(w.Seed, plan.Id, AlarmRules.IsShop(plan, true))) return;
+            if (AlarmRules.BatteriesFlat(w) || w.SpentAlarms.Contains(plan.Id) || !AlarmRules.Armed(w.Seed, plan.Id, AlarmRules.IsShop(plan, true))) return;
             foreach (PlanFixture f in plan.Fixtures)
             {
                 if (f.DefId != "door_entrance" || f.Floor != 0) continue;

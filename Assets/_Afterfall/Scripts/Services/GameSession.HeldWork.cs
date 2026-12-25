@@ -304,7 +304,7 @@ namespace Afterfall.Services
         /// <summary>Breaking through a door sets off the alarm of its building or flat, if it has one that still works.</summary>
         private void SetOffAlarm(Structure door, BuildingDefinition def)
         {
-            if (door.PlayerBuilt || World.Clock.Day > AlarmRules.LastDay) return;
+            if (door.PlayerBuilt || AlarmRules.BatteriesFlat(World)) return;
             bool entrance = def.Id == "door_entrance";
             string key = AlarmRules.KeyFor(door.SeedKey, entrance);
             if (key.Length == 0 || World.SpentAlarms.Contains(key)) return;
