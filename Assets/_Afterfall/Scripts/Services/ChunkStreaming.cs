@@ -183,7 +183,7 @@ namespace Afterfall.Services
             if (s.Storage != null && content.LootTables.TryGetValue(cs.LootTable, out LootTable table))
             {
                 var rng = DeterministicRandom.Derive(w.Seed, "loot:" + cs.Key);
-                using ItemClock.Dated dated = ItemClock.At(_session.LootDate(cs.Position));
+                using ItemClock.Dated dated = ItemClock.At(_session.LootDate(cs.DefId, cs.Position));
                 foreach (ItemAmount a in table.Roll(rng, w.Settings.LootAbundance)) s.Storage.AddUpTo(a.ItemId, a.Quantity);
                 CatalogLoot.Fill(content, s.Storage, cs.LootTable, w.Seed, cs.Key, w.Settings.LootAbundance);
             }

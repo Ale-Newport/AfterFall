@@ -116,7 +116,7 @@ namespace Afterfall.Presentation
         private static float Soft(float x) => (float)Math.Tanh(x);
 
         /// <summary>One sound being computed: its noise and its filters (so several can run at once).</summary>
-        private sealed class Synth
+        internal sealed class Synth
         {
             private readonly System.Random _random;
             private readonly float[] _low = new float[4], _band = new float[4];

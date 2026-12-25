@@ -11,7 +11,7 @@ namespace Afterfall.Domain.Outbreak
     /// outbreak began, so nothing here is saved, a jump of the clock gives the same answer as waiting, and any
     /// system may ask about any place at any time without loading it.
     /// </summary>
-    public sealed class OutbreakTimeline
+    public sealed partial class OutbreakTimeline
     {
         /// <summary>Hours (at normal pace) before and after a district's fall where its stages change.</summary>
         public const double UneasyLead = 14, EvacuationLead = 6, FallingHours = 8;
@@ -33,7 +33,7 @@ namespace Afterfall.Domain.Outbreak
         private const double Flicker = .02;
 
         /// <summary>One named district and the hour it falls.</summary>
-        public sealed class Place
+        public sealed partial class Place
         {
             public string Id { get; internal set; }
             public string Name { get; internal set; }
@@ -80,6 +80,7 @@ namespace Afterfall.Domain.Outbreak
                     FallsAt = holds ? double.PositiveInfinity : FallHour(world.Seed, poi.Id)
                 };
                 PlanMains(world.Seed, place);
+                PlanWater(world.Seed, place, world.Settings.Mains);
                 _places.Add(place);
             }
         }

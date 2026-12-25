@@ -56,6 +56,16 @@ namespace Afterfall.Presentation.UI
                 Write = (s, i) => s.OutbreakPace = Paces[i < 0 ? 0 : i > 2 ? 2 : i],
                 Applies = HasOutbreak
             });
+            options.Add(new WorldOption
+            {
+                Group = "Outbreak",
+                Label = "Power and water",
+                Hint = "When they fail for good. Normal: a district's power goes 8 to 30 hours after it has fallen, its taps run dry one to three days later. A village that holds out keeps both.",
+                Choices = new[] { "Already off", "Normal", "Two weeks later", "Never" },
+                Read = s => s.Mains == MainsEnd.FromTheStart ? 0 : s.Mains == MainsEnd.WeeksLater ? 2 : s.Mains == MainsEnd.Never ? 3 : 1,
+                Write = (s, i) => s.Mains = i == 0 ? MainsEnd.FromTheStart : i == 2 ? MainsEnd.WeeksLater : i == 3 ? MainsEnd.Never : MainsEnd.AfterTheFall,
+                Applies = HasOutbreak
+            });
         }
     }
 }

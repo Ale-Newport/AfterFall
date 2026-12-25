@@ -69,12 +69,24 @@ namespace Afterfall.Presentation
         /// <summary>What it is for, whether it has been searched or is empty, and that it comes apart when a tool for it is carried.</summary>
         public string Prompt(GameController gc)
         {
+            if (Kind == "sink") return SinkPrompt(gc);
             FittedStore store = Stores ? gc.Session.World.StoreAt(Key) : null;
             int state = (store == null || store.Unsearched ? 0 : store.Contents.IsEmpty ? 1 : 2) + (ComesApart && gc.CanTakeApart ? 3 : 0);
             if (state == _shown) return _prompt;
             _shown = state;
             _prompt = _use + (state % 3 == 1 ? " (empty)" : state % 3 == 2 ? " (searched)" : "") + (state >= 3 ? "  · [Hold X] Take apart" : "");
             return _prompt;
+        }
+
+        // What a tap gives changes with every sip, so its words are looked up each time and only joined when they differ.
+        private string _tap;
+
+        private string SinkPrompt(GameController gc)
+        {
+            string now = gc.TapText(FocusPoint);
+            if (now == _tap) return _prompt;
+            _tap = now;
+            return _prompt = $"[E] {now} · {Label(Kind)}";
         }
 
         /// <summary>Taken apart: nothing is left to use or bump into, and the floor is drawn again without it.</summary>
@@ -101,6 +113,11 @@ namespace Afterfall.Presentation
             if (GameSession.TrySpotOn(kind, point.ToSim(), out SleepSpot spot))
             {
                 gc.OpenSleep(spot);
+                return;
+            }
+            if (kind == "sink" && gc.Session.CityWater(point.ToSim()))
+            {
+                gc.UseTap(point);
                 return;
             }
             OpResult result = gc.Session.UseFitting(kind, key, point.ToSim(), out var store);

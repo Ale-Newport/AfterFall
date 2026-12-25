@@ -106,7 +106,7 @@ namespace Afterfall.Services
             Scheduler.Register(Fuel, 10);
             Scheduler.Register(new ResourceRespawnSystem(World, Content), 0.2);
             Scheduler.Register(new TrapSystem(World, Content), 1.0);
-            Scheduler.Register(new ColdStorageSystem(World, Content), 1.0);
+            Scheduler.Register(ColdStores = new ColdStorageSystem(World, Content), 1.0);
             Devices = new DeviceSystem(World, Content, Zombies, Events)
             {
                 DamagePlayer = (amount, source, from) => DamagePlayer(amount, source, from),
@@ -149,6 +149,7 @@ namespace Afterfall.Services
             return false;
         }
         public MachineSystem Machines { get; }
+        internal ColdStorageSystem ColdStores { get; }
         public ZombieSystem Zombies { get; }
         public ThreatDirector Threats { get; }
         /// <summary>The city's buildings in the simulation: active plans and floor-by-floor fittings.</summary>
