@@ -9,7 +9,7 @@ namespace Afterfall.Domain.Vehicles
         public const float ForwardGrip = 1.3f, SideGrip = 1.65f;
 
         /// <summary>Share of the side grip the rear wheels keep under the handbrake: enough to come round, not to spin like a top.</summary>
-        public const float HandbrakeGrip = 0.45f;
+        public const float HandbrakeGrip = 0.3f;
 
         /// <summary>Full locks a second the wheel is turned, and let back.</summary>
         public const float SteerRate = 3.4f, ReturnRate = 6f;

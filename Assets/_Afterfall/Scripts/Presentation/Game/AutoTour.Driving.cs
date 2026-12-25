@@ -194,7 +194,8 @@ namespace Afterfall.Presentation
             for (int i = 0; i < speeds.Length; i++)
             {
                 RemoveZombies(gc);
-                yield return null;
+                // The last body counts for a second.
+                yield return Until(() => car.BodiesOnBumper == 0, 3f);
                 float along = lane.Along(car.transform.position), aside = i == 0 ? 0.35f : -0.2f;
                 ZombieState z = s.Zombies.Spawn(lane.At(gc, along + room[i], aside).ToSim(), "wanderer", s.Rng);
                 z.Yaw = lane.Yaw + 180f;
@@ -237,6 +238,7 @@ namespace Afterfall.Presentation
 
             // A crowd takes the way out of it.
             RemoveZombies(gc);
+            yield return Until(() => car.BodiesOnBumper == 0, 3f);
             float start = lane.Along(car.transform.position), most = 0f, least = float.MaxValue;
             int onIt = 0;
             for (int i = 0; i < 18; i++)
@@ -325,6 +327,15 @@ namespace Afterfall.Presentation
             yield return DrivingPicture(gc, "driving_24_one_lamp", car, new Vector3(1.8f, 1.5f, 7f), new Vector3(0f, 0.7f, 1.5f), 46f);
             Check(car.HeadlightsOn == ((car.BrokenLamps & (CarLamps.HeadLeft | CarLamps.HeadRight)) != (CarLamps.HeadLeft | CarLamps.HeadRight)), $"In the dark the lamps that are left shine (broken: {car.BrokenLamps}, lit: {car.HeadlightsOn})");
             v1.EngineOn = false;
+
+            // The body shop: hammered out, with new glass.
+            SkipTo(gc, 10.5);
+            v1.Body = 100f;
+            DentRules.Hammer(v1);
+            v1.WindowBroken = false;
+            yield return Seconds(1.5f);
+            Check(v1.Dents.Count == 0 && car.BentPanels == 0 && car.BrokenLamps == CarLamps.None && !car.Smoking, $"Repaired it is as good as new: {v1.Dents.Count} marks, {car.BentPanels} bent panels, broken lamps {car.BrokenLamps}");
+            yield return DrivingPicture(gc, "driving_25_repaired", car, new Vector3(-2.4f, 1.6f, 4.6f), new Vector3(0f, 0.8f, 1.2f), 46f);
             yield return DrivingLeave(gc, car, true);
         }
 

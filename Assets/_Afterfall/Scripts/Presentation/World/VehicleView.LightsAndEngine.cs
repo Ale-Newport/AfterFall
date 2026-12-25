@@ -51,12 +51,12 @@ namespace Afterfall.Presentation
             }
             var tail = new GameObject("Taillights");
             tail.transform.SetParent(transform, false);
-            tail.transform.localPosition = new Vector3(0f, y - 0.05f, -Def.SizeZ * 0.5f - 0.3f);
+            tail.transform.localPosition = new Vector3(0f, y - 0.05f, -Def.SizeZ * 0.5f - 0.75f);
             _taillights = tail.AddComponent<Light>();
             _taillights.type = LightType.Point;
-            _taillights.range = 4f;
+            _taillights.range = 5f;
             _taillights.color = new Color(1f, 0.1f, 0.06f);
-            _taillights.intensity = 1.2f;
+            _taillights.intensity = 1.7f;
             _taillights.shadows = LightShadows.None;
             _taillights.enabled = false;
 
@@ -86,7 +86,7 @@ namespace Afterfall.Presentation
             }
             bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f), tail = lit && (Works(CarLamps.TailLeft) || Works(CarLamps.TailRight));
             if (_taillights.enabled != tail) _taillights.enabled = tail;
-            if (tail && Driven) _taillights.intensity = braking ? 2.6f : 1.2f; // brighter braking or stopped
+            if (tail && Driven) _taillights.intensity = braking ? 3.6f : 1.7f; // brighter braking or stopped
             UpdateLenses(lit, braking);
 
             if (running && !_wasRunning) _gc.Audio?.PlayAt("engine_start", transform.position + Vector3.up * 0.6f, 0.8f, 0f);

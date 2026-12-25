@@ -136,7 +136,10 @@ namespace Afterfall.Presentation
                 // Only the terrain is anything but a road, a floor or a deck.
                 _under[i] = hit.collider != null && hit.collider.gameObject.layer == Layers.Terrain && _gc.TerrainTiles != null ? _gc.TerrainTiles.SurfaceAt(hit.point) : RoadSurface.Asphalt;
             }
-            Slip = _rb.linearVelocity.sqrMagnitude > 2f || Mathf.Abs(_wheels[0].rpm) > 60f ? Mathf.Clamp01(slides) : 0f;
+            // Evened out over a tenth of a second: the brakes let go of a wheel many times in one.
+            float slip = _rb.linearVelocity.sqrMagnitude > 2f || Mathf.Abs(_wheels[0].rpm) > 60f ? Mathf.Clamp01(slides) : 0f;
+            Slip = Mathf.Lerp(Slip, slip, 1f - Mathf.Exp(-10f * Time.fixedDeltaTime));
+            if (Slip < 0.005f) Slip = 0f;
             // The ground under two wheels or more; on the verge the looser side counts.
             int best = 0;
             for (int i = 0; i < 4; i++)
