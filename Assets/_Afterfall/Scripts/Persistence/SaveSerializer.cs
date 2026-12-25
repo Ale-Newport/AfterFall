@@ -152,8 +152,10 @@ namespace Afterfall.Persistence
             header = file.Header;
             if (file.World == null) throw new SaveCorruptException("Save has no world data.");
             WorldState world = WorldStateMapper.FromDto(file.World, content, warnings);
-            List<string> problems = SaveValidator.Validate(world);
+            var harmless = new List<string>();
+            List<string> problems = SaveValidator.Validate(world, harmless);
             if (problems.Count > 0) throw new SaveCorruptException("Save failed validation: " + string.Join("; ", problems));
+            foreach (string fault in harmless) warnings?.Add("A fault in the save was passed over: " + fault);
             return world;
         }
 

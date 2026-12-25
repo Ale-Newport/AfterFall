@@ -351,11 +351,19 @@ namespace Afterfall.Persistence
         public float AttackCooldown { get; set; }
         public float ModeTime { get; set; }
         public float IdleTimer { get; set; }
+
+        // The wall or door it is tearing down, and how long it has been held up; left out for one that is not.
+        public long? BreachTarget { get; set; }
+        public float? StallTime { get; set; }
+        public float? LastGoalDistance { get; set; }
     }
 
     public sealed class ColonistDto
     {
         public long Id { get; set; }
+
+        /// <summary>Seconds until a guard strikes again; left out when ready.</summary>
+        public float? GuardCooldown { get; set; }
         public string Name { get; set; } = "";
         public bool Recruited { get; set; }
         public Vec3 Position { get; set; }

@@ -8,7 +8,11 @@ namespace Afterfall.Persistence
     /// <summary>Integrity checks run after loading (and by tests after round trips).</summary>
     public static partial class SaveValidator
     {
-        public static List<string> Validate(WorldState w)
+        /// <summary>
+        /// Everything wrong with a world. Faults a save has always been allowed to load with go to
+        /// <paramref name="harmless"/> when it is given, so that no game that loaded before is refused now.
+        /// </summary>
+        public static List<string> Validate(WorldState w, List<string> harmless = null)
         {
             var problems = new List<string>();
             if (w.Player == null) problems.Add("Missing player.");
@@ -68,7 +72,37 @@ namespace Afterfall.Persistence
             }
             foreach (PowerLink l in w.PowerLinks)
                 if (!w.Structures.ContainsKey(l.A) || !w.Structures.ContainsKey(l.B)) problems.Add($"Dangling power link {l.A}-{l.B}.");
+            CheckRest(w, seen, harmless ?? problems);
             return problems;
+        }
+
+        private static void CheckRest(WorldState w, HashSet<EntityId> seen, List<string> problems)
+        {
+            void Check(EntityId id, string what)
+            {
+                if (!id.IsValid) problems.Add($"{what} has an invalid id.");
+                else if (!seen.Add(id)) problems.Add($"Duplicate id {id} ({what}).");
+                else if (id.Value >= w.Ids.NextValue) problems.Add($"Id {id} ({what}) is not below the allocator ({w.Ids.NextValue}).");
+            }
+            if (w.Player?.Worn != null) Check(w.Player.Worn.Id, "worn items");
+            foreach (var v in w.Vehicles.Values)
+            {
+                Check(v.Id, "vehicle " + v.DefId);
+                if (v.Storage != null) Check(v.Storage.Id, "trunk of " + v.Id);
+                if (v.Glovebox != null) Check(v.Glovebox.Id, "glovebox of " + v.Id);
+                if (v.TowedBy.IsValid && (!w.Vehicles.TryGetValue(v.TowedBy, out var tower) || tower.Towing != v.Id))
+                    problems.Add($"Vehicle {v.Id} is towed by {v.TowedBy}, which does not tow it.");
+            }
+            foreach (FittedStore f in w.FittedStores.Values)
+            {
+                Check(f.Id, "store " + f.Key);
+                Check(f.Contents.Id, "contents of " + f.Key);
+            }
+            foreach (Consignment load in w.Freight) Check(load.Contents.Id, "freight for " + load.Destination);
+            foreach (var z in w.WorkZones.Values) Check(z.Id, "work zone");
+            foreach (MapMarker m in w.Navigation.Markers) Check(m.Id, "map marker " + m.Name);
+            if (w.Player != null && w.Player.InVehicle && !w.Vehicles.ContainsKey(w.Player.VehicleId))
+                problems.Add($"The survivor sits in vehicle {w.Player.VehicleId}, which does not exist.");
         }
     }
 }
