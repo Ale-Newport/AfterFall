@@ -111,7 +111,7 @@ namespace Afterfall.Presentation
             Piece(iron, 0, 2.34f, .8f, 2.25f, .47f, .07f);
             Piece(dye, 0, 2.34f, .842f, 2.16f, .39f, .02f);
             PlanBuilder.Lettering(mesh, books ? "BOOKS" : repairs ? "REPAIRS" : food ? "GROCERY" : "TEXTILES",
-                new Vector3(0, 2.34f, .86f), Vector3.forward, .04f);
+                new Vector3(0, 2.34f, .86f), Vector3.forward, .26f);
             Piece(dye * .54f, 0, 1.33f, -1.94f, 3.15f, 2.46f, .05f);
             Piece(wood, 0, .47f, -1.64f, 2.8f, .94f, .41f);
             for (int row = 0; row < 3; row++)

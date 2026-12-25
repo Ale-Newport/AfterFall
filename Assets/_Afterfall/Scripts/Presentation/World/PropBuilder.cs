@@ -1276,8 +1276,8 @@ namespace Afterfall.Presentation
                 MeshBuilder plate = kit[Mat(Surface.PaintedMetal, new Color(0.2f, 0.32f, 0.5f))];
                 plate.Color = Tone(1f);
                 plate.Box(front.P(-1.45f, 1.7f, 0.02f), new Vector3(0.6f, 0.4f, 0.025f), front.Rot, 0.008f);
-                Lettering(white, front.P(-1.45f, 1.76f, 0.035f), Vector3.up, front.Out, 0.07f, 0.46f, 221);
-                Lettering(white, front.P(-1.45f, 1.62f, 0.035f), Vector3.up, front.Out, 0.045f, 0.4f, 222);
+                Lettering(white, "CLINIC", front.P(-1.45f, 1.76f, 0.035f), front.Out, 0.09f, 0.46f);
+                Lettering(white, "OPEN 8–18", front.P(-1.45f, 1.62f, 0.035f), front.Out, 0.05f, 0.4f);
                 Bench(kit, front.P(-3.2f, 0f, 0.65f), front.Rot);
                 // Painted accent band, rear door, rain-water pipes and a dumpster out back.
                 MeshBuilder teal = kit[Mat(Surface.PaintedMetal, new Color(0.24f, 0.42f, 0.44f))];
@@ -1357,7 +1357,7 @@ namespace Afterfall.Presentation
                 red.Box(front.P(0f, sy, 0.07f), new Vector3(s.x - 0.8f, 0.9f, 0.12f), front.Rot, 0.02f);
                 white.Box(front.P(0f, sy - 0.36f, 0.135f), new Vector3(s.x - 0.8f, 0.07f, 0.012f), front.Rot);
                 white.Box(front.P(0f, sy + 0.36f, 0.135f), new Vector3(s.x - 0.8f, 0.03f, 0.012f), front.Rot);
-                Lettering(white, front.P(-0.45f, sy + 0.02f, 0.14f), Vector3.up, front.Out, 0.38f, 5.4f, 307);
+                Lettering(white, "GENERAL STORE", front.P(-0.45f, sy + 0.02f, 0.14f), front.Out, 0.42f, 5.4f);
                 kit[YellowPaint].Color = Tone(1f);
                 kit[YellowPaint].Cylinder(front.P(3.6f, sy, 0.13f), front.P(3.6f, sy, 0.15f), 0.3f, 0.3f, 20);
                 red.Cylinder(front.P(3.6f, sy, 0.15f), front.P(3.6f, sy, 0.16f), 0.18f, 0.18f, 20);
@@ -1367,7 +1367,7 @@ namespace Afterfall.Presentation
                 MeshBuilder blue = kit[Mat(Surface.PaintedMetal, new Color(0.2f, 0.36f, 0.6f))];
                 blue.Color = Tone(1f);
                 blue.Box(front.P(-1.45f, 0.72f, 0.775f), new Vector3(0.9f, 0.22f, 0.01f), front.Rot);
-                Lettering(white, front.P(-1.45f, 0.72f, 0.785f), Vector3.up, front.Out, 0.12f, 0.6f, 309);
+                Lettering(white, "ICE", front.P(-1.45f, 0.72f, 0.785f), front.Out, 0.15f, 0.6f);
                 Cage(kit, front.P(1.45f, 0f, 0.4f), front.Rot);
                 Frame back = WallFrame(b, 1), side = WallFrame(b, 3);
                 PersonnelDoor(kit, back, -1.6f, b);
@@ -1444,7 +1444,7 @@ namespace Afterfall.Presentation
                 MeshBuilder blue = kit[Mat(Surface.PaintedMetal, new Color(0.18f, 0.27f, 0.42f))];
                 blue.Color = Tone(1f);
                 blue.Box(front.P(0f, 4.2f, 0.085f), new Vector3(5.3f, 0.08f, 0.01f), front.Rot);
-                Lettering(blue, front.P(0f, 4.53f, 0.085f), Vector3.up, front.Out, 0.32f, 4.6f, 403);
+                Lettering(blue, "TYRES & REPAIRS", front.P(0f, 4.53f, 0.085f), front.Out, 0.34f, 4.6f);
                 PersonnelDoor(kit, front, 4.9f, b);
                 PersonnelDoor(kit, WallFrame(b, 1), -4.2f, b);
                 WallLamp(kit, front.P(-3.1f, 4.15f, 0f), front.Rot);
@@ -1528,7 +1528,7 @@ namespace Afterfall.Presentation
                 }
                 // Big painted unit number on the front gable.
                 kit[WhitePaint].Color = Tone(0.85f);
-                Lettering(kit[WhitePaint], front.P(0f, 6.3f, 0.02f), Vector3.up, front.Out, 0.7f, 1.1f, 434);
+                Lettering(kit[WhitePaint], "12", front.P(0f, 6.3f, 0.02f), front.Out, 0.8f, 1.1f);
                 Pallets(kit, right.P(2.6f, 0f, 1.2f), right.Rot, 437, true);
                 Drums(kit, right.P(-1.0f, 0f, 0.55f), right.Rot, 439, 2);
                 // Interior: a pallet rack along the left wall and loose pallets.
@@ -1693,56 +1693,11 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------------ building details
 
-        /// <summary>
-        /// Stylised lettering: blocky glyphs grouped in words, so signs read as text from a distance
-        /// without rendering any. The line is centred on <paramref name="center"/> and runs left to right
-        /// for someone looking at it against <paramref name="outward"/>.
-        /// </summary>
-        private static void Lettering(MeshBuilder m, Vector3 center, Vector3 up, Vector3 outward, float cap, float width, int seed)
+        /// <summary>A line of sign lettering centred on <paramref name="center"/>, at most <paramref name="cap"/> high and <paramref name="width"/> wide.</summary>
+        private static void Lettering(MeshBuilder m, string text, Vector3 center, Vector3 outward, float cap, float width)
         {
-            Vector3 right = Vector3.Cross(outward, up).normalized;
-            Quaternion rot = Quaternion.LookRotation(outward, up);
-            float stroke = Mathf.Max(0.008f, cap * 0.17f), space = cap * 0.2f;
-            // Glyph widths first (negative = word gap), so the line can be centred.
-            var glyphs = new List<float>();
-            float used = 0f;
-            for (int i = 0; i < 200; i++)
-            {
-                float h = PropGeo.Hash(seed, i);
-                bool gap = i > 2 && h < 0.13f && glyphs.Count > 0 && glyphs[glyphs.Count - 1] > 0f;
-                float w = gap ? -cap * 0.45f : h < 0.25f ? stroke : cap * (0.5f + PropGeo.Hash(seed, i + 300) * 0.25f);
-                float advance = Mathf.Abs(w) + (gap ? 0f : space);
-                if (used + advance > width) break;
-                glyphs.Add(w);
-                used += advance;
-            }
-            while (glyphs.Count > 0 && glyphs[glyphs.Count - 1] < 0f)
-            {
-                used += glyphs[glyphs.Count - 1];
-                glyphs.RemoveAt(glyphs.Count - 1);
-            }
-            float x = -(used - space) * 0.5f;
-            for (int i = 0; i < glyphs.Count; i++)
-            {
-                float w = glyphs[i];
-                if (w < 0f)
-                {
-                    x -= w;
-                    continue;
-                }
-                Vector3 c = center + right * (x + w * 0.5f);
-                if (w <= stroke) m.Box(c, new Vector3(stroke, cap, 0.006f), rot);
-                else
-                {
-                    int shape = (int)(PropGeo.Hash(seed, i + 500) * 4f);
-                    m.Box(c - right * (w * 0.5f - stroke * 0.5f), new Vector3(stroke, cap, 0.006f), rot);
-                    if (shape != 1) m.Box(c + right * (w * 0.5f - stroke * 0.5f), new Vector3(stroke, cap, 0.006f), rot);
-                    if (shape != 2) m.Box(c + up * (cap * 0.5f - stroke * 0.5f), new Vector3(w, stroke, 0.006f), rot);
-                    if (shape != 3) m.Box(c - up * (cap * 0.5f - stroke * 0.5f), new Vector3(w, stroke, 0.006f), rot);
-                    if (shape >= 2) m.Box(c, new Vector3(w * 0.8f, stroke, 0.006f), rot);
-                }
-                x += w + space;
-            }
+            Vector3 facing = outward.normalized;
+            PlanBuilder.Lettering(m, text, center + facing * 0.003f, facing, Art.SignLetters.Fit(text, width, cap), m.Color);
         }
 
         private static void PersonnelDoor(PropKit kit, Frame f, float u, Building b)
@@ -2357,8 +2312,8 @@ namespace Afterfall.Presentation
             white.Box(new Vector3(0f, -bh * 0.5f, 0.017f), new Vector3(bw, 0.025f, 0.004f));
             white.Box(new Vector3(-bw * 0.5f, 0f, 0.017f), new Vector3(0.025f, bh, 0.004f));
             white.Box(new Vector3(bw * 0.5f, 0f, 0.017f), new Vector3(0.025f, bh, 0.004f));
-            Lettering(white, new Vector3(0f, 0.1f, 0.018f), Vector3.up, Vector3.forward, 0.2f, 1.26f, 707);
-            Lettering(white, new Vector3(0f, -0.22f, 0.018f), Vector3.up, Vector3.forward, 0.09f, 0.72f, 708);
+            Lettering(white, "WELCOME", new Vector3(0f, 0.1f, 0.018f), Vector3.forward, 0.22f, 1.26f);
+            Lettering(white, "DRIVE WITH CARE", new Vector3(0f, -0.22f, 0.018f), Vector3.forward, 0.1f, 1.2f);
             white.Matrix = Matrix4x4.identity;
             // Bullet holes.
             MeshBuilder dark = kit[DarkMetal];
@@ -2368,6 +2323,8 @@ namespace Afterfall.Presentation
                 dark.Cylinder(new Vector3(-0.5f + PropGeo.Hash(709, i) * 1.0f, -0.35f + PropGeo.Hash(710, i) * 0.6f, 0.016f), new Vector3(-0.5f + PropGeo.Hash(709, i) * 1.0f, -0.35f + PropGeo.Hash(710, i) * 0.6f, 0.019f) + Vector3.forward * 0.001f, 0.012f, 0.012f, 6);
             dark.Matrix = Matrix4x4.identity;
         }
+
+        private static readonly string[] Fuels = { "DIESEL", "PETROL", "LPG" }, Prices = { "1.48", "1.62", "0.79" };
 
         private static void PriceSign(PropKit kit, Vector3 s)
         {
@@ -2409,9 +2366,9 @@ namespace Afterfall.Presentation
                 {
                     float y = py + 0.27f - r * 0.27f;
                     white.Box(new Vector3(0f, y, 0f) - viewerRight * 0.4f + o, new Vector3(0.5f, 0.17f, 0.004f));
-                    Lettering(kit[DarkMetal], new Vector3(0f, y, 0f) - viewerRight * 0.4f + o * 1.06f, Vector3.up, o, 0.08f, 0.4f, 730 + r);
+                    Lettering(kit[DarkMetal], Fuels[r], new Vector3(0f, y, 0f) - viewerRight * 0.4f + o * 1.06f, o, 0.09f, 0.4f);
                     if (r == 1 && f > 0) continue;
-                    Lettering(amber, new Vector3(0f, y, 0f) + viewerRight * 0.3f + o * 1.02f, Vector3.up, o, 0.16f, 0.55f, 720 + r);
+                    Lettering(amber, Prices[r], new Vector3(0f, y, 0f) + viewerRight * 0.3f + o * 1.02f, o, 0.17f, 0.55f);
                 }
             }
         }

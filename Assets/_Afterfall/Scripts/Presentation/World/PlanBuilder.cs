@@ -959,52 +959,32 @@ namespace Afterfall.Presentation
             kit[Wood].Box(new Vector3(-hx * .35f, y + 1.2f, hz * .25f), new Vector3(2.4f, 2.4f, 2.4f), null, .04f);
         }
 
-        // Five columns per glyph. Combine adjacent pixels into flat strips in the existing
-        // mesh so a concourse needs neither a canvas per shop nor a font load on the worker.
-        private static readonly byte[,] LetterColumns =
+        private static void Lettering(PlanKit kit, string title, Vector3 centre, Vector3 facing, float cap)
         {
-            {126, 9, 9, 9, 126}, {127,73,73,73,54}, {62,65,65,65,34}, {127,65,65,34,28},
-            {127,73,73,73,65}, {127,9,9,9,1}, {62,65,73,73,122}, {127,8,8,8,127},
-            {65,65,127,65,65}, {32,64,65,63,1}, {127,8,20,34,65}, {127,64,64,64,64},
-            {127,2,12,2,127}, {127,4,8,16,127}, {62,65,65,65,62}, {127,9,9,9,6},
-            {62,65,81,33,94}, {127,9,25,41,70}, {38,73,73,73,50}, {1,1,127,1,1},
-            {63,64,64,64,63}, {31,32,64,32,31}, {127,32,24,32,127}, {99,20,8,20,99},
-            {3,4,120,4,3}, {97,81,73,69,67},
-            {62,81,73,69,62}, {0,66,127,64,0}, {66,97,81,73,70}, {33,65,69,75,49}, {24,20,18,127,16},
-            {39,69,69,69,57}, {60,74,73,73,48}, {1,113,9,5,3}, {54,73,73,73,54}, {6,73,73,41,30}
-        };
-
-        private static void Lettering(PlanKit kit, string title, Vector3 centre, Vector3 facing, float pitch)
-        {
-            Lettering(kit[Porcelain], title, centre, facing, pitch);
+            Lettering(kit[Porcelain], title, centre, facing, cap);
         }
 
-        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float pitch) =>
-            Lettering(b, title, centre, facing, pitch, new Color(1f, .98f, .89f));
+        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float cap) =>
+            Lettering(b, title, centre, facing, cap, new Color(1f, .98f, .89f));
 
-        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float pitch, Color white)
+        /// <summary>
+        /// A line of sign lettering (<see cref="SignLetters"/>) <paramref name="cap"/> metres high, in the mesh the sign belongs to:
+        /// a street of names needs neither a canvas per shop nor a font load on the worker.
+        /// </summary>
+        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float cap, Color white)
         {
-            Vector3 right = Vector3.Cross(facing, Vector3.up) * pitch;
-            string label = title.ToUpperInvariant().Replace('É', 'E');
-            for (int i = 0; i < label.Length; i++)
+            Vector3 right = Vector3.Cross(facing, Vector3.up) * cap, up = Vector3.up * cap;
+            Vector3 pen = centre - right * (SignLetters.Width(title) * .5f) - up * .5f;
+            for (int i = 0; i < title.Length; i++)
             {
-                int index = label[i] >= '0' && label[i] <= '9' ? label[i] - '0' + 26 :
-                    label[i] >= 'A' && label[i] <= 'Z' ? label[i] - 'A' : -1;
-                if (index < 0) continue;
-                for (int x = 0; x < 5; x++)
+                SignLetters.Glyph g = SignLetters.Of(title[i]);
+                if (g != null)
                 {
-                    int column = LetterColumns[index, x];
-                    for (int y = 0; y < 7; y++)
-                    {
-                        if ((column & (1 << y)) == 0) continue;
-                        int bottom = y;
-                        while (bottom < 6 && (column & (1 << (bottom + 1))) != 0) bottom++;
-                        Vector3 a = centre + right * (i * 6 + x - label.Length * 3 + .5f) + Vector3.up * ((3.5f - y) * pitch);
-                        Vector3 down = Vector3.down * (pitch * (bottom - y + 1));
-                        PropGeo.Quad(b, a, a + right, a + right + down, a + down, facing, white, white, white, white);
-                        y = bottom;
-                    }
+                    int start = b.VertexCount;
+                    for (int k = 0; k < g.Points.Length; k += 2) b.Vertex(pen + right * g.Points[k] + up * g.Points[k + 1], facing, white);
+                    for (int k = 0; k < g.Triangles.Length; k += 3) b.Triangle(start + g.Triangles[k], start + g.Triangles[k + 1], start + g.Triangles[k + 2]);
                 }
+                pen += right * SignLetters.Advance(title, i);
             }
         }
 
@@ -1025,7 +1005,7 @@ namespace Afterfall.Presentation
                     p.Use == Programme.MarketHall && side > 0 ? new Color(.58f, .21f, .08f) : new Color(.08f, .25f, .32f);
                 panels.Color = tint;
                 panels.Box(panel, new Vector3(room.X1 - room.X0 - .12f, .61f, .12f), null, .012f);
-                Lettering(kit, room.Name, panel + inward * .067f, inward, .049f);
+                Lettering(kit, room.Name, panel + inward * .067f, inward, SignLetters.Fit(room.Name, room.X1 - room.X0 - .4f, .34f));
                 foreach (int dir in new[] { -1, 1 })
                 {
                     panels.Color = tint;
@@ -1072,7 +1052,7 @@ namespace Afterfall.Presentation
                         // A shopfront already carries the name in large letters.
                         float at = Mathf.Min(w.X0, w.X1) + o.Center;
                         if (!Shopfront.Displays(shop.Trade) || !w.AlongX || outward < 0f || at < shop.From || at > shop.To)
-                            Lettering(kit, p.Name, c + normal * .033f, normal, Mathf.Min(.031f, 2.28f / (6 * p.Name.Length)));
+                            Lettering(kit, p.Name, c + normal * .033f, normal, SignLetters.Fit(p.Name, 2.28f, .2f));
                         canopy.V0 += .105f;
                         for (int side = -1; side <= 1; side += 2)
                         {
