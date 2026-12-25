@@ -18,7 +18,7 @@ namespace Afterfall.Domain.World
         /// <summary>Driving: no footsteps (the engine makes its own noise).</summary>
         public bool Driving;
 
-        /// <summary>Free flight (creative/debug camera): no footstep noise, no map discovery, and the infected cannot perceive the survivor.</summary>
+        /// <summary>Free flight (creative/debug camera) or aboard a bus, train, ferry or plane: no footstep noise, no map discovery, and the infected cannot perceive the survivor.</summary>
         public bool Flying;
     }
 

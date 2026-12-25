@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -801,6 +802,50 @@ namespace Afterfall.Tests.EditMode
             resumed.Player.Position = square;
             for (int i = 0; i < 32; i++) resumed.Colony.Tick(.25);
             Assert.Less(Vec3.DistanceXZ(start, same.Position), .81f);
+        }
+
+        [Test]
+        public void NobodyWaitsForABusWithTheInfectedOnTheirHeels()
+        {
+            var g = Start();
+            var basin = (BasinWorld)g.World.Layout.Chunks;
+            var a = basin.Stops.First(o => o.Mode == "Bus");
+            var b = basin.Stops.Last(o => o.Mode == "Bus");
+            g.Player.Position = a.Arrival;
+            g.Streaming.Warm(a.Arrival);
+            g.World.Zombies.Clear();
+            g.Threats.SpawningEnabled = false;
+            Assert.IsTrue(g.CheckBoarding(a, b, out double departs, out double due).Ok);
+            Assert.IsTrue(g.Timetable(a, b, out int journey, out double wait).Ok);
+            double minute = g.World.Clock.SecondsPerGameHour / 60;
+            Assert.AreEqual(g.Now + wait * minute, departs, 1e-6);
+            Assert.AreEqual(departs + journey * minute, due, 1e-6);
+
+            ZombieState z = g.Zombies.Spawn(g.Player.Position + new Vec3(6f, 0f, 0f), "wanderer", DeterministicRandom.Derive(5, "test"));
+            void Is(bool allowed, ZombieMode mode, float awareness, float metres, string why)
+            {
+                z.Mode = mode;
+                z.Awareness = awareness;
+                z.Position = g.Player.Position + new Vec3(metres, 0f, 0f);
+                Assert.AreEqual(allowed, g.CheckBoarding(a, b, out _, out _).Ok, why);
+            }
+            Is(true, ZombieMode.Idle, 0f, 6f, "it has not noticed");
+            Is(true, ZombieMode.Chase, 0.4f, 6f, "it is after somebody else");
+            Is(true, ZombieMode.Chase, 1f, GameSession.HuntedAtStop + 5f, "far enough behind");
+            Is(false, ZombieMode.Chase, 1f, 6f, "on their heels");
+            Is(false, ZombieMode.Attack, 1f, 1.5f, "at their throat");
+            StringAssert.Contains("cannot wait", g.CanWaitHere().Message);
+            Assert.IsTrue(g.CheckDeparture(a, b, out _).Ok, "Freight goes all the same.");
+
+            // Aboard, it can no longer get at them.
+            float health = g.Player.Vitals.Health;
+            for (int i = 0; i < 40; i++)
+            {
+                g.ReportPlayerTransform(g.Player.Position, 0f, new PlayerActivity { Flying = true });
+                g.Update(0.25);
+            }
+            Assert.AreEqual(health, g.Player.Vitals.Health, 0.5f);
+            Assert.IsEmpty(g.Player.Vitals.Wounds);
         }
 
         [TestCase("Bus")]

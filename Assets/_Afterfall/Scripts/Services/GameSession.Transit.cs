@@ -1,5 +1,6 @@
 using System;
 using Afterfall.Core;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
@@ -40,6 +41,32 @@ namespace Afterfall.Services
                 Vec3.DistanceXZ(Player.Position, from.Position) > 4 || Math.Abs(Player.Position.Y - from.Position.Y) > 3)
                 return OpResult.Fail("stop", "Stand by the dispatch desk to use the service.");
             due = Now + (wait + journey) * World.Clock.SecondsPerGameHour / 60;
+            return OpResult.Success();
+        }
+
+        /// <summary>An infected on the survivor's heels within this many metres reaches them before any service comes.</summary>
+        public const float HuntedAtStop = 15f;
+
+        /// <summary>
+        /// <see cref="CheckDeparture"/> for the survivor's own journey, which starts with a wait at the stop; <paramref name="departs"/>
+        /// is when that wait ends and the ride begins.
+        /// </summary>
+        public OpResult CheckBoarding(TransitStop from, TransitStop to, out double departs, out double due)
+        {
+            departs = 0;
+            OpResult result = CheckDeparture(from, to, out due);
+            if (!result.Ok) return result;
+            Timetable(from, to, out int journey, out _);
+            departs = due - journey * World.Clock.SecondsPerGameHour / 60;
+            return CanWaitHere();
+        }
+
+        /// <summary>Whether the survivor can stand and wait: not with an infected that has noticed them on their heels.</summary>
+        public OpResult CanWaitHere()
+        {
+            foreach (ZombieState z in World.Zombies.Values)
+                if (!z.IsDead && z.Awareness >= 1f && (z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Attack) && Vec3.Distance(z.Position, Player.Position) <= HuntedAtStop)
+                    return OpResult.Fail("hunted", "You cannot wait here with the infected on your heels.");
             return OpResult.Success();
         }
 
