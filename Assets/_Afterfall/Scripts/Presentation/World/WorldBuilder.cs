@@ -34,7 +34,11 @@ namespace Afterfall.Presentation
         private static Material _terrainMaterial, _waterMaterial;
         private static Texture2D _ripples;
 
-        private static TerrainLayer AuthoredLayer(string material, float metres)
+        /// <summary>
+        /// A ground layer from an authored material. No mask map: without the shader's mask keyword its mere
+        /// presence makes a layer half metal and half mirror, which turned the city's asphalt into blue water.
+        /// </summary>
+        private static TerrainLayer AuthoredLayer(string material, float metres, float relief, float smoothness, float sealedness)
         {
             string path = $"Materials/{material}/{material}_";
             return new TerrainLayer
@@ -42,12 +46,17 @@ namespace Afterfall.Presentation
                 name = material,
                 diffuseTexture = Resources.Load<Texture2D>(path + "albedo"),
                 normalMapTexture = Resources.Load<Texture2D>(path + "normal"),
-                maskMapTexture = Resources.Load<Texture2D>(path + "metal_smoothness"),
-                maskMapRemapMin = new Vector4(0f, 1f, 0.5f, 0f),
-                maskMapRemapMax = new Vector4(1f, 1f, 0.5f, 1f),
+                normalScale = relief,
+                smoothness = smoothness,
+                smoothnessSource = TerrainLayerSmoothnessSource.Constant,
+                metallic = sealedness,
                 tileSize = Vector2.one * metres
             };
         }
+
+        // The ground shader reads a layer's metallic value as how sealed it is: whether rain stands on it or soaks in.
+        private static float Sealedness(int layer) =>
+            layer == TerrainSurfaces.Asphalt ? 1f : layer == TerrainSurfaces.Dirt ? 0.35f : layer == TerrainSurfaces.Gravel ? 0.2f : 0f;
 
         /// <summary>Side of one terrain tile in metres (heights at 1 m, splat at 0.5 m).</summary>
         public const float TileSize = 512f;
@@ -117,8 +126,7 @@ namespace Afterfall.Presentation
             if (inBasin && (_basinLayers == null || _basinLayers[0] != _layers[0]))
             {
                 _basinLayers = (TerrainLayer[])_layers.Clone();
-                _basinLayers[TerrainSurfaces.Asphalt] = AuthoredLayer("HighwayAsphalt", 5.5f);
-                _basinLayers[TerrainSurfaces.Dirt] = AuthoredLayer("BasinEarth", 2.7f);
+                _basinLayers[TerrainSurfaces.Dirt] = AuthoredLayer("BasinEarth", 2.7f, 0.28f, 0.12f, Sealedness(TerrainSurfaces.Dirt));
             }
             var baseLayers = inBasin ? _basinLayers : _layers;
             // Retain both variants when crossing the legacy region boundary repeatedly.
@@ -127,11 +135,12 @@ namespace Afterfall.Presentation
             {
                 city = new TerrainLayer[RoadPaintLayer + 1];
                 Array.Copy(baseLayers, city, baseLayers.Length);
-                city[PavingLayer] = AuthoredLayer("KesselPaving", 2.4f);
+                city[PavingLayer] = AuthoredLayer("KesselPaving", 2.4f, 0.55f, 0.18f, 1f);
                 city[RoadPaintLayer] = new TerrainLayer
                 {
                     name = "Worn road paint", diffuseTexture = Texture2D.whiteTexture,
-                    diffuseRemapMax = new Vector4(0.72f, 0.69f, 0.58f, 0.22f),
+                    diffuseRemapMax = new Vector4(0.72f, 0.69f, 0.58f, 1f),
+                    smoothness = 0.2f, smoothnessSource = TerrainLayerSmoothnessSource.Constant, metallic = 1f,
                     tileSize = Vector2.one
                 };
             }
@@ -228,7 +237,8 @@ namespace Afterfall.Presentation
                     tileSize = new Vector2(art[i].TileMeters, art[i].TileMeters),
                     tileOffset = offset,
                     smoothness = 1f, // the diffuse alpha carries smoothness
-                    metallic = 0f
+                    smoothnessSource = TerrainLayerSmoothnessSource.DiffuseAlphaChannel,
+                    metallic = Sealedness(i)
                 };
             }
         }
@@ -252,10 +262,8 @@ namespace Afterfall.Presentation
         private static Material TerrainMaterial()
         {
             if (_terrainMaterial != null) return _terrainMaterial;
-            // A copy, so enabling the normal-map keyword never touches the asset (the asset enables it
-            // too, which is what keeps that shader variant in player builds).
+            // A copy: the terrain engine writes each tile's layers into its material.
             _terrainMaterial = new Material(MaterialLibrary.Terrain()) { name = "Afterfall Terrain" };
-            _terrainMaterial.EnableKeyword("_NORMALMAP");
             return _terrainMaterial;
         }
 

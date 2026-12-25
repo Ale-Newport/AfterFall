@@ -607,7 +607,7 @@ namespace Afterfall.Presentation.Art
         public static TerrainMaps TerrainAsphalt(int n)
         {
             var c = new Canvas(n);
-            Col fresh = Col.S(54, 54, 53), worn = Col.S(98, 96, 92), stone = Col.S(138, 134, 128), tar = Col.S(26, 26, 27);
+            Col fresh = Col.S(66, 66, 66), worn = Col.S(93, 93, 92), stone = Col.S(128, 127, 125), tar = Col.S(26, 26, 27);
             Col weed = Col.S(66, 80, 42), dirt = Col.S(76, 66, 52);
             c.Each((i, u, v) =>
             {
@@ -619,14 +619,15 @@ namespace Afterfall.Presentation.Art
                 Col col = Col.Mix(fresh, worn, wornness);
                 col = col * (1f + agg * (0.12f + wornness * 0.12f));
                 // Exposed aggregate shows where the binder has worn away.
-                if (agg2 > 0.96f - wornness * 0.05f) col = Col.Mix(col, stone * (0.7f + (agg2 - 0.9f) * 2f), 0.25f + wornness * 0.25f);
+                if (agg2 > 0.96f - wornness * 0.05f) col = Col.Mix(col, stone * (0.7f + (agg2 - 0.9f) * 2f), 0.18f + wornness * 0.2f);
                 float h = 0.55f + agg * 0.08f;
                 float smooth = 0.12f + (1f - wornness) * 0.12f;
 
-                float longCrack = CrackLine(u, v, 3, 4805, 0.008f, 1f / n) * SmoothStep(-0.35f, 0.05f, Fbm(u, v, 3, 2, 4806));
-                float branch = CrackLine(u, v, 7, 4814, 0.006f, 1f / n) * SmoothStep(0.05f, 0.35f, Fbm(u, v, 4, 2, 4815));
+                // A sound road has long stretches without a crack; the worst of them are laid on top as marks (StreetPlan).
+                float longCrack = CrackLine(u, v, 3, 4805, 0.005f, 1f / n) * SmoothStep(0f, 0.3f, Fbm(u, v, 3, 2, 4806)) * 0.85f;
+                float branch = CrackLine(u, v, 7, 4814, 0.004f, 1f / n) * SmoothStep(0.15f, 0.4f, Fbm(u, v, 4, 2, 4815)) * 0.8f;
                 VoronoiLocal(u, v, 34, 4807, 0.9f, out float f1, out float f2, out int id, out _, out _);
-                float gator = SmoothStep(0.15f, 0.35f, Fbm(u, v, 5, 3, 4808));
+                float gator = SmoothStep(0.26f, 0.45f, Fbm(u, v, 5, 3, 4808));
                 float plate = (1f - SmoothStep(0.015f, 0.05f, f2 - f1)) * gator;
                 float crack = Clamp01(MathF.Max(longCrack, MathF.Max(plate, branch * 0.8f)));
                 col = Col.Mix(col, col * (0.85f + Hash01(id, 4809) * 0.3f), gator * 0.8f);
@@ -642,8 +643,8 @@ namespace Afterfall.Presentation.Art
                 col = Col.Mix(col, weed, weeds * 0.85f);
 
                 float oil = SmoothStep(0.35f, 0.6f, Fbm(u, v, 3, 3, 4813)) * (1f - crack);
-                col = Col.Mix(col, tar, oil * 0.4f);
-                smooth = Lerp(smooth, 0.45f, oil * 0.8f);
+                col = Col.Mix(col, tar, oil * 0.2f);
+                smooth = Lerp(smooth, 0.36f, oil * 0.8f);
 
                 Put(c, i, col);
                 c.H[i] = h;

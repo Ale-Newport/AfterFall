@@ -85,7 +85,7 @@ namespace Afterfall.Presentation.Art
             new TerrainLayerArt("Dirt", 5f, 1f, TextureSynth.TerrainDirt),
             new TerrainLayerArt("Rock", 9f, 1.2f, TextureSynth.TerrainRock),
             new TerrainLayerArt("DryGrass", 7.3f, 0.75f, TextureSynth.TerrainDryGrass),
-            new TerrainLayerArt("Asphalt", 6f, 0.9f, TextureSynth.TerrainAsphalt),
+            new TerrainLayerArt("Asphalt", 6f, 0.5f, TextureSynth.TerrainAsphalt),
             new TerrainLayerArt("Gravel", 3f, 1.1f, TextureSynth.TerrainGravel),
             new TerrainLayerArt("Shore", 5f, 1f, TextureSynth.TerrainShore),
             new TerrainLayerArt("Snow", 8f, 0.6f, TextureSynth.TerrainSnow),
