@@ -25,9 +25,9 @@ namespace Afterfall.Services
         /// <summary>Set by the presentation: whether the player can see a spot now (nothing appears or goes there). Unset, nothing is seen.</summary>
         public Func<Vec3, bool> PlaceInView { get; set; }
 
-        /// <summary>The survivor carries a radio that is on and picks up the emergency broadcast, or their own television is on nearby.</summary>
+        /// <summary>The survivor carries a radio that is on and picks up the emergency broadcast, sits in a car with the radio on, or their own television is on nearby.</summary>
         public bool HearsBroadcast() => Player != null && !Player.Vitals.IsDead &&
-            (RadioRules.Listening(Player.Inventory, Content.Items) || (_outbreak != null && _outbreak.SetPlaysNear(Player.Position)));
+            (RadioRules.Listening(Player.Inventory, Content.Items) || CarRadioPlays() || (_outbreak != null && _outbreak.SetPlaysNear(Player.Position)));
 
         partial void CreateOutbreak()
         {

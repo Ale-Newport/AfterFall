@@ -291,6 +291,9 @@ namespace Afterfall.Persistence
         public Dictionary<string, string> Fitted { get; set; }
 
         public bool LightbarOn { get; set; }
+
+        /// <summary>The station its radio plays, from 1; absent when the radio is off.</summary>
+        public int? RadioStation { get; set; }
         public string Charger { get; set; } = "";
         public long ChargingFrom { get; set; }
 

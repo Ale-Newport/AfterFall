@@ -173,6 +173,9 @@ namespace Afterfall.Domain.Vehicles
         /// <summary>The fitted light bar is flashing: a lure for the infected that drains the battery.</summary>
         public bool LightbarOn { get; set; }
 
+        /// <summary>The station its radio is tuned to, counted from 1 (0: the radio is off).</summary>
+        public int RadioStation { get; set; }
+
         /// <summary>The battery charger clipped to its battery ("" none), and the powered structure it is plugged into (None: not charging).</summary>
         public string Charger { get; set; } = "";
 

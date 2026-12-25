@@ -75,7 +75,7 @@ namespace Afterfall.Services
                 i.Threat = c.Threat;
                 i.NearBodies = c.NearBodies;
                 i.Reading = p.Reading != null;
-                i.Music = RadioRules.Listening(p.Inventory, Content.Items);
+                i.Music = RadioRules.Listening(p.Inventory, Content.Items) || CarRadioPlays();
                 i.Busy = p.Crafting.Jobs.Count > 0 || Fuel.Active;
             }
             ConditionRules.Tick(c, p.Vitals, set, i, seconds, hours);

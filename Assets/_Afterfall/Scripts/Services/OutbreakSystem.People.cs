@@ -52,14 +52,16 @@ namespace Afterfall.Services
         }
 
         /// <summary>A television set the survivor put up plays the news while the settlement has power.</summary>
-        internal bool SetPlaysNear(Vec3 at)
+        internal bool SetPlaysNear(Vec3 at) => SetNear(at) != null;
+
+        internal Structure SetNear(Vec3 at)
         {
             foreach (Structure s in World.StructuresNear(at, SetReach))
             {
                 if (!s.PlayerBuilt || !s.IsComplete || Math.Abs(s.Position.Y - at.Y) > 3f) continue;
-                if (FurnitureRules.StatsOf(_s.Content, s)?.Kind == FurnitureRules.Screen) return _s.SettlementPowered();
+                if (FurnitureRules.StatsOf(_s.Content, s)?.Kind == FurnitureRules.Screen) return _s.SettlementPowered() ? s : null;
             }
-            return false;
+            return null;
         }
 
         // ------------------------------------------------------------------ the people left behind

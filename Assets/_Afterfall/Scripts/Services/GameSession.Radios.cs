@@ -17,10 +17,10 @@ namespace Afterfall.Services
 
         /// <summary>
         /// What the survivor can tell about the weather: the sky and the warnings given, and with a radio on that picks
-        /// up the emergency broadcast, the next front, storm and cold snap a day ahead.
+        /// up the emergency broadcast (carried, or in the car they sit in), the next front, storm and cold snap a day ahead.
         /// </summary>
         public WeatherForecast Forecast() =>
-            Weather.Forecast(Player != null && !Player.Vitals.IsDead && RadioRules.Listening(Player.Inventory, Content.Items));
+            Weather.Forecast(Player != null && !Player.Vitals.IsDead && (RadioRules.Listening(Player.Inventory, Content.Items) || CarRadioPlays()));
 
         /// <summary>Switches a radio on or off.</summary>
         public OpResult ToggleRadio(int slot)
