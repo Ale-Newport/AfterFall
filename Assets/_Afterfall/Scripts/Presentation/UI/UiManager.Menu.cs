@@ -9,7 +9,23 @@ namespace Afterfall.Presentation.UI
     {
         private const float CoverSeconds = 0.35f, CurtainSeconds = 0.8f;
 
+        // Something to read while a world is made; each is true in every game.
+        private static readonly string[] Tips =
+        {
+            "Nobody hears a crouched step. [C] crouches.",
+            "The journal [J] keeps the messages you had no time to read.",
+            "A bag on your back lets you carry more, and it has room of its own.",
+            "[G] lists everything within reach, in every cupboard around you.",
+            "A click on the map [M] sets a waypoint, and a line shows the way by road.",
+            "The infected cannot see you behind a closed door. A lamp left on gives you away.",
+            "Thirst runs down faster than hunger.",
+            "A wound that bleeds comes first: dress it before you walk on.",
+            "Planks over a door have to be broken before the door is."
+        };
+
         private VisualElement _curtain;
+        private Label _tip;
+        private int _tipAt = -1;
         private Texture2D _shade;
         private float _curtainLeft;
 
@@ -77,6 +93,13 @@ namespace Afterfall.Presentation.UI
             _curtain.pickingMode = PickingMode.Ignore;
             UiKit.Show(_curtain, false);
             _menuLayer.Add(_curtain);
+        }
+
+        private void NextTip()
+        {
+            if (_tip == null) _tip = _loading.Put(UiKit.Text("", "loading-tip"));
+            _tipAt = _tipAt < 0 ? System.DateTime.Now.Second % Tips.Length : (_tipAt + 1) % Tips.Length;
+            _tip.text = App.Input != null ? App.Input.Hint(Tips[_tipAt]) : Tips[_tipAt];
         }
 
         private void DropCurtain()

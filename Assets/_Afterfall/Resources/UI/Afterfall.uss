@@ -193,14 +193,16 @@
 
 /* Recipe rows: output icon, name, status tag */
 .recipe-row { flex-direction: row; align-items: center; padding: 2px 8px 2px 4px; min-height: 38px; }
-.recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; }
+.recipe-list { background-color: rgba(0, 0, 0, 0.18); border-radius: 4px; margin-top: 4px; flex-grow: 1; flex-shrink: 1; flex-basis: 260px; min-height: 92px; }
+.crafting { min-height: 0; }
+.recipe-chosen { flex-grow: 0; flex-shrink: 1; min-height: 96px; }
 .recipe-holder { justify-content: center; }
 /* The row itself shows which recipe is picked. */
 .recipe-list .unity-collection-view__item--selected { background-color: rgba(0, 0, 0, 0); }
 .recipe-tab { margin-right: 4px; margin-bottom: 3px; }
-.recipe-name { flex-grow: 1; margin-left: 8px; font-size: 15px; -unity-text-align: middle-left; }
+.recipe-name { flex-grow: 1; flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: 8px; font-size: 15px; -unity-text-align: middle-left; }
 .recipe-title { font-size: 15px; -unity-font-style: bold; -unity-text-align: middle-left; }
-.recipe-tag { font-size: 12px; color: rgb(170, 164, 148); -unity-text-align: middle-right; margin-left: 6px; }
+.recipe-tag { flex-shrink: 0; font-size: 12px; color: rgb(170, 164, 148); -unity-text-align: middle-right; margin-left: 6px; }
 .recipe-tag.good { color: rgb(130, 210, 120); }
 .recipe-tag.warn { color: rgb(240, 170, 80); }
 .recipe-tag.bad { color: rgb(235, 95, 80); }
@@ -373,6 +375,7 @@
 .death-title { font-size: 64px; -unity-font-style: bold; color: rgb(220, 70, 60); }
 .loading { background-color: rgb(12, 13, 12); align-items: center; justify-content: center; }
 .curtain { background-color: rgb(12, 13, 12); }
+.loading-tip { position: absolute; left: 10%; right: 10%; bottom: 11%; font-size: 19px; white-space: normal; -unity-text-align: middle-center; color: rgb(196, 186, 160); }
 
 .tooltip {
     position: absolute; max-width: 360px; white-space: normal; font-size: 14px;

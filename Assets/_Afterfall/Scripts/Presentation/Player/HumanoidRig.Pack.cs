@@ -72,8 +72,9 @@ namespace Afterfall.Presentation
                 // Taller packs reach lower and higher: a school bag from the waist to the shoulders, a frame pack past both.
                 float tall = Mathf.Lerp(0.42f, 0.66f, Mathf.InverseLerp(4f, 8f, carry));
                 scale = tall / Mathf.Max(0.1f, b.size.y);
-                // The model's own straps lie on its near side and disappear in the jacket; the cloth starts a tenth of its height behind the middle.
-                at = new Vector3(0f, 0.47f + (tall - 0.42f) * 0.4f - tall - b.min.y * scale, BackZ - b.max.z * 0.72f * scale);
+                // The model's own straps lie on its near side and disappear in the jacket; the cloth starts a tenth of its height behind
+                // the middle. The rods of a frame stay outside.
+                at = new Vector3(0f, 0.47f + (tall - 0.42f) * 0.4f - tall - b.min.y * scale, BackZ - b.max.z * (carry >= 7f ? 0.98f : 0.72f) * scale);
             }
             else
             {

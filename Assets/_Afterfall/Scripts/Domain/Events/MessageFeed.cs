@@ -143,10 +143,11 @@ namespace Afterfall.Domain.Events
             return true;
         }
 
-        /// <summary>The game is over: its log goes, and what is on the screen (perhaps why it could not be saved) still runs out.</summary>
+        /// <summary>The game is over: its log and its messages go; only a warning (perhaps why it could not be saved) still runs out.</summary>
         public void Forget()
         {
             _log.Clear();
+            _lines.RemoveAll(l => l.Wounds.Count > 0 || Rank(l.Severity) < Rank(Severity.Warning));
             _bitten = false;
             LogVersion++;
         }

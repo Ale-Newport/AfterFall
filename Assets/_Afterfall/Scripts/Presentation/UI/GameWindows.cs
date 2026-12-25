@@ -147,7 +147,7 @@ namespace Afterfall.Presentation.UI
             _detailText = detailText.Put(UiKit.Text("", "wrap"));
             _detailActions = detailText.Put(UiKit.Div("row"));
 
-            var right = body.Put(UiKit.Div("col", "grow"));
+            var right = body.Put(UiKit.Div("col", "grow", "crafting"));
             right.style.marginLeft = 16;
             right.Add(UiKit.Text("Crafting", "subtitle"));
             right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Hand recipes work anywhere; station recipes need the station nearby.", "muted"));
@@ -158,7 +158,10 @@ namespace Afterfall.Presentation.UI
             foreach (RecipeEntry e in _book.All)
                 foreach (ItemAmount a in e.Recipe.Inputs) _recipesTake.Add(a.ItemId);
 
-            var panel = right.Put(UiKit.Div("recipe-panel"));
+            // Where the interface scale leaves little room the list and the recipe share it, and each scrolls.
+            var chosen = right.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            chosen.AddToClassList("recipe-chosen");
+            var panel = chosen.Put(UiKit.Div("recipe-panel"));
             var head = panel.Put(UiKit.Div("row"));
             _recipeIcon = head.Put(UiKit.ItemIcon(null, "icon-64"));
             var headText = head.Put(UiKit.Div("col", "grow"));
@@ -176,8 +179,8 @@ namespace Afterfall.Presentation.UI
             {
                 if (_recipe != null) Report(Gc.Session.Craft(_recipe));
             }, "btn--primary", "btn--disabled"));
-            right.Add(UiKit.Text("Queue", "subtitle"));
-            _queue = right.Put(UiKit.Div("col"));
+            chosen.Add(UiKit.Text("Queue", "subtitle"));
+            _queue = chosen.Put(UiKit.Div("col"));
         }
 
         /// <summary>Searches the recipe list for <paramref name="search"/> and selects <paramref name="recipeId"/> (the scripted tour).</summary>

@@ -38,7 +38,7 @@ namespace Afterfall.Presentation
                 yield return null;
                 longest = Mathf.Max(longest, Time.unscaledDeltaTime);
             }
-            Check(_boot.BackdropReady, $"The view behind the menu is ready after {Time.realtimeSinceStartup - began:0.0} s, its longest frame {longest * 1000f:0} ms");
+            Check(_boot.BackdropReady, $"The view behind the menu is ready after {Time.realtimeSinceStartup - began:0.0} s, its longest frame {longest * 1000f:0} ms: {_boot.BackdropView?.BackdropStages}");
             yield return Seconds(0.7f);
             yield return Capture("menu_fading_in");
             yield return Seconds(2.5f);
@@ -83,6 +83,7 @@ namespace Afterfall.Presentation
             yield return Seconds(0.15f);
             yield return Capture("menu_leaving");
             yield return RunsUntilPlaying(null);
+            yield return Seconds(0.45f);
             yield return Capture("menu_into_the_game");
             yield return Seconds(1.2f);
             CheckMenuGone(shown, home, runs);
@@ -192,7 +193,7 @@ namespace Afterfall.Presentation
             Hurt(WoundKind.Bite, "A bite on the right forearm. Bleeding.");
             s.Events.Publish(new Notification("Picked up 2 cloth.", Severity.Info));
             yield return Seconds(0.4f);
-            Hurt(WoundKind.Scratch, "A scratch on the right forearm.");
+            Hurt(WoundKind.Bite, "A bite on the right forearm. Bleeding.");
             s.Events.Publish(new Notification("Your bag is too heavy to run with.", Severity.Warning));
             s.Events.Publish(new Notification("Fighting has reached level 2.", Severity.Success));
             s.Events.Publish(new Notification("Picked up 1 nails.", Severity.Info));

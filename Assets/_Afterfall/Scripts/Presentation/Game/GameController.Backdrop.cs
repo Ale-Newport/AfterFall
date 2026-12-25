@@ -22,8 +22,8 @@ namespace Afterfall.Presentation
             /// <summary>Dusk after rain: the survivor on a corner, looking up the avenue at the lit windows.</summary>
             public static MenuView Dusk => new MenuView
             {
-                From = new Vector3(10.1f, 1.72f, -10.4f), To = new Vector3(8.7f, 1.98f, -9.3f), LookAt = new Vector3(-10f, 7.2f, 44f),
-                Survivor = new Vector2(9.1f, -5.4f), Yaw = -28f, FieldOfView = 50f, Hour = 19.35f, Rain = 0.4f
+                From = new Vector3(10.2f, 1.7f, -9.6f), To = new Vector3(9.4f, 1.9f, -8.7f), LookAt = new Vector3(-11.6f, 5.2f, 41.5f),
+                Survivor = new Vector2(9.5f, -4.5f), Yaw = -28f, FieldOfView = 50f, Hour = 19.5f, Rain = 0.7f
             };
         }
 
@@ -33,14 +33,20 @@ namespace Afterfall.Presentation
         /// <summary>How long the view may stay hidden waiting for its last buildings.</summary>
         private const float MenuPatience = 25f;
 
+        /// <summary>How far around the camera everything has to stand before the view is shown (m).</summary>
+        private const float MenuSight = 420f;
+
         /// <summary>True for the world behind the main menu, which nobody plays.</summary>
         public bool Backdrop { get; private set; }
 
         /// <summary>The menu's view is complete and can be shown.</summary>
         public bool BackdropReady { get; private set; }
 
+        /// <summary>What the view waited for, and when (the tour).</summary>
+        internal string BackdropStages { get; private set; } = "";
+
         private MenuView _menuView;
-        private float _drift;
+        private float _drift, _begun;
 
         internal static GameController CreateBackdrop(GameBootstrap app, GameSession session, MenuView view)
         {
@@ -49,6 +55,7 @@ namespace Afterfall.Presentation
             gc.Session = session;
             gc.Backdrop = true;
             gc._menuView = view;
+            gc._begun = Time.realtimeSinceStartup;
             gc.StartCoroutine(gc.BuildWorld());
             return gc;
         }
@@ -68,9 +75,9 @@ namespace Afterfall.Presentation
             Vec3 centre = NorthbridgeJunction.Centre;
             world.Player.Position = world.Layout.Ground(centre.X + view.Survivor.x, centre.Z + view.Survivor.y);
             world.Player.Yaw = view.Yaw;
-            if (world.Player.Inventory.AddUpTo("bag_field_pack", 1) > 0)
+            if (world.Player.Inventory.AddUpTo("bag_field_pack_army", 1) > 0)
                 for (int i = 0; i < world.Player.Inventory.SlotCount; i++)
-                    if (world.Player.Inventory.GetSlot(i).ItemId == "bag_field_pack") session.Wear(i);
+                    if (world.Player.Inventory.GetSlot(i).ItemId == "bag_field_pack_army") session.Wear(i);
             return session;
         }
 
@@ -96,17 +103,24 @@ namespace Afterfall.Presentation
             MoveMenuCamera(0f);
             Running = true;
 
-            // Shown once the streets are painted and no building has been added for a while.
-            float started = Time.realtimeSinceStartup, quiet = 0f;
+            // Shown once the city stands as far as the avenue can be followed. What is still missing beyond it is lost in the haze.
+            float started = Time.realtimeSinceStartup, quiet = 0f, waited = 0f;
+            BackdropStages = $"playing field after {started - _begun:0.0} s";
             int stood = -1;
-            while (quiet < 0.8f && Time.realtimeSinceStartup - started < MenuPatience)
+            string last = null;
+            while (quiet < 0.5f && waited < MenuPatience)
             {
                 yield return null;
-                int standing = Chunks.DetailedChunks + Chunks.SkylineChunks + Chunks.PropChunks + CityBuildings.BuiltFloors + TerrainTiles.AppliedTiles;
-                bool still = standing == stood && Streets.Settled && TerrainTiles.PaintingTiles == 0;
-                quiet = still ? quiet + Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
-                stood = standing;
+                waited = Time.realtimeSinceStartup - started;
+                Vector3 eye = CameraRig.Camera.transform.position.ToWorld();
+                string missing = !Chunks.CompleteAround(eye, MenuSight) ? "buildings" : !Streets.LaidAround(eye, MenuSight) ? "streets" :
+                    TerrainTiles.PaintingTiles > 0 ? "ground" : CityBuildings.BuiltFloors != stood ? "rooms" : null;
+                stood = CityBuildings.BuiltFloors;
+                quiet = missing == null ? quiet + Mathf.Min(Time.unscaledDeltaTime, 0.1f) : 0f;
+                if (missing != null && missing != last) BackdropStages += $", {missing} from {waited:0.0} s";
+                last = missing ?? last;
             }
+            BackdropStages += $", shown at {waited:0.0} s";
             _drift = 0f;
             BackdropReady = true;
         }

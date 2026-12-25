@@ -146,6 +146,28 @@ namespace Afterfall.Presentation.UI
         }
 
         /// <summary>A symbol element: a glyph icon, optionally with a text label underneath.</summary>
+        /// <summary>
+        /// Puts a name under its symbol, or over it where another name already stands, or a line further down where both are
+        /// taken. <paramref name="taken"/> collects the places in use.
+        /// </summary>
+        internal static void PlaceLabel(Label l, float x, float y, float size, List<Rect> taken)
+        {
+            const float line = 19f;
+            // The text is not measured before it is laid out; its length is near enough for this.
+            float w = l.text.Length * 7.4f + 10f;
+            for (int i = 0; i < 4; i++)
+            {
+                float top = i == 1 ? -size * 0.5f - line : size * 0.5f + (i > 1 ? i - 1 : 0) * line;
+                var r = new Rect(x - w * 0.5f, y + top, w, line);
+                bool free = true;
+                for (int k = 0; k < taken.Count && free; k++) free = !taken[k].Overlaps(r);
+                if (!free && i < 3) continue;
+                l.style.top = free ? top : size * 0.5f;
+                taken.Add(r);
+                return;
+            }
+        }
+
         public static VisualElement Make(MapSymbol s, float size, bool label)
         {
             var root = new VisualElement();

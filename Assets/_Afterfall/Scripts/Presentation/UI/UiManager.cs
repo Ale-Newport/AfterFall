@@ -164,6 +164,7 @@ namespace Afterfall.Presentation.UI
         public void ShowLoading(string text)
         {
             _loadingText.text = text;
+            if (_loading.style.display == DisplayStyle.None) NextTip();
             UiKit.Show(_loading, true);
         }
 

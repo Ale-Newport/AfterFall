@@ -105,7 +105,7 @@ namespace Afterfall.Presentation.UI
             bool beside = window.width <= 0f || !window.Overlaps(corner);
             float strip = window.width > 0f ? screen.yMax - window.yMax : 0f, foot = help ? 40f : 8f;
             int lines = Mathf.FloorToInt((strip - foot - 2f) / RowLine);
-            float vitals = Mathf.Clamp(window.width * 0.42f, 400f, 700f);
+            float vitals = Mathf.Clamp(window.width * 0.42f, 490f, 700f);
             _hud?.SetWindow(window, screen, strip >= VitalsRow + 6f, vitals);
             UiKit.SetClass(_toastColumn, "toasts--row", !beside && lines > 0);
             UiKit.SetClass(_toastColumn, "toasts--over", !beside && lines <= 0);

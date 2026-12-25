@@ -75,7 +75,6 @@ namespace Afterfall.Presentation.UI
             };
             _recipeList.itemsChosen += _ => _craftButton.Focus();
             _recipeList.AddToClassList("recipe-list");
-            _recipeList.style.height = 260;
             // Rows do not change places under the pointer.
             _recipeList.RegisterCallback<PointerEnterEvent>(_ => _overList = true);
             _recipeList.RegisterCallback<PointerLeaveEvent>(_ => _overList = false);

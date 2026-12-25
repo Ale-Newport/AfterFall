@@ -29,6 +29,7 @@ namespace Afterfall.Presentation.UI
         private readonly VisualElement _markerList;
         private readonly Toggle _reveal, _rotate;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
+        private readonly List<Rect> _taken = new List<Rect>();
         private float _cx, _cz, _mpp;
         private bool _dragging, _pressed;
         private int _button;
@@ -199,6 +200,7 @@ namespace Afterfall.Presentation.UI
             _symbols.Clear();
             MapSymbols.Collect(_gc, _gc.Maps.RevealAll, _found);
             bool labels = _mpp < 2.5f;
+            _taken.Clear();
             foreach (MapSymbol s in _found)
             {
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
@@ -206,6 +208,7 @@ namespace Afterfall.Presentation.UI
                 float iconSize = s.Kind == MapSymbolKind.Player ? 30f : s.Kind == MapSymbolKind.Poi ? 18f : s.Kind == MapSymbolKind.Survivor ? 12f : 24f;
                 bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Waypoint);
                 VisualElement e = MapSymbols.Make(s, iconSize, showLabel);
+                if (showLabel && e.childCount > 1) MapSymbols.PlaceLabel((Label)e[1], px, py, iconSize, _taken);
                 e.style.left = px;
                 e.style.top = py;
                 if (s.Kind == MapSymbolKind.Player) e[0].style.rotate = new Rotate(new Angle(s.Heading, AngleUnit.Degree));

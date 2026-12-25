@@ -49,6 +49,18 @@ namespace Afterfall.Presentation
         /// <summary>Whether every street in sight has been built.</summary>
         public bool Settled { get; private set; }
 
+        /// <summary>Whether the streets of every chunk within <paramref name="radius"/> of a world position are laid.</summary>
+        internal bool LaidAround(Vector3 world, float radius)
+        {
+            float size = WorldLayout.ChunkSize;
+            int last = _layout.ChunksAcross - 1;
+            for (int z = Mathf.Max(0, WorldLayout.ChunkOf(world.z - radius)); z <= Mathf.Min(last, WorldLayout.ChunkOf(world.z + radius)); z++)
+                for (int x = Mathf.Max(0, WorldLayout.ChunkOf(world.x - radius)); x <= Mathf.Min(last, WorldLayout.ChunkOf(world.x + radius)); x++)
+                    if (Distance(world, x * size, z * size, size) < radius &&
+                        (!_views.TryGetValue(ChunkContent.ChunkKey(x, z), out View v) || v.Pending != null || v.Ready != null)) return false;
+            return true;
+        }
+
         public void Initialize(GameController gc, WorldLayout layout, Transform root)
         {
             _gc = gc;
