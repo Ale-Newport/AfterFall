@@ -1,0 +1,90 @@
+# Audio
+
+Every sound is computed: there is not one recording in the repository. A recipe in the domain describes a sound, a worker thread renders it, and the presentation decides which sounds are heard, how loudly and through what.
+
+```
+Domain/Audio   SoundCatalogue (recipes) → SynthVoice (oscillators, noise, filters, resonances) → SoundBuffer
+               rules: MixRules, Occlusion, VoicePick, RoomAcoustics, FootstepRules, InfectedVoiceRules, AmbienceRules, TensionRules,
+                      EngineSoundRules, TyreRules, RadioStations, Musician, Speech
+Presentation   SoundBank (worker, clips) → AudioDirector (voices, buses, walls, room, pause) → AudioSource
+               layers: SoundPlace, FootstepAudio, InfectedVoices, AmbienceDirector, MusicDirector, RadioPlayer, CarVoices
+```
+
+The domain part has no reference to Unity, so the tests and `ArtPreview` render and measure the same samples the game plays.
+
+## Playing something
+- `Audio.PlayAt(name, position, volume)`: a one-shot in the world. A name with several versions gives a different one each time.
+- `Audio.Play2D(name, volume)`: in the player's ears, without distance or walls.
+- `Audio.Hold(name, transform, offset, volume)` and `Audio.Drop(ref voice)`: a loop that follows something. Set `Wanted`, `Pitch`, `Muffle` and `Doppler` on the `SoundVoice`; it moves to `Wanted` by itself. Give it back in `OnDestroy`.
+- `Audio.SetCaption(text, rank)`: a caption; one of a higher rank is not replaced by a lower one while it shows. Everything that tells of danger needs one. `Audio.Direction(position)` gives "behind", "to the left" and so on.
+
+Never add an `AudioSource` of your own: it would miss the sliders, the walls, the pause and the limit on voices. An unknown name is an error in the log, once.
+
+A noise the infected should hear is not a sound but `GameSession.EmitNoise`. The two belong together, but only the second changes the game.
+
+## Voices and buses
+- 24 one-shots at once. When all are busy the least important gives way: first by `Priority` of the recipe, then the one heard least, then the oldest. Loops that are held come on top. `ProjectSettings/AudioManager.asset` allows 48 real voices.
+- Seven buses (`SoundBus`), each with a slider in the settings: effects, voices, vehicles, ambience, music (the tension music), radio, interface. The master volume stays above them.
+- **Ducking** (`MixRules`): a shot takes 6 dB off the ambience for 0.4 s, a blast 14 dB off nearly everything for 2 s, and speech on the radio 5 dB off the music and 2.5 dB off the ambience and the car. A blast within 12 m leaves the ears ringing.
+- **Distance**: full volume up to a few metres, then as a real source loses it, fading to nothing at the recipe's `Reach`. Both the camera and the survivor's head count, whichever is nearer, so one's own steps are as loud as they are at the feet. Air takes the highs away first.
+- **Walls** (`Occlusion`): up to four lines a frame look from the ear to the voices. Behind a wall a sound loses 8 dB and everything above 900 Hz.
+- **Room** (`RoomAcoustics`): the reverberation follows from the size and finish of the room of the building's plan (Sabine's formula), from the houses around in a street, or from the wood or the mountains.
+- **Pause**: everything but the interface fades out in 0.18 s and stops where it is.
+- **Strategic view**: the ears stay with the survivor. Looking at a place from above lets nobody hear it.
+
+## Computing the clips
+`SoundBank` renders on one thread below normal priority. Short sounds are asked for at the start, the most common first; long beds, songs and speech when they are needed. The main thread copies at most 48,000 samples a frame. Clips computed on demand and engine loops are given back after 40 s without use. A one-shot that is not ready is not played late.
+
+## What is there
+| Bus | Clips |
+|---|---|
+| Effects | blows by surface, swings by weight, shots by calibre with their tail, casings, blasts, doors, breaking glass and wood, building, bells and alarms, devices, machines, fire; steps on 13 grounds with 5 versions each, a wet layer and broken glass; gear, landing |
+| Voices | five groans, breathing, snarls, growls, screams and blows of the infected, a crowd of them, screams and panic of people, the survivor's pain, breath and cough |
+| Vehicles | engines of four, six and one cylinder at 900, 2000, 3500 and 5200 rpm, each pulling and coasting; starter, failing starter, stalling; tyres rolling on asphalt, gravel, soft and wet ground; skids on hard and loose ground; wind, springs, crashes, horn, siren, car alarm, helicopter, train |
+| Ambience | beds of the wood by day, meadow, night, marsh, mountains, dry country, surf, the living and the empty city, a room; wind, storm, rain in the open, on a roof and on a car; thunder; crows, dogs, owls, gulls, metal, shots and sirens far away |
+| Music | four layers of tension that run together, two calm pieces |
+| Radio | twelve songs in four styles, static, tuning, the two tones before news, speech |
+| Interface | click, pick up, complete, level up, alert, warning |
+
+`SoundCatalogue.All` is the list; the file names tell where a recipe stands (`.Effects`, `.Voices`, `.Ground`, `.Transit`, `.Ambience`, `.Music`).
+
+## What decides what is heard
+- **Steps** (`FootstepAudio`) fall when a foot of the figure touches the ground, on what lies there: the floor of the room's finish, the collider's material, or the strongest layer of the terrain. Crouching is quieter and the pack rattles with its weight. What the infected hear is decided elsewhere and does not change.
+- **The infected** (`InfectedVoices`): the eight nearest have voices, each from where it stands and mostly with its own version. What they do is heard: breathing and groans while idle, growls while they search, snarls or, from a runner, screams while they chase. At most two begin within 0.3 s. From twelve within 80 m on, a murmur lies underneath. No sound is made up: a call always comes from one that is there.
+- **Places** (`AmbienceRules`): at most three beds. Birds and crickets keep quiet for 20 s after a shot or with five infected within 40 m. A city hums only while people live in it. Shots and sirens far away are heard only while a district is alive or falling.
+- **Tension** (`TensionRules`): the four layers come in with the danger the survivor can know of and leave slowly, with rests between. The slider at zero switches it off and changes nothing else.
+
+## Vehicles
+`CarVoices` holds the loops of one vehicle. At the wheel the engine is four of them, two speeds on either side of the true one, each pulling and coasting. Other running engines are one idling loop, and the six nearest cars of the traffic have one each.
+
+Rpm, load and slip come through one small interface:
+```csharp
+public interface IVehicleSound { float Rpm; float IdleRpm; float RedlineRpm; float Load; float Slip; }   // all read-only
+```
+`VehicleView.Heard` takes it. Until somebody sets it, `SpeedSound` guesses gears, rpm and load from the speed and the pedal, and the slip from the wheel colliders.
+
+`TyreMarks` draws rubber on dry asphalt and ruts in loose ground: one mesh of 640 pieces, the oldest used again, gone after 90 s. They darken the picture under them, so they need no light. Dust rises from loose dry ground and smoke from a full skid.
+
+## The radio
+**T** in a car turns the knob: off, then each station. *Next station* in the backpack does the same for a carried radio, which only its owner hears. A television plays the emergency station.
+
+| Station | What it sends |
+|---|---|
+| 87.9 County Emergency | the bulletins of the outbreak, the forecast, instructions; it has its own power |
+| 94.2 Kessel FM | songs and a presenter; from Crown Hill, silent once its mains fail |
+| 101.5 Harbour Talk | talk about what is happening; from Kesselmouth, likewise |
+| 106.8 The Quiet Hour | a survivor who begins to speak in the evenings, 30 hours after the city has fallen |
+
+A programme is a function of the time, the seed and the state of the coast (`RadioStations.Playing`). Switched off and on again, or after loading, it is where it would have been. Presenters leave two hours before their district falls and the machine plays on. The voice is a synthesised murmur with the rhythm of the words, not speech one can understand, so the words stand on the panel and in the captions.
+
+With the engine off the radio uses the battery (1.1 points a game hour) and stops at 3 %. The infected hear it at 14 m. Which station a car or the survivor's radio is on is saved.
+
+## Checking sounds without hearing them
+```
+dotnet run -c Release --project tools/dotnet/ArtPreview -- audio <outdir> [sheets | names…]
+```
+writes a WAV of every sound and `audio.txt` with what was measured: peak, DC offset, loudness (ITU-R BS.1770), A-weighted spectral centroid, attack, fall, flatness, and for loops the step at the seam. `sheets` draws spectrograms. Every recipe carries a `SoundShape`: the range its centroid, attack and fall must lie in. `AudioSynthTests` renders all of them and fails outside it.
+
+These ranges are typical values written down by hand for each kind of sound. They are not measurements of recordings, and a sound inside its range can still sound wrong. Only ears decide that.
+
+The tour scene `sound` (`tools/run-unity-checks.sh scene sound`) drives each case in the built game and checks which voices play, on which bus and with which caption.
