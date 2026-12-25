@@ -99,6 +99,7 @@ namespace Afterfall.Presentation.UI
             _loading.Add(UiKit.Text("Preparing the world", "muted"));
             UiKit.Show(_loading, false);
             _menuLayer.Add(_loading);
+            BuildCurtain();
             BuildNavigation();
         }
 
@@ -135,6 +136,7 @@ namespace Afterfall.Presentation.UI
         private void OnDestroy()
         {
             if (Current == this) Current = null;
+            if (_shade != null) Destroy(_shade);
         }
 
         public void ApplyScale(float scale)
@@ -165,7 +167,13 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_loading, true);
         }
 
-        public void HideLoading() => UiKit.Show(_loading, false);
+        /// <summary>The loading page goes at once; what it covered comes up out of the dark.</summary>
+        public void HideLoading()
+        {
+            if (_loading.style.display == DisplayStyle.None) return;
+            UiKit.Show(_loading, false);
+            DropCurtain();
+        }
 
         public void ShowMainMenu()
         {
@@ -174,6 +182,7 @@ namespace Afterfall.Presentation.UI
             _mainMenu = MenuScreens.MainMenu(this);
             _menuPage = false;
             _menuLayer.Insert(0, _mainMenu);
+            UpdateMenu();
         }
 
         public void HideMainMenu()
@@ -186,8 +195,9 @@ namespace Afterfall.Presentation.UI
         public void ReplaceMainMenuContent(VisualElement content)
         {
             if (_mainMenu == null) return;
-            _mainMenu.Clear();
+            _mainMenu[_mainMenu.childCount - 1].RemoveFromHierarchy();
             _mainMenu.Add(content);
+            _mainMenu.AddToClassList("menu-bg--page");
             _menuPage = true;
         }
 
@@ -308,6 +318,7 @@ namespace Afterfall.Presentation.UI
         {
             UpdateNavigation();
             UpdateMessages();
+            UpdateMenu();
             if (Game == null || Game.Session == null) return;
             _hud?.Refresh();
             _tactical?.Refresh();

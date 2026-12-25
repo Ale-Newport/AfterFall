@@ -25,7 +25,7 @@ namespace Afterfall.Presentation
 #if AFTERFALL_URP && UNITY_STANDALONE_OSX && !UNITY_EDITOR
         private void LateUpdate()
         {
-            _renderScale.Update(_game != null && _game.Running && Settings.AdaptiveScale && !FixedTourScale);
+            _renderScale.Update((_game != null ? _game.Running : BackdropReady) && Settings.AdaptiveScale && !FixedTourScale);
         }
 #endif
 
@@ -74,6 +74,7 @@ namespace Afterfall.Presentation
             if (!string.IsNullOrEmpty(error)) Ui.Toast("Content failed to load: " + error, Severity.Danger);
             AutoTour.TryAttach(this);
             ModelGallery.TryAttach(this);
+            RefreshBackdrop();
         }
 
         public static ContentDatabase LoadContent(out string error)
@@ -112,7 +113,7 @@ namespace Afterfall.Presentation
 
         private System.Collections.IEnumerator NewGameRoutine(DifficultyPreset preset, int seed, GameMode mode, int worldVersion, bool coast, bool legacyCoast, bool previousCity, NewGameSetup setup)
         {
-            yield return null; // let the loading screen render before the synchronous generation step
+            yield return LeaveMenu(); // the loading screen shows before the synchronous generation step
             GameSettings settings = GameSettings.FromPreset(preset);
             settings.Mode = mode;
             settings.WorldVersion = worldVersion;
@@ -146,7 +147,7 @@ namespace Afterfall.Presentation
 
         private System.Collections.IEnumerator LoadRoutine(string slot)
         {
-            yield return null;
+            yield return LeaveMenu();
             LoadResult result;
             try
             {
@@ -163,6 +164,7 @@ namespace Afterfall.Presentation
                 Ui.HideLoading();
                 Ui.ShowMainMenu();
                 Ui.Toast("Could not load: " + result.Error, Severity.Danger);
+                RefreshBackdrop();
                 yield break;
             }
             Saves.BeginRun(result.Session.World);
@@ -174,6 +176,7 @@ namespace Afterfall.Presentation
         {
             EndGame();
             Ui.ShowMainMenu();
+            RefreshBackdrop();
         }
 
         private void EndGame()
@@ -207,6 +210,7 @@ namespace Afterfall.Presentation
             Ui.ApplyScale(Settings.UiScale);
             AudioListener.volume = Settings.MasterVolume;
             if (_game != null && _game.CameraRig != null) _game.CameraRig.ApplySettings(Settings);
+            if (Ui.OnMainMenu) RefreshBackdrop();
         }
 
         public void Quit()
@@ -228,6 +232,8 @@ namespace Afterfall.Presentation
             // A new game or load can still be waiting for its first frame.
             StopAllCoroutines();
             if (_game != null) _game.FinishBackgroundWork();
+            FinishMenuWorld();
+            if (_backdrop != null) _backdrop.FinishBackgroundWork();
             try
             {
                 Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup(), LeafMaterial.FinishWarmup())
@@ -243,6 +249,7 @@ namespace Afterfall.Presentation
 #endif
             FinishBackgroundWork();
             if (_game != null) Destroy(_game.gameObject);
+            if (_backdrop != null) Destroy(_backdrop.gameObject);
             if (Ui != null) Destroy(Ui.gameObject);
             Input?.Dispose();
         }

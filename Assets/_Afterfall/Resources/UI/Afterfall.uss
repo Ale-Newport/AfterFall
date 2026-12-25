@@ -305,8 +305,35 @@
 .toast--Danger { border-left-color: rgb(235, 80, 70); background-color: rgba(60, 16, 14, 0.94); }
 
 /* Main menu */
-.menu-bg { background-color: rgb(14, 15, 13); align-items: center; justify-content: center; }
+.menu-bg {
+    background-color: rgb(14, 15, 13); align-items: center; justify-content: center;
+    transition-property: background-color; transition-duration: 1.8s; transition-timing-function: ease-in-out;
+}
+/* The view of the world is ready behind the menu: the dark page fades away from it. */
+.menu-bg--alive { background-color: rgba(14, 15, 13, 0); }
+.menu-bg--behind > .menu-home { visibility: hidden; }
+.menu-shade { display: none; }
+.menu-bg--side > .menu-shade { display: flex; }
+.menu-bg--side.menu-bg--page > .menu-shade { background-color: rgba(8, 9, 10, 0.5); }
+.menu-home { align-items: center; }
+.menu-footer { margin-top: 30px; }
+.menu-bg--side { align-items: flex-start; }
+.menu-bg--side.menu-bg--page { align-items: center; }
+.menu-bg--side > .menu-home { align-items: flex-start; margin-left: 6.5%; }
+.menu-bg--side > .menu-home > .muted { margin-left: 18px; }
+.menu-bg--side > .menu-home > .menu-btn {
+    background-color: rgba(0, 0, 0, 0); border-width: 0 0 0 3px; border-color: rgba(230, 190, 100, 0); border-radius: 0;
+    margin: 2px 0; padding: 6px 15px; height: 46px; font-size: 24px; color: rgb(226, 220, 204); -unity-text-align: middle-left;
+    transition-property: background-color, border-color, padding-left; transition-duration: 0.14s;
+}
+.menu-bg--side > .menu-home > .menu-btn:hover, .menu-bg--side > .menu-home > .menu-btn:focus {
+    background-color: rgba(120, 98, 52, 0.34); border-color: rgb(236, 198, 110); color: rgb(255, 246, 222); padding-left: 22px;
+}
+.menu-bg--side > .menu-home > .menu-btn:active { background-color: rgba(150, 118, 56, 0.55); }
+.menu-bg--side > .menu-home > .btn--primary { color: rgb(244, 208, 122); -unity-font-style: bold; }
 .logo { font-size: 72px; -unity-font-style: bold; color: rgb(232, 196, 110); letter-spacing: 12px; }
+.menu-bg--side .logo { font-size: 84px; margin-left: 14px; letter-spacing: 14px; text-shadow: 0 3px 14px rgba(0, 0, 0, 0.75); }
+.menu-bg--side .tagline { font-size: 21px; margin-left: 18px; margin-bottom: 38px; color: rgb(206, 198, 176); text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9); }
 .tagline { font-size: 20px; color: rgb(170, 162, 140); margin-bottom: 30px; }
 
 .list-item { flex-direction: row; align-items: center; padding: 4px 6px; border-bottom-width: 1px; border-bottom-color: rgba(90, 86, 72, 0.45); }
@@ -345,6 +372,7 @@
 .death { background-color: rgba(30, 0, 0, 0.7); align-items: center; justify-content: center; }
 .death-title { font-size: 64px; -unity-font-style: bold; color: rgb(220, 70, 60); }
 .loading { background-color: rgb(12, 13, 12); align-items: center; justify-content: center; }
+.curtain { background-color: rgb(12, 13, 12); }
 
 .tooltip {
     position: absolute; max-width: 360px; white-space: normal; font-size: 14px;

@@ -11,6 +11,8 @@ namespace Afterfall.Presentation.UI
         {
             var pad = _body.Put(new Slider("Controller sensitivity", 0.2f, 3f) { fill = true, value = s.PadSensitivity });
             pad.RegisterValueChangedCallback(e => { s.PadSensitivity = e.newValue; Apply(); });
+            var menu = _body.Put(new Toggle("Living main menu (a street of the game's world behind it)") { value = s.LivingMenu });
+            menu.RegisterValueChangedCallback(e => { s.LivingMenu = e.newValue; Apply(); });
         }
 
         private void BuildBindings()

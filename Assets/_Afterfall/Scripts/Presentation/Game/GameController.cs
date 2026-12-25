@@ -77,7 +77,7 @@ namespace Afterfall.Presentation
         public string CurrentPrompt { get; private set; }
 
         public bool IsDead => Session.Player.Vitals.IsDead;
-        public bool GameplayInputActive => Running && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
+        public bool GameplayInputActive => Running && !Backdrop && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
         public bool LookInputActive => GameplayInputActive;
         public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen && !Ui.Typing;
         public bool PlacementInputActive => Running && Build.IsPlacing && !Ui.AnyWindowOpen && !IsDead;
@@ -96,7 +96,7 @@ namespace Afterfall.Presentation
 
         private IEnumerator BuildWorld()
         {
-            Ui.ShowLoading("Shaping the land…");
+            ShowProgress("Shaping the land…");
             yield return null;
             ProceduralTextures.PrewarmCatalogue();
             _worldRoot = new GameObject("World").transform;
@@ -116,7 +116,7 @@ namespace Afterfall.Presentation
             WorldBuilder.BuildWater(Session.World.Layout, _worldRoot);
             WorldBuilder.BuildBoundary(Session.World.Layout, _worldRoot);
             yield return null;
-            Ui.ShowLoading("Raising ruins…");
+            ShowProgress("Raising ruins…");
             yield return null;
             if (Session.World.Layout.IsChunked)
             {
@@ -135,10 +135,10 @@ namespace Afterfall.Presentation
                 DayNightCycle.FogScale = 1f;
             }
             yield return null;
-            Ui.ShowLoading("Growing the forest…");
+            ShowProgress("Growing the forest…");
             yield return null;
 
-            Maps = new Afterfall.Presentation.UI.MapTextures(Session.World);
+            if (!Backdrop) Maps = new Afterfall.Presentation.UI.MapTextures(Session.World);
             Sync = new GameObject("Entities").AddComponent<WorldSync>();
             Sync.transform.SetParent(_worldRoot, false);
             Sync.Initialize(this);
@@ -169,6 +169,11 @@ namespace Afterfall.Presentation
             }
             gameObject.AddComponent<DayNightCycle>().Initialize(this);
             gameObject.AddComponent<WeatherView>().Initialize(this);
+            if (Backdrop)
+            {
+                yield return OpenBackdrop();
+                yield break;
+            }
             Build = gameObject.AddComponent<BuildController>();
             Build.Initialize(this);
             Tactical = new GameObject("Tactical").AddComponent<TacticalController>();
@@ -456,6 +461,11 @@ namespace Afterfall.Presentation
         {
             if (!Running) return;
             if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
+            if (Backdrop)
+            {
+                UpdateBackdrop();
+                return;
+            }
             if (!Travelling && !Respawning && !SleepKeys()) HandleGlobalInput();
             UpdateInputMaps();
             Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking || TacticalPaused;

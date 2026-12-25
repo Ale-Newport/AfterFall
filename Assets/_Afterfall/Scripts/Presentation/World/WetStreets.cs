@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
         private RainSplashes _splashes;
         private double _last;
         private float _age;
-        private bool _built, _cabin;
+        private bool _built, _cabin, _held;
         private IDisposable _raised, _razed;
 
         /// <summary>0 dry .. 1 soaked, as the shaders see it.</summary>
@@ -49,13 +49,21 @@ namespace Afterfall.Presentation
             Publish(_gc.Session.WeatherNow.Rain);
         }
 
+        /// <summary>Keeps the ground as wet as this much rain leaves it, without any rain (the view behind the main menu).</summary>
+        internal void Hold(float rain)
+        {
+            _held = true;
+            _ground.Settle(rain);
+            Publish(0f);
+        }
+
         private void LateUpdate()
         {
             if (_gc == null || !_gc.Running || _gc.CameraRig == null || _gc.CameraRig.Camera == null) return;
             SimulationClock clock = _gc.Session.World.Clock;
             float rain = _gc.Session.WeatherNow.Rain, passed = (float)(clock.ElapsedSeconds - _last);
             _last = clock.ElapsedSeconds;
-            _ground.Step(passed, rain, clock.Daylight01);
+            if (!_held) _ground.Step(passed, rain, clock.Daylight01);
             Publish(rain);
             if (_ground.Film <= 0f) return;
 

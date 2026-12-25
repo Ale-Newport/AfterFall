@@ -15,14 +15,14 @@ namespace Afterfall.Presentation.UI
         public static VisualElement MainMenu(UiManager ui)
         {
             var root = UiKit.Div("layer", "menu-bg");
+            root.Add(ui.MenuShade());
             root.Add(Home(ui));
             return root;
         }
 
         private static VisualElement Home(UiManager ui)
         {
-            var col = UiKit.Div("col");
-            col.style.alignItems = Align.Center;
+            var col = UiKit.Div("col", "menu-home");
             col.Add(UiKit.Text("AFTERFALL", "logo"));
             col.Add(UiKit.Text("From Survival to Civilization", "tagline"));
             AddContinue(col, ui);
@@ -32,7 +32,7 @@ namespace Afterfall.Presentation.UI
             col.Add(UiKit.Btn("Controls", () => ui.OpenHelp(), "menu-btn"));
             col.Add(UiKit.Btn("Quit", () => ui.App.Quit(), "menu-btn"));
             var footer = col.Put(UiKit.Text($"Prototype {Afterfall.Persistence.SaveSerializer.GameVersion} · Unity {Application.unityVersion}", "muted"));
-            footer.style.marginTop = 30;
+            footer.AddToClassList("menu-footer");
             return col;
         }
 
