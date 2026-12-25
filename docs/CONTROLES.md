@@ -22,6 +22,12 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Barra rápida | 1 – 8 | Equipa el objeto de la ranura | No |
 | Soltar objeto | Q | | No |
 | Demoler / romper ventanilla | X (mantener) | Quita una estructura tuya; en un vehículo cerrado, rompe una ventanilla (hace ruido) | No |
+| Desmontar muebles | X (mantener) | Ante un mueble de madera, con un martillo, una palanca o un hacha en la mochila: tablas y clavos, y lo que hubiera dentro queda en el suelo | No |
+| Forzar una puerta cerrada | X (mantener) | Con una palanca, la abre haciendo cuña; sin ella, un golpe de hombro cada segundo más o menos (ruidoso, cansa y rara vez funciona). El botón izquierdo con un hacha o una maza derriba la puerta. La cerradura queda rota para siempre y puede saltar una alarma | No |
+| Quitar las tablas de una puerta | X (mantener) | Con una palanca o un martillo; la mitad de las tablas se aprovechan | No |
+| Tapiar una puerta | F (mantener) | Ante cualquier puerta cerrada, con un martillo, una tabla y clavos; hasta cuatro tablas | No |
+| Silenciar una alarma | E (mantener) | En su panel, junto a la puerta; sin ruido con un destornillador, con ruido con algo pesado | No |
+| Todo lo que está al alcance | G | Una sola ventana con todos los contenedores de alrededor y lo que hay en el suelo; G otra vez la cierra | No |
 | Girar plano / ventana del vehículo / recargar | R | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla | No |
 | Luz que llevas | L | Enciende y apaga una linterna, un farol o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero | No |
 | Segunda acción de una parte del vehículo | F | Cerrar una puerta, subir la compuerta, sacar combustible a un bidón | No |
@@ -49,7 +55,9 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 |---|---|---|---|
 | Menú de pausa | Esc | También cierra cualquier ventana | No |
 | Ayuda y controles | F1 | | No |
-| Mochila y fabricación | I | | No |
+| Mochila y fabricación | I | Clic derecho en una receta para dejarla arriba; "Recipes with this" en un objeto muestra para qué sirve | No |
+| Diario | J | Qué hacer ahora y qué enseña; la línea sobre las constantes vitales se puede quitar aquí o en Ajustes | No |
+| Mover una pila en la ventana de un contenedor | Clic izquierdo | Con Mayús, la mitad. Si saquear lleva tiempo, la pila espera su turno; otro clic la deja donde está. Alejarse, recibir daño o cerrar la ventana lo detiene, y no se pierde nada | No |
 | Menú de construcción | B | | No |
 | Vista estratégica | Tab | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
 | Mapa del mundo | M | Clic izquierdo punto de destino, clic derecho marcador, arrastrar para mover, rueda zoom | No |

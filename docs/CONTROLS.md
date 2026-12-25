@@ -22,6 +22,12 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 | Hotbar | 1 – 8 | Equip the slot's item | No |
 | Drop held item | Q | | No |
 | Demolish / smash window | X (hold) | Removes your structure; at a locked vehicle, smashes a window (loud) | No |
+| Take furniture apart | X (hold) | At wooden furniture, with a hammer, a crowbar or an axe in the backpack: planks and nails, and what was in it lands on the floor | No |
+| Force a locked door | X (hold) | With a crowbar: prises it open; without: a shoulder charge every second or so (loud, tiring, seldom works). Left mouse with an axe or a sledgehammer breaks the door down. The lock is broken for good, and an alarm may go off | No |
+| Take planks off a door | X (hold) | With a crowbar or a hammer; half the planks are still good | No |
+| Board up a door | F (hold) | At any closed door, with a hammer, a plank and nails; up to four planks | No |
+| Silence an alarm | E (hold) | At its panel beside the door; quiet with a screwdriver, loud with something heavy | No |
+| Everything within reach | G | One window for every container around you and what lies on the ground; G again closes it | No |
 | Rotate blueprint / vehicle window / reload | R | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam | No |
 | Carried light | L | A torch, lantern or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter | No |
 | Vehicle part's second action | F | Close a door, raise a tailgate, siphon fuel into a jerrycan | No |
@@ -49,7 +55,9 @@ Every keyboard and mouse binding below can be changed in **Settings → Key bind
 |---|---|---|---|
 | Pause menu | Esc | Also closes any window | No |
 | Help and controls | F1 | | No |
-| Backpack and crafting | I | | No |
+| Backpack and crafting | I | Right-click a recipe to keep it at the top; "Recipes with this" on an item lists what it goes into | No |
+| Journal | J | What to do next and what it teaches; the line above the vitals can be turned off here or in Settings | No |
+| Move a stack in a container window | Left click | Shift-click moves half. When looting takes time the stack waits its turn; click it again to leave it. Walking away, being hurt or closing the window stops, and nothing is lost | No |
 | Construction menu | B | | No |
 | Strategic view | Tab | W A S D pan, Q / E rotate, wheel zoom, left click select, right click command, middle drag pan, Shift fast pan, R rotate blueprint | No |
 | World map | M | Left click waypoint, right click marker, drag to pan, wheel zoom | No |
