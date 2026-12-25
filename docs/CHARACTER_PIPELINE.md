@@ -60,7 +60,7 @@ Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, 
 - `CharacterModels.Enabled = false` (or missing assets) falls back to the procedural bodies everywhere.
 
 - `CharacterModels.Instantiate` adds a `LODGroup`: full parts until the model is 11 % of the screen high, the `_lod1` parts (no shadows) down to 0.6 %, then nothing.
-- `CharacterFace` blinks every 2–6 s and mixes the expressions: survivors smile now and then and wince when hit, the infected snarl, groan and gape when they lunge, the dead close their eyes. Only faces on screen are updated.
+- `CharacterFace` blinks every 2–6 s and mixes the expressions: survivors smile now and then and wince when hit, the infected snarl, groan and gape when they lunge, the dead close their eyes. Only faces on screen are updated, except that a body that has come to rest gets its last look whether it is seen or not.
 - **Motion capture**: `GaitClips` holds seven clips from the CMU database, converted by `tools/mocap/convert_cmu.py` into the procedural rig's own pose parameters (pelvis bob, sway and swing, chest and head swing, upper arms and elbows, ankle targets for the leg IK, foot pitch), scaled to the rig's legs:
   - **walk and run** (subject 35): one gait cycle each in a frame moving with the body, played by distance travelled (captured strides of 1.37 m and 2.22 m), mixed between 2 and 3.6 m/s and faded in above 0.2 m/s. At faster running speeds the [flight portion](ANIMATION.md) covers more distance per cycle.
   - **creeping walk** (subject 77, 0.83 m per cycle) for moving while crouched: its steps and arms at the rig's crouch height and forward lean;
