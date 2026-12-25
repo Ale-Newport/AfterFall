@@ -22,11 +22,11 @@ namespace Afterfall.Presentation
         private static readonly int MapsId = Shader.PropertyToID("_RoomLight"), CountId = Shader.PropertyToID("_RoomCount"), PlaceId = Shader.PropertyToID("_RoomPlace"),
             ShapeId = Shader.PropertyToID("_RoomShape"), StoreysId = Shader.PropertyToID("_RoomStoreys"), LampsId = Shader.PropertyToID("_RoomLamps");
 
-        /// <summary>A building near the survivor and the storeys of it that stand.</summary>
+        /// <summary>A building near the survivor and the storeys of it to light.</summary>
         internal struct Candidate
         {
             public PlacedPlan Placed;
-            public int From, To;
+            public LitStoreys Lit;
             public float Distance;
         }
 
@@ -44,6 +44,9 @@ namespace Afterfall.Presentation
         {
             public PlacedPlan Placed;
             public readonly Storey[] Storeys = { new Storey(), new Storey(), new Storey() };
+
+            /// <summary>Worked out for a survivor who is on the way there, and not shown: each will take the place of the storey with the same remainder.</summary>
+            public readonly Storey[] Next = { new Storey(), new Storey(), new Storey() };
             public float Burning;
             public bool Kept;
         }
@@ -76,6 +79,7 @@ namespace Afterfall.Presentation
             h.Placed = null;
             h.Burning = 0f;
             foreach (Storey s in h.Storeys) Clear(s);
+            foreach (Storey s in h.Next) Clear(s);
         }
 
         private static void Clear(Storey s)
@@ -92,17 +96,28 @@ namespace Afterfall.Presentation
         internal static void Update(GameController gc, float dt)
         {
             _next -= dt;
-            if (_next <= 0f)
-            {
-                _next = 0.3f;
-                Near.Clear();
-                if (gc.CityBuildings != null) gc.CityBuildings.Lit(Near, Reach);
-                RefittablePlan.Lit(Near, gc.Player.transform.position, Reach);
-                Choose(Near, gc);
-            }
+            if (_next <= 0f) Look(gc);
             Show();
             Publish();
             Adapt(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position, Mathf.InverseLerp(1f, 0.15f, gc.Session.World.Clock.Daylight01), dt);
+        }
+
+        /// <summary>Looks round for the storeys to light. A few times a second, and at once when a lift sets off.</summary>
+        internal static void Look(GameController gc)
+        {
+            _next = 0.3f;
+            Near.Clear();
+            if (gc.CityBuildings != null) gc.CityBuildings.Lit(Near, Reach);
+            RefittablePlan.Lit(Near, gc.Player.transform.position, Reach);
+            Choose(Near, gc);
+        }
+
+        /// <summary>The survivor has stepped out on another storey: the light worked out for it on the way is there in the same frame.</summary>
+        internal static void Arrive(GameController gc)
+        {
+            Look(gc);
+            while (Show()) { }
+            Publish();
         }
 
         /// <summary>Takes the nearest buildings and has their storeys worked out (at once without a game).</summary>
@@ -120,22 +135,36 @@ namespace Afterfall.Presentation
                 Candidate c = near[i];
                 House house = Array.Find(Held, h => h.Placed == c.Placed) ?? Array.Find(Held, h => h.Placed == null);
                 house.Placed = c.Placed;
-                for (int f = c.From; f <= c.To; f++)
+                for (int f = c.Lit.From; f <= c.Lit.To; f++)
                 {
-                    Storey s = house.Storeys[f % Storeys];
-                    if (s.Floor != f)
+                    int n = f % Storeys;
+                    Storey shown = house.Storeys[n], next = house.Next[n];
+                    if (shown.Floor != f && next.Floor == f)
                     {
-                        Clear(s);
-                        s.Floor = f;
-                        s.Fittings = RoomLight.Lamps(c.Placed.Plan, f);
-                        s.Strength = new float[s.Fittings.Count];
-                        s.Warmth = new float[s.Fittings.Count];
-                        RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth);
-                        Start(gc, c.Placed.Plan, s);
+                        Clear(shown);
+                        house.Storeys[n] = next;
+                        house.Next[n] = shown;
                     }
-                    else if (s.Work == null && RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth)) Start(gc, c.Placed.Plan, s);
+                    Want(gc, c.Placed.Plan, house.Storeys[n], f);
                 }
+                for (int f = c.Lit.NextFrom; f <= c.Lit.NextTo; f++)
+                    if (house.Storeys[f % Storeys].Floor != f) Want(gc, c.Placed.Plan, house.Next[f % Storeys], f);
             }
+        }
+
+        private static void Want(GameController gc, BuildingPlan plan, Storey s, int floor)
+        {
+            if (s.Floor != floor)
+            {
+                Clear(s);
+                s.Floor = floor;
+                s.Fittings = RoomLight.Lamps(plan, floor);
+                s.Strength = new float[s.Fittings.Count];
+                s.Warmth = new float[s.Fittings.Count];
+                RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth);
+                Start(gc, plan, s);
+            }
+            else if (s.Work == null && RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth)) Start(gc, plan, s);
         }
 
         // The daylight of a storey never changes: only its lamps are worked out again.

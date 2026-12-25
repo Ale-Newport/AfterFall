@@ -103,16 +103,23 @@ namespace Afterfall.Presentation
             return null;
         }
 
-        /// <summary>The buildings near the survivor with the storeys that stand, for the light in their rooms.</summary>
+        /// <summary>
+        /// The buildings near the survivor with the storeys that stand, for the light in their rooms. While a lift gets another
+        /// storey ready the survivor still sees the old one.
+        /// </summary>
         internal void Lit(List<RoomLighting.Candidate> near, float reach)
         {
             Vector3 me = _gc.Player.transform.position.ToWorld();
+            Vec3 feet = _gc.Player.transform.position.ToSim();
             foreach (Entry e in _entries.Values)
             {
                 if (e.Placed == null || e.Leaving || (e.Floors.Count == 0 && e.Building < 0)) continue;
                 float distance = Distance(me, e.Block);
                 if (distance > reach) continue;
-                near.Add(new RoomLighting.Candidate { Placed = e.Placed, From = e.WantFrom, To = Mathf.Min(e.WantTo, e.WantFrom + 2), Distance = distance });
+                LitStoreys lit = e.Ride >= 0 && e.Placed.ToPlan(feet, out _, out _, out int standing)
+                    ? LitStoreys.Riding(e.Placed.Plan.Floors, standing, e.Ride)
+                    : new LitStoreys(e.WantFrom, Mathf.Min(e.WantTo, e.WantFrom + 2));
+                near.Add(new RoomLighting.Candidate { Placed = e.Placed, Lit = lit, Distance = distance });
             }
         }
 
@@ -538,6 +545,7 @@ namespace Afterfall.Presentation
             e.Ride = floor;
             e.WantFrom = Mathf.Max(0, floor - 1);
             e.WantTo = Mathf.Min(plan.Floors - 1, floor + 1);
+            RoomLighting.Look(_gc);
             float until = Time.realtimeSinceStartup + 10f;
             while (!e.Floors.ContainsKey(floor) && Time.realtimeSinceStartup < until && e.Root != null)
             {
@@ -557,6 +565,9 @@ namespace Afterfall.Presentation
             Physics.SyncTransforms();
             _gc.Player.Teleport(target);
             _gc.Session.ReportPlayerTransform(target.ToSim(), _gc.Session.Player.Yaw, new PlayerActivity());
+            // The eye comes along at once: on a flight through the storeys between, which have no light, it would open and shut.
+            _gc.CameraRig.Settle();
+            RoomLighting.Arrive(_gc);
             _gc.Audio?.Play2D("click", 0.6f);
             _gc.Toast(floor == 0 ? $"{plan.Name}: ground floor." : $"{plan.Name}: floor {floor}.", Afterfall.Domain.Events.Severity.Info);
             // From here the survivor's own floor decides what is built.
