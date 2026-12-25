@@ -459,10 +459,9 @@ namespace Afterfall.Tests.PlayMode
                         var group = root.GetComponentInChildren<LODGroup>();
                         Assert.IsNotNull(group);
                         var levels = group.GetLODs();
-                        Assert.AreEqual(2, levels.Length);
-                        var high = levels[0].renderers.Single().GetComponent<MeshFilter>().sharedMesh;
-                        var low = levels[1].renderers.Single().GetComponent<MeshFilter>().sharedMesh;
-                        Assert.Less(low.triangles.Length, high.triangles.Length);
+                        Assert.AreEqual(species == "birch" ? 3 : 2, levels.Length);
+                        int[] triangles = levels.Select(l => l.renderers.Single().GetComponent<MeshFilter>().sharedMesh.triangles.Length).ToArray();
+                        for (int i = 1; i < triangles.Length; i++) Assert.Less(triangles[i], triangles[i - 1], $"{species} {variant}, level {i}");
                         Assert.IsNotNull(root.GetComponentInChildren<CapsuleCollider>());
                     }
                     finally { Object.DestroyImmediate(root); }
