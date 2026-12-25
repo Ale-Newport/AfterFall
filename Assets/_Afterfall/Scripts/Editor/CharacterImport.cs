@@ -11,7 +11,7 @@ namespace Afterfall.EditorTools
     {
         private const string Folder = "Assets/_Afterfall/Resources/Characters/";
 
-        public override uint GetVersion() => 2;
+        public override uint GetVersion() => 3;
 
         private void OnPreprocessModel()
         {
@@ -22,7 +22,9 @@ namespace Afterfall.EditorTools
             m.importCameras = false;
             m.importLights = false;
             m.importVisibility = false;
-            m.importBlendShapes = false;
+            // The faces (CharacterFace): blinking, snarls, screams and the shut eyes of the dead.
+            m.importBlendShapes = true;
+            m.importBlendShapeNormals = ModelImporterNormals.None;
             m.importAnimation = false;
             m.animationType = ModelImporterAnimationType.Generic;
             m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
