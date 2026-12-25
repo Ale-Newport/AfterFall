@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
@@ -103,6 +104,53 @@ namespace Afterfall.Tests.EditMode
             Assert.GreaterOrEqual(g.Traffic.People.Count, afraid);
             TestSupport.Run(g, 2);
             Assert.IsTrue(OutbreakTests.Reload(g).World.Outbreak.Started);
+        }
+
+        [Test]
+        public void ACrowdIsSeenFromFarDownTheStreetButNotAStray()
+        {
+            GameSession g = City(out StreetTraffic.District area, OutbreakMode.Off);
+            Vec3 at = g.World.Layout.Ground(area.Position.X, area.Position.Z);
+            int crowds = 0;
+            for (int bearing = 0; bearing < 360; bearing += 15)
+            {
+                Vec3 there = at + new Vec3((float)Math.Sin(bearing * Math.PI / 180), 0, (float)Math.Cos(bearing * Math.PI / 180)) * 38;
+                for (int i = 0; i < 8; i++)
+                {
+                    g.Zombies.Spawn(g.World.Layout.Ground(there.X + i % 3 * 2 - 2, there.Z + i / 3 * 2 - 2), "wanderer", DeterministicRandom.Derive(i, "test"));
+                    if (i > 0) continue;
+                    g.Traffic.Panic(0);
+                    Assert.IsFalse(g.Traffic.Frightens(at, out _), "One of them that far off");
+                }
+                g.Traffic.Panic(0);
+                if (g.Traffic.Frightens(at, out Vec3 from))
+                {
+                    crowds++;
+                    Assert.Less(Vec3.DistanceXZ(from, there), 5);
+                    Assert.IsTrue(g.Traffic.Unsafe(at), "Whoever sees them from a door stays behind it");
+                }
+                g.World.Zombies.Clear();
+                g.World.Outbreak.People.Clear();
+            }
+            Assert.That(crowds, Is.InRange(2, 23), "Down the open streets, not through the houses");
+        }
+
+        [Test]
+        public void NobodyDrivesIntoAFallenDistrict()
+        {
+            GameSession g = City(out _);
+            List<OutbreakTimeline.Place> falling = g.Outbreak.Places.Where(p => !p.HoldsOut).OrderBy(p => p.FallsAt).ToList();
+            g.World.Clock.Advance(g.Outbreak.TimeOf(falling[falling.Count / 2].FallsAt + OutbreakTimeline.FallingHours + .5) - g.Now);
+            g.World.Outbreak.Settled = false;
+            TestSupport.Run(g, 1);
+            int driving = 0;
+            foreach (StreetTraffic.Car car in g.Traffic.LocalCars.Concat(g.Traffic.Cars).Where(c => c.OnDuty))
+            {
+                driving++;
+                for (double t = 0; t < car.Route.Period; t += 6)
+                    Assert.AreNotEqual(DistrictStage.Fallen, g.Outbreak.StageAt(car.Route.Sample(t, out _, out _), g.Now), car.Vehicle.SeedKey);
+            }
+            Assert.Greater(driving, 10, "The districts that still stand have their traffic");
         }
 
         [Test]

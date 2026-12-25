@@ -17,9 +17,9 @@ Stages are functions of the seed, the pace and the clock. They are not saved, sl
 ## People and drivers
 `StreetTraffic.Panic` runs four times a second for the crossings around the survivor, in every game on the coast, with or without an outbreak. The rule:
 
-- A walker takes fright at an infected within 16 m (28 m when it is hunting) that no building hides, at a shot, a blast or a scream within one and a half times its radius, at an alarm within 30 m, and at others who run within 20 m. Engines, horns and footsteps frighten nobody.
+- A walker takes fright at an infected within 16 m (28 m when it is hunting, 45 m when six or more come together) that no building hides, at a shot, a blast or a scream within one and a half times its radius, at an alarm within 30 m, and at others who run within 20 m. Engines, horns and footsteps frighten nobody.
 - They freeze for about a second, then take the nearest door within 45 m that does not lie towards the danger (`StreetMap`: the real doors of the houses, beside each stair), or run along the street, or over open ground, or cower where they are.
-- They stay inside until it has been quiet for one to two minutes, and then walk back to their crossing. Quiet means no such noise, no infected within 12 m of the door, and none within 30 m that has a clear way to it.
+- They stay inside until it has been quiet for one to two minutes, and then walk back to their crossing. Quiet means no such noise, no infected within 12 m of the door, and none within 30 m (a crowd: 52 m) that has a clear way to it.
 - Whoever the infected reach goes down, and gets up 12 to 25 seconds later as an infected in the same clothes (`ZombieState.Look`), however far off the survivor is; at most six such are about at a time. They stay down where the infection is off in the game's settings, in water and close to the survivor's base.
 
 `StreetTraffic` is the `IPreySource` behind `ZombieSystem.Crowd`.
@@ -28,7 +28,7 @@ Drivers steer around what stands in their lane, sound the horn (one of them ever
 
 The people with names, who can be talked to and invited (`ColonySystem.Fear.cs`), follow the same rule. While they are afraid, talking to them gives a line that fits and no invitation. Behind a door they cannot be seen or caught; they answer through it once, and come out 45 to 75 seconds after the last alarm, or three seconds after the survivor has come to them and nothing is about. The infected can catch them out of doors like anybody else: the survivor is told who it was, and they get up again in their own clothes. Members of the settlement keep to their own rules: they flee, fall, and can be saved. Once their district is falling the people with names keep to a doorway (`ColonySystem.Outbreak.cs`).
 
-`StreetTraffic.Duty` thins cars and walkers by the hour and by the stage. Beyond 230 m they come and go; nearer, a walker goes to a door and a driver parks, so nobody vanishes in view.
+`StreetTraffic.Duty` thins cars and walkers by the hour and by the stage. Beyond 230 m they come and go; nearer, a walker goes to a door and a driver parks, so nobody vanishes in view. A driver goes by whichever district of the round falls first, so nobody drives into a fallen street. The people with names who stay behind in one keep to a doorway each.
 
 Buses, trains, ferries and flights stop two hours before the first of their two ends falls. The timetable names the last departure, and afterwards when it left.
 

@@ -12,6 +12,8 @@ namespace Afterfall.Domain.Colony
         /// <summary>The timeline of the fall; null in a game without one, where people keep their own stories.</summary>
         public OutbreakTimeline Outbreak { get; set; }
 
+        private readonly List<Vec3> _kept = new List<Vec3>();
+
         /// <summary>Market traders shut up shop at this hour once their district is uneasy.</summary>
         public const double MarketCloses = 16;
 
@@ -75,7 +77,7 @@ namespace Afterfall.Domain.Colony
                 StayAt(c, c.Anchor, "Packing up the stall", "Closed early today", dt);
                 return true;
             }
-            if (_world.Outbreak.Inside.Add(c.Id.Value) && Streets != null && Streets.Shelter(c.Position, out Vec3 step)) c.Anchor = step;
+            if (_world.Outbreak.Inside.Add(c.Id.Value) && Streets != null && Streets.Shelter(c.Position, DoorsKept(c), out Vec3 step)) c.Anchor = step;
             if (toPlayer < 5f)
             {
                 c.HasMoveTarget = false;
@@ -85,6 +87,15 @@ namespace Afterfall.Domain.Colony
             }
             StayAt(c, c.Anchor, "Getting off the street", "Keeping out of sight", dt);
             return true;
+        }
+
+        // Where the others who stayed in the fallen districts keep to: everybody has a doorway of their own.
+        private List<Vec3> DoorsKept(ColonistState but)
+        {
+            _kept.Clear();
+            foreach (ColonistState c in _world.Colonists.Values)
+                if (c != but && !c.Recruited && _world.Outbreak.Inside.Contains(c.Id.Value)) _kept.Add(c.Anchor);
+            return _kept;
         }
 
         private void StayAt(ColonistState c, Vec3 spot, string going, string there, float dt)

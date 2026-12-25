@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Outbreak;
 
@@ -22,7 +23,7 @@ namespace Afterfall.Domain.World
             foreach (Hazard z in _infected)
             {
                 float d = Vec3.DistanceXZ(z.At, at);
-                if (d < HidingRadius && (d < HidingClose || !_map.Blocked(at, z.At))) return true;
+                if (d < (z.Crowd ? HidingCrowdRadius : HidingRadius) && (d < HidingClose || !_map.Blocked(at, z.At))) return true;
             }
             return Heard(at);
         }
@@ -52,12 +53,30 @@ namespace Afterfall.Domain.World
             return true;
         }
 
-        /// <summary>The step of the nearest door, whichever way.</summary>
-        public bool Shelter(Vec3 at, out Vec3 step)
+        /// <summary>The step of the nearest door nobody else keeps to yet; with none left, they share the nearest.</summary>
+        public bool Shelter(Vec3 at, IReadOnlyList<Vec3> kept, out Vec3 step)
         {
             bool found = NearestDoor(at, default, default, false, out StreetMap.Door door);
+            if (found && Kept(door))
+            {
+                float best = float.MaxValue;
+                foreach (StreetMap.Door d in _doors)
+                {
+                    float length = Vec3.DistanceXZ(at, d.Kerb) + Vec3.DistanceXZ(d.Kerb, d.Step);
+                    if (length >= best || Kept(d) || _map.Blocked(at, d.Kerb) || _map.Blocked(d.Kerb, d.Step)) continue;
+                    best = length;
+                    door = d;
+                }
+            }
             step = found ? _world.Layout.Ground(door.Step.X, door.Step.Z) : at;
             return found;
+
+            bool Kept(StreetMap.Door d)
+            {
+                foreach (Vec3 other in kept)
+                    if (Vec3.DistanceXZ(other, d.Step) < 1.5f) return true;
+                return false;
+            }
         }
 
         /// <summary>Whether a point is on the step of a door, where someone can go in.</summary>

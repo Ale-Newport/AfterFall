@@ -29,6 +29,7 @@ namespace Afterfall.Domain.World
             /// <summary>Off the road for now: the driver is at home, or left the city.</summary>
             public bool Resting { get; internal set; }
 
+            /// <summary>Of the districts its round goes through, the one that falls first: nobody drives into a fallen street.</summary>
             internal OutbreakTimeline.Place Home;
 
             /// <summary>Who leaves first: the higher, the sooner.</summary>
@@ -52,8 +53,13 @@ namespace Afterfall.Domain.World
             _fleet.AddRange(_locals);
             foreach (Car car in _fleet)
             {
-                Vec3 home = car.Route.Sample(0, out _, out _);
-                car.Home = _timeline.PlaceAt(home.X, home.Z);
+                car.Home = null;
+                for (double t = 0; t < car.Route.Period; t += 6)
+                {
+                    Vec3 at = car.Route.Sample(t, out _, out _);
+                    OutbreakTimeline.Place place = _timeline.PlaceAt(at.X, at.Z);
+                    if (car.Home == null || Falls(place) < Falls(car.Home)) car.Home = place;
+                }
                 car.Order = OutbreakTimeline.Order(car.Vehicle.SeedKey);
                 if (_fall.Off[car.Slot]) StandDown(car);
             }
@@ -63,6 +69,8 @@ namespace Afterfall.Domain.World
                 area.Order = OutbreakTimeline.Order(area.SurvivorKey);
             }
         }
+
+        private static double Falls(OutbreakTimeline.Place place) => place.HoldsOut ? double.PositiveInfinity : place.FallsAt;
 
         private void StandDown(Car car)
         {

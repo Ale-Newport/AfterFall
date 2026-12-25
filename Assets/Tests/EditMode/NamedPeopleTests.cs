@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Afterfall.Core;
@@ -160,6 +161,20 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsTrue(s.World.Outbreak.Gone.Contains(key));
                 Assert.IsFalse(OutbreakTests.Reload(s).World.Colonists.Values.Any(c => c.SeedKey == key), "And nobody makes them again");
             }
+        }
+
+        [Test]
+        public void InAFallenDistrictEverybodyHasADoorwayOfTheirOwn()
+        {
+            GameSession g = Street(out ColonistState someone, OutbreakMode.FirstDays);
+            OutbreakTimeline.Place here = g.Outbreak.PlaceAt(someone.Anchor.X, someone.Anchor.Z);
+            g.World.Clock.Advance(g.Outbreak.TimeOf(here.FallsAt + OutbreakTimeline.FallingHours + 1) - g.Now);
+            TestSupport.Run(g, 5);
+            List<ColonistState> stayed = g.World.Colonists.Values.Where(c => g.World.Outbreak.Inside.Contains(c.Id.Value) && g.Traffic.AtDoor(c.Anchor)).ToList();
+            Assert.Greater(stayed.Count, 5);
+            int doors = stayed.Select(c => (Math.Round(c.Anchor.X), Math.Round(c.Anchor.Z))).Distinct().Count();
+            TestContext.WriteLine($"{stayed.Count} people, {doors} doorways");
+            Assert.GreaterOrEqual(doors, stayed.Count * .8);
         }
 
         [Test]

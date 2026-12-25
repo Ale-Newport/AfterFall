@@ -17,6 +17,10 @@ namespace Afterfall.Domain.World
         /// <summary>People notice the infected this near, and a chase from further off.</summary>
         public const float NoticeRadius = 16f, NoticeChaseRadius = 28f;
 
+        /// <summary>A crowd of them is seen from this far down an open street: so many within so many metres of each other.</summary>
+        public const float NoticeCrowdRadius = 45f, CrowdReach = 10f;
+        public const int CrowdOf = 6;
+
         /// <summary>Fear jumps this far from someone running.</summary>
         public const float ContagionRadius = 20f;
 
@@ -27,7 +31,7 @@ namespace Afterfall.Domain.World
         public const float AlarmFright = 30f;
 
         /// <summary>Whoever is hiding stays there while the infected are this near in the same street, or this close even behind a wall.</summary>
-        public const float HidingRadius = 30f, HidingClose = 12f;
+        public const float HidingRadius = 30f, HidingClose = 12f, HidingCrowdRadius = 52f;
 
         /// <summary>Turned walkers up and about at once around the survivor, at normal infected density.</summary>
         public const int MaxTurned = 6;
@@ -40,7 +44,7 @@ namespace Afterfall.Domain.World
         private struct Hazard
         {
             public Vec3 At;
-            public bool Hunting;
+            public bool Hunting, Crowd;
         }
 
         private OutbreakState _fall;
@@ -144,6 +148,16 @@ namespace Afterfall.Domain.World
                 if (z.IsDead || Math.Abs(z.Position.X - eye.X) > 330 || Math.Abs(z.Position.Z - eye.Z) > 330) continue;
                 _infected.Add(new Hazard { At = z.Position, Hunting = z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Attack });
             }
+            if (_infected.Count < CrowdOf) return;
+            for (int i = 0; i < _infected.Count; i++)
+            {
+                Hazard z = _infected[i];
+                int near = 0;
+                for (int j = 0; j < _infected.Count && near < CrowdOf; j++)
+                    if (Math.Abs(_infected[j].At.X - z.At.X) < CrowdReach && Vec3.DistanceXZ(_infected[j].At, z.At) < CrowdReach) near++;
+                z.Crowd = near >= CrowdOf;
+                _infected[i] = z;
+            }
         }
 
         private void GatherBangs(Vec3 eye)
@@ -180,7 +194,7 @@ namespace Afterfall.Domain.World
             foreach (Hazard z in _infected)
             {
                 float d = Vec3.DistanceXZ(z.At, at);
-                if (d >= best || d > (z.Hunting ? NoticeChaseRadius : NoticeRadius) || Math.Abs(z.At.Y - at.Y) > 6f) continue;
+                if (d >= best || d > (z.Crowd ? NoticeCrowdRadius : z.Hunting ? NoticeChaseRadius : NoticeRadius) || Math.Abs(z.At.Y - at.Y) > 6f) continue;
                 if (d > 5f && _map.Blocked(at, z.At)) continue;
                 best = d;
                 from = z.At;
