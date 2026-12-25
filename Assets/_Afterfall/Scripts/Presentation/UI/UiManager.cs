@@ -268,7 +268,8 @@ namespace Afterfall.Presentation.UI
                 Toast(reason, Severity.Warning);
                 return;
             }
-            Game.Session.MarkSearched(inventoryId);
+            CloseWindow(); // whatever the hands were doing in another container ends here
+            Game.Session.OpenStore(inventoryId);
             Game.LastContainer = inventoryId;
             OpenWindow(new ContainerWindow(this, Game, inventoryId, title, onTake));
         }
@@ -296,6 +297,18 @@ namespace Afterfall.Presentation.UI
         {
             if (_window is CreativePanel) CloseWindow();
             else OpenWindow(new CreativePanel(this, Game));
+        }
+
+        public void ToggleNearby()
+        {
+            if (_window is NearbyWindow) CloseWindow();
+            else OpenWindow(new NearbyWindow(this, Game));
+        }
+
+        public void ToggleJournal()
+        {
+            if (_window is JournalWindow) CloseWindow();
+            else OpenWindow(new JournalWindow(this, Game));
         }
 
         public void OpenPause() => OpenWindow(new PauseWindow(this, Game));

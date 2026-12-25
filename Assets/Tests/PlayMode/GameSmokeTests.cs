@@ -787,20 +787,23 @@ namespace Afterfall.Tests.PlayMode
             gc.Ui.OpenInventory(false);
             try
             {
-                var root = gc.Ui.CurrentWindow.Root;
-                var rows = root.Query<Button>(className: "recipe-row").ToList();
-                Assert.IsTrue(rows.Count > 1);
-                var scroll = rows[0].GetFirstAncestorOfType<ScrollView>();
-                Assert.IsNotNull(scroll);
-                foreach (var row in new[] { rows.First(), rows.Last() })
+                // The list makes rows for what is in view only, once it has been laid out.
+                var list = gc.Ui.CurrentWindow.Root.Q<ListView>(className: "recipe-list");
+                Assert.IsNotNull(list);
+                int recipes = list.itemsSource.Count;
+                Assert.Greater(recipes, 500);
+                foreach (int at in new[] { 0, recipes - 1 })
                 {
                     yield return null;
-                    scroll.ScrollTo(row);
-                    var icon = row.Q<VisualElement>(className: "item-icon");
+                    list.ScrollToItem(at);
+                    yield return null;
+                    yield return null;
+                    var rows = list.Query<Button>(className: "recipe-row").Where(r => r.worldBound.Overlaps(list.worldBound)).ToList();
+                    Assert.That(rows.Count, Is.InRange(2, 40), "rows are made for what is in view");
                     timeout = Time.realtimeSinceStartup + 10f;
-                    while (icon.style.backgroundImage.value.texture == null && Time.realtimeSinceStartup < timeout)
-                        yield return null;
-                    Assert.IsNotNull(icon.style.backgroundImage.value.texture, "visible recipe has an icon");
+                    bool Drawn() => rows.All(r => r.Q<VisualElement>(className: "item-icon").style.backgroundImage.value.texture != null);
+                    while (!Drawn() && Time.realtimeSinceStartup < timeout) yield return null;
+                    Assert.IsTrue(Drawn(), "visible recipes have icons");
                 }
                 Assert.IsFalse(ItemIcons.IsReady(unused));
             }

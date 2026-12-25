@@ -124,6 +124,7 @@ namespace Afterfall.Presentation.UI
     {
         partial void CombatSettings(AppSettings s);
         partial void ConditionSettings(AppSettings s);
+        partial void ScavengingSettings(AppSettings s);
         partial void SoundSettings(AppSettings s);
         partial void GraphicsSettings(AppSettings s);
         partial void DrivingSettings(AppSettings s);
@@ -134,6 +135,7 @@ namespace Afterfall.Presentation.UI
             SoundSettings(s);
             CombatSettings(s);
             ConditionSettings(s);
+            ScavengingSettings(s);
             DrivingSettings(s);
         }
     }

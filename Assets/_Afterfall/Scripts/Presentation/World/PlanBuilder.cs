@@ -77,12 +77,13 @@ namespace Afterfall.Presentation
         /// Works out a floor's meshes and colliders. Touches no Unity object, so it runs on a worker
         /// thread: materials are keys resolved when the floor is made.
         /// </summary>
-        public static FloorWork PrepareFloor(BuildingPlan plan, int floor)
+        /// <remarks><paramref name="gone"/>: places in the plan's furniture list of pieces that were taken apart (null: none); floor -1 is the whole building.</remarks>
+        public static FloorWork PrepareFloor(BuildingPlan plan, int floor, HashSet<int> gone = null)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
             var work = new FloorWork { Name = $"{plan.Name} floor {floor}", Kit = new PlanKit() };
-            Visuals(work.Kit, plan, floor);
-            work.Boxes = ColliderSpecs(plan, floor);
+            Visuals(work.Kit, plan, floor, gone);
+            work.Boxes = ColliderSpecs(plan, floor, gone);
             work.PrepareMs = (float)sw.Elapsed.TotalMilliseconds;
             return work;
         }
@@ -202,8 +203,8 @@ namespace Afterfall.Presentation
             public void Fit(int index, string kind, string plan, int ordinal)
             {
                 if (_fittings == null) _fittings = new Dictionary<int, (string, string)>();
-                _fittings.Add(index, (kind, Services.GameSession.ActionFor(kind) == Services.FittingAction.Store
-                    ? plan + ":fitting:" + ordinal + ":" + kind : null));
+                _fittings.Add(index, (kind, Services.GameSession.ActionFor(kind) == Services.FittingAction.Store || Afterfall.Domain.Items.DismantleRules.ComesApart(kind)
+                    ? WorldState.FittingKey(plan, ordinal, kind) : null));
             }
 
             public int Count => _boxes.Count;
@@ -410,7 +411,7 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------ visuals
 
-        private static void Visuals(PlanKit kit, BuildingPlan p, int only)
+        private static void Visuals(PlanKit kit, BuildingPlan p, int only, HashSet<int> gone = null)
         {
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
             bool facade = FacadeWalls(p);
@@ -531,8 +532,8 @@ namespace Afterfall.Presentation
                         (f.DefId == "loot_sink" && f.LootTable == "bathroom"))
                         HomeDetails(kit, p, f.DefId, f.Floor, f.X, f.Z, f.Yaw);
                 }
-            foreach (PlanDecor d in p.Decor)
-                if (only < 0 || d.Floor == only) Decor(kit, p, d);
+            for (int i = 0; i < p.Decor.Count; i++)
+                if ((only < 0 || p.Decor[i].Floor == only) && (gone == null || !gone.Contains(i))) Decor(kit, p, p.Decor[i]);
         }
 
         /// <summary>The outer face of a city building's wall piece in its facade texture (UVs from the building's corner, up from its base).</summary>
@@ -1540,7 +1541,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>The colliders of a building, or of one floor (no Unity objects: safe off the main thread).</summary>
-        private static BoxList ColliderSpecs(BuildingPlan p, int only)
+        private static BoxList ColliderSpecs(BuildingPlan p, int only, HashSet<int> gone = null)
         {
             var boxes = new BoxList();
             float hx = p.Width * 0.5f, hz = p.Depth * 0.5f;
@@ -1619,7 +1620,7 @@ namespace Afterfall.Presentation
             for (int i = 0; i < p.Decor.Count; i++)
             {
                 PlanDecor d = p.Decor[i];
-                if (only >= 0 && d.Floor != only) continue;
+                if ((only >= 0 && d.Floor != only) || (gone != null && gone.Contains(i))) continue;
                 if (!d.TryVolume(out var bounds)) continue;
                 Vector3 size = new Vector3(bounds.X, bounds.Y, bounds.Z);
                 int index = boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size);

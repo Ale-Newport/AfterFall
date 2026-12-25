@@ -669,6 +669,13 @@ namespace Afterfall.Presentation
                 }
             }
 
+            // X at furniture, a locked or boarded door: take it apart, force it, free it. F at a door: board it up.
+            if (HoldJob())
+            {
+                _demolishHold = 0f;
+                return;
+            }
+
             if (_target is StructureView sv && i.Deconstruct.IsPressed())
             {
                 _demolishHold += Time.deltaTime;
@@ -912,6 +919,7 @@ namespace Afterfall.Presentation
                 ZombieView z = c.GetComponentInParent<ZombieView>();
                 if (z != null && !ids.Contains(z.Id)) ids.Add(z.Id);
             }
+            if (ids.Count == 0 && StrikeDoorAhead()) yield break;
             OpResult r = Session.MeleeAttack(ids);
             if (r.Code == "busy") yield break;
             if (!r.Ok)

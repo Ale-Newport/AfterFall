@@ -1,0 +1,91 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Afterfall.Domain.World;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// A furnished building made in one piece (Millbrook's apartment houses): when furniture in it has been taken apart it is
+    /// made again without it, worked out on a worker and swapped in once whole.
+    /// </summary>
+    public sealed class RefittablePlan : MonoBehaviour
+    {
+        private static readonly List<RefittablePlan> Standing = new List<RefittablePlan>();
+
+        private BuildingPlan _plan;
+        private readonly List<GameObject> _made = new List<GameObject>();
+        private bool _checked, _stale, _busy;
+        private GameObject _next;
+
+        public static void Attach(GameObject building, BuildingPlan plan)
+        {
+            if (plan == null) return;
+            var view = building.AddComponent<RefittablePlan>();
+            view._plan = plan;
+            foreach (Transform child in building.transform) view._made.Add(child.gameObject);
+        }
+
+        private void OnEnable() => Standing.Add(this);
+
+        private void OnDisable()
+        {
+            Standing.Remove(this);
+            if (!_busy) return;
+            // Its coroutine ends here: start over when the building is back.
+            _busy = _checked = false;
+            if (_next != null) Destroy(_next);
+        }
+
+        /// <summary>A piece was taken apart in the building with this plan.</summary>
+        public static void Refit(string planId)
+        {
+            foreach (RefittablePlan b in Standing)
+                if (b._plan.Id == planId) b._stale = true;
+        }
+
+        /// <summary>Starts what needs making again, one building a call: those that just appeared with furniture missing, and those that lost some.</summary>
+        public static void Work(GameController gc)
+        {
+            for (int i = 0; i < Standing.Count; i++)
+            {
+                RefittablePlan b = Standing[i];
+                if (b._busy || (b._checked && !b._stale)) continue;
+                HashSet<int> gone = b._stale || !b._checked ? gc.Session.World.RemovedIn(b._plan.Id) : null;
+                b._checked = true;
+                b._stale = false;
+                if (gone == null) continue;
+                b._busy = true;
+                b.StartCoroutine(b.Remake(gc, gone));
+                return;
+            }
+        }
+
+        private IEnumerator Remake(GameController gc, HashSet<int> gone)
+        {
+            BuildingPlan plan = _plan;
+            Task<PlanBuilder.FloorWork> work = gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, -1, gone));
+            while (!work.IsCompleted) yield return null;
+            if (work.IsFaulted)
+            {
+                Debug.LogException(work.Exception);
+                _busy = false;
+                yield break;
+            }
+            GameObject next = _next = new GameObject("Refitted");
+            next.SetActive(false);
+            next.transform.SetParent(transform, false);
+            while (!PlanBuilder.Realize(next.transform, work.Result, CityBuildingViews.SliceBudgetMs)) yield return null;
+            StreamedMeshes.TakeOwnership(next);
+            Shapes.SetLayerRecursive(next, gameObject.layer);
+            foreach (GameObject old in _made)
+                if (old != null) Destroy(old);
+            _made.Clear();
+            _made.Add(next);
+            next.SetActive(true);
+            _next = null;
+            _busy = false;
+        }
+    }
+}

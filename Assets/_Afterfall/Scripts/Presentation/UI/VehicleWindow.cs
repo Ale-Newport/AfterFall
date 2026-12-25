@@ -26,6 +26,7 @@ namespace Afterfall.Presentation.UI
         private readonly ItemSlot[] _box, _bag;
         private readonly Button _lock, _claim, _doors, _glove, _bar, _charger, _tow;
         private readonly VisualElement _parts;
+        private readonly LootPane _hands;
         private string _partsKey = "";
         private readonly Dictionary<VehicleComponent, Button> _repair = new Dictionary<VehicleComponent, Button>();
 
@@ -103,6 +104,7 @@ namespace Afterfall.Presentation.UI
                     Inventory b = Compartment(Gc.Session.Vehicles.Get(_id));
                     if (b != null) Move(Gc.Session.Player.Inventory.Id, b.Id, s.Index, e.shiftKey);
                 });
+                _hands = new LootPane(gc, Root, null);
             }
             _status = Root.Put(UiKit.Text("", "muted"));
         }
@@ -184,6 +186,8 @@ namespace Afterfall.Presentation.UI
             Ui.OpenWindow(new VehicleWindow(Ui, Gc, _id, Mode.Glovebox));
         }
 
+        public override void OnClose() => _hands?.Close();
+
         public override void Refresh()
         {
             VehicleState v = Gc.Session.Vehicles.Get(_id);
@@ -256,6 +260,9 @@ namespace Afterfall.Presentation.UI
                         : $"Up to {def.StorageMaxWeight:0} kg. Shift-click moves half a stack.";
                     if (box != null && _box != null) Fill(_box, box, items);
                     if (_bag != null) Fill(_bag, Gc.Session.Player.Inventory, items);
+                    if (box != null && _box != null) _hands.Mark(_box, box.Id);
+                    if (_bag != null) _hands.Mark(_bag, Gc.Session.Player.Inventory.Id);
+                    _hands?.Refresh();
                     problem = box != null && !Gc.Session.CanAccess(box.Id, out string reason) ? reason : "";
                     break;
                 }
@@ -326,17 +333,7 @@ namespace Afterfall.Presentation.UI
         {
             Inventory box = Compartment(Gc.Session.Vehicles.Get(_id));
             if (box == null) return;
-            for (int i = 0; i < box.SlotCount; i++)
-            {
-                ItemStack st = box.GetSlot(i);
-                if (st.IsEmpty) continue;
-                OpResult r = Gc.Session.Transfer(box.Id, i, Gc.Session.Player.Inventory.Id, st.Quantity);
-                if (!r.Ok)
-                {
-                    Report(r);
-                    break;
-                }
-            }
+            Report(_hands.TakeAll(box.Id));
             Refresh();
         }
 
@@ -354,13 +351,7 @@ namespace Afterfall.Presentation.UI
 
         private void Move(EntityId from, EntityId to, int slot, bool half)
         {
-            Inventory src = Gc.Session.World.FindInventory(from);
-            if (src == null) return;
-            ItemStack st = src.GetSlot(slot);
-            if (st.IsEmpty) return;
-            int amount = half ? (st.Quantity + 1) / 2 : st.Quantity;
-            OpResult r = Gc.Session.Transfer(from, slot, to, amount);
-            if (!r.Ok) Report(r);
+            Report(_hands.Move(from, slot, to, half));
             Refresh();
         }
     }

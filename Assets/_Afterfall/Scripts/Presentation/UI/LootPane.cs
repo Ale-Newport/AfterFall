@@ -1,0 +1,147 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.World;
+using UnityEngine;
+using UnityEngine.UIElements;
+using EntityId = Afterfall.Core.EntityId;
+
+namespace Afterfall.Presentation.UI
+{
+    /// <summary>
+    /// What every window over a container shares: clicks that move stacks, at once or through the survivor's hands
+    /// (<see cref="Services.GameSession.Looting"/>), a bar for the stack in hand and a shade over those that wait.
+    /// </summary>
+    internal sealed class LootPane
+    {
+        /// <summary>Seconds between two reaches of the hand: small things are gathered up together.</summary>
+        private const float ReachEvery = 0.9f;
+
+        private readonly GameController _gc;
+        private readonly Action _reach;
+        private readonly Bar _bar;
+        private readonly Label _weight;
+        private readonly IDisposable _moved;
+        private readonly Dictionary<ItemSlot, VisualElement> _shades = new Dictionary<ItemSlot, VisualElement>();
+        private VisualElement _inHand;
+        private float _nextReach;
+        private string _label = "", _labelFor;
+        private int _labelLeft = -1;
+
+        /// <param name="reach">Runs when a hand goes into the container for something.</param>
+        public LootPane(GameController gc, VisualElement parent, Action reach)
+        {
+            _gc = gc;
+            _reach = reach;
+            _bar = parent.Put(new Bar(new Color(0.78f, 0.62f, 0.3f), 22f));
+            _bar.style.marginTop = 8;
+            _bar.style.visibility = Visibility.Hidden;
+            _weight = parent.Put(UiKit.Text("", "muted"));
+            _bar.schedule.Execute(Draw).Every(40);
+            _moved = gc.Session.Events.Subscribe<ItemTransferred>(e =>
+            {
+                TransferQueue hands = _gc.Session.Looting;
+                if (hands.Moves.Count > 0 && hands.Moves[0].To == Bag.Id) Reach();
+            });
+        }
+
+        private Inventory Bag => _gc.Session.Player.Inventory;
+
+        /// <summary>The window is gone: what was not moved yet stays where it is.</summary>
+        public void Close()
+        {
+            _moved.Dispose();
+            _gc.Session.StopLooting();
+        }
+
+        /// <summary>Moves a stack, or half of it, to another container; clicking one that waits takes it off the queue.</summary>
+        public OpResult Move(EntityId from, int slot, EntityId to, bool half)
+        {
+            if (_gc.Session.Unsearched(from)) return OpResult.Fail("unsearched", "Look through it first.");
+            Inventory source = _gc.Session.World.FindInventory(from);
+            ItemStack st = source == null || slot >= source.SlotCount ? ItemStack.Empty : source.GetSlot(slot);
+            if (st.IsEmpty) return OpResult.Success();
+            bool idle = !_gc.Session.Looting.Busy;
+            OpResult r = _gc.Session.Loot(from, slot, to, half ? Mathf.Max(1, st.Quantity / 2) : st.Quantity);
+            if (r.Ok && idle && to == Bag.Id) Reach();
+            return r;
+        }
+
+        /// <summary>Everything in a container, into the backpack.</summary>
+        public OpResult TakeAll(EntityId from)
+        {
+            bool idle = !_gc.Session.Looting.Busy;
+            OpResult r = _gc.Session.LootAll(from);
+            if (r.Ok && idle) Reach();
+            return r;
+        }
+
+        private void Reach()
+        {
+            if (Time.time < _nextReach) return;
+            _nextReach = Time.time + ReachEvery;
+            _reach?.Invoke();
+            _gc.Audio?.PlayAt("impact_soft", _gc.Player.transform.position + Vector3.up, 0.35f, 0.2f);
+        }
+
+        /// <summary>Shades a slot whose stack is waiting to be moved.</summary>
+        public void Mark(ItemSlot slot, EntityId inventory, int index)
+        {
+            int place = _gc.Session.Looting.Busy ? _gc.Session.Looting.IndexOf(inventory, index) : -1;
+            _shades.TryGetValue(slot, out VisualElement shade);
+            if (place < 0)
+            {
+                if (shade != null) UiKit.Show(shade, false);
+                return;
+            }
+            if (shade == null)
+            {
+                shade = slot.Put(UiKit.Div("slot-work"));
+                shade.pickingMode = PickingMode.Ignore;
+                _shades[slot] = shade;
+            }
+            UiKit.Show(shade, true);
+            if (place == 0) _inHand = shade;
+            shade.style.height = Length.Percent(100f);
+        }
+
+        public void Mark(ItemSlot[] slots, EntityId inventory)
+        {
+            for (int i = 0; i < slots.Length; i++) Mark(slots[i], inventory, i);
+        }
+
+        public void Refresh()
+        {
+            float carried = _gc.Session.CarriedWeight;
+            _weight.text = $"Backpack {carried:0.0} / {PlayerState.CarryMaxKg:0} kg{(carried > PlayerState.CarryComfortKg ? ": too heavy to move at full speed" : $" (comfortable up to {PlayerState.CarryComfortKg:0} kg)")}";
+            UiKit.SetTone(_weight, carried > PlayerState.CarryComfortKg ? "warn" : null);
+        }
+
+        private void Draw()
+        {
+            TransferQueue hands = _gc.Session.Looting;
+            _bar.style.visibility = hands.Busy ? Visibility.Visible : Visibility.Hidden;
+            if (!hands.Busy)
+            {
+                _labelFor = null;
+                return;
+            }
+            if (hands.Searching.IsValid) _bar.Set(hands.Progress01, "Looking through it…");
+            else
+            {
+                QueuedMove m = hands.Moves[0];
+                if (_labelFor != m.ItemId || _labelLeft != hands.Moves.Count)
+                {
+                    _labelFor = m.ItemId;
+                    _labelLeft = hands.Moves.Count;
+                    _label = (m.To == Bag.Id ? "Taking " : "Putting away ") + _gc.Session.Content.Items.NameOf(m.ItemId)
+                        + (m.Quantity > 1 ? " ×" + m.Quantity : "") + (_labelLeft > 1 ? $" · {_labelLeft - 1} more" : "");
+                }
+                _bar.Set(hands.Progress01, _label);
+                if (_inHand != null) _inHand.style.height = Length.Percent(100f - 100f * hands.Progress01);
+            }
+        }
+    }
+}
