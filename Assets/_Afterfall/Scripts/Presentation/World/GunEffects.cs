@@ -95,6 +95,8 @@ namespace Afterfall.Presentation
         /// <summary>A shot leaves the barrel at <paramref name="muzzle"/>: flash, smoke and the spent case of weapons that throw one.</summary>
         public void Fire(ItemDefinition gun, in ShotStats stats, Vector3 muzzle, Vector3 ahead, Transform shooter)
         {
+            // Far from the world's own origin small things have no millimetres: with nothing on show the object comes here.
+            if (_busyCases == 0 && _busyStreaks == 0) transform.position = Vector3.zero;
             float size = Mathf.Clamp(stats.Damage * stats.Pellets / 60f, 0.5f, 1.5f);
             _flash.gameObject.SetActive(true);
             _flash.SetPositionAndRotation(muzzle, Quaternion.LookRotation(ahead) * Quaternion.Euler(0f, 0f, Random.Range(0f, 360f)));

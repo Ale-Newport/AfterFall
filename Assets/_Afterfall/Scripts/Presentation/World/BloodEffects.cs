@@ -154,6 +154,7 @@ namespace Afterfall.Presentation
             }
             if (strength <= 0f || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
             if (gore == Gore.Reduced) strength *= 0.4f;
+            Settle();
             Vector3 way = direction.sqrMagnitude > 1e-4f ? direction.normalized : Vector3.up;
             Vector3 flat = new Vector3(way.x, 0f, way.z);
             Vector3 behind = at + flat * Random.Range(0.35f, 0.9f);
@@ -184,7 +185,14 @@ namespace Afterfall.Presentation
             Gore gore = _gc.Settings.Gore;
             if (gore == Gore.Off || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
             if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return;
+            Settle();
             Stain(floor, Random.onUnitSphere, gore == Gore.Full ? Random.Range(0.4f, 0.5f) : 0.2f, true);
+        }
+
+        /// <summary>With nothing on show the object comes to where the fight is: far from the world's own origin a splat has no millimetres.</summary>
+        private void Settle()
+        {
+            if (_used == 0 && _flying == 0) transform.position = Vector3.zero;
         }
 
         /// <summary>Only what stays where it is takes a stain: not a car, a door or a crate that moves.</summary>

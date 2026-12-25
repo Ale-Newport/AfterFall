@@ -58,7 +58,7 @@ namespace Afterfall.Presentation
             {
                 case "swing_light": return s.Render(0.22f, t => s.Band(0, s.Noise(), Mathf.Lerp(700f, 1900f, t / 0.22f), 0.5f) * Bell(t, 0.22f) * 0.75f);
                 case "swing_heavy": return s.Render(0.42f, t => (s.Band(0, s.Noise(), Mathf.Lerp(220f, 720f, t / 0.42f), 0.6f) * 1.3f + s.Low(1, s.Noise(), 160f) * 1.2f) * Bell(t, 0.42f) * 1.35f);
-                case "swing_blade": return s.Render(0.26f, t => (s.Band(0, s.Noise(), Mathf.Lerp(2300f, 5200f, t / 0.26f), 0.35f) * 0.8f + Tone(3150f, t) * 0.03f) * Bell(t, 0.26f) * 0.8f);
+                case "swing_blade": return s.Render(0.26f, t => (s.Band(0, s.Noise(), Mathf.Lerp(2300f, 5200f, t / 0.26f), 0.35f) * 0.8f + Tone(3150f, t) * 0.03f) * Bell(t, 0.26f) * 0.66f);
                 case "hit_blunt": return s.Render(0.28f, t => Soft((Sweep(t, 130f * bend, 48f, 0.07f) * Decay(t, 0.001f, 0.12f) * 1.1f
                     + s.Low(0, s.Noise(), 900f * bend) * Decay(t, 0.001f, 0.07f) * 1.6f + s.Band(1, s.Noise(), 340f * bend, 0.4f) * Decay(t, 0.001f, 0.03f)) * 1.1f));
                 case "hit_blade": return s.Render(0.3f, t => Soft(s.High(0, s.Noise(), 2400f * bend) * Decay(t, 0.001f, 0.03f) * 0.8f
