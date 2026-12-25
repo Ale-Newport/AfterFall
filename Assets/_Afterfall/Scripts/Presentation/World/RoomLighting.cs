@@ -240,8 +240,8 @@ namespace Afterfall.Presentation
                 float day = s.Day.At(x, z, out float dx, out float dz), lamps = 0f, lx = 0f, lz = 0f, warmth = 0f;
                 if (h.Burning > 0.004f) lamps = s.Lamps.At(x, z, out lx, out lz, out warmth) * h.Burning;
                 Color sky = Color.Lerp(RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientSkyColor.linear, 0.45f) * 1.2f;
-                Light main = RenderSettings.sun;
-                if (main != null && main.isActiveAndEnabled) sky += main.color.linear * (main.intensity * 0.07f);
+                Light main = DayNightCycle.Shining;
+                if (main != null) sky += main.color.linear * (main.intensity * 0.07f);
                 Color lamp = Color.Lerp(new Color(1f, 0.77f, 0.45f), new Color(1f, 0.43f, 0.11f), warmth) * 0.78f;
                 even = sky * (day * 0.82f) + lamp * (lamps * 0.8f);
                 sided = sky * (day * 0.8f) + lamp * (lamps * 0.6f);
@@ -274,15 +274,15 @@ namespace Afterfall.Presentation
             Probe[0].AddAmbientLight(even);
             float side = towards.magnitude;
             Probe[0].AddDirectionalLight(Vector3.up, even, 0.12f);
-            // What the sun's shadows let through belongs outside (AfterfallRoomAmbient).
-            Light sun = RenderSettings.sun;
-            if (sun != null && sun.isActiveAndEnabled)
+            // What the shadows of the sun or the moon let through belongs outside (AfterfallRoomAmbient).
+            Light main = DayNightCycle.Shining;
+            if (main != null)
             {
-                float leak = sun.intensity * (1f - sun.shadowStrength);
-                Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -leak);
+                float leak = main.intensity * (1f - main.shadowStrength);
+                Probe[0].AddDirectionalLight(-main.transform.forward, main.color.linear, -leak);
                 // A probe is too coarse for the edge of the lit side and takes up to 0.09 there that never came: without
                 // this a white shirt turned blue on the shoulder in a storm, whose shadows let most of the sun through.
-                Probe[0].AddAmbientLight(sun.color.linear * (leak * 0.09f));
+                Probe[0].AddAmbientLight(main.color.linear * (leak * 0.09f));
             }
             if (side > 0.02f) Probe[0].AddDirectionalLight(towards / side, sided, side);
             if (_block == null) _block = new MaterialPropertyBlock();
