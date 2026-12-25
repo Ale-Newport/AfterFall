@@ -1,5 +1,7 @@
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.World;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -23,6 +25,8 @@ namespace Afterfall.Presentation
             Session.PlaceInView = InView;
             _subscriptions.Add(Session.Events.Subscribe<StreetSound>(OnStreetSound));
             _subscriptions.Add(Session.Events.Subscribe<BulletinHeard>(OnBulletin));
+            _subscriptions.Add(Session.Events.Subscribe<DistrictStageChanged>(e => _restless.Add(e.PlaceId)));
+            _decorSince = Session.World.Outbreak.StartedAt;
         }
 
         /// <summary>The last bulletin heard and when it leaves the screen (unscaled time).</summary>
@@ -35,6 +39,71 @@ namespace Afterfall.Presentation
             // Two lines take longer to read than one.
             OnAirUntil = Time.unscaledTime + (e.Bulletin.Text.Length > 90 ? 10f : 8f);
             if (Audio != null) Audio.Play2D(e.Bulletin.Silence ? "radio_static" : "radio_voice", .5f);
+        }
+
+        /// <summary>Street meshes nearer than this are not made again while the player looks on.</summary>
+        private const float RedrawBeyond = 225f;
+
+        private readonly HashSet<string> _restless = new HashSet<string>();
+        private readonly List<long> _redraw = new List<long>();
+        private float _nextRedraw;
+        private double _decorSince;
+        private bool _redrawNow;
+
+        /// <summary>What the fall has left in a chunk's streets, for the city meshes; null without an outbreak.</summary>
+        internal System.Func<ChunkContent, List<DecorPiece>> StreetTraces()
+        {
+            if (Session.Outbreak == null) return null;
+            StreetDecor decor = Session.StreetDecor;
+            SimulationClock clock = Session.World.Clock;
+            return c => decor.For(c, clock.ElapsedSeconds);
+        }
+
+        partial void UpdateOutbreak()
+        {
+            if (Session.Outbreak == null || Chunks == null || Time.unscaledTime < _nextRedraw) return;
+            _nextRedraw = Time.unscaledTime + 1f;
+            Vec3 me = Session.Player.Position;
+            // Begun or moved along from the creative menu: everything standing belongs to another day.
+            bool begun = Chunks.Traces == null;
+            if (begun) Chunks.Traces = StreetTraces();
+            begun |= _decorSince != Session.World.Outbreak.StartedAt;
+            _decorSince = Session.World.Outbreak.StartedAt;
+            if (begun) _redrawNow = true;
+            else if (_redraw.Count == 0) _redrawNow = false;
+            if (begun || _restless.Count > 0)
+            {
+                int reach = Mathf.CeilToInt(ChunkViews.CityDetailDrop / WorldLayout.ChunkSize), x0 = WorldLayout.ChunkOf(me.X), z0 = WorldLayout.ChunkOf(me.Z);
+                for (int z = z0 - reach; z <= z0 + reach; z++)
+                    for (int x = x0 - reach; x <= x0 + reach; x++)
+                    {
+                        long key = ChunkContent.ChunkKey(x, z);
+                        if (Chunks.DetailVersion(key) >= 0 && !_redraw.Contains(key) && (begun || Touches(x, z))) _redraw.Add(key);
+                    }
+                _restless.Clear();
+            }
+            // One at a time and only from a distance; a street the player stands in changes when they come back to it.
+            for (int i = 0; i < _redraw.Count; i++)
+            {
+                if (Chunks.DetailVersion(_redraw[i]) >= 0)
+                {
+                    ChunkContent.FromKey(_redraw[i], out int x, out int z);
+                    float size = WorldLayout.ChunkSize, dx = Mathf.Max(0f, x * size - me.X, me.X - (x + 1) * size), dz = Mathf.Max(0f, z * size - me.Z, me.Z - (z + 1) * size);
+                    if (!_redrawNow && dx * dx + dz * dz < RedrawBeyond * RedrawBeyond) continue;
+                    Chunks.Rebuild(_redraw[i]);
+                }
+                _redraw.RemoveAt(i);
+                break;
+            }
+        }
+
+        // Whether any part of a chunk belongs to a district whose stage has changed.
+        private bool Touches(int x, int z)
+        {
+            float size = WorldLayout.ChunkSize;
+            for (int i = 0; i < 9; i++)
+                if (_restless.Contains(Session.Outbreak.PlaceAt((x + i % 3 * .5f) * size, (z + i / 3 * .5f) * size).Id)) return true;
+            return false;
         }
 
         private bool InView(Vec3 at)

@@ -38,6 +38,9 @@ namespace Afterfall.Presentation
         /// <summary>The plan ids of the buildings standing for real in a chunk (left out of its merged mesh).</summary>
         public System.Func<long, HashSet<string>> Excluded;
 
+        /// <summary>What the fall left in a chunk's streets (asked from the workers); null without an outbreak.</summary>
+        public System.Func<ChunkContent, List<Afterfall.Domain.Outbreak.DecorPiece>> Traces;
+
         /// <summary>Asks for a chunk's detailed mesh to be made again (with the current exclusions).</summary>
         public void Rebuild(long chunkKey)
         {
@@ -89,6 +92,7 @@ namespace Afterfall.Presentation
             _layout = layout;
             _basin = layout.Chunks as BasinWorld;
             _root = root;
+            Traces = gc.StreetTraces();
             CityMesher.Prepare();
         }
 
@@ -224,7 +228,13 @@ namespace Afterfall.Presentation
                     HashSet<string> skip = Excluded?.Invoke(key);
                     if (_cityBuffers.Count > 0) DetailedReuses++;
                     var kit = _cityBuffers.Count > 0 ? _cityBuffers.Pop() : new CityMesher.Kit();
-                    v.Pending = _gc.PrepareScenery(() => CityMesher.PrepareDetailed(c, skip, kit));
+                    var traces = Traces;
+                    v.Pending = _gc.PrepareScenery(() =>
+                    {
+                        CityMesher.Prepared prep = CityMesher.PrepareDetailed(c, skip, kit);
+                        if (traces != null) CityMesher.Aftermath(kit, traces(c), prep.Origin);
+                        return prep;
+                    });
                 }
                 else
                 {

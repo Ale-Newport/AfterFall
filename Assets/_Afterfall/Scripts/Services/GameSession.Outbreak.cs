@@ -18,6 +18,9 @@ namespace Afterfall.Services
         /// <summary>Doors and walls of the loaded streets.</summary>
         internal StreetMap Streets => _streets ??= new StreetMap(World.Layout);
 
+        /// <summary>What the fall leaves in the streets; null in a game without an outbreak.</summary>
+        public StreetDecor StreetDecor { get; private set; }
+
         /// <summary>Set by the presentation: whether the player can see a spot now (nothing appears or goes there). Unset, nothing is seen.</summary>
         public Func<Vec3, bool> PlaceInView { get; set; }
 
@@ -45,6 +48,7 @@ namespace Afterfall.Services
             if (here != null) World.Outbreak.Known[here.Id] = Outbreak.StageOf(here, Now);
             Scheduler.Register(_outbreak, 1);
             Traffic.BeginOutbreak(World.Outbreak, Outbreak, Streets, Zombies.Noise, _outbreak);
+            StreetDecor = new StreetDecor(World, Outbreak, Traffic.Districts);
             Zombies.Crowd = Traffic;
             Colony.Frightens = Traffic.Frightens;
             Colony.Refuge = Traffic.Refuge;

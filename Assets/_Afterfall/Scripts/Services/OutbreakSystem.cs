@@ -45,6 +45,7 @@ namespace Afterfall.Services
             Listen();
             FirstInfected();
             MeetTheirFate();
+            BurnCars();
         }
 
         /// <summary>The place the survivor is in, or null in open country.</summary>
