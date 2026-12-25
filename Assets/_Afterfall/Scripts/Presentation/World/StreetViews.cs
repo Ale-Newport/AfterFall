@@ -198,7 +198,7 @@ namespace Afterfall.Presentation
                     float d = Distance(f, x * size, z * size, size);
                     if (d >= Radius || _views.ContainsKey(key)) continue;
                     complete = false;
-                    if (d >= closest && next >= 0 || !Surrounded(x, z, last)) continue;
+                    if (d >= closest && next >= 0 || !_layout.IsSurrounded(x, z)) continue;
                     closest = d;
                     next = key;
                 }
@@ -238,14 +238,6 @@ namespace Afterfall.Presentation
             if (r == null) return 0;
             if (r.enabled != show) r.enabled = show;
             return show ? 1 : 0;
-        }
-
-        private bool Surrounded(int x, int z, int last)
-        {
-            for (int j = Mathf.Max(0, z - 1); j <= Mathf.Min(last, z + 1); j++)
-                for (int i = Mathf.Max(0, x - 1); i <= Mathf.Min(last, x + 1); i++)
-                    if (_layout.GetChunk(i, j) == null) return false;
-            return true;
         }
 
         private void Plan(long key)
