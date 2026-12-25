@@ -42,13 +42,13 @@ namespace Afterfall.Domain.Audio
                 case InfectedMood.Idle: return (7f, 18f);
                 case InfectedMood.Searching: return (3f, 6.5f);
                 case InfectedMood.Chasing: return (1.8f, 3.6f);
-                case InfectedMood.Breaching: return (0.7f, 1.6f);
+                case InfectedMood.Breaching: return (2.2f, 4.5f);
                 default: return (4f, 8f);
             }
         }
 
         private static readonly string[] Groans = Take("groan", 5), Breaths = Take("infected_breath", 4), Snarls = Take("infected_snarl", 4), Growls = Take("infected_growl", 4),
-            Screams = Take("infected_scream", 4), Bangs = Take("door_bang", 4);
+            Screams = Take("infected_scream", 4);
 
         private static string[] Take(string name, int count)
         {
@@ -66,15 +66,15 @@ namespace Afterfall.Domain.Audio
                 case InfectedMood.Idle: from = chance < 0.45f ? Breaths : Groans; break;
                 case InfectedMood.Searching: from = chance < 0.5f ? Growls : Groans; break;
                 case InfectedMood.Chasing: from = runner ? Screams : chance < 0.4f ? Snarls : Growls; break;
-                case InfectedMood.Breaching: from = Bangs; break;
+                case InfectedMood.Breaching: from = chance < 0.5f ? Snarls : Growls; break;
                 default: return null;
             }
             int take = chance * 7f % 1f < 0.7f ? own : (int)(chance * 977f);
             return from[((take % from.Length) + from.Length) % from.Length];
         }
 
-        /// <summary>The pitch of one body: from its own number, within a few tones, and the big ones lower.</summary>
-        public static float Pitch(int own, bool heavy) => (0.9f + 0.045f * ((own & 0x7fffffff) * 7 % 6)) * (heavy ? 0.86f : 1f);
+        /// <summary>The pitch of one body: from its own number, within a few tones.</summary>
+        public static float Pitch(int own) => 0.9f + 0.045f * ((own & 0x7fffffff) * 7L % 6);
 
         public static float Volume(InfectedMood mood) => mood == InfectedMood.Idle ? 0.55f : mood == InfectedMood.Searching ? 0.8f : 1f;
 
@@ -88,14 +88,14 @@ namespace Afterfall.Domain.Audio
         public static string Distance(float metres) => metres < 6f ? "very close" : metres < 18f ? "close" : metres < 38f ? "nearby" : "far off";
 
         /// <summary>What the caption says of a call.</summary>
-        public static string Caption(InfectedMood mood)
+        public static string Caption(InfectedMood mood, bool runner)
         {
             switch (mood)
             {
                 case InfectedMood.Idle: return "infected moan";
                 case InfectedMood.Searching: return "infected growl, searching";
-                case InfectedMood.Chasing: return "infected scream, it has seen you";
-                case InfectedMood.Breaching: return "pounding on a door";
+                case InfectedMood.Chasing: return runner ? "infected scream, it has seen you" : "infected snarl, it has seen you";
+                case InfectedMood.Breaching: return "infected breaking through";
                 default: return "";
             }
         }

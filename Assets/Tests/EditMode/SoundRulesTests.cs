@@ -75,7 +75,7 @@ namespace Afterfall.Tests.EditMode
                         else Assert.IsNotNull(SoundCatalogue.Find(clip), clip);
                     }
             StringAssert.StartsWith("infected_scream", InfectedVoiceRules.Clip(InfectedMood.Chasing, true, 1, 0.3f));
-            StringAssert.StartsWith("door_bang", InfectedVoiceRules.Clip(InfectedMood.Breaching, false, 1, 0.3f));
+            StringAssert.StartsWith("infected_snarl", InfectedVoiceRules.Clip(InfectedMood.Breaching, false, 1, 0.3f));
             Assert.Less(InfectedVoiceRules.Pause(InfectedMood.Chasing).Max, InfectedVoiceRules.Pause(InfectedMood.Idle).Min);
         }
 

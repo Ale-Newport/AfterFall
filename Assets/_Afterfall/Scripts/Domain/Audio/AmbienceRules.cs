@@ -197,6 +197,13 @@ namespace Afterfall.Domain.Audio
             CalmFor = target > 0f ? 0f : CalmFor + dt;
         }
 
+        /// <summary>Counts time as spent without danger already.</summary>
+        public void Rest(float seconds)
+        {
+            Tension = 0f;
+            CalmFor = Math.Max(CalmFor, seconds);
+        }
+
         /// <summary>The volume of a layer, 0..1.</summary>
         public static float Layer(int layer, float tension) => SynthVoice.Smooth((tension - LayerFrom[layer]) / LayerWidth);
 
