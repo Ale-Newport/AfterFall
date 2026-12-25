@@ -106,7 +106,7 @@ namespace Afterfall.Domain.Vehicles
     /// the player knows about it. The physical body only visualises this; its transform is
     /// written back while it moves.
     /// </summary>
-    public sealed class VehicleState
+    public sealed partial class VehicleState
     {
         public EntityId Id { get; set; }
         public string DefId { get; set; } = "";
@@ -135,6 +135,9 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>A side window was smashed to get in; the doors can no longer be locked.</summary>
         public bool WindowBroken { get; set; }
+
+        /// <summary>Its alarm rings until this moment of the game (0: it is quiet; <see cref="CarAlarmRules"/>).</summary>
+        public double AlarmUntil { get; set; }
 
         public bool EngineOn { get; set; }
 

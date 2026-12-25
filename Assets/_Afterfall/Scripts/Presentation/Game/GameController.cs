@@ -1326,14 +1326,14 @@ namespace Afterfall.Presentation
                         _hotwire = -1f;
                         OpResult r = Session.Vehicles.Hotwire();
                         Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
-                        if (!r.Ok && r.Code == "failed") Audio.PlayAt("swing", v.transform.position + Vector3.up, 1f);
+                        if (!r.Ok && r.Code == "failed") Audio.PlayAt("horn", v.transform.position + Vector3.up, 1f);
                     }
                     return;
                 }
             }
             string engine = state.EngineOn ? "[F] Engine off" : problem.Length == 0 ? "[F] Start engine" : canHotwire ? (missing.Length == 0 ? $"[Hold F] Hotwire ({chance * 100f:0}%)" : $"Hotwiring {missing}") : problem;
             string lights = v.Lights == VehicleView.LightMode.Auto ? "auto" : v.Lights == VehicleView.LightMode.On ? "on" : "off";
-            CurrentPrompt = $"{engine} · [W/S] drive · [A/D] steer · [Space] handbrake · [L] lights ({lights}) · [E] get out · [R] trunk";
+            CurrentPrompt = $"{engine} · [W/S] drive · [A/D] steer · [Space] handbrake · [H] horn · [L] lights ({lights}) · [E] get out · [R] trunk";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>

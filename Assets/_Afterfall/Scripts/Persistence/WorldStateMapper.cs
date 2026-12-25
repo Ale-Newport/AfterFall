@@ -124,7 +124,8 @@ namespace Afterfall.Persistence
                     DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null,
                     Fitted = v.Fitted != null && v.Fitted.Count > 0 ? new Dictionary<string, string>(v.Fitted, StringComparer.Ordinal) : null,
                     LightbarOn = v.LightbarOn, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value,
-                    TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability
+                    TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability,
+                    AlarmUntil = v.AlarmUntil > 0 ? v.AlarmUntil : (double?)null
                 });
             }
             foreach (Afterfall.Domain.Animals.AnimalState a in Sorted(w.Animals))
@@ -567,7 +568,8 @@ namespace Afterfall.Persistence
                     DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
                     DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? "",
                     LightbarOn = vd.LightbarOn, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom),
-                    TowedBy = new EntityId(vd.TowedBy), TowChain = vd.TowChain ?? "", TowChainDurability = vd.TowChainDurability
+                    TowedBy = new EntityId(vd.TowedBy), TowChain = vd.TowChain ?? "", TowChainDurability = vd.TowChainDurability,
+                    AlarmUntil = vd.AlarmUntil ?? 0
                 };
                 // Parts that are no longer in the catalogue drop out (the vehicle's own part is back).
                 foreach (KeyValuePair<string, string> kv in vd.Fitted ?? new Dictionary<string, string>())

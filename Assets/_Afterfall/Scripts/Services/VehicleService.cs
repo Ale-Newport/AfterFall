@@ -160,6 +160,7 @@ namespace Afterfall.Services
             r = VehicleRules.SmashWindow(v, def);
             if (!r.Ok) return r;
             _s.EmitNoise(v.Position, SmashNoise, "breaking glass");
+            SetOffAlarm(v);
             // Bare hands through glass: often a shard in the hand. Gloves keep it out.
             bool gloved = WearRules.WornIndex(Player.Worn, _s.Content.Items, EquipSlot.Hands) >= 0;
             if (!gloved && World.SessionRng.Chance(0.5f)) _s.Injure(WoundKind.Shard, "right hand", "The glass leaves");
@@ -209,6 +210,7 @@ namespace Afterfall.Services
             OpResult r = VehicleRules.Hotwire(v, def, Player.Inventory, World.Tech.IsUnlocked("electricity"), World.SessionRng, out bool loud, _s.Bonus(Mod.HotwireChance));
             if (r.Ok || loud) _s.Practise(SkillIds.Mechanics, r.Ok ? 25f : 6f);
             if (loud) _s.EmitNoise(v.Position, HornNoise, "car horn");
+            if (!r.Ok && r.Code == "failed") SetOffAlarm(v);
             return r;
         }
 
@@ -434,7 +436,7 @@ namespace Afterfall.Services
         /// The driven or moving vehicle's transform and travel this frame: fuel burns with distance,
         /// throttle and time; the survivor rides along.
         /// </summary>
-        public void ReportDriving(EntityId id, Vec3 position, float yaw, float metres, float throttle, double seconds, float speed)
+        public void ReportDriving(EntityId id, Vec3 position, float yaw, float metres, float throttle, double seconds, float speed, float revs = PlainRevs)
         {
             VehicleState v = Get(id);
             VehicleDefinition def = Def(v);
@@ -450,6 +452,7 @@ namespace Afterfall.Services
             if (Player.VehicleId == id)
             {
                 CurrentSpeed = speed;
+                CurrentRevs = revs;
                 Player.Position = position;
                 Player.Yaw = yaw;
             }
@@ -473,6 +476,7 @@ namespace Afterfall.Services
             if (v == null || speed < 4f) return;
             bool running = v.EngineOn;
             VehicleRules.Crash(v, speed, VehicleFitRules.CrashFactor(v, _s.Content.Items));
+            HearCrash(v, speed);
             if (Player.VehicleId == id && speed > 14f)
             {
                 _s.DamagePlayer((speed - 14f) * 2.5f, "a crash");
@@ -548,6 +552,7 @@ namespace Afterfall.Services
             double hours = dt * 24.0 / _s.World.Clock.DayLengthSeconds;
             foreach (VehicleState v in _s.World.Vehicles.Values)
             {
+                if (v.AlarmUntil > 0) _s.Vehicles.RingAlarm(v);
                 if (v.LightbarOn)
                 {
                     _s.EmitNoise(v.Position, VehicleFitRules.LureRadius, "light bar");
@@ -558,7 +563,8 @@ namespace Afterfall.Services
                 if (!v.EngineOn) continue;
                 VehicleDefinition def = _s.Content.Vehicle(v.DefId);
                 if (def == null) continue;
-                _s.EmitNoise(v.Position, VehicleFitRules.EngineNoise(v, def, _s.Content.Items), "engine");
+                float revs = _s.Player.VehicleId == v.Id ? _s.Vehicles.CurrentRevs : 0f;
+                _s.EmitNoise(v.Position, CarAlarmRules.EngineLoudness(VehicleFitRules.EngineNoise(v, def, _s.Content.Items), revs), "engine");
                 // Nobody is driving it (left running): it idles until the tank runs dry.
                 if (_s.Player.VehicleId != v.Id) VehicleRules.BurnFuel(v, def, 0f, 0f, dt);
             }

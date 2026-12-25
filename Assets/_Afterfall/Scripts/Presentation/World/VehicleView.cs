@@ -264,6 +264,7 @@ namespace Afterfall.Presentation
             SetActivePhysics(active);
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
+            UpdateAlarm(v);
 
             // Doors: the driver's door swings open while someone gets in or out, others follow the saved state.
             _doorHold -= dt;
@@ -300,7 +301,7 @@ namespace Afterfall.Presentation
             if (driven)
             {
                 float metres = Vector3.Distance(new Vector3(_lastPos.x, 0f, _lastPos.z), new Vector3(transform.position.x, 0f, transform.position.z));
-                _gc.Session.Vehicles.ReportDriving(Id, transform.position.ToSim(), transform.eulerAngles.y, metres, Mathf.Abs(Throttle), dt, Speed);
+                _gc.Session.Vehicles.ReportDriving(Id, transform.position.ToSim(), transform.eulerAngles.y, metres, Mathf.Abs(Throttle), dt, Speed, Revs);
                 _lastPos = transform.position;
                 _obstacle.enabled = false;
             }

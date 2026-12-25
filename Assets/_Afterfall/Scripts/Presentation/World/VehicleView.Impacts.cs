@@ -32,9 +32,6 @@ namespace Afterfall.Presentation
         /// <summary>Bodies struck hard enough to fall since the vehicle was built.</summary>
         public int BodiesStruck { get; private set; }
 
-        /// <summary>The horn is held: people get out of the way sooner.</summary>
-        public bool HornSounding { get; private set; }
-
         /// <summary>Parked: nobody walks through it.</summary>
         private void StandSolid()
         {

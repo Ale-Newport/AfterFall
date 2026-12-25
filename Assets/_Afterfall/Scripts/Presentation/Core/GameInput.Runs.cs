@@ -416,10 +416,10 @@ namespace Afterfall.Presentation
         public bool Listening => _listening != null || _heardAt == Time.frameCount;
 
         /// <summary>
-        /// Whether the horn and the car radio do something. Until then neither the key settings nor the lists of controls
-        /// (<see cref="UI.ControlsReference"/>) name them; true shows both everywhere.
+        /// Whether the car radio does something. Until then neither the key settings nor the lists of controls
+        /// (<see cref="UI.ControlsReference"/>) name it; true shows it everywhere.
         /// </summary>
-        public static readonly bool CarExtras = false;
+        public static readonly bool CarRadio = false;
 
         private void CollectSlots()
         {
@@ -427,7 +427,7 @@ namespace Afterfall.Presentation
             {
                 foreach (InputAction a in map.actions)
                 {
-                    if (!CarExtras && (a == Horn || a == Radio)) continue;
+                    if (!CarRadio && a == Radio) continue;
                     // Sticks, wheels and pointers are what they are.
                     if (a.type != InputActionType.Button && a != Move && a != TacPan && a != TacRotate && a != Throttle && a != Brake) continue;
                     for (int i = 0; i < a.bindings.Count; i++)

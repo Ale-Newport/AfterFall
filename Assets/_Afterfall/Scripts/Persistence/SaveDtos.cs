@@ -298,6 +298,9 @@ namespace Afterfall.Persistence
         public long TowedBy { get; set; }
         public string TowChain { get; set; } = "";
         public int TowChainDurability { get; set; }
+
+        /// <summary>When its alarm stops (null: quiet, and in saves from before car alarms).</summary>
+        public double? AlarmUntil { get; set; }
     }
 
     public sealed class NodeDto
