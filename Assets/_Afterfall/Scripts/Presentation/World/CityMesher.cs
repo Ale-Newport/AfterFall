@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// </summary>
     public static partial class CityMesher
     {
-        private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint;
+        private static Material Brick, Render, Stone, Slate, Tiles, Glass, Metal, Wood, Skyline, Paint, Lit, Glow, Display;
         private static Material FacadeBrick, FacadeRender, FacadeConcrete, FacadeStone, PlainStone, Roofing;
 
         /// <summary>Makes the shared materials (main thread, before any preparation on workers).</summary>
@@ -29,14 +29,17 @@ namespace Afterfall.Presentation
             Glass = MaterialLibrary.Surface(Surface.Glass, new Color(0.2f, 0.24f, 0.27f), 0.9f);
             Metal = MaterialLibrary.Surface(Surface.Corrugated, Color.white);
             Wood = MaterialLibrary.Surface(Surface.Plain, Color.white, 0.2f);
-            Skyline = MaterialLibrary.Surface(Surface.Plain, Color.white, 0.18f);
+            Skyline = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
             Paint = MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, 0.35f, 0.3f);
-            FacadeBrick = MaterialLibrary.Facade(CitySurfaces.FacadeBrick, Color.white);
-            FacadeRender = MaterialLibrary.Facade(CitySurfaces.FacadeRender, Color.white);
-            FacadeConcrete = MaterialLibrary.Facade(CitySurfaces.FacadeConcrete, Color.white);
-            FacadeStone = MaterialLibrary.Facade(CitySurfaces.FacadeStone, Color.white);
+            FacadeBrick = MaterialLibrary.City(CitySurfaces.FacadeBrick, CityLook.Windows);
+            FacadeRender = MaterialLibrary.City(CitySurfaces.FacadeRender, CityLook.Windows);
+            FacadeConcrete = MaterialLibrary.City(CitySurfaces.FacadeConcrete, CityLook.Windows);
+            FacadeStone = MaterialLibrary.City(CitySurfaces.FacadeStone, CityLook.Windows);
             PlainStone = MaterialLibrary.Surface(Surface.Stone, new Color(0.78f, 0.75f, 0.68f));
             Roofing = MaterialLibrary.Surface(Surface.Concrete, new Color(0.5f, 0.5f, 0.5f));
+            Lit = CityLights.Lamp;
+            Display = MaterialLibrary.City(Surface.Plain, CityLook.Display);
+            Glow = CityLights.StreetGlow;
         }
 
         private static Material FacadeFor(string facade)
@@ -55,7 +58,7 @@ namespace Afterfall.Presentation
         public sealed class Prepared
         {
             internal Kit Kit;
-            internal MeshBuilder Sky;
+            internal MeshBuilder Sky, SkyGlow;
             internal readonly List<(Vector3 Pos, Quaternion Rot, Vector3 Size, bool Enabled)> Colliders = new List<(Vector3, Quaternion, Vector3, bool)>();
             internal Vector3 Origin;
             internal string Name;
@@ -69,7 +72,7 @@ namespace Afterfall.Presentation
             internal sealed class Cell
             {
                 internal readonly MeshBuilder Close = new MeshBuilder(), Far = new MeshBuilder();
-                internal readonly MeshBuilder Posts = new MeshBuilder(), Lenses = new MeshBuilder();
+                internal readonly MeshBuilder Posts = new MeshBuilder(), Lenses = new MeshBuilder(), Signs = new MeshBuilder();
             }
 
             private const int CellSize = 128;
@@ -79,7 +82,7 @@ namespace Afterfall.Presentation
             {
                 var key = (Mathf.FloorToInt(position.x / CellSize), Mathf.FloorToInt(position.z / CellSize));
                 if (!_trim.TryGetValue(key, out var cell)) _trim[key] = cell = new Cell();
-                cell.Close.Matrix = cell.Far.Matrix = cell.Posts.Matrix = cell.Lenses.Matrix = Matrix;
+                cell.Close.Matrix = cell.Far.Matrix = cell.Posts.Matrix = cell.Lenses.Matrix = cell.Signs.Matrix = Matrix;
                 return cell;
             }
 
@@ -95,6 +98,10 @@ namespace Afterfall.Presentation
                 Frontage.Accents(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, skyline: true, metro: true);
                 HillsideArchitecture.Build(pair.Far, style, s.Width, s.Depth, s.TotalHeight, s.Floors, s.PitchedRoof, use, far: true);
             }
+
+            /// <summary>The lamps a real light can stand in for, and where the chunk is (their state follows from their place).</summary>
+            internal readonly List<StreetLamp> Lamps = new List<StreetLamp>();
+            internal Vector3 Origin;
 
             internal readonly List<(Vector3 Center, Quaternion Rotation, Vector3 Size)> Seats = new List<(Vector3, Quaternion, Vector3)>();
             public Matrix4x4 Matrix = Matrix4x4.identity;
@@ -119,8 +126,10 @@ namespace Afterfall.Presentation
                     pair.Far.Recycle(ref remaining);
                     pair.Posts.Recycle(ref remaining);
                     pair.Lenses.Recycle(ref remaining);
+                    pair.Signs.Recycle(ref remaining);
                 }
                 Seats.Clear();
+                Lamps.Clear();
                 Matrix = Matrix4x4.identity;
             }
 
@@ -134,7 +143,7 @@ namespace Afterfall.Presentation
                     // A crossing can be the only object in a cell. Include its posts
                     // when locating the group, independent of the building mix.
                     var near = new Renderer[(pair.Close.VertexCount > 0 ? 1 : 0) +
-                        (pair.Posts.VertexCount > 0 ? 1 : 0) + (pair.Lenses.VertexCount > 0 ? 1 : 0)];
+                        (pair.Posts.VertexCount > 0 ? 1 : 0) + (pair.Lenses.VertexCount > 0 ? 1 : 0) + (pair.Signs.VertexCount > 0 ? 1 : 0)];
                     int count = 0;
                     Bounds bounds = default;
                     void Add(MeshBuilder builder, Material material, string label)
@@ -143,11 +152,12 @@ namespace Afterfall.Presentation
                         var mesh = builder.Build(label);
                         if (count == 0) bounds = mesh.bounds;
                         else bounds.Encapsulate(mesh.bounds);
-                        near[count++] = Shapes.Mesh(cell.transform, label, mesh, material, Vector3.zero).GetComponent<Renderer>();
+                        near[count++] = Shapes.Mesh(cell.transform, label, mesh, material, Vector3.zero, null, material != Lit).GetComponent<Renderer>();
                     }
                     Add(pair.Close, Wood, "Facade details");
                     Add(pair.Posts, Paint, "Street posts");
-                    Add(pair.Lenses, Glass, "Lamp glass");
+                    Add(pair.Lenses, Glass, "Shelter glass");
+                    Add(pair.Signs, Lit, "Signs");
                     var group = cell.AddComponent<LODGroup>();
                     // Do not draw the full street furniture of a distant 512 m chunk
                     // just because one building intersects the shadow frustum.
@@ -163,7 +173,7 @@ namespace Afterfall.Presentation
                     group.size = CellSize;
                 }
                 foreach (var kv in _parts)
-                    if (kv.Value.VertexCount > 0) Shapes.Mesh(parent, name + " " + kv.Key.name, kv.Value.Build(name), kv.Key, Vector3.zero, null, shadows);
+                    if (kv.Value.VertexCount > 0) Shapes.Mesh(parent, name + " " + kv.Key.name, kv.Value.Build(name), kv.Key, Vector3.zero, null, shadows && kv.Key != Lit && kv.Key != Glow);
             }
         }
 
@@ -183,6 +193,7 @@ namespace Afterfall.Presentation
         internal static Prepared PrepareDetailed(ChunkContent c, HashSet<string> exclude, Kit kit)
         {
             var prep = new Prepared { Kit = kit, Origin = new Vector3(c.MinX, 0f, c.MinZ), Name = $"City {c.X},{c.Z}" };
+            kit.Origin = prep.Origin;
             foreach (PropPlacement p in c.Blocks)
             {
                 if (!BuildingPlans.IsCityBlock(p.Kind)) continue;
@@ -194,12 +205,18 @@ namespace Afterfall.Presentation
                 var pos = new Vector3(o.X, o.Y, o.Z) - prep.Origin;
                 Quaternion rot = Quaternion.Euler(0f, p.Yaw, 0f);
                 prep.Colliders.Add((pos + rot * new Vector3(0f, shape.TotalHeight * 0.5f - 0.75f, 0f), rot, new Vector3(shape.Width, shape.TotalHeight + 1.5f, shape.Depth), draw));
-                if (!draw) continue;
                 kit.Matrix = Matrix4x4.TRS(pos, rot, Vector3.one);
                 int style = Frontage.Style(p);
                 var use = (Programme)(p.Variant >> 4);
-                Exterior(kit, shape, style, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 4,
-                    p.InteriorRevision == 5 && HillsideArchitecture.HasAwning(use));
+                StreetFront front = BuildingPlans.FrontOf(p);
+                // The shop lights its pavement whether or not the real building has taken over.
+                if (Shopfront.Displays(front.Trade)) Shopfront.Spill(kit[Glow], kit.Lamps, front, style, shape.Depth);
+                if (!draw) continue;
+                Exterior(kit, shape, style, use, front, p.Position.X * 7.1f + p.Position.Z * 3.3f, p.InteriorRevision >= 3);
+                Kit.Cell cell = kit.At(pos);
+                Shopfront.Build(cell.Close, cell.Signs, kit[Display], front, style, use, shape.Width, shape.Depth, p.InteriorRevision == 5, true);
+                Shopfront.Panes(kit[Display], front, style, shape.Width, shape.Depth);
+                Shopfront.Far(cell.Far, front, style, use, shape.Depth, p.InteriorRevision == 5);
                 if (p.InteriorRevision == 5) kit.Front(pos, shape, style, use);
                 else Frontage.Accents(kit[Wood], style, shape.Width, shape.Depth, shape.TotalHeight,
                     shape.Floors, shape.PitchedRoof, metro: p.InteriorRevision >= 4);
@@ -236,6 +253,7 @@ namespace Afterfall.Presentation
                         var cell = kit.At(at);
                         MarketStall.Build(cell.Close, side.Detail);
                         MarketStall.Build(cell.Far, side.Detail, distant: true);
+                        StallLight(kit);
                         // Link only the matched pair in a square. Corner stalls stand alone.
                         if (side.Detail == ChunkContent.Kerb.Books || side.Detail == ChunkContent.Kerb.Grocer)
                         {
@@ -247,6 +265,8 @@ namespace Afterfall.Presentation
                                 var tie = new Vector3(1.58f, 0, side.Yaw == 0 ? .33f : -.33f);
                                 var far = new Vector3(next.Point.X, next.Point.Y, next.Point.Z) - prep.Origin;
                                 MarketStall.Garland(cell.Close, at + tie, far + new Vector3(-tie.x, 0, tie.z));
+                                kit.Matrix = Matrix4x4.identity;
+                                MarketStall.Bulbs(kit[Lit], at + tie, far + new Vector3(-tie.x, 0, tie.z));
                                 break;
                             }
                         }
@@ -262,32 +282,33 @@ namespace Afterfall.Presentation
                     default:
                     {
                         var cell = kit.At(at);
-                        Lamp(cell);
+                        Lamp(kit, cell);
                         if (c.Blocks.Count > 0 && c.Blocks[0].InteriorRevision == 5 && seed % 3 == 0)
                             Pennant(cell.Posts, seed);
                         break;
                     }
                 }
             }
+            foreach (var (point, yaw) in c.TownLamps)
+            {
+                var at = new Vector3(point.X, point.Y, point.Z) - prep.Origin;
+                kit.Matrix = Matrix4x4.TRS(at, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
+                Lamp(kit, kit.At(at));
+            }
             kit.Matrix = Matrix4x4.identity;
             return prep;
         }
 
         /// <summary>A city building's outside in its own frame (origin at the middle of its base, front +Z).</summary>
-        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, float seedF, bool metro, bool awning)
+        private static void Exterior(Kit kit, BuildingPlans.CityShape s, int style, Programme use, StreetFront ground, float seedF, bool revised)
         {
             int seed = Mathf.Abs((int)seedF);
             float hx = s.Width * 0.5f, hz = s.Depth * 0.5f, top = s.TotalHeight;
             Material face = FacadeFor(s.Facade);
             if (face != null)
             {
-                MeshBuilder f = kit[face];
-                f.Color = Frontage.Finish(s.Facade, style);
-                float ow = BuildingPlans.BayOffset(s.Width), od = BuildingPlans.BayOffset(s.Depth);
-                f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), -0.75f, top, Vector3.forward, -ow);
-                f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(hx, 0f, -hz), -0.75f, top, Vector3.back, -ow);
-                f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), -0.75f, top, Vector3.left, -od);
-                f.FacadeQuad(new Vector3(hx, 0f, -hz), new Vector3(hx, 0f, hz), -0.75f, top, Vector3.right, -od);
+                Facades.Walls(kit[face], Frontage.Finish(s.Facade, style), style, Facades.Office(s.Kind, use),
+                    revised && (use == Programme.Standard || use == Programme.Flats), s.Width, s.Depth, -0.75f, top, ground);
             }
             else
             {
@@ -306,16 +327,6 @@ namespace Afterfall.Presentation
                         g.Box(new Vector3(-hx - 0.01f, 4.5f, z), new Vector3(0.04f, 4.2f, 1.4f));
                     }
                 }
-            }
-            if (metro && !s.PitchedRoof && s.Floors >= 3)
-            {
-                // Proxy only. When the shell is replaced the entrance comes from the real plan.
-                MeshBuilder fascia = kit[Wood];
-                fascia.Color = Frontage.Trim(style);
-                if (!awning) fascia.Box(new Vector3(0, 2.96f, hz + .6f), new Vector3(s.Width - 1, .26f, 1.3f));
-                fascia.Color = new Color(.045f, .09f, .105f);
-                for (float u = -hx + 2; u < hx - 1; u += 3.6f)
-                    fascia.Box(new Vector3(u, 1.48f, hz + .045f), new Vector3(3.34f, 2.36f, .105f));
             }
             if (s.PitchedRoof)
             {
@@ -341,15 +352,19 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>
-        /// Lamp posts along both pavements of a street, with bins, benches, and on the main roads bus
-        /// shelters and telephone boxes. Render-only (people walk round them; nothing paths through them).
-        /// </summary>
-        private static void StreetFurniture(Kit kit, RoadPath r, Vector3 origin)
+        // A lamp post on the kerb of a street: the frame faces the road, Side is 1 on the right of the street's direction.
+        private struct LampPost
         {
-            if (r.Airside || r.FootOnly || (r.SourceWay != 0 && !r.HasPavements)) return;
-            if (r.StreetClass == "loading" || r.StreetClass == "service") return;
-            bool main = r.Width >= 11f;
+            public Matrix4x4 Frame;
+            public Vector3 Kerb, Along, Right;
+            public float Yaw, Side;
+            public int Number, Seed;
+        }
+
+        private static IEnumerable<LampPost> LampPosts(RoadPath r, Vector3 origin)
+        {
+            if (r.Airside || r.FootOnly || (r.SourceWay != 0 && !r.HasPavements)) yield break;
+            if (r.StreetClass == "loading" || r.StreetClass == "service") yield break;
             int n = 0;
             for (int s = 0; s + 1 < r.Points.Count; s++)
             {
@@ -362,38 +377,72 @@ namespace Afterfall.Presentation
                 Vector3 right = new Vector3(dir.z, 0f, -dir.x);
                 int seed = Mathf.Abs(Mathf.RoundToInt(a.x * 5.3f + origin.x) * 17 + Mathf.RoundToInt(a.z * 2.9f + origin.z));
                 // Clear of the junctions at both ends.
-                for (float t = 12f; t < len - 12f; t += main ? 24f : 28f, n++)
+                for (float t = 12f; t < len - 12f; t += r.Width >= 11f ? 24f : 28f, n++)
                 {
                     float side = (n & 1) == 0 ? 1f : -1f;
                     Vector3 kerb = Vector3.Lerp(a, b, t / len) + right * side * (r.Width * 0.5f + 0.5f);
                     float yaw = Mathf.Atan2(-right.x * side, -right.z * side) * Mathf.Rad2Deg; // facing the road
-                    kit.Matrix = Matrix4x4.TRS(kerb, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                    Lamp(kit.At(kerb));
-                    float roll = Hash(seed, n);
-                    Vector3 along = dir * (roll < 0.5f ? 3f : -3f);
-                    if (r.StreetClass == "parking") continue;
-                    if (main && n % 9 == 4)
-                    {
-                        kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.3f + dir * 6f, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                        Shelter(kit.StreetCell);
-                        kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, -.5f)), kit.Matrix.rotation, new Vector3(2.8f, .42f, .35f)));
-                    }
-                    else if (main && n % 13 == 7)
-                    {
-                        kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.4f + along, Quaternion.Euler(0f, yaw + 180f, 0f), Vector3.one);
-                        PhoneBox(kit.StreetCell);
-                    }
-                    else if (n % 4 == 2)
-                    {
-                        kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.1f + along, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
-                        Bench(kit.StreetCell, roll);
-                        kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, 0)), kit.Matrix.rotation, new Vector3(1.6f, .45f, .46f)));
-                    }
-                    else if (n % 3 == 1)
-                    {
-                        kit.Matrix = Matrix4x4.TRS(kerb + right * side * 0.2f + along * 0.6f, Quaternion.Euler(0f, yaw + roll * 90f, 0f), Vector3.one);
-                        Bin(kit.StreetCell.Posts, roll);
-                    }
+                    yield return new LampPost { Frame = Matrix4x4.TRS(kerb, Quaternion.Euler(0f, yaw, 0f), Vector3.one), Kerb = kerb, Along = dir, Right = right, Yaw = yaw, Side = side, Number = n, Seed = seed };
+                }
+            }
+        }
+
+        // The street lamps of a chunk too far off for its posts: at night they are what shows of its streets.
+        private static MeshBuilder FarLamps(ChunkContent c, Vector3 origin)
+        {
+            var glow = new MeshBuilder();
+            void Add(Matrix4x4 frame)
+            {
+                glow.Matrix = frame;
+                LampLight(glow, origin, true);
+            }
+            foreach (RoadPath r in c.Streets)
+                foreach (LampPost post in LampPosts(r, origin)) Add(post.Frame);
+            foreach (var side in c.StreetSides)
+                if (side.Detail == ChunkContent.Kerb.Lamp) Add(Matrix4x4.TRS(new Vector3(side.Point.X, side.Point.Y, side.Point.Z) - origin, Quaternion.Euler(0, side.Yaw, 0), Vector3.one));
+            foreach (var (point, yaw) in c.TownLamps)
+                Add(Matrix4x4.TRS(new Vector3(point.X, point.Y, point.Z) - origin, Quaternion.Euler(0f, yaw, 0f), Vector3.one));
+            return glow;
+        }
+
+        /// <summary>
+        /// Lamp posts along both pavements of a street, with bins, benches, and on the main roads bus
+        /// shelters and telephone boxes. Render-only (people walk round them; nothing paths through them).
+        /// </summary>
+        private static void StreetFurniture(Kit kit, RoadPath r, Vector3 origin)
+        {
+            bool main = r.Width >= 11f;
+            foreach (LampPost post in LampPosts(r, origin))
+            {
+                int n = post.Number;
+                float side = post.Side, yaw = post.Yaw;
+                Vector3 kerb = post.Kerb, right = post.Right;
+                kit.Matrix = post.Frame;
+                Lamp(kit, kit.At(kerb));
+                float roll = Hash(post.Seed, n);
+                Vector3 along = post.Along * (roll < 0.5f ? 3f : -3f);
+                if (r.StreetClass == "parking") continue;
+                if (main && n % 9 == 4)
+                {
+                    kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.3f + post.Along * 6f, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
+                    Shelter(kit.StreetCell);
+                    kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, -.5f)), kit.Matrix.rotation, new Vector3(2.8f, .42f, .35f)));
+                }
+                else if (main && n % 13 == 7)
+                {
+                    kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.4f + along, Quaternion.Euler(0f, yaw + 180f, 0f), Vector3.one);
+                    PhoneBox(kit.StreetCell);
+                }
+                else if (n % 4 == 2)
+                {
+                    kit.Matrix = Matrix4x4.TRS(kerb + right * side * 1.1f + along, Quaternion.Euler(0f, yaw, 0f), Vector3.one);
+                    Bench(kit.StreetCell, roll);
+                    kit.Seats.Add((kit.Matrix.MultiplyPoint3x4(new Vector3(0, .5f, 0)), kit.Matrix.rotation, new Vector3(1.6f, .45f, .46f)));
+                }
+                else if (n % 3 == 1)
+                {
+                    kit.Matrix = Matrix4x4.TRS(kerb + right * side * 0.2f + along * 0.6f, Quaternion.Euler(0f, yaw + roll * 90f, 0f), Vector3.one);
+                    Bin(kit.StreetCell.Posts, roll);
                 }
             }
             kit.Matrix = Matrix4x4.identity;
@@ -402,19 +451,61 @@ namespace Afterfall.Presentation
         private static readonly Color LampGreen = new Color(0.03f, 0.06f, 0.045f), BinGreen = new Color(0.025f, 0.07f, 0.04f), Grey = new Color(0.22f, 0.23f, 0.23f);
 
         /// <summary>A street lamp, local +Z towards the road: a tapered post and an arm with its lantern over the kerb.</summary>
-        private static void Lamp(Kit.Cell cell)
+        private static void Lamp(Kit kit, Kit.Cell cell)
         {
             cell.Far.Color = LampGreen;
             cell.Far.Box(new Vector3(0, 3.1f, 0), new Vector3(.14f, 6.2f, .14f));
             cell.Far.Box(new Vector3(0, 6.15f, .72f), new Vector3(.22f, .16f, 1.53f));
-            MeshBuilder p = cell.Posts, g = cell.Lenses;
+            MeshBuilder p = cell.Posts;
             p.Color = LampGreen;
             p.Cylinder(new Vector3(0f, 0f, 0f), new Vector3(0f, 0.5f, 0f), 0.16f, 0.12f, 8);
             p.Cylinder(new Vector3(0f, 0.5f, 0f), new Vector3(0f, 6.2f, 0f), 0.08f, 0.055f, 6);
             p.Cylinder(new Vector3(0f, 6.1f, 0f), new Vector3(0f, 6.25f, 1.1f), 0.04f, 0.035f, 5);
             p.Box(new Vector3(0f, 6.18f, 1.25f), new Vector3(0.36f, 0.12f, 0.55f));
-            g.Color = new Color(0.8f, 0.78f, 0.66f);
-            g.Box(new Vector3(0f, 6.08f, 1.25f), new Vector3(0.28f, 0.08f, 0.45f));
+            // The lens and its light are drawn whatever the distance: at night the lamps are the street.
+            float code = LampLight(kit[Glow], kit.Origin);
+            MeshBuilder lens = kit[Lit];
+            lens.Color = new Color(1f, 0.78f, 0.5f, code);
+            lens.Box(new Vector3(0f, 6.08f, 1.25f), new Vector3(0.28f, 0.08f, 0.45f));
+            kit.Lamps.Add(new StreetLamp
+            {
+                Position = kit.Matrix.MultiplyPoint3x4(new Vector3(0f, 6f, 1.25f)), Towards = kit.Matrix.MultiplyVector(Vector3.forward),
+                Colour = Sodium, Code = code, Kind = LampKind.Post
+            });
+        }
+
+        // The two lanterns of a market stall, burning while the market is open, and the light they give.
+        private static void StallLight(Kit kit)
+        {
+            MeshBuilder lens = kit[Lit], glow = kit[Glow];
+            for (int side = -1; side <= 1; side += 2)
+            {
+                lens.Color = new Color(1f, 0.74f, 0.42f, CityLights.Evening);
+                lens.Box(new Vector3(side * 1.29f, 1.95f, 0.31f), new Vector3(0.155f, 0.12f, 0.155f));
+                glow.Color = new Color(1f, 0.6f, 0.26f, CityLights.Evening);
+                glow.Halo(new Vector3(side * 1.29f, 1.95f, 0.31f), Vector3.down, 0.5f);
+            }
+            glow.Color = new Color(0.9f, 0.55f, 0.25f, CityLights.Evening);
+            glow.LightPool(new Vector3(0f, 0.08f, 1f), Vector3.right * 3.4f, Vector3.forward * 2.6f);
+            kit.Lamps.Add(new StreetLamp
+            {
+                Position = kit.Matrix.MultiplyPoint3x4(new Vector3(0f, 2.3f, 0.1f)), Towards = kit.Matrix.MultiplyVector(Vector3.forward),
+                Colour = new Color(1f, 0.74f, 0.44f), Code = CityLights.Evening, Kind = LampKind.Stall
+            });
+        }
+
+        private static readonly Color Sodium = new Color(1f, 0.7f, 0.4f);
+
+        // The halo and the light on the road of the lamp at the builder's matrix. Returns the lamp's code.
+        private static float LampLight(MeshBuilder glow, Vector3 origin, bool far = false)
+        {
+            Vector4 at = glow.Matrix.GetColumn(3);
+            int seed = Mathf.RoundToInt((at.x + origin.x) * 2f) * 7919 + Mathf.RoundToInt((at.z + origin.z) * 2f);
+            float code = CityLights.StreetLampCode(Hash(seed, 11), Hash(seed, 12));
+            glow.Color = new Color(Sodium.r, Sodium.g * 0.94f, Sodium.b * 0.85f, code);
+            glow.Halo(new Vector3(0f, 6f, 1.25f), Vector3.down, 0.95f);
+            if (!far) glow.LightPool(new Vector3(0f, 0.06f, 2.6f), Vector3.right * 9f, Vector3.forward * 7.5f);
+            return code;
         }
 
         // Preserve the trunk, colour and silhouette across both levels.
@@ -599,16 +690,31 @@ namespace Afterfall.Presentation
                 var pos = new Vector3(o.X, o.Y, o.Z) - prep.Origin;
                 mb.Matrix = Matrix4x4.TRS(pos, Quaternion.Euler(0f, p.Yaw, 0f), Vector3.one);
                 int style = Frontage.Style(p);
-                mb.Color = Tone(Frontage.Finish(shape.Facade, style), 0.72f);
+                var use = (Programme)(p.Variant >> 4);
                 float h = shape.TotalHeight;
-                mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
+                if (FacadeFor(shape.Facade) != null)
+                {
+                    Facades.Walls(mb, Frontage.Finish(shape.Facade, style), style, Facades.Office(shape.Kind, use), false, shape.Width, shape.Depth, -2f, h, null);
+                    if (!shape.PitchedRoof)
+                    {
+                        float x = shape.Width * 0.5f, z = shape.Depth * 0.5f;
+                        mb.Color = new Color(0.22f, 0.22f, 0.22f);
+                        mb.Quad(new Vector3(-x, h, -z), new Vector3(-x, h, z), new Vector3(x, h, z), new Vector3(x, h, -z));
+                    }
+                }
+                else
+                {
+                    mb.Color = Tone(Frontage.Finish(shape.Facade, style), 0.72f);
+                    mb.Box(new Vector3(0f, h * 0.5f - 1f, 0f), new Vector3(shape.Width, h + 2f, shape.Depth));
+                }
                 if (shape.PitchedRoof) HouseRoof.Build(mb, mb, mb, shape.Width, shape.Depth, h, shape.HippedRoof, style & 7, false);
                 else if (shape.Floors >= 10)
                     Frontage.Accents(mb, style, shape.Width, shape.Depth, h, shape.Floors, false, true, p.InteriorRevision >= 4);
                 if (p.InteriorRevision == 5)
                     HillsideArchitecture.Build(mb, style, shape.Width, shape.Depth, h, shape.Floors,
-                        shape.PitchedRoof, (Programme)(p.Variant >> 4), true);
+                        shape.PitchedRoof, use, true);
             }
+            prep.SkyGlow = FarLamps(c, prep.Origin);
             return prep;
         }
 
@@ -662,6 +768,17 @@ namespace Afterfall.Presentation
             root.transform.localPosition = prep.Origin; // under the world anchor
             prep.Kit?.Spawn(root.transform, "City", true);
             if (prep.Sky != null && prep.Sky.VertexCount > 0) Shapes.Mesh(root.transform, "Skyline", prep.Sky.Build("skyline"), Skyline, Vector3.zero, null, false);
+            Transform glow = null;
+            if (prep.SkyGlow != null && prep.SkyGlow.VertexCount > 0) glow = Shapes.Mesh(root.transform, "Street lamps", prep.SkyGlow.Build("street lamps"), Glow, Vector3.zero, null, false).transform;
+            else if (prep.Kit != null && prep.Kit.Lamps.Count > 0) glow = root.transform.Find("City " + Glow.name);
+            if (glow != null)
+            {
+                root.SetActive(false); // the field announces itself complete
+                var field = root.AddComponent<LampField>();
+                field.Lamps = prep.Kit?.Lamps.ToArray();
+                field.Glow = glow.GetComponent<Renderer>();
+                root.SetActive(true);
+            }
             StreamedMeshes.TakeOwnership(root);
             Shapes.SetLayerRecursive(root, Layers.Prop);
             return root;

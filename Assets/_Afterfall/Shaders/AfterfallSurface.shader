@@ -15,7 +15,8 @@ Shader "Afterfall/Surface"
         _Metallic("Metallic", Range(0, 1)) = 0
         [HDR] _EmissionColor("Emission", Color) = (0, 0, 0, 1)
         _TriplanarSharpness("Triplanar blend sharpness", Range(1, 16)) = 6
-        [Toggle] _ObjectSpace("Map in object space (moving objects)", Float) = 0
+        // 0 world, 1 object space (moving objects), 2 wall finishes by UV; 3-7 the city (AfterfallFacade.hlsl)
+        _ObjectSpace("Mapping", Float) = 0
         _WindStrength("Wind sway", Range(0, 2)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
         _Cutoff("Unused alpha cutoff", Range(0, 1)) = 0.5
@@ -55,6 +56,7 @@ Shader "Afterfall/Surface"
 
             #include "AfterfallSurfaceInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "AfterfallFacade.hlsl"
 
             struct Attributes
             {
@@ -96,8 +98,17 @@ Shader "Afterfall/Surface"
                 // building's window grid starts at its own corner whatever its position and turn.
                 if (_ObjectSpace > 1.5)
                 {
+                    // The city's modes carry the mains power of the place in z.
                     output.mapPos = float3(input.uv, 0.0);
                     output.mapNormal = half3(0.0h, 0.0h, 1.0h);
+                    UNITY_BRANCH
+                    if (_ObjectSpace > 2.5)
+                    {
+                        output.mapPos.z = AfterfallMains(restWS);
+                        // _OcclusionStrength is the share of a lamp's light that needs the mains (none for a car's).
+                        if (_ObjectSpace > 6.5) output.mapPos = float3(AfterfallLampLight(input.color.a, lerp(1.0h, output.mapPos.z, _OcclusionStrength)), 0.0, 0.0);
+                        else if (AfterfallHidden(_ObjectSpace, input.uv, restWS)) positionWS = AFTERFALL_NOWHERE;
+                    }
                 }
                 else AfterfallMappingSpace(input.positionOS.xyz, input.normalOS, restWS, normalWS, output.mapPos, output.mapNormal);
 
@@ -126,6 +137,7 @@ Shader "Afterfall/Surface"
                 half4 detail;
                 half3 mappedNormal;
                 half cavity;
+                half2 relief = half2(0.0h, 0.0h);
                 half3 normalWS;
                 UNITY_BRANCH
                 if (_ObjectSpace > 1.5)
@@ -134,7 +146,9 @@ Shader "Afterfall/Surface"
                     // Preserve the projection's mirrored U including its tiling offset.
                     float2 uv = (input.mapPos.xy * _BaseMap_ST.xy + _BaseMap_ST.zw) * float2(-1, 1);
                     detail = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, uv);
-                    cavity = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv).b;
+                    half4 packed = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv);
+                    cavity = packed.b;
+                    relief = (packed.rg * 2.0h - 1.0h) * _BumpScale;
                     normalWS = input.normalWS;
                 }
                 else
@@ -152,6 +166,27 @@ Shader "Afterfall/Surface"
                 surfaceData.normalTS = half3(0.0h, 0.0h, 1.0h);
                 surfaceData.occlusion = lerp(1.0h, cavity, _OcclusionStrength) * input.color.a;
                 surfaceData.emission = _EmissionColor.rgb;
+                UNITY_BRANCH
+                if (_ObjectSpace > 6.5)
+                {
+                    // A lamp's lens or a lit sign: painted by day, its own light by night.
+                    surfaceData.occlusion = 1.0h;
+                    surfaceData.emission = _EmissionColor.rgb * input.color.rgb * (half)input.mapPos.x;
+                }
+                else if (_ObjectSpace > 2.5)
+                {
+                    surfaceData.occlusion = lerp(1.0h, cavity, _OcclusionStrength);
+                    AfterfallWallInput wall;
+                    wall.mode = (int)(_ObjectSpace + 0.5h);
+                    wall.map = input.mapPos;
+                    wall.positionWS = input.positionWS;
+                    wall.normalWS = normalize(input.normalWS);
+                    wall.code = input.color.a;
+                    wall.relief = relief;
+                    float3 wallNormal = wall.normalWS;
+                    AfterfallCityWall(wall, surfaceData, wallNormal);
+                    normalWS = wallNormal;
+                }
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
@@ -201,6 +236,7 @@ Shader "Afterfall/Surface"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
 
             #include "AfterfallSurfaceInput.hlsl"
+            #include "AfterfallMains.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
 
             float3 _LightDirection;
@@ -210,6 +246,7 @@ Shader "Afterfall/Surface"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -225,6 +262,7 @@ Shader "Afterfall/Surface"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
+                if (AfterfallHidden(_ObjectSpace, input.uv, positionWS)) positionWS = AFTERFALL_NOWHERE;
                 float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
             #if _CASTING_PUNCTUAL_LIGHT_SHADOW
                 float3 lightDirectionWS = normalize(_LightPosition - positionWS);
@@ -258,10 +296,12 @@ Shader "Afterfall/Surface"
             #pragma multi_compile_instancing
 
             #include "AfterfallSurfaceInput.hlsl"
+            #include "AfterfallMains.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -278,7 +318,8 @@ Shader "Afterfall/Surface"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionCS = TransformWorldToHClip(AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz)));
+                float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
+                output.positionCS = TransformWorldToHClip(AfterfallHidden(_ObjectSpace, input.uv, positionWS) ? AFTERFALL_NOWHERE : positionWS);
                 return output;
             }
 
@@ -305,11 +346,13 @@ Shader "Afterfall/Surface"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 
             #include "AfterfallSurfaceInput.hlsl"
+            #include "AfterfallMains.hlsl"
 
             struct Attributes
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float2 uv : TEXCOORD0;
                 UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
@@ -327,7 +370,8 @@ Shader "Afterfall/Surface"
                 UNITY_SETUP_INSTANCE_ID(input);
                 UNITY_TRANSFER_INSTANCE_ID(input, output);
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
-                output.positionCS = TransformWorldToHClip(AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz)));
+                float3 positionWS = AfterfallApplyWind(TransformObjectToWorld(input.positionOS.xyz));
+                output.positionCS = TransformWorldToHClip(AfterfallHidden(_ObjectSpace, input.uv, positionWS) ? AFTERFALL_NOWHERE : positionWS);
                 output.normalWS = NormalizeNormalPerVertex(TransformObjectToWorldNormal(input.normalOS));
                 return output;
             }

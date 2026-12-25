@@ -12,11 +12,6 @@ namespace Afterfall.Presentation
         private static readonly Color Rail = new Color(.055f, .072f, .079f);
         private static readonly Color Copper = new Color(.046f, .21f, .195f);
 
-        private static readonly string[] Shops =
-        {
-            "CORNERSHOP", "HART AND CO", "FENTON BROS", "BELL BROS", "WEST TRADING", "GENERAL STORE", "J BLAKE", "NORTH COOP"
-        };
-
         // A suspended maintenance stair between the first two upper landings.
         // Like the balconies this is architectural detail, outside the walkable shell.
         private static void RearIronwork(MeshBuilder mesh, float z)
@@ -277,15 +272,6 @@ namespace Afterfall.Presentation
                 }
             }
             if (far) return;
-            if (HasAwning(use))
-            {
-                string title = use == Programme.Pub ? (finish < 4 ? "THE HERON" : "OLD ANCHOR") :
-                    use == Programme.MarketHall ? "PUBLIC MARKET" : Shops[finish];
-                Color enamel = finish % 3 == 0 ? Copper : finish % 3 == 1 ? Bronze : Rail;
-                Panel(Limestone, 0, 3.86f, z + .23f, width - .5f, .84f, .2f);
-                Panel(enamel, 0, 3.86f, z + .34f, width - .74f, .71f, .06f);
-                PlanBuilder.Lettering(mesh, title, new Vector3(0, 3.86f, z + .38f), Vector3.forward, .074f);
-            }
             if (floors >= 3 && floors <= 8 && (use == Programme.Flats || use == Programme.Hotel))
             {
                 if (finish < 3) RearIronwork(mesh, z);

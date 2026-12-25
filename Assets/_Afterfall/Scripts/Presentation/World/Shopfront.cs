@@ -1,0 +1,279 @@
+using System.Collections.Generic;
+using Afterfall.Domain.World;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The ground floor of a city building towards the street: stall risers, framed display windows, pilasters and a
+    /// fascia with the shop's name; a hotel's or tower's lobby; the band and pillars of a public building; and the
+    /// doors of homes. The street's stand-in and the real building use the same pieces, so nothing changes when
+    /// one replaces the other: only the middle pane of each bay gives way to the real window.
+    /// All in the building's frame, front towards +Z. Safe on worker threads.
+    /// </summary>
+    internal static class Shopfront
+    {
+        // A bay's glass: the real opening is 1.6 m wide in the middle, with a side light on either hand.
+        private const float Half = 1.62f, Opening = 0.8f, Sill = 0.78f, Head = 3.05f, Lift = 0.07f;
+
+        // The real windows of a floor that is not glazed (BuildingPlans.Windows, 0.15 m floor).
+        private const float LowSill = 1.05f, LowHead = 2.45f;
+
+        private static readonly Color[] Paints =
+        {
+            new Color(.014f, .075f, .05f), new Color(.13f, .02f, .016f), new Color(.016f, .032f, .095f), new Color(.018f, .018f, .02f),
+            new Color(.36f, .3f, .2f), new Color(.016f, .09f, .095f), new Color(.2f, .095f, .03f), new Color(.075f, .03f, .06f)
+        };
+
+        private static readonly Color[] Letters =
+        {
+            new Color(1f, .84f, .56f), new Color(1f, .93f, .8f), new Color(1f, .6f, .16f), new Color(1f, .3f, .16f), new Color(.45f, .95f, .85f)
+        };
+
+        private static readonly string[] Families = { "HART", "FENTON", "BELL", "WEST", "BLAKE", "MOSS", "TURNER", "ASHBY", "COLE", "MARSH", "PIKE", "LUNN" };
+        private static readonly string[] ShopTrades = { "PROVISIONS", "GENERAL STORE", "GROCERS", "HOUSEHOLD GOODS", "MINI MARKET", "FOOD AND WINE" };
+        private static readonly string[] CafeNames = { "CORNER CAFE", "TEA ROOMS", "STATION CAFE", "GOOD COFFEE", "BLUE KETTLE CAFE", "THE BREAD OVEN" };
+        private static readonly string[] PubNames = { "THE HERON", "OLD ANCHOR", "THE LAMPLIGHTER", "KINGS HEAD", "THE FERRYMAN", "RED LION" };
+
+        /// <summary>True for a trade behind display windows.</summary>
+        internal static bool Displays(GroundTrade t) => t != GroundTrade.None && t != GroundTrade.Public;
+
+        /// <summary>The name over the door: the trade is what the shop inside sells.</summary>
+        internal static string Title(StreetFront front, int style)
+        {
+            int n = (style >> 9) & 0xffff;
+            switch (front.Trade)
+            {
+                case GroundTrade.Shop: return (n & 1) == 0 ? Families[n / 2 % Families.Length] + (n % 3 == 0 ? " AND SONS" : "") + "  " + ShopTrades[n / 7 % ShopTrades.Length] : ShopTrades[n / 2 % ShopTrades.Length];
+                case GroundTrade.Cafe: return CafeNames[n % CafeNames.Length];
+                case GroundTrade.Pub: return PubNames[n % PubNames.Length];
+                case GroundTrade.Market: return "PUBLIC MARKET";
+                default: return Plain(front.Name);
+            }
+        }
+
+        // The sign letters have no apostrophe.
+        private static string Plain(string name) => name.Replace("'", "").ToUpperInvariant();
+
+        // When the lights go out: 0 long shut, 1 late in the evening, 2 never, 3 at closing time (AfterfallFacade.hlsl).
+        private static int Hours(StreetFront front, int style)
+        {
+            if (front.Trade == GroundTrade.Pub || front.Trade == GroundTrade.Lobby) return 2;
+            int n = ((style >> 5) ^ (style >> 13)) & 31;
+            return n < 4 ? 0 : n < 10 ? 3 : n < 27 ? 1 : 2;
+        }
+
+        private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
+
+        private static float GlassCode(StreetFront front, int hours)
+        {
+            int trade = front.Trade == GroundTrade.Cafe ? 1 : front.Trade == GroundTrade.Pub ? 2 : front.Trade == GroundTrade.Lobby ? 3 : front.Trade == GroundTrade.Market ? 4 : 0;
+            return ((trade << 3) | (hours << 6)) / 255f;
+        }
+
+        private static void Pane(MeshBuilder glass, int style, float width, float depth, float x0, float x1, float y0, float y1) =>
+            Facades.Piece(glass, style, false, width, depth, 0, x0, x1, y0, y1, Lift);
+
+        /// <summary>
+        /// The middle pane of each bay, while the ground floor behind it is not built. A bay without a window in the
+        /// finished plan keeps its pane in <see cref="Build"/>.
+        /// </summary>
+        internal static void Panes(MeshBuilder glass, StreetFront front, int style, float width, float depth)
+        {
+            if (!Displays(front.Trade)) return;
+            glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)));
+            foreach (float bay in front.Bays)
+                if (Within(front, bay) && front.HasWindow(bay))
+                    Pane(glass, style, width, depth, bay - Opening + 0.03f, bay + Opening - 0.03f, front.Glazed ? Sill : LowSill, front.Glazed ? Head : LowHead);
+        }
+
+        private static bool Within(StreetFront front, float x) => x > front.From && x < front.To;
+
+        /// <summary>Everything but the middle panes. <paramref name="doors"/> draws the doors too, where no real ones hang.</summary>
+        internal static void Build(MeshBuilder trim, MeshBuilder signs, MeshBuilder glass, StreetFront front, int style, Programme use, float width, float depth, bool hillside, bool doors)
+        {
+            float z = depth * 0.5f;
+            void Box(Color c, float x0, float x1, float y0, float y1, float d0, float d1)
+            {
+                trim.Color = c;
+                trim.Box(new Vector3((x0 + x1) * 0.5f, (y0 + y1) * 0.5f, z + (d0 + d1) * 0.5f), new Vector3(x1 - x0, y1 - y0, d1 - d0));
+            }
+            if (doors) Doors(Box, front, style);
+            if (front.Trade == GroundTrade.Public)
+            {
+                Public(Box, signs, front, use, width, z);
+                return;
+            }
+            if (front.Trade == GroundTrade.None) return;
+
+            bool lobby = front.Trade == GroundTrade.Lobby;
+            int pick = (style >> 11) & 7, hours = Hours(front, style);
+            Color paint = lobby ? new Color(.05f, .042f, .036f) : Paints[pick];
+            Color light = Color.Lerp(paint, new Color(.62f, .55f, .42f), lobby ? .16f : .24f), dark = Tone(paint, .6f);
+            float a = front.From + 0.04f, b = front.To - 0.04f;
+            glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours));
+            float low = front.Glazed ? Sill : LowSill, high = front.Glazed ? Head : LowHead;
+            int number = 0;
+            foreach (float bay in front.Bays)
+            {
+                if (!Within(front, bay)) continue;
+                // The riser under the glass, with two sunk panels, and its sill.
+                Box(paint, bay - Half, bay + Half, -0.2f, Sill - 0.06f, -0.02f, 0.14f);
+                for (int s = -1; s <= 1; s += 2)
+                {
+                    Box(light, bay + s * 0.8f - 0.68f, bay + s * 0.8f + 0.68f, 0.17f, Sill - 0.17f, 0.12f, 0.158f);
+                    Box(dark, bay + s * 0.8f - 0.62f, bay + s * 0.8f + 0.62f, 0.23f, Sill - 0.23f, 0.15f, 0.164f);
+                }
+                Box(light, bay - Half, bay + Half, Sill - 0.06f, Sill, -0.02f, 0.19f);
+                // The frame: posts, a transom at the height of the real window's, the head.
+                foreach (float x in Posts) Box(paint, bay + x - 0.035f, bay + x + 0.035f, Sill, Head, 0f, 0.12f);
+                Box(paint, bay - Half, bay + Half, 2.6f, 2.66f, 0f, 0.11f);
+                Box(paint, bay - Half, bay + Half, Head, 3.13f, 0f, 0.13f);
+                // The side lights.
+                Pane(glass, style, width, depth, bay - 1.55f, bay - 0.835f, Sill, Head);
+                Pane(glass, style, width, depth, bay + 0.835f, bay + 1.55f, Sill, Head);
+                if (!front.HasWindow(bay)) Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, Head);
+                else if (!front.Glazed)
+                {
+                    Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, low);
+                    Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, high, Head);
+                }
+                // A shop that has shut for good has its shutters down, one of them stuck half way.
+                if (hours == 0)
+                {
+                    float hem = ((style >> 7) + number) % 3 == 0 ? 1.7f : Sill + 0.02f;
+                    var steel = new Color(.2f, .21f, .21f);
+                    for (float y = hem; y < Head - 0.05f; y += 0.15f) Box((int)(y * 100f) % 2 == 0 ? steel : Tone(steel, .82f), bay - 1.58f, bay + 1.58f, y, y + 0.14f, 0.1f, 0.135f);
+                    Box(Tone(steel, .5f), bay - 1.58f, bay + 1.58f, hem - 0.05f, hem, 0.1f, 0.16f);
+                }
+                number++;
+            }
+
+            // Panelling round the doors.
+            foreach (float door in front.Doors)
+            {
+                if (!Within(front, door)) continue;
+                float left = a, right = b;
+                foreach (float bay in front.Bays)
+                {
+                    if (bay < door) left = Mathf.Max(left, bay + Half);
+                    else right = Mathf.Min(right, bay - Half);
+                }
+                if (door - 0.9f > left) Box(paint, left, door - 0.9f, -0.2f, 3.13f, -0.02f, 0.06f);
+                if (right > door + 0.9f) Box(paint, door + 0.9f, right, -0.2f, 3.13f, -0.02f, 0.06f);
+                Box(paint, door - 0.9f, door + 0.9f, 2.53f, 3.13f, -0.02f, 0.06f);
+                for (int s = -1; s <= 1; s += 2) Box(light, door + s * 0.98f - 0.09f, door + s * 0.98f + 0.09f, -0.2f, 2.72f, 0f, 0.16f);
+            }
+
+            // Pilasters between the bays, clear of the doors.
+            float first = -width * 0.5f + BuildingPlans.BayOffset(width);
+            for (float x = first; x < b + 0.3f; x += BuildingPlans.CityBay)
+            {
+                float at = Mathf.Clamp(x, a + 0.17f, b - 0.17f);
+                bool clear = x > a - 0.3f;
+                foreach (float door in front.Doors) clear &= Mathf.Abs(door - at) > 1.26f;
+                if (!clear) continue;
+                Box(light, at - 0.16f, at + 0.16f, -0.2f, 3.13f, 0f, 0.2f);
+                Box(paint, at - 0.19f, at + 0.19f, -0.2f, 0.34f, 0f, 0.24f);
+                Box(paint, at - 0.19f, at + 0.19f, 2.92f, 3.13f, 0f, 0.26f);
+            }
+
+            // The fascia. Behind an awning it stands above it (HillsideArchitecture).
+            string title = Title(front, style);
+            bool awning = hillside && HillsideArchitecture.HasAwning(use);
+            float bottom = awning ? 3.45f : 3.13f, top = awning ? 4.2f : 3.62f, face = awning ? 0.3f : 0.25f;
+            if (awning) Box(paint, a, b, 3.13f, bottom, 0f, 0.16f);
+            Box(light, a, b, bottom, top, 0f, face - 0.05f);
+            Box(dark, a + 0.12f, b - 0.12f, bottom + 0.07f, top - 0.07f, 0.02f, face);
+            Box(light, a - 0.03f, b + 0.03f, top, top + 0.09f, 0f, face + 0.1f);
+            Sign(signs, title, new Vector3((a + b) * 0.5f, (bottom + top) * 0.5f, z + face + 0.012f), b - a - 0.7f, top - bottom, lobby ? Letters[0] : Letters[((style >> 14) & 0xff) % Letters.Length], LampCode(hours));
+        }
+
+        private static readonly float[] Posts = { -1.585f, -0.8f, 0.8f, 1.585f };
+
+        private delegate void Slab(Color c, float x0, float x1, float y0, float y1, float d0, float d1);
+
+        // The street doors with their canopy and step (PlanBuilder.Entrance hangs the real ones the same way).
+        private static void Doors(Slab box, StreetFront front, int style)
+        {
+            Color wood = Color.Lerp(new Color(.045f, .024f, .012f), Tone(Frontage.Trim(style), .4f), .5f);
+            var concrete = new Color(.27f, .255f, .23f);
+            foreach (float x in front.Doors)
+            {
+                box(wood, x - 0.8f, x + 0.8f, 0.15f, 2.45f, -0.05f, 0.02f);
+                for (int s = -1; s <= 1; s += 2) box(new Color(.02f, .028f, .03f), x + s * 0.38f - 0.24f, x + s * 0.38f + 0.24f, 1.2f, 2.2f, 0f, 0.028f);
+                box(new Color(.3f, .22f, .09f), x - 0.09f, x - 0.05f, 1.0f, 1.24f, 0f, 0.07f);
+                box(concrete, x - 1.3f, x + 1.3f, 2.75f, 2.9f, 0f, 1.2f);
+                box(concrete, x - 1.1f, x + 1.1f, -0.3f, 0.145f, 0f, 0.9f);
+            }
+        }
+
+        // A public building: a painted band with its name over the ground floor and brick pillars between the bays.
+        private static void Public(Slab box, MeshBuilder signs, StreetFront front, Programme use, float width, float z)
+        {
+            bool civic = use == Programme.Hospital || use == Programme.Clinic;
+            Color colour = civic ? new Color(.03f, .19f, .2f) : use == Programme.FireStation ? new Color(.34f, .03f, .012f) : new Color(.03f, .085f, .17f);
+            float half = width * 0.5f;
+            box(colour, -half - 0.07f, half + 0.07f, 3.05f, 3.53f, -0.03f, 0.32f);
+            box(Color.Lerp(colour, Color.white, .3f), -half - 0.1f, half + 0.1f, 3.53f, 3.6f, -0.03f, 0.37f);
+            for (float x = -half; x <= half + 0.01f; x += BuildingPlans.CityBay)
+            {
+                bool clear = true;
+                foreach (float door in front.Doors) clear &= Mathf.Abs(door - x) > 1.12f;
+                if (!clear) continue;
+                box(new Color(.24f, .085f, .05f), x - 0.195f, x + 0.195f, 0.3f, 3.05f, -0.03f, 0.27f);
+                box(new Color(.3f, .28f, .24f), x - 0.23f, x + 0.23f, -0.2f, 0.3f, -0.03f, 0.31f);
+            }
+            if (civic)
+            {
+                box(colour, half - 0.08f, half + 0.08f, 3.65f, 5.13f, 0f, 1.42f);
+                signs.Color = new Color(1f, 1f, 1f, 0.85f);
+                signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 1.05f, 0.3f));
+                signs.Box(new Vector3(half, 4.39f, z + 0.68f), new Vector3(0.19f, 0.3f, 1.05f));
+            }
+            Sign(signs, Plain(front.Name), new Vector3(0f, 3.29f, z + 0.332f), width - 1f, 0.48f, Letters[1], 0.85f);
+        }
+
+        // Lit letters, as large as the fascia allows.
+        private static void Sign(MeshBuilder signs, string title, Vector3 centre, float width, float height, Color colour, float code)
+        {
+            if (title.Length == 0) return;
+            float pitch = Mathf.Min(height * 0.088f, width / (6f * title.Length));
+            colour.a = code;
+            PlanBuilder.Lettering(signs, title, centre, Vector3.forward, pitch, colour);
+        }
+
+        /// <summary>
+        /// The light a shop throws on the pavement: a real one inside its front while the camera is near
+        /// (<see cref="StreetLightPool"/>), a drawn pool farther off. The builder's matrix places the building.
+        /// </summary>
+        internal static void Spill(MeshBuilder glow, List<StreetLamp> lamps, StreetFront front, int style, float depth)
+        {
+            int hours = Hours(front, style);
+            if (!Displays(front.Trade) || hours == 0) return;
+            Color colour = front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub ? new Color(1f, .66f, .34f) : front.Trade == GroundTrade.Lobby ? new Color(1f, .8f, .55f) : new Color(1f, .87f, .68f);
+            float z = depth * 0.5f, code = LampCode(hours);
+            for (int i = 0; i < front.Bays.Count; i += 2)
+            {
+                float x = front.Bays[i], pair = i + 1 < front.Bays.Count ? front.Bays[i + 1] : x;
+                if (!Within(front, x)) continue;
+                if (Within(front, pair) && pair - x < 3.7f) x = (x + pair) * 0.5f;
+                lamps.Add(new StreetLamp { Position = glow.Matrix.MultiplyPoint3x4(new Vector3(x, 2.95f, z - 3.4f)), Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = colour, Code = code, Kind = LampKind.Shop });
+                glow.Color = new Color(colour.r * .8f, colour.g * .8f, colour.b * .8f, code);
+                glow.LightPool(new Vector3(x, 0.08f, z + 1.6f), Vector3.right * 4.4f, Vector3.forward * 3.2f);
+            }
+        }
+
+        /// <summary>What still shows of a shopfront from the end of the street.</summary>
+        internal static void Far(MeshBuilder trim, StreetFront front, int style, Programme use, float depth, bool hillside)
+        {
+            if (!Displays(front.Trade)) return;
+            bool awning = hillside && HillsideArchitecture.HasAwning(use);
+            trim.Color = front.Trade == GroundTrade.Lobby ? new Color(.05f, .042f, .036f) : Paints[(style >> 11) & 7];
+            float bottom = awning ? 3.13f : 3.05f, top = awning ? 4.29f : 3.7f;
+            trim.Box(new Vector3((front.From + front.To) * 0.5f, (bottom + top) * 0.5f, depth * 0.5f + 0.14f), new Vector3(front.To - front.From - 0.1f, top - bottom, 0.3f));
+        }
+
+        private static Color Tone(Color c, float k) => new Color(c.r * k, c.g * k, c.b * k, 1f);
+    }
+}
