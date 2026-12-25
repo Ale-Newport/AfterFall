@@ -284,7 +284,7 @@ namespace Afterfall.Presentation
         {
             ZombieView v = Sync.ZombieViewOf(id);
             if (v == null) return Player.transform.position + CameraForwardFlat();
-            return v.TryGetComponent(out Collider c) ? c.bounds.center : v.transform.position;
+            return v.Middle;
         }
 
         /// <summary>Where one on the ground is struck or stamped on (<see cref="HumanoidRig.StruckLying"/>).</summary>

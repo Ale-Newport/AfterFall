@@ -3,9 +3,9 @@ using UnityEngine;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// A body on the ground: falling, lying and getting up. Where it will lie is felt out once when the fall begins (the slope
-    /// under the back, the ground under each hand and heel), the limbs are laid on that with IK, and everything between is a
-    /// blend from pose to pose, held clear of the ground.
+    /// A body on the ground: falling, lying and getting up. Where it will lie is felt out when the fall begins (the slope
+    /// under the back, the ground under each hand and heel) and again where it stops if it was thrown or dropped on the way,
+    /// the limbs are laid on that with IK, and everything between is a blend from pose to pose, held clear of the ground.
     /// </summary>
     public sealed partial class HumanoidRig
     {
@@ -70,7 +70,8 @@ namespace Afterfall.Presentation
             }
         };
 
-        private readonly Frame _lieFrom = new Frame(), _lieVia = new Frame(), _lieTo = new Frame();
+        private readonly Frame _lieFrom = new Frame(), _lieTo = new Frame();
+        private Frame _lieVia = new Frame(), _lieNow = new Frame();
         private Transform[] _lieJoints;
         private Rest _rest;
         private Quaternion _lieTilt = Quaternion.identity;
@@ -80,8 +81,19 @@ namespace Afterfall.Presentation
         /// <summary>What the ground under each hand and ankle lies above the slope of the whole (right hand, left hand, right ankle, left ankle).</summary>
         private readonly float[] _lieUneven = new float[4];
 
-        /// <summary>How high the ground under the middle of the lying body is above its feet (its hit volume follows).</summary>
-        public float LyingRise => _lieHeight + (_lieTilt * new Vector3(0f, 0f, (_fallForward ? 1f : -1f) * 0.9f)).y;
+        /// <summary>Where the parent stood when the ground was felt out (nowhere if that was in the air), and at the last step.</summary>
+        private Vector3 _lieAt, _lieWas;
+
+        /// <summary>How far hips, trunk and limbs had come down when the body was given another place to lie.</summary>
+        private Vector3 _lieShare;
+
+        /// <summary>The ground the body lies on, in its parent's space: its height at the feet and its slope (the hit volume follows).</summary>
+        public float LieHeight => _lieHeight;
+
+        public Quaternion LieTilt => _lieTilt;
+
+        /// <summary>Counts the times the ground was felt out: when it changes, the two above have.</summary>
+        public int GroundsFelt { get; private set; }
 
         private Transform Stage => transform.parent != null ? transform.parent : transform;
 
@@ -166,6 +178,17 @@ namespace Afterfall.Presentation
         /// </summary>
         private void SurveyGround(float dir)
         {
+            GroundsFelt++;
+            _lieAt = _lieWas = Stage.position;
+            if (!_lastGrounded)
+            {
+                // Off the ground there is no telling what it will lie on: level at its feet, until it has landed.
+                _lieAt = Vector3.positiveInfinity;
+                _lieTilt = Quaternion.identity;
+                _lieHeight = 0f;
+                System.Array.Clear(_lieUneven, 0, _lieUneven.Length);
+                return;
+            }
             if (_groundMask < 0) _groundMask = (1 << Layers.Terrain) | (1 << Layers.Structure) | (1 << Layers.Prop) | 1;
             float feet = GroundAt(0f, 0.05f * dir, 0f), hips = GroundAt(0f, 0.9f * dir, feet), head = GroundAt(0f, 1.6f * dir, hips);
             float left = GroundAt(-0.35f, 0.9f * dir, hips), right = GroundAt(0.35f, 0.9f * dir, hips);
@@ -259,9 +282,55 @@ namespace Afterfall.Presentation
             Lay(dir, 0f);
             Take(_lieTo);
             Show(_lieFrom);
+            _lieShare = Vector3.zero;
             _lieReady = true;
             _lieStill = false;
         }
+
+        /// <summary>
+        /// Whether the body has stopped where its ground was felt out. A blow throws it on while it falls, and one struck in the
+        /// air drops first: as soon as it no longer moves, the ground is felt out again there.
+        /// </summary>
+        private bool AtRest()
+        {
+            Vector3 at = Stage.position;
+            bool moves = !_lastGrounded || (at - _lieWas).sqrMagnitude > 1e-6f;
+            _lieWas = at;
+            if (moves) return false;
+            if ((at - _lieAt).sqrMagnitude > 4e-4f) LieAnew();
+            return true;
+        }
+
+        /// <summary>Another place to lie: the fall goes on from the pose the body has now, or its end is played again.</summary>
+        private void LieAnew()
+        {
+            float dir = _fallForward ? 1f : -1f;
+            _deathT = Mathf.Min(_deathT, Landing);
+            Take(_lieNow);
+            SurveyGround(dir);
+            Lay(dir, 0f);
+            Take(_lieTo);
+            Show(_lieNow);
+            if (_deathT <= Folded) return;
+            (_lieVia, _lieNow) = (_lieNow, _lieVia);
+            _lieShare = Landed(_deathT);
+        }
+
+        /// <summary>The share of a fall after which the knees have given and the body goes down.</summary>
+        private const float Folded = 0.3f;
+
+        /// <summary>The share after which it is about to touch the ground.</summary>
+        private const float Landing = 0.55f;
+
+        /// <summary>How far hips, trunk and limbs (x, y, z) have come from folded to lying at a moment of the fall.</summary>
+        private static Vector3 Landed(float u)
+        {
+            float drop = Mathf.Clamp01((u - Folded) / 0.42f), late = Mathf.Clamp01((u - 0.34f) / 0.44f), loose = Mathf.Clamp01((u - 0.36f) / 0.56f);
+            return new Vector3(drop * drop * (1.6f - 0.6f * drop), late * late * (3f - 2f * late), 1f - (1f - loose) * (1f - loose));
+        }
+
+        /// <summary>The same share for a body that had come <paramref name="had"/> of the way when it was given another place.</summary>
+        private static float Onward(float share, float had) => (share - had) / (1f - had);
 
         /// <summary>
         /// Lays every joint where the body rests: hips and trunk along the ground, then each limb onto it. One that still lives
@@ -322,21 +391,24 @@ namespace Afterfall.Presentation
         /// <summary>The knees give, the body goes down over them or sits back, and what is loose lands last.</summary>
         private void AnimateDeath(float dt)
         {
+            bool rests = true;
             if (!_lieReady) BeginFall();
-            if (_lieStill && _dead && dt >= 0f) return;
+            else if (_lieStill && _dead && dt >= 0f) return;
+            else rests = dt > 0f && AtRest();
             // Time runs backwards for one that struggles up again (the people of the street).
             if (dt < 0f) _lieStill = false;
-            _deathT = Mathf.Clamp01(_deathT + dt * FallRate);
+            // While it is still thrown on it does not land: where it is by then, the ground may be another.
+            float until = rests || _deathT > Landing ? 1f : Landing;
+            _deathT = Mathf.Clamp(_deathT + dt * FallRate, 0f, until);
             float dir = _fallForward ? 1f : -1f, u = _deathT;
             if (u < 1f)
             {
                 float give = Ease(u / 0.36f);
-                float drop = Mathf.Clamp01((u - 0.3f) / 0.42f);
-                if (drop <= 0f) Show(_lieFrom, _lieVia, give, give, give);
+                if (u <= Folded) Show(_lieFrom, _lieVia, give, give, give);
                 else
                 {
-                    float hips = drop * drop * (1.6f - 0.6f * drop), late = Mathf.Clamp01((u - 0.34f) / 0.44f), loose = Mathf.Clamp01((u - 0.36f) / 0.56f);
-                    Show(_lieVia, _lieTo, hips, late * late * (3f - 2f * late), 1f - (1f - loose) * (1f - loose));
+                    Vector3 share = Landed(u);
+                    Show(_lieVia, _lieTo, Onward(share.x, _lieShare.x), Onward(share.y, _lieShare.y), Onward(share.z, _lieShare.z));
                     // The trunk gives a little on landing.
                     float land = Mathf.Clamp01((u - 0.76f) / 0.24f);
                     if (land > 0f) _body.localPosition += new Vector3(0f, Mathf.Sin(land * Mathf.PI) * 0.018f, 0f);
@@ -347,7 +419,7 @@ namespace Afterfall.Presentation
             {
                 _writhe = Mathf.MoveTowards(_writhe, _dead ? 0f : 1f, dt * (_dead ? 2.4f : 1.2f));
                 Lay(dir, _writhe);
-                if (_dead && _writhe <= 0f) _lieStill = true;
+                if (_dead && _writhe <= 0f && rests) _lieStill = true;
             }
             _skin?.Sync();
             _skin?.Curl(0.34f, _heldItem.Length > 0 ? 0.6f : 0.3f);
