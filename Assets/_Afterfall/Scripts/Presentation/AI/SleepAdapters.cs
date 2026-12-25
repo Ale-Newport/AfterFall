@@ -48,8 +48,8 @@ namespace Afterfall.Presentation
 
         public void Forget(EntityId id) => _routes.Remove(id);
 
-        /// <summary>Simulated seconds someone has stood at the end of a route that does not reach.</summary>
-        public float Stood(EntityId id) => _routes.TryGetValue(id, out Route r) && r.Partial ? r.Stood : 0f;
+        /// <summary>Simulated seconds someone has stood at the end of a route that does not reach this goal; 0 for one not tried yet.</summary>
+        public float Stood(EntityId id, Vec3 goal) => _routes.TryGetValue(id, out Route r) && r.Partial && Vec3.Distance(goal, r.Goal) <= SameGoal ? r.Stood : 0f;
 
         public Walk Last(EntityId id, Vec3 at, float arrive)
         {
@@ -195,7 +195,7 @@ namespace Afterfall.Presentation
             return w != SleepRoutes.Walk.Underway && Vec3.DistanceXZ(at, c.MoveTarget) <= arriveDistance + 1.5f;
         }
 
-        public bool CannotReach(ColonistState c) => _routes.Stood(c.Id) > Patience;
+        public bool CannotReach(ColonistState c) => _routes.Stood(c.Id, c.MoveTarget) > Patience;
 
         public bool CanWalk(ColonistState c) => NavMesh.SamplePosition(c.Position.ToUnity(), out _, 1f, NavMesh.AllAreas);
     }

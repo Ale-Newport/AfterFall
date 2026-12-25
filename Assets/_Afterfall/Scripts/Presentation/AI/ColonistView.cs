@@ -317,7 +317,8 @@ namespace Afterfall.Presentation
         public bool CannotReach(ColonistState c)
         {
             ColonistView v = _gc.Sync != null ? _gc.Sync.ColonistViewOf(c.Id) : null;
-            return v != null && v.OnNavMesh && v.StalledTime > StallLimit;
+            // The clock is that of the last goal stepped towards. A new one has not been tried yet.
+            return v != null && v.OnNavMesh && v.StalledTime > StallLimit && (c.MoveTarget.ToUnity() - v.LastDestination).sqrMagnitude <= 0.25f;
         }
 
         public bool CanWalk(ColonistState c)
