@@ -179,11 +179,11 @@ namespace Afterfall.Presentation.UI
             var cols = Root.Put(UiKit.Div("row"));
             cols.AddToClassList("help-columns");
             // The keys as bound now (rebinding shows here at once), with how to use them.
-            var keys = cols.Put(new ScrollView(ScrollViewMode.Vertical));
+            var keys = cols.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             keys.AddToClassList("help-keys");
             keys.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             keys.Add(ControlsReference.Build(ui.App.Input));
-            var guideBox = cols.Put(new ScrollView(ScrollViewMode.Vertical));
+            var guideBox = cols.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             guideBox.AddToClassList("help-guide");
             guideBox.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             Label guide = guideBox.Put(UiKit.Text(ui.App.Input.Hint(HelpGuide.Text(ui.Game?.Session)), "wrap"));

@@ -41,12 +41,12 @@ namespace Afterfall.Presentation.UI
                 gc.Settings.Save();
             });
             var pages = Root.Put(UiKit.Div("journal-pages"));
-            var scroll = pages.Put(new ScrollView(ScrollViewMode.Vertical));
+            var scroll = pages.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             scroll.AddToClassList("journal-objectives");
             scroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             var told = pages.Put(UiKit.Div("col", "journal-messages"));
             told.Add(UiKit.Text("Messages", "subtitle"));
-            var log = told.Put(new ScrollView(ScrollViewMode.Vertical));
+            var log = told.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             log.AddToClassList("grow");
             log.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             _messages = log.contentContainer;

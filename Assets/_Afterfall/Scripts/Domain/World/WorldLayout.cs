@@ -526,6 +526,37 @@ namespace Afterfall.Domain.World
         public bool IsChunkPending(int x, int z) => _pending.ContainsKey(ChunkContent.ChunkKey(x, z));
         public int PendingChunks => _pending.Count;
 
+        /// <summary>Whether a chunk and all its neighbours on the map are generated: only then are the streets that cross its border known.</summary>
+        public bool IsSurrounded(int x, int z)
+        {
+            int last = ChunksAcross - 1;
+            for (int j = Math.Max(0, z - 1); j <= Math.Min(last, z + 1); j++)
+                for (int i = Math.Max(0, x - 1); i <= Math.Min(last, x + 1); i++)
+                    if (!HasChunk(i, j)) return false;
+            return true;
+        }
+
+        /// <summary>
+        /// Starts generating what is still missing for every chunk within <paramref name="radius"/> of a place to be
+        /// surrounded (<see cref="IsSurrounded"/>). Only a few are made at a time: ask again until it returns true.
+        /// </summary>
+        public bool RequestSurrounded(Vec3 place, float radius)
+        {
+            int last = ChunksAcross - 1;
+            bool all = true;
+            for (int z = Math.Max(0, ChunkOf(place.Z - radius)); z <= Math.Min(last, ChunkOf(place.Z + radius)); z++)
+                for (int x = Math.Max(0, ChunkOf(place.X - radius)); x <= Math.Min(last, ChunkOf(place.X + radius)); x++)
+                {
+                    float dx = Math.Max(0f, Math.Max(x * ChunkSize - place.X, place.X - (x + 1) * ChunkSize));
+                    float dz = Math.Max(0f, Math.Max(z * ChunkSize - place.Z, place.Z - (z + 1) * ChunkSize));
+                    if (dx * dx + dz * dz > radius * radius || IsSurrounded(x, z)) continue;
+                    all = false;
+                    for (int j = z - 1; j <= z + 1; j++)
+                        for (int i = x - 1; i <= x + 1; i++) RequestChunk(i, j);
+                }
+            return all;
+        }
+
         /// <summary>Join outstanding generators on session teardown without publishing abandoned tiles.</summary>
         public void FinishChunkRequests()
         {

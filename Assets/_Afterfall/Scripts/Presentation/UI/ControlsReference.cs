@@ -114,7 +114,7 @@ namespace Afterfall.Presentation.UI
             {
                 R("Pause menu", K(i.Pause), "The key also closes windows"),
                 R("Back", new Keys(K(i.Pause).Board, GameInput.PadName(i.Back)), "Out of a question, a window or the strategic view; in New Game, back a page; asleep, it wakes you"),
-                R("Move between controls", new Keys("Arrow keys, Enter", $"left stick or D-pad, {GameInput.PadName(i.WindowPick)}"), $"In any window or menu; in a list of recipes or items up and down choose a row and Enter or {GameInput.PadName(i.WindowPick)} goes on with it; the right stick scrolls"),
+                R("Move between controls", new Keys("Arrow keys, Enter", $"left stick or D-pad, {GameInput.PadName(i.WindowPick)}"), $"In any window or menu; in a list of recipes or items up and down choose a row and Enter or {GameInput.PadName(i.WindowPick)} goes on with it; the right stick scrolls the list or text in the frame"),
                 R("Use or equip / split a stack", new Keys("Right click / Shift + click", $"{GameInput.PadName(i.WindowUse)} / {GameInput.PadName(i.WindowSplit)}"), "On a slot of the backpack"),
                 R("Help and controls", K(i.Help), ""),
                 R("Backpack and crafting", K(i.Inventory), "Also shows how you feel, and lets you sleep where you are"),
@@ -122,7 +122,7 @@ namespace Afterfall.Presentation.UI
                 R("Journal", K(i.Journal), "What to do next and what it teaches"),
                 R("Construction menu", K(i.Build), ""),
                 R("Strategic view", K(i.ToggleTactical), $"{Composite(i.TacPan)} pan, {K(i.TacRotate, 1)}/{K(i.TacRotate, 2)} rotate, wheel zoom, {K(i.TacSelect)} select, {K(i.TacCommand)} cancel. Gamepad: left stick pan, right stick turn, triggers zoom, {GameInput.PadName(i.TacSelect)} select what is in the middle, D-pad the panel"),
-                R("World map", K(i.WorldMap), $"Left click waypoint, right click marker, drag, wheel zoom. Gamepad: stick moves, triggers zoom, {GameInput.PadName(i.WindowPick)} waypoint, {GameInput.PadName(i.WindowUse)} marker, D-pad the buttons"),
+                R("World map", K(i.WorldMap), $"Left click waypoint, right click marker, drag, wheel zoom. Gamepad: left stick moves, triggers zoom, right stick scrolls the side, {GameInput.PadName(i.WindowPick)} waypoint, {GameInput.PadName(i.WindowUse)} marker, D-pad the buttons"),
                 R("Minimap zoom", Pair(i.MinimapZoomIn, i.MinimapZoomOut), ""),
                 R("Quick save", K(i.QuickSave), ""),
                 R("Quick load", K(i.QuickLoad), "With the gamepad: Load game in the pause menu"),

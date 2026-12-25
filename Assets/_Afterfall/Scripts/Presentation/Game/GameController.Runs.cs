@@ -142,11 +142,15 @@ namespace Afterfall.Presentation
         // ------------------------------------------------------------------ the first look at the world
 
         /// <summary>How far around the survivor the streets have to stand before a game is shown (m), and the longest wait for them (s).</summary>
-        private const float OpeningSight = 180f, OpeningPatience = 8f;
+        internal const float OpeningSight = 180f, OpeningPatience = 8f;
+
+        /// <summary>How long the loading page waited for the streets (s; the tour).</summary>
+        internal float OpeningWait { get; private set; }
 
         /// <summary>
         /// The loading page stays, and with it the pause, until the buildings and streets around the survivor stand: the first
         /// thing to be seen of a game is not a town putting itself together. A slow computer opens after a while all the same.
+        /// The pause stops the streaming too, and a load makes less land than those streets run through, so the rest is asked for here.
         /// </summary>
         private IEnumerator WaitForStreets()
         {
@@ -154,14 +158,16 @@ namespace Afterfall.Presentation
             try
             {
                 Ui.ShowLoading("Opening the streets…");
-                float until = Time.realtimeSinceStartup + OpeningPatience;
+                float began = Time.realtimeSinceStartup;
                 do
                 {
                     yield return null;
+                    Session.World.Layout.RequestSurrounded(Player.transform.position.ToSim(), OpeningSight);
                     Vector3 at = Player.transform.position.ToWorld();
+                    OpeningWait = Time.realtimeSinceStartup - began;
                     if (Chunks.CompleteAround(at, OpeningSight) && Streets.LaidAround(at, OpeningSight)) break;
                 }
-                while (Time.realtimeSinceStartup < until);
+                while (OpeningWait < OpeningPatience);
             }
             finally
             {
