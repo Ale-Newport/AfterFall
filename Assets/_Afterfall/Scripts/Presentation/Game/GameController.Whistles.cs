@@ -34,6 +34,7 @@ namespace Afterfall.Presentation
             OpResult r = Session.Player.Inventory.GetSlot(slot).ItemId != itemId ? OpResult.Fail("moved", "It is no longer in that slot.") : Session.BlowWhistle(slot);
             // A blast is announced by the session; only a refusal is said here.
             if (!r.Ok) Warn(r);
+            else Audio.Blown(itemId, Player.transform.position + Vector3.up * 1.6f);
         }
     }
 }

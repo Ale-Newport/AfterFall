@@ -44,7 +44,7 @@ namespace Afterfall.Presentation
                     if (!inv.GetSlot(i).IsEmpty && inv.GetSlot(i).ItemId == itemId && Session.CanSharpen(i).Ok) slot = i;
             }
             OpResult r = slot >= 0 ? Session.Sharpen(slot) : OpResult.Fail("missing", $"The {Session.Content.Items.NameOf(itemId)} is gone.");
-            if (r.Ok) Audio.PlayAt("swing", Player.transform.position + Vector3.up * 1.0f, 0.35f);
+            if (r.Ok) Audio.PlayAt("swing_blade", Player.transform.position + Vector3.up * 1.0f, 0.35f);
             Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
         }
     }

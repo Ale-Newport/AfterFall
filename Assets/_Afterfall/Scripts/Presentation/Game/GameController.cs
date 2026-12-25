@@ -685,7 +685,7 @@ namespace Afterfall.Presentation
                         _demolishHold = 0f;
                         OpResult smashed = Session.Vehicles.SmashWindow(car.Id);
                         Toast(smashed.Message, smashed.Ok ? Severity.Warning : Severity.Warning);
-                        if (smashed.Ok) Audio.PlayAt("hit_flesh", car.transform.position + Vector3.up, 1f);
+                        if (smashed.Ok) Audio.PlayAt("glass_break", car.transform.position + Vector3.up, 1f);
                     }
                     return;
                 }
@@ -1206,6 +1206,7 @@ namespace Afterfall.Presentation
             Player.StandUp(spot);
             Player.Act(BodyAction.ExitVehicle, spot + v.transform.forward * 2f);
             CameraRig.SetVehicle(false);
+            Audio.PlayAt("door", v.Seat.position, 0.6f);
             _hotwire = -1f;
         }
 
@@ -1227,9 +1228,9 @@ namespace Afterfall.Presentation
                 int door = part.Door;
                 float contact = Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(door));
                 v.LatchDoor(door, contact);
+                Audio.PlayLater("door", v.ReachPoint(part), 0.7f, contact);
             }
-            else Player.Act(BodyAction.Reach, v.ReachPoint(part));
-            Audio.PlayAt(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f);
+            else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, Player.Act(BodyAction.Reach, v.ReachPoint(part)));
         }
 
         /// <summary>Starts fuel flowing between two ends (pump, tank, jerrycan); the survivor works at it until it stops.</summary>
@@ -1240,6 +1241,7 @@ namespace Afterfall.Presentation
             if (!r.Ok) return;
             Vector3 where = at != null ? at.ReachPoint(part) : Player.transform.position + Player.transform.forward;
             Player.Act(from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            if (from.Point == Afterfall.Services.FuelPoint.Pump) Audio.PlayAt("pump", where, 0.5f);
         }
 
         /// <summary>As <see cref="StartFuel"/>, with the hands at <paramref name="where"/> (the pump window's nozzle in a filler or a can).</summary>
@@ -1326,7 +1328,7 @@ namespace Afterfall.Presentation
                         _hotwire = -1f;
                         OpResult r = Session.Vehicles.Hotwire();
                         Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
-                        if (!r.Ok && r.Code == "failed") Audio.PlayAt("swing", v.transform.position + Vector3.up, 1f);
+                        if (!r.Ok && r.Code == "failed") Audio.PlayAt("horn", v.transform.position + Vector3.up, 1f);
                     }
                     return;
                 }

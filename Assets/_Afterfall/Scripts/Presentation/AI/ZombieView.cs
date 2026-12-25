@@ -229,7 +229,7 @@ namespace Afterfall.Presentation
                 if (decision.Attack && v != null)
                 {
                     v.Rig.PlaySwing(zombie.WindUp);
-                    _gc.Audio?.ZombieAttack(v.transform.position);
+                    _gc.Audio?.InfectedStrikes(zombie, v.transform.position);
                 }
                 return;
             }
@@ -265,7 +265,7 @@ namespace Afterfall.Presentation
             if (decision.Attack)
             {
                 v.Rig.PlaySwing(zombie.WindUp);
-                _gc.Audio?.ZombieAttack(v.transform.position);
+                _gc.Audio?.InfectedStrikes(zombie, v.transform.position);
             }
         }
     }

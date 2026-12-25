@@ -37,6 +37,7 @@ namespace Afterfall.Presentation
                 Warn(r);
                 yield break;
             }
+            Audio.PlayAt("extinguisher", Player.transform.position + Player.transform.forward * 0.6f + Vector3.up, 1f);
             // The powder: a white cloud rolling out along the burst, thinning as it settles.
             Transform t = Player.transform;
             Vector3 forward = t.forward, right = t.right;

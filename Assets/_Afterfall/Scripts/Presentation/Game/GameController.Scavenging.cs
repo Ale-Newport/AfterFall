@@ -208,25 +208,17 @@ namespace Afterfall.Presentation
             {
                 // Each blow of the hammer is heard as it lands; a crowbar works on without a break.
                 if (Player.Rig.Action == motion) return;
-                float contact = Player.Act(motion, at);
-                if (!pry) StartCoroutine(Knock(contact, at));
+                Player.Act(motion, at);
                 return;
             }
             Toast(r.Message, Severity.Success);
-            Audio.PlayAt("impact_wood", at, 1f, 0.2f);
+            Audio.PlayAt(job == HeldJob.Pry ? "wood_break" : "impact_wood", at, 1f, 0.1f);
             WorldEffects.Impact(at, CameraRig.Camera.transform.position, 0.5f);
             if (job == HeldJob.Pry) CameraRig.Shake(0.15f);
             // Another plank goes up while the key stays down; everything else is finished.
             if (job == HeldJob.Board && PlankRules.Count(s) < PlankRules.MaxPlanks) return;
             EndJob();
             _jobStopped = true;
-        }
-
-        private System.Collections.IEnumerator Knock(float delay, Vector3 at)
-        {
-            Vec3 sim = at.ToSim();
-            yield return new WaitForSeconds(delay);
-            Audio.PlayAt("build", sim.ToUnity(), 0.8f, 0.2f);
         }
 
         /// <summary>One shoulder charge: the body goes in with a short blow, and what the door does shows at the impact.</summary>
@@ -249,7 +241,7 @@ namespace Afterfall.Presentation
                 yield break;
             }
             bool open = Session.World.Structures.TryGetValue(door, out Structure s) && s.DoorOpen;
-            Audio.PlayAt(open ? "impact_wood" : "door", at.ToUnity(), 1f, 0.15f);
+            Audio.PlayAt(open ? "wood_break" : "door_bang", at.ToUnity(), 1f, 0.1f);
             CameraRig.Shake(open ? 0.3f : 0.18f);
             if (open) Toast(r.Message, Severity.Success);
             else ToastThrottled(r.Message, Severity.Info);

@@ -12,39 +12,21 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class AudioDirector
     {
-        private const float SpeedOfSound = 343f, FarReach = 250f;
+        private const float SpeedOfSound = 343f;
 
-        /// <summary>A sound still on its way: when it is due, where, how loud, and whether it carries far.</summary>
+        /// <summary>A sound still on its way: when it is due, where and how loud.</summary>
         private struct Due
         {
             public float At;
             public string Clip;
             public Afterfall.Core.Vec3 Position;
             public float Volume;
-            public bool Far;
         }
 
         private readonly List<Due> _due = new List<Due>();
-        private readonly List<AudioSource> _far = new List<AudioSource>();
-        private int _farIndex;
 
-        private void InitializeCombatSounds()
-        {
-            CombatSounds.Prepare();
-            for (int i = 0; i < 8; i++)
-            {
-                // Children of the world: a long rumble stays where it was when the floating origin moves.
-                var go = new GameObject("Far sfx");
-                go.transform.SetParent(_gc.WorldRoot, false);
-                AudioSource s = go.AddComponent<AudioSource>();
-                Configure3D(s, FarReach);
-                s.minDistance = 8f;
-                _far.Add(s);
-            }
-        }
-
-        /// <summary>One of the two takes of <paramref name="clip"/>, a little higher or lower each time.</summary>
-        public void PlayTake(string clip, Vector3 position, float volume) => PlayAt(clip + Random.Range(0, 2), position, volume, 0.06f);
+        /// <summary>One of the versions of <paramref name="clip"/>, a little higher or lower each time.</summary>
+        public void PlayTake(string clip, Vector3 position, float volume) => PlayAt(clip, position, volume, 0.06f);
 
         /// <summary>Plays <paramref name="clip"/> at <paramref name="position"/> after <paramref name="delay"/> seconds.</summary>
         public void PlayLater(string clip, Vector3 position, float volume, float delay) =>
@@ -53,19 +35,9 @@ namespace Afterfall.Presentation
         /// <summary>A sound heard over hundreds of metres, as late as it takes to arrive.</summary>
         public void PlayFar(string clip, Vector3 position, float volume)
         {
-            float late = Vector3.Distance(position, _gc.CameraRig.ViewTransform.position) / SpeedOfSound;
-            if (late < 0.03f) PlayFarNow(clip, position, volume);
-            else _due.Add(new Due { At = Time.time + late, Clip = clip, Position = position.ToSim(), Volume = volume, Far = true });
-        }
-
-        private void PlayFarNow(string clip, Vector3 position, float volume)
-        {
-            AudioSource s = _far[_farIndex];
-            _farIndex = (_farIndex + 1) % _far.Count;
-            if (s == null) return;
-            s.transform.position = position;
-            s.pitch = 1f + Random.Range(-0.06f, 0.06f);
-            s.PlayOneShot(ProceduralAudio.Get(clip), volume);
+            float late = Vector3.Distance(position, _ear) / SpeedOfSound;
+            if (late < 0.03f) PlayAt(clip, position, volume, 0.06f);
+            else PlayLater(clip, position, volume, late);
         }
 
         private void PlayDue()
@@ -75,8 +47,7 @@ namespace Afterfall.Presentation
                 Due d = _due[i];
                 if (Time.time < d.At) continue;
                 _due.RemoveAt(i);
-                if (d.Far) PlayFarNow(d.Clip, d.Position.ToUnity(), d.Volume);
-                else PlayAt(d.Clip, d.Position.ToUnity(), d.Volume);
+                PlayAt(d.Clip, d.Position.ToUnity(), d.Volume, 0.06f);
             }
         }
 
@@ -89,7 +60,19 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>A shot of the family its round belongs to.</summary>
-        public void Shot(ItemDefinition gun, Vector3 muzzle) => PlayFar("gunshot_" + ShotFamily(gun?.Firearm?.Ammo) + Random.Range(0, 2), muzzle, 1f);
+        public void Shot(ItemDefinition gun, Vector3 muzzle)
+        {
+            PlayFar("gunshot_" + ShotFamily(gun?.Firearm?.Ammo), muzzle, 1f);
+            Loud(muzzle, 1f);
+        }
+
+        /// <summary>A shot nearby: the background gives way to it, and the animals keep quiet for a while.</summary>
+        private void Loud(Vector3 at, float strength)
+        {
+            float d = Vector3.Distance(at, _ear);
+            if (d < 80f) _mix.Shot(strength * (1f - d / 80f));
+            if (d < 200f) Disturb();
+        }
 
         private static string ShotFamily(string ammo)
         {
@@ -116,14 +99,17 @@ namespace Afterfall.Presentation
             string clip = e.Kind == HitKind.Blade ? "hit_blade" : e.Kind == HitKind.Stab ? "hit_stab" : "hit_blunt";
             PlayTake(clip, at, e.Impact.Heavy ? 1f : 0.85f);
             if (e.Killed) PlayTake("hit_kill", at, 0.8f);
+            else if (e.Impact.Heavy || Random.value < 0.5f) PlayLater("infected_hurt", at + Vector3.up * 0.4f, 0.8f, 0.09f);
         }
 
         /// <summary>An explosion: a crack close by, a dull roll from further away.</summary>
         public void Explosion(Vector3 at)
         {
-            float d = Vector3.Distance(at, _gc.CameraRig.ViewTransform.position);
+            float d = Vector3.Distance(at, _ear);
             PlayFar(d < 70f ? "explosion" : "explosion_far", at, 1f);
-            if (d < FarReach) SetCaption(d < 25f ? $"[Explosion {Direction(at)}]" : $"[Explosion in the distance, {Direction(at)}]");
+            Disturb();
+            if (_mix.Blast(d)) Play2D("tinnitus", 0.7f);
+            if (d < 250f) SetCaption(d < 25f ? $"[Explosion {Direction(at)}]" : $"[Explosion in the distance, {Direction(at)}]", 3f);
         }
 
         /// <summary>What it sounds like to strike or shoot <paramref name="hit"/>: metal, wood, stone or something soft.</summary>
