@@ -219,6 +219,8 @@ namespace Afterfall.Domain.World
             if (_ready && Vec3.DistanceXZ(_focus, eye) < 32) return;
             _ready = true;
             _focus = eye;
+            // Nobody looks at a crossing that drops out, so it must not stay closed. Those still near are looked at again before a car moves.
+            foreach (var area in _near) area.Held = false;
             _near.Clear();
             _running.Clear();
             foreach (var area in _districts)

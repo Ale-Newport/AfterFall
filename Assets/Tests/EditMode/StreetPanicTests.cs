@@ -519,6 +519,44 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ACrossingLeftBehindWithSomebodyOnItIsFreeAgainOnTheWayBack()
+        {
+            GameSession g = City(out StreetTraffic.District area, OutbreakMode.Off);
+            Vec3 here = g.Player.Position;
+            for (int i = 0; i < 3000 && !(area.Walking && area.Progress > .4f && area.Progress < .6f); i++) TestSupport.Run(g, .1, .1);
+            Assert.That(area.Progress, Is.InRange(.4f, .6f), "Half way across");
+            g.Traffic.Strike(area.Index, EntityId.None, 100);
+            TestSupport.Run(g, .5);
+            Assert.AreEqual(StreetMood.Down, area.Panic?.Mood);
+
+            // Away and back while they lie there: whoever was afraid is forgotten in between.
+            g.Player.Position = g.World.Layout.Ground(here.X, here.Z - 600);
+            TestSupport.Run(g, 20, .1);
+            Assert.IsEmpty(g.Traffic.People);
+            g.Player.Position = here;
+
+            // Metres to the line; it jumps up again when a car has gone over it.
+            float ToLine(StreetTraffic.Car car) => (car.Stops.First(s => s.Head.Group == area.Index).Metres - car.Metres + car.Route.Length) % car.Route.Length;
+            List<StreetTraffic.Car> cars = g.Traffic.Cars.Concat(g.Traffic.LocalCars).Where(c => c.Stops.Any(s => s.Head.Group == area.Index)).ToList();
+            Assert.IsNotEmpty(cars, "Somebody drives here");
+            List<float> left = cars.Select(ToLine).ToList();
+            int over = 0;
+            for (int i = 0; i < 4 * NorthbridgeJunction.Cycle * 10; i++)
+            {
+                TestSupport.Run(g, .1, .1);
+                Assert.IsEmpty(g.Traffic.People);
+                for (int c = 0; c < cars.Count; c++)
+                {
+                    float now = ToLine(cars[c]);
+                    if (now > left[c] + 5) over++;
+                    left[c] = now;
+                }
+            }
+            TestContext.WriteLine($"{over} times over the line, {cars.Count} cars");
+            Assert.Greater(over, 0, "Nobody is on the crossing any more, and the light has been green four times");
+        }
+
+        [Test]
         public void TheFourTimesASecondPassIsCheap()
         {
             GameSession g = City(out _);
