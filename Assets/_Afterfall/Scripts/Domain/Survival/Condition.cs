@@ -200,9 +200,10 @@ namespace Afterfall.Domain.Survival
                 return;
             }
 
-            float threat = i.Threat * (c.CalmHours > 0f ? 0.6f : 1f);
+            // Nerves decide how far panic goes, not how soon it gets there.
+            float threat = Math.Min(100f, i.Threat * i.PanicRate * (c.CalmHours > 0f ? 0.6f : 1f));
             c.Panic = threat > c.Panic
-                ? Math.Min(threat, c.Panic + PanicRise * i.PanicRate * dt)
+                ? Math.Min(threat, c.Panic + PanicRise * dt)
                 : Math.Max(threat, c.Panic - PanicFall * dt);
 
             c.Stress = Clamp(c.Stress + StressPerHour(c, v, i) * hours);
