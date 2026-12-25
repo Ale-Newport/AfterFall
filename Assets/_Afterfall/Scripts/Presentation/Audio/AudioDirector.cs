@@ -96,10 +96,10 @@ namespace Afterfall.Presentation
         /// something that matters more, nothing is heard.
         /// </summary>
         public void PlayAt(string clip, Vector3 position, float volume = 1f, float pitchJitter = 0.08f) =>
-            Start(clip, position, volume, 1f + Random.Range(-pitchJitter, pitchJitter));
+            Begin(clip, position, volume, 1f + Random.Range(-pitchJitter, pitchJitter));
 
         /// <summary>A sound in the player's ears and not in the world.</summary>
-        public void Play2D(string clip, float volume = 1f) => Start(clip, _ear, volume, 1f, true);
+        public void Play2D(string clip, float volume = 1f) => Begin(clip, _ear, volume, 1f, true);
 
         /// <summary>The survivor has begun a motion whose effect comes after <paramref name="contact"/> seconds: what clothes and hands sound like.</summary>
         internal void Acted(BodyAction action, Vector3 target, float contact)
@@ -189,7 +189,7 @@ namespace Afterfall.Presentation
             for (int i = _thunder.Count - 1; i >= 0; i--)
             {
                 if (Time.time < _thunder[i].At) continue;
-                Start(_thunder[i].Near ? "thunder_crack" : "thunder", _ear, _thunder[i].Volume, Random.Range(0.94f, 1.06f), true);
+                Begin(_thunder[i].Near ? "thunder_crack" : "thunder", _ear, _thunder[i].Volume, Random.Range(0.94f, 1.06f), true);
                 SetCaption(_thunder[i].Near ? "[Lightning strikes close by — a deafening crack]" : "[Thunder rolls]");
                 _thunder.RemoveAt(i);
             }

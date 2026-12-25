@@ -56,6 +56,22 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>The slip of the worst wheel along and across, for the scripted tour.</summary>
+        internal string SlipParts
+        {
+            get
+            {
+                float along = 0f, across = 0f;
+                foreach (WheelCollider w in _wheels)
+                {
+                    if (!w.enabled || !w.GetGroundHit(out WheelHit hit)) continue;
+                    along = Mathf.Max(along, Mathf.Abs(hit.forwardSlip));
+                    across = Mathf.Max(across, Mathf.Abs(hit.sidewaysSlip));
+                }
+                return $"along {along:0.00}, across {across:0.00}";
+            }
+        }
+
         internal float RiseSpeed => _rb != null ? _rb.linearVelocity.y : 0f;
 
         /// <summary>The vehicle goes: so does everything that sounds on it.</summary>

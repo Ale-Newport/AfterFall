@@ -77,7 +77,7 @@ namespace Afterfall.Presentation
             LastDistant = clip;
             float bearing = Random.Range(0f, 360f), metres = Random.Range(55f, 130f);
             Vector3 from = _audio.Ear + Quaternion.Euler(0f, bearing, 0f) * Vector3.forward * metres + Vector3.up * (clip == "far_crow" || clip == "far_gull" || clip == "far_owl" ? 14f : 4f);
-            _audio.Start(clip, from, Random.Range(0.6f, 1f), Random.Range(0.94f, 1.06f));
+            _audio.Begin(clip, from, Random.Range(0.6f, 1f), Random.Range(0.94f, 1.06f));
         }
 
         public void Close()

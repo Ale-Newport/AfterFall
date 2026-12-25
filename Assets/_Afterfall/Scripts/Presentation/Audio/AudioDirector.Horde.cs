@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
         public void DistantHorde(Vector3 position, float volume, float reach, bool caption)
         {
             for (int i = 0; i < 2; i++)
-                Start("groan", position + new Vector3(Random.Range(-9f, 9f), 1.5f, Random.Range(-9f, 9f)), volume, Random.Range(0.78f, 1.05f), false, reach);
+                Begin("groan", position + new Vector3(Random.Range(-9f, 9f), 1.5f, Random.Range(-9f, 9f)), volume, Random.Range(0.78f, 1.05f), false, reach);
             if (caption) SetCaption($"[Many infected groan in the distance {Direction(position)}]", 2f);
         }
     }

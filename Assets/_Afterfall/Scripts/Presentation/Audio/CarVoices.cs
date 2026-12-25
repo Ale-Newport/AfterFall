@@ -34,9 +34,11 @@ namespace Afterfall.Presentation
         /// <summary>What the tyres are on.</summary>
         internal Ground Under { get; private set; } = Ground.Asphalt;
 
-        internal bool EngineAudible => Sounds(_idle) || Sounds(_engine[0]) || Sounds(_engine[2]);
+        internal bool EngineAudible => Sounds(_idle) || Sounds(_engine[0]) || Sounds(_engine[1]) || Sounds(_engine[2]) || Sounds(_engine[3]);
         internal bool SirenAudible => Sounds(_siren);
-        internal bool SkidAudible => Sounds(_skid);
+
+        /// <summary>How loud the tyres slide now, 0..1.</summary>
+        internal float Skid => _skid != null ? _skid.Volume : 0f;
 
         /// <summary>The four loops of the engine at the wheel are up.</summary>
         internal bool Detailed => _engine[0] != null;

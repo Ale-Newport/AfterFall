@@ -41,6 +41,8 @@ namespace Afterfall.Presentation.UI
             if (dial != _radioDial)
             {
                 _radioDial = dial;
+                // Two stations may say the same: nothing.
+                _radioSays = "";
                 _dialUntil = now + DialShown;
             }
             if (own)
@@ -48,12 +50,13 @@ namespace Afterfall.Presentation.UI
                 RadioItem item = radio.Item;
                 if (item.Content == RadioContent.Speech && _gc.Settings.Captions && radio.Clip.Length > 0) says = item.Text;
                 else if (item.Content == RadioContent.Song) says = item.Text;
-                bool title = item.Content == RadioContent.Song;
+                else if (item.Content == RadioContent.Static) says = "Nothing but noise.";
+                bool title = item.Content != RadioContent.Speech;
                 if (says != _radioSays)
                 {
                     _radioSays = says;
                     _titleUntil = now + (title ? TitleShown : 1000f);
-                    _radioFrom.text = string.IsNullOrEmpty(item.Who) || says.Length == 0 ? dial : dial + " · " + item.Who;
+                    _radioFrom.text = string.IsNullOrEmpty(item.Who) || says.Length == 0 || dial.EndsWith(item.Who, System.StringComparison.Ordinal) ? dial : dial + " · " + item.Who;
                     _radioText.text = says;
                 }
                 if (says.Length == 0 && _radioFrom.text != dial) _radioFrom.text = dial;

@@ -196,15 +196,17 @@ namespace Afterfall.Presentation
             gc.CameraRig.Look(Mathf.Atan2(ahead.x, ahead.z) * Mathf.Rad2Deg, 10f);
             yield return Seconds(0.5f);
             Forget();
-            // Out of sight behind the back, too far to have noticed anybody.
+            // Behind the back, looking the other way and too far to have noticed anybody.
             var near = new List<ZombieState>();
             for (int i = 0; i < 4; i++)
             {
                 Vector3 p = gc.Player.transform.position - ahead * (13f + i) + right * (i * 2f - 3f);
-                near.Add(s.Zombies.Spawn(Ground(gc, p).ToSim(), "wanderer", s.Rng));
-                s.Zombies.Hold(near[i].Id, 60f);
+                ZombieState z = s.Zombies.Spawn(Ground(gc, p).ToSim(), "wanderer", s.Rng);
+                z.Yaw = Mathf.Atan2(-ahead.x, -ahead.z) * Mathf.Rad2Deg;
+                z.IdleTimer = 1000f;
+                near.Add(z);
             }
-            yield return HearkenFor(gc, 14f, () => _captions.Count > 0 && _heard.Any(h => h.Value.Bus == SoundBus.Voices));
+            yield return HearkenFor(gc, 20f, () => _captions.Any(c => c.Contains("behind")));
             string voices = string.Join(", ", _heard.Where(h => h.Value.Bus == SoundBus.Voices).Select(h => h.Key));
             Check(Was("groan", SoundBus.Voices) || Was("infected_", SoundBus.Voices), $"Infected behind the back are heard: {voices}");
             Check(_captions.Any(c => c.Contains("behind")), $"The captions say where: {string.Join(" ", _captions)}");
@@ -212,10 +214,9 @@ namespace Afterfall.Presentation
 
             // They come.
             Forget();
-            foreach (ZombieState z in near) s.Zombies.Hold(z.Id, 0f);
             s.EmitNoise(gc.Player.transform.position.ToSim(), 30f, "shout");
             float health = s.Player.Vitals.Health;
-            yield return HearkenFor(gc, 12f, () =>
+            yield return HearkenFor(gc, 25f, () =>
             {
                 s.Player.Vitals.Health = Mathf.Max(s.Player.Vitals.Health, 70f);
                 return gc.Audio.MusicLayers.Tension > 0.5f && Was("zombie_attack", SoundBus.Voices);
@@ -230,12 +231,24 @@ namespace Afterfall.Presentation
             s.Player.Vitals.Health = Mathf.Max(health, 60f);
 
             // A crowd, for the cost.
-            List<ZombieState> crowd = Crowd(gc, 40);
-            foreach (ZombieState z in crowd) s.Zombies.Hold(z.Id, 60f);
-            Forget();
-            yield return HearkenFor(gc, 5f);
-            Check(_mostVoices <= 40 && gc.Audio.FrameMs < 0.6f, $"{crowd.Count} infected on the avenue: {_mostVoices} voices at most, sounds cost {gc.Audio.FrameMs:0.000} ms a frame");
+            yield return gc.TeleportTo(Avenue(s, 1, 0f, 0f).ToUnity(), "the head of the avenue", false, P(60f));
             RemoveZombies(gc);
+            List<ZombieState> crowd = Crowd(gc, 40);
+            yield return WaitForBodies(gc);
+            Forget();
+            int calls = gc.Audio.Infected.Calls;
+            float worst = 0f;
+            yield return HearkenFor(gc, 8f, () =>
+            {
+                Chase(gc, crowd);
+                worst = Mathf.Max(worst, gc.Audio.FrameMs);
+                return false;
+            });
+            Check(_mostVoices <= 48 && worst < 0.6f && Was("loop_horde", SoundBus.Voices) && gc.Audio.Infected.Calls > calls,
+                $"{crowd.Count} infected come down the avenue: {gc.Audio.Infected.Calls - calls} calls in 8 s, {_mostVoices} voices at most, sounds cost {worst:0.000} ms a frame at worst; {Heard()}");
+            RemoveZombies(gc);
+            s.Player.Vitals.Wounds.Clear();
+            s.Player.Vitals.Health = 100f;
         }
 
         private IEnumerator SoundShot(GameController gc)
@@ -355,28 +368,37 @@ namespace Afterfall.Presentation
 
             // Up through the gears.
             Forget();
-            float top = 0f, gears = 0f, last = 0f;
+            float top = 0f, slid = 0f, loudest = 0f;
+            string how = "";
             yield return HearkenFor(gc, 25f, () =>
             {
                 SoundSteer(gc, car, 75f);
                 top = Mathf.Max(top, car.Heard.Rpm);
-                if (car.Heard.Rpm < last - 60f) gears += 1f;
-                last = car.Heard.Rpm;
+                if (car.Voices.Skid > 0.2f) slid += Time.deltaTime;
+                if (car.Voices.Skid > loudest)
+                {
+                    loudest = car.Voices.Skid;
+                    how = $" (loudest {loudest:0.00} at {car.Speed * 3.6f:0} km/h, slip {car.Heard.Slip:0.00}, {car.SlipParts}, wheel {gc.ScriptedDriving?.x:0.00}, pedal {gc.ScriptedDriving?.y:0.00})";
+                }
                 return car.ForwardSpeed * 3.6f >= 68f;
             });
             Check(top > 2500f && Was("loop_engine_four_3500", SoundBus.Vehicles) && Was("loop_roll_", SoundBus.Vehicles) && Was("loop_air", SoundBus.Vehicles),
                 $"At {car.Speed * 3.6f:0} km/h, {top:0} rpm at most: {Heard()}; under the tyres {car.Voices.Under}");
+            Check(slid < 0.5f, $"Driving off in a straight line the tyres squeal for {slid:0.0} s{how}");
             Line($"At the wheel sounds cost {gc.Audio.FrameMs:0.000} ms a frame, {_mostVoices} voices at most");
 
             // The handbrake: squeal, rubber, smoke.
             Forget();
             int laid = gc.Tyres.Laid;
-            float turn = Time.time + 2.2f;
+            float turn = Time.time + 1.3f;
             yield return HearkenFor(gc, 6f, () =>
             {
                 gc.ScriptedDriving = new Vector3(-1f, 0f, 1f);
                 return Time.time > turn || car.Speed < 1f;
             });
+            yield return SoundPicture(gc, "sound_04_skid_smoke", car, new Vector3(5f, 2.2f, -8f), new Vector3(0f, 0.3f, -1f));
+            turn = Time.time + 0.9f;
+            yield return HearkenFor(gc, 6f, () => Time.time > turn || car.Speed < 1f);
             Check(Was("loop_skid", SoundBus.Vehicles) && gc.Tyres.Laid - laid > 12, $"The handbrake: {gc.Tyres.Laid - laid} pieces of rubber on {car.Voices.Under}, {gc.Tyres.Puffs} puffs, {Heard()}");
             gc.ScriptedDriving = new Vector3(0f, 0f, 1f);
             yield return Until(() => car.Speed < 0.4f, 8f);

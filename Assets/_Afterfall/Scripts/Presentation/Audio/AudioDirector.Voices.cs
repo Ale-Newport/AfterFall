@@ -120,7 +120,7 @@ namespace Afterfall.Presentation
         /// Starts a one-shot. Returns its voice, or null if it is out of reach, everything that sounds matters more, or its
         /// samples are not there yet.
         /// </summary>
-        internal SoundVoice Start(string clip, Vector3 position, float volume, float pitch, bool flat = false, float reach = 0f)
+        internal SoundVoice Begin(string clip, Vector3 position, float volume, float pitch, bool flat = false, float reach = 0f)
         {
             clip = Take(clip);
             SoundRecipe r = SoundBank.Recipe(clip);

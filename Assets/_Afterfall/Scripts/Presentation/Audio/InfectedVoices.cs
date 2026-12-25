@@ -97,7 +97,7 @@ namespace Afterfall.Presentation
         {
             string clip = InfectedVoiceRules.Clip(s.Mood, s.Runner, s.Own, Random.value);
             Vector3 from = s.At + Vector3.up * (s.State.IsDown ? 0.4f : 1.6f);
-            SoundVoice v = _audio.Start(clip, from, InfectedVoiceRules.Volume(s.Mood), InfectedVoiceRules.Pitch(s.Own) * Random.Range(0.97f, 1.03f));
+            SoundVoice v = _audio.Begin(clip, from, InfectedVoiceRules.Volume(s.Mood), InfectedVoiceRules.Pitch(s.Own) * Random.Range(0.97f, 1.03f));
             (float min, float max) = InfectedVoiceRules.Pause(s.Mood);
             s.NextAt = now + Random.Range(min, max);
             if (v == null) return;
