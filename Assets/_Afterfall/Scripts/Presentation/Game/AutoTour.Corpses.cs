@@ -370,16 +370,18 @@ namespace Afterfall.Presentation
             Check(gc.CurrentPrompt != null && gc.CurrentPrompt.Contains("[Hold F] Burn"), "With wood and matches: " + gc.CurrentPrompt);
             gc.ScriptedHold = Held.BoardUp;
             float tries = Time.realtimeSinceStartup + P(25f);
-            while (!lit.Burning && Time.realtimeSinceStartup < tries)
+            while (!bodies.Any(c => c.Burning) && Time.realtimeSinceStartup < tries)
             {
                 // A match can go out: the key is let go and pressed again.
-                for (float t = 0f; t < 3.6f && !lit.Burning; t += Time.deltaTime) yield return null;
-                if (lit.Burning) break;
+                for (float t = 0f; t < 3.6f && !bodies.Any(c => c.Burning); t += Time.deltaTime) yield return null;
+                if (bodies.Any(c => c.Burning)) break;
                 gc.ScriptedHold = Held.None;
                 yield return Seconds(0.2f);
                 gc.ScriptedHold = Held.BoardUp;
             }
             gc.ScriptedHold = Held.None;
+            // They lie close: the one aimed at may be its neighbour.
+            lit = bodies.FirstOrDefault(c => c.Burning) ?? lit;
             Check(lit.Burning, "Set it alight");
             if (!lit.Burning) yield break;
             Vector3 fire = CorpseRules.Middle(lit).ToUnity();

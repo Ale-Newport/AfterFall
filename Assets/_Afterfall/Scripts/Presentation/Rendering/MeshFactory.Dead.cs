@@ -47,7 +47,7 @@ namespace Afterfall.Presentation
             var b = new MeshBuilder { Color = Color.white };
             // A low bed with a ragged edge, grey where it lies thick; the ground around it is black with soot (GraveView).
             b.Sphere(new Vector3(0f, -0.01f, 0f), new Vector3(0.42f, 0.04f, 0.84f), 5, true, d =>
-                0.72f + 0.62f * Sculpt.Noise3(new Vector3(d.x * 2.3f, 0f, d.z * 4.1f), 351) - 0.3f * Sculpt.Noise3(new Vector3(d.x * 9f, 0f, d.z * 17f), 352));
+                0.72f + 0.46f * Sculpt.Noise3(new Vector3(d.x * 2.3f, 0f, d.z * 4.1f), 351) - 0.1f * Sculpt.Noise3(new Vector3(d.x * 5f, 0f, d.z * 8f), 352));
             b.Repaint(0, b.VertexCount, p =>
             {
                 float thick = Mathf.Clamp01(1f - new Vector2(p.x / 0.42f, p.z / 0.84f).magnitude), n = Sculpt.Noise3(new Vector3(p.x * 13f, 0f, p.z * 13f), 353);
