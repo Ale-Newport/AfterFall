@@ -138,7 +138,7 @@ namespace Afterfall.Presentation
             Line($"Bodies ready after {Time.realtimeSinceStartup - start:0.0} s, longest frame {worst * 1000f:0} ms");
         }
 
-        /// <summary>A row of the looks: the six models in different clothes, and the runners beside them.</summary>
+        /// <summary>Twelve infected side by side just as they come, one id after the other, and four runners behind them.</summary>
         private IEnumerator HordeLooks(GameController gc, Vec3 here, Vector3 down)
         {
             GameSession s = gc.Session;
@@ -148,28 +148,27 @@ namespace Afterfall.Presentation
             StandAndLook(gc, here.ToUnity(), down);
             var rng = new DeterministicRandom(11);
             var row = new List<ZombieState>();
-            var looks = new HashSet<string>();
             float heading = NorthbridgeJunction.Heading(1) + 180f;
-            for (int i = 0; i < 60 && row.Count < 12; i++)
+            for (int i = 0; i < 16; i++)
             {
-                bool runner = row.Count >= 8;
+                bool runner = i >= 12;
                 ZombieState z = s.Zombies.Spawn(s.World.Layout.Ground(here.X, here.Z), runner ? "runner" : "wanderer", rng);
-                HumanoidRig.Palette look = ZombieView.PaletteOf(z);
-                if (!looks.Add($"{runner}:{ZombieView.ModelOf(z)}:{CharacterModels.TintOf(look)}:{(runner ? look.Variant : 0)}"))
-                {
-                    s.World.Zombies.Remove(z.Id);
-                    continue;
-                }
-                z.Position = z.Home = Avenue(s, 3, 5f - row.Count / 6 * 2.2f, -5.5f + row.Count % 6 * 2f);
+                z.Position = z.Home = Avenue(s, 3, 5f - i / 6 * 2f, -5.5f + i % 6 * 2f + i / 6 % 2 + (runner ? 1f : 0f));
                 z.Yaw = heading;
                 row.Add(z);
             }
             yield return WaitForBodies(gc);
             Calm(row);
+            // They stand for their picture instead of wandering off or coming nearer.
+            foreach (ZombieState z in row) s.Zombies.Hold(z.Id, 60f);
             yield return Seconds(1.2f);
             yield return Capture("horde_looks");
-            int models = row.Select(z => gc.Sync.ZombieViewOf(z.Id)).Where(v => v != null).Select(v => v.Rig.ModelName).Distinct().Count();
-            Check(models >= 5, $"{models} different models in a group of {row.Count}");
+            List<ZombieView> walkers = row.Take(12).Select(z => gc.Sync.ZombieViewOf(z.Id)).Where(v => v != null).ToList();
+            int models = walkers.Select(v => v.Rig.ModelName).Distinct().Count();
+            int outfits = row.Take(12).Select(z => ZombieView.PaletteOf(z)).Select(p => $"{p.Model}:{p.Dye}").Distinct().Count();
+            Check(walkers.Count == 12 && models >= 6, $"{models} different models and {outfits} outfits among {walkers.Count} infected side by side");
+            int runners = row.Skip(12).Select(z => gc.Sync.ZombieViewOf(z.Id)).Count(v => v != null && ZombieView.PaletteOf(s.World.Zombies[v.Id]).Runner);
+            Check(runners == 4, $"{runners} runners in soaked clothes behind them");
         }
 
         /// <summary>The population itself: nobody appears in the picture, a loud noise empties the streets, a horde is heard before it is seen.</summary>

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -113,20 +114,22 @@ namespace Afterfall.Presentation
             yield return Still("combat_12_stomp");
             yield return Until(() => z.Health < before, 2f);
             Check(stomped && z.Health < before, $"Stamping on it takes {before - z.Health:0} of its {before:0} health");
-            yield return Until(() => gc.Player.Rig.Action != BodyAction.Stomp, 2f);
-            z.Down = Mathf.Max(z.Down, 6f);
+            // The stamp costs its time after the foot is down again; a blow asked for before that is not begun.
+            yield return Until(() => gc.Player.Rig.Action == BodyAction.None && s.Now >= s.Player.NextActionTime, 4f);
             StandAndLook(gc, beside, lies);
             if (!z.IsDead)
             {
-                gc.SwingHeld(false);
+                z.Down = Mathf.Max(z.Down, 6f);
+                yield return null;
+                Check(gc.SwingHeld(false), "The survivor's arms are free for the last blow");
                 yield return UntilContact(gc, BodyAction.Overhead);
                 yield return null;
                 yield return Still("combat_13_finisher");
                 yield return Until(() => z.IsDead, 2f);
                 Check(z.IsDead, $"A blow with the axe finishes it on the ground ({z.Health:0} health left)");
             }
-            // The pool has spread by now.
-            yield return Seconds(8f);
+            // The pool has spread by now. One still alive would be up again: it is the blow above that failed then.
+            if (z.IsDead) yield return Seconds(8f);
             LookFromTheSide(side, lies, forward, 2.6f, 1.9f);
             yield return Still("combat_14_blood_on_the_ground");
             yield return Settle(gc);
@@ -162,13 +165,18 @@ namespace Afterfall.Presentation
             yield return Foe(gc, spot + forward * 1.2f, spot, v => z = v);
             LookFromTheSide(side, spot + forward * 0.6f, forward, 3.1f, 1.2f);
             z.Stagger = 0f;
-            float health = s.Player.Vitals.Health;
-            yield return Until(() => z.WindUp > 0f, 8f);
-            bool announced = z.WindUp > 0f && s.Player.Vitals.Health >= health;
+            // The blow itself is waited for, not the health: a wound that bleeds takes health as well.
+            float taken = 0f;
+            using IDisposable hurt = s.Events.Subscribe<PlayerDamaged>(e =>
+            {
+                if (e.From != null) taken += e.Amount;
+            });
+            yield return Until(() => z.WindUp > 0f || taken > 0f, 8f);
+            bool announced = z.WindUp > 0f && taken <= 0f;
             yield return Until(() => z.WindUp < 0.15f, 2f);
             yield return Still("combat_30_infected_strikes");
-            yield return Until(() => s.Player.Vitals.Health < health, 2f);
-            Check(announced && s.Player.Vitals.Health < health, $"The infected raised its arms before its blow landed ({health - s.Player.Vitals.Health:0} damage)");
+            yield return Until(() => taken > 0f, 2f);
+            Check(announced && taken > 0f, $"The infected raised its arms before its blow landed ({taken:0} damage)");
             side.enabled = false;
             yield return Capture("combat_31_hurt_from_ahead");
             yield return Settle(gc);
@@ -259,6 +267,13 @@ namespace Afterfall.Presentation
             GameSession s = gc.Session;
             yield return Until(() => gc.Player.Rig.Action == BodyAction.None && s.Now >= s.Player.NextActionTime, 3f);
             RemoveZombies(gc);
+            // The next picture starts with a sound survivor: nothing bleeds on from the last.
+            if (s.Player.Vitals.IsDead)
+            {
+                Check(false, "The survivor lived through the fight");
+                s.Respawn();
+            }
+            s.Player.Vitals.Wounds.Clear();
             s.Player.Vitals.Health = s.Player.Vitals.MaxHealth;
             s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;
             yield return null;
