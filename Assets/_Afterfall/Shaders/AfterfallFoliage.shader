@@ -101,7 +101,7 @@ Shader "Afterfall/Foliage"
 
                 half3 albedo = _BaseColor.rgb * input.color.rgb * (leaf.r * 1.6h);
                 half smoothness = 0.3h;
-                AfterfallWetSurface(input.positionWS, half3(0.0h, saturate(normalWS.y + 0.4h), 0.0h), albedo, smoothness);
+                AfterfallWetSurface(input.positionWS, half3(0.0h, saturate(normalWS.y + 0.4h), 0.0h), 0.6h, albedo, smoothness);
 
                 InputData inputData = (InputData)0;
                 inputData.positionWS = input.positionWS;
