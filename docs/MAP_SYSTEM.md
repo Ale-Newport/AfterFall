@@ -33,6 +33,7 @@ Preview without Unity: `dotnet run -c Release --project tools/dotnet/ArtPreview 
 - Free flight never reveals land (see CREATIVE_DEBUG_MODE.md).
 - With developer tools on, "show the whole map (view only)" removes the fog and shows every place. It only changes the drawing: the saved exploration is untouched, and it turns itself off if developer tools are not enabled.
 - Hidden enemies are never shown.
+- In a game with the outbreak, districts are shaded by the stage the survivor last saw there or heard on the radio, never by the real one ([OUTBREAK.md](OUTBREAK.md)).
 
 ## World map (M)
 - Drag to pan, mouse wheel to zoom around the cursor, +/−, "Centre on me", "Whole map". Labels appear when zoomed in; place names always.
