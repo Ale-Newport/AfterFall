@@ -300,6 +300,7 @@ namespace Afterfall.Presentation
                 {
                     Destroy(kv.Value);
                     e.Floors.Remove(kv.Key);
+                    _gc.Sync?.ShowFittings(e.Id);
                     Reshell(e);
                     return true;
                 }
@@ -390,6 +391,7 @@ namespace Afterfall.Presentation
             if (e.Floors.TryGetValue(f, out GameObject old)) Destroy(old);
             go.SetActive(true);
             e.Floors[f] = go;
+            _gc.Sync?.ShowFittings(e.Id);
             e.Building = -1;
             e.Pending = null;
             e.Prep = null;
@@ -502,7 +504,11 @@ namespace Afterfall.Presentation
             if (e.Root != null) Destroy(e.Root);
             if (e.Placed != null) _gc.Session.City.Deactivate(e.Placed.Plan.Id);
             _entries.Remove(id);
+            _gc.Sync?.ShowFittings(id);
         }
+
+        /// <summary>Whether a storey of a building is built, so what stands on it can be seen (<see cref="WorldSync.ShowFittings"/>).</summary>
+        internal bool Stands(string id, int floor) => _entries.TryGetValue(id, out Entry e) && e.Placed != null && e.Floors.ContainsKey(floor);
 
         /// <summary>Whether the building around a place (if there is one) has the floor at that height built.</summary>
         public bool StandsAt(Vec3 place)

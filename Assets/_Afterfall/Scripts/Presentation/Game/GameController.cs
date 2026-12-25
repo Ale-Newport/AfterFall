@@ -127,7 +127,7 @@ namespace Afterfall.Presentation
                 FarTrees.Initialize(this, Session.World.Layout, _worldRoot);
                 CityBuildings = gameObject.AddComponent<CityBuildingViews>();
                 CityBuildings.Initialize(this, Session.World.Layout, _worldRoot);
-                DayNightCycle.FogScale = 0.4f;
+                DayNightCycle.FogScale = 0.33f;
             }
             else
             {

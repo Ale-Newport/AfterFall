@@ -29,6 +29,7 @@ namespace Afterfall.Presentation
             public Task<GroundWeights> Painting;
             public volatile bool Abandoned;
             public TerrainData Upload;
+            public GroundTile Ground;
             public int NextRow, NextMap;
         }
 
@@ -78,7 +79,7 @@ namespace Afterfall.Presentation
             _seed = seed;
             _root = root;
             _across = WorldBuilder.TilesAcross(layout);
-            WorldBuilder.PrepareLayers();
+            GroundSurfaces.Prepare();
         }
 
         private int Key(int x, int z) => z * _across + x;
@@ -232,17 +233,18 @@ namespace Afterfall.Presentation
             }
             if (t.NextMap == 2)
             {
-                if (!WorldBuilder.TrySetTileLayers(t.Upload, _layout, t.X, t.Z, w)) return false;
-                t.NextMap++;
+                t.Ground ??= WorldBuilder.StartGround(_layout, t.X, t.Z, w);
+                if (t.Ground != null) t.NextMap++;
                 return false;
             }
             if (t.NextMap - 3 < w.MapCount)
             {
-                w.Upload(t.Upload, t.NextMap++ - 3);
+                t.Ground.Upload(w, t.NextMap++ - 3);
                 return false;
             }
-            t.Terrain = WorldBuilder.ActivateTile(t.Upload, t.X, t.Z, _root);
+            t.Terrain = WorldBuilder.ActivateTile(t.Upload, t.Ground, t.X, t.Z, _root);
             t.Upload = null;
+            t.Ground = null;
             t.Painting = null;
             _buffers.Return(w);
             AppliedTiles++;
@@ -258,6 +260,8 @@ namespace Afterfall.Presentation
             foreach (Texture2D map in t.Upload.alphamapTextures) Destroy(map);
             Destroy(t.Upload);
             t.Upload = null;
+            t.Ground?.Release();
+            t.Ground = null;
         }
 
         internal void FinishPainting()

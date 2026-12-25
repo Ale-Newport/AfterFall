@@ -62,7 +62,7 @@ namespace Afterfall.Presentation
         public void Restore()
         {
 #if AFTERFALL_URP && UNITY_STANDALONE_OSX
-            if (_pipeline != null && Factor < 1f) _pipeline.renderScale = _original;
+            if (_pipeline != null && Factor < 1f) SceneResolution.Set(_pipeline, _original);
             _pipeline = null;
 #endif
             _budget = default;
@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
             double gpu = FrameTimingManager.GetLatestTimings(1, _timing) > 0 ? _timing[0].gpuFrameTime : 0;
             float previous = Factor;
             _budget.Sample(gpu, Time.unscaledDeltaTime * 1000.0);
-            if (previous != Factor) _pipeline.renderScale = _original * Factor;
+            if (previous != Factor) SceneResolution.Set(_pipeline, _original * Factor);
 #endif
         }
     }

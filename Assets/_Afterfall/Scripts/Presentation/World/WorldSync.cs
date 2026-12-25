@@ -97,6 +97,7 @@ namespace Afterfall.Presentation
                     kv.Value.RefreshFurniture(s, _gc.Session.Content);
                     kv.Value.RefreshAnimalSupply(s, _gc.Session.Content);
                 }
+            WatchFittings(observer, dt);
 
             if (_streamNodes)
             {
@@ -361,6 +362,7 @@ namespace Afterfall.Presentation
             }
             if (s.IsComplete && def.BlocksMovement && def.Category != BuildingCategory.WorldProp) AddObstacles(go, def);
             _structures[s.Id] = view;
+            AddFitting(s, view);
         }
 
         /// <summary>Parts lower than this are stepped onto (foundations); parts starting higher are overhead (lintels, roofs).</summary>

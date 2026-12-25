@@ -30,6 +30,14 @@ namespace Afterfall.Services
 
         public static string FloorKey(string planId, int floor) => $"{planId}:f{floor}";
 
+        /// <summary>The city building (its plan's id) that a seeded door or piece of furniture belongs to, from its own key.</summary>
+        public static bool BuildingOf(string seedKey, out string planId)
+        {
+            int colon = string.IsNullOrEmpty(seedKey) || !seedKey.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal) ? -1 : seedKey.IndexOf(':');
+            planId = colon < 0 ? null : seedKey.Substring(0, colon);
+            return colon >= 0;
+        }
+
         /// <summary>Adds a city building's plan to the layout (rooms, shelter) if it is not there.</summary>
         public void Activate(PlacedPlan building)
         {

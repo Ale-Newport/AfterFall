@@ -47,6 +47,7 @@ Shader "Afterfall/Blood"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "AfterfallRooms.hlsl"
+            #include "AfterfallAir.hlsl"
 
             TEXTURE2D(_Shapes);
             SAMPLER(sampler_Shapes);
@@ -192,7 +193,7 @@ Shader "Afterfall/Blood"
                 lit += (albedo * around + min(mirrored, 1.2h) * half3(0.5h, 0.11h, 0.09h) * (wet * (0.022h + 0.045h * rim))) * open;
 
                 float fogFactor = ComputeFogFactor(TransformWorldToHClip(positionWS).z);
-                return half4(MixFog(lit, InitializeInputDataFog(float4(positionWS, 1.0), fogFactor)), alpha);
+                return half4(AfterfallThroughAir(lit, positionWS, InitializeInputDataFog(float4(positionWS, 1.0), fogFactor), input.positionCS.xy), alpha);
             }
             ENDHLSL
         }
