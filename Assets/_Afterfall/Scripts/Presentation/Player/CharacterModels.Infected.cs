@@ -23,19 +23,32 @@ namespace Afterfall.Presentation
 
         private static readonly Color SoakedCloth = new Color(0.82f, 0.4f, 0.34f);
 
-        /// <summary>The tint of an instance's clothes: an index into the shared materials, never a material of its own.</summary>
-        public static int TintOf(HumanoidRig.Palette p) => string.IsNullOrEmpty(p.Model) ? ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length
+        /// <summary>What uniforms are dyed, after the dyes of <see cref="Dyes"/>: police, army, fire service.</summary>
+        private static readonly Color[] Uniforms = { new Color(0.3f, 0.34f, 0.48f), new Color(0.62f, 0.62f, 0.42f), new Color(0.86f, 0.72f, 0.48f) };
+
+        private const int UniformTint = DyeTint + 5, ToneShift = 8;
+
+        /// <summary>The skin of the infected: grey-green and clammy; bloodless; bruised and sallow.</summary>
+        private static readonly Color[] SkinTones = { new Color(0.66f, 0.72f, 0.6f), new Color(0.93f, 0.97f, 0.95f), new Color(0.63f, 0.62f, 0.4f) };
+
+        /// <summary>
+        /// The tint of an instance: an index into the shared materials, never a material of its own. The low byte is that of the
+        /// clothes, the next the tone of the skin.
+        /// </summary>
+        public static int TintOf(HumanoidRig.Palette p) => ClothOf(p) | (p.Kind == HumanoidRig.BodyKind.Screamer ? 1 : p.Kind == HumanoidRig.BodyKind.Bloated ? 2 : 0) << ToneShift;
+
+        private static int ClothOf(HumanoidRig.Palette p) => p.Kind >= HumanoidRig.BodyKind.Police ? UniformTint + (p.Kind - HumanoidRig.BodyKind.Police) : string.IsNullOrEmpty(p.Model) ? ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length
             : DyeTint + (p.Runner ? Soaked : ((p.Dye % Soaked) + Soaked) % Soaked);
 
         /// <summary>The tint of what has no dyed texture (shoes and hats of the dyed outfits too).</summary>
-        private static Color ClothTint(int index) => index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % ClothTints.Length];
+        private static Color ClothTint(int index) => index >= UniformTint ? Uniforms[index - UniformTint] : index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % ClothTints.Length];
 
         /// <summary>A suit's texture in one of the dyes, or null where there is none.</summary>
         private static Texture2D Dyed(Part part, int tint)
         {
             const string plain = "_diffuse";
             if (tint < DyeTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
-            return Resources.Load<Texture2D>(Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_" + Dyes[tint - DyeTint]);
+            return Resources.Load<Texture2D>(Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_" + Dyes[tint >= UniformTint ? 0 : tint - DyeTint]);
         }
 
         /// <summary>Loads the infected's clothes in every dye, so none is read from the disk when one of them comes into view.</summary>
@@ -60,7 +73,7 @@ namespace Afterfall.Presentation
             {
                 if (!(r is SkinnedMeshRenderer skinned)) continue;
                 Part part = PartOf(manifest, skinned.gameObject.name) ?? PartOf(manifest, skinned.sharedMesh != null ? skinned.sharedMesh.name : "");
-                if (part != null && part.kind == "cloth") skinned.sharedMaterial = MaterialFor(part, infected, tint);
+                if (part != null && (part.kind == "cloth" || (infected && part.kind == "skin"))) skinned.sharedMaterial = MaterialFor(part, infected, tint);
             }
         }
 

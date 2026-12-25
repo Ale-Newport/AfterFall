@@ -37,11 +37,13 @@ namespace Afterfall.Presentation
                 WorldEffects.Sparks(e.Position.ToUnity() + Vector3.up * 0.3f, CameraRig.ViewTransform.position);
                 Audio.SetCaption("[A fire takes hold]");
             }));
+            InitializeKinds();
         }
 
         /// <summary>What the work needs is looked up twice a second, for the prompts.</summary>
         partial void UpdateCorpses()
         {
+            UpdateKinds();
             _bodyToolScan -= Time.deltaTime;
             if (_bodyToolScan > 0f || Session.World.Corpses.Count == 0) return;
             _bodyToolScan = 0.5f;

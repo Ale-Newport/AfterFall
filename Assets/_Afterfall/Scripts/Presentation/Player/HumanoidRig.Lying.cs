@@ -241,6 +241,15 @@ namespace Afterfall.Presentation
             _rest = WayToLie(look);
             Take(_lieFrom);
             SurveyGround(dir);
+            if (_crawling)
+            {
+                // It lay already: nothing gives under it, it only comes to rest.
+                Take(_lieVia);
+                _deathT = Mathf.Max(_deathT, Folded);
+                _crawling = false;
+                FallTo(dir);
+                return;
+            }
 
             // Half way the knees have given and the body folds over them, or sits back.
             Pose b = _shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f);
@@ -277,6 +286,11 @@ namespace Afterfall.Presentation
             }
             Apply(via);
             Take(_lieVia);
+            FallTo(dir);
+        }
+
+        private void FallTo(float dir)
+        {
             Lay(dir, 0f);
             Take(_lieTo);
             Show(_lieFrom);

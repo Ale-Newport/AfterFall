@@ -50,6 +50,7 @@ namespace Afterfall.Presentation
             _dead = false;
             _body.enabled = true;
             Rig.Restyle(PaletteOf(z));
+            _archetype = "";
             Wake(z);
         }
 
@@ -72,6 +73,8 @@ namespace Afterfall.Presentation
             SetDead();
             // Dead before it came into view: it lies there already.
             Rig.LieDown();
+            _fallen = z.DeadTime;
+            Rig.Fester(_fallen);
         }
 
         /// <summary>For parts of the body that others keep (wounds, a stagger): called when it starts for an infected, new or used again.</summary>

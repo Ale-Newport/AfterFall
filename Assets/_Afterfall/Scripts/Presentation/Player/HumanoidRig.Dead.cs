@@ -131,6 +131,7 @@ namespace Afterfall.Presentation
             LieAs(CorpseRules.PoseSeed(c), c.Fall, c.OnFace);
             _dragged = c.Held;
             LieDown();
+            Fester(FesterSeconds);
         }
 
         /// <summary>

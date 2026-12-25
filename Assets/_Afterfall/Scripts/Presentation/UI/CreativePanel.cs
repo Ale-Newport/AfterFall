@@ -301,6 +301,12 @@ namespace Afterfall.Presentation.UI
             var testRow = debug.Put(UiKit.Div("row"));
             testRow.Add(UiKit.Btn("Wanderer 12 m ahead", () => Report(_gc.Session.Creative.SpawnInfected(Ahead(12f).ToSim(), "wanderer")), "btn--small"));
             testRow.Add(UiKit.Btn("Runner 20 m ahead", () => Report(_gc.Session.Creative.SpawnInfected(Ahead(20f).ToSim(), "runner")), "btn--small"));
+            var kindsRow = debug.Put(UiKit.Div("grid"));
+            foreach (string kind in Afterfall.Domain.AI.InfectedKinds.All)
+            {
+                string of = kind;
+                kindsRow.Add(UiKit.Btn(_gc.Session.Content.Archetype(of).Name + " 12 m ahead", () => Report(_gc.Session.Creative.SpawnInfected(Ahead(12f).ToSim(), of)), "btn--small"));
+            }
             testRow.Add(UiKit.Btn("Remove all infected", () => Report(_gc.Session.Creative.RemoveAllInfected()), "btn--small"));
             debug.Add(UiKit.Text("Spawned infected use the real perception and NavMesh: crouch, sprint and line of sight change when they notice you.", "muted"));
 

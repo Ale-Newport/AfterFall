@@ -26,9 +26,10 @@ namespace Afterfall.Presentation
         {
             if (_dead) return;
             Rig.SetDown(z.Down > ZombieSystem.GetUpSeconds, ZombieSystem.GetUpSeconds, dt <= 0f);
-            if (z.IsDown != _lying)
+            bool lying = z.IsDown || _crawls;
+            if (lying != _lying)
             {
-                _lying = z.IsDown;
+                _lying = lying;
                 LayBody(_lying);
                 if (Agent != null) Agent.obstacleAvoidanceType = _lying ? ObstacleAvoidanceType.NoObstacleAvoidance : ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             }
@@ -45,7 +46,8 @@ namespace Afterfall.Presentation
         partial void Woken(ZombieState z)
         {
             _lying = false;
-            Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward);
+            ShowKind(z);
+            Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward || _crawls);
             LayBody(false);
             if (!z.IsDead) ShowFight(z, 0f);
         }
@@ -54,7 +56,7 @@ namespace Afterfall.Presentation
         private void LayBody(bool lying)
         {
             _laidOn = Rig.GroundsFelt;
-            _body.transform.localPosition = new Vector3(0f, lying ? Rig.LieHeight : 0f, 0f);
+            _body.transform.localPosition = new Vector3(0f, lying ? Rig.LieHeight : 0f, _stage.localPosition.z);
             _body.transform.localRotation = lying ? Rig.LieTilt : Quaternion.identity;
             _body.direction = lying ? 2 : 1;
             _body.radius = lying ? LyingRadius : BodyRadius;
@@ -67,7 +69,7 @@ namespace Afterfall.Presentation
         {
             Vector3 along = (e.Position - e.From).ToOffset();
             along.y = 0f;
-            if ((e.Killed || e.Down) && _gc.Session.World.Zombies.TryGetValue(Id, out ZombieState z)) Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward);
+            if ((e.Killed || e.Down) && _gc.Session.World.Zombies.TryGetValue(Id, out ZombieState z)) Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward || _crawls);
             if (e.Killed) return;
             if (e.Staggered || e.Down) Rig.CancelSwing();
             if (!e.Down && e.Staggered) Rig.Reel(along, staggerSeconds);

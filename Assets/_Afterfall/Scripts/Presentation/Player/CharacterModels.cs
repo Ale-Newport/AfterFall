@@ -189,8 +189,9 @@ namespace Afterfall.Presentation
         {
             // The infected's eyes glow like the procedural ones (the shared emissive material).
             if (infected && part.kind == "eyes") return MaterialLibrary.Emissive(new Color(1f, 0.86f, 0.42f), new Color(1f, 0.74f, 0.2f) * 3.2f);
-            if (part.kind != "cloth") tintIndex = 0;
-            string key = $"{part.kind}:{part.albedo}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}";
+            int tone = infected && part.kind == "skin" ? tintIndex >> ToneShift : 0;
+            tintIndex = part.kind == "cloth" ? tintIndex & ((1 << ToneShift) - 1) : 0;
+            string key = $"{part.kind}:{part.albedo}:{part.normal}:{(infected ? 1 : 0)}:{tintIndex}{(tone > 0 ? ":" + tone : "")}";
             if (Materials.TryGetValue(key, out Material m) && m != null) return m;
             bool cutout = part.kind == "hair" || part.kind == "lashes";
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
@@ -209,13 +210,13 @@ namespace Afterfall.Presentation
             {
                 switch (part.kind)
                 {
-                    case "skin": tint = new Color(0.66f, 0.72f, 0.6f); smooth = 0.42f; break; // grey-green, clammy
+                    case "skin": tint = SkinTones[tone]; smooth = 0.42f; break;
                     case "cloth": tint = new Color(0.62f, 0.58f, 0.52f); smooth = 0.08f; break; // grime
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }
             // Dirt and blood are in the dyed textures already.
-            m.SetColor("_BaseColor", dyed != null ? new Color(0.94f, 0.92f, 0.89f) : tint * ClothTint(tintIndex));
+            m.SetColor("_BaseColor", dyed != null ? new Color(0.94f, 0.92f, 0.89f) * (tintIndex >= UniformTint ? ClothTint(tintIndex) : Color.white) : tint * ClothTint(tintIndex));
             m.SetFloat("_Smoothness", smooth);
             Materials[key] = m;
             return m;

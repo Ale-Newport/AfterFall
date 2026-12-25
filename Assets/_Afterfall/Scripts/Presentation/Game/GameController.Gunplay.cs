@@ -177,7 +177,7 @@ namespace Afterfall.Presentation
         /// <summary>Where a body was hit: by height standing, by how near the head lying down.</summary>
         private static HitZone ZoneOf(ZombieView body, RaycastHit hit)
         {
-            if (body.Rig.IsDown) return (hit.point - body.Rig.HeadPosition).sqrMagnitude < 0.35f * 0.35f ? HitZone.Head : HitZone.Torso;
+            if (body.Rig.Low) return (hit.point - body.Rig.HeadPosition).sqrMagnitude < 0.35f * 0.35f ? HitZone.Head : HitZone.Torso;
             float tall = Mathf.Max(0.5f, hit.collider.bounds.size.y);
             return GunRules.ZoneAt((hit.point.y - hit.collider.bounds.min.y) / tall);
         }

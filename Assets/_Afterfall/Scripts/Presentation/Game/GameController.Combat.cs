@@ -122,7 +122,7 @@ namespace Afterfall.Presentation
                 if (d >= best) continue;
                 best = d;
                 _foe = id;
-                _foeDown = z.IsDown;
+                _foeDown = Session.Zombies.LiesLow(z);
             }
             _foeUnaware = _foe.IsValid && !_foeDown && Session.CanTakeDown(_foe, out _);
         }
@@ -412,11 +412,12 @@ namespace Afterfall.Presentation
         {
             ZombieView view = Sync.ZombieViewOf(e.ZombieId);
             float stagger = Session.World.Zombies.TryGetValue(e.ZombieId, out ZombieState z) ? z.Stagger : 0f;
-            bool wasLying = view == null || view.Rig.IsDown;
+            bool wasLying = view == null || view.Rig.Low;
             if (view != null) view.Struck(e, stagger);
             Vector3 at = e.Position.ToUnity() + Vector3.up * (wasLying ? 0.3f : 1.2f);
             if (view != null && !wasLying && (e.Down || e.Killed)) Audio.PlayLater("body_fall", e.Position.ToUnity(), 0.8f, 0.42f);
             Bleed(e, at);
+            if (e.Impact.Glanced) ShowGlance(e, at);
             if (!e.Impact.ByPlayer) return;
             if (e.Amount > 0f) Feedback.Landed(e.Impact.Critical, e.Killed);
             // Stones and rounds sound where they land, with their own flight and report.
@@ -440,6 +441,7 @@ namespace Afterfall.Presentation
             if (e.Amount <= 0f) return;
             float strength = Bloodiness(e.Kind);
             if (e.Impact.Critical) strength *= 1.4f;
+            if (e.Impact.Glanced) strength *= 0.3f;
             if (strength <= 0f) return;
             Vector3 along = (e.Position - e.From).ToOffset();
             along.y = 0f;

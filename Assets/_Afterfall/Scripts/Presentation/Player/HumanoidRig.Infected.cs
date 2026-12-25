@@ -63,6 +63,7 @@ namespace Afterfall.Presentation
             _lastYaw = float.NaN;
             CharacterModels.Retint(_renderers, ModelName, true, CharacterModels.TintOf(p));
             RestyleCombat();
+            Become(p.Kind);
             Animate(0f, false, true, 0f);
         }
 

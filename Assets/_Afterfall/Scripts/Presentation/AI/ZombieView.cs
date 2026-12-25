@@ -88,7 +88,9 @@ namespace Afterfall.Presentation
             var hit = new GameObject("Hit volume") { layer = Layers.Zombie };
             hit.transform.SetParent(go.transform, false);
             view._body = hit.AddComponent<CapsuleCollider>();
-            view.Rig = HumanoidRig.Create(go.transform, PaletteOf(z), true);
+            view._stage = new GameObject("Stage").transform;
+            view._stage.SetParent(go.transform, false);
+            view.Rig = HumanoidRig.Create(view._stage, PaletteOf(z), true);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Zombie);
 
             var agent = go.AddComponent<NavMeshAgent>();
@@ -138,8 +140,9 @@ namespace Afterfall.Presentation
             if (_dead)
             {
                 // Once it lies still there is nothing left to work out.
-                if (_fallen > SettleSeconds) return;
+                if (_fallen > Settled) return;
                 _fallen += dt;
+                if (_bursts) Rig.Fester(_fallen);
                 Rig.Animate(0f, false, true, dt);
                 return;
             }
@@ -151,6 +154,7 @@ namespace Afterfall.Presentation
                 target.y = _gc.GroundHeight(target);
                 transform.position = Vector3.MoveTowards(transform.position, target, 6f * dt);
             }
+            ShowKind(z);
             ShowFight(z, dt);
             if (!z.IsDown) transform.rotation = OnNavMesh && Agent.velocity.sqrMagnitude > 0.05f
                 ? Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(new Vector3(Agent.velocity.x, 0, Agent.velocity.z)), dt * 8f)
@@ -187,7 +191,7 @@ namespace Afterfall.Presentation
         public bool HasLineOfSight(ZombieState zombie, Vec3 target)
         {
             if (_gc.Sync.ZombieViewOf(zombie.Id) == null) return false;
-            Vector3 eye = zombie.Position.ToUnity() + Vector3.up * 1.6f;
+            Vector3 eye = zombie.Position.ToUnity() + Vector3.up * (_gc.Session.Zombies.LiesLow(zombie) ? 0.45f : 1.6f);
             Vector3 chest = target.ToUnity() + Vector3.up * 1.3f;
             return !Physics.Linecast(eye, chest, Layers.SolidMask, QueryTriggerInteraction.Ignore);
         }
