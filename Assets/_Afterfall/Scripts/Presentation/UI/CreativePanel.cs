@@ -306,7 +306,7 @@ namespace Afterfall.Presentation.UI
 
             // ------------------------------------------------------------ controls (live bindings; no tools needed to read them)
             VisualElement controls = Page(Tab.Controls);
-            var controlsScroll = controls.Put(new ScrollView(ScrollViewMode.Vertical));
+            var controlsScroll = controls.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             controlsScroll.AddToClassList("grow");
             controlsScroll.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             controlsScroll.Add(ControlsReference.Build(_gc.Input));

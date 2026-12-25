@@ -88,7 +88,7 @@ namespace Afterfall.Presentation.UI
 
         private static ScrollView Column(VisualElement body, string cls)
         {
-            var column = body.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            var column = body.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden }.Reading());
             column.AddToClassList(cls);
             return column;
         }
