@@ -99,7 +99,7 @@ namespace Afterfall.Presentation
 
             // ---- furniture taken apart, by holding the key
             FittingView wooden = Object.FindObjectsByType<FittingView>(FindObjectsSortMode.None)
-                .Where(f => f.ComesApart && f.Key.StartsWith(home.Plan + ":f0:", System.StringComparison.Ordinal))
+                .Where(f => f.ComesApart && AtHome(house, kitchen, f.Key))
                 .OrderBy(f => Vector3.Distance(f.FocusPoint, gc.Player.transform.position)).FirstOrDefault();
             Check(wooden != null, "There is furniture to take apart");
             if (wooden != null)
@@ -254,6 +254,17 @@ namespace Afterfall.Presentation
             for (int z = cz - 1; z <= cz + 1; z++)
                 for (int x = cx - 1; x <= cx + 1; x++)
                     foreach (PropPlacement b in w.Layout.EnsureChunk(x, z).Blocks) yield return BuildingPlans.PlaceCityBlock(b);
+        }
+
+        /// <summary>Whether a piece of furniture stands on the ground floor of the household a thing belongs to.</summary>
+        private static bool AtHome(PlacedPlan house, Structure thing, string key)
+        {
+            if (!WorldState.TryFitting(key, out string plan, out int piece) || plan != house.Plan.Id || piece >= house.Plan.Decor.Count) return false;
+            PlanDecor d = house.Plan.Decor[piece];
+            house.ToPlan(thing.Position, out float x, out float z, out _);
+            // "No. 178, kitchen": the rooms of one of a pair of houses share the part before the comma.
+            string Half(PlanRoom room) => room == null || room.Name.IndexOf(',') < 0 ? "" : room.Name.Substring(0, room.Name.IndexOf(','));
+            return d.Floor == 0 && Half(house.Plan.RoomAt(0, d.X, d.Z)) == Half(house.Plan.RoomAt(0, x, z));
         }
 
         /// <summary>A spot about <paramref name="distance"/> from a thing in a house where a person fits, in the same room.</summary>
