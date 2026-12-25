@@ -196,7 +196,8 @@
 .hud-craft { position: absolute; right: 18px; bottom: 300px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
 .hud-warning { position: absolute; left: 18px; top: 14px; width: 420px; }
-.hud-conditions { position: absolute; left: 338px; bottom: 18px; height: 252px; flex-direction: column-reverse; flex-wrap: wrap; align-items: flex-start; }
+/* Above the hotbar, the sound captions and two lines about the vehicle: with a large interface scale all of them come this far to the left. */
+.hud-conditions { position: absolute; left: 326px; bottom: 182px; height: 252px; flex-direction: column-reverse; flex-wrap: wrap; align-items: flex-start; }
 .hud-condition-row { height: 42px; align-items: center; margin-right: 6px; }
 .hud-condition { width: 38px; height: 38px; border-radius: 7px; border-width: 1px; border-color: rgba(0, 0, 0, 0.6); align-items: center; justify-content: center; }
 .hud-condition-name { margin-left: 6px; font-size: 15px; -unity-font-style: bold; color: rgb(246, 238, 218); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); }
