@@ -402,6 +402,9 @@ namespace Afterfall.Persistence
         public bool HeardOnRadio { get; set; }
         public float MiserableHours { get; set; }
         public bool Leaving { get; set; }
+
+        /// <summary>When they died, for the moment until their body is laid out; left out for the living.</summary>
+        public double? DiedAt { get; set; }
     }
 
     public sealed class MoraleMemoryDto

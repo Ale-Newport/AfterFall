@@ -98,6 +98,11 @@ namespace Afterfall.Persistence
                 Check(f.Id, "store " + f.Key);
                 Check(f.Contents.Id, "contents of " + f.Key);
             }
+            foreach (Domain.Corpses.CorpseState c in w.Corpses.Values)
+            {
+                Check(c.Id, "body");
+                if (c.Contents != null) Check(c.Contents.Id, "pockets of " + c.Id);
+            }
             foreach (Consignment load in w.Freight) Check(load.Contents.Id, "freight for " + load.Destination);
             foreach (var z in w.WorkZones.Values) Check(z.Id, "work zone");
             foreach (MapMarker m in w.Navigation.Markers) Check(m.Id, "map marker " + m.Name);

@@ -609,6 +609,7 @@ namespace Afterfall.Presentation
             else if (NearWater()) CurrentPrompt = WaterPrompt();
 
             GameInput i = Input;
+            if (HaulBody(i)) return;
             // Fuel flowing (pumping, pouring, siphoning): the survivor stays at it; E stops it.
             if (Session.Fuel.Active)
             {

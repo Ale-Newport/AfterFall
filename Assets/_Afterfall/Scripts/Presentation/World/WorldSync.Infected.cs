@@ -51,7 +51,7 @@ namespace Afterfall.Presentation
             Vector3 player = w.Player.Position.ToUnity();
             _bodiesDone.Clear();
             foreach (KeyValuePair<EntityId, ZombieView> kv in _zombies)
-                if (kv.Value == null || !w.Zombies.TryGetValue(kv.Key, out ZombieState z) || Vector3.Distance(z.Position.ToUnity(), player) > ZombieViewRadius + ZombieKeepMargin)
+                if (kv.Value == null || !w.Zombies.TryGetValue(kv.Key, out ZombieState z) ? !AwaitsStillness(kv.Key) : Vector3.Distance(z.Position.ToUnity(), player) > ZombieViewRadius + ZombieKeepMargin)
                     _bodiesDone.Add(kv.Key);
             foreach (EntityId id in _bodiesDone)
             {

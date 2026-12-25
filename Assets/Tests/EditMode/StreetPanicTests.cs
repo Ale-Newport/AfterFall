@@ -325,8 +325,9 @@ namespace Afterfall.Tests.EditMode
             GameSession g = City(out StreetTraffic.District area);
             TestSupport.Build(g.World, "storage_crate", g.World.Layout.Ground(area.A.X + 6, area.A.Z + 6));
             g.Traffic.Strike(area.Index, EntityId.None, 10);
-            TestSupport.Run(g, 27);
-            Assert.AreEqual(StreetMood.Dead, area.Panic.Mood);
+            TestSupport.Run(g, 29);
+            Assert.IsNull(area.Panic, "The street is done with them");
+            Assert.AreEqual(1, g.World.Corpses.Values.Count(c => c.Look == area.SurvivorKey && !c.WasInfected), "Their body lies there");
             Assert.IsFalse(g.World.Zombies.Values.Any(z => z.Look.Length > 0));
         }
 

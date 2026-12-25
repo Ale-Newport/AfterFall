@@ -32,6 +32,7 @@ namespace Afterfall.Services
         {
             reason = "";
             if (!World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) reason = "Nothing there.";
+            else if (Zombies.LiesLow(z)) reason = "It is too low to take hold of.";
             else if (!ArmsUp(StealthRules.TakedownStamina, "Too tired.", out string tired)) reason = tired;
             else if (!StealthRules.Unaware(z)) reason = StealthRules.HuntsAnother(z) ? "It is hunting." : "It has noticed you.";
             else if (!Player.Activity.Crouching) reason = "Crouch to come up on it unheard.";

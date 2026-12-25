@@ -40,7 +40,7 @@ namespace Afterfall.Services
             int moved = 0, down = 0;
             foreach (ZombieState z in InReach(targets, ShoveRules.Reach + ReachSlack, ShoveRules.Targets))
             {
-                if (z.IsDown) continue;
+                if (Zombies.LiesLow(z)) continue;
                 bool behind = !PerceptionRules.InViewCone(z.Position, z.Yaw, Player.Position, 200f);
                 bool light = Content.Archetype(z.Archetype).Poise < ShoveRules.LightPoise;
                 if (Zombies.Push(z.Id, Player.Position, ShoveRules.Impact(behind, light, z.Stagger > 0f, tired)) && z.IsDown) down++;
@@ -56,7 +56,7 @@ namespace Afterfall.Services
             if (!CanStomp(out string why)) return OpResult.Fail(Player.Vitals.IsDead ? "dead" : Player.InVehicle ? "in_vehicle" : "exhausted", why);
             if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
             if (!World.Zombies.TryGetValue(target, out ZombieState z) || z.IsDead) return OpResult.Fail("missing", "Nothing there to finish.");
-            if (!z.IsDown) return OpResult.Fail("standing", "It is back on its feet.");
+            if (!Zombies.LiesLow(z)) return OpResult.Fail("standing", "It is back on its feet.");
             // A body is as long as it is tall: its feet may be further off than its head.
             if (Vec3.Distance(z.Position, Player.Position) > ShoveRules.StompReach + BodyLength + ReachSlack * 0.5f) return OpResult.Fail("too_far", "Too far away.");
             bool tired = Winded;

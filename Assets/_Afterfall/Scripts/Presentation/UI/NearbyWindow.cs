@@ -120,6 +120,16 @@ namespace Afterfall.Presentation.UI
                     }
                     place.Inventory = store.Id;
                 }
+                if (place.View is CorpseView body)
+                {
+                    OpResult r = Gc.Session.ReachBody(body.Id, out Inventory pockets);
+                    if (!r.Ok)
+                    {
+                        Report(r);
+                        return;
+                    }
+                    place.Inventory = pockets.Id;
+                }
                 Report(Gc.Session.OpenStore(place.Inventory));
                 Gc.LastContainer = place.Inventory;
                 Gc.ReachInto(place);

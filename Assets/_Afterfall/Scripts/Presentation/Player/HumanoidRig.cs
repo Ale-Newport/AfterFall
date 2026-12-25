@@ -85,6 +85,9 @@ namespace Afterfall.Presentation
 
             /// <summary>Someone who turned: a survivor's model and clothes with the skin and eyes of the infected.</summary>
             public bool Turned;
+
+            /// <summary>An uncommon infected: its gear, girth and gait (see <see cref="Become"/>).</summary>
+            public BodyKind Kind;
         }
 
         /// <summary>Joint angles (degrees) and targets of one frame, so poses can be blended.</summary>
@@ -242,6 +245,11 @@ namespace Afterfall.Presentation
                 gear.SetParent(body.Chest, true);
                 _gear = gear;
                 _gearLook = p;
+            }
+            if (shambling)
+            {
+                TakePegs(go.transform);
+                Become(p.Kind);
             }
             return true;
         }
@@ -405,7 +413,7 @@ namespace Afterfall.Presentation
                 AnimateDeath(dt);
                 return;
             }
-            if (AnimateDown(dt)) return;
+            if (AnimateDown(dt) || AnimateCrawl(speed, dt)) return;
             _crouch = Mathf.MoveTowards(_crouch, crouching ? 1f : 0f, dt * 5f);
             _air = Mathf.MoveTowards(_air, grounded ? 0f : 1f, dt * 6f);
             // The body's turning (its local rotation is reset every frame, so this is its parent's).
@@ -414,8 +422,8 @@ namespace Afterfall.Presentation
                 _turnRate = Mathf.Lerp(_turnRate, Mathf.Clamp(Mathf.DeltaAngle(_lastYaw, yaw) / dt, -360f, 360f), Mathf.Clamp01(dt * 6f));
             _lastYaw = yaw;
 
-            Pose pose = _seated ? SeatedPose() : _shambling ? (_runner ? Frantic(speed, dt) : Shamble(speed, dt)) : Locomotion(speed, dt);
-            pose = ApplyAction(pose, speed, dt);
+            Pose pose = _seated ? SeatedPose() : _shambling ? (_runner ? Frantic(speed, dt) : AsKind(Shamble(speed, dt), speed, dt)) : Locomotion(speed, dt);
+            pose = BendToBody(ApplyAction(pose, speed, dt), dt);
             pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
             pose = Climb(pose, dt);

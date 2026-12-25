@@ -137,6 +137,7 @@ namespace Afterfall.Presentation
             _down = false;
             _swingRate = SwingRate;
             ForgetFall();
+            ForgetHowToLie();
             _fallForward = true;
             Backhand = false;
         }
@@ -165,7 +166,8 @@ namespace Afterfall.Presentation
             }
             else if (!down && _down)
             {
-                _rise = 0f;
+                // One that cannot stand any more crawls on from where it lies.
+                _rise = _crawls ? -1f : 0f;
                 _riseReady = false;
                 _riseSeconds = Mathf.Max(0.2f, getUpSeconds);
             }

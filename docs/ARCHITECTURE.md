@@ -69,6 +69,7 @@ Power runs before machines in each tick, so machines see this tick's allocation.
 - `PowerLinks`: cables between structure ids.
 - `ResourceNodes`, `Drops` (ground containers, including the player's belongings after death), `Zombies`.
 - `Population` (`PopulationState`): squares of land whose infected differ from what the seed gives them, and the groups on the move (docs/INFECTED.md).
+- `Corpses` and `Graves` (`CorpseState`, `GraveState`), `GasClouds` and `KindsMet`: the dead, their graves, the gas of burst bodies and which uncommon infected have been met (docs/INFECTED.md). Corpse contents are ordinary inventories, rolled at the first search.
 - `Colonists` (`ColonistState`: needs, carry inventory, skills, work priorities, current job, home bed, recent failures) and `Jobs` (`Job`: type, priority, owner, state, haul data including live reservation tokens, and for gathering the target node and work progress).
 - `WorkZones` (`WorkZone`: centre, radius, allowed gather kinds): gathering areas marked in the strategic view.
 - Structures may also carry a `CropState` (planter beds) or a `HeaterState` (campfires: fuel inventory, burn time left).

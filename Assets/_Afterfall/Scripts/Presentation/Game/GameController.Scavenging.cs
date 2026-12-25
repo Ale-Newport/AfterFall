@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     // The first hours: taking furniture apart, forcing and boarding up doors, silencing alarms, all by holding a key at them.
     public sealed partial class GameController
     {
-        private enum HeldJob { None, Fitting, Furniture, Unboard, Padlock, Pry, Shoulder, Board }
+        private enum HeldJob { None, Fitting, Furniture, Unboard, Padlock, Pry, Shoulder, Board, Bury, Burn }
 
         /// <summary>Seconds between two calls of a held job.</summary>
         private const float HeldTick = 0.2f;
@@ -138,6 +138,7 @@ namespace Afterfall.Presentation
 
         private HeldJob JobAt(IInteractable target, bool up)
         {
+            if (target is CorpseView body) return body.InTow || !Session.BodyInReach(body.Id, out _) ? HeldJob.None : up ? HeldJob.Burn : HeldJob.Bury;
             if (target is FittingView fitting) return !up && fitting.ComesApart ? HeldJob.Fitting : HeldJob.None;
             if (!(target is StructureView view) || view == null || !Session.World.Structures.TryGetValue(view.Id, out Structure s) || !s.IsComplete) return HeldJob.None;
             if (view.Def.IsDoor)
@@ -151,7 +152,7 @@ namespace Afterfall.Presentation
             return !up && Services.GameSession.ComesApart(s) ? HeldJob.Furniture : HeldJob.None;
         }
 
-        private static string Doing(HeldJob job)
+        private string Doing(HeldJob job)
         {
             switch (job)
             {
@@ -160,6 +161,8 @@ namespace Afterfall.Presentation
                 case HeldJob.Shoulder: return "Throwing your shoulder at the door";
                 case HeldJob.Board: return "Nailing up a plank";
                 case HeldJob.Padlock: return "Working at the padlock";
+                case HeldJob.Bury: return "Digging a grave";
+                case HeldJob.Burn: return Session.PyreWith() == "wood" ? "Stacking wood round the body" : "Pouring petrol over the body";
                 default: return "Taking it apart";
             }
         }
@@ -179,6 +182,12 @@ namespace Afterfall.Presentation
                     if (r.Ok && r.Message.Length > 0) fitting.Remove();
                     break;
                 case HeldJob.Furniture: r = Session.DismantleStructure(view.Id, dt); break;
+                case HeldJob.Bury:
+                case HeldJob.Burn:
+                    if (!DoToBody(job, dt)) return;
+                    EndJob();
+                    _jobStopped = true;
+                    return;
                 case HeldJob.Board: r = Session.BoardDoor(view.Id, dt); break;
                 case HeldJob.Unboard: r = Session.UnboardDoor(view.Id, dt); break;
                 case HeldJob.Pry: r = Session.PryDoor(view.Id, dt); break;

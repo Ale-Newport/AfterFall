@@ -20,7 +20,7 @@ namespace Afterfall.Persistence
         {
             nameof(WorldDto.Structures), nameof(WorldDto.PowerLinks), nameof(WorldDto.Nodes), nameof(WorldDto.Freight), nameof(WorldDto.FittedStores),
             nameof(WorldDto.Drops), nameof(WorldDto.Zombies), nameof(WorldDto.Jobs), nameof(WorldDto.WorkZones), nameof(WorldDto.SeededChunks),
-            nameof(WorldDto.DormantChunks), nameof(WorldDto.SeededFloors), nameof(WorldDto.Vehicles)
+            nameof(WorldDto.DormantChunks), nameof(WorldDto.SeededFloors), nameof(WorldDto.Vehicles), nameof(WorldDto.Corpses), nameof(WorldDto.Graves)
         };
 
         private static readonly PropertyInfo[] Members = typeof(WorldDto).GetProperties(BindingFlags.Public | BindingFlags.Instance);

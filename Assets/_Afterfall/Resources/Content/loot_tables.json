@@ -615,5 +615,155 @@
       { "itemId": "magazine", "min": 1, "max": 1, "chance": 0.12 },
       { "itemId": "card_birthday", "min": 1, "max": 1, "chance": 0.06 }
     ]
+  },
+  {
+    "id": "body",
+    "entries": [
+      { "itemId": "tissue", "min": 1, "max": 3, "chance": 0.14 },
+      { "itemId": "wallet", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "money", "min": 1, "max": 3, "chance": 0.1 },
+      { "itemId": "gum", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "cigarette_pack", "min": 1, "max": 1, "chance": 0.05 },
+      { "itemId": "lighter_disposable", "min": 1, "max": 1, "chance": 0.045 },
+      { "itemId": "matches", "min": 1, "max": 1, "chance": 0.04 },
+      { "itemId": "comb", "min": 1, "max": 1, "chance": 0.05 },
+      { "itemId": "pen", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "snack_bar", "min": 1, "max": 1, "chance": 0.045 },
+      { "itemId": "bandaid", "min": 1, "max": 1, "chance": 0.03 },
+      { "itemId": "glasses_reading", "min": 1, "max": 1, "chance": 0.03 },
+      { "itemId": "wrist_watch_digital", "min": 1, "max": 1, "chance": 0.025 },
+      { "itemId": "wrist_watch_classic", "min": 1, "max": 1, "chance": 0.02 },
+      { "itemId": "key_ring", "min": 1, "max": 1, "chance": 0.05 },
+      { "itemId": "cloth", "min": 1, "max": 1, "chance": 0.1 }
+    ]
+  },
+  {
+    "id": "body_person",
+    "entries": [
+      { "itemId": "wallet", "min": 1, "max": 1, "chance": 0.4 },
+      { "itemId": "money", "min": 1, "max": 4, "chance": 0.3 },
+      { "itemId": "key_ring", "min": 1, "max": 1, "chance": 0.2 },
+      { "itemId": "tissue", "min": 1, "max": 3, "chance": 0.25 },
+      { "itemId": "snack_bar", "min": 1, "max": 1, "chance": 0.18 },
+      { "itemId": "water_bottle", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "gum", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "credit_card", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "photo", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "newspaper", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "magazine", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "lipstick", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "earring_stud", "min": 1, "max": 1, "chance": 0.04 }
+    ]
+  },
+  {
+    "id": "body_medical",
+    "entries": [
+      { "itemId": "bandage", "min": 1, "max": 2, "chance": 0.18 },
+      { "itemId": "gloves_surgical", "min": 1, "max": 2, "chance": 0.16 },
+      { "itemId": "hat_surgical_mask", "min": 1, "max": 1, "chance": 0.14 },
+      { "itemId": "bandaid", "min": 1, "max": 2, "chance": 0.14 },
+      { "itemId": "pen_light", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "id_card", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "painkillers", "min": 1, "max": 1, "chance": 0.05 },
+      { "itemId": "disinfectant", "min": 1, "max": 1, "chance": 0.04 }
+    ]
+  },
+  {
+    "id": "body_service",
+    "entries": [
+      { "itemId": "id_card", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "notebook", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "battery", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "canteen_military", "min": 1, "max": 1, "chance": 0.03 },
+      { "itemId": "bandage", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "walkie_talkie", "min": 1, "max": 1, "chance": 0.02 },
+      { "itemId": "9mm_rounds", "min": 1, "max": 4, "chance": 0.03 }
+    ]
+  },
+  {
+    "id": "body_office",
+    "entries": [
+      { "itemId": "business_card", "min": 1, "max": 2, "chance": 0.2 },
+      { "itemId": "id_card", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "pen", "min": 1, "max": 2, "chance": 0.15 },
+      { "itemId": "pencil", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "notebook", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "credit_card", "min": 1, "max": 1, "chance": 0.08 }
+    ]
+  },
+  {
+    "id": "body_work",
+    "entries": [
+      { "itemId": "nails", "min": 1, "max": 4, "chance": 0.2 },
+      { "itemId": "gloves_leather", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "measuring_tape", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "screwdriver", "min": 1, "max": 1, "chance": 0.04 },
+      { "itemId": "pencil", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "string", "min": 1, "max": 1, "chance": 0.08 }
+    ]
+  },
+  {
+    "id": "body_shop",
+    "entries": [
+      { "itemId": "credit_card", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "snack_bar", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "money", "min": 1, "max": 3, "chance": 0.1 },
+      { "itemId": "newspaper", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "gum", "min": 1, "max": 1, "chance": 0.08 }
+    ]
+  },
+  {
+    "id": "body_farm",
+    "entries": [
+      { "itemId": "twine", "min": 1, "max": 1, "chance": 0.14 },
+      { "itemId": "seed_potato", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "gloves_leather", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "matches", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "knife_pocket", "min": 1, "max": 1, "chance": 0.03 },
+      { "itemId": "nails", "min": 1, "max": 3, "chance": 0.08 }
+    ]
+  },
+  {
+    "id": "body_wild",
+    "entries": [
+      { "itemId": "matches", "min": 1, "max": 1, "chance": 0.08 },
+      { "itemId": "water_bottle", "min": 1, "max": 1, "chance": 0.06 },
+      { "itemId": "rope", "min": 1, "max": 1, "chance": 0.03 },
+      { "itemId": "knife_pocket", "min": 1, "max": 1, "chance": 0.03 },
+      { "itemId": "bandaid", "min": 1, "max": 1, "chance": 0.05 },
+      { "itemId": "snack_bar", "min": 1, "max": 1, "chance": 0.06 }
+    ]
+  },
+  {
+    "id": "body_police",
+    "entries": [
+      { "itemId": "hat_riot_helmet", "min": 1, "max": 1, "chance": 1 },
+      { "itemId": "vest_bullet_police", "min": 1, "max": 1, "chance": 1 },
+      { "itemId": "badge", "min": 1, "max": 1, "chance": 0.5 },
+      { "itemId": "nightstick", "min": 1, "max": 1, "chance": 0.35 },
+      { "itemId": "9mm_rounds", "min": 2, "max": 6, "chance": 0.2 },
+      { "itemId": "walkie_talkie", "min": 1, "max": 1, "chance": 0.12 }
+    ]
+  },
+  {
+    "id": "body_soldier",
+    "entries": [
+      { "itemId": "hat_army", "min": 1, "max": 1, "chance": 1 },
+      { "itemId": "vest_bullet_army", "min": 1, "max": 1, "chance": 1 },
+      { "itemId": "necklace_dog_tag", "min": 1, "max": 1, "chance": 0.7 },
+      { "itemId": "canteen_military", "min": 1, "max": 1, "chance": 0.3 },
+      { "itemId": "556_rounds", "min": 3, "max": 8, "chance": 0.2 },
+      { "itemId": "bandage", "min": 1, "max": 1, "chance": 0.2 }
+    ]
+  },
+  {
+    "id": "body_fireman",
+    "entries": [
+      { "itemId": "hat_fireman", "min": 1, "max": 1, "chance": 1 },
+      { "itemId": "jacket_fireman", "min": 1, "max": 1, "chance": 1 },
+      { "itemId": "trousers_fireman", "min": 1, "max": 1, "chance": 0.8 },
+      { "itemId": "hand_torch", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "gloves_leather", "min": 1, "max": 1, "chance": 0.4 }
+    ]
   }
 ]

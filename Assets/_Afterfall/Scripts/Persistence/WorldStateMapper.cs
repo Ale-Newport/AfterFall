@@ -77,6 +77,7 @@ namespace Afterfall.Persistence
                     LastGoalDistance = z.LastGoalDistance >= 0f ? z.LastGoalDistance : (float?)null
                 };
                 PopulationToDto(z, zd);
+                FallToDto(z, zd);
                 dto.Zombies.Add(zd);
             }
             foreach (ColonistState c in Sorted(w.Colonists))
@@ -88,7 +89,7 @@ namespace Afterfall.Persistence
                     MoveTarget = c.MoveTarget, HasMoveTarget = c.HasMoveTarget, Morale = c.Morale, NextAssignAt = c.NextAssignAt, RecentFailures = new List<string>(c.RecentFailures),
                     Striking = c.Striking, SeedKey = c.SeedKey, WantsItem = c.WantsItem, WantsCount = c.WantsCount, Story = c.Story,
                     Anchor = c.Anchor, Anchored = c.Anchored, MiserableHours = c.MiserableHours, Leaving = c.Leaving, HeardOnRadio = c.HeardOnRadio,
-                    GuardCooldown = c.GuardCooldown > 0f ? c.GuardCooldown : (float?)null
+                    GuardCooldown = c.GuardCooldown > 0f ? c.GuardCooldown : (float?)null, DiedAt = c.DiedAt > 0.0 ? c.DiedAt : (double?)null
                 };
                 foreach (MoraleMemory m in c.MoraleMemories) cd.MoraleMemories.Add(new MoraleMemoryDto { Reason = m.Reason, Amount = m.Amount, Until = m.Until });
                 foreach (KeyValuePair<JobType, float> kv in c.Skills) cd.Skills[kv.Key.ToString()] = kv.Value;
@@ -485,6 +486,7 @@ namespace Afterfall.Persistence
                     BreachTarget = new EntityId(zd.BreachTarget ?? 0), StallTime = zd.StallTime ?? 0f, LastGoalDistance = zd.LastGoalDistance ?? -1f
                 };
                 PopulationFromDto(zd, z);
+                FallFromDto(zd, z);
                 w.Zombies[z.Id] = FightFromDto(zd.Fight, z);
                 w.Ids.EnsureAbove(z.Id);
             }
@@ -499,7 +501,7 @@ namespace Afterfall.Persistence
                     HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt,
                     Striking = cd.Striking, SeedKey = cd.SeedKey ?? "", WantsItem = cd.WantsItem ?? "", WantsCount = cd.WantsCount, Story = cd.Story ?? "",
                     Anchor = cd.Anchor, Anchored = cd.Anchored, MiserableHours = cd.MiserableHours, Leaving = cd.Leaving, HeardOnRadio = cd.HeardOnRadio,
-                    GuardCooldown = cd.GuardCooldown ?? 0f
+                    GuardCooldown = cd.GuardCooldown ?? 0f, DiedAt = cd.DiedAt ?? 0.0
                 };
                 foreach (MoraleMemoryDto m in cd.MoraleMemories ?? new List<MoraleMemoryDto>())
                     c.MoraleMemories.Add(new MoraleMemory { Reason = m.Reason ?? "", Amount = m.Amount, Until = m.Until });

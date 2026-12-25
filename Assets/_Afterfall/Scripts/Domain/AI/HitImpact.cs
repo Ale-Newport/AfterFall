@@ -44,5 +44,11 @@ namespace Afterfall.Domain.AI
 
         /// <summary>Dealt by the survivor's own hand.</summary>
         public bool ByPlayer;
+
+        /// <summary>A vehicle went over it.</summary>
+        public bool RunOver;
+
+        /// <summary>A vest or a helmet took most of it (set where the blow lands).</summary>
+        public bool Glanced;
     }
 }

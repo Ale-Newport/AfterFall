@@ -444,6 +444,7 @@ namespace Afterfall.Tests.EditMode
             TestSupport.Build(s.World, "storage_crate", home);
             Structure generator = TestSupport.Build(s.World, "generator", s.World.Layout.Ground(X + 3f, Z));
             var crowds = new List<double>();
+            var unfair = new Dictionary<EntityId, string>();
             int born = 0, warned = 0;
             double now() => s.World.Clock.ElapsedSeconds;
             s.Events.Subscribe<ThreatWarningIssued>(e =>
@@ -456,8 +457,8 @@ namespace Afterfall.Tests.EditMode
                 born++;
                 Vec3 p = s.World.Zombies[e.ZombieId].Position;
                 float d = Vec3.Distance(p, s.Player.Position);
-                Assert.IsTrue(s.Threats.IsValidSpawn(p, ThreatDirector.MinSpawnDistance) || d > ThreatDirector.MaxSpawnDistance, $"Unfair at {d:0} m");
-                Assert.IsTrue(d > InfectedPopulation.DrawnDistance || !s.Threats.IsInView(p), $"In sight at {d:0} m");
+                if (!s.Threats.IsValidSpawn(p, ThreatDirector.MinSpawnDistance) && d <= ThreatDirector.MaxSpawnDistance) unfair[e.ZombieId] = $"Unfair at {d:0} m";
+                if (d <= InfectedPopulation.DrawnDistance && s.Threats.IsInView(p)) unfair[e.ZombieId] = $"In sight at {d:0} m";
             });
             double angle = 0;
             int step = 0;
@@ -473,6 +474,10 @@ namespace Afterfall.Tests.EditMode
                 if (++step % 9000 == 0) s.EmitNoise(at, 60f, "gunshot");
                 if (step == 12000) generator.Generator.Fuel.AddUpTo("fuel_can", 5);
                 Assert.LessOrEqual(s.Zombies.AliveCount, s.Population.ActiveCap + 1);
+                // Whoever wears a named or street person's face was killed in the street and got up there: they came from nowhere else.
+                foreach (KeyValuePair<EntityId, string> u in unfair)
+                    if (s.World.Zombies.TryGetValue(u.Key, out ZombieState z2) && string.IsNullOrEmpty(z2.Look)) Assert.Fail(u.Value);
+                unfair.Clear();
             });
             Assert.Greater(born, 60);
             Assert.Greater(warned, 1);

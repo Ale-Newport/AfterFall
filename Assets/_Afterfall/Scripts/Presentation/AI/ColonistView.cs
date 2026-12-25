@@ -1,5 +1,6 @@
 using Afterfall.Core;
 using Afterfall.Domain.Colony;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Events;
 using UnityEngine;
 using UnityEngine.AI;
@@ -151,6 +152,7 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || !_gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return;
             bool down = c.Activity == ColonistActivity.Down;
+            if (down && !Rig.IsDead) Rig.LieAs(CorpseRules.PoseSeed(CorpseRules.LookOf(c)), BodyFall.Toppled, false);
             Rig.SetDead(down);
             if (down)
             {

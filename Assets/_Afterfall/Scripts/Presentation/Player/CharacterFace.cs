@@ -64,6 +64,9 @@ namespace Afterfall.Presentation
             return (_rng & 0xFFFFFF) / (float)0x1000000;
         }
 
+        /// <summary>How far an infected holds its mouth open at least (0..1).</summary>
+        public float Gape { get; set; }
+
         /// <summary>How far the jaw of the dead hangs open.</summary>
         private float DeadOpen => _infected ? 0.3f : 0.25f;
 
@@ -103,6 +106,7 @@ namespace Afterfall.Presentation
                 // A standing snarl, a slow groan, and the jaw wide when lunging.
                 snarl = dead ? 0f : 0.45f + 0.15f * Mathf.Sin(_time * 0.9f);
                 open = dead ? DeadOpen : Mathf.Max(0f, Mathf.Sin(_time * 0.6f)) * 0.35f + (attacking ? 0.65f : 0f);
+                if (!dead) open = Mathf.Max(open, Gape);
             }
             else if (dead) open = DeadOpen;
             else

@@ -28,6 +28,7 @@ namespace Afterfall.Services
         {
             EntityId owner = World.OwnerOf(inventoryId);
             if (World.Structures.TryGetValue(owner, out Structure s)) return !s.PlayerBuilt && !s.Searched && s.Storage != null && s.Storage.Id == inventoryId;
+            if (World.Corpses.TryGetValue(owner, out Domain.Corpses.CorpseState body)) return !body.Searched;
             return World.FittedStores.TryGetValue(owner, out FittedStore f) && f.Unsearched;
         }
 
@@ -164,6 +165,7 @@ namespace Afterfall.Services
             if (World.Structures.TryGetValue(owner, out Structure s)) return s.Position;
             if (World.FittedStores.TryGetValue(owner, out FittedStore f)) return f.Position;
             if (World.Drops.TryGetValue(owner, out WorldDrop d)) return d.Position;
+            if (World.Corpses.TryGetValue(owner, out Domain.Corpses.CorpseState body)) return Domain.Corpses.CorpseRules.Middle(body);
             return World.Vehicles.TryGetValue(owner, out Domain.Vehicles.VehicleState v) ? v.Position : Player.Position;
         }
 

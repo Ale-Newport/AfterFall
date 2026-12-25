@@ -602,6 +602,7 @@ namespace Afterfall.Domain.Colony
         {
             if (c.CurrentJob.IsValid && _world.Jobs.TryGetValue(c.CurrentJob, out Job j)) Fail(c, j, $"{c.Name} died ({cause})");
             c.Activity = ColonistActivity.Down;
+            c.DiedAt = _world.Clock.ElapsedSeconds;
             c.Status = $"Dead ({cause})";
             DropPack(c);
             _bus?.Publish(new Notification($"{c.Name} has died ({cause}).", Severity.Danger));

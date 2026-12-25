@@ -139,7 +139,7 @@ namespace Afterfall.Presentation.UI
             if (view == null || !_gc.Session.World.Zombies.TryGetValue(id, out ZombieState z)) return false;
             float level = Level(z, out bool alarm);
             if (level <= 0f) return false;
-            Vector3 sp = _gc.CameraRig.Camera.WorldToScreenPoint(view.transform.position + Vector3.up * Head);
+            Vector3 sp = _gc.CameraRig.Camera.WorldToScreenPoint(view.transform.position + Vector3.up * (view.Rig.Low ? 0.75f : Head));
             if (sp.z <= 0f) return false;
             Vector2 p = RuntimePanelUtils.ScreenToPanel(panel, new Vector2(sp.x, Screen.height - sp.y));
             m.Root.style.left = p.x - 12f;

@@ -68,6 +68,10 @@ namespace Afterfall.Presentation
                         ground.Drops.Add(d.Contents.Id);
                         ground.Distance = Mathf.Min(ground.Distance, Vector3.Distance(me, drop.FocusPoint));
                         break;
+                    case CorpseView dead:
+                        if (Session.BodyInReach(dead.Id, out Afterfall.Domain.Corpses.CorpseState body))
+                            Add(dead, dead.FocusPoint, Capital(BodyName(body)), body.Contents?.Id ?? EntityId.None);
+                        break;
                     case VehicleView car:
                         if (!w.Vehicles.TryGetValue(car.Id, out VehicleState v)) break;
                         if (v.Storage != null && Session.CanAccess(v.Storage.Id, out _)) Add(car, car.ReachPoint(new VehicleView.Aimed(VehiclePart.Trunk)), $"{car.Def.Name}: {v.Storage.Label}", v.Storage.Id, VehiclePart.Trunk);
@@ -111,6 +115,7 @@ namespace Afterfall.Presentation
             {
                 case FittingView fitting when fitting != null: Player.TakeFrom(fitting.FocusPoint, true); break;
                 case StructureView piece when piece != null: Player.TakeFrom(piece.TakePoint(Player.transform.position), true); break;
+                case CorpseView dead when dead != null: Player.WorkOver(BodyAction.Harvest, dead.FocusPoint); break;
                 case VehicleView car when car != null: Player.Act(BodyAction.Reach, car.ReachPoint(new VehicleView.Aimed(place.Part))); break;
                 default:
                     if (place.IsGround && place.Drops.Count > 0 && Session.World.Drops.TryGetValue(Session.World.OwnerOf(place.Drops[0]), out WorldDrop d))
