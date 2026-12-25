@@ -276,7 +276,14 @@ namespace Afterfall.Presentation
             Probe[0].AddDirectionalLight(Vector3.up, even, 0.12f);
             // What the sun's shadows let through belongs outside (AfterfallRoomAmbient).
             Light sun = RenderSettings.sun;
-            if (sun != null && sun.isActiveAndEnabled) Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -sun.intensity * (1f - sun.shadowStrength));
+            if (sun != null && sun.isActiveAndEnabled)
+            {
+                float leak = sun.intensity * (1f - sun.shadowStrength);
+                Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -leak);
+                // A probe is too coarse for the edge of the lit side and takes up to 0.09 there that never came: without
+                // this a white shirt turned blue on the shoulder in a storm, whose shadows let most of the sun through.
+                Probe[0].AddAmbientLight(sun.color.linear * (leak * 0.09f));
+            }
             if (side > 0.02f) Probe[0].AddDirectionalLight(towards / side, sided, side);
             if (_block == null) _block = new MaterialPropertyBlock();
             _block.CopySHCoefficientArraysFrom(Probe);
