@@ -75,7 +75,7 @@ namespace Afterfall.Services
             foreach (ZombieState z in struck)
             {
                 bool critical = World.CombatRng.Chance(stats?.CritChance ?? MeleeRules.FistCrit);
-                float harm = damage * MeleeRules.Share(hits) * (critical ? kind.Critical : 1f) * (z.IsDown ? MeleeRules.DownedDamage : 1f);
+                float harm = damage * MeleeRules.Share(hits) * (critical ? kind.Critical : 1f) * (Zombies.LiesLow(z) ? MeleeRules.DownedDamage : 1f);
                 var impact = new HitImpact
                 {
                     Kind = kind.Kind, Force = force * MeleeRules.Share(hits), KnockdownChance = Math.Min(1f, kind.Knockdown * (charged ? ChargedKnockdown : 1f)),

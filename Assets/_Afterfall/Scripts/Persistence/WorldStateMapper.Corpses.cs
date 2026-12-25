@@ -33,11 +33,22 @@ namespace Afterfall.Persistence
         public double MadeAt { get; set; }
     }
 
+    public sealed class GasDto
+    {
+        public Vec3 Position { get; set; }
+        public float BurstsIn { get; set; }
+        public float Left { get; set; }
+    }
+
     public sealed partial class WorldDto
     {
         // The dead and their graves; absent while there are none, and in saves from before bodies stayed.
         public List<CorpseDto> Corpses { get; set; }
         public List<GraveDto> Graves { get; set; }
+
+        // The gas of bloated bodies, and the uncommon infected the survivor knows; absent while there are none.
+        public List<GasDto> Gas { get; set; }
+        public List<string> KindsMet { get; set; }
     }
 
     public sealed partial class ZombieDto
@@ -46,6 +57,11 @@ namespace Afterfall.Persistence
         public BodyFall? Fall { get; set; }
 
         public bool? FellBack { get; set; }
+
+        // A screamer's breath and a crawler's length ahead of its feet; absent for all others.
+        public float? ScreamIn { get; set; }
+        public float? ScreamRest { get; set; }
+        public float? Ahead { get; set; }
     }
 
     public static partial class WorldStateMapper
@@ -64,6 +80,12 @@ namespace Afterfall.Persistence
                         FireLeft = c.FireLeft > 0f ? c.FireLeft : (float?)null
                     });
             }
+            if (w.KindsMet.Count > 0) dto.KindsMet = new List<string>(w.KindsMet);
+            if (w.GasClouds.Count > 0)
+            {
+                dto.Gas = new List<GasDto>(w.GasClouds.Count);
+                foreach (GasCloud g in w.GasClouds) dto.Gas.Add(new GasDto { Position = g.Position, BurstsIn = g.BurstsIn, Left = g.Left });
+            }
             if (w.Graves.Count == 0) return;
             dto.Graves = new List<GraveDto>(w.Graves.Count);
             foreach (GraveState g in w.Graves) dto.Graves.Add(new GraveDto { Position = g.Position, Yaw = g.Yaw, Kind = g.Kind, MadeAt = g.MadeAt });
@@ -81,6 +103,10 @@ namespace Afterfall.Persistence
                     });
             foreach (GraveDto g in dto.Graves ?? new List<GraveDto>())
                 if (g != null) w.Graves.Add(new GraveState { Position = g.Position, Yaw = g.Yaw, Kind = g.Kind, MadeAt = g.MadeAt });
+            foreach (GasDto g in dto.Gas ?? new List<GasDto>())
+                if (g != null) w.GasClouds.Add(new GasCloud { Position = g.Position, BurstsIn = g.BurstsIn, Left = g.Left });
+            foreach (string kind in dto.KindsMet ?? new List<string>())
+                if (!string.IsNullOrEmpty(kind)) w.KindsMet.Add(kind);
         }
 
         private static string Said(string s) => string.IsNullOrEmpty(s) ? null : s;
@@ -89,12 +115,18 @@ namespace Afterfall.Persistence
         {
             zd.Fall = z.Fall != BodyFall.Toppled ? z.Fall : (BodyFall?)null;
             zd.FellBack = z.FellForward ? (bool?)null : true;
+            zd.ScreamIn = z.ScreamIn > 0f ? z.ScreamIn : (float?)null;
+            zd.ScreamRest = z.ScreamRest > 0f ? z.ScreamRest : (float?)null;
+            zd.Ahead = z.Ahead > 0f ? z.Ahead : (float?)null;
         }
 
         private static void FallFromDto(ZombieDto zd, ZombieState z)
         {
             z.Fall = zd.Fall ?? BodyFall.Toppled;
             z.FellForward = !(zd.FellBack ?? false);
+            z.ScreamIn = zd.ScreamIn ?? 0f;
+            z.ScreamRest = zd.ScreamRest ?? 0f;
+            z.Ahead = zd.Ahead ?? 0f;
         }
     }
 }

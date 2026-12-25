@@ -375,6 +375,7 @@ namespace Afterfall.Services
         {
             _s.DragAlong();
             _s.TickPyres((float)dt);
+            _s.TickGas((float)dt);
         }
     }
 

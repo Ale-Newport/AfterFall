@@ -175,12 +175,17 @@ namespace Afterfall.Domain.Corpses
 
         // ------------------------------------------------------------------ making them
 
-        /// <summary>The body an infected leaves once it has fallen.</summary>
-        public static CorpseState Of(ZombieState z, WorldState w) => new CorpseState
+        /// <summary>The body an infected leaves once it has fallen. One that <paramref name="crawled"/> lies as it crawled, its feet behind it.</summary>
+        public static CorpseState Of(ZombieState z, WorldState w, bool crawled)
         {
-            Id = z.Id, Kind = z.Archetype, Look = z.Look, Position = z.Position, Yaw = z.Yaw, Fall = z.Fall, OnFace = z.FellForward,
-            DiedAt = w.Clock.ElapsedSeconds - z.DeadTime, Place = PlaceOf(w, z.Position)
-        };
+            var c = new CorpseState
+            {
+                Id = z.Id, Kind = z.Archetype, Look = z.Look, Position = z.Position, Yaw = z.Yaw, Fall = z.Fall, OnFace = z.FellForward || crawled,
+                DiedAt = w.Clock.ElapsedSeconds - z.DeadTime, Place = PlaceOf(w, z.Position)
+            };
+            if (crawled) c.Position -= Along(c) * z.Ahead;
+            return c;
+        }
 
         /// <summary>The body of somebody who died and does not get up again.</summary>
         public static CorpseState Of(EntityId id, string look, Vec3 at, float yaw, WorldState w) => new CorpseState

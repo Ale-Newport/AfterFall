@@ -165,7 +165,7 @@ namespace Afterfall.Domain.AI
                 float fdt = z.Lag;
                 z.Lag = 0f;
                 ZombieArchetype a = _content.Archetype(z.Archetype);
-                if (Fighting(z, a, player, alive, fdt)) continue;
+                if (Fighting(z, a, player, alive, fdt) || Breathes(z, a, player, alive, fdt, now)) continue;
                 var p = new ZombiePerception { TargetAlive = alive };
                 EntityId colonistTarget = EntityId.None;
                 if (player != null)
@@ -177,6 +177,7 @@ namespace Afterfall.Domain.AI
                         && PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, true, sightFactor * sneak)
                         && Adapter.HasLineOfSight(z, player.Position) && !(Obscured?.Invoke(z.Position, player.Position) ?? false);
                     p.TargetVisible = Notices(z, a, p.TargetVisible, p.TargetDistance, player, fdt);
+                    Meet(z, a, player, alive, p.TargetDistance);
                 }
                 // Colonists are prey too: the nearest visible living one wins if closer than a visible player.
                 foreach (Colony.ColonistState c in _world.Colonists.Values)
@@ -211,6 +212,8 @@ namespace Afterfall.Domain.AI
                 bool hunted = Hunts(z);
                 ZombieDecision d = ZombieBrain.Think(z, a, p, _rng, fdt);
                 if (!hunted && p.TargetVisible && Hunts(z)) Moan(z, now);
+                KeepOff(z, a, p, atSurvivor, ref d);
+                CrawlOn(z, a, d, fdt);
                 // The arms go up now; the blow lands when the wind-up runs out (Fighting).
                 if (d.Attack)
                 {
@@ -224,7 +227,7 @@ namespace Afterfall.Domain.AI
             // Fallen and still: from now on they are bodies that lie there, not infected.
             foreach (EntityId id in _gone)
             {
-                _world.AddCorpse(CorpseRules.Of(_world.Zombies[id], _world));
+                _world.AddCorpse(CorpseRules.Of(_world.Zombies[id], _world, _content.Archetype(_world.Zombies[id].Archetype).Crawls));
                 _world.Zombies.Remove(id);
             }
             _gone.Clear();
@@ -383,7 +386,8 @@ namespace Afterfall.Domain.AI
                 Health = a.MaxHealth,
                 Yaw = rng.Range(0f, 360f),
                 Mode = ZombieMode.Idle,
-                IdleTimer = rng.Range(0.5f, 4f)
+                IdleTimer = rng.Range(0.5f, 4f),
+                Ahead = a.Crawls ? CrawlAhead : 0f
             };
             z.Lag = FirstLag(z.Id);
             // Views of infected are kept by a scan of their own, so the world is not marked as changed for one more.
@@ -399,6 +403,15 @@ namespace Afterfall.Domain.AI
         public bool Damage(EntityId id, float amount, Vec3 attackerPosition, HitImpact impact)
         {
             if (!_world.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead || amount <= 0f) return false;
+            ZombieArchetype a = _content.Archetype(z.Archetype);
+            float guard = Guard(z, a, impact);
+            if (guard > 0f)
+            {
+                amount *= 1f - guard;
+                impact.Force *= 1f - 0.5f * guard;
+                impact.Glanced = true;
+            }
+            if (impact.Kind != HitKind.None) LoseBreath(z);
             z.Health -= amount;
             if (z.Health <= 0f)
             {
@@ -410,9 +423,10 @@ namespace Afterfall.Domain.AI
                 Announce(z, attackerPosition, amount, impact);
                 EndFight(z);
                 _bus?.Publish(new ZombieKilled(z.Id, z.Position));
+                Swell(z, a);
                 return true;
             }
-            Feel(z, attackerPosition, impact);
+            if (!Cripple(z, a, impact)) Feel(z, attackerPosition, impact);
             Announce(z, attackerPosition, amount, impact);
             Notice(z, attackerPosition, impact);
             return false;

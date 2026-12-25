@@ -46,6 +46,23 @@ namespace Afterfall.Domain.AI
         /// <summary>The loot table of what one of these wears and carries, found on its body ("" for plain clothes).</summary>
         public string Gear { get; set; } = "";
 
+        /// <summary>It drags itself along the ground: low, never knocked down, and stamped on where it is.</summary>
+        public bool Crawls { get; set; }
+
+        /// <summary>Swollen with gas: its body bursts a moment after it has fallen (<see cref="GasCloud"/>).</summary>
+        public bool Bursts { get; set; }
+
+        /// <summary>It keeps its distance and calls the others.</summary>
+        public bool Screams { get; set; }
+
+        /// <summary>The share of a blow that the vest and the helmet take (<see cref="ZombieSystem.Guard"/>).</summary>
+        public float BodyArmour { get; set; }
+
+        public float HeadArmour { get; set; }
+
+        /// <summary>What the survivor makes of the first one they meet ("" for those everybody knows).</summary>
+        public string Hint { get; set; } = "";
+
         public static ZombieArchetype Wanderer() => new ZombieArchetype();
     }
 

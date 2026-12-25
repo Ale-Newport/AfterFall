@@ -309,7 +309,7 @@ namespace Afterfall.Domain.Threats
                 {
                     if (_living >= ActiveCap && !MakeRoom(0f)) return PerTick - left;
                     if (!TryStand(g.Position.X + rng.Range(-spread, spread), g.Position.Z + rng.Range(-spread, spread), out Vec3 at)) continue;
-                    ZombieState z = StepOut(at, now, g.Kind == InfectedGroupKind.Raid ? 0.25f : 0.12f);
+                    ZombieState z = StepOut(at, now, g.Kind == InfectedGroupKind.Raid ? 0.25f : 0.12f, true);
                     g.Count--;
                     z.Group = g.Id;
                     _members.TryGetValue(g.Id, out int members);

@@ -328,9 +328,11 @@ namespace Afterfall.Domain.Threats
             return (float)Math.Sqrt(nx * nx + nz * nz);
         }
 
-        private ZombieState StepOut(Vec3 at, double now, float runners)
+        private ZombieState StepOut(Vec3 at, double now, float runners, bool marching = false)
         {
             ZombieState z = _zombies.Spawn(at, _threats.PickArchetype(runners, _state.Rng), _state.Rng);
+            string kind = InfectedKinds.Choose(_world, z.Id, at, marching);
+            if (kind.Length > 0) _zombies.Become(z, kind);
             _world.Threat.SpawnedTotal++;
             _world.Threat.LastSpawnAt = now;
             _living++;

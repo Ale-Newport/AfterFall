@@ -185,6 +185,7 @@ namespace Afterfall.Domain.AI
         public bool Push(EntityId id, Vec3 from, HitImpact impact)
         {
             if (!_world.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) return false;
+            LoseBreath(z);
             bool moved = Feel(z, from, impact);
             Announce(z, from, 0f, impact);
             Notice(z, from, impact);
@@ -211,7 +212,7 @@ namespace Afterfall.Domain.AI
             z.PushX = push.X;
             z.PushZ = push.Z;
             if (z.Down > 0f || steady) return false;
-            if (impact.KnockdownChance > 0f && _world.CombatRng.Chance(impact.KnockdownChance))
+            if (impact.KnockdownChance > 0f && !_content.Archetype(z.Archetype).Crawls && _world.CombatRng.Chance(impact.KnockdownChance))
             {
                 DropBlow(z);
                 z.Stagger = 0f;

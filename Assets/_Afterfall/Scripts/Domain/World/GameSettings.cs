@@ -116,19 +116,19 @@ namespace Afterfall.Domain.World
                     return new GameSettings
                     {
                         Preset = preset, EnemyDensity = 0.5f, LootAbundance = 1.5f, SurvivalDrain = 0.6f,
-                        EnemyDamage = 0.6f, WeatherSeverity = 0.5f, TacticalPause = true, Permadeath = false, TimedLooting = true, LockedHouses = true
+                        EnemyDamage = 0.6f, WeatherSeverity = 0.5f, TacticalPause = true, Permadeath = false, TimedLooting = true, LockedHouses = true, UncommonInfected = true
                     };
                 case DifficultyPreset.Hardcore:
                     return new GameSettings
                     {
                         Preset = preset, EnemyDensity = 2f, LootAbundance = 0.5f, SurvivalDrain = 1.4f,
-                        EnemyDamage = 1.5f, WeatherSeverity = 1.5f, TacticalPause = false, Permadeath = true, TimedLooting = true, LockedHouses = true
+                        EnemyDamage = 1.5f, WeatherSeverity = 1.5f, TacticalPause = false, Permadeath = true, TimedLooting = true, LockedHouses = true, UncommonInfected = true
                     };
                 default:
                     return new GameSettings
                     {
                         Preset = DifficultyPreset.Survival, EnemyDensity = 1f, LootAbundance = 1f, SurvivalDrain = 1f,
-                        EnemyDamage = 1f, WeatherSeverity = 1f, TacticalPause = false, Permadeath = false, TimedLooting = true, LockedHouses = true
+                        EnemyDamage = 1f, WeatherSeverity = 1f, TacticalPause = false, Permadeath = false, TimedLooting = true, LockedHouses = true, UncommonInfected = true
                     };
             }
         }
