@@ -55,7 +55,8 @@ half3 AfterfallRoomLampColour(half warmth)
 }
 
 // Replaces the open sky's ambient light on whatever stands in a room, and dims what it mirrors as much.
-// face: the surface's own normal, normalWS: the one with its relief.
+// face: the surface's own normal, normalWS: the one with its relief. SampleSH is the open sky here, so what is drawn with
+// this must not have a light probe of its own (RoomLighting.Dress).
 void AfterfallRoomAmbient(float3 positionWS, half3 face, half3 normalWS, inout half3 ambient, inout half occlusion)
 {
     if (_RoomCount == 0) return;
@@ -67,7 +68,7 @@ void AfterfallRoomAmbient(float3 positionWS, half3 face, half3 normalWS, inout h
     half3 light = open * day.x * max(0.12h, 0.82h + 0.1h * normalWS.y + 0.8h * dot(day.yz, normalWS.xz));
     light += AfterfallRoomLampColour(lamps.a) * (lamps.x * 0.78h * max(0.15h, 0.8h + 0.2h * normalWS.y + 0.6h * dot(lamps.yz, normalWS.xz)));
     half dim = clamp(dot(light, half3(0.3h, 0.5h, 0.2h)) / max(dot(sky, half3(0.3h, 0.5h, 0.2h)), 1.0e-4h), 0.03h, 1.0h);
-    // The sun's shadows let some of it through everywhere, a fill for the open. Indoors that would shine through the walls.
+    // The shadows of the sun and the moon let some of it through everywhere, a fill for the open. Indoors that would shine through the walls.
 #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
     half through = 1.0h - _MainLightShadowParams.x;
 #else

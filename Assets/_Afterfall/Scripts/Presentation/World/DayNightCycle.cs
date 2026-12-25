@@ -14,6 +14,9 @@ namespace Afterfall.Presentation
         /// <summary>Scales the fog (the basin thins it so the city's skyline shows across the river).</summary>
         public static float FogScale = 1f;
 
+        /// <summary>The light in the sky now, the sun or the moon: URP's main light. Null at dusk, when neither shines.</summary>
+        internal static Light Shining { get; private set; }
+
         private GameController _gc;
         private Light _sun, _moon;
 
@@ -93,6 +96,7 @@ namespace Afterfall.Presentation
             moon.intensity = look.MoonIntensity * Mathf.Clamp01(toMoon.y * 6f);
             moon.shadowStrength = look.ShadowStrength;
             moon.enabled = !sun.enabled && moon.intensity > 0.005f;
+            Shining = sun.enabled ? sun : moon.enabled ? moon : null;
 
             RenderSettings.ambientSkyColor = look.AmbientSky;
             RenderSettings.ambientEquatorColor = look.AmbientEquator;

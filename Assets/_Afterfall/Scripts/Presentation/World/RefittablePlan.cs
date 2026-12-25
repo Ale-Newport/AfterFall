@@ -37,7 +37,7 @@ namespace Afterfall.Presentation
                 float distance = Vector3.Distance(at, b.transform.position) - Mathf.Max(b._plan.Width, b._plan.Depth) * 0.5f;
                 if (distance > reach) continue;
                 if (b._placed == null) b._placed = new PlacedPlan { Plan = b._plan, Origin = b.transform.position.ToSim(), Yaw = b.transform.eulerAngles.y };
-                near.Add(new RoomLighting.Candidate { Placed = b._placed, From = 0, To = Mathf.Min(2, b._plan.Floors - 1), Distance = distance });
+                near.Add(new RoomLighting.Candidate { Placed = b._placed, Lit = new LitStoreys(0, Mathf.Min(2, b._plan.Floors - 1)), Distance = distance });
             }
         }
 

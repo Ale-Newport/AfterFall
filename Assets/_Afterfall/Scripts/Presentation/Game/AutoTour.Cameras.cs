@@ -181,6 +181,46 @@ namespace Afterfall.Presentation
         private static Vector3 EyeFor(GameController gc, Vector3 subject, float distance, float height, float bearing, float fov = 50f) =>
             EyeFor(gc, subject, new[] { subject }, distance, height, bearing, fov, out _);
 
+        /// <summary>The places in a room where a person fits: on its floor, not on or in the furniture.</summary>
+        private static List<Vector3> StandsIn(PlacedPlan house, PlanRoom room)
+        {
+            var free = new List<Vector3>();
+            for (float x = Mathf.Min(room.X0, room.X1) + 0.45f; x <= Mathf.Max(room.X0, room.X1) - 0.45f; x += 0.25f)
+                for (float z = Mathf.Min(room.Z0, room.Z1) + 0.45f; z <= Mathf.Max(room.Z0, room.Z1) - 0.45f; z += 0.25f)
+                {
+                    Vector3 p = house.ToWorld(x, z, room.Floor).ToUnity() + Vector3.up * 0.05f;
+                    if (!Physics.CheckCapsule(p + Vector3.up * 0.45f, p + Vector3.up * 1.6f, 0.3f, ViewMask, QueryTriggerInteraction.Ignore)) free.Add(p);
+                }
+            return free;
+        }
+
+        /// <summary>
+        /// A place for the camera inside the room its subject is in, where <see cref="EyeFor(GameController, Vector3, float, float, float, float)"/>
+        /// finds none: about <paramref name="distance"/> away and <paramref name="height"/> above the floor, towards
+        /// <paramref name="bearing"/> if it sees the points from there.
+        /// </summary>
+        private static Vector3 RoomEye(PlacedPlan house, PlanRoom room, Vector3 subject, IReadOnlyList<Vector3> points, float distance, float height, float bearing)
+        {
+            // No tree stands in a house.
+            Uprights.Clear();
+            Vector3 towards = Quaternion.Euler(0f, bearing, 0f) * Vector3.forward, best = subject + Vector3.up * height;
+            float most = float.MinValue;
+            for (float x = Mathf.Min(room.X0, room.X1) + 0.3f; x <= Mathf.Max(room.X0, room.X1) - 0.3f; x += 0.2f)
+                for (float z = Mathf.Min(room.Z0, room.Z1) + 0.3f; z <= Mathf.Max(room.Z0, room.Z1) - 0.3f; z += 0.2f)
+                {
+                    Vector3 eye = house.ToWorld(x, z, room.Floor).ToUnity() + Vector3.up * height, from = Flat(eye - subject);
+                    if (from.magnitude < 0.9f || Physics.CheckSphere(eye, 0.22f, ViewMask, QueryTriggerInteraction.Ignore)) continue;
+                    int visible = 0;
+                    foreach (Vector3 p in points)
+                        if (Sees(eye, p)) visible++;
+                    float worth = 4f * visible / Mathf.Max(1, points.Count) - Mathf.Abs(from.magnitude - distance) - Vector3.Angle(from, towards) / 60f;
+                    if (worth <= most) continue;
+                    most = worth;
+                    best = eye;
+                }
+            return best;
+        }
+
         /// <summary>
         /// Whether the shoulder camera of a survivor who stands at <paramref name="p"/> looking at <paramref name="target"/> hangs in
         /// the open, and no tree or post is between it and the target.

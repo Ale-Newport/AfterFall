@@ -46,6 +46,7 @@ Shader "Afterfall/Blood"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+            #include "AfterfallRooms.hlsl"
 
             TEXTURE2D(_Shapes);
             SAMPLER(sampler_Shapes);
@@ -183,9 +184,12 @@ Shader "Afterfall/Blood"
                 half3 lit = UniversalFragmentPBR(inputData, surfaceData).rgb;
 
                 half3 around = SampleSH(normalWS);
+                // In a room it has the room's light, like the floor it lies on.
+                half open = 1.0h;
+                AfterfallRoomAmbient(positionWS, surface, normalWS, around, open);
                 half rim = pow(1.0h - saturate(dot(normalWS, inputData.viewDirectionWS)), 5.0h);
                 half3 mirrored = GlossyEnvironmentReflection(reflect(-inputData.viewDirectionWS, normalWS), positionWS, 0.16h, 1.0h, screen);
-                lit += albedo * around + min(mirrored, 1.2h) * half3(0.5h, 0.11h, 0.09h) * (wet * (0.022h + 0.045h * rim));
+                lit += (albedo * around + min(mirrored, 1.2h) * half3(0.5h, 0.11h, 0.09h) * (wet * (0.022h + 0.045h * rim))) * open;
 
                 float fogFactor = ComputeFogFactor(TransformWorldToHClip(positionWS).z);
                 return half4(MixFog(lit, InitializeInputDataFog(float4(positionWS, 1.0), fogFactor)), alpha);

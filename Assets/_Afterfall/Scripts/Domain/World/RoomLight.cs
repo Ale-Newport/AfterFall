@@ -62,6 +62,33 @@ namespace Afterfall.Domain.World
     }
 
     /// <summary>
+    /// The storeys of a building that have light in their rooms, three at most, and those worked out beside them for a survivor
+    /// who is on the way there. A range that ends below its start is empty.
+    /// </summary>
+    public readonly struct LitStoreys
+    {
+        public readonly int From, To, NextFrom, NextTo;
+
+        public LitStoreys(int from, int to, int nextFrom = 0, int nextTo = -1)
+        {
+            From = from;
+            To = to;
+            NextFrom = nextFrom;
+            NextTo = nextTo;
+        }
+
+        /// <summary>
+        /// A lift is getting the storey <paramref name="lift"/> ready. Until the survivor steps out there, the one they are
+        /// <paramref name="standing"/> on and its neighbours keep their light.
+        /// </summary>
+        public static LitStoreys Riding(int floors, int standing, int lift)
+        {
+            int from = Math.Max(0, lift - 1), to = Math.Min(floors - 1, lift + 1);
+            return standing == lift ? new LitStoreys(from, to) : new LitStoreys(Math.Max(0, standing - 1), Math.Min(floors - 1, standing + 1), from, to);
+        }
+    }
+
+    /// <summary>
     /// The light in a building's rooms, worked out from its plan: daylight comes in at the windows, falls off into the
     /// room, bounces about in it and finds its way through doorways into the hall; ceiling lamps do the same from
     /// where they hang. Pure and deterministic, a few milliseconds a floor: made for worker threads.

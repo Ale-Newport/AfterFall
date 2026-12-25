@@ -22,11 +22,11 @@ namespace Afterfall.Presentation
         private static readonly int MapsId = Shader.PropertyToID("_RoomLight"), CountId = Shader.PropertyToID("_RoomCount"), PlaceId = Shader.PropertyToID("_RoomPlace"),
             ShapeId = Shader.PropertyToID("_RoomShape"), StoreysId = Shader.PropertyToID("_RoomStoreys"), LampsId = Shader.PropertyToID("_RoomLamps");
 
-        /// <summary>A building near the survivor and the storeys of it that stand.</summary>
+        /// <summary>A building near the survivor and the storeys of it to light.</summary>
         internal struct Candidate
         {
             public PlacedPlan Placed;
-            public int From, To;
+            public LitStoreys Lit;
             public float Distance;
         }
 
@@ -44,6 +44,9 @@ namespace Afterfall.Presentation
         {
             public PlacedPlan Placed;
             public readonly Storey[] Storeys = { new Storey(), new Storey(), new Storey() };
+
+            /// <summary>Worked out for a survivor who is on the way there, and not shown: each will take the place of the storey with the same remainder.</summary>
+            public readonly Storey[] Next = { new Storey(), new Storey(), new Storey() };
             public float Burning;
             public bool Kept;
         }
@@ -76,6 +79,7 @@ namespace Afterfall.Presentation
             h.Placed = null;
             h.Burning = 0f;
             foreach (Storey s in h.Storeys) Clear(s);
+            foreach (Storey s in h.Next) Clear(s);
         }
 
         private static void Clear(Storey s)
@@ -92,17 +96,28 @@ namespace Afterfall.Presentation
         internal static void Update(GameController gc, float dt)
         {
             _next -= dt;
-            if (_next <= 0f)
-            {
-                _next = 0.3f;
-                Near.Clear();
-                if (gc.CityBuildings != null) gc.CityBuildings.Lit(Near, Reach);
-                RefittablePlan.Lit(Near, gc.Player.transform.position, Reach);
-                Choose(Near, gc);
-            }
+            if (_next <= 0f) Look(gc);
             Show();
             Publish();
             Adapt(gc.CameraRig != null && gc.CameraRig.Camera != null ? gc.CameraRig.Camera.transform.position : gc.Player.transform.position, Mathf.InverseLerp(1f, 0.15f, gc.Session.World.Clock.Daylight01), dt);
+        }
+
+        /// <summary>Looks round for the storeys to light. A few times a second, and at once when a lift sets off.</summary>
+        internal static void Look(GameController gc)
+        {
+            _next = 0.3f;
+            Near.Clear();
+            if (gc.CityBuildings != null) gc.CityBuildings.Lit(Near, Reach);
+            RefittablePlan.Lit(Near, gc.Player.transform.position, Reach);
+            Choose(Near, gc);
+        }
+
+        /// <summary>The survivor has stepped out on another storey: the light worked out for it on the way is there in the same frame.</summary>
+        internal static void Arrive(GameController gc)
+        {
+            Look(gc);
+            while (Show()) { }
+            Publish();
         }
 
         /// <summary>Takes the nearest buildings and has their storeys worked out (at once without a game).</summary>
@@ -120,22 +135,36 @@ namespace Afterfall.Presentation
                 Candidate c = near[i];
                 House house = Array.Find(Held, h => h.Placed == c.Placed) ?? Array.Find(Held, h => h.Placed == null);
                 house.Placed = c.Placed;
-                for (int f = c.From; f <= c.To; f++)
+                for (int f = c.Lit.From; f <= c.Lit.To; f++)
                 {
-                    Storey s = house.Storeys[f % Storeys];
-                    if (s.Floor != f)
+                    int n = f % Storeys;
+                    Storey shown = house.Storeys[n], next = house.Next[n];
+                    if (shown.Floor != f && next.Floor == f)
                     {
-                        Clear(s);
-                        s.Floor = f;
-                        s.Fittings = RoomLight.Lamps(c.Placed.Plan, f);
-                        s.Strength = new float[s.Fittings.Count];
-                        s.Warmth = new float[s.Fittings.Count];
-                        RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth);
-                        Start(gc, c.Placed.Plan, s);
+                        Clear(shown);
+                        house.Storeys[n] = next;
+                        house.Next[n] = shown;
                     }
-                    else if (s.Work == null && RoomLamps.Burning(c.Placed.Plan, f, s.Fittings, s.Strength, s.Warmth)) Start(gc, c.Placed.Plan, s);
+                    Want(gc, c.Placed.Plan, house.Storeys[n], f);
                 }
+                for (int f = c.Lit.NextFrom; f <= c.Lit.NextTo; f++)
+                    if (house.Storeys[f % Storeys].Floor != f) Want(gc, c.Placed.Plan, house.Next[f % Storeys], f);
             }
+        }
+
+        private static void Want(GameController gc, BuildingPlan plan, Storey s, int floor)
+        {
+            if (s.Floor != floor)
+            {
+                Clear(s);
+                s.Floor = floor;
+                s.Fittings = RoomLight.Lamps(plan, floor);
+                s.Strength = new float[s.Fittings.Count];
+                s.Warmth = new float[s.Fittings.Count];
+                RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth);
+                Start(gc, plan, s);
+            }
+            else if (s.Work == null && RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth)) Start(gc, plan, s);
         }
 
         // The daylight of a storey never changes: only its lamps are worked out again.
@@ -234,14 +263,14 @@ namespace Afterfall.Presentation
             Vec3 place = at.ToSim();
             foreach (House h in Held)
             {
-                if (h.Placed == null || !h.Placed.ToPlan(place, out float x, out float z, out int floor)) continue;
+                if (h.Placed == null || !h.Placed.ToStorey(place, out float x, out float z, out int floor)) continue;
                 Storey s = h.Storeys[floor % Storeys];
                 if (!s.Shown || s.Floor != floor) return false;
                 float day = s.Day.At(x, z, out float dx, out float dz), lamps = 0f, lx = 0f, lz = 0f, warmth = 0f;
                 if (h.Burning > 0.004f) lamps = s.Lamps.At(x, z, out lx, out lz, out warmth) * h.Burning;
                 Color sky = Color.Lerp(RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientSkyColor.linear, 0.45f) * 1.2f;
-                Light main = RenderSettings.sun;
-                if (main != null && main.isActiveAndEnabled) sky += main.color.linear * (main.intensity * 0.07f);
+                Light main = DayNightCycle.Shining;
+                if (main != null) sky += main.color.linear * (main.intensity * 0.07f);
                 Color lamp = Color.Lerp(new Color(1f, 0.77f, 0.45f), new Color(1f, 0.43f, 0.11f), warmth) * 0.78f;
                 even = sky * (day * 0.82f) + lamp * (lamps * 0.8f);
                 sided = sky * (day * 0.8f) + lamp * (lamps * 0.6f);
@@ -252,6 +281,9 @@ namespace Afterfall.Presentation
             }
             return false;
         }
+
+        /// <summary>Whether the light of the room at a place is on show (the tour asks on every frame of a ride).</summary>
+        internal static bool Shows(Vector3 at) => At(at, out _, out _, out _);
 
         private static MaterialPropertyBlock _block;
         private static readonly SphericalHarmonicsL2[] Probe = new SphericalHarmonicsL2[1];
@@ -274,15 +306,15 @@ namespace Afterfall.Presentation
             Probe[0].AddAmbientLight(even);
             float side = towards.magnitude;
             Probe[0].AddDirectionalLight(Vector3.up, even, 0.12f);
-            // What the sun's shadows let through belongs outside (AfterfallRoomAmbient).
-            Light sun = RenderSettings.sun;
-            if (sun != null && sun.isActiveAndEnabled)
+            // What the shadows of the sun or the moon let through belongs outside (AfterfallRoomAmbient).
+            Light main = DayNightCycle.Shining;
+            if (main != null)
             {
-                float leak = sun.intensity * (1f - sun.shadowStrength);
-                Probe[0].AddDirectionalLight(-sun.transform.forward, sun.color.linear, -leak);
+                float leak = main.intensity * (1f - main.shadowStrength);
+                Probe[0].AddDirectionalLight(-main.transform.forward, main.color.linear, -leak);
                 // A probe is too coarse for the edge of the lit side and takes up to 0.09 there that never came: without
                 // this a white shirt turned blue on the shoulder in a storm, whose shadows let most of the sun through.
-                Probe[0].AddAmbientLight(sun.color.linear * (leak * 0.09f));
+                Probe[0].AddAmbientLight(main.color.linear * (leak * 0.09f));
             }
             if (side > 0.02f) Probe[0].AddDirectionalLight(towards / side, sided, side);
             if (_block == null) _block = new MaterialPropertyBlock();
@@ -292,11 +324,14 @@ namespace Afterfall.Presentation
             return true;
         }
 
+        // Only what URP's own shader draws: the skinned bodies and glowing eyes. Packs, straps and things in the hand have the surface
+        // shader, which reads the maps itself and would take this probe for the open sky.
         private static void Dress(List<Renderer> renderers, MaterialPropertyBlock block, LightProbeUsage usage)
         {
+            Shader surface = MaterialLibrary.SurfaceShader;
             foreach (Renderer r in renderers)
             {
-                if (r == null) continue;
+                if (r == null || r.sharedMaterial == null || r.sharedMaterial.shader == surface) continue;
                 r.lightProbeUsage = usage;
                 r.SetPropertyBlock(block);
             }
