@@ -949,7 +949,7 @@ def tool(c):
 
 # Game statistics of each firearm (AFTERFALL's own balance; an infected has 60 health). Calibres are just ammunition
 # items: nothing here describes how a weapon works or is made.
-#   key: (ammo, magazine or "", capacity, damage, range m, accuracy, pellets, noise m, cooldown s, reload s, jam chance)
+#   key: (ammo, magazine or "", capacity, damage of each projectile, range m, accuracy, pellets, noise m, cooldown s, reload s, jam chance)
 GUNS = {
     "pistol": ("9mm_rounds", "pistol_magazine", 0, 28, 22, 0.80, 1, 45, 0.35, 1.8, 0.012),
     "heavy_pistol": ("45_rounds", "pistol_magazine_heavy", 0, 34, 22, 0.78, 1, 48, 0.45, 1.8, 0.012),
@@ -964,12 +964,15 @@ GUNS = {
     "varmint_rifle": ("556_rounds", "", 5, 36, 70, 0.92, 1, 70, 0.9, 2.8, 0.006),
     "lever_rifle": ("3030_rounds", "", 7, 50, 60, 0.86, 1, 80, 0.7, 3.4, 0.008),
     "lever_carbine": ("3030_rounds", "", 6, 48, 50, 0.84, 1, 78, 0.65, 3.2, 0.008),
-    "shotgun": ("shotgun_shells", "", 6, 22, 14, 0.90, 3, 80, 0.9, 3.6, 0.01),
-    "tactical_shotgun": ("shotgun_shells", "", 8, 22, 15, 0.92, 3, 80, 0.8, 3.8, 0.01),
-    "shotgun_sawnoff": ("shotgun_shells", "", 4, 24, 9, 0.94, 4, 85, 0.9, 3.2, 0.012),
-    "double_barrel_shotgun": ("shotgun_shells", "", 2, 24, 14, 0.90, 3, 82, 0.35, 2.4, 0.004),
-    "double_barrel_shotgun_sawnoff": ("shotgun_shells", "", 2, 26, 9, 0.94, 4, 86, 0.35, 2.2, 0.004),
+    "shotgun": ("shotgun_shells", "", 6, 11, 14, 0.90, 8, 80, 0.9, 3.6, 0.01),
+    "tactical_shotgun": ("shotgun_shells", "", 8, 11, 15, 0.92, 8, 80, 0.8, 3.8, 0.01),
+    "shotgun_sawnoff": ("shotgun_shells", "", 4, 11, 9, 0.94, 9, 85, 0.9, 3.2, 0.012),
+    "double_barrel_shotgun": ("shotgun_shells", "", 2, 12, 14, 0.90, 8, 82, 0.35, 2.4, 0.004),
+    "double_barrel_shotgun_sawnoff": ("shotgun_shells", "", 2, 12, 9, 0.94, 9, 86, 0.35, 2.2, 0.004),
 }
+
+# Those that keep firing while the trigger is held.
+AUTOMATIC = {"assault_rifle"}
 
 # Detachable magazines: key -> (ammo, capacity).
 MAGAZINES = {
@@ -1026,7 +1029,11 @@ def firearm(c):
         ammo, mag, cap, dmg, rng, acc, pel, noise, cd, rel, jam = g
         it["firearm"] = {"ammo": ammo, "magazine": mag, "capacity": cap if not mag else 0, "damage": dmg, "range": rng, "accuracy": acc,
                          "pellets": pel, "noise": noise, "cooldown": cd, "reloadSeconds": rel, "jamChance": jam, "slots": gun_slots(c.key, kind)}
+        if c.key in AUTOMATIC:
+            it["firearm"]["automatic"] = True
         holds = f"takes a {MAGAZINES[mag][1]}-round magazine" if mag else f"holds {cap} rounds"
+        if c.key in AUTOMATIC:
+            holds += " and keeps firing while the trigger is held"
         it["description"] = f"{c.name}. A firearm that {holds}. Loud enough to draw every infected nearby; without ammunition it is a club."
     return it, needs
 

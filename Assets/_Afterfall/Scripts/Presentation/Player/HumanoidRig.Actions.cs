@@ -444,6 +444,7 @@ namespace Afterfall.Presentation
                 }
                 case BodyAction.Punch:
                 {
+                    if (Backhand) return LeftPunch(b, t);
                     Pose guard = b;
                     guard.ArmR = new Vector3(-35f, -10f, 14f);
                     guard.ForeR = -120f;
@@ -567,22 +568,9 @@ namespace Afterfall.Presentation
                     float k = act == BodyAction.ExitVehicle ? 1f - Ease((t - 0.1f) / 0.9f) : Env(t, 0.4f, 0.4f);
                     return Blend(b, duck, k);
                 }
+                // Raising a firearm and its kick are HumanoidRig.Gun's: it stays up while it is aimed, whatever the arms were at.
                 case BodyAction.Shoot:
-                {
-                    // Both hands up at shoulder height along the line of sight; the shot kicks the arms up and the chest back.
-                    Pose aim = b;
-                    aim.ArmR = new Vector3(-86f, -6f, 4f);
-                    aim.ForeR = -8f;
-                    aim.ArmL = new Vector3(-80f, 26f, -6f);
-                    aim.ForeL = -32f;
-                    aim.ChestRot = new Vector3(b.ChestRot.x + 2f, b.ChestRot.y + 8f, 0f);
-                    aim.HeadRot = new Vector3(4f, -4f, 0f);
-                    float kick = t < 0.3f ? 0f : Mathf.Max(0f, 1f - (t - 0.3f) / 0.2f);
-                    aim.ArmR.x -= 16f * kick;
-                    aim.ArmL.x -= 12f * kick;
-                    aim.ChestRot.x -= 5f * kick;
-                    return Blend(b, aim, Env(t, 0.26f, 0.3f));
-                }
+                    return b;
                 case BodyAction.Reload:
                 {
                     Pose hold = b;

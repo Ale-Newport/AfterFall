@@ -37,4 +37,37 @@ namespace Afterfall.Domain.Events
 
         public override string ToString() => $"InfectedStruck {ZombieId} {Amount:0.#} {Impact.Kind}{(Killed ? " killed" : Down ? " down" : Staggered ? " staggered" : "")}";
     }
+
+    /// <summary>
+    /// A shot of the survivor's hit an infected (once for each it hit, however many pellets), after <see cref="InfectedStruck"/>.
+    /// </summary>
+    public sealed class ShotLanded : IGameEvent
+    {
+        public ShotLanded(string weaponId, EntityId zombieId, Vec3 position, HitZone zone, int pellets, float damage, float distance, bool killed)
+        {
+            WeaponId = weaponId;
+            ZombieId = zombieId;
+            Position = position;
+            Zone = zone;
+            Pellets = pellets;
+            Damage = damage;
+            Distance = distance;
+            Killed = killed;
+        }
+
+        public string WeaponId { get; }
+        public EntityId ZombieId { get; }
+
+        /// <summary>Where the infected stood (its feet).</summary>
+        public Vec3 Position { get; }
+
+        /// <summary>The worst place it was hit.</summary>
+        public HitZone Zone { get; }
+
+        public int Pellets { get; }
+        public float Damage { get; }
+        public float Distance { get; }
+        public bool Killed { get; }
+        public override string ToString() => $"ShotLanded {WeaponId} on {ZombieId} {Zone} x{Pellets} {Damage:0.#} at {Distance:0} m{(Killed ? " killed" : "")}";
+    }
 }

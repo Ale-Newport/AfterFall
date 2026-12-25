@@ -30,8 +30,10 @@ namespace Afterfall.Presentation
                 Player.EndAction();
                 return false;
             }
-            if (victim != null) victim.Rig.Grab(contact + 0.05f);
-            Audio.PlayAt("shove0", neck, 0.3f);
+            // It may take a step to come up on it: the arm goes round the neck a moment into the action.
+            float hold = BodyActions.Duration(BodyAction.Takedown) * 0.4f;
+            if (victim != null) victim.Rig.Grab(contact - hold, hold + 0.05f);
+            Audio.PlayLater("shove0", neck, 0.3f, contact - hold);
             StartCoroutine(TakeDownAt(id, contact));
             return true;
         }

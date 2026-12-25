@@ -5,6 +5,7 @@ using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
 
@@ -57,7 +58,7 @@ namespace Afterfall.Services
         }
 
         /// <summary>The held firearm's statistics with its accessories (only valid while <see cref="HeldFirearm"/> is set).</summary>
-        public ShotStats HeldShotStats => HeldFirearm != null ? FirearmRules.Stats(HeldFirearm, Player.EquippedStack, Content.Items) : default;
+        public ShotStats HeldShotStats => HeldFirearm != null ? CurrentShot() : default;
 
         /// <summary>Whether a shot can start now (checked before the body raises the weapon; the shot itself is <see cref="Fire"/>).</summary>
         public bool CanFire(out string reason)
@@ -72,50 +73,33 @@ namespace Afterfall.Services
         /// <summary>
         /// Fires the held firearm. The presentation finds who is in the line of fire (nearest first); the domain uses a
         /// round, may jam, is heard <see cref="ShotStats.Noise"/> metres away, and hits up to
-        /// <see cref="ShotStats.Pellets"/> of them by distance and accuracy.
+        /// <see cref="ShotStats.Pellets"/> of them by distance and accuracy. The player's own shots are traced instead
+        /// (<see cref="Shoot"/>).
         /// </summary>
         public OpResult Fire(IReadOnlyList<EntityId> targets)
         {
             if (!CanFire(out string why)) return OpResult.Fail("cannot_fire", why);
             if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
             ItemDefinition gun = HeldFirearm;
-            int slot = Player.SelectedHotbar;
-            ShotStats stats = FirearmRules.Stats(gun, Player.Inventory.GetSlot(slot), Content.Items);
-            ShotOutcome outcome = FirearmRules.Shoot(Player.Inventory, slot, Content.Items, Rng);
-            if (outcome == ShotOutcome.Empty)
-            {
-                Player.NextActionTime = Now + 0.3;
-                return OpResult.Fail("empty", $"Click. The {gun.Name} is empty: reload (R).");
-            }
-            if (outcome == ShotOutcome.Jammed)
-            {
-                Player.NextActionTime = Now + 0.4;
-                return OpResult.Fail("jammed", $"The {gun.Name} jams: clear it (R).");
-            }
-            if (outcome != ShotOutcome.Fired) return OpResult.Fail("not_firearm", "That is not a firearm.");
-            Player.NextActionTime = Now + stats.Cooldown;
-            // Shooting puts a book down, and everything around hears it.
-            if (Player.Reading != null) ReadingRules.Stop(Player);
-            EmitNoise(Player.Position, stats.Noise, "gunshot");
-            int hits = 0, kills = 0, tried = 0;
+            ShotStats stats = CurrentShot();
+            OpResult pulled = PullTrigger(gun, stats, Rng);
+            if (!pulled.Ok) return pulled;
+            // Every pellet goes to one of the nearest: they share the charge between them.
+            _aimedAt.Clear();
             if (targets != null)
-            {
                 foreach (EntityId id in targets)
                 {
-                    if (tried >= stats.Pellets) break;
-                    if (!World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) continue;
-                    float d = Vec3.Distance(z.Position, Player.Position);
-                    if (d > stats.Range * FirearmRules.MaxRangeFactor) continue;
-                    tried++;
-                    if (!Rng.Chance(FirearmRules.HitChance(stats, d))) continue;
-                    hits++;
-                    if (Zombies.Damage(id, FirearmRules.DamageAt(stats, d), Player.Position)) kills++;
+                    if (_aimedAt.Count >= stats.Pellets) break;
+                    if (!World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead || _aimedAt.Contains(z)) continue;
+                    if (Vec3.Distance(z.Position, Player.Position) <= stats.Range * FirearmRules.MaxRangeFactor) _aimedAt.Add(z);
                 }
+            _landed.Clear();
+            for (int i = 0; i < stats.Pellets && _aimedAt.Count > 0; i++)
+            {
+                ZombieState z = _aimedAt[i % _aimedAt.Count];
+                if (Rng.Chance(FirearmRules.HitChance(stats, Vec3.Distance(z.Position, Player.Position)))) _landed.Add(new ShotHit(z.Id, HitZone.Torso));
             }
-            Events.Publish(new ShotFired(gun.Id, Player.Position, stats.Noise, hits, kills));
-            int left = FirearmRules.Rounds(Player.Inventory.GetSlot(slot));
-            string tail = left == 0 ? " Empty." : "";
-            return OpResult.Success((kills > 0 ? "Killed!" : hits > 0 ? "Hit." : "Missed.") + tail);
+            return LandShot(gun, stats, _landed);
         }
 
         /// <summary>Reloads a firearm (the held one when <paramref name="slot"/> is -1): clears a jam, changes or tops up the magazine, or loads rounds.</summary>
@@ -127,7 +111,7 @@ namespace Afterfall.Services
             ItemStack st = Player.Inventory.GetSlot(slot);
             ItemDefinition def = st.IsEmpty ? null : Content.Items.Get(st.ItemId);
             OpResult r = def?.Magazine != null ? FirearmRules.LoadMagazine(Player.Inventory, slot, Content.Items) : FirearmRules.Reload(Player.Inventory, slot, Content.Items);
-            if (r.Ok && def?.Firearm != null) Player.NextActionTime = Now + FirearmRules.Stats(def, Player.Inventory.GetSlot(slot), Content.Items).ReloadSeconds * 0.5;
+            if (r.Ok && def?.Firearm != null) Player.NextActionTime = Now + FirearmRules.Stats(def, Player.Inventory.GetSlot(slot), Content.Items).ReloadSeconds * 0.5 * Modifier(Mod.ReloadTime);
             return r;
         }
 

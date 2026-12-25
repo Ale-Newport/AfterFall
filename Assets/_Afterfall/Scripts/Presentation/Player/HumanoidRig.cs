@@ -258,7 +258,7 @@ namespace Afterfall.Presentation
             _heldItem = id;
             if (_held != null) Destroy(_held.gameObject);
             _held = null;
-            _umbrellaUp = false;
+            _umbrellaUp = _gun = false;
             _heldRenderers.Clear();
             // Nothing in the fist, or a piece of furniture: that is carried in the backpack, not swung about.
             if (item == null || item.Furniture != null) return;
@@ -292,6 +292,7 @@ namespace Afterfall.Presentation
                 r.enabled = _visible;
                 _heldRenderers.Add(r);
             }
+            SetGun(item, kit);
             // Take the carrying pose right away (the next Animate may be a frame away, or never for a still).
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
         }
@@ -392,6 +393,7 @@ namespace Afterfall.Presentation
 
             Pose pose = _seated ? SeatedPose() : _shambling ? Shamble(speed, dt) : Locomotion(speed, dt);
             pose = ApplyAction(pose, speed, dt);
+            pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
             pose = Climb(pose, dt);
             if (_swing >= 0f)

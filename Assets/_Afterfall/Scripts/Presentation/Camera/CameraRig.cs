@@ -231,7 +231,8 @@ namespace Afterfall.Presentation
                 float zoom = _gc.Input.Zoom.ReadValue<float>();
                 if (Mathf.Abs(zoom) > 0.01f && !_gc.Build.IsPlacing && !_flight) _distance = Mathf.Clamp(_distance - Mathf.Sign(zoom) * 0.6f, 1.8f, _vehicle ? 14f : 9f);
             }
-            _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, _distance, 1f - Mathf.Exp(-10f * dt));
+            AimView(dt);
+            _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, WantedDistance, 1f - Mathf.Exp((_aim > 0f ? -18f : -10f) * dt));
 
             Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0);
             if (_shake > 0f)

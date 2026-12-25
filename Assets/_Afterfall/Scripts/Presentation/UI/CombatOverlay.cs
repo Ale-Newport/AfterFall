@@ -5,7 +5,7 @@ using UnityEngine.UIElements;
 namespace Afterfall.Presentation.UI
 {
     /// <summary>
-    /// Marks round the crosshair in a fight: ticks when a blow lands, arcs towards whatever hurt the survivor, and a ring that
+    /// Marks round the crosshair in a fight: how far a shot can stray, ticks when a blow lands, arcs towards whatever hurt the survivor, and a ring that
     /// closes as a big weapon is drawn back. Drawn with the vector painter, and only while there is something to show.
     /// </summary>
     public sealed class CombatOverlay : VisualElement
@@ -15,6 +15,9 @@ namespace Afterfall.Presentation.UI
 
         private readonly GameController _gc;
         private bool _drawn;
+
+        /// <summary>Pixels from the crosshair to its brackets (-1: none), as shown and as wanted.</summary>
+        private float _gap = -1f, _gapShown = -1f;
 
         public CombatOverlay(GameController gc)
         {
@@ -28,9 +31,25 @@ namespace Afterfall.Presentation.UI
         /// <summary>Redraws when there is something to show, and once more when it has gone.</summary>
         public void Refresh(bool visible)
         {
-            bool any = visible && Busy();
-            if (any || _drawn) MarkDirtyRepaint();
+            RefreshGap(visible);
+            bool any = visible && Busy(), moved = Mathf.Abs(_gap - _gapShown) > 0.4f;
+            if (any || _drawn || moved) MarkDirtyRepaint();
+            if (moved) _gapShown = _gap;
             _drawn = any;
+        }
+
+        /// <summary>The brackets stand where the edge of the next shot's spread is, on the screen as it is now.</summary>
+        private void RefreshGap(bool visible)
+        {
+            float spread = visible ? _gc.CrosshairSpread : -1f;
+            if (spread < 0f)
+            {
+                _gap = -1f;
+                return;
+            }
+            float half = contentRect.height * 0.5f, view = Mathf.Tan(_gc.CameraRig.Camera.fieldOfView * 0.5f * Mathf.Deg2Rad);
+            float gap = Mathf.Clamp(half * Mathf.Tan(spread * Mathf.Deg2Rad) / Mathf.Max(0.05f, view), 4f, half * 0.6f);
+            _gap = _gap < 0f ? gap : Mathf.Lerp(_gap, gap, 1f - Mathf.Exp(-18f * Time.unscaledDeltaTime));
         }
 
         private bool Busy()
@@ -52,15 +71,34 @@ namespace Afterfall.Presentation.UI
 
         private void Draw(MeshGenerationContext ctx)
         {
-            if (!_drawn) return;
+            if (!_drawn && _gapShown < 0f) return;
             Painter2D p = ctx.painter2D;
             Vector2 c = contentRect.center;
             p.lineCap = LineCap.Round;
+            if (_gapShown >= 0f) DrawBrackets(p, c, _gapShown);
+            if (!_drawn) return;
             CombatFeedback f = _gc.Feedback;
             foreach (CombatFeedback.Hurt h in f.Hurts) DrawHurt(p, c, h);
             if (_gc.Drawn >= 0f) DrawCharge(p, c, _gc.Drawn);
             float hit = HitLeft(f);
             if (hit > 0f) DrawHit(p, c, hit, Time.time - f.KillAt < CombatFeedback.KillSeconds, f.Critical);
+        }
+
+        private static void DrawBrackets(Painter2D p, Vector2 c, float gap)
+        {
+            for (int pass = 0; pass < 2; pass++)
+            {
+                p.strokeColor = pass == 0 ? Shade : Ink;
+                p.lineWidth = pass == 0 ? 3.6f : 1.8f;
+                p.BeginPath();
+                for (int i = 0; i < 4; i++)
+                {
+                    var d = new Vector2(i == 0 ? 1f : i == 1 ? -1f : 0f, i == 2 ? 1f : i == 3 ? -1f : 0f);
+                    p.MoveTo(c + d * gap);
+                    p.LineTo(c + d * (gap + 7f));
+                }
+                p.Stroke();
+            }
         }
 
         private static void DrawHit(Painter2D p, Vector2 c, float left, bool killed, bool critical)

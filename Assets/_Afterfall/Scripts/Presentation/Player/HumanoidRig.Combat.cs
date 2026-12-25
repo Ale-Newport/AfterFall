@@ -59,6 +59,8 @@ namespace Afterfall.Presentation
         {
             switch (a)
             {
+                // A firearm that is already up fires at once.
+                case BodyAction.Shoot: return BodyActions.Contact(a);
                 case BodyAction.Overhead: return 0.38f;
                 case BodyAction.Bat: return 0.32f;
                 default: return 0.3f;
@@ -67,6 +69,12 @@ namespace Afterfall.Presentation
 
         /// <summary>The body lies on the ground or is getting up.</summary>
         public bool IsDown => _down || _rise >= 0f;
+
+        /// <summary>The middle of the trunk (world), wherever the body lies.</summary>
+        public Vector3 ChestPosition => _chest.position + _chest.up * 0.15f;
+
+        /// <summary>The middle of the head (world).</summary>
+        public Vector3 HeadPosition => _head.position + _head.up * 0.1f;
 
         /// <summary>It lies (or fell) on its face rather than on its back.</summary>
         public bool LiesForward => _fallForward;
@@ -93,10 +101,14 @@ namespace Afterfall.Presentation
 
         private float _grab, _grabSeconds = 1f;
 
-        /// <summary>Held from behind for <paramref name="seconds"/>: the head is dragged back and the arms claw at the air.</summary>
-        public void Grab(float seconds)
+        /// <summary>
+        /// Held from behind for <paramref name="seconds"/>, once <paramref name="delay"/> is over: the head is dragged back and
+        /// the arms claw at the air.
+        /// </summary>
+        public void Grab(float delay, float seconds)
         {
-            _grab = _grabSeconds = Mathf.Max(0.1f, seconds);
+            _grabSeconds = Mathf.Max(0.1f, seconds);
+            _grab = _grabSeconds + Mathf.Max(0f, delay);
             _swing = -1f;
         }
 
@@ -104,6 +116,7 @@ namespace Afterfall.Presentation
         {
             if (_grab <= 0f) return b;
             _grab -= dt;
+            if (_grab >= _grabSeconds) return b;
             float k = Ease((_grabSeconds - _grab) / 0.18f) * Ease(_grab / 0.12f), claw = Mathf.Sin(_time * 19f);
             Pose p = b;
             p.ChestRot = new Vector3(b.ChestRot.x - 24f, b.ChestRot.y + claw * 7f, b.ChestRot.z);
@@ -416,6 +429,23 @@ namespace Afterfall.Presentation
                 }
             }
             return b;
+        }
+
+        /// <summary>The left fist after the right one.</summary>
+        private static Pose LeftPunch(Pose b, float t)
+        {
+            Pose guard = b;
+            guard.ArmR = new Vector3(-50f, -15f, 10f);
+            guard.ForeR = -112f;
+            guard.ArmL = new Vector3(-32f, 10f, -14f);
+            guard.ForeL = -122f;
+            guard.ChestRot = new Vector3(b.ChestRot.x + 4f, b.ChestRot.y - 14f, 0f);
+            Pose hit = guard;
+            hit.ArmL = new Vector3(-88f, 6f, -4f);
+            hit.ForeL = -6f;
+            hit.ChestRot = new Vector3(b.ChestRot.x + 9f, b.ChestRot.y + 26f, 0f);
+            hit.Pelvis = b.Pelvis + new Vector3(0f, -0.02f, 0.06f);
+            return Strike(b, guard, hit, t, 0.24f, BodyActions.Contact(BodyAction.Punch));
         }
 
         /// <summary>The two-handed swing coming back from the left.</summary>

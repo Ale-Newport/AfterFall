@@ -18,6 +18,19 @@ namespace Afterfall.Persistence
             if (dto.CombatRngState.HasValue && dto.CombatRngState.Value != 0) w.CombatRng.State = dto.CombatRngState.Value;
         }
 
+        static partial void PlayerCombatToDto(PlayerState p, PlayerDto dto)
+        {
+            if (p.GunBloom <= 0f) return;
+            dto.GunBloom = p.GunBloom;
+            dto.GunBloomAt = p.GunBloomAt;
+        }
+
+        static partial void PlayerCombatFromDto(PlayerDto dto, PlayerState p, ContentDatabase content, List<string> warnings)
+        {
+            p.GunBloom = dto.GunBloom ?? 0f;
+            p.GunBloomAt = dto.GunBloomAt ?? 0.0;
+        }
+
         private static ZombieFightDto FightToDto(ZombieState z)
         {
             if (z.WindUp <= 0f && z.Stagger <= 0f && z.Down <= 0f && z.PushX == 0f && z.PushZ == 0f && z.Staggers == 0 && z.StaggerClock <= 0f && z.Awareness <= 0f) return null;

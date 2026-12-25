@@ -22,6 +22,14 @@ namespace Afterfall.Persistence
         public float Awareness { get; set; }
     }
 
+    public sealed partial class PlayerDto
+    {
+        /// <summary>How far the last shots threw the aim off, and when; absent until the first one.</summary>
+        public float? GunBloom { get; set; }
+
+        public double? GunBloomAt { get; set; }
+    }
+
     public sealed partial class WorldDto
     {
         /// <summary>State of the random stream of fights; absent in saves from before it existed.</summary>

@@ -16,7 +16,7 @@ namespace Afterfall.Presentation
         {
             "swing_light", "swing_heavy", "swing_blade", "hit_blunt0", "hit_blunt1", "hit_blade0", "hit_blade1", "hit_stab0", "hit_stab1", "hit_kill0", "hit_kill1",
             "hit_metal", "hit_wood", "hit_stone", "body_fall", "shove0", "shove1", "gunshot_pistol0", "gunshot_pistol1", "gunshot_magnum0", "gunshot_magnum1", "gunshot_shotgun0", "gunshot_shotgun1",
-            "gunshot_rifle0", "gunshot_rifle1", "explosion", "explosion_far", "heartbeat"
+            "gunshot_rifle0", "gunshot_rifle1", "explosion", "explosion_far", "heartbeat", "casing"
         };
 
         private static readonly ConcurrentDictionary<string, float[]> Ready = new ConcurrentDictionary<string, float[]>();
@@ -57,7 +57,7 @@ namespace Afterfall.Presentation
             switch (kind)
             {
                 case "swing_light": return s.Render(0.22f, t => s.Band(0, s.Noise(), Mathf.Lerp(700f, 1900f, t / 0.22f), 0.5f) * Bell(t, 0.22f) * 0.75f);
-                case "swing_heavy": return s.Render(0.42f, t => (s.Band(0, s.Noise(), Mathf.Lerp(220f, 720f, t / 0.42f), 0.6f) * 1.3f + s.Low(1, s.Noise(), 160f) * 1.2f) * Bell(t, 0.42f) * 0.8f);
+                case "swing_heavy": return s.Render(0.42f, t => (s.Band(0, s.Noise(), Mathf.Lerp(220f, 720f, t / 0.42f), 0.6f) * 1.3f + s.Low(1, s.Noise(), 160f) * 1.2f) * Bell(t, 0.42f) * 1.35f);
                 case "swing_blade": return s.Render(0.26f, t => (s.Band(0, s.Noise(), Mathf.Lerp(2300f, 5200f, t / 0.26f), 0.35f) * 0.8f + Tone(3150f, t) * 0.03f) * Bell(t, 0.26f) * 0.8f);
                 case "hit_blunt": return s.Render(0.28f, t => Soft((Sweep(t, 130f * bend, 48f, 0.07f) * Decay(t, 0.001f, 0.12f) * 1.1f
                     + s.Low(0, s.Noise(), 900f * bend) * Decay(t, 0.001f, 0.07f) * 1.6f + s.Band(1, s.Noise(), 340f * bend, 0.4f) * Decay(t, 0.001f, 0.03f)) * 1.1f));
@@ -81,6 +81,7 @@ namespace Afterfall.Presentation
                 case "explosion": return s.Render(3.6f, t => Soft(s.Noise() * Decay(t, 0.0005f, 0.05f) * 1.6f + Sweep(t, 75f, 26f, 0.25f) * Decay(t, 0.002f, 0.7f) * 1.7f
                     + s.Low(0, s.Noise(), Mathf.Lerp(900f, 120f, Mathf.Clamp01(t / 0.9f))) * Decay(t, 0.004f, 1.3f) * 3.2f + s.Crackle(t - 0.25f, 26f, 1.4f) * 0.35f));
                 case "explosion_far": return s.Render(3.4f, t => Soft(Sweep(t, 60f, 28f, 0.3f) * Decay(t, 0.02f, 0.8f) * 1.2f + s.Low(0, s.Noise(), Mathf.Lerp(260f, 80f, Mathf.Clamp01(t))) * Decay(t, 0.03f, 1.6f) * 4f));
+                case "casing": return s.Render(0.35f, t => (Tone(4150f, t) * 0.5f + Tone(6230f, t) * 0.3f) * (Decay(t, 0.0005f, 0.035f) + Decay(t - 0.11f, 0.0005f, 0.03f) * 0.6f + Decay(t - 0.18f, 0.0005f, 0.02f) * 0.35f) * 0.7f);
                 case "heartbeat": return s.Render(0.42f, t => (Sweep(t, 72f, 46f, 0.05f) * Decay(t, 0.012f, 0.09f) + Sweep(t - 0.17f, 62f, 40f, 0.05f) * Decay(t - 0.17f, 0.012f, 0.11f) * 0.8f) * 0.9f);
                 default: return null;
             }

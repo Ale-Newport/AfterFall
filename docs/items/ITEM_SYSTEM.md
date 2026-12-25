@@ -56,7 +56,7 @@ its id.
 | `salvage` | `ItemAmount[]` | breaking the item down into base materials (cloth, scrap metal, wire, boards, parts) | `SalvageRules.BreakDown`: all or nothing, never a bag or vessel that is not empty |
 | `readable` | `ReadableStats` | reading time, subject, technology and recipes taught | `ReadingRules`: reading takes its game minutes standing still (moving, driving or a hit puts it down; saved mid-read), relaxes (stamina), is remembered as `ReadItem` technology progress, and a manual teaches its technology when the prerequisites are known. Recipes taught are not used yet |
 | `tool` | `ToolStats` | gathering, actions (`Can("saw")`), melee: damage, swing style, knockback, critical hits | `HarvestRules`, combat, `ToolActions` (the tools a recipe needs), `SharpenRules` (edged tools) |
-| `firearm` | `FirearmStats` | a firearm: the rounds it takes, its magazine or its own capacity, damage, range, accuracy, pellets, how far it is heard, cooldown, reload time, jam chance, accessory slots | `FirearmRules` + `GameSession.Fire/Reload/Unload/Attach/Detach` (see "Firearms" below) |
+| `firearm` | `FirearmStats` | a firearm: the rounds it takes, its magazine or its own capacity, damage, range, accuracy, pellets, whether it is automatic, how far it is heard, cooldown, reload time, jam chance, accessory slots | `FirearmRules`, `GunRules` + `GameSession.Shoot/Fire/Reload/Unload/Attach/Detach` (see "Firearms" below) |
 | `magazine` | `MagazineStats` | a detachable magazine: the rounds it takes and how many | `FirearmRules.LoadMagazine`, swapped in by `Reload` |
 | `attachment` | `AttachmentStats` | a firearm accessory: its slot (optic, rail, barrel, stock, sling), the kinds it fits, range, accuracy, cooldown and reload changes, a weapon light | `FirearmRules.Fits/Attach/Detach/Stats` |
 | `light` | `LightStats` | a carried light: radius, hours of battery or fuel, power (battery, fuel, flame), refill item, needs a flame to light, burns away | `LightRules` (see "Lights and fire" below) |
@@ -118,11 +118,16 @@ no real makes. A firearm (`FirearmRules`):
   capacity (revolvers, shotguns, bolt and lever rifles) takes loose rounds. `Reload(..., checkOnly)` says
   whether it would do something before the hands start the motion. `Unload` takes the magazine out whole,
   or the rounds out loose: no round is ever lost or made.
-- fires (`GameSession.Fire`, at the contact moment of `BodyAction.Shoot`): uses one round, wears the weapon
+- fires (`GameSession.Shoot`, at the contact moment of `BodyAction.Shoot`): uses one round, wears the weapon
   by one point, and is heard `Noise` metres away (`EmitNoise`, "gunshot"), which brings the infected to
-  look. The presentation passes the infected along the crosshair, nearest first and not behind a wall; up to
-  `Pellets` of them are hit, each with `HitChance` (accuracy, falling off with distance, nothing past twice
-  the range) for `DamageAt` (60 % beyond its range).
+  look. `GunRules` gives every projectile its direction: within `SpreadDegrees` of the crosshair (accuracy,
+  three times as wide from the hip, wider when moving, tighter crouched, wider after every quick shot, all
+  of it shown by the brackets round the crosshair), and the `Pellets` of a shotgun spread evenly over a
+  circle of 0.55 m at the weapon's range. The presentation follows each one from the barrel through the
+  world and reports what it met; nothing past twice the range is hurt. Each body takes one blow for all that
+  hit it: `DamageAt` (60 % beyond the range) times the zone (head 3.5, legs 0.7, which may also trip it), and a
+  whole charge of shot close by may fell it. `Automatic` weapons go on firing while the button is held.
+  `Fire(ids)` is the same shot dealt by chance (`HitChance`) to targets already picked: for scripts and tests.
 - jams by `JamChance`: the weapon's own plus up to 25 % more as it wears out (squared). A jammed weapon
   does not fire until reloaded; the round stays in it.
 - takes one accessory per slot that it has, of a kind it fits: optics, rails (a weapon light lights the

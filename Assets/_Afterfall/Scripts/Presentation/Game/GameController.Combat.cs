@@ -54,6 +54,7 @@ namespace Afterfall.Presentation
             _subscriptions.Add(Session.Events.Subscribe<InfectedStruck>(OnInfectedStruck));
             _subscriptions.Add(Session.Events.Subscribe<PlayerDamaged>(OnPlayerHurt));
             _subscriptions.Add(Session.Events.Subscribe<DeviceWentOff>(OnDeviceWentOff));
+            InitializeGunplay();
         }
 
         partial void UpdateCombat()
@@ -69,7 +70,9 @@ namespace Afterfall.Presentation
                 _swingHeld = false;
                 _foe = EntityId.None;
                 _foeDown = _foeUnaware = false;
+                _trigger = _burst = false;
             }
+            HoldAim();
         }
 
         partial void CombatKeys()
@@ -88,7 +91,7 @@ namespace Afterfall.Presentation
                     case BodyAction.Takedown: return 0.2f;
                     case BodyAction.Overhead: return 0.45f;
                     case BodyAction.Ready: return 0.65f;
-                    default: return 1f;
+                    default: return AimingGun ? AimPace : 1f;
                 }
             }
         }
@@ -145,7 +148,7 @@ namespace Afterfall.Presentation
                 TakeDown(_foe);
                 return;
             }
-            if (pressed && TriggerHeldFirearm()) return;
+            if (UpdateTrigger(pressed, held, i.Secondary.IsPressed())) return;
             // Work waits while something stands in front of it.
             if (_target is ResourceNodeView node && node.PrimaryHarvests && !_foe.IsValid)
             {
@@ -400,9 +403,11 @@ namespace Afterfall.Presentation
 
         private void OnPlayerHurt(PlayerDamaged d)
         {
+            // Flames take a little many times a second: no blow.
+            bool blow = d.From != null && d.Amount >= 2f;
             Player.Rig.Flash();
             Feedback.Hurting(d.Amount, d.From);
-            if (d.From == null)
+            if (!blow)
             {
                 CameraRig.Shake(Mathf.Clamp01(d.Amount / 20f));
                 return;

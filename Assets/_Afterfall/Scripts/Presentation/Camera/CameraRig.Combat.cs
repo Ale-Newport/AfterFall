@@ -1,3 +1,4 @@
+using Unity.Cinemachine;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -38,6 +39,44 @@ namespace Afterfall.Presentation
             _kick = Vector3.ClampMagnitude(_kick, KickMax * 1.5f);
             if (_kick.sqrMagnitude < 1e-5f && _kickSpeed.sqrMagnitude < 1e-3f) _kick = _kickSpeed = Vector3.zero;
             return Quaternion.Euler(_kick);
+        }
+
+        // ------------------------------------------------------------------ looking over a firearm
+
+        private static readonly Vector3 RestShoulder = new Vector3(0.55f, 0.2f, 0f), AimShoulder = new Vector3(0.7f, 0.15f, 0f);
+
+        /// <summary>How near the camera comes, how much the view narrows (degrees), and in how many seconds.</summary>
+        private const float AimDistance = 2.1f, AimNarrows = 12f, AimSeconds = 0.18f;
+
+        private float _aim;
+
+        /// <summary>How far the camera is in over the shoulder (0..1).</summary>
+        public float AimBlend => _aim;
+
+        /// <summary>The distance the third-person camera makes for now.</summary>
+        private float WantedDistance => _aim > 0f && _gc.AimingGun ? Mathf.Min(_distance, AimDistance) : _distance;
+
+        /// <summary>Brings the camera in while a firearm is aimed, and back out.</summary>
+        private void AimView(float dt)
+        {
+            bool aims = _gc.AimingGun && !_flight && !_vehicle && !TacticalActive;
+            if (!aims && _aim <= 0f) return;
+            // Flight and driving have a camera of their own: only the lens is given back.
+            bool own = _flight || _vehicle;
+            _aim = own ? 0f : Mathf.MoveTowards(_aim, aims ? 1f : 0f, dt / AimSeconds);
+            float k = Mathf.SmoothStep(0f, 1f, _aim);
+            if (!own) _follow.ShoulderOffset = Vector3.Lerp(RestShoulder, AimShoulder, k);
+            LensSettings lens = _thirdPerson.Lens;
+            lens.FieldOfView = _gc.Settings.FieldOfView - AimNarrows * k;
+            _thirdPerson.Lens = lens;
+        }
+
+        /// <summary>A shot lifts the aim for good; the player brings it back down.</summary>
+        public void Climb(float degrees)
+        {
+            if (_flight || TacticalActive) return;
+            _pitch = Mathf.Clamp(_pitch - degrees, -40f, 70f);
+            _yaw += Random.Range(-0.35f, 0.35f) * degrees;
         }
     }
 }

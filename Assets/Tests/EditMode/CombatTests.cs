@@ -563,6 +563,24 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void HalfMadeOut_IsKeptInASave()
+        {
+            GameSession a = Session(8155);
+            ZombieState z = Facing(a, 8f);
+            z.IdleTimer = 100f;
+            Crouch(a);
+            TestSupport.Run(a, 0.3, 0.1);
+            Assert.That(z.Awareness, Is.InRange(0.1f, 0.9f));
+            GameSession b = Reload(a);
+            Crouch(b);
+            Assert.AreEqual(z.Awareness, b.World.Zombies[z.Id].Awareness);
+            TestSupport.Run(a, 1.0, 0.1);
+            TestSupport.Run(b, 1.0, 0.1);
+            Assert.AreEqual(ZombieMode.Chase, z.Mode);
+            Assert.AreEqual(Payload(a), Payload(b));
+        }
+
+        [Test]
         public void SomebodyCrouchedInTheOpen_IsMadeOutInAMoment_AndForgottenAgain()
         {
             GameSession s = Session(8151);
@@ -672,6 +690,177 @@ namespace Afterfall.Tests
             Assert.IsTrue(s.Reload().Ok, "the magazine goes in");
             Assert.AreEqual(4, FirearmRules.Rounds(s.Player.EquippedStack));
             Assert.AreEqual(5, s.CarriedRounds, "what is in the gun is not carried twice");
+        }
+
+        /// <summary>A loaded firearm in the hands, in working order.</summary>
+        private static void HoldGun(GameSession s, string id, int rounds = 5)
+        {
+            Inventory pack = s.Player.Inventory;
+            pack.ClearAll();
+            ItemDefinition gun = TestSupport.Content.Items.Get(id);
+            var state = FirearmRules.UsesMagazine(gun) ? new ItemState(rounds: rounds, magazine: gun.Firearm.Magazine) : new ItemState(rounds: rounds);
+            Assert.IsTrue(pack.TryAdd(id, 1, -1, state));
+            s.SelectHotbar(0);
+            Assert.IsTrue(s.HeldFirearmLoaded, id);
+        }
+
+        /// <summary>Every projectile lands on <paramref name="z"/>, <paramref name="zone"/>.</summary>
+        private static ShotTrace All(ZombieState z, HitZone zone) => (pellets, hits) =>
+        {
+            foreach (ShotOffset _ in pellets) hits.Add(new ShotHit(z.Id, zone));
+        };
+
+        /// <summary>Fires until a shot goes off (a jam is cleared).</summary>
+        private static OpResult ShootNow(GameSession s, bool aiming, ShotTrace trace)
+        {
+            for (int i = 0; i < 20; i++)
+            {
+                s.Player.NextActionTime = 0;
+                OpResult r = s.Shoot(aiming, trace);
+                if (r.Code != "jammed") return r;
+                s.Player.NextActionTime = 0;
+                s.Reload();
+            }
+            Assert.Fail("it only jams");
+            return default;
+        }
+
+        [Test]
+        public void AShotHurts_ByWhereItLands()
+        {
+            GameSession s = Session(8131);
+            var landed = new List<ShotLanded>();
+            s.Events.Subscribe<ShotLanded>(e => landed.Add(e));
+            HoldGun(s, "pistol", 10);
+            float damage = s.HeldShotStats.Damage;
+            foreach (HitZone zone in new[] { HitZone.Torso, HitZone.Head, HitZone.Legs })
+            {
+                ZombieState z = Facing(s, 6f);
+                z.Health = 10000f;
+                Assert.IsTrue(ShootNow(s, true, All(z, zone)).Ok);
+                Assert.AreEqual(damage * GunRules.ZoneDamage(zone), 10000f - z.Health, 0.01f, zone.ToString());
+                if (zone == HitZone.Legs) Assert.IsTrue(z.Stagger > 0f || z.IsDown, "a leg shot trips");
+                s.World.Zombies.Remove(z.Id);
+            }
+            CollectionAssert.AreEqual(new[] { HitZone.Torso, HitZone.Head, HitZone.Legs }, landed.Select(e => e.Zone).ToList());
+            ZombieState walker = Facing(s, 6f);
+            OpResult r = ShootNow(s, true, All(walker, HitZone.Head));
+            Assert.IsTrue(walker.IsDead, "one in the head is enough");
+            StringAssert.StartsWith("Killed!", r.Message);
+        }
+
+        [Test]
+        public void ACharge_IsOneBlowPerBody_HoweverManyPellets()
+        {
+            GameSession s = Session(8132);
+            HoldGun(s, "shotgun", 6);
+            ZombieState a = Facing(s, 4f), b = Facing(s, 5f);
+            a.Health = b.Health = 10000f;
+            int struck = 0, pellets = 0;
+            s.Events.Subscribe<InfectedStruck>(e => struck++);
+            s.Events.Subscribe<ShotLanded>(e => pellets += e.Pellets);
+            ShotStats stats = s.HeldShotStats;
+            Assert.GreaterOrEqual(stats.Pellets, 6);
+            Assert.IsTrue(ShootNow(s, true, (offsets, hits) =>
+            {
+                Assert.AreEqual(stats.Pellets, offsets.Count);
+                for (int i = 0; i < offsets.Count; i++) hits.Add(new ShotHit(i % 4 == 0 ? b.Id : a.Id, HitZone.Torso));
+                hits.Add(new ShotHit(b.Id, HitZone.Head)); // one more than there were
+            }).Ok);
+            Assert.AreEqual(2, struck, "each body feels the charge once");
+            Assert.AreEqual(stats.Pellets, pellets, "never more hits than pellets");
+            Assert.AreEqual(stats.Damage * stats.Pellets, 20000f - a.Health - b.Health, 0.05f);
+        }
+
+        [Test]
+        public void ShotsStray_LessWhenAimedStillAndCrouched_AndMoreAfterEachOther()
+        {
+            GameSession s = Session(8133);
+            HoldGun(s, "assault_rifle", 30);
+            Assert.IsTrue(s.HeldShotStats.Automatic);
+            float aimed = s.GunSpread(true), hip = s.GunSpread(false);
+            Assert.AreEqual(GunRules.FromHip, hip / aimed, 0.01f);
+            Crouch(s);
+            Assert.Less(s.GunSpread(true), aimed);
+            Crouch(s, false, true);
+            float walking = s.GunSpread(true);
+            Assert.Greater(walking, aimed);
+            s.Player.Activity = new PlayerActivity { Moving = true, Sprinting = true };
+            Assert.Greater(s.GunSpread(true), walking);
+            Crouch(s, false);
+
+            Assert.IsTrue(ShootNow(s, true, null).Ok);
+            Assert.AreEqual(aimed + GunRules.BloomPerShot, s.GunSpread(true), 0.01f);
+            Assert.IsTrue(ShootNow(s, true, null).Ok);
+            Assert.AreEqual(aimed + 2f * GunRules.BloomPerShot, s.GunSpread(true), 0.05f);
+            TestSupport.Run(s, 1.0, 0.1);
+            Assert.AreEqual(aimed, s.GunSpread(true), 0.001f, "the aim settles");
+
+            WoundRules.Inflict(s.Player.Vitals, WoundKind.Fracture, "left forearm");
+            Assert.Greater(s.GunSpread(true), aimed * 1.2f, "a broken arm shakes");
+        }
+
+        [Test]
+        public void EveryProjectile_LeavesInsideTheSpread()
+        {
+            GameSession s = Session(8134);
+            foreach (string id in new[] { "pistol", "shotgun", "hunting_rifle" })
+            {
+                HoldGun(s, id, 4);
+                float widest = 0f;
+                for (int i = 0; i < 30; i++)
+                {
+                    s.World.Clock.Advance(3.0); // the aim has settled
+                    s.Player.Inventory.SetSlotRaw(0, s.Player.EquippedStack.WithState(s.Player.EquippedStack.State.WithRounds(4)));
+                    float allowed = s.GunSpread(false);
+                    Assert.IsTrue(ShootNow(s, false, (offsets, hits) =>
+                    {
+                        foreach (ShotOffset o in offsets) widest = System.Math.Max(widest, (float)System.Math.Sqrt(o.Right * o.Right + o.Up * o.Up) / allowed);
+                    }).Ok);
+                }
+                Assert.That(widest, Is.InRange(0.4f, 1.0001f), id);
+            }
+        }
+
+        [Test]
+        public void AnEmptyGunClicks_AndCostsNothing()
+        {
+            GameSession s = Session(8135);
+            HoldGun(s, "revolver", 1);
+            Assert.IsTrue(ShootNow(s, true, null).Ok);
+            Assert.AreEqual("busy", s.Shoot(true, null).Code);
+            s.Player.NextActionTime = 0;
+            int traced = 0;
+            OpResult r = s.Shoot(true, (offsets, hits) => traced++);
+            Assert.AreEqual("empty", r.Code);
+            StringAssert.Contains("empty", r.Message);
+            Assert.AreEqual(0, traced);
+            s.Player.Inventory.ClearAll();
+            s.Player.NextActionTime = 0;
+            Assert.AreEqual("cannot_fire", s.Shoot(true, null).Code);
+        }
+
+        [Test]
+        public void ASaveInTheMiddleOfAFirefight_ShootsOnTheSame()
+        {
+            GameSession a = Session(8136);
+            HoldGun(a, "assault_rifle", 30);
+            ZombieState z = Facing(a, 9f);
+            z.Health = 10000f;
+            for (int i = 0; i < 3; i++) Assert.IsTrue(ShootNow(a, false, All(z, HitZone.Torso)).Ok);
+            GameSession b = Reload(a);
+            Assert.AreEqual(a.GunSpread(false), b.GunSpread(false));
+            var first = new List<ShotOffset>();
+            var second = new List<ShotOffset>();
+            for (int i = 0; i < 4; i++)
+            {
+                Assert.IsTrue(ShootNow(a, false, (offsets, hits) => { first.AddRange(offsets); hits.Add(new ShotHit(z.Id, HitZone.Legs)); }).Ok);
+                Assert.IsTrue(ShootNow(b, false, (offsets, hits) => { second.AddRange(offsets); hits.Add(new ShotHit(z.Id, HitZone.Legs)); }).Ok);
+                TestSupport.Run(a, 0.5, 0.1);
+                TestSupport.Run(b, 0.5, 0.1);
+            }
+            CollectionAssert.AreEqual(first.Select(o => o.Right).ToList(), second.Select(o => o.Right).ToList());
+            Assert.AreEqual(Payload(a), Payload(b));
         }
 
         // ------------------------------------------------------------------ saves

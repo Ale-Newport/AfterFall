@@ -322,6 +322,9 @@ namespace Afterfall.Presentation
         /// <summary>Walking pace (toggled with Left Alt): slower and quieter than running.</summary>
         public bool IsWalking => _walkToggle;
 
+        /// <summary>Holds the aim without the mouse (the scripted tour).</summary>
+        public bool ScriptedAim { get; set; }
+
         /// <summary>Holding the aim (right button): the body faces the view while moving.</summary>
         public bool IsAiming => _aiming;
         private float _actFaceUntil;
@@ -402,6 +405,9 @@ namespace Afterfall.Presentation
                 // Holding the right button (when not placing) keeps the body facing the view: side steps and backpedalling.
                 _aiming = input.Secondary.IsPressed() && !_gc.Build.IsPlacing;
             }
+            if (!dead && ScriptedAim) _aiming = true;
+            // Nobody runs behind a raised firearm.
+            if (_gc.AimingGun) wantSprint = false;
             if (!dead && _scriptedMove.sqrMagnitude > 0f)
             {
                 move = _scriptedMove;
@@ -482,7 +488,8 @@ namespace Afterfall.Presentation
             });
         }
 
-        private void ToggleCrouch()
+        /// <summary>Crouches, or stands up where there is room above.</summary>
+        public void ToggleCrouch()
         {
             if (_crouching)
             {

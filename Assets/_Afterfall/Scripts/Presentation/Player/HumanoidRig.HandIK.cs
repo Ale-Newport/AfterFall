@@ -165,6 +165,7 @@ namespace Afterfall.Presentation
                 _ikWeightR = _railWeightR;
             }
 
+            PlaceGunHands();
             _fkChest = _chest.localRotation;
             _fkArmL = _armL.localRotation;
             _fkArmR = _armR.localRotation;
@@ -177,9 +178,11 @@ namespace Afterfall.Presentation
                 _skin.Sync();
                 Vector3 aimL = _ikTargetL, aimR = _ikTargetR;
                 // A hand close in with the elbow folded (a ladder's rungs) needs more passes to settle.
-                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : 2;
+                bool gun = _gun && _gunWeight > 0f && _held != null;
+                int passes = _climbing || _act == BodyAction.OpenDoor ? 5 : gun ? 4 : 2;
                 for (int i = 0; any && i < passes; i++)
                 {
+                    if (gun) PlaceSupport();
                     aimL += (_ikTargetL - _skin.GripL.position) * _ikWeightL;
                     aimR += (_ikTargetR - _skin.Grip.position) * _ikWeightR;
                     _chest.localRotation = _fkChest;
@@ -194,6 +197,7 @@ namespace Afterfall.Presentation
                 }
                 _skin.Curl(Curl(false), Curl(true));
             }
+            if (_gun) _handInWrist = Quaternion.Inverse(_wristR.rotation) * Hand.rotation;
         }
 
         private void PoseHands(Vector3 targetL, Vector3 targetR)
@@ -233,6 +237,7 @@ namespace Afterfall.Presentation
         private void OrientHand(bool right, HandHold hold, float weight)
         {
             Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
+            if (right && TurnGun(fore, wrist)) return;
             Quaternion fk = wrist.rotation;
             Quaternion relaxed = fk;
             bool holdingItem = right && _heldItem.Length > 0;
