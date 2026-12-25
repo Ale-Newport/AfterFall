@@ -585,7 +585,7 @@ namespace Afterfall.Presentation
         {
             _target = null;
             AimPoint = null;
-            CurrentPrompt = Player.OnRungs ? "Climbing: [W] up · [S] down (step off at the top or the bottom)" : null;
+            CurrentPrompt = Player.OnRungs ? "Climbing — step off at the top or the bottom · [W] up · [S] down" : null;
         }
 
         private void UpdateInteraction()
@@ -1309,7 +1309,7 @@ namespace Afterfall.Presentation
                 else
                 {
                     _hotwire += Time.deltaTime;
-                    CurrentPrompt = $"Hotwiring under the dashboard… {Mathf.Clamp01(_hotwire / v.Def.HotwireSeconds) * 100f:0}% (keep holding [F]; about {chance * 100f:0}% to work)";
+                    CurrentPrompt = $"Hotwiring under the dashboard… {Mathf.Clamp01(_hotwire / v.Def.HotwireSeconds) * 100f:0}% · [F] keep holding (about {chance * 100f:0}% to work)";
                     if (_hotwire >= v.Def.HotwireSeconds)
                     {
                         _hotwire = -1f;
