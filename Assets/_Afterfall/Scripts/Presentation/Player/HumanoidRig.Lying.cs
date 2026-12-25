@@ -1,0 +1,451 @@
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// A body on the ground: falling, lying and getting up. Where it will lie is felt out once when the fall begins (the slope
+    /// under the back, the ground under each hand and heel), the limbs are laid on that with IK, and everything between is a
+    /// blend from pose to pose, held clear of the ground.
+    /// </summary>
+    public sealed partial class HumanoidRig
+    {
+        /// <summary>Every joint at one moment: the pelvis in the parent's space, the others turned as they hang on each other.</summary>
+        private sealed class Frame
+        {
+            public Vector3 Pelvis;
+            public Quaternion PelvisRot;
+            /// <summary>Where the ankles are, in the parent's space: feet stay where they stand while the body goes from pose to pose.</summary>
+            public Vector3 AnkleL, AnkleR;
+            public readonly Quaternion[] Joints = new Quaternion[14];
+        }
+
+        /// <summary>
+        /// How a body comes to rest, for the right side up: points as sideways, up along the body and above the ground, for the hands and ankles
+        /// in turn, with the way each elbow and knee points. Angles of the trunk and head are about the body's own axes.
+        /// </summary>
+        private struct Rest
+        {
+            public Vector3 HandR, ElbowR, HandL, ElbowL, AnkleR, KneeR, AnkleL, KneeL;
+            public Vector3 Trunk, Chest, Head;
+            public bool PalmDownR, PalmDownL;
+            public float ToeR, ToeL;
+        }
+
+        /// <summary>How far the joints of the trunk run above the ground, lying on the back and on the face, and those of the limbs.</summary>
+        private const float BackDepth = 0.12f, BellyDepth = 0.15f, LimbDepth = 0.05f;
+
+        private static readonly Rest[] OnBack =
+        {
+            // One arm thrown out, the other hand fallen on the belly, one knee dropped outward.
+            new Rest
+            {
+                HandR = new Vector3(0.6f, 1.24f, 0.045f), ElbowR = new Vector3(0.2f, -1f, -0.1f), HandL = new Vector3(-0.06f, 1.12f, 0.27f), ElbowL = new Vector3(-1f, -0.2f, -0.55f),
+                AnkleR = new Vector3(0.19f, 0.075f, 0.075f), KneeR = new Vector3(0.55f, 0f, 0.8f), AnkleL = new Vector3(-0.13f, 0.27f, 0.08f), KneeL = new Vector3(-1f, 0f, 0.2f),
+                Trunk = new Vector3(0f, 3f, 0f), Chest = new Vector3(0f, -4f, 3f), Head = new Vector3(-6f, 34f, 5f), ToeR = 30f, ToeL = 28f
+            },
+            // Both arms loose at the sides, the head rolled the other way.
+            new Rest
+            {
+                HandR = new Vector3(0.43f, 0.98f, 0.045f), ElbowR = new Vector3(1f, 0f, -0.1f), HandL = new Vector3(-0.56f, 1.5f, 0.05f), ElbowL = new Vector3(-0.4f, -1f, -0.1f),
+                AnkleR = new Vector3(0.13f, 0.07f, 0.085f), KneeR = new Vector3(0.45f, 0f, 0.9f), AnkleL = new Vector3(-0.25f, 0.08f, 0.085f), KneeL = new Vector3(-0.6f, 0f, 0.8f),
+                Trunk = new Vector3(0f, -3f, 0f), Chest = new Vector3(0f, 3f, -4f), Head = new Vector3(-8f, -44f, -4f), ToeR = 32f, ToeL = 26f
+            }
+        };
+
+        private static readonly Rest[] OnFace =
+        {
+            // One arm crooked beside the head, the knee of that side drawn up, the other arm trailing.
+            new Rest
+            {
+                HandR = new Vector3(0.36f, 1.68f, 0.065f), ElbowR = new Vector3(1f, -0.5f, 0.1f), HandL = new Vector3(-0.36f, 0.95f, 0.05f), ElbowL = new Vector3(-1f, 0f, 0.2f),
+                AnkleR = new Vector3(0.36f, 0.3f, 0.085f), KneeR = new Vector3(1f, 0.2f, 0.12f), AnkleL = new Vector3(-0.15f, 0.07f, 0.1f), KneeL = new Vector3(-0.8f, 0f, -0.55f),
+                Trunk = new Vector3(0f, 6f, 0f), Chest = new Vector3(4f, 3f, 4f), Head = new Vector3(-4f, 62f, 4f), PalmDownR = true, ToeR = 40f, ToeL = 58f
+            },
+            // Pitched over full length, one arm out ahead, one caught beside the ribs.
+            new Rest
+            {
+                HandR = new Vector3(0.36f, 1.2f, 0.065f), ElbowR = new Vector3(1f, -0.3f, 0.35f), HandL = new Vector3(-0.42f, 1.8f, 0.065f), ElbowL = new Vector3(-1f, 0f, 0.1f),
+                AnkleR = new Vector3(0.2f, 0.07f, 0.1f), KneeR = new Vector3(0.75f, 0f, -0.6f), AnkleL = new Vector3(-0.17f, 0.08f, 0.1f), KneeL = new Vector3(-0.8f, 0f, -0.6f),
+                Trunk = new Vector3(0f, -4f, 0f), Chest = new Vector3(4f, -4f, -3f), Head = new Vector3(-4f, -66f, -4f), PalmDownR = true, PalmDownL = true, ToeR = 60f, ToeL = 52f
+            }
+        };
+
+        private readonly Frame _lieFrom = new Frame(), _lieVia = new Frame(), _lieTo = new Frame();
+        private Transform[] _lieJoints;
+        private Rest _rest;
+        private Quaternion _lieTilt = Quaternion.identity;
+        private float _lieHeight, _writhe;
+        private bool _lieReady, _lieStill, _pack;
+
+        /// <summary>What the ground under each hand and ankle lies above the slope of the whole (right hand, left hand, right ankle, left ankle).</summary>
+        private readonly float[] _lieUneven = new float[4];
+
+        /// <summary>How high the ground under the middle of the lying body is above its feet (its hit volume follows).</summary>
+        public float LyingRise => _lieHeight + (_lieTilt * new Vector3(0f, 0f, (_fallForward ? 1f : -1f) * 0.9f)).y;
+
+        private Transform Stage => transform.parent != null ? transform.parent : transform;
+
+        private Transform[] Joints => _lieJoints ??= new[] { _chest, _head, _armL, _foreL, _wristL, _armR, _foreR, _wristR, _legL, _shinL, _footL, _legR, _shinR, _footR };
+
+        /// <summary>A body used again, or raised from the dead: the next fall starts afresh.</summary>
+        private void ForgetFall() => _lieReady = _lieStill = false;
+
+        // ------------------------------------------------------------------ frames
+
+        private void Take(Frame f)
+        {
+            f.Pelvis = _body.localPosition;
+            f.PelvisRot = _body.localRotation;
+            f.AnkleL = Stage.InverseTransformPoint(_footL.position);
+            f.AnkleR = Stage.InverseTransformPoint(_footR.position);
+            Transform[] j = Joints;
+            for (int i = 0; i < j.Length; i++) f.Joints[i] = j[i].localRotation;
+        }
+
+        private void Show(Frame f)
+        {
+            _body.localPosition = f.Pelvis;
+            _body.localRotation = f.PelvisRot;
+            Transform[] j = Joints;
+            for (int i = 0; i < j.Length; i++) j[i].localRotation = f.Joints[i];
+        }
+
+        /// <summary>
+        /// Between two frames: the hips by one share, the trunk by another, the limbs by a third (what is loose arrives last). The
+        /// feet go straight from place to place, nothing goes into the ground, and the body rides on knees that reach it.
+        /// </summary>
+        private void Show(Frame a, Frame b, float hips, float trunk, float limbs)
+        {
+            _body.localPosition = Vector3.Lerp(a.Pelvis, b.Pelvis, hips);
+            _body.localRotation = Quaternion.Slerp(a.PelvisRot, b.PelvisRot, trunk);
+            Transform[] j = Joints;
+            for (int i = 0; i < j.Length; i++) j[i].localRotation = Quaternion.Slerp(a.Joints[i], b.Joints[i], i < 2 ? trunk : limbs);
+            Raise(Mathf.Max(Under(_body.position, BackDepth - 0.015f), Mathf.Max(Under(_chest.TransformPoint(new Vector3(0f, 0.3f, 0f)), BackDepth - 0.03f), Under(_head.TransformPoint(new Vector3(0f, 0.11f, 0f)), 0.09f))));
+            Vector3 left = Vector3.Lerp(a.AnkleL, b.AnkleL, limbs), right = Vector3.Lerp(a.AnkleR, b.AnkleR, limbs);
+            for (int pass = 0; pass < 2; pass++)
+            {
+                StandLeg(_legL, _shinL, left);
+                StandLeg(_legR, _shinR, right);
+                float knee = Mathf.Max(Under(_shinL.position, LimbDepth), Under(_shinR.position, LimbDepth));
+                if (pass > 0 || knee < 0.004f) break;
+                Raise(knee);
+            }
+            KeepArm(_armL, _foreL, _wristL);
+            KeepArm(_armR, _foreR, _wristR);
+        }
+
+        private void Raise(float by)
+        {
+            if (by > 0f) _body.localPosition += new Vector3(0f, Mathf.Min(by, 0.5f), 0f);
+        }
+
+        private void StandLeg(Transform leg, Transform shin, Vector3 ankle) => LayLimb(leg, shin, Stage.TransformPoint(ankle), leg.forward, true);
+
+        /// <summary>An arm that would reach into the ground lies on it instead.</summary>
+        private void KeepArm(Transform arm, Transform fore, Transform wrist)
+        {
+            float hand = Under(wrist.position, 0.05f), elbow = Under(fore.position, LimbDepth);
+            if (hand <= 0f && elbow <= 0f) return;
+            Vector3 up = Stage.TransformDirection(_lieTilt * Vector3.up);
+            Vector3 points = Vector3.ProjectOnPlane(fore.position - arm.position, up).normalized + up * (elbow > 0f ? 0.4f : 0f);
+            LayLimb(arm, fore, wrist.position + up * Mathf.Max(0f, hand), points, false);
+        }
+
+        /// <summary>How far a point that should keep <paramref name="depth"/> above the ground is short of that.</summary>
+        private float Under(Vector3 world, float depth)
+        {
+            Vector3 p = Stage.InverseTransformPoint(world), n = _lieTilt * Vector3.up;
+            return depth - (p.y - (_lieHeight - (n.x * p.x + n.z * p.z) / Mathf.Max(0.3f, n.y)));
+        }
+
+        // ------------------------------------------------------------------ the ground
+
+        /// <summary>
+        /// Feels out the ground the body will lie on: its slope along and across, how far the whole must come up, and what is
+        /// left under the hands and heels. What is far above or below (a table, the edge of a roof) is not lain on.
+        /// </summary>
+        private void SurveyGround(float dir)
+        {
+            if (_groundMask < 0) _groundMask = (1 << Layers.Terrain) | (1 << Layers.Structure) | (1 << Layers.Prop) | 1;
+            float feet = GroundAt(0f, 0.05f * dir, 0f), hips = GroundAt(0f, 0.9f * dir, feet), head = GroundAt(0f, 1.6f * dir, hips);
+            float left = GroundAt(-0.35f, 0.9f * dir, hips), right = GroundAt(0.35f, 0.9f * dir, hips);
+            // The body bridges a hollow and rests on a hump.
+            float slope = Mathf.Atan2(head - feet, 1.55f) * Mathf.Rad2Deg, roll = Mathf.Atan2(right - left, 0.7f) * Mathf.Rad2Deg;
+            _lieTilt = Quaternion.Euler(-Mathf.Clamp(slope, -38f, 38f) * dir, 0f, Mathf.Clamp(roll, -22f, 22f));
+            float line = Mathf.Lerp(feet, head, 0.85f / 1.55f);
+            _lieHeight = Mathf.Clamp(feet - (head - feet) * 0.05f / 1.55f, -0.3f, 0.3f) + Mathf.Clamp(Mathf.Max(hips, (left + right) * 0.5f) - line, -0.05f, 0.14f);
+            for (int i = 0; i < 4; i++)
+            {
+                Vector3 p = i == 0 ? _rest.HandR : i == 1 ? _rest.HandL : i == 2 ? _rest.AnkleR : _rest.AnkleL;
+                Vector3 at = OnGround(new Vector3(p.x, p.y, 0f), dir, 0f);
+                _lieUneven[i] = p.z > 0.15f ? 0f : Mathf.Clamp(GroundAt(at.x, at.z, at.y) - at.y, -0.12f, 0.16f);
+            }
+        }
+
+        /// <summary>The height of the ground in the parent's space, or <paramref name="expected"/> where there is none within a step of that.</summary>
+        private float GroundAt(float x, float z, float expected)
+        {
+            Transform stage = Stage;
+            Vector3 from = stage.TransformPoint(new Vector3(x, expected + 0.7f, z));
+            return Physics.Raycast(from, Vector3.down, out RaycastHit hit, 1.6f, _groundMask, QueryTriggerInteraction.Ignore) ? stage.InverseTransformPoint(hit.point).y : expected;
+        }
+
+        /// <summary>A point given as sideways, along the body and above the ground, in the parent's space.</summary>
+        private Vector3 OnGround(Vector3 p, float dir, float uneven) => _lieTilt * new Vector3(p.x, 0f, dir * p.y) + new Vector3(0f, _lieHeight + uneven, 0f) + _lieTilt * new Vector3(0f, p.z, 0f);
+
+        // ------------------------------------------------------------------ lying
+
+        private static Vector3 Other(Vector3 p) => new Vector3(-p.x, p.y, p.z);
+
+        private static Rest Other(Rest r) => new Rest
+        {
+            HandR = Other(r.HandL), HandL = Other(r.HandR), ElbowR = Other(r.ElbowL), ElbowL = Other(r.ElbowR), AnkleR = Other(r.AnkleL), AnkleL = Other(r.AnkleR),
+            KneeR = Other(r.KneeL), KneeL = Other(r.KneeR), Trunk = new Vector3(r.Trunk.x, -r.Trunk.y, -r.Trunk.z), Chest = new Vector3(r.Chest.x, -r.Chest.y, -r.Chest.z),
+            Head = new Vector3(r.Head.x, -r.Head.y, -r.Head.z), PalmDownR = r.PalmDownL, PalmDownL = r.PalmDownR, ToeR = r.ToeL, ToeL = r.ToeR
+        };
+
+        /// <summary>Chooses how this body will lie and feels out the ground there; the pose it falls from is taken as it stands.</summary>
+        private void BeginFall()
+        {
+            transform.localRotation = Quaternion.identity;
+            transform.localPosition = Vector3.zero;
+            float dir = _fallForward ? 1f : -1f;
+            Vector3 at = Stage.position;
+            // From where it fell, so two side by side do not lie alike.
+            uint look = unchecked((uint)(Mathf.FloorToInt(at.x * 7.3f) * 73856093 ^ Mathf.FloorToInt(at.z * 5.1f) * 19349663) + (uint)_variant * 83492791u);
+            look = unchecked((look ^ look >> 15) * 0x85EBCA77u);
+            look ^= look >> 13;
+            Rest[] ways = _fallForward ? OnFace : OnBack;
+            _rest = ways[(int)(look % (uint)ways.Length)];
+            if ((look & 8u) != 0u) _rest = Other(_rest);
+            Take(_lieFrom);
+            SurveyGround(dir);
+
+            // Half way the knees have given and the body folds over them, or sits back.
+            Pose b = _shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f);
+            Pose via = b;
+            if (_fallForward)
+            {
+                via.Pelvis = new Vector3(0f, CharacterLayout.PelvisY - 0.4f, 0.16f);
+                via.PelvisRot = new Vector3(34f, 0f, 4f);
+                via.ChestRot = new Vector3(16f, 6f, -5f);
+                via.HeadRot = new Vector3(-22f, 0f, 0f);
+                via.FootL = new Vector3(-(_hipX + 0.05f), CharacterLayout.AnkleY, -0.12f);
+                via.FootR = new Vector3(_hipX + 0.05f, CharacterLayout.AnkleY, -0.02f);
+                via.FootPitchL = via.FootPitchR = 34f;
+                via.ArmL = new Vector3(-62f, 0f, -30f);
+                via.ArmR = new Vector3(-54f, 0f, 34f);
+                via.ForeL = -26f;
+                via.ForeR = -34f;
+            }
+            else
+            {
+                // Thrown off its heels: the hips are already behind the feet, the arms are left in front.
+                via.Pelvis = new Vector3(0.02f, CharacterLayout.PelvisY - 0.24f, -0.36f);
+                via.PelvisRot = new Vector3(-30f, 0f, 5f);
+                via.ChestRot = new Vector3(4f, 9f, -7f);
+                via.HeadRot = new Vector3(26f, -6f, 0f);
+                via.FootL = new Vector3(-(_hipX + 0.06f), CharacterLayout.AnkleY + 0.02f, 0.1f);
+                via.FootR = new Vector3(_hipX + 0.07f, CharacterLayout.AnkleY + 0.07f, 0.2f);
+                via.FootPitchL = -14f;
+                via.FootPitchR = -28f;
+                via.ArmL = new Vector3(-58f, 0f, -42f);
+                via.ArmR = new Vector3(-42f, 0f, 52f);
+                via.ForeL = -30f;
+                via.ForeR = -44f;
+            }
+            Apply(via);
+            Take(_lieVia);
+            Lay(dir, 0f);
+            Take(_lieTo);
+            Show(_lieFrom);
+            _lieReady = true;
+            _lieStill = false;
+        }
+
+        /// <summary>
+        /// Lays every joint where the body rests: hips and trunk along the ground, then each limb onto it. One that still lives
+        /// is never quite still: <paramref name="life"/> 0..1.
+        /// </summary>
+        private void Lay(float dir, float life)
+        {
+            float slow = Mathf.Sin(_time * 1.9f + _variant), quick = Mathf.Sin(_time * 3.3f + _variant * 2f), claw = Mathf.Sin(_time * 5.1f);
+            float breath = Mathf.Sin(_time * 2.2f) * life;
+            Quaternion flat = _lieTilt * Quaternion.Euler(dir * 90f, 0f, 0f);
+            _body.localPosition = OnGround(new Vector3(0f, CharacterLayout.PelvisY - 0.02f, dir > 0f ? BellyDepth : BackDepth), dir, 0f);
+            _body.localRotation = flat * Quaternion.Euler(_rest.Trunk + new Vector3(0f, slow * 5f * life, 0f));
+            _chest.localRotation = Quaternion.Euler(_rest.Chest + new Vector3(breath * 1.5f - dir * 3f * life, quick * 5f * life, slow * 4f * life));
+            _head.localRotation = Quaternion.Euler(_rest.Head * (1f - 0.35f * life) + new Vector3((dir > 0f ? -16f : 14f) * life * (0.6f + 0.4f * slow), quick * 14f * life, claw * 3f * life));
+            Transform stage = Stage;
+            Vector3 World(Vector3 p, int limb) => stage.TransformPoint(OnGround(p, dir, _lieUneven[limb]));
+            // Which way an elbow or knee points: sideways, along the body, up from the ground.
+            Vector3 Way(Vector3 v) => stage.TransformDirection(_lieTilt * new Vector3(v.x, v.z, dir * v.y));
+            LayLimb(_armR, _foreR, World(_rest.HandR + new Vector3(0.05f * claw, 0.06f * slow, 0.05f * Mathf.Max(0f, quick)) * life, 0), Way(_rest.ElbowR), false);
+            LayLimb(_armL, _foreL, World(_rest.HandL + new Vector3(0.05f * slow, 0.05f * claw, 0.06f * Mathf.Max(0f, -quick)) * life, 1), Way(_rest.ElbowL), false);
+            LayHand(true, Way(_rest.PalmDownR ? Vector3.back : Vector3.forward), _rest.HandR.z > 0.15f);
+            LayHand(false, Way(_rest.PalmDownL ? Vector3.back : Vector3.forward), _rest.HandL.z > 0.15f);
+            LayLimb(_legR, _shinR, World(_rest.AnkleR + new Vector3(0f, 0.05f * Mathf.Max(0f, slow), 0f) * life, 2), Way(_rest.KneeR), true);
+            LayLimb(_legL, _shinL, World(_rest.AnkleL + new Vector3(0f, 0.07f * Mathf.Max(0f, -quick), 0f) * life, 3), Way(_rest.KneeL), true);
+            _footR.localRotation = Quaternion.Euler(_rest.ToeR, 0f, 0f);
+            _footL.localRotation = Quaternion.Euler(_rest.ToeL, 0f, 0f);
+        }
+
+        /// <summary>Two-bone IK in world space for a limb at rest: its end on <paramref name="end"/>, the joint between pointing towards <paramref name="points"/>.</summary>
+        private static void LayLimb(Transform upper, Transform lower, Vector3 end, Vector3 points, bool leg)
+        {
+            float l1 = leg ? CharacterLayout.Thigh : CharacterLayout.UpperArm, l2 = leg ? CharacterLayout.Shin : CharacterLayout.Forearm;
+            Vector3 root = upper.position, to = end - root;
+            float d = Mathf.Clamp(to.magnitude, Mathf.Abs(l1 - l2) + 0.06f, l1 + l2 - 0.004f);
+            Vector3 dir = to.sqrMagnitude > 1e-8f ? to.normalized : -upper.up;
+            Vector3 pole = Vector3.ProjectOnPlane(points, dir);
+            if (pole.sqrMagnitude < 1e-6f) pole = Vector3.ProjectOnPlane(upper.forward, dir);
+            pole.Normalize();
+            float a = Mathf.Acos(Mathf.Clamp((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d), -1f, 1f));
+            Vector3 middle = root + (dir * Mathf.Cos(a) + pole * Mathf.Sin(a)) * l1;
+            float inner = Mathf.Acos(Mathf.Clamp((l1 * l1 + l2 * l2 - d * d) / (2f * l1 * l2), -1f, 1f)) * Mathf.Rad2Deg;
+            // A knee points the way its toes do, an elbow away from the bend of the arm.
+            Vector3 up = (root - middle).normalized, front = Vector3.ProjectOnPlane(leg ? pole : -pole, up);
+            if (front.sqrMagnitude < 1e-8f) front = Vector3.ProjectOnPlane(upper.forward, up);
+            upper.rotation = Quaternion.LookRotation(front, up);
+            lower.localRotation = Quaternion.Euler(leg ? 180f - inner : inner - 180f, 0f, 0f);
+        }
+
+        /// <summary>A loose hand: along the forearm, palm the way it fell (on the body: towards it).</summary>
+        private void LayHand(bool right, Vector3 palm, bool onBody)
+        {
+            Transform fore = right ? _foreR : _foreL, wrist = right ? _wristR : _wristL;
+            wrist.localRotation = Quaternion.identity;
+            if (Aim(right, -fore.up, onBody ? -Stage.TransformDirection(_lieTilt * Vector3.up) : palm, out Quaternion hand))
+                TurnHand(fore, wrist, Quaternion.RotateTowards(wrist.rotation, hand, MaxHandTurn));
+        }
+
+        /// <summary>The knees give, the body goes down over them or sits back, and what is loose lands last.</summary>
+        private void AnimateDeath(float dt)
+        {
+            if (!_lieReady) BeginFall();
+            if (_lieStill && _dead && dt >= 0f) return;
+            // Time runs backwards for one that struggles up again (the people of the street).
+            if (dt < 0f) _lieStill = false;
+            _deathT = Mathf.Clamp01(_deathT + dt * FallRate);
+            float dir = _fallForward ? 1f : -1f, u = _deathT;
+            if (u < 1f)
+            {
+                float give = Ease(u / 0.36f);
+                float drop = Mathf.Clamp01((u - 0.3f) / 0.42f);
+                if (drop <= 0f) Show(_lieFrom, _lieVia, give, give, give);
+                else
+                {
+                    float hips = drop * drop * (1.6f - 0.6f * drop), late = Mathf.Clamp01((u - 0.34f) / 0.44f), loose = Mathf.Clamp01((u - 0.36f) / 0.56f);
+                    Show(_lieVia, _lieTo, hips, late * late * (3f - 2f * late), 1f - (1f - loose) * (1f - loose));
+                    // The trunk gives a little on landing.
+                    float land = Mathf.Clamp01((u - 0.76f) / 0.24f);
+                    if (land > 0f) _body.localPosition += new Vector3(0f, Mathf.Sin(land * Mathf.PI) * 0.018f, 0f);
+                }
+                _writhe = 0f;
+            }
+            else
+            {
+                _writhe = Mathf.MoveTowards(_writhe, _dead ? 0f : 1f, dt * (_dead ? 2.4f : 1.2f));
+                Lay(dir, _writhe);
+                if (_dead && _writhe <= 0f) _lieStill = true;
+            }
+            _skin?.Sync();
+            _skin?.Curl(0.34f, _heldItem.Length > 0 ? 0.6f : 0.3f);
+            _face?.Update(dt, _dead, false);
+        }
+
+        private const float FallRate = 1.35f;
+
+        // ------------------------------------------------------------------ getting up
+
+        private readonly Frame _riseLow = new Frame(), _riseSquat = new Frame();
+        private bool _riseReady;
+
+        /// <summary>The two poses between lying and standing: pushed up on hands and knees, or sitting; then one foot under the body.</summary>
+        private void BeginRise()
+        {
+            transform.localRotation = Quaternion.identity;
+            transform.localPosition = Vector3.zero;
+            if (!_lieReady) BeginFall();
+            Take(_lieFrom);
+            float dir = _fallForward ? 1f : -1f;
+            Transform stage = Stage;
+            Vector3 At(float x, float z, float h) => stage.TransformPoint(OnGround(new Vector3(x, dir * z, h), dir, 0f));
+            Vector3 up = stage.TransformDirection(_lieTilt * Vector3.up), ahead = stage.forward, right = stage.right;
+            if (_fallForward)
+            {
+                // Thighs upright over the knees, the arms straight under the shoulders, the head still hanging.
+                _body.localPosition = OnGround(new Vector3(0f, 0.36f, 0.5f), dir, 0f);
+                _body.localRotation = _lieTilt * Quaternion.Euler(68f, 0f, 0f);
+                _chest.localRotation = Quaternion.Euler(10f, 6f, 0f);
+                _head.localRotation = Quaternion.Euler(-20f, 14f, 8f);
+                LayLimb(_legL, _shinL, At(-0.12f, -0.03f, 0.07f), ahead * 0.3f - up, true);
+                LayLimb(_legR, _shinR, At(0.14f, 0.03f, 0.07f), ahead * 0.3f - up, true);
+                _footL.localRotation = _footR.localRotation = Quaternion.Euler(20f, 0f, 0f);
+                LayLimb(_armL, _foreL, At(-0.24f, 0.98f, 0.04f), -ahead - right * 0.4f, false);
+                LayLimb(_armR, _foreR, At(0.26f, 0.9f, 0.04f), -ahead + right * 0.4f, false);
+                LayHand(false, -up, false);
+                LayHand(true, -up, false);
+            }
+            else
+            {
+                // Sitting up over drawn-in knees, one hand planted behind.
+                _body.localPosition = OnGround(new Vector3(0f, 0.5f, 0.12f), dir, 0f);
+                _body.localRotation = _lieTilt * Quaternion.Euler(2f, 0f, 0f);
+                _chest.localRotation = Quaternion.Euler(20f, -8f, 4f);
+                _head.localRotation = Quaternion.Euler(-8f, 10f, 4f);
+                LayLimb(_legL, _shinL, At(-0.15f, 0.06f, 0.08f), up - right * 0.35f, true);
+                LayLimb(_legR, _shinR, At(0.17f, -0.02f, 0.08f), up + right * 0.35f, true);
+                _footL.localRotation = _footR.localRotation = Quaternion.Euler(-6f, 0f, 0f);
+                LayLimb(_armR, _foreR, At(0.34f, -0.72f, 0.04f), -ahead, false);
+                LayLimb(_armL, _foreL, At(-0.3f, -0.14f, 0.44f), -right - up, false);
+                LayHand(true, -up, false);
+                LayHand(false, -up, false);
+            }
+            Take(_riseLow);
+
+            // On the balls of the feet with the trunk well forward, one hand just off the ground.
+            Pose b = _shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f);
+            Pose squat = b;
+            squat.Pelvis = new Vector3(0.02f, CharacterLayout.PelvisY - 0.43f, -0.16f);
+            squat.PelvisRot = new Vector3(38f, 0f, 3f);
+            squat.ChestRot = new Vector3(28f, 4f, -4f);
+            squat.HeadRot = new Vector3(-38f, 0f, 6f);
+            squat.FootL = new Vector3(-(_hipX + 0.05f), CharacterLayout.AnkleY, 0.12f);
+            squat.FootR = new Vector3(_hipX + 0.05f, CharacterLayout.AnkleY + 0.05f, -0.2f);
+            squat.FootPitchL = 0f;
+            squat.FootPitchR = 38f;
+            squat.ArmL = new Vector3(-54f, 6f, -14f);
+            squat.ArmR = new Vector3(-66f, -4f, 12f);
+            squat.ForeL = -38f;
+            squat.ForeR = -14f;
+            Apply(squat);
+            Take(_riseSquat);
+            Show(_lieFrom);
+            _riseReady = true;
+        }
+
+        /// <summary>Getting up: onto hands and knees or up to sitting, a foot under the body, and straight.</summary>
+        private void Rise(float t)
+        {
+            if (!_riseReady) BeginRise();
+            if (t < 0.4f)
+            {
+                float k = Ease(t / 0.4f);
+                Show(_lieFrom, _riseLow, k, k, Ease(t / 0.32f));
+            }
+            else if (t < 0.7f)
+            {
+                float k = Ease((t - 0.4f) / 0.3f);
+                Show(_riseLow, _riseSquat, k, k, k);
+            }
+            else
+            {
+                Apply(_shambling ? Shamble(0f, 0f) : Locomotion(0f, 0f));
+                Take(_lieTo);
+                float k = Ease((t - 0.7f) / 0.3f);
+                Show(_riseSquat, _lieTo, k, k, k);
+            }
+        }
+    }
+}

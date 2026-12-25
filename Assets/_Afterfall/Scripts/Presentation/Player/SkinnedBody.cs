@@ -179,7 +179,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Curls the fingers toward the palm: 0 open as modelled, about 0.3 relaxed, 0.6 a loose fist,
-        /// 0.85 closed round a handle. Call after <see cref="Sync"/>.
+        /// 0.85 closed round a handle, 0.95 a fist to strike with. Call after <see cref="Sync"/>.
         /// </summary>
         public void Curl(float left, float right)
         {
@@ -205,6 +205,16 @@ namespace Afterfall.Presentation
                 float[] bend = finger.Thumb ? ThumbBend : KnuckleBend;
                 for (int i = 0; i < finger.Bones.Length; i++)
                     finger.Bones[i].rotation = Quaternion.AngleAxis(bend[Mathf.Min(i, bend.Length - 1)] * amount, axis) * finger.Bones[i].rotation;
+                if (!finger.Thumb || amount < 0.55f || finger.Bones.Length < 2) continue;
+                // In a fist, or round a handle, the thumb closes over the palm instead of standing up from it.
+                Vector3 reach = finger.Bones[finger.Bones.Length - 1].position - finger.Bones[0].position, over = Vector3.Cross(reach, n);
+                if (over.sqrMagnitude > 1e-10f) finger.Bones[0].rotation = Quaternion.AngleAxis((Mathf.Min(amount, 0.85f) - 0.55f) * 190f, over.normalized) * finger.Bones[0].rotation;
+                if (amount <= 0.85f) continue;
+                // Nothing in the fist: it lies across the closed fingers.
+                Vector3 across = Vector3.Dot(axis, reach) > 0f ? -axis : axis;
+                reach = finger.Bones[finger.Bones.Length - 1].position - finger.Bones[0].position;
+                Quaternion fold = Quaternion.FromToRotation(reach, f * 0.5f + n * 0.5f + across * 0.7f);
+                finger.Bones[0].rotation = Quaternion.Slerp(Quaternion.identity, fold, (amount - 0.85f) * 10f) * finger.Bones[0].rotation;
             }
         }
 

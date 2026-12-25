@@ -7,15 +7,49 @@ namespace Afterfall.Presentation
     /// <summary>Which model and clothes an infected gets, and changing them on a body that is used again.</summary>
     public static partial class CharacterModels
     {
-        /// <summary>Clothes soaked dark red: only the runners', so the fast ones can be told apart at a distance.</summary>
-        private const int RunnerTint = 5;
+        /// <summary>
+        /// The infected's outfits (tools/characters/dye_clothes.py): a suit's texture in another dye, dirtied and stained. The
+        /// last, soaked dark red, is only the runners', so the fast ones can be told apart at a distance.
+        /// </summary>
+        private static readonly string[] Dyes = { "worn", "a", "b", "c", "soaked" };
+
+        private const int Soaked = 4;
+
+        /// <summary>Tints from here on are dyes; below it are <see cref="ClothTints"/>.</summary>
+        private const int DyeTint = 16;
+
+        /// <summary>Height on the screen from which a survivor's body shows its full face on an infected (about five metres away).</summary>
+        private const float FaceHeight = 0.3f;
 
         private static readonly Color SoakedCloth = new Color(0.82f, 0.4f, 0.34f);
 
         /// <summary>The tint of an instance's clothes: an index into the shared materials, never a material of its own.</summary>
-        public static int TintOf(HumanoidRig.Palette p) => p.Runner && !p.Turned ? RunnerTint : ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length;
+        public static int TintOf(HumanoidRig.Palette p) => string.IsNullOrEmpty(p.Model) ? ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length
+            : DyeTint + (p.Runner ? Soaked : ((p.Dye % Soaked) + Soaked) % Soaked);
 
-        private static Color ClothTint(int index) => index == RunnerTint ? SoakedCloth : ClothTints[index];
+        /// <summary>The tint of what has no dyed texture (shoes and hats of the dyed outfits too).</summary>
+        private static Color ClothTint(int index) => index == DyeTint + Soaked ? SoakedCloth : ClothTints[index % DyeTint % ClothTints.Length];
+
+        /// <summary>A suit's texture in one of the dyes, or null where there is none.</summary>
+        private static Texture2D Dyed(Part part, int tint)
+        {
+            const string plain = "_diffuse";
+            if (tint < DyeTint || part.kind != "cloth" || !part.albedo.EndsWith(plain, StringComparison.Ordinal) || part.albedo.IndexOf("suit", StringComparison.Ordinal) < 0) return null;
+            return Resources.Load<Texture2D>(Folder + part.albedo.Substring(0, part.albedo.Length - plain.Length) + "_" + Dyes[tint - DyeTint]);
+        }
+
+        /// <summary>Loads the infected's clothes in every dye, so none is read from the disk when one of them comes into view.</summary>
+        private static void PreloadDyes()
+        {
+            foreach (string[] set in new[] { InfectedMale, InfectedFemale, SurvivorsMale, SurvivorsFemale })
+                foreach (string name in set)
+                {
+                    Manifest m = name.StartsWith("survivor", StringComparison.Ordinal) ? null : Load(name);
+                    if (m == null) continue;
+                    foreach (Part p in m.parts)
+                        for (int d = 0; d < (p.kind == "cloth" ? Dyes.Length : 1); d++) MaterialFor(p, true, DyeTint + d);
+                }
+        }
 
         /// <summary>Gives the parts of an existing instance the shared materials of another tint.</summary>
         public static void Retint(List<Renderer> renderers, string model, bool infected, int tint)

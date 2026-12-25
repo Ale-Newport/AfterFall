@@ -1,4 +1,11 @@
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using Afterfall.Presentation.Art;
 using UnityEngine;
+using UnityEngine.Rendering;
+#if AFTERFALL_URP
+using UnityEngine.Rendering.Universal;
+#endif
 
 namespace Afterfall.Presentation
 {
@@ -11,34 +18,41 @@ namespace Afterfall.Presentation
     }
 
     /// <summary>
-    /// Blood of blows and shots: drops that fly off and fall, splats on the ground and walls behind the body, and a pool that
-    /// spreads under one that stays down. All of it is two meshes with one material, filled again and again: the oldest splat
-    /// makes room for the newest. It dries dark, rain washes it off, and it is not saved. The object hangs under the world, so
-    /// it moves with the floating origin.
+    /// Blood of blows and shots: drops that fly off and fall, a splash on the ground and on a wall behind the body, and a pool
+    /// that spreads under one that stays down. All of it is one mesh with one material (the Blood shader lays it over whatever
+    /// is drawn there), filled again and again: the oldest splash makes room for the newest, and blood that falls where there
+    /// is some already feeds that instead of lying on top. It browns as it dries, rain washes it off, and it is not saved. The
+    /// object hangs under the world, so it moves with the floating origin.
     /// </summary>
     public sealed class BloodEffects : MonoBehaviour
     {
-        private const int Splats = 128, Drops = 96;
-        private const int Rim = 14, Specks = 3, SplatVertices = 1 + Rim + Specks * 4, SplatIndices = (Rim + Specks * 2) * 3;
-        private const int DropVertices = 6, DropIndices = 24;
+        private const int Stains = 128, Drops = 96, BoxIndices = 36, DropIndices = 6;
+        private const int FirstDrop = Stains * 8, Vertices = FirstDrop + Drops * 4;
 
-        /// <summary>Metres off the surface, seconds to dry, seconds a pool takes to spread, seconds heavy rain takes to wash a splat off.</summary>
-        private const float Lift = 0.012f, DrySeconds = 150f, SpreadSeconds = 6f, WashSeconds = 70f;
+        /// <summary>Seconds to dry, seconds a pool takes to spread, seconds heavy rain takes to wash a stain off.</summary>
+        private const float DrySeconds = 170f, SpreadSeconds = 16f, WashSeconds = 70f;
 
-        /// <summary>Beyond this many metres nobody looks at a splat; it makes room.</summary>
+        /// <summary>
+        /// Metres: a splash (its cell of the sheet, of which it fills four fifths), a pool likewise, how near two splashes are
+        /// one, and how far a pool swallows what falls beside it.
+        /// </summary>
+        private const float SplashMin = 0.15f, SplashMax = 0.42f, PoolCell = 1.16f, Together = 0.16f, Crowd = 0.5f;
+
+        /// <summary>No more stains than this within the distance above; the rest feeds them.</summary>
+        private const int CrowdLimit = 4;
+
+        /// <summary>Beyond this many metres nobody looks at a stain; it makes room.</summary>
         private const float Reach = 120f, SeenFrom = 70f;
 
         private const float Gravity = 9.8f, Step = 0.25f;
 
-        // Linear colours: wet and dry.
-        private static readonly Color Wet = new Color(0.17f, 0.006f, 0.005f, 1f), Dry = new Color(0.045f, 0.009f, 0.006f, 1f);
-
-        private struct Splat
+        private struct Stain
         {
             public bool Used, Open, Pool;
             public Vector3 At, Normal, Along;
-            public float Size, Grown, Age, Left;
-            public uint Shape;
+            /// <summary>Half the cell in metres, along and across; how far spread (a pool), seconds old, share not washed off.</summary>
+            public float Length, Width, Grown, Age, Left;
+            public int Cell;
         }
 
         private struct Drop
@@ -48,19 +62,29 @@ namespace Afterfall.Presentation
             public bool Stains;
         }
 
+        /// <summary>One corner, as the shader reads it (see AfterfallBlood.shader).</summary>
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Corner
+        {
+            public Vector3 At;
+            public Vector4 Middle, Along, Normal, Kind;
+        }
+
         private GameController _gc;
-        private Mesh _splatMesh, _dropMesh;
-        private GameObject _splatObject, _dropObject;
-        private readonly Splat[] _splats = new Splat[Splats];
-        private readonly Vector3[] _splatAt = new Vector3[Splats * SplatVertices], _splatNormals = new Vector3[Splats * SplatVertices];
-        private readonly Color[] _splatColours = new Color[Splats * SplatVertices];
+        private Mesh _mesh;
+        private Material _material;
+        private Texture2D _shapes;
+        private Task<byte[]> _sheet;
+        private GameObject _shown;
+        private readonly Stain[] _stains = new Stain[Stains];
         private readonly Drop[] _drops = new Drop[Drops];
-        private readonly Vector3[] _dropAt = new Vector3[Drops * DropVertices], _dropNormals = new Vector3[Drops * DropVertices];
-        private int _next, _used, _flying, _nextDrop, _check;
+        private readonly Corner[] _corners = new Corner[Vertices];
+        private int _used, _flying, _nextDrop, _check, _born;
+        private readonly int[] _birth = new int[Stains];
         private float _stepAt;
         private bool _stale;
 
-        /// <summary>Splats and pools on show, and drops in the air (the tour checks them).</summary>
+        /// <summary>Splashes and pools on show, and drops in the air (the tour checks them).</summary>
         public int SplatsShown => _used;
 
         public int DropsFlying => _flying;
@@ -77,65 +101,75 @@ namespace Afterfall.Presentation
 
         private void Build()
         {
-            Material wet = MaterialLibrary.Lit(Color.white, 0.72f);
-            var indices = new int[Splats * SplatIndices];
-            int n = 0;
-            for (int s = 0; s < Splats; s++)
+            var asset = Resources.Load<Material>("Materials/AfterfallBlood");
+            if (asset == null)
             {
-                int v = s * SplatVertices;
-                for (int i = 0; i < Rim; i++)
-                {
-                    indices[n++] = v;
-                    indices[n++] = v + 1 + i;
-                    indices[n++] = v + 1 + (i + 1) % Rim;
-                }
-                for (int k = 0; k < Specks; k++)
-                {
-                    int q = v + 1 + Rim + k * 4;
-                    indices[n++] = q;
-                    indices[n++] = q + 1;
-                    indices[n++] = q + 2;
-                    indices[n++] = q;
-                    indices[n++] = q + 2;
-                    indices[n++] = q + 3;
-                }
+                Debug.LogError("[Afterfall] The blood material is missing.");
+                enabled = false;
+                return;
             }
-            _splatMesh = Dynamic("Blood splats", _splatAt, _splatNormals, _splatColours, indices);
-            _splatObject = Part("Splats", _splatMesh, wet);
+            _material = new Material(asset) { name = "Blood" };
+            if (!HasDepth())
+            {
+                _material.SetFloat("_Flat", 1f);
+                _material.SetFloat("_DepthTest", (float)CompareFunction.LessEqual);
+            }
+            _sheet = Task.Run(BloodAtlas.Generate);
 
-            // Eight faces of a small stretched octahedron.
-            int[] faces = { 2, 0, 4, 1, 2, 4, 3, 1, 4, 0, 3, 4, 0, 2, 5, 2, 1, 5, 1, 3, 5, 3, 0, 5 };
-            var dropIndices = new int[Drops * DropIndices];
+            // The six sides of a box, outsides outward; a drop is the underside alone, which is the side the shader draws.
+            int[] box = { 0, 1, 3, 0, 3, 2, 4, 7, 5, 4, 6, 7, 0, 4, 5, 0, 5, 1, 2, 3, 7, 2, 7, 6, 0, 2, 6, 0, 6, 4, 1, 5, 7, 1, 7, 3 };
+            for (int i = 0; i < BoxIndices; i += 3) Outward(box, i);
+            var indices = new int[Stains * BoxIndices + Drops * DropIndices];
+            int n = 0;
+            for (int s = 0; s < Stains; s++)
+                for (int i = 0; i < BoxIndices; i++) indices[n++] = s * 8 + box[i];
             for (int d = 0; d < Drops; d++)
-                for (int i = 0; i < DropIndices; i++) dropIndices[d * DropIndices + i] = d * DropVertices + faces[i];
-            var red = new Color[_dropAt.Length];
-            for (int i = 0; i < red.Length; i++) red[i] = Wet * 1.3f;
-            _dropMesh = Dynamic("Blood drops", _dropAt, _dropNormals, red, dropIndices);
-            _dropObject = Part("Drops", _dropMesh, wet);
+                for (int i = 0; i < DropIndices; i++) indices[n++] = FirstDrop + d * 4 + box[i];
+            for (int v = 0; v < Vertices; v++)
+            {
+                int c = v < FirstDrop ? v & 7 : (v - FirstDrop) & 3;
+                _corners[v].At = CornerOf(c);
+            }
+
+            _mesh = new Mesh { name = "Blood" };
+            _mesh.MarkDynamic();
+            _mesh.SetVertexBufferParams(Vertices, new VertexAttributeDescriptor(VertexAttribute.Position), new VertexAttributeDescriptor(VertexAttribute.TexCoord0, VertexAttributeFormat.Float32, 4),
+                new VertexAttributeDescriptor(VertexAttribute.TexCoord1, VertexAttributeFormat.Float32, 4), new VertexAttributeDescriptor(VertexAttribute.TexCoord2, VertexAttributeFormat.Float32, 4),
+                new VertexAttributeDescriptor(VertexAttribute.TexCoord3, VertexAttributeFormat.Float32, 4));
+            _mesh.SetVertexBufferData(_corners, 0, 0, Vertices, 0, Quiet);
+            _mesh.SetIndices(indices, MeshTopology.Triangles, 0, false);
+            _shown = Shapes.Mesh(transform, "Stains and drops", _mesh, _material, Vector3.zero, null, false);
+            var r = _shown.GetComponent<MeshRenderer>();
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.motionVectorGenerationMode = MotionVectorGenerationMode.Camera;
+            _shown.SetActive(false);
         }
 
-        private static Mesh Dynamic(string name, Vector3[] at, Vector3[] normals, Color[] colours, int[] indices)
+        private const MeshUpdateFlags Quiet = MeshUpdateFlags.DontRecalculateBounds | MeshUpdateFlags.DontValidateIndices | MeshUpdateFlags.DontNotifyMeshUsers | MeshUpdateFlags.DontResetBoneBounds;
+
+        private static Vector3 CornerOf(int c) => new Vector3((c & 1) * 2 - 1, (c >> 1 & 1) * 2 - 1, (c >> 2) * 2 - 1);
+
+        private static void Outward(int[] box, int i)
         {
-            var m = new Mesh { name = name };
-            m.MarkDynamic();
-            m.SetVertices(at);
-            m.SetNormals(normals);
-            m.SetColors(colours);
-            m.SetIndices(indices, MeshTopology.Triangles, 0, false);
-            return m;
+            Vector3 a = CornerOf(box[i]), b = CornerOf(box[i + 1]), c = CornerOf(box[i + 2]);
+            if (Vector3.Dot(Vector3.Cross(b - a, c - a), a + b + c) >= 0f) return;
+            (box[i + 1], box[i + 2]) = (box[i + 2], box[i + 1]);
         }
 
-        private GameObject Part(string name, Mesh mesh, Material material)
+        private static bool HasDepth()
         {
-            GameObject go = Shapes.Mesh(transform, name, mesh, material, Vector3.zero, null, false);
-            go.SetActive(false);
-            return go;
+#if AFTERFALL_URP
+            return UniversalRenderPipeline.asset != null && UniversalRenderPipeline.asset.supportsCameraDepthTexture;
+#else
+            return false;
+#endif
         }
 
         private void OnDestroy()
         {
-            Destroy(_splatMesh);
-            Destroy(_dropMesh);
+            Destroy(_mesh);
+            Destroy(_material);
+            Destroy(_shapes);
         }
 
         // ------------------------------------------------------------------ making it
@@ -152,16 +186,17 @@ namespace Afterfall.Presentation
                 WorldEffects.Impact(at, _gc.CameraRig.ViewTransform.position, 0.05f);
                 return;
             }
-            if (strength <= 0f || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
+            if (strength <= 0f || _mesh == null || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
             if (gore == Gore.Reduced) strength *= 0.4f;
+            strength = Mathf.Min(strength, 1.2f);
             Settle();
             Vector3 way = direction.sqrMagnitude > 1e-4f ? direction.normalized : Vector3.up;
             Vector3 flat = new Vector3(way.x, 0f, way.z);
-            Vector3 behind = at + flat * Random.Range(0.35f, 0.9f);
+            Vector3 behind = at + flat * Random.Range(0.3f, 0.8f);
             bool ground = Physics.Raycast(behind + Vector3.up * 0.2f, Vector3.down, out RaycastHit floor, 4f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
             float floorAt = ground ? floor.point.y : at.y - 2f;
 
-            int count = Mathf.RoundToInt(Mathf.Lerp(3f, 18f, Mathf.Clamp01(strength)));
+            int count = Mathf.RoundToInt(Mathf.Lerp(4f, 20f, Mathf.Clamp01(strength)));
             for (int i = 0; i < count; i++)
             {
                 ref Drop d = ref _drops[_nextDrop];
@@ -169,27 +204,48 @@ namespace Afterfall.Presentation
                 if (d.Left <= 0f) _flying++;
                 d.At = transform.InverseTransformPoint(at + Random.insideUnitSphere * 0.06f);
                 d.Velocity = way * Random.Range(0.6f, 3.6f) + Vector3.up * Random.Range(-0.2f, 2.2f) + Random.insideUnitSphere * 1.1f;
-                d.Size = Random.Range(0.006f, 0.016f) * Mathf.Lerp(0.8f, 1.3f, strength);
+                // Many fine ones and a few heavy.
+                float big = Random.value;
+                d.Size = Mathf.Lerp(0.0035f, 0.0115f, big * big) * Mathf.Lerp(0.85f, 1.2f, strength);
                 d.Floor = transform.InverseTransformPoint(new Vector3(0f, floorAt, 0f)).y;
                 d.Left = 1.4f;
                 d.Stains = ground && i % 4 == 0;
             }
-            if (ground) Stain(floor, flat, Random.Range(0.09f, 0.2f) * Mathf.Lerp(0.7f, 1.5f, strength), false);
-            if (Physics.Raycast(at, way, out RaycastHit wall, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore) && Mathf.Abs(wall.normal.y) < 0.6f)
-                Stain(wall, Vector3.down, Random.Range(0.12f, 0.24f) * Mathf.Lerp(0.7f, 1.5f, strength) * Mathf.Lerp(1f, 0.6f, wall.distance / 2.5f), false);
+            float size = Mathf.Lerp(SplashMin, SplashMax, Mathf.Clamp01(strength * Random.Range(0.55f, 1f)));
+            if (ground) Splash(floor, flat, size, strength > 0.5f || Random.value < 0.4f ? BloodAtlas.Splash : BloodAtlas.Spray);
+            if (Physics.Raycast(at, way, out RaycastHit wall, 2f, Layers.SolidMask, QueryTriggerInteraction.Ignore) && Mathf.Abs(wall.normal.y) < 0.6f)
+                Splash(wall, Vector3.down, size * Mathf.Lerp(1.1f, 0.6f, wall.distance * 0.5f), wall.distance < 1.1f && strength > 0.45f ? BloodAtlas.Run : BloodAtlas.Spray);
         }
 
         /// <summary>A pool that spreads under a body lying at <paramref name="at"/>.</summary>
         public void Pool(Vector3 at)
         {
             Gore gore = _gc.Settings.Gore;
-            if (gore == Gore.Off || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
-            if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) return;
+            if (gore == Gore.Off || _mesh == null || (at - _gc.CameraRig.ViewTransform.position).sqrMagnitude > SeenFrom * SeenFrom) return;
+            if (!Physics.Raycast(at + Vector3.up * 0.5f, Vector3.down, out RaycastHit floor, 2.5f, Layers.SolidMask, QueryTriggerInteraction.Ignore) || !Takes(floor.collider)) return;
             Settle();
-            Stain(floor, Random.onUnitSphere, gore == Gore.Full ? Random.Range(0.4f, 0.5f) : 0.2f, true);
+            Vector3 local = transform.InverseTransformPoint(floor.point);
+            float cell = gore == Gore.Full ? Random.Range(0.78f, 1f) * PoolCell : 0.45f;
+            for (int i = 0; i < Stains; i++)
+            {
+                ref Stain p = ref _stains[i];
+                if (!p.Used || !p.Pool || (p.At - local).sqrMagnitude > 0.3f) continue;
+                // It already lies in one: that is fed, and does not spread past its measure.
+                p.Age = Mathf.Min(p.Age, DrySeconds * 0.1f);
+                p.Grown = Mathf.Min(p.Grown, 0.8f);
+                Show(i);
+                return;
+            }
+            // On a slope it runs down; on the level it lies any way round.
+            Vector3 down = Vector3.ProjectOnPlane(Vector3.down, floor.normal);
+            bool slope = down.sqrMagnitude > 0.01f;
+            int made = Lay(floor, slope ? down : Random.onUnitSphere, cell, slope ? cell * 0.74f : cell * Random.Range(0.8f, 1f), BloodAtlas.Pool + Random.Range(0, BloodAtlas.Pools));
+            _stains[made].Pool = true;
+            _stains[made].Grown = 0.06f;
+            Show(made);
         }
 
-        /// <summary>With nothing on show the object comes to where the fight is: far from the world's own origin a splat has no millimetres.</summary>
+        /// <summary>With nothing on show the object comes to where the fight is: far from the world's own origin a stain has no millimetres.</summary>
         private void Settle()
         {
             if (_used == 0 && _flying == 0) transform.position = Vector3.zero;
@@ -202,26 +258,67 @@ namespace Afterfall.Presentation
             return (layer == Layers.Terrain || layer == Layers.Structure || layer == Layers.Prop || layer == 0) && c.attachedRigidbody == null;
         }
 
-        private void Stain(RaycastHit on, Vector3 along, float size, bool pool)
+        /// <summary>A splash of <paramref name="size"/> metres, unless there is blood enough there: then that takes it in.</summary>
+        private void Splash(RaycastHit on, Vector3 along, float size, int kind)
         {
             if (!Takes(on.collider)) return;
-            ref Splat s = ref _splats[_next];
-            _next = (_next + 1) % Splats;
+            Vector3 at = transform.InverseTransformPoint(on.point);
+            int near = 0, nearest = -1;
+            float best = Crowd * Crowd;
+            for (int i = 0; i < Stains; i++)
+            {
+                ref Stain s = ref _stains[i];
+                if (!s.Used || Vector3.Dot(s.Normal, on.normal) < 0.7f) continue;
+                float d = (s.At - at).sqrMagnitude;
+                if (s.Pool && d < s.Length * s.Length * 0.5f) return;
+                if (s.Pool || d > Crowd * Crowd) continue;
+                near++;
+                if (d >= best) continue;
+                best = d;
+                nearest = i;
+            }
+            if (nearest >= 0 && (best < Together * Together || near >= CrowdLimit))
+            {
+                ref Stain s = ref _stains[nearest];
+                float grow = Mathf.Min(1.12f, SplashMax * 0.5f / Mathf.Max(s.Length, s.Width));
+                if (grow > 1f)
+                {
+                    s.Length *= grow;
+                    s.Width *= grow;
+                }
+                s.Age = Mathf.Min(s.Age, DrySeconds * 0.05f);
+                s.Left = 1f;
+                Show(nearest);
+                return;
+            }
+            int count = kind == BloodAtlas.Splash ? BloodAtlas.Splashes : kind == BloodAtlas.Spray ? BloodAtlas.Sprays : kind == BloodAtlas.Run ? BloodAtlas.Runs : BloodAtlas.Drips;
+            Show(Lay(on, along, size, size * Random.Range(0.8f, 1.05f), kind + Random.Range(0, count)));
+        }
+
+        private int Lay(RaycastHit on, Vector3 along, float length, float width, int cell)
+        {
+            // A free place, or the oldest.
+            int slot = 0;
+            for (int i = 0; i < Stains; i++)
+            {
+                if (!_stains[i].Used)
+                {
+                    slot = i;
+                    break;
+                }
+                if (_birth[i] < _birth[slot]) slot = i;
+            }
+            ref Stain s = ref _stains[slot];
             if (!s.Used) _used++;
-            s.Used = true;
-            s.Pool = pool;
-            s.At = transform.InverseTransformPoint(on.point);
-            s.Normal = on.normal;
+            _birth[slot] = ++_born;
             Vector3 lies = Vector3.ProjectOnPlane(along, on.normal);
-            s.Along = lies.sqrMagnitude > 1e-4f ? lies.normalized : Vector3.Cross(on.normal, Mathf.Abs(on.normal.x) < 0.8f ? Vector3.right : Vector3.forward).normalized;
-            s.Size = size;
-            s.Grown = pool ? 0.3f : 1f;
-            s.Age = 0f;
-            s.Left = 1f;
-            s.Shape = (uint)Random.Range(1, int.MaxValue);
-            s.Open = !Physics.Raycast(on.point + on.normal * 0.1f, Vector3.up, 30f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
-            WriteSplat(_next == 0 ? Splats - 1 : _next - 1);
-            _stale = true;
+            s = new Stain
+            {
+                Used = true, At = transform.InverseTransformPoint(on.point), Normal = on.normal, Length = length * 0.5f, Width = width * 0.5f, Grown = 1f, Left = 1f, Cell = cell,
+                Along = lies.sqrMagnitude > 1e-4f ? lies.normalized : Vector3.Cross(on.normal, Mathf.Abs(on.normal.x) < 0.8f ? Vector3.right : Vector3.forward).normalized,
+                Open = !Physics.Raycast(on.point + on.normal * 0.1f, Vector3.up, 30f, Layers.SolidMask, QueryTriggerInteraction.Ignore)
+            };
+            return slot;
         }
 
         // ------------------------------------------------------------------ keeping it
@@ -229,31 +326,63 @@ namespace Afterfall.Presentation
         private void Update()
         {
             if (_gc == null || _gc.Session == null) return;
+            if (_sheet != null && _sheet.IsCompleted) Dress();
             if (_gc.Settings.Gore == Gore.Off && _used > 0) WipeAll();
-            if (_flying > 0) MoveDrops(Mathf.Min(Time.deltaTime, 0.05f));
+            bool fly = _flying > 0;
+            if (fly) MoveDrops(Mathf.Min(Time.deltaTime, 0.05f));
             if (_used > 0)
             {
                 CheckOne();
                 if (Time.time >= _stepAt)
                 {
                     _stepAt = Time.time + Step;
-                    AgeSplats(Step);
+                    Weather(Step);
                 }
             }
-            if (!_stale) return;
+            if (!_stale && !fly) return;
+            if (_stale) _mesh.SetVertexBufferData(_corners, 0, 0, FirstDrop, 0, Quiet);
+            if (fly) _mesh.SetVertexBufferData(_corners, FirstDrop, FirstDrop, Drops * 4, 0, Quiet);
             _stale = false;
-            _splatMesh.SetVertices(_splatAt);
-            _splatMesh.SetNormals(_splatNormals);
-            _splatMesh.SetColors(_splatColours);
-            _splatMesh.RecalculateBounds();
-            _splatObject.SetActive(_used > 0);
+            Bound();
+            _shown.SetActive((_used > 0 || _flying > 0) && _sheet == null);
         }
 
-        /// <summary>One splat a frame: gone when the player has gone far, or when the wall, floor or door it was on has.</summary>
+        private void Dress()
+        {
+            if (_sheet.IsFaulted) Debug.LogException(_sheet.Exception);
+            else
+            {
+                _shapes = new Texture2D(BloodAtlas.Size, BloodAtlas.Size, TextureFormat.RGBA32, true, true) { name = "Blood shapes", wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Trilinear };
+                _shapes.SetPixelData(_sheet.Result, 0);
+                _shapes.Apply(true, true);
+                _material.SetTexture("_Shapes", _shapes);
+            }
+            _sheet = null;
+            _stale = true;
+        }
+
+        private void Bound()
+        {
+            bool any = false;
+            var b = new Bounds();
+            for (int i = 0; i < Stains + Drops; i++)
+            {
+                bool stain = i < Stains;
+                if (stain ? !_stains[i].Used : _drops[i - Stains].Left <= 0f) continue;
+                Vector3 at = stain ? _stains[i].At : _drops[i - Stains].At;
+                if (any) b.Encapsulate(at);
+                else b = new Bounds(at, Vector3.zero);
+                any = true;
+            }
+            b.Expand(2f);
+            _mesh.bounds = b;
+        }
+
+        /// <summary>One stain a frame: gone when the player has gone far, or when the wall, floor or door it was on has.</summary>
         private void CheckOne()
         {
-            _check = (_check + 1) % Splats;
-            ref Splat s = ref _splats[_check];
+            _check = (_check + 1) % Stains;
+            ref Stain s = ref _stains[_check];
             if (!s.Used) return;
             Vector3 at = transform.TransformPoint(s.At);
             if ((at - _gc.Player.transform.position).sqrMagnitude < Reach * Reach &&
@@ -264,102 +393,61 @@ namespace Afterfall.Presentation
         /// <summary>Turned off in the settings: what is there goes at once.</summary>
         private void WipeAll()
         {
-            for (int i = 0; i < Splats; i++)
-                if (_splats[i].Used) Remove(i);
+            for (int i = 0; i < Stains; i++)
+                if (_stains[i].Used) Remove(i);
         }
 
         private void Remove(int i)
         {
-            _splats[i].Used = false;
+            _stains[i].Used = false;
             _used--;
-            int v = i * SplatVertices;
-            for (int k = 0; k < SplatVertices; k++) _splatAt[v + k] = Vector3.zero;
+            for (int k = 0; k < 8; k++) _corners[i * 8 + k].Middle = _corners[i * 8 + k].Along = Vector4.zero;
             _stale = true;
         }
 
-        private void AgeSplats(float dt)
+        private void Weather(float dt)
         {
             float rain = _gc.Session.WeatherNow.Rain;
-            for (int i = 0; i < Splats; i++)
+            for (int i = 0; i < Stains; i++)
             {
-                ref Splat s = ref _splats[i];
+                ref Stain s = ref _stains[i];
                 if (!s.Used) continue;
-                bool changed = false;
-                if (s.Pool && s.Grown < 1f)
-                {
-                    s.Grown = Mathf.Min(1f, s.Grown + 0.7f * dt / SpreadSeconds);
-                    changed = true;
-                }
-                if (s.Age < DrySeconds)
-                {
-                    // Every few steps is often enough to see it darken.
-                    float before = s.Age;
-                    s.Age += dt;
-                    changed |= Mathf.FloorToInt(before / 5f) != Mathf.FloorToInt(s.Age / 5f);
-                }
                 if (s.Open && rain > 0.05f)
                 {
                     s.Left -= rain * dt / WashSeconds;
-                    if (s.Left <= 0.1f)
+                    if (s.Left <= 0.05f)
                     {
                         Remove(i);
                         continue;
                     }
-                    changed = true;
                 }
-                if (!changed) continue;
-                WriteSplat(i);
-                _stale = true;
+                else if (s.Age >= DrySeconds && s.Grown >= 1f) continue;
+                // It wells up quickly and creeps the last of the way.
+                if (s.Pool) s.Grown = Mathf.Min(1f, s.Grown + (1.25f - s.Grown) * 1.7f * dt / SpreadSeconds);
+                s.Age += dt;
+                Show(i);
             }
         }
 
-        /// <summary>The corners of one splat: a wobbly blob with a few long fingers, thicker in the middle, and specks thrown past it.</summary>
-        private void WriteSplat(int index)
+        private void Show(int index)
         {
-            ref Splat s = ref _splats[index];
-            uint seed = s.Shape;
-            float Roll()
+            ref Stain s = ref _stains[index];
+            // A pool spreads by lowering the limit at which its shape ends; drying pulls every rim in a little.
+            float spread = s.Pool ? Mathf.Lerp(0.5f, 1f, s.Grown) : 1f, dry = Mathf.Clamp01(s.Age / DrySeconds);
+            float limit = (s.Pool ? Mathf.Lerp(0.8f, 0.5f, s.Grown) : 0.5f) + (1f - s.Left) * 0.25f;
+            float deep = s.Pool ? 0.13f : 0.09f;
+            var middle = new Vector4(s.At.x, s.At.y, s.At.z, s.Length * spread);
+            var along = new Vector4(s.Along.x, s.Along.y, s.Along.z, s.Width * spread);
+            var normal = new Vector4(s.Normal.x, s.Normal.y, s.Normal.z, deep);
+            var kind = new Vector4(s.Cell, limit, Mathf.Sqrt(dry), Mathf.Clamp01(s.Left * 1.5f));
+            for (int k = index * 8, end = k + 8; k < end; k++)
             {
-                seed ^= seed << 13;
-                seed ^= seed >> 17;
-                seed ^= seed << 5;
-                return (seed & 0xffff) / 65535f;
+                _corners[k].Middle = middle;
+                _corners[k].Along = along;
+                _corners[k].Normal = normal;
+                _corners[k].Kind = kind;
             }
-
-            Vector3 across = Vector3.Cross(s.Normal, s.Along);
-            float size = s.Size * s.Grown * Mathf.Sqrt(s.Left);
-            Color colour = Color.Lerp(Wet, Dry, Mathf.Sqrt(Mathf.Clamp01(s.Age / DrySeconds)));
-            // Washed out it goes pale before it goes.
-            colour = Color.Lerp(new Color(0.12f, 0.06f, 0.05f, 1f), colour, Mathf.Clamp01(s.Left * 1.6f));
-            int v = index * SplatVertices;
-            Vector3 flat = s.At + s.Normal * Lift;
-            Put(v, flat + s.Normal * (s.Pool ? 0.006f : 0.004f), s.Normal, colour);
-            for (int i = 0; i < Rim; i++)
-            {
-                float a = (i + Roll() * 0.6f) * Mathf.PI * 2f / Rim, r = 0.75f + 0.3f * Roll();
-                bool finger = !s.Pool && Roll() > 0.72f;
-                Vector3 d = s.Along * Mathf.Cos(a) + across * Mathf.Sin(a);
-                // Fingers run the way the blood flew.
-                if (finger) r += 0.5f + 0.7f * Mathf.Max(0f, Mathf.Cos(a));
-                Put(v + 1 + i, flat + d * (size * r), (s.Normal + d * 0.35f).normalized, colour);
-            }
-            for (int k = 0; k < Specks; k++)
-            {
-                float a = (Roll() - 0.5f) * 1.8f, far = 1.4f + Roll() * 1.4f, w = s.Pool ? 0f : (0.07f + 0.1f * Roll()) * size;
-                Vector3 c = flat + (s.Along * Mathf.Cos(a) + across * Mathf.Sin(a)) * (size * far);
-                int q = v + 1 + Rim + k * 4;
-                Put(q, c + s.Along * (w * 1.6f), s.Normal, colour);
-                Put(q + 1, c + across * w, s.Normal, colour);
-                Put(q + 2, c - s.Along * (w * 1.6f), s.Normal, colour);
-                Put(q + 3, c - across * w, s.Normal, colour);
-            }
-        }
-
-        private void Put(int i, Vector3 at, Vector3 normal, Color colour)
-        {
-            _splatAt[i] = at;
-            _splatNormals[i] = normal;
-            _splatColours[i] = colour;
+            _stale = true;
         }
 
         private void MoveDrops(float dt)
@@ -371,35 +459,28 @@ namespace Afterfall.Presentation
                 d.Left -= dt;
                 d.Velocity.y -= Gravity * dt;
                 d.At += d.Velocity * dt;
-                int v = i * DropVertices;
+                int v = FirstDrop + i * 4;
                 if (d.Left <= 0f || d.At.y <= d.Floor)
                 {
                     if (d.Stains && d.Left > 0f && Physics.Raycast(transform.TransformPoint(d.At) + Vector3.up * 0.3f, Vector3.down, out RaycastHit floor, 0.8f, Layers.SolidMask, QueryTriggerInteraction.Ignore))
-                        Stain(floor, d.Velocity, d.Size * Random.Range(1.6f, 3f), false);
+                        Splash(floor, d.Velocity, Mathf.Clamp(d.Size * 13f, 0.05f, 0.14f), BloodAtlas.Drip);
                     d.Left = 0f;
                     _flying--;
-                    for (int k = 0; k < DropVertices; k++) _dropAt[v + k] = Vector3.zero;
+                    for (int k = 0; k < 4; k++) _corners[v + k].Middle = _corners[v + k].Along = Vector4.zero;
                     continue;
                 }
-                // Stretched along its way.
-                Vector3 along = d.Velocity.normalized, side = Vector3.Cross(along, Mathf.Abs(along.y) < 0.9f ? Vector3.up : Vector3.right).normalized, up = Vector3.Cross(side, along);
-                Corner(v, d.At, side, d.Size);
-                Corner(v + 1, d.At, -side, d.Size);
-                Corner(v + 2, d.At, up, d.Size);
-                Corner(v + 3, d.At, -up, d.Size);
-                Corner(v + 4, d.At, along, d.Size * 2.2f);
-                Corner(v + 5, d.At, -along, d.Size * 3f);
+                float speed = d.Velocity.magnitude;
+                Vector3 way = d.Velocity / Mathf.Max(speed, 0.01f);
+                var middle = new Vector4(d.At.x, d.At.y, d.At.z, d.Size * (1.1f + speed * 0.42f));
+                var along = new Vector4(way.x, way.y, way.z, d.Size);
+                for (int k = 0; k < 4; k++)
+                {
+                    _corners[v + k].Middle = middle;
+                    _corners[v + k].Along = along;
+                    _corners[v + k].Normal = Vector4.zero;
+                    _corners[v + k].Kind = new Vector4(0f, 0f, 0f, 1f);
+                }
             }
-            _dropMesh.SetVertices(_dropAt);
-            _dropMesh.SetNormals(_dropNormals);
-            _dropMesh.RecalculateBounds();
-            _dropObject.SetActive(_flying > 0);
-        }
-
-        private void Corner(int i, Vector3 at, Vector3 outward, float r)
-        {
-            _dropAt[i] = at + outward * r;
-            _dropNormals[i] = outward;
         }
     }
 }

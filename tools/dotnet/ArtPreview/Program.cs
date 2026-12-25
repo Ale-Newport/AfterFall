@@ -9,6 +9,7 @@
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- items <outdir> [filter: parts of shape or item ids, comma-separated, or family:<name>]
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- catalog <outdir>
 //   dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir> [seed]
+//   dotnet run -c Release --project tools/dotnet/ArtPreview -- blood <outdir>
 //
 // textures: for every Surface declared in the Art sources, <key>_lit.png (2x2 tiles, lit, mid-grey tint: check
 //           seams and relief), <key>_albedo.png and <key>_normal.png.
@@ -19,6 +20,7 @@
 // catalog:  item_visuals.json (per item: shape, stand-in or not, the shape it awaits, triangle count, problems) for
 //           the coverage report; exits 1 if a registered shape builds a malformed model or an empty icon.
 // street-surface: the sheet of road paint, kerbs, repairs and litter, and Northbridge's streets seen from above.
+// blood:    the sheet of splashes, runs, pools and drops, as it looks fresh, dry and with the pools only begun.
 using Afterfall.Domain.World;
 using System;
 using System.Collections.Generic;
@@ -39,13 +41,14 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|street-surface|blood|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
         string filter = args.Length > 2 ? args[2] : null;
         Directory.CreateDirectory(outDir);
         if (mode == "street-surface") return StreetPreview.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
+        if (mode == "blood") return Blood(outDir);
         if (mode == "streets") return StreetSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter));
         if (mode == "coast" || mode == "northbridge" || mode == "hillside") return CoastSurvey.Write(outDir, filter == null ? 20261107 : int.Parse(filter), mode != "coast", mode == "hillside");
         if (mode == "plan-cost") return PlanCost.Write(outDir);
@@ -72,6 +75,26 @@ internal static class Program
         }
         if (mode == "catalog") return Catalog(outDir);
         Console.WriteLine("Wrote previews to " + outDir);
+        return 0;
+    }
+
+    private static int Blood(string outDir)
+    {
+        byte[] sheet = BloodAtlas.Generate();
+        const int n = BloodAtlas.Size;
+        foreach ((string name, float limit, float dry) in new[] { ("fresh", 0.5f, 0f), ("dry", 0.5f, 1f), ("begun", 0.82f, 0f) })
+        {
+            var image = new byte[n * n * 4];
+            for (int i = 0; i < n * n; i++)
+            {
+                float inside = sheet[i * 4 + 3] / 255f, thick = sheet[i * 4 + 2] / 255f, light = 0.75f + 0.9f * (sheet[i * 4] / 255f - 0.5f) + 0.9f * (sheet[i * 4 + 1] / 255f - 0.5f);
+                float a = Math.Clamp((inside - limit) / 0.06f + 0.5f, 0f, 1f) * (0.72f + 0.25f * thick);
+                float r = 0.42f - 0.2f * thick - 0.12f * dry, g = 0.05f + 0.05f * dry, b = 0.04f + 0.02f * dry;
+                for (int c = 0; c < 3; c++) image[i * 4 + c] = (byte)(255f * Math.Clamp((c == 0 ? r : c == 1 ? g : b) * light * a + (0.46f - 0.02f * c) * (1f - a), 0f, 1f));
+                image[i * 4 + 3] = 255;
+            }
+            Png.Write(Path.Combine(outDir, "blood_" + name + ".png"), n, n, image);
+        }
         return 0;
     }
 

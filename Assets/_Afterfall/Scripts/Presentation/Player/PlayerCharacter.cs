@@ -169,7 +169,8 @@ namespace Afterfall.Presentation
             float walk = Vehicle != null ? 0f :
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
                 action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
-                action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) : 0f;
+                action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) :
+                action == BodyAction.Stomp ? PlanApproach(target, StompStandOff) : 0f;
             if (walk > 0f)
             {
                 _pendingAct = action;
@@ -191,6 +192,9 @@ namespace Afterfall.Presentation
 
         /// <summary>How far behind an infected's middle the survivor stands to take it down (the two bodies touch).</summary>
         private const float TakedownStandOff = 0.74f;
+
+        /// <summary>How far from one lying on the ground the survivor stands to stamp on it.</summary>
+        private const float StompStandOff = 0.55f;
 
         /// <summary>How far from a shelf or table top the survivor stands to take something from it.</summary>
         private const float TakeStandOff = 0.45f;

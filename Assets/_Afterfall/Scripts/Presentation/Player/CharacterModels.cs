@@ -91,11 +91,13 @@ namespace Afterfall.Presentation
                     bool infected = m.role == "infected";
                     foreach (Part p in m.parts) MaterialFor(p, infected, 0);
                 }
+            PreloadDyes();
         }
 
         /// <summary>The model for a palette: the player's look, a colonist or an infected (chosen by variant); who turned keeps the model they had.</summary>
         public static string Pick(HumanoidRig.Palette p, bool infected)
         {
+            if (!string.IsNullOrEmpty(p.Model)) return p.Model;
             if (p.Turned) infected = false;
             string[] set = infected ? (p.Female ? InfectedFemale : InfectedMale) : (p.Female ? SurvivorsFemale : SurvivorsMale);
             int i = p.Backpack && !infected ? 0 : ((p.Variant % set.Length) + set.Length) % set.Length;
@@ -131,6 +133,9 @@ namespace Afterfall.Presentation
             foreach (Part p in manifest.parts) parts[p.mesh] = p;
             var near = new List<Renderer>();
             var far = new List<Renderer>();
+            // A survivor's body has a face of sixteen thousand triangles: on an infected only close by, for a crowd is made of them.
+            bool heavy = infected && manifest.role != "infected" && Lods;
+            Renderer face = null, plain = null;
             foreach (SkinnedMeshRenderer r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 if (!parts.TryGetValue(r.gameObject.name, out Part part) && !parts.TryGetValue(r.sharedMesh != null ? r.sharedMesh.name : "", out part))
@@ -148,8 +153,13 @@ namespace Afterfall.Presentation
                     // The decimated copy casts no shadow and has no face to animate.
                     r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                     far.Add(r);
+                    if (heavy && part.kind == "skin") plain = r;
                 }
-                else near.Add(r);
+                else
+                {
+                    near.Add(r);
+                    if (heavy && part.kind == "skin") face = r;
+                }
                 renderers?.Add(r);
             }
             // Distant characters draw their decimated parts (models built before LODs have none).
@@ -162,7 +172,14 @@ namespace Afterfall.Presentation
             else if (far.Count > 0)
             {
                 LODGroup group = go.AddComponent<LODGroup>();
-                group.SetLODs(new[] { new LOD(Lod1Height, near.ToArray()), new LOD(CullHeight, far.ToArray()) });
+                if (face != null && plain != null)
+                {
+                    var close = near.ToArray();
+                    near[near.IndexOf(face)] = plain;
+                    plain.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+                    group.SetLODs(new[] { new LOD(FaceHeight, close), new LOD(Lod1Height, near.ToArray()), new LOD(CullHeight, far.ToArray()) });
+                }
+                else group.SetLODs(new[] { new LOD(Lod1Height, near.ToArray()), new LOD(CullHeight, far.ToArray()) });
                 group.RecalculateBounds();
             }
             return go;
@@ -179,7 +196,7 @@ namespace Afterfall.Presentation
             bool normal = !cutout && !string.IsNullOrEmpty(part.normal);
             Material template = cutout ? Base(ref _cutout, "AfterfallCharacterCutout") : normal ? Base(ref _normal, "AfterfallCharacterNormal") : Base(ref _opaque, "AfterfallCharacter");
             m = new Material(template) { name = "Character " + key, enableInstancing = true };
-            var albedo = Resources.Load<Texture2D>(Folder + part.albedo);
+            Texture2D dyed = infected ? Dyed(part, tintIndex) : null, albedo = dyed != null ? dyed : Resources.Load<Texture2D>(Folder + part.albedo);
             if (albedo != null) m.SetTexture("_BaseMap", albedo);
             if (normal)
             {
@@ -197,7 +214,8 @@ namespace Afterfall.Presentation
                     case "hair": tint = new Color(0.7f, 0.68f, 0.64f); break;
                 }
             }
-            m.SetColor("_BaseColor", tint * ClothTint(tintIndex));
+            // Dirt and blood are in the dyed textures already.
+            m.SetColor("_BaseColor", dyed != null ? new Color(0.94f, 0.92f, 0.89f) : tint * ClothTint(tintIndex));
             m.SetFloat("_Smoothness", smooth);
             Materials[key] = m;
             return m;

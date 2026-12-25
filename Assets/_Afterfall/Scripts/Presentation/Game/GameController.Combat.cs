@@ -257,12 +257,26 @@ namespace Afterfall.Presentation
             Player.Rig.Backhand = !charged && Time.time < _comboUntil && !Player.Rig.Backhand;
             bool drawn = Player.Rig.Action == BodyAction.Ready;
             // Whatever the weapon, one on the ground is struck from above.
-            float contact = _foeDown ? Player.Act(BodyAction.Overhead, BodyOf(_foe)) :
-                Player.Act(AttackFor(Session.EquippedItem), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
+            BodyAction swing = AttackFor(Session.EquippedItem);
+            EntityId foe = _foe;
+            float lands = float.MaxValue;
+            Vector3 at = StrikePoint(foe, swing);
+            // The weapon goes for the body as it comes, until it lands.
+            float contact = _foeDown ? Player.Act(BodyAction.Overhead, LyingAt(_foe)) :
+                Player.Act(swing, at, () => new HandHold(at = Time.time < lands ? StrikePoint(foe, swing) : at, Vector3.zero, Vector3.zero));
             if (drawn) contact -= Player.Rig.SkipWindUp();
+            lands = Time.time + contact;
             Audio.Swing(Session.EquippedItem?.Tool, Player.transform.position + Vector3.up);
             StartCoroutine(StrikeAt(contact, charged));
             return true;
+        }
+
+        /// <summary>Where a blow at an infected is aimed (<see cref="HumanoidRig.StruckAt"/>), or the air ahead when nobody stands there.</summary>
+        private Vector3 StrikePoint(EntityId id, BodyAction swing)
+        {
+            ZombieView v = id.IsValid ? Sync.ZombieViewOf(id) : null;
+            Vector3 me = Player.transform.position;
+            return v == null ? me + Vector3.up * 1.2f + CameraForwardFlat() : v.Rig.StruckAt(swing, me);
         }
 
         /// <summary>The middle of an infected's body, standing or lying.</summary>
@@ -271,6 +285,13 @@ namespace Afterfall.Presentation
             ZombieView v = Sync.ZombieViewOf(id);
             if (v == null) return Player.transform.position + CameraForwardFlat();
             return v.TryGetComponent(out Collider c) ? c.bounds.center : v.transform.position;
+        }
+
+        /// <summary>Where one on the ground is struck or stamped on (<see cref="HumanoidRig.StruckLying"/>).</summary>
+        private Vector3 LyingAt(EntityId id)
+        {
+            ZombieView v = Sync.ZombieViewOf(id);
+            return v == null ? BodyOf(id) : v.Rig.StruckLying(Player.transform.position);
         }
 
         /// <summary>Shoves whoever is in front with both arms, or stamps on one that lies there. False when the survivor cannot.</summary>
@@ -310,7 +331,7 @@ namespace Afterfall.Presentation
                 ToastThrottled(why, Severity.Warning);
                 return false;
             }
-            StartCoroutine(StompAt(id, Player.Act(BodyAction.Stomp, BodyOf(id))));
+            StartCoroutine(StompAt(id, Player.Act(BodyAction.Stomp, LyingAt(id))));
             return true;
         }
 

@@ -79,6 +79,10 @@ namespace Afterfall.Presentation
             /// <summary>A fast infected: its own gait and clothes (see <see cref="Frantic"/>).</summary>
             public bool Runner;
 
+            /// <summary>The body by name, for the infected (null: picked by sex and <see cref="Variant"/>), and which dye of its clothes.</summary>
+            public string Model;
+            public int Dye;
+
             /// <summary>Someone who turned: a survivor's model and clothes with the skin and eyes of the infected.</summary>
             public bool Turned;
         }
@@ -148,6 +152,7 @@ namespace Afterfall.Presentation
         {
             _shambling = shambling;
             _fallForward = shambling || p.Backpack;
+            _pack = !shambling && p.Backpack;
             _variant = ((p.Variant % 3) + 3) % 3;
             _runner = p.Runner;
             _time = p.Variant * 1.7f;
@@ -304,6 +309,7 @@ namespace Afterfall.Presentation
                 r.enabled = _visible;
                 _heldRenderers.Add(r);
             }
+            MeasureWeapon();
             SetGun(item, kit);
             // Take the carrying pose right away (the next Animate may be a frame away, or never for a still).
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
@@ -325,7 +331,12 @@ namespace Afterfall.Presentation
         public void SetDead(bool dead)
         {
             // One that dies on the ground stays as it lies.
-            if (dead && !_dead && !_down) _deathT = 0f;
+            if (dead && !_dead && !_down)
+            {
+                _deathT = 0f;
+                _rise = -1f;
+                ForgetFall();
+            }
             _dead = dead;
         }
 
@@ -412,6 +423,7 @@ namespace Afterfall.Presentation
             {
                 _swing += dt * (_swing < SwingContact ? _swingRate : SwingRate);
                 pose = _shambling ? ClawSwing(pose, Mathf.Min(_swing, 1f)) : ToolSwing(pose, Mathf.Min(_swing, 1f));
+                if (!_shambling) NoteStroke(BodyAction.Club, Mathf.Min(_swing, 1f));
                 if (_swing >= 1f) _swing = -1f;
             }
             pose = Reeling(pose, dt);
@@ -804,39 +816,6 @@ namespace Afterfall.Presentation
             thigh.localRotation = Quaternion.Euler(hipPitch, 0f, Mathf.Clamp(side, -26f, 26f));
             shin.localRotation = Quaternion.Euler(a + b, 0f, 0f);
             foot.localRotation = Quaternion.Euler(footPitch - (pelvisPitch + hipPitch + a + b), 0f, 0f);
-        }
-
-        /// <summary>Knees buckle, then the body topples about the feet and lands sprawled (face down when carrying a pack or infected).</summary>
-        private void AnimateDeath(float dt)
-        {
-            _deathT = Mathf.Min(1f, _deathT + dt * 1.6f);
-            float buckle = Ease(_deathT / 0.3f) * (1f - Ease((_deathT - 0.55f) / 0.45f) * 0.8f);
-            float f = Mathf.Clamp01((_deathT - 0.12f) / 0.7f);
-            float fall = f * f;
-            float bounce = _deathT > 0.82f ? Mathf.Sin((_deathT - 0.82f) / 0.18f * Mathf.PI) * 3f : 0f;
-            float dir = _fallForward ? 1f : -1f;
-            transform.localRotation = Quaternion.Euler(dir * (88f * fall - bounce), 0f, 0f);
-            transform.localPosition = new Vector3(0f, 0.12f * fall, 0f);
-
-            float thigh = -45f * buckle - 6f * fall, knee = 90f * buckle + 12f * fall;
-            _body.localPosition = new Vector3(0f, CharacterLayout.PelvisY - 0.3f * buckle, 0.05f * buckle);
-            _body.localRotation = Quaternion.Euler(10f * buckle, 0f, 0f);
-            _chest.localRotation = Quaternion.Euler(28f * buckle * dir * (1f - fall) - 6f * fall, 0f, 4f * fall);
-            _head.localRotation = Quaternion.Euler(-12f * buckle - dir * 18f * fall, 38f * fall, 0f);
-            _armL.localRotation = Quaternion.Euler(-25f * (1f - fall) - 10f * fall, 0f, -10f - 62f * fall);
-            _armR.localRotation = Quaternion.Euler(-35f * (1f - fall) - 30f * fall, 0f, 10f + 48f * fall);
-            _foreL.localRotation = Quaternion.Euler(-30f - 20f * fall, 0f, 0f);
-            _foreR.localRotation = Quaternion.Euler(-20f - 50f * fall, 0f, 0f);
-            _wristL.localRotation = Quaternion.identity;
-            _wristR.localRotation = Quaternion.identity;
-            _legL.localRotation = Quaternion.Euler(thigh, 0f, -4f * fall);
-            _legR.localRotation = Quaternion.Euler(thigh * 0.7f + 4f * fall, 0f, 8f * fall);
-            _shinL.localRotation = Quaternion.Euler(knee, 0f, 0f);
-            _shinR.localRotation = Quaternion.Euler(knee * 0.6f + 22f * fall, 0f, 0f);
-            _footL.localRotation = Quaternion.Euler(-thigh - knee + 30f * fall, 0f, 0f);
-            _footR.localRotation = Quaternion.Euler(-thigh - knee + 40f * fall, 0f, 0f);
-            _skin?.Sync();
-            _face?.Update(Time.deltaTime, true, false);
         }
     }
 }

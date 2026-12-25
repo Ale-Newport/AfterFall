@@ -259,20 +259,5 @@ namespace Afterfall.Presentation
             m.Color = new Color(0.13f, 0.07f, 0.045f);
             m.Cylinder(hub + Vector3.up * 0.15f, hub + new Vector3(0.03f, 0.185f, 0f), 0.18f, 0.16f, 10);
         }
-
-        private static void SheetedBody(MeshBuilder m, int seed)
-        {
-            m.Color = new Color(0.075f, 0.01f, 0.008f);
-            m.Quad(new Vector3(-0.5f, 0.022f, 0.15f), new Vector3(-0.36f, 0.022f, 0.86f), new Vector3(0.44f, 0.022f, 0.92f), new Vector3(0.56f, 0.022f, 0.24f));
-            float shade = 0.42f + 0.16f * Hash(seed, 0);
-            m.Color = new Color(shade, shade * 0.97f, shade * 0.88f);
-            // One sheet: a flat hem on the ground, the body, the head and the feet under it.
-            m.Box(new Vector3(0f, 0.035f, 0f), new Vector3(0.92f, 0.03f, 2.02f), Quaternion.Euler(0f, 4f * (Hash(seed, 1) - 0.5f), 0f));
-            float Fold(Vector3 d) => 1f + 0.09f * Mathf.Sin(d.x * 9f + seed % 7) * Mathf.Cos(d.z * 7f);
-            m.Sphere(new Vector3(0f, 0.05f, 0.22f), new Vector3(0.33f, 0.24f, 0.62f), 2, true, Fold);
-            m.Sphere(new Vector3(0f, 0.05f, -0.45f), new Vector3(0.26f, 0.17f, 0.56f), 1, true, Fold);
-            m.Sphere(new Vector3(0.02f, 0.06f, 0.82f), new Vector3(0.17f, 0.2f, 0.19f), 1, true);
-            m.Sphere(new Vector3(0.01f, 0.06f, -0.9f), new Vector3(0.17f, 0.21f, 0.12f), 1, true);
-        }
     }
 }
