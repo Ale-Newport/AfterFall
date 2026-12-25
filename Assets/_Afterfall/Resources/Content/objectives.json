@@ -24,6 +24,10 @@
     "teach": "Cupboards, desks, shelves and letterboxes each hold a little, and never fill up again. G lists everything within reach. Some houses are locked."
   },
   {
+    "id": "tool", "group": "The first day", "text": "Get hold of an axe, a hammer or a crowbar", "trigger": "Tool",
+    "teach": "A toolbox, a workshop or a barn may hold one. Or pick up branches, stones and plant fiber, twist rope, and make a stone axe in the crafting list (I)."
+  },
+  {
     "id": "take_apart", "group": "The first day", "text": "Take a piece of furniture apart", "trigger": "Deed", "target": "take_apart",
     "teach": "With a hammer, a crowbar or an axe, hold X at wooden furniture. It gives planks and nails, and makes noise."
   },
@@ -38,10 +42,6 @@
   {
     "id": "first_night", "group": "The first day", "text": "Live through the first night", "trigger": "Night",
     "teach": "Night falls at eight and lasts until about half past five. There are more infected about, and they come to light and noise. Stay in, or stay quiet."
-  },
-  {
-    "id": "tool", "group": "The first week", "text": "Make a tool", "trigger": "CraftTool", "after": [ "drink", "eat" ],
-    "teach": "Pick up branches, stones and plant fiber, twist rope, and make a stone axe or a hammer in the crafting list (I)."
   },
   {
     "id": "fire", "group": "The first week", "text": "Light a fire", "trigger": "Deed", "target": "fire", "after": [ "tool" ],
@@ -77,7 +77,7 @@
   },
   {
     "id": "generator", "group": "A place to stay", "text": "Build a generator", "trigger": "Build", "target": "generator", "after": [ "metal" ],
-    "teach": "Its schematic has to be found first. A generator burns fuel and is heard a long way off, so keep it away from where you sleep."
+    "teach": "If you do not know the trade, its schematic has to be found first. A generator burns fuel and is heard a long way off, so keep it away from where you sleep."
   },
   {
     "id": "power", "group": "A place to stay", "text": "Power a building", "trigger": "Power", "after": [ "generator" ],

@@ -73,6 +73,7 @@ namespace Afterfall.Services
                 foreach (ItemAmount a in job.Items)
                     for (int i = 0; i < a.Quantity; i++)
                         if (!Player.Inventory.TryAdd(a.ItemId, 1, -1, NewItems.StateOf(Content.Items.Get(a.ItemId)))) GiveToPlayerOrDrop(new ItemAmount(a.ItemId, 1), "Your things");
+            Journal.TakeStock();
             return OpResult.Success();
         }
 

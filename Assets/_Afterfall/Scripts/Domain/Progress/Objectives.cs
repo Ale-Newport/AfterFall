@@ -33,8 +33,8 @@ namespace Afterfall.Domain.Progress
         /// <summary>Having had Count of an item (Target).</summary>
         Acquire,
 
-        /// <summary>Having made any tool.</summary>
-        CraftTool,
+        /// <summary>Having found or made a tool that takes furniture apart (<see cref="DismantleRules.Tools"/>).</summary>
+        Tool,
 
         /// <summary>Having built Count of a building (Target; "a|b" takes either).</summary>
         Build,
@@ -125,8 +125,8 @@ namespace Afterfall.Domain.Progress
                 case ObjectiveTrigger.Acquire:
                     n = Math.Max(w.Tech.GetProgress(UnlockTrigger.AcquireItem, o.Target), o.Count > 1 ? w.Player.Inventory.Count(o.Target) : 0);
                     break;
-                case ObjectiveTrigger.CraftTool:
-                    n = MadeATool(w, content) ? 1 : 0;
+                case ObjectiveTrigger.Tool:
+                    n = HasTool(w, content) ? 1 : 0;
                     break;
                 case ObjectiveTrigger.Build:
                     foreach (string id in o.Target.Split('|')) n += w.Tech.GetProgress(UnlockTrigger.BuildStructure, id);
@@ -151,11 +151,18 @@ namespace Afterfall.Domain.Progress
         private static bool IsWeapon(ItemDefinition def) => (def.Firearm != null ||
             (def.Tool != null && (def.Tool.Type == ToolType.Weapon || def.Tool.Type == ToolType.Knife || def.Tool.Type == ToolType.Axe || def.Tool.Damage >= 12f)));
 
-        private static bool MadeATool(WorldState w, ContentDatabase content)
+        private static bool HasTool(WorldState w, ContentDatabase content)
         {
+            Inventory bag = w.Player.Inventory;
+            for (int i = 0; i < bag.SlotCount; i++)
+            {
+                ItemStack st = bag.GetSlot(i);
+                if (!st.IsEmpty && content.Items.TryGet(st.ItemId, out ItemDefinition held) && ToolActions.Satisfies(held, DismantleRules.Tools) && (!held.HasDurability || st.Durability > 0)) return true;
+            }
+            // One that was made and has since worn out or been put away counts as well.
             string craft = TechnologyState.Key(UnlockTrigger.CraftItem, "");
             foreach (string key in w.Tech.Progress.Keys)
-                if (key.StartsWith(craft, StringComparison.Ordinal) && content.Items.TryGet(key.Substring(craft.Length), out ItemDefinition made) && made.Tool != null) return true;
+                if (key.StartsWith(craft, StringComparison.Ordinal) && content.Items.TryGet(key.Substring(craft.Length), out ItemDefinition made) && ToolActions.Satisfies(made, DismantleRules.Tools)) return true;
             return false;
         }
 
@@ -194,7 +201,7 @@ namespace Afterfall.Domain.Progress
     /// </summary>
     public sealed class Journal : ISimulationSystem
     {
-        /// <summary>When something was met in a game older than the journal.</summary>
+        /// <summary>When something was met in a game older than the journal, or before the game began.</summary>
         public const double BeforeTheJournal = -1.0;
 
         private readonly WorldState _world;
@@ -270,8 +277,14 @@ namespace Afterfall.Domain.Progress
                 foreach (string deed in new[] { Deeds.Drink, Deeds.Eat, Deeds.Rest }) Remember(deed, 1);
             foreach (Structure s in _world.Structures.Values)
                 if (s.PlayerBuilt && s.Heater != null && s.Heater.Lit) Remember(Deeds.Fire, 1);
+            TakeStock();
+        }
+
+        /// <summary>Ticks off, without a word, what is done already: what a survivor knows and carries when the game begins is no news.</summary>
+        public void TakeStock()
+        {
             foreach (ObjectiveDefinition o in _all)
-                if (ObjectiveRules.Progress(o, _world, _content) >= o.Count) _world.ObjectivesMet[o.Id] = BeforeTheJournal;
+                if (!Met(o) && ObjectiveRules.Progress(o, _world, _content) >= o.Count) _world.ObjectivesMet[o.Id] = BeforeTheJournal;
         }
 
         private void Remember(string deed, int times)

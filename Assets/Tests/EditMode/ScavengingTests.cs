@@ -575,44 +575,6 @@ namespace Afterfall.Tests
             Assert.IsEmpty(g.World.Alarms);
         }
 
-        [Test]
-        public void SomeCoastHousesAreLockedAndOldGamesHaveNone()
-        {
-            GameSession g = Coast();
-            WorldState w = g.World;
-            int locked = 0, doors = 0, spares = 0;
-            foreach (ChunkContent c in Around(w.Layout, w.Home.Door))
-                foreach (PropPlacement b in c.Blocks)
-                {
-                    if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
-                    BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
-                    Dictionary<string, string> locks = FrontDoors.LocksOf(plan, w.Seed, out Dictionary<string, string> keys);
-                    doors += plan.Fixtures.Count(FrontDoors.IsStreetDoor);
-                    locked += locks.Count;
-                    spares += keys.Count;
-                    foreach (KeyValuePair<string, string> k in keys) Assert.IsTrue(locks.ContainsValue(k.Value), "A spare key fits a locked door.");
-                }
-            Assert.Greater(doors, 40);
-            Assert.That(locked / (double)doors, Is.InRange(0.2, 0.45));
-            Assert.Greater(spares, 0);
-            Structure own = w.Structures.Values.Single(s => s.DefId == FrontDoors.DefId && s.LockId == w.Home.Name);
-            Assert.IsFalse(own.DoorLocked);
-
-            // The seeded doors follow the same rule, and a game that never chose it keeps every door open.
-            GameSession old = Coast(s => s.LockedHouses = false);
-            foreach (ChunkContent c in Around(old.World.Layout, old.World.Home.Door))
-                foreach (PropPlacement b in c.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)).Take(6))
-                    old.City.SeedFloors(BuildingPlans.PlaceCityBlock(b), 0, 0);
-            Assert.IsFalse(old.World.Structures.Values.Any(s => s.DefId == FrontDoors.DefId && s.DoorLocked));
-            int seeded = 0;
-            foreach (ChunkContent c in Around(w.Layout, w.Home.Door))
-                foreach (PropPlacement b in c.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)))
-                    if (seeded++ < 40) g.City.SeedFloors(BuildingPlans.PlaceCityBlock(b), 0, 0);
-            Assert.IsTrue(w.Structures.Values.Any(s => s.DefId == FrontDoors.DefId && s.DoorLocked));
-        }
-
-        // ------------------------------------------------------------------ planks
-
         [TestCase(OutbreakMode.FirstDays, 1)]
         [TestCase(OutbreakMode.WeeksLater, 0)]
         public void WeeksAfterTheFallNoAlarmHasABatteryLeft(OutbreakMode mode, int ringing)
@@ -662,6 +624,44 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void SomeCoastHousesAreLockedAndOldGamesHaveNone()
+        {
+            GameSession g = Coast();
+            WorldState w = g.World;
+            int locked = 0, doors = 0, spares = 0;
+            foreach (ChunkContent c in Around(w.Layout, w.Home.Door))
+                foreach (PropPlacement b in c.Blocks)
+                {
+                    if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
+                    BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                    Dictionary<string, string> locks = FrontDoors.LocksOf(plan, w.Seed, out Dictionary<string, string> keys);
+                    doors += plan.Fixtures.Count(FrontDoors.IsStreetDoor);
+                    locked += locks.Count;
+                    spares += keys.Count;
+                    foreach (KeyValuePair<string, string> k in keys) Assert.IsTrue(locks.ContainsValue(k.Value), "A spare key fits a locked door.");
+                }
+            Assert.Greater(doors, 40);
+            Assert.That(locked / (double)doors, Is.InRange(0.2, 0.45));
+            Assert.Greater(spares, 0);
+            Structure own = w.Structures.Values.Single(s => s.DefId == FrontDoors.DefId && s.LockId == w.Home.Name);
+            Assert.IsFalse(own.DoorLocked);
+
+            // The seeded doors follow the same rule, and a game that never chose it keeps every door open.
+            GameSession old = Coast(s => s.LockedHouses = false);
+            foreach (ChunkContent c in Around(old.World.Layout, old.World.Home.Door))
+                foreach (PropPlacement b in c.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)).Take(6))
+                    old.City.SeedFloors(BuildingPlans.PlaceCityBlock(b), 0, 0);
+            Assert.IsFalse(old.World.Structures.Values.Any(s => s.DefId == FrontDoors.DefId && s.DoorLocked));
+            int seeded = 0;
+            foreach (ChunkContent c in Around(w.Layout, w.Home.Door))
+                foreach (PropPlacement b in c.Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)))
+                    if (seeded++ < 40) g.City.SeedFloors(BuildingPlans.PlaceCityBlock(b), 0, 0);
+            Assert.IsTrue(w.Structures.Values.Any(s => s.DefId == FrontDoors.DefId && s.DoorLocked));
+        }
+
+        // ------------------------------------------------------------------ planks
+
+        [Test]
         public void PlanksHoldADoorShutUntilTheyAreTakenOff()
         {
             GameSession g = Bare();
@@ -700,6 +700,32 @@ namespace Afterfall.Tests
             Assert.AreEqual(7, bag.Count("nails"));
             Assert.IsTrue(g.ToggleDoor(door.Id).Ok);
             Assert.AreEqual("cannot_board", g.BoardDoor(door.Id, 0.2).Code);
+        }
+
+        [Test]
+        public void TiredHandsTakeLongerOverPlanks()
+        {
+            GameSession g = Bare();
+            Structure door = Door(g);
+            Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
+            int Beats()
+            {
+                door.PlankHealth = 2 * PlankRules.PlankHealth;
+                int n = 0;
+                OpResult r = Keep(() =>
+                {
+                    n++;
+                    return g.UnboardDoor(door.Id, 0.2);
+                }, g, 400);
+                Assert.IsTrue(r.Ok, r.Message);
+                Assert.IsFalse(PlankRules.Boarded(door));
+                return n;
+            }
+            int fresh = Beats();
+            g.Player.EnsureCondition().Fatigue = 95f;
+            float speed = g.Modifier(Mod.BuildSpeed);
+            Assert.Less(speed, 0.9f);
+            Assert.AreEqual(fresh / speed, Beats(), 2f);
         }
 
         [Test]
@@ -745,29 +771,38 @@ namespace Afterfall.Tests
         }
 
         [Test]
-        public void TiredHandsTakeLongerOverPlanks()
+        public void AToolIsLookedForBeforeItIsNeeded()
         {
             GameSession g = Bare();
-            Structure door = Door(g);
+            List<string> order = g.Journal.All.Select(o => o.Id).ToList();
+            Assert.Less(order.IndexOf("tool"), order.IndexOf("take_apart"));
+            var met = new List<string>();
+            g.Events.Subscribe<ObjectiveMet>(e => met.Add(e.Id));
+            Assert.IsTrue(g.Player.Inventory.TryAdd("screwdriver", 1));
+            TestSupport.Run(g, 1.5);
+            CollectionAssert.DoesNotContain(met, "tool", "It takes no furniture apart.");
             Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
-            int Beats()
+            TestSupport.Run(g, 1.5);
+            CollectionAssert.Contains(met, "tool", "A found one is as good as a made one.");
+        }
+
+        [Test]
+        public void WhatASurvivorKnowsAndCarriesFromTheStartIsNoNews()
+        {
+            foreach (string job in new[] { "electrician", "builder", "burglar" })
             {
-                door.PlankHealth = 2 * PlankRules.PlankHealth;
-                int n = 0;
-                OpResult r = Keep(() =>
-                {
-                    n++;
-                    return g.UnboardDoor(door.Id, 0.2);
-                }, g, 400);
+                GameSession g = Bare();
+                var met = new List<string>();
+                g.Events.Subscribe<ObjectiveMet>(e => met.Add(e.Id));
+                var who = new SurvivorChoice { Name = "Mara Bell", Occupation = job, Traits = new List<string>() };
+                foreach (TraitDefinition t in TestSupport.Content.Traits.Values.Where(t => t.IsWeakness))
+                    if (CharacterRules.PointsLeft(TestSupport.Content.Occupations[job], who.Traits.Select(x => TestSupport.Content.Traits[x])) < 0) who.Traits.Add(t.Id);
+                OpResult r = g.BeginAs(who);
                 Assert.IsTrue(r.Ok, r.Message);
-                Assert.IsFalse(PlankRules.Boarded(door));
-                return n;
+                TestSupport.Run(g, 2.5);
+                Assert.IsEmpty(met, job);
+                Assert.IsTrue(g.World.ObjectivesMet.ContainsKey("weapon"), job + " has one in hand all the same.");
             }
-            int fresh = Beats();
-            g.Player.EnsureCondition().Fatigue = 95f;
-            float speed = g.Modifier(Mod.BuildSpeed);
-            Assert.Less(speed, 0.9f);
-            Assert.AreEqual(fresh / speed, Beats(), 2f);
         }
 
         [Test]
