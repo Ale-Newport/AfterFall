@@ -70,7 +70,7 @@ namespace Afterfall.Presentation
             yield return Visit(gc, At(wood.X, wood.Z, 0.1f), "the wood");
             yield return Hour(7.6);
             Vector3 sun = Flat(-DayNightCycle.Shining.transform.forward).normalized;
-            Vector3 glade = ClearStand(gc, At(wood.X, wood.Z, 1.7f), At(wood.X, wood.Z, 1.7f) + sun * 20f, 1f);
+            Vector3 glade = ClearStand(gc, At(wood.X, wood.Z, 0f), At(wood.X, wood.Z, 1.7f) + sun * 20f, 1f) + Vector3.up * 1.7f;
             yield return Shot("05_forest_morning", glade, glade + sun * 20f + Vector3.up * 1.5f, 62f, 3f);
             yield return MeasureFrames("the wood in the morning", 4f);
             yield return Hour(12.5);
@@ -79,7 +79,7 @@ namespace Afterfall.Presentation
             // A steep slope close by, then the land from the highest hill.
             yield return Visit(gc, At(5860f, 8470f, 0.1f), "the mountain");
             yield return Hour(15.5);
-            yield return Shot("07_mountain_slope", At(5860f, 8480f, 3f), At(5860f, 8530f, 4f), 58f, 3f);
+            yield return Shot("07_mountain_slope", At(5866f, 8508f, 1.7f), At(5884f, 8538f, 1f), 62f, 3f);
             yield return Visit(gc, At(3020f, 9320f, 0.1f), "the summit");
             yield return Hour(16.5);
             yield return Shot("08_from_the_summit", At(3020f, 9320f, 16f), At(1360f, 6970f, 40f), 55f, 3f);
@@ -126,9 +126,10 @@ namespace Afterfall.Presentation
             yield return Shot("16_puddles_night", mid + new Vector3(3f, 1.4f, -12f), mid + new Vector3(-6f, 0.6f, 30f), 61f, 3f);
             yield return Shot("17_kerb_night", mid + new Vector3(-3.4f, 1.1f, 13.5f), mid + new Vector3(-7.4f, 0.1f, 19f), 55f);
             yield return MeasureFrames("wet streets by night", 4f);
+            // By day, right after the rain: what has not dried yet mirrors a clear sky.
+            yield return Hour(14.0);
             gc.Session.Weather.Hold(WeatherKind.Clear);
             yield return Until(() => gc.Session.WeatherNow.Rain < 0.02f, 60f);
-            yield return Hour(14.0);
             yield return Shot("18_puddles_day", mid + new Vector3(3f, 1.4f, -12f), mid + new Vector3(-6f, 0.6f, 30f), 61f, 3f);
 
             // The same street at two thirds of the size, scaled up.

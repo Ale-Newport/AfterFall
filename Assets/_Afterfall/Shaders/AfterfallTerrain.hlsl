@@ -170,7 +170,7 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     float2 slope = looks[0].slope * share.x + looks[1].slope * share.y + looks[2].slope * share.z;
     float3 lean = float3(slope.x, 0.0, slope.y);
 
-    float steep = smoothstep(0.8, 0.62, facing.y);
+    float steep = smoothstep(0.88, 0.72, facing.y);
     float3 local = float3(g.at.x, positionWS.y, g.at.y), dx = float3(g.dx.x, ddx(positionWS.y), g.dx.y), dy = float3(g.dy.x, ddy(positionWS.y), g.dy.y);
     UNITY_BRANCH
     if (steep > 0.0)
@@ -189,7 +189,7 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
     // Broad tones: worn paving in patches of a few metres, open land drier and greener by the hundred metres.
     float2 p = positionWS.xz + _AfterfallOrigin.xz;
     float patches = AfterfallNoise(p * 0.045) - 0.5, spots = AfterfallNoise(p * 0.21 + 7.3) - 0.5, land = AfterfallNoise(p * 0.0061 + 3.1) - 0.5;
-    color *= 1.0 + sealed * (patches * 0.18 + spots * 0.1) + (1.0 - sealed) * (patches * 0.22 + spots * 0.1 + land * float3(0.42, 0.26, 0.05));
+    color *= 1.0 + sealed * (patches * 0.18 + spots * 0.1) + (1.0 - sealed) * (patches * 0.26 + spots * 0.18 + land * float3(0.42, 0.26, 0.05));
 
     albedo = (half3)color;
     smoothness = (half)gloss;
@@ -210,7 +210,7 @@ void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albe
         smoothness = lerp(smoothness, 0.62h, wash.x);
         smoothness = lerp(smoothness, 0.93h, wash.y);
         normalWS = normalize(lerp(normalWS, (half3)facing, wash.y * 0.9h));
-        albedo = lerp(albedo, half3(0.72h, 0.74h, 0.72h), wash.z * 0.8h);
+        albedo = lerp(albedo, half3(0.68h, 0.7h, 0.69h), wash.z * 0.75h);
         smoothness = lerp(smoothness, 0.3h, wash.z * 0.8h);
     }
 }

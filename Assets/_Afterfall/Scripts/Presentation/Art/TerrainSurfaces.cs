@@ -38,6 +38,48 @@ namespace Afterfall.Presentation.Art
             g = (float)(sg / n);
             b = (float)(sb / n);
         }
+
+        /// <summary>
+        /// Takes the broad light and dark patches out of the colour, by a share of them: seen from a hill they are what gives the
+        /// repeats away. The grain, the leaves and the stones stay.
+        /// </summary>
+        public void LevelOut(float share)
+        {
+            const int Cells = 64, Reach = 3;
+            int block = Size / Cells;
+            Mean(out float r, out float g, out float b);
+            float[] mean = { r, g, b };
+            var broad = new float[Cells * Cells];
+            var next = new float[Cells * Cells];
+            for (int c = 0; c < 3; c++)
+            {
+                Array.Clear(broad, 0, broad.Length);
+                for (int y = 0; y < Cells * block; y++)
+                    for (int x = 0; x < Cells * block; x++) broad[y / block * Cells + x / block] += Color[(y * Size + x) * 4 + c] / (block * block);
+                for (int pass = 0; pass < 4; pass++)
+                {
+                    int dx = pass % 2, dy = 1 - dx;
+                    for (int y = 0; y < Cells; y++)
+                        for (int x = 0; x < Cells; x++)
+                        {
+                            float sum = 0f;
+                            for (int k = -Reach; k <= Reach; k++) sum += broad[(y + k * dy + Cells) % Cells * Cells + (x + k * dx + Cells) % Cells];
+                            next[y * Cells + x] = sum / (2 * Reach + 1);
+                        }
+                    (broad, next) = (next, broad);
+                }
+                for (int y = 0; y < Size; y++)
+                    for (int x = 0; x < Size; x++)
+                    {
+                        float u = (x + 0.5f) / block - 0.5f + Cells, v = (y + 0.5f) / block - 0.5f + Cells;
+                        int i = (int)u, j = (int)v;
+                        float fu = u - i, fv = v - j;
+                        int x0 = i % Cells, x1 = (i + 1) % Cells, y0 = j % Cells * Cells, y1 = (j + 1) % Cells * Cells;
+                        float here = (broad[y0 + x0] * (1f - fu) + broad[y0 + x1] * fu) * (1f - fv) + (broad[y1 + x0] * (1f - fu) + broad[y1 + x1] * fu) * fv;
+                        Color[(y * Size + x) * 4 + c] *= 1f + share * (mean[c] / Math.Max(here, 1e-4f) - 1f);
+                    }
+            }
+        }
     }
 
     /// <summary>One ground layer: its recipe, the size of one repeat and the normal strength.</summary>
@@ -89,7 +131,7 @@ namespace Afterfall.Presentation.Art
             new TerrainLayerArt("Gravel", 3f, 1.1f, TextureSynth.TerrainGravel),
             new TerrainLayerArt("Shore", 5f, 1f, TextureSynth.TerrainShore),
             new TerrainLayerArt("Snow", 8f, 0.6f, TextureSynth.TerrainSnow),
-            new TerrainLayerArt("Sand", 6f, 0.7f, TextureSynth.TerrainSand)
+            new TerrainLayerArt("Sand", 6f, 0.45f, TextureSynth.TerrainSand)
         };
 
         /// <summary>World size of one repeat of the lake ripple normal map.</summary>

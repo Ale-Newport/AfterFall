@@ -37,7 +37,7 @@ namespace Afterfall.Domain.World
                 Mist = 0.0026f * dawn * still + 0.0011f * dusk * still + (night ? 0.0007f * still : 0f) + 0.0011f * steam + 0.0009f * rain,
                 MistDepth = 12f + 22f * Math.Max(rain, steam * 0.4f),
                 Haze = 0.00026f * (1f + 0.6f * dawn + 0.35f * dusk + 1.1f * rain + 0.5f * storm),
-                Dust = 0.0009f + 0.0016f * low * still + 0.0006f * steam,
+                Dust = 0.0009f + 0.0012f * low * still + 0.0006f * steam,
                 RoomDust = 0.03f
             };
         }

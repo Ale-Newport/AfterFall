@@ -66,13 +66,13 @@ namespace Afterfall.Presentation
                 _wait = 1f;
                 Survey(eye.ToWorld());
             }
-            bool jump = _thickness < 0f;
+            bool jump = _thickness < 0f, chunked = _gc.Session.World.Layout.IsChunked;
             _thickness = jump ? _air.Mist : Mathf.MoveTowards(_thickness, _air.Mist, Time.deltaTime * 0.00012f);
             _floor = jump || float.IsNaN(_floor) || Mathf.Abs(_floor - _ground) > 60f ? _ground : Mathf.Lerp(_floor, _ground, 1f - Mathf.Exp(-Time.deltaTime * 0.35f));
             _depth = jump ? _air.MistDepth : Mathf.MoveTowards(_depth, _air.MistDepth, Time.deltaTime * 0.6f);
             _haze = jump ? _air.Haze : Mathf.MoveTowards(_haze, _air.Haze, Time.deltaTime * 0.00002f);
             _dust = jump ? _air.Dust : Mathf.MoveTowards(_dust, _air.Dust, Time.deltaTime * 0.0002f);
-            float thickness = _thickness * DayNightCycle.FogScale, floor = _floor - Conversions.Origin.y;
+            float thickness = _thickness * (chunked ? 0.4f : 1f), floor = _floor - Conversions.Origin.y;
 
             _drift += new Vector2(0.9f, 0.35f) * Time.deltaTime;
             Light sun = RenderSettings.sun;
@@ -82,7 +82,7 @@ namespace Afterfall.Presentation
             Shader.SetGlobalVector(GlowId, new Vector4(_drift.x, _drift.y, glow, 0f));
 
             // The small worlds have a thicker fog of their own, so the haze on top of it is thinner.
-            float haze = _haze * (_gc.Session.World.Layout.IsChunked ? 1f : 0.4f);
+            float haze = _haze * (chunked ? 1f : 0.4f);
             Material sky = SkyRig.SkyMaterial;
             if (sky != null)
             {

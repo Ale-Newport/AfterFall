@@ -151,9 +151,9 @@ Shader "Afterfall/Water"
                 // Light reaching the eye through the water: the refracted bed, absorbed with distance,
                 // replaced by murky in-scattered light.
                 // The sea is clearer than a lake: pale over the sand, green, then blue.
-                half3 transmit = (half3)exp(-lerp(_Absorption.rgb, float3(0.46, 0.13, 0.11), sea) * path);
+                half3 transmit = (half3)exp(-lerp(_Absorption.rgb, float3(0.38, 0.13, 0.125), sea) * path);
                 half3 bed = SampleSceneColor(refrUV) * _ShallowTint.rgb;
-                half3 scatter = lerp(_DeepColor.rgb, half3(0.011h, 0.043h, 0.054h), sea) * (ambient * 1.2h + sunLight * 0.6h);
+                half3 scatter = lerp(_DeepColor.rgb, half3(0.013h, 0.038h, 0.052h), sea) * (ambient * 1.2h + sunLight * 0.6h);
                 half3 underwater = bed * transmit + scatter * (1.0h - transmit);
 
                 // Reflection: horizon (fog colour) to zenith (ambient sky), with the dark tree line.
@@ -182,7 +182,7 @@ Shader "Afterfall/Water"
                 half foam = (1.0h - smoothstep(0.0h, _FoamWidth, depthBelow)) * smoothstep(0.45h, 0.65h, r1.a * 0.6h + r3.a * 0.4h);
                 foam *= 0.35h;
                 UNITY_BRANCH
-                if (sea > 0.0h && depthBelow < 3.0 && viewDist < 700.0) foam = max(foam, (half)AfterfallBreakers(world, depthBelow) * 0.85h * sea * (1.0h - (half)smoothstep(350.0, 700.0, viewDist)));
+                if (sea > 0.0h && depthBelow < 3.0 && viewDist < 700.0) foam = max(foam, (half)AfterfallBreakers(world, depthBelow) * 0.75h * sea * (1.0h - (half)smoothstep(350.0, 700.0, viewDist)));
                 color = lerp(color, _FoamColor.rgb * (ambient + sunLight), foam);
                 half alpha = saturate(depthBelow / max(_ShoreFade, 1e-3));
 

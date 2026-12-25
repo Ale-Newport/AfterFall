@@ -74,6 +74,7 @@ namespace Afterfall.Presentation
             Parallel.For(0, art.Length, i =>
             {
                 TerrainMaps m = art[i].Generate(TerrainSurfaces.Resolution);
+                m.LevelOut(0.8f);
                 int count = m.Size * m.Size;
                 float low = float.MaxValue, high = float.MinValue;
                 for (int p = 0; p < count; p++)
@@ -135,8 +136,8 @@ namespace Afterfall.Presentation
             _color.Apply(true, true);
             _relief.Apply(true, true);
             // After Apply, which would write over them.
-            Authored("KesselPaving", Paving, 0.18f);
-            Authored("BasinEarth", BasinEarth, 0.12f);
+            Authored("KesselPaving", Paving, 0.18f, 0f);
+            Authored("BasinEarth", BasinEarth, 0.12f, 0.7f);
             Tones[Paving] = PavingTone;
             Tones[BasinEarth] = EarthTone;
             shape[Paving] = Shape(2.4f, 0.55f, Paving);
@@ -152,7 +153,7 @@ namespace Afterfall.Presentation
             new Vector4(Mathf.Round(WorldBuilder.TileSize / metres), slope, Sealedness(layer), Relief(layer));
 
         // Copies an authored material into its slice on the graphics card, with the brightness of the stone as its height.
-        private static void Authored(string material, int slice, float smoothness)
+        private static void Authored(string material, int slice, float smoothness, float level)
         {
             int size = TerrainSurfaces.Resolution;
             string path = $"Materials/{material}/{material}_";
@@ -166,6 +167,7 @@ namespace Afterfall.Presentation
             var pack = new Material(shader);
             pack.SetTexture("_Bump", normal);
             pack.SetFloat("_Smoothness", smoothness);
+            pack.SetFloat("_Level", level);
             for (int pass = 0; pass < 2; pass++)
             {
                 var target = new RenderTexture(new RenderTextureDescriptor(size, size, RenderTextureFormat.ARGB32, 0)
