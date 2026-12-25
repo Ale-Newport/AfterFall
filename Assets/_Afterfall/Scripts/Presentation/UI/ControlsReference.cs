@@ -110,13 +110,10 @@ namespace Afterfall.Presentation.UI
                 R("Handbrake", K(i.Jump), ""),
                 R("Engine on / off (hold: hotwire)", K(i.Engine), "Hotwiring needs a screwdriver and copper wire"),
                 R("Lights", K(i.Lights), "Automatic → on → off"),
+                R("Car radio", K(i.Radio), "Off, then each station. It uses the battery while the engine is off, and the infected hear it"),
                 R("Get out", K(i.Interact), "Below 3 m/s")
             };
-            if (GameInput.CarExtras)
-            {
-                car.Add(R("Horn", K(i.Horn), "At the wheel"));
-                car.Add(R("Car radio", K(i.Radio), "At the wheel"));
-            }
+            if (GameInput.CarHorn) car.Add(R("Horn", K(i.Horn), "At the wheel"));
             var views = new List<Row>
             {
                 R("Pause menu", K(i.Pause), "The key also closes windows"),

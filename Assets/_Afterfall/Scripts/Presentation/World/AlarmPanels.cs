@@ -54,8 +54,7 @@ namespace Afterfall.Presentation
                 Destroy(_panels[key].gameObject);
                 _panels.Remove(key);
             }
-            bool quiet = _gc.Session.Paused;
-            foreach (AlarmPanel p in _panels.Values) p.Ring(quiet);
+            foreach (AlarmPanel p in _panels.Values) p.Ring(_gc.Audio);
         }
     }
 
@@ -63,7 +62,6 @@ namespace Afterfall.Presentation
     public sealed class AlarmPanel : MonoBehaviour, IInteractable
     {
         private string _key = "";
-        private AudioSource _bell;
         private Material _lamp;
 
         public static AlarmPanel Create(Transform parent, BuildingAlarm alarm)
@@ -84,27 +82,22 @@ namespace Afterfall.Presentation
             var hit = go.AddComponent<BoxCollider>();
             hit.size = new Vector3(0.6f, 0.7f, 0.5f);
             hit.isTrigger = true;
-            panel._bell = go.AddComponent<AudioSource>();
-            panel._bell.clip = ProceduralAudio.Get("loop_alarm");
-            panel._bell.loop = true;
-            panel._bell.spatialBlend = 1f;
-            panel._bell.rolloffMode = AudioRolloffMode.Linear;
-            panel._bell.minDistance = 3f;
-            panel._bell.maxDistance = AlarmRules.Loudness;
-            panel._bell.dopplerLevel = 0f;
-            panel._bell.volume = 0.6f;
-            panel._bell.Play();
             return panel;
         }
 
-        internal void Ring(bool paused)
+        private SoundVoice _bell;
+        private AudioDirector _audio;
+
+        internal void Ring(AudioDirector audio)
         {
-            _bell.mute = paused;
+            _audio = audio;
+            _bell ??= audio != null ? audio.Hold("loop_alarm", transform, Vector3.zero, 0.9f, false, AlarmRules.Loudness) : null;
             MaterialLibrary.SetEmission(_lamp, Mathf.Repeat(Time.time * 2.5f, 1f) < 0.5f ? new Color(3f, 0.25f, 0.15f) : Color.black);
         }
 
         private void OnDestroy()
         {
+            if (_audio != null) _audio.Drop(ref _bell, 0.05f);
             if (_lamp != null) Destroy(_lamp);
         }
 

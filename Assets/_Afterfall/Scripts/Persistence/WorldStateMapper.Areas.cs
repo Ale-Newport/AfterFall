@@ -40,6 +40,8 @@ namespace Afterfall.Persistence
         static partial void PlayerConditionFromDto(PlayerDto dto, PlayerState p, ContentDatabase content, List<string> warnings);
         static partial void PlayerScavengingToDto(PlayerState p, PlayerDto dto);
         static partial void PlayerScavengingFromDto(PlayerDto dto, PlayerState p, ContentDatabase content, List<string> warnings);
+        static partial void PlayerSoundToDto(PlayerState p, PlayerDto dto);
+        static partial void PlayerSoundFromDto(PlayerDto dto, PlayerState p, ContentDatabase content, List<string> warnings);
 
         private static void AreasToDto(WorldState w, WorldDto dto)
         {
@@ -75,6 +77,7 @@ namespace Afterfall.Persistence
             PlayerSkillsToDto(p, dto);
             PlayerConditionToDto(p, dto);
             PlayerScavengingToDto(p, dto);
+            PlayerSoundToDto(p, dto);
         }
 
         private static void PlayerAreasFromDto(PlayerDto dto, PlayerState p, ContentDatabase content, List<string> warnings)
@@ -83,6 +86,7 @@ namespace Afterfall.Persistence
             PlayerSkillsFromDto(dto, p, content, warnings);
             PlayerConditionFromDto(dto, p, content, warnings);
             PlayerScavengingFromDto(dto, p, content, warnings);
+            PlayerSoundFromDto(dto, p, content, warnings);
         }
     }
 }

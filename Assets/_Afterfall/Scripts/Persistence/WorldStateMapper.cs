@@ -125,7 +125,7 @@ namespace Afterfall.Persistence
                     DoorsOpen = v.DoorsOpen, TrunkOpen = v.TrunkOpen, HoodOpen = v.HoodOpen, GloveboxOpen = v.GloveboxOpen, Known = v.Known, Claimed = v.Claimed, OdometerMetres = v.OdometerMetres,
                     DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null,
                     Fitted = v.Fitted != null && v.Fitted.Count > 0 ? new Dictionary<string, string>(v.Fitted, StringComparer.Ordinal) : null,
-                    LightbarOn = v.LightbarOn, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value,
+                    LightbarOn = v.LightbarOn, RadioStation = v.RadioStation > 0 ? v.RadioStation : (int?)null, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value,
                     TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability
                 });
             }
@@ -570,7 +570,7 @@ namespace Afterfall.Persistence
                     KeyInIgnition = vd.KeyInIgnition, Hotwired = vd.Hotwired, WindowBroken = vd.WindowBroken, EngineOn = vd.EngineOn,
                     DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
                     DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? "",
-                    LightbarOn = vd.LightbarOn, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom),
+                    LightbarOn = vd.LightbarOn, RadioStation = vd.RadioStation ?? 0, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom),
                     TowedBy = new EntityId(vd.TowedBy), TowChain = vd.TowChain ?? "", TowChainDurability = vd.TowChainDurability
                 };
                 // Parts that are no longer in the catalogue drop out (the vehicle's own part is back).

@@ -555,6 +555,7 @@ namespace Afterfall.Services
                         _s.Events.Publish(new Notification("A light bar flickers out: the battery is flat.", Severity.Warning));
                 }
                 if (v.ChargingFrom.IsValid) Charge(v, hours);
+                _s.TickCarRadio(v, hours);
                 if (!v.EngineOn) continue;
                 VehicleDefinition def = _s.Content.Vehicle(v.DefId);
                 if (def == null) continue;

@@ -352,6 +352,7 @@ namespace Afterfall.Presentation
             StructureVisuals.Build(go.transform, def, s.IsComplete ? null : MaterialLibrary.Ghost(StructureVisuals.BlueprintTint), s.IsComplete);
             Shapes.SetLayerRecursive(go, Layers.Structure);
             var view = go.AddComponent<StructureView>();
+            view.Game = _gc;
             view.Id = s.Id;
             view.Def = def;
             view.BuiltComplete = s.IsComplete;

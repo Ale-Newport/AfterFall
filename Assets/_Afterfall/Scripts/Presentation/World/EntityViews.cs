@@ -306,6 +306,29 @@ namespace Afterfall.Presentation
         /// <summary>Holds the leaf still for <paramref name="seconds"/> while the survivor's hand reaches the knob.</summary>
         public void LatchDoor(float seconds) => _leafLatch = seconds;
 
+        /// <summary>The game it stands in, for the sounds a door makes.</summary>
+        internal GameController Game;
+
+        private bool _doorKnown, _doorWasOpen, _doorToShut;
+
+        // The latch is heard when the leaf begins to move, and the frame when it comes home, whoever moves it.
+        private void HearDoor(bool broken, bool open)
+        {
+            AudioDirector audio = Game != null ? Game.Audio : null;
+            if (_doorKnown && !broken && open != _doorWasOpen && audio != null)
+            {
+                if (open) audio.PlayAt(DoorSound(true), transform.position + Vector3.up, 0.7f, 0.05f);
+                _doorToShut = !open;
+            }
+            _doorKnown = true;
+            _doorWasOpen = open;
+            if (!_doorToShut || _leafAngle < -9f) return;
+            _doorToShut = false;
+            audio.PlayAt(DoorSound(false), transform.position + Vector3.up, 0.7f, 0.05f);
+        }
+
+        private string DoorSound(bool open) => Def.Id == "door_entrance" ? open ? "door_metal_open" : "door_metal_close" : open ? "door_wood_open" : "door_wood_close";
+
         /// <summary>Doors swing open (toward their front), and a broken door hangs askew and stops blocking.</summary>
         private void AnimateDoor(Structure s, float dt)
         {
@@ -316,6 +339,7 @@ namespace Afterfall.Presentation
             }
             bool broken = DoorRules.IsBroken(s, Def);
             float target = broken ? -72f : s.DoorOpen ? -95f : 0f;
+            HearDoor(broken, s.DoorOpen);
             _leafAngle = Mathf.MoveTowards(_leafAngle, target, 220f * dt);
             _leaf.localRotation = Quaternion.Euler(0f, _leafAngle, broken ? 7f : 0f);
             bool blocking = !broken && !s.DoorOpen;
@@ -923,7 +947,6 @@ namespace Afterfall.Presentation
                         System.Func<HandHold> knob = DoorHandle(gc.Player.transform.position);
                         LatchDoor(gc.Player.Act(BodyAction.OpenDoor, knob().Point, knob));
                     }
-                    gc.Audio?.PlayAt("swing", transform.position + Vector3.up, 0.25f);
                 }
                 return;
             }

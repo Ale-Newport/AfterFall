@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using Afterfall.Domain.Audio;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Industry;
+using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
 using UnityEngine;
 using EntityId = Afterfall.Core.EntityId;
@@ -9,23 +11,21 @@ using EntityId = Afterfall.Core.EntityId;
 namespace Afterfall.Presentation
 {
     /// <summary>
-    /// Plays the procedural soundscape: footsteps, impacts, combat, infected, machine loops,
-    /// ambience and UI cues, plus text captions for important sounds (accessibility).
+    /// Everything that is heard: turns what happens in the game into named sounds (docs/AUDIO.md), keeps the machines' loops
+    /// going and writes captions for the sounds that matter (accessibility). The voices themselves are in
+    /// <c>AudioDirector.Voices.cs</c>.
     /// </summary>
     public sealed partial class AudioDirector : MonoBehaviour
     {
         private GameController _gc;
-        private AudioSource _ui, _wind, _night, _rain;
         private readonly List<(float At, bool Near, float Volume)> _thunder = new List<(float, bool, float)>();
-        private readonly List<AudioSource> _pool = new List<AudioSource>();
-        private readonly Dictionary<EntityId, AudioSource> _loops = new Dictionary<EntityId, AudioSource>();
+        private readonly Dictionary<EntityId, SoundVoice> _loops = new Dictionary<EntityId, SoundVoice>();
+        private readonly HashSet<EntityId> _alive = new HashSet<EntityId>();
+        private readonly List<EntityId> _ended = new List<EntityId>();
         private readonly List<System.IDisposable> _subs = new List<System.IDisposable>();
-        private float _stepDistance;
-        private Vector3 _lastPlayerPos;
+        private Dictionary<EntityId, StructureView> _structures;
         private float _loopScan;
-        private float _groanScan;
-        private int _poolIndex;
-        private int _stepVariant;
+        private float _captionRank;
 
         public string Caption { get; private set; } = "";
         public float CaptionUntil { get; private set; }
@@ -33,47 +33,25 @@ namespace Afterfall.Presentation
         public void Initialize(GameController gc)
         {
             _gc = gc;
-            _ui = Source2D("UI");
-            _wind = Source2D("Wind");
-            _wind.clip = ProceduralAudio.Get("loop_wind");
-            _wind.loop = true;
-            _wind.volume = 0.25f;
-            _wind.Play();
-            _night = Source2D("Night");
-            _night.clip = ProceduralAudio.Get("loop_night");
-            _night.loop = true;
-            _night.volume = 0f;
-            _night.Play();
-            _rain = Source2D("Rain");
-            _rain.clip = ProceduralAudio.Get("loop_rain");
-            _rain.loop = true;
-            _rain.volume = 0f;
-            _rain.Play();
-            for (int i = 0; i < 20; i++)
-            {
-                var go = new GameObject("Sfx");
-                go.transform.SetParent(transform, false);
-                AudioSource s = go.AddComponent<AudioSource>();
-                Configure3D(s, 40f);
-                _pool.Add(s);
-            }
-            _lastPlayerPos = gc.Player.transform.position;
-            InitializeCombatSounds();
+            _structures = (Dictionary<EntityId, StructureView>)gc.Sync.Structures;
+            InitializeVoices();
+            InitializeLayers();
 
             var bus = gc.Session.Events;
             _subs.Add(bus.Subscribe<ItemsGathered>(OnGathered));
             _subs.Add(bus.Subscribe<PlayerDamaged>(_ =>
             {
-                PlayAt("hit_flesh", _gc.Player.transform.position, 0.9f);
-                PlayAt("player_hurt", _gc.Player.transform.position, 0.7f);
+                Vector3 chest = _gc.Player.transform.position + Vector3.up * 1.2f;
+                PlayAt("hit_flesh", chest, 0.9f);
+                PlayAt("player_hurt", chest + Vector3.up * 0.35f, 0.8f, 0.04f);
             }));
             _subs.Add(bus.Subscribe<Afterfall.Domain.Weather.LightningStruck>(e =>
             {
                 // Sound travels 343 m/s: the further the strike, the longer the wait and the softer the roll.
-                float d = Vector3.Distance(_gc.Player.transform.position, new Vector3(e.Position.X, e.Position.Y, e.Position.Z));
-                _thunder.Add((Time.time + d / 343f, d < 60f, Mathf.Clamp(1.2f - d / 250f, 0.25f, 1f)));
+                float d = Vector3.Distance(_ear, e.Position.ToUnity());
+                _thunder.Add((Time.time + d / SpeedOfSound, d < 60f, Mathf.Clamp(1.2f - d / 250f, 0.25f, 1f)));
             }));
-            _subs.Add(bus.Subscribe<ZombieKilled>(e => PlayAt("zombie_death", new Vector3(e.Position.X, e.Position.Y, e.Position.Z), 0.9f)));
+            _subs.Add(bus.Subscribe<ZombieKilled>(e => PlayAt("zombie_death", e.Position.ToUnity() + Vector3.up * 1.2f, 0.9f)));
             _subs.Add(bus.Subscribe<BuildingCompleted>(e =>
             {
                 if (_gc.Session.World.Structures.TryGetValue(e.StructureId, out Structure s)) PlayAt("complete", s.Position.ToUnity(), 0.8f);
@@ -90,45 +68,71 @@ namespace Afterfall.Presentation
             }));
             _subs.Add(bus.Subscribe<BuildingRemoved>(e =>
             {
-                if (e.Reason.StartsWith("destroyed")) SetCaption("[Something breaks with a loud crack]");
+                if (!e.Reason.StartsWith("destroyed")) return;
+                // Its view stands until the next look at the world.
+                if (_structures.TryGetValue(e.StructureId, out StructureView broken) && broken != null) PlayAt("wood_break", broken.transform.position + Vector3.up, 1f);
+                SetCaption("[Something breaks with a loud crack]");
+            }));
+            _subs.Add(bus.Subscribe<DeviceWentOff>(OnDevice));
+            _subs.Add(bus.Subscribe<ColonistDown>(e =>
+            {
+                if (!_gc.Session.World.Colonists.TryGetValue(e.ColonistId, out Afterfall.Domain.Colony.ColonistState c)) return;
+                Vector3 at = c.Position.ToUnity() + Vector3.up;
+                // The voice goes with the figure.
+                PlayAt(ColonistView.SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)).Female ? "player_hurt_f" : "player_hurt", at, 1f, 0.12f);
+                SetCaption($"[{e.Name} cries out {Direction(at)}]", 2.5f);
             }));
         }
 
         private void OnDestroy()
         {
             foreach (System.IDisposable s in _subs) s.Dispose();
+            CloseLayers();
+            CloseVoices();
         }
 
-        private AudioSource Source2D(string name)
+        /// <summary>
+        /// Plays a sound at a place. A name with several versions gives a different one each time; if every voice is busy with
+        /// something that matters more, nothing is heard.
+        /// </summary>
+        public void PlayAt(string clip, Vector3 position, float volume = 1f, float pitchJitter = 0.08f) =>
+            Begin(clip, position, volume, 1f + Random.Range(-pitchJitter, pitchJitter));
+
+        /// <summary>A sound in the player's ears and not in the world.</summary>
+        public void Play2D(string clip, float volume = 1f) => Begin(clip, _ear, volume, 1f, true);
+
+        /// <summary>The survivor has begun a motion whose effect comes after <paramref name="contact"/> seconds: what clothes and hands sound like.</summary>
+        internal void Acted(BodyAction action, Vector3 target, float contact)
         {
-            var go = new GameObject(name);
-            go.transform.SetParent(transform, false);
-            AudioSource s = go.AddComponent<AudioSource>();
-            s.spatialBlend = 0f;
-            s.playOnAwake = false;
-            return s;
+            switch (action)
+            {
+                case BodyAction.Drink: PlayLater("drink", target, 0.7f, contact); break;
+                case BodyAction.Hammer: PlayLater("build", target, 0.8f, contact); break;
+                case BodyAction.PickUp:
+                case BodyAction.Search:
+                case BodyAction.Harvest:
+                case BodyAction.Treat:
+                case BodyAction.EnterVehicle:
+                case BodyAction.ExitVehicle: PlayLater("cloth", target, 0.6f, contact * 0.4f); break;
+            }
         }
 
-        private static void Configure3D(AudioSource s, float maxDistance)
+        /// <summary>A whistle or a bullhorn at the survivor's mouth.</summary>
+        internal void Blown(string itemId, Vector3 mouth)
         {
-            s.spatialBlend = 1f;
-            s.rolloffMode = AudioRolloffMode.Linear;
-            s.minDistance = 1.5f;
-            s.maxDistance = maxDistance;
-            s.dopplerLevel = 0f;
-            s.playOnAwake = false;
+            WhistleStats w = _gc.Session.Content.Items.Get(itemId)?.Whistle;
+            PlayAt(w != null && w.Voice ? "bullhorn" : "whistle", mouth, 1f, 0.02f);
+            SetCaption(w != null && w.Voice ? "[Your shout carries far]" : "[A shrill whistle]");
         }
 
-        public void PlayAt(string clip, Vector3 position, float volume = 1f, float pitchJitter = 0.08f)
+        /// <summary>A vehicle ran into something with this change of speed (m/s).</summary>
+        public void Crash(Vector3 at, float change)
         {
-            AudioSource s = _pool[_poolIndex];
-            _poolIndex = (_poolIndex + 1) % _pool.Count;
-            s.transform.position = position;
-            s.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
-            s.PlayOneShot(ProceduralAudio.Get(clip), volume);
+            string clip = EngineSoundRules.CrashClip(change);
+            if (clip == null) return;
+            PlayAt(clip, at, EngineSoundRules.CrashVolume(change), 0.05f);
+            if (change > 7f) Disturb();
         }
-
-        public void Play2D(string clip, float volume = 1f) => _ui.PlayOneShot(ProceduralAudio.Get(clip), volume);
 
         private void OnGathered(ItemsGathered e)
         {
@@ -141,137 +145,133 @@ namespace Afterfall.Presentation
             PlayAt(clip, n.Position.ToUnity() + Vector3.up, 0.8f);
         }
 
-        public void SetCaption(string text)
+        // What burns, smokes or shrieks when a device goes off; a blast is heard through Explosion.
+        private void OnDevice(DeviceWentOff e)
         {
-            if (!_gc.Settings.Captions) return;
+            Vector3 at = e.Position.ToUnity() + Vector3.up * 0.3f;
+            if (e.Effect == DeviceRules.Fire)
+            {
+                PlayAt("glass_break", at, 0.9f);
+                PlayAt("match_strike", at, 1f);
+            }
+            else if (e.Effect == DeviceRules.Smoke) PlayAt("extinguisher", at, 0.6f);
+        }
+
+        /// <summary>
+        /// Writes a line for a sound. A more important one (<paramref name="rank"/>) is not pushed away by a lesser while it stands.
+        /// </summary>
+        public void SetCaption(string text, float rank = 1f)
+        {
+            if (!_gc.Settings.Captions || (rank < _captionRank && Time.unscaledTime < CaptionUntil)) return;
             Caption = text;
+            _captionRank = rank;
             CaptionUntil = Time.unscaledTime + 3f;
         }
 
+        /// <summary>What everything heard costs the main thread in a frame now, smoothed (ms).</summary>
+        public float FrameMs { get; private set; }
+
         private void Update()
         {
+            long began = System.Diagnostics.Stopwatch.GetTimestamp();
+            Listen();
+            float ms = (System.Diagnostics.Stopwatch.GetTimestamp() - began) * 1000f / System.Diagnostics.Stopwatch.Frequency;
+            FrameMs += (ms - FrameMs) * 0.05f;
+        }
+
+        private void Listen()
+        {
             if (_gc?.Session == null || _gc.Player == null) return;
+            UpdateVoices();
+            if (_gc.Session.Paused) return;
             float dt = Time.deltaTime;
             PlayDue();
-            float daylight = _gc.Session.World.Clock.Daylight01;
-            _night.volume = Mathf.Lerp(_night.volume, (1f - daylight) * 0.35f, dt);
-            Afterfall.Domain.Weather.WeatherReadout weather = _gc.Session.WeatherNow;
-            float shelter = _gc.Session.Player.Sheltered ? 0.45f : 1f;
-            _wind.volume = Mathf.Lerp(_wind.volume, Mathf.Lerp(0.12f, 0.3f, daylight) + 0.35f * weather.Storm * shelter, dt);
-            _rain.volume = Mathf.Lerp(_rain.volume, weather.Rain * 0.55f * shelter, dt);
             for (int i = _thunder.Count - 1; i >= 0; i--)
             {
                 if (Time.time < _thunder[i].At) continue;
-                Play2D(_thunder[i].Near ? "thunder_crack" : "thunder", _thunder[i].Volume);
+                Begin(_thunder[i].Near ? "thunder_crack" : "thunder", _ear, _thunder[i].Volume, Random.Range(0.94f, 1.06f), true);
                 SetCaption(_thunder[i].Near ? "[Lightning strikes close by — a deafening crack]" : "[Thunder rolls]");
                 _thunder.RemoveAt(i);
             }
-            bool paused = _gc.Session.Paused;
-            _wind.pitch = paused ? 0.6f : 1f;
-
-            // Footsteps from distance actually travelled on the ground.
-            Vector3 p = _gc.Player.transform.position;
-            Vector3 flat = new Vector3(p.x - _lastPlayerPos.x, 0f, p.z - _lastPlayerPos.z);
-            _lastPlayerPos = p;
-            if (!_gc.IsDead && flat.magnitude < 2f)
-            {
-                _stepDistance += flat.magnitude;
-                float stride = _gc.Player.IsSprinting ? 1.6f : _gc.Player.IsCrouching ? 0.9f : 1.25f;
-                if (_stepDistance >= stride)
-                {
-                    _stepDistance = 0f;
-                    _stepVariant = (_stepVariant + 1) % 3;
-                    PlayAt("step" + _stepVariant, p, _gc.Player.IsCrouching ? 0.25f : _gc.Player.IsSprinting ? 0.8f : 0.5f, 0.12f);
-                }
-            }
-
             _loopScan -= dt;
             if (_loopScan <= 0f)
             {
                 _loopScan = 0.25f;
                 UpdateMachineLoops();
             }
-            _groanScan -= dt;
-            if (_groanScan <= 0f)
-            {
-                _groanScan = 1f;
-                UpdateGroans();
-            }
+            UpdateLayers(dt);
+        }
+
+        // ------------------------------------------------------------------ machines, fires and devices
+
+        /// <summary>The loop a structure makes now, or null.</summary>
+        private string LoopOf(Structure s, out float volume)
+        {
+            volume = 0.8f;
+            if (s.Generator != null && s.Generator.Running && s.Generator.OutputWatts > 1f) return "loop_generator";
+            if (s.Machine != null && s.Machine.Status == MachineStatus.Working) return s.Machine.Fuel != null ? "loop_fire" : "loop_workshop";
+            if (s.Heater != null && s.Heater.Lit) return "loop_fire";
+            if (s.EndsAt <= _gc.Session.Now) return null;
+            // A device that went off and goes on: burning, smoking or making noise until it ends.
+            DeviceStats d = DeviceRules.StatsOf(_gc.Session.Content, s);
+            if (d == null) return null;
+            volume = 1f;
+            if (d.Effect == DeviceRules.Fire) return "loop_fire";
+            if (d.Effect == DeviceRules.Smoke) return "loop_smoke";
+            if (d.Effect == DeviceRules.Noise) return d.Trigger == DeviceRules.Clock ? "loop_alarm_clock" : "loop_noisemaker";
+            return null;
         }
 
         private void UpdateMachineLoops()
         {
-            var alive = new HashSet<EntityId>();
-            foreach (KeyValuePair<EntityId, StructureView> kv in _gc.Sync.Structures)
+            _alive.Clear();
+            foreach (KeyValuePair<EntityId, StructureView> kv in _structures)
             {
-                if (!_gc.Session.World.Structures.TryGetValue(kv.Key, out Structure s) || !s.IsComplete || kv.Value == null) continue;
-                string clip = null;
-                if (s.Generator != null && s.Generator.Running && s.Generator.OutputWatts > 1f) clip = "loop_generator";
-                else if (s.Machine != null && s.Machine.Status == MachineStatus.Working) clip = s.Machine.Fuel != null ? "loop_fire" : "loop_workshop";
-                else if (s.Heater != null && s.Heater.Lit) clip = "loop_fire";
+                if (kv.Value == null || !_gc.Session.World.Structures.TryGetValue(kv.Key, out Structure s) || !s.IsComplete) continue;
+                string clip = LoopOf(s, out float volume);
                 if (clip == null) continue;
-                alive.Add(kv.Key);
-                if (!_loops.TryGetValue(kv.Key, out AudioSource src) || src == null)
+                _alive.Add(kv.Key);
+                if (!_loops.TryGetValue(kv.Key, out SoundVoice v))
                 {
-                    src = kv.Value.gameObject.AddComponent<AudioSource>();
-                    Configure3D(src, clip == "loop_generator" ? 50f : 25f);
-                    src.loop = true;
-                    src.volume = 0f;
-                    _loops[kv.Key] = src;
-                    if (clip == "loop_generator") SetCaption("[Generator running]");
+                    v = Hold(clip, kv.Value.transform, Vector3.up * 0.6f, volume);
+                    _loops[kv.Key] = v;
+                    if (clip == "loop_generator" && v != null && v.Near > 0.1f) SetCaption("[Generator running]");
+                    else if (clip == "loop_alarm_clock") SetCaption($"[An alarm clock rings {Direction(kv.Value.transform.position)}]");
                 }
-                if (src.clip == null || src.clip.name != clip)
-                {
-                    src.clip = ProceduralAudio.Get(clip);
-                    src.Play();
-                }
-                src.volume = Mathf.MoveTowards(src.volume, clip == "loop_generator" ? 0.7f : 0.45f, 0.25f);
+                Change(v, clip);
             }
-            var stop = new List<EntityId>();
-            foreach (KeyValuePair<EntityId, AudioSource> kv in _loops)
+            if (_loops.Count == _alive.Count) return;
+            _ended.Clear();
+            foreach (KeyValuePair<EntityId, SoundVoice> kv in _loops)
+                if (!_alive.Contains(kv.Key)) _ended.Add(kv.Key);
+            foreach (EntityId id in _ended)
             {
-                if (alive.Contains(kv.Key)) continue;
-                if (kv.Value == null)
-                {
-                    stop.Add(kv.Key);
-                    continue;
-                }
-                kv.Value.volume = Mathf.MoveTowards(kv.Value.volume, 0f, 0.3f);
-                if (kv.Value.volume <= 0.01f)
-                {
-                    kv.Value.Stop();
-                    kv.Value.clip = null;
-                }
-            }
-            foreach (EntityId id in stop) _loops.Remove(id);
-        }
-
-        private void UpdateGroans()
-        {
-            Vector3 p = _gc.Player.transform.position;
-            float chance = Mathf.Min(0.12f, GroansPerSecond / Mathf.Max(1, _gc.Sync.Zombies.Count));
-            foreach (KeyValuePair<EntityId, ZombieView> kv in _gc.Sync.Zombies)
-            {
-                ZombieView z = kv.Value;
-                if (z == null) continue;
-                float d = Vector3.Distance(z.transform.position, p);
-                if (d > 35f || Random.value > chance) continue;
-                if (_gc.Session.World.Zombies.TryGetValue(kv.Key, out var state) && state.IsDead) continue;
-                PlayAt("groan" + Random.Range(0, 3), z.transform.position + Vector3.up * 1.6f, 0.75f, 0.12f);
-                if (d < 20f) SetCaption($"[Infected groaning {Direction(z.transform.position)}]");
+                SoundVoice v = _loops[id];
+                Drop(ref v, 0.5f);
+                _loops.Remove(id);
             }
         }
 
-        public void ZombieAttack(Vector3 position)
+        /// <summary>One of the infected strikes out: at somebody with a cry, at a door with its fists.</summary>
+        public void InfectedStrikes(Afterfall.Domain.AI.ZombieState z, Vector3 position)
         {
+            if (z.BreachTarget.IsValid && _gc.Session.World.Structures.TryGetValue(z.BreachTarget, out Structure door))
+            {
+                Vector3 at = door.Position.ToUnity() + Vector3.up * 1.1f;
+                PlayLater("door_bang", at, 1f, Mathf.Max(0.15f, z.WindUp));
+                SetCaption($"[Pounding on a door — {Direction(at)}, {InfectedVoiceRules.Distance(Vector3.Distance(at, _gc.Player.transform.position))}]", 2f);
+                return;
+            }
             PlayAt("zombie_attack", position + Vector3.up * 1.5f, 0.9f);
-            SetCaption($"[Infected lunges {Direction(position)}]");
+            SetCaption($"[Infected lunges {Direction(position)}]", 3f);
         }
 
-        private string Direction(Vector3 source)
+        /// <summary>Where a sound comes from as the survivor would say it, facing where the player looks.</summary>
+        internal string Direction(Vector3 source)
         {
             Transform cam = _gc.CameraRig.ViewTransform;
-            Vector3 to = source - cam.position;
+            // From where the survivor stands: what is between them and the camera is behind them.
+            Vector3 to = source - _head;
             to.y = 0f;
             Vector3 fwd = Vector3.ProjectOnPlane(cam.forward, Vector3.up);
             float angle = Vector3.SignedAngle(fwd, to, Vector3.up);

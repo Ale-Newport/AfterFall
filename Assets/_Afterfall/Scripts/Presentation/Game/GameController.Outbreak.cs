@@ -39,7 +39,8 @@ namespace Afterfall.Presentation
             OnAir = e.Bulletin;
             // Two lines take longer to read than one.
             OnAirUntil = Time.unscaledTime + (e.Bulletin.Text.Length > 90 ? 10f : 8f);
-            if (Audio != null) Audio.Play2D(e.Bulletin.Silence ? "radio_static" : "radio_voice", .5f);
+            // Read by the radio it is heard over, in the middle of whatever plays.
+            if (Audio != null && !Audio.News(e.Bulletin)) Audio.Play2D(e.Bulletin.Silence ? "radio_static" : "radio_voice", .5f);
         }
 
         /// <summary>Street meshes nearer than this are not made again while the player looks on.</summary>
@@ -126,11 +127,8 @@ namespace Afterfall.Presentation
             Vector3 at = s.At.ToUnity() + Vector3.up * 1.6f;
             float distance = Vector3.Distance(at, Player.transform.position);
             if (distance > 160f) return;
-            // The pooled sources fade out at 40 m: play far voices nearer, in their direction and quieter.
-            if (distance > 22f) at = Vector3.Lerp(Player.transform.position, at, 22f / distance);
-            float volume = Mathf.Lerp(1f, .25f, distance / 160f);
-            Audio.PlayAt(s.Clip, at, volume, .1f);
-            if (s.Clip == StreetSound.Scream) Audio.SetCaption("[Someone screams]");
+            Audio.PlayAt(s.Clip, at, 1f, .1f);
+            if (s.Clip == StreetSound.Scream) Audio.SetCaption($"[Someone screams {Audio.Direction(at)}]");
             else if (s.Clip == StreetSound.Crowd) Audio.SetCaption("[People shouting and running]");
             else if (s.Clip == StreetSound.Horn && distance < 60f) Audio.SetCaption("[A car horn]");
         }

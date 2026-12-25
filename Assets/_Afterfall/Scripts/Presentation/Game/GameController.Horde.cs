@@ -117,11 +117,9 @@ namespace Afterfall.Presentation
             if (nearest == null) return;
             float near = 1f - best / HordeHeard;
             _hordeCallAt = Time.time + Mathf.Lerp(7f, 2f, near) * Random.Range(0.7f, 1.3f);
-            Vector3 way = nearest.Position.ToUnity() - Player.transform.position;
-            way.y = 0f;
             bool say = Time.time >= _hordeCaptionAt;
             if (say) _hordeCaptionAt = Time.time + 15f;
-            Audio.DistantHorde(Player.transform.position + way.normalized * Mathf.Min(way.magnitude, 22f), 0.25f + 0.5f * near, say);
+            Audio.DistantHorde(nearest.Position.ToUnity(), 0.6f + 0.4f * near, HordeHeard + 40f, say);
         }
 
         /// <summary>How far a crowd is heard groaning (m).</summary>

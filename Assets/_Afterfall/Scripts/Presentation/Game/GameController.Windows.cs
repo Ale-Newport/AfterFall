@@ -220,8 +220,7 @@ namespace Afterfall.Presentation
             {
                 BodyAction motion = job == HeldJob.BoardWindow ? BodyAction.Hammer : BodyAction.Repair;
                 if (Player.Rig.Action == motion) return;
-                float contact = Player.Act(motion, at);
-                if (job == HeldJob.BoardWindow) StartCoroutine(Knock(contact, at));
+                Player.Act(motion, at);
                 return;
             }
             Toast(r.Message, Severity.Success);

@@ -13,7 +13,6 @@ namespace Afterfall.Presentation
 
         private void InitializeKinds()
         {
-            KindSounds.Prepare();
             _subscriptions.Add(Session.Events.Subscribe<InfectedScreamed>(e =>
             {
                 if (e.Out)
@@ -49,7 +48,7 @@ namespace Afterfall.Presentation
                 if (_gas[i].gameObject.activeSelf) _gas[i].Show(null);
             if (!Session.InGas || Time.time < _coughAt) return;
             _coughAt = Time.time + Afterfall.Domain.Items.MaskRules.CoughEvery;
-            Audio.PlayAt("cough" + Random.Range(0, 2), Player.transform.position + Vector3.up * 1.5f, 0.8f);
+            Audio.PlayAt("cough", Player.transform.position + Vector3.up * 1.5f, 0.8f);
         }
 
         /// <summary>A blow or a round that a vest or a helmet took: it rings, and little comes of it.</summary>

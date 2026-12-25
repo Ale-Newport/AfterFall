@@ -422,7 +422,7 @@ namespace Afterfall.Presentation
             _gc.Session.Vehicles.ReportCrash(Id, impactSpeed);
             WorldEffects.Impact(c.GetContact(0).point, _gc.CameraRig.Camera.transform.position, impactSpeed / 20f);
             if (Driven) _gc.CameraRig.Shake(Mathf.Clamp01(impactSpeed / 20f));
-            _gc.Audio?.PlayAt("swing", c.GetContact(0).point, Mathf.Clamp01(impactSpeed / 15f));
+            _gc.Audio?.Crash(c.GetContact(0).point, impactSpeed);
         }
 
         private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)

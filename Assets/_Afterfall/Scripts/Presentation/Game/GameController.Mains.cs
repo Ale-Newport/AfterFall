@@ -12,7 +12,6 @@ namespace Afterfall.Presentation
     {
         partial void InitializeMains()
         {
-            CitySounds.Prepare();
             _subscriptions.Add(Session.Events.Subscribe<MainsChanged>(OnMains));
         }
 

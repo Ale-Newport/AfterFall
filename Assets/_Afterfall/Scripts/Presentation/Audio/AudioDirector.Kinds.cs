@@ -8,8 +8,8 @@ namespace Afterfall.Presentation
         /// <summary>One draws breath, or (<paramref name="out_"/>) screams.</summary>
         public void Screamer(Vector3 position, bool out_)
         {
-            if (out_) PlayFar("infected_scream", position, 1f);
-            else PlayAt("infected_inhale", position, 1f, 0.03f);
+            if (out_) PlayFar("screamer_scream", position, 1f);
+            else PlayAt("screamer_breath", position, 1f, 0.03f);
             SetCaption(out_ ? $"[A shrill scream {Direction(position)}: it calls the others]" : $"[An infected draws breath {Direction(position)}]");
         }
 

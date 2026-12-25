@@ -116,7 +116,7 @@ namespace Afterfall.Domain.Outbreak
 
         private static double TimeOf(OutbreakTimeline t, long slot) => t.Began + slot * t.GameHour / SlotsPerHour;
 
-        private static bool OffAir(OutbreakTimeline t, double hours) => hours >= (t.Find("northbridge")?.FallsAt ?? 24) + LoopHours;
+        internal static bool OffAir(OutbreakTimeline t, double hours) => hours >= (t.Find("northbridge")?.FallsAt ?? 24) + LoopHours;
 
         /// <summary>Whether something is read out in this half hour.</summary>
         public static bool Issued(OutbreakTimeline t, long slot, bool ham)

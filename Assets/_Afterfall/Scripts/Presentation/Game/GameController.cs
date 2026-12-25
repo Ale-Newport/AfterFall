@@ -689,7 +689,7 @@ namespace Afterfall.Presentation
                         _demolishHold = 0f;
                         OpResult smashed = Session.Vehicles.SmashWindow(car.Id);
                         Toast(smashed.Message, smashed.Ok ? Severity.Warning : Severity.Warning);
-                        if (smashed.Ok) Audio.PlayAt("hit_flesh", car.transform.position + Vector3.up, 1f);
+                        if (smashed.Ok) Audio.PlayAt("glass_break", car.transform.position + Vector3.up, 1f);
                     }
                     return;
                 }
@@ -1223,6 +1223,7 @@ namespace Afterfall.Presentation
             Player.StandUp(spot);
             Player.Act(BodyAction.ExitVehicle, spot + v.transform.forward * 2f);
             CameraRig.SetVehicle(false);
+            Audio.PlayAt("door", v.Seat.position, 0.6f);
             _hotwire = -1f;
         }
 
@@ -1244,9 +1245,9 @@ namespace Afterfall.Presentation
                 int door = part.Door;
                 float contact = Player.Act(BodyAction.OpenDoor, v.DoorHandle(door), () => v.DoorHold(door));
                 v.LatchDoor(door, contact);
+                Audio.PlayLater("door", v.ReachPoint(part), 0.7f, contact);
             }
-            else Player.Act(BodyAction.Reach, v.ReachPoint(part));
-            Audio.PlayAt(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f);
+            else Audio.PlayLater(part.Part == Afterfall.Domain.Vehicles.VehiclePart.Glovebox ? "click" : "door", v.ReachPoint(part), 0.6f, Player.Act(BodyAction.Reach, v.ReachPoint(part)));
         }
 
         /// <summary>Starts fuel flowing between two ends (pump, tank, jerrycan); the survivor works at it until it stops.</summary>
@@ -1257,6 +1258,7 @@ namespace Afterfall.Presentation
             if (!r.Ok) return;
             Vector3 where = at != null ? at.ReachPoint(part) : Player.transform.position + Player.transform.forward;
             Player.Act(from.Point == Afterfall.Services.FuelPoint.Pump ? BodyAction.Pump : BodyAction.Pour, where);
+            if (from.Point == Afterfall.Services.FuelPoint.Pump) Audio.PlayAt("pump", where, 0.5f);
         }
 
         /// <summary>As <see cref="StartFuel"/>, with the hands at <paramref name="where"/> (the pump window's nozzle in a filler or a can).</summary>
@@ -1325,7 +1327,12 @@ namespace Afterfall.Presentation
                     Toast(r.Message, r.Ok ? Severity.Info : Severity.Warning);
                 }
                 else if (canHotwire && missing.Length == 0) _hotwire = 0f;
-                else Toast(canHotwire ? $"Hotwiring {missing}." : problem, Severity.Warning);
+                else
+                {
+                    Toast(canHotwire ? $"Hotwiring {missing}." : problem, Severity.Warning);
+                    // The key turns, but the starter is all there is.
+                    if (!canHotwire) Audio.PlayAt("engine_fail", v.transform.position + Vector3.up * 0.6f, state.Battery < 5f ? 0.25f : 0.8f, 0.04f);
+                }
             }
             if (_hotwire >= 0f)
             {
@@ -1343,14 +1350,15 @@ namespace Afterfall.Presentation
                         _hotwire = -1f;
                         OpResult r = Session.Vehicles.Hotwire();
                         Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
-                        if (!r.Ok && r.Code == "failed") Audio.PlayAt("swing", v.transform.position + Vector3.up, 1f);
+                        if (!r.Ok && r.Code == "failed") Audio.PlayAt("horn", v.transform.position + Vector3.up, 1f);
                     }
                     return;
                 }
             }
             string engine = state.EngineOn ? "[F] Engine off" : problem.Length == 0 ? "[F] Start engine" : canHotwire ? (missing.Length == 0 ? $"[Hold F] Hotwire ({chance * 100f:0}%)" : $"Hotwiring {missing}") : problem;
             string lights = v.Lights == VehicleView.LightMode.Auto ? "auto" : v.Lights == VehicleView.LightMode.On ? "on" : "off";
-            CurrentPrompt = $"{engine} · [W/S] drive · [A/D] steer · [Space] handbrake · [L] lights ({lights}) · [E] get out · [R] trunk";
+            string radio = Afterfall.Domain.Vehicles.CarRadio.Has(v.Def) ? " · [T] radio" : "";
+            CurrentPrompt = $"{engine} · [W/S] drive · [A/D] steer · [Space] handbrake · [L] lights ({lights}){radio} · [E] get out · [R] trunk";
         }
 
         /// <summary>Finds clear, level ground for a vehicle about <paramref name="distance"/> ahead of the survivor (creative spawning).</summary>

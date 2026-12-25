@@ -181,7 +181,9 @@ namespace Afterfall.Presentation
             else StartAct(action, target, track);
             _actFace = target;
             _actFaceUntil = Time.time + walk + (BodyActions.Held(action) ? 1e6f : BodyActions.Duration(action) * 0.8f);
-            return walk + BodyActions.Duration(action) * BodyActions.Contact(action);
+            float contact = walk + BodyActions.Duration(action) * BodyActions.Contact(action);
+            if (_gc.Audio != null) _gc.Audio.Acted(action, target, contact);
+            return contact;
         }
 
         /// <summary>How far from a handle the survivor stands to take it (the right hand's natural reach).</summary>
