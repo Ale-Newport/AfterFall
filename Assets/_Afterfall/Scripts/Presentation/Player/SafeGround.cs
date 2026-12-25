@@ -28,6 +28,8 @@ namespace Afterfall.Presentation
         /// </summary>
         public static bool TryFind(GameController gc, Vector3 target, float castFromY, float searchRadius, out Vector3 spot)
         {
+            // With time stopped (a loading screen) no physics step brings moved colliders up to date.
+            if (Time.timeScale == 0f) Physics.SyncTransforms();
             if (TryStandAt(gc, target, castFromY, out spot)) return true;
             for (float r = 1.5f; r <= searchRadius; r += 1.5f)
             {

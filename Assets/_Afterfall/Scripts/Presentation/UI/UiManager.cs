@@ -42,7 +42,7 @@ namespace Afterfall.Presentation.UI
         public VisualElement OverlayLayer => _overlayLayer;
         public bool WindowOpen => _window != null;
         public bool MenuOpen => (_mainMenu != null && _mainMenu.style.display != DisplayStyle.None) || (_loading != null && _loading.style.display != DisplayStyle.None);
-        public bool AnyWindowOpen => WindowOpen || MenuOpen;
+        public bool AnyWindowOpen => WindowOpen || MenuOpen || Asking;
         public IWindow CurrentWindow => _window;
 
         /// <summary>Hides open windows from view without closing them (the scripted tour photographs the world behind one).</summary>
@@ -246,6 +246,7 @@ namespace Afterfall.Presentation.UI
         public void CloseWindow()
         {
             HideTooltip();
+            DropQuestion();
             if (_window == null) return;
             _window.OnClose();
             _window.Root.RemoveFromHierarchy();

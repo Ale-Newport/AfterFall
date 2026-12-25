@@ -1389,6 +1389,7 @@ namespace Afterfall.Presentation
             OpResult respawned = s.Respawn();
             if (respawned.Ok) gc.OnRespawned();
             Check(respawned.Ok, "Respawn: " + respawned.Message);
+            for (float until = Time.realtimeSinceStartup + P(60f); gc.Respawning && Time.realtimeSinceStartup < until;) yield return null;
             yield return Seconds(1.5f);
             if (drop == null) yield break;
             Vector3 dropAt = drop.Position.ToUnity();

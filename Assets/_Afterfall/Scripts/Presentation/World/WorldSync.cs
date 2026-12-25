@@ -96,7 +96,8 @@ namespace Afterfall.Presentation
 
             if (_streamNodes)
             {
-                _nodeScan -= dt;
+                // A place the survivor wakes up in is built behind the loading screen, while time stands still.
+                _nodeScan -= Mathf.Max(dt, Time.unscaledDeltaTime);
                 if (_nodeScan <= 0f)
                 {
                     _nodeScan = 0.5f;

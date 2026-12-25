@@ -183,6 +183,18 @@ namespace Afterfall.Presentation
             Unity.Cinemachine.CinemachineCore.OnTargetObjectWarped(target, delta);
         }
 
+        /// <summary>The survivor was put somewhere else: the camera is behind them at once instead of flying over.</summary>
+        public void Settle()
+        {
+            Vector3 anchor = _gc.Player.transform.position + Vector3.up * 1.6f;
+            Vector3 delta = anchor - _target.position;
+            if (delta.sqrMagnitude < 0.01f) return;
+            _target.position = anchor;
+            if (_camera != null) _camera.transform.position += delta;
+            CinemachineCore.OnTargetObjectWarped(_target, delta);
+            _thirdPerson.PreviousStateIsValid = false;
+        }
+
         public void SetViewDistance(float metres)
         {
             ViewDistance = metres;
@@ -234,7 +246,7 @@ namespace Afterfall.Presentation
             _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, _distance, 1f - Mathf.Exp(-10f * dt));
 
             Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0);
-            if (_shake > 0f)
+            if (_shake > 0f && dt > 0f)
             {
                 _shake = Mathf.Max(0f, _shake - dt * 2.5f);
                 rot *= Quaternion.Euler(Random.Range(-1f, 1f) * _shake * 2f, Random.Range(-1f, 1f) * _shake * 2f, 0);

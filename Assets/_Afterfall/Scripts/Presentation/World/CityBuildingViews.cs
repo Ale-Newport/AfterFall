@@ -449,6 +449,26 @@ namespace Afterfall.Presentation
             _entries.Remove(id);
         }
 
+        /// <summary>Whether the building around a place (if there is one) has the floor at that height built.</summary>
+        public bool StandsAt(Vec3 place)
+        {
+            var at = new Vector3(place.X, place.Y, place.Z);
+            int cx = WorldLayout.ChunkOf(place.X), cz = WorldLayout.ChunkOf(place.Z);
+            for (int z = cz - 1; z <= cz + 1; z++)
+                for (int x = cx - 1; x <= cx + 1; x++)
+                {
+                    ChunkContent c = _layout.GetChunk(x, z);
+                    if (c == null) continue;
+                    foreach (PropPlacement b in c.Blocks)
+                    {
+                        if (!BuildingPlans.IsCityBlock(b.Kind) || Distance(at, b) > 0.5f) continue;
+                        if (!_entries.TryGetValue(BuildingPlans.CityBlockPlanId(b), out Entry e) || e.Placed == null || e.Root == null) return false;
+                        if (e.Placed.ToPlan(place, out _, out _, out int floor) && !e.Floors.ContainsKey(floor)) return false;
+                    }
+                }
+            return true;
+        }
+
         /// <summary>The floors and name of a building by id, for the lift window.</summary>
         public PlacedPlan Building(string id) => _entries.TryGetValue(id, out Entry e) ? e.Placed : null;
 

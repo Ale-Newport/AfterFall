@@ -220,17 +220,21 @@ namespace Afterfall.Presentation.UI
             Root.Add(UiKit.Btn("Load game…", () => ui.OpenWindow(new LoadWindow(ui))));
             Root.Add(UiKit.Btn("Settings", () => ui.OpenSettings()));
             Root.Add(UiKit.Btn("Controls & goals", () => ui.OpenHelp()));
-            Root.Add(UiKit.Btn("Save & return to main menu", () =>
-            {
-                gc.Save(gc.CurrentSlot);
-                ui.App.ReturnToMainMenu();
-            }));
-            Root.Add(UiKit.Btn("Quit to desktop (saves first)", () =>
-            {
-                gc.Save(gc.CurrentSlot);
-                ui.App.Quit();
-            }, "btn--danger"));
+            Root.Add(UiKit.Btn("Save & return to main menu", () => Leave(gc, ui.App.ReturnToMainMenu)));
+            Root.Add(UiKit.Btn("Quit to desktop (saves first)", () => Leave(gc, ui.App.Quit), "btn--danger"));
             Root.Add(UiKit.Text("The world keeps simulating only while this menu is closed.", "muted"));
+        }
+
+        /// <summary>Saves, then leaves. A save that failed never ends the game on its own.</summary>
+        private void Leave(GameController gc, Action leave)
+        {
+            if (gc.Save(gc.CurrentSlot))
+            {
+                leave();
+                return;
+            }
+            _ui.Ask("The game could not be saved", "Free some disk space or save under another name, or leave and lose everything since the last save.",
+                "Leave without saving", leave, "Stay");
         }
 
         public VisualElement Root { get; }

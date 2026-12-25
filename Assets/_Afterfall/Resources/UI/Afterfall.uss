@@ -211,6 +211,10 @@
 .overlay-label--good { background-color: rgba(40, 90, 40, 0.8); }
 .overlay-label--threat { background-color: rgba(150, 20, 20, 0.9); -unity-font-style: bold; }
 
+.question { background-color: rgba(6, 7, 6, 0.72); align-items: center; justify-content: center; }
+.question-box { width: 620px; padding: 18px; background-color: rgba(20, 22, 20, 0.99); }
+.question-row { justify-content: flex-end; margin-top: 14px; }
+
 .death { background-color: rgba(30, 0, 0, 0.7); align-items: center; justify-content: center; }
 .death-title { font-size: 64px; -unity-font-style: bold; color: rgb(220, 70, 60); }
 .loading { background-color: rgb(12, 13, 12); align-items: center; justify-content: center; }

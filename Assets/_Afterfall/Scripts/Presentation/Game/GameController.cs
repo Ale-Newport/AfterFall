@@ -78,7 +78,7 @@ namespace Afterfall.Presentation
         public bool IsDead => Session.Player.Vitals.IsDead;
         public bool GameplayInputActive => Running && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
         public bool LookInputActive => GameplayInputActive;
-        public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen;
+        public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen && !Ui.Typing;
         public bool PlacementInputActive => Running && Build.IsPlacing && !Ui.AnyWindowOpen && !IsDead;
 
         public static GameController Create(GameBootstrap app, GameSession session, string slot)
@@ -415,6 +415,7 @@ namespace Afterfall.Presentation
             if (_stopping) return;
             _stopping = true;
             Running = false;
+            FreezeTime(false);
             // Loading, trips and the streaming components can queue work even while Running is
             // false. Stop the producers first, including during a partial load or script reload.
             StopAllCoroutines();
@@ -458,9 +459,10 @@ namespace Afterfall.Presentation
         {
             if (!Running) return;
             if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
-            if (!Travelling) HandleGlobalInput();
+            if (!Travelling && !Respawning) HandleGlobalInput();
             UpdateInputMaps();
-            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen;
+            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking;
+            FreezeTime(Session.Paused);
             if (!Session.Paused)
             {
                 Session.Update(Time.deltaTime);
@@ -492,14 +494,21 @@ namespace Afterfall.Presentation
         private void HandleGlobalInput()
         {
             GameInput i = Input;
+            // Words typed into a field are not commands; Esc leaves the field first.
+            if (Ui.Typing)
+            {
+                if (i.Pause.WasPressedThisFrame()) Ui.StopTyping();
+                return;
+            }
             if (i.Pause.WasPressedThisFrame())
             {
-                if (Build.IsPlacing) Build.Cancel();
+                if (Ui.Asking) Ui.CancelQuestion();
+                else if (Build.IsPlacing) Build.Cancel();
                 else if (Ui.WindowOpen) Ui.CloseWindow();
                 else if (CameraRig.TacticalActive) SetTactical(false);
                 else if (!IsDead) Ui.OpenPause();
             }
-            if (IsDead) return;
+            if (IsDead || Ui.Asking) return;
             bool menuWindow = IsPausingWindow(Ui.CurrentWindow);
             if (i.Inventory.WasPressedThisFrame() && !menuWindow) Ui.ToggleInventory();
             if (i.Build.WasPressedThisFrame() && !menuWindow)
@@ -1032,10 +1041,12 @@ namespace Afterfall.Presentation
             Toast(message, severity);
         }
 
-        public void Save(string slot)
+        /// <summary>Saves under a name; false when the file could not be written (the player has been told why).</summary>
+        public bool Save(string slot)
         {
+            if (!App.Saves.Save(Session, slot, Playtime, out _)) return false;
             CurrentSlot = slot;
-            App.Saves.Save(Session, slot, Playtime, out _);
+            return true;
         }
 
         // ------------------------------------------------------------------ creative: flight and teleport
@@ -1287,9 +1298,10 @@ namespace Afterfall.Presentation
             _target = null;
             if (!GameplayInputActive)
             {
+                // Looking into the trunk or the map: the car rolls on, and is held once it stands.
                 v.Throttle = 0f;
                 v.Steer = 0f;
-                v.Handbrake = true;
+                v.Handbrake = v.Speed < 0.5f;
                 return;
             }
             GameInput i = Input;
@@ -1380,11 +1392,6 @@ namespace Afterfall.Presentation
             }
             spot = t.position;
             return false;
-        }
-
-        public void OnRespawned()
-        {
-            Player.Teleport(Session.Player.Position.ToUnity() + Vector3.up * 0.2f);
         }
     }
 }

@@ -1,0 +1,143 @@
+using System.Collections;
+using Afterfall.Core;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.World;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// The frame around play: time stands still behind a pausing window, and a survivor who wakes up
+    /// far away (or falls out of the world) is put down only once there is ground under them.
+    /// </summary>
+    public sealed partial class GameController
+    {
+        // ------------------------------------------------------------------ the pause
+
+        private bool _frozen;
+        private float _resumeScale = 1f;
+
+        /// <summary>
+        /// Stops the physics, agents and animation with the simulation, and restores the speed that was
+        /// running before (the scripted tour plays some scenes at 2 or 4 times the speed).
+        /// </summary>
+        private void FreezeTime(bool freeze)
+        {
+            if (freeze)
+            {
+                if (Time.timeScale > 0f)
+                {
+                    _resumeScale = Time.timeScale;
+                    Time.timeScale = 0f;
+                }
+                _frozen = true;
+                return;
+            }
+            if (!_frozen) return;
+            _frozen = false;
+            if (Time.timeScale == 0f) Time.timeScale = _resumeScale;
+        }
+
+        // ------------------------------------------------------------------ waking up somewhere else
+
+        /// <summary>Set while the survivor waits for the place they wake up in (the tour and tests wait on it).</summary>
+        public bool Respawning { get; private set; }
+
+        /// <summary>The simulation has put the survivor at their bed or first camp: move the body there once the place exists.</summary>
+        public void OnRespawned()
+        {
+            if (Respawning) return;
+            PlayerState p = Session.Player;
+            Structure bed = null;
+            if (p.SpawnStructureId.IsValid && Session.World.Structures.TryGetValue(p.SpawnStructureId, out Structure s) && s.IsComplete) bed = s;
+            StartCoroutine(Arrive(bed != null ? bed.Position : p.Position, bed, "Waking up…"));
+        }
+
+        /// <summary>The survivor fell through ground that was not there yet: back to where they last stood.</summary>
+        internal void RecoverFall()
+        {
+            if (Respawning || Teleporting || Travelling) return;
+            StartCoroutine(Arrive(Player.LastFooting ?? Session.Player.WorldSpawn, null, "Finding your feet…"));
+        }
+
+        private IEnumerator Arrive(Vec3 place, Structure bed, string words)
+        {
+            Respawning = true;
+            try
+            {
+                // The place is kept in the simulation's coordinates: the floating origin follows the survivor while the ground loads.
+                MoveBody(place.ToUnity() + Vector3.up * 0.2f);
+                if (!StandsAt(place, bed))
+                {
+                    // The loading screen pauses the game, so nothing happens to a body with no floor yet.
+                    Ui.ShowLoading(words);
+                    float until = Time.realtimeSinceStartup + 90f;
+                    while (!IsWorldReadyAt(place.ToUnity()) && Time.realtimeSinceStartup < until)
+                    {
+                        TerrainTiles.Prefetch(place.ToUnity());
+                        yield return null;
+                    }
+                    until = Time.realtimeSinceStartup + 20f;
+                    while (!StandsAt(place, bed) && Time.realtimeSinceStartup < until) yield return null;
+                    // Props and furniture are placed in the frame they are made in; colliders follow.
+                    yield return null;
+                    yield return null;
+                }
+                Physics.SyncTransforms();
+                Vector3 at = place.ToUnity();
+                float ground = GroundHeight(at);
+                if (bed == null || !FindBedside(bed, out Vector3 spot))
+                    if (!SafeGround.TryFind(this, at, at.y + 1.5f, 6f, out spot) && !SafeGround.TryFind(this, at, ground + 300f, 40f, out spot))
+                        spot = new Vector3(at.x, Mathf.Max(at.y, ground) + 0.2f, at.z);
+                MoveBody(spot);
+            }
+            finally
+            {
+                Respawning = false;
+                Ui.HideLoading();
+            }
+        }
+
+        private void MoveBody(Vector3 position)
+        {
+            Player.Teleport(position);
+            Session.ReportPlayerTransform(position.ToSim(), Session.Player.Yaw, new PlayerActivity());
+            CameraRig.Settle();
+        }
+
+        /// <summary>Whether the ground, the props, the building and the bed at a place all exist yet.</summary>
+        private bool StandsAt(Vec3 place, Structure bed) => IsWorldReadyAt(place.ToUnity())
+            && (Chunks == null || Chunks.StandsAt(place)) && (CityBuildings == null || CityBuildings.StandsAt(place))
+            && (bed == null || Sync.StructureViewOf(bed.Id) != null);
+
+        /// <summary>Clear floor next to a bed, on the bed's own side of any wall.</summary>
+        private bool FindBedside(Structure bed, out Vector3 spot)
+        {
+            Vector3 head = bed.Position.ToUnity() + Vector3.up * 0.95f;
+            for (float r = 1.1f; r <= 3.3f; r += 0.4f)
+                for (int i = 0; i < 16; i++)
+                {
+                    // Its long sides first.
+                    float side = bed.Yaw + (i % 2 == 0 ? 90f : -90f) + (i / 2) * 22.5f;
+                    Vector3 p = head + Quaternion.Euler(0f, side, 0f) * Vector3.forward * r;
+                    if (!SafeGround.TryFind(this, p, head.y, 0f, out spot) || Mathf.Abs(spot.y - bed.Position.Y) > 0.7f) continue;
+                    if (OpenBetween(head, spot + Vector3.up * 0.95f, bed)) return true;
+                }
+            spot = head;
+            return false;
+        }
+
+        private bool OpenBetween(Vector3 from, Vector3 to, Structure except)
+        {
+            Vector3 way = to - from;
+            int mask = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Terrain) | 1;
+            int n = Physics.RaycastNonAlloc(from, way.normalized, _sightHits, way.magnitude, mask, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+            {
+                StructureView view = _sightHits[i].collider.GetComponentInParent<StructureView>();
+                if (view == null || view.Id != except.Id) return false;
+            }
+            return true;
+        }
+    }
+}
