@@ -153,6 +153,23 @@ Shader "Hidden/Afterfall/AirLight"
             }
             ENDHLSL
         }
+
+        Pass
+        {
+            Name "Keep"
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Keep
+
+            // The solid picture with its depth, for the mirrors of the next frame (AfterfallSeen.hlsl).
+            float4 Keep(Varyings input) : SV_Target
+            {
+                float raw = RawDepth((int2)input.positionCS.xy * 2);
+                float3 colour = SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, input.texcoord, 0).rgb;
+                return float4(colour, IsSky(raw) ? 0.0 : LinearEyeDepth(raw, _ZBufferParams));
+            }
+            ENDHLSL
+        }
     }
     Fallback Off
 }

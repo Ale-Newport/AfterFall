@@ -38,12 +38,14 @@ namespace Afterfall.Presentation
 
         public override void Create()
         {
+            _pass?.Forget();
             _pass = new Pass { renderPassEvent = RenderPassEvent.BeforeRenderingTransparents };
         }
 
         public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
         {
             Shader.SetGlobalFloat(DrawnId, 0f);
+            if (AirNow.Eye == null) _pass.Blind();
             if (AirNow.Eye == null || renderingData.cameraData.camera != AirNow.Eye) return;
             if (_material == null)
             {
@@ -56,6 +58,7 @@ namespace Afterfall.Presentation
 
         protected override void Dispose(bool disposing)
         {
+            _pass?.Forget();
             CoreUtils.Destroy(_material);
             _material = null;
         }
@@ -63,9 +66,21 @@ namespace Afterfall.Presentation
         private sealed class Pass : ScriptableRenderPass
         {
             private static readonly int BeamsId = Shader.PropertyToID("_AirBeams"), HalfId = Shader.PropertyToID("_AirHalf"), TextureId = Shader.PropertyToID("_AfterfallBeams");
+            private static readonly int SeenId = Shader.PropertyToID("_AfterfallSeen"), SeenFromId = Shader.PropertyToID("_AfterfallSeenFrom"), SeenSizeId = Shader.PropertyToID("_AfterfallSeenSize");
             private static readonly string[] Names = { "Air: beams", "Air: smooth", "Air: lay over" };
 
             private Material _material;
+            private RTHandle _seen;
+            private int _seenFrame = -10;
+            private Vector3 _seenFrom;
+
+            private sealed class Kept
+            {
+                public Material Material;
+                public TextureHandle Picture;
+                public Matrix4x4 From;
+                public Vector4 Size;
+            }
 
             private sealed class Data
             {
@@ -77,6 +92,16 @@ namespace Afterfall.Presentation
             public Pass() => ConfigureInput(ScriptableRenderPassInput.Depth);
 
             public void Set(Material material) => _material = material;
+
+            /// <summary>No picture of the frame before: mirrors show the sky.</summary>
+            public void Blind() => Shader.SetGlobalVector(SeenSizeId, Vector4.zero);
+
+            public void Forget()
+            {
+                Blind();
+                _seen?.Release();
+                _seen = null;
+            }
 
             public override void RecordRenderGraph(RenderGraph graph, ContextContainer frame)
             {
@@ -103,6 +128,42 @@ namespace Afterfall.Presentation
                 // The water, drawn after this, takes its beams from the same texture.
                 Shader.SetGlobalFloat(DrawnId, shining ? 1f : 0f);
                 Draw(graph, 2, depth, beams, resources.activeColorTexture);
+                Keep(graph, camera, depth, resources.cameraOpaqueTexture);
+            }
+
+            // Puddles, panes and water mirror the picture of the frame before: they are drawn while this one is still being made.
+            private void Keep(RenderGraph graph, UniversalCameraData camera, TextureHandle depth, TextureHandle picture)
+            {
+                Vector3 eye = camera.worldSpaceCameraPos;
+                // After a cut, a teleport or a shift of the floating origin it shows another place.
+                if (Time.frameCount - _seenFrame > 1 || (eye - _seenFrom).sqrMagnitude > 9f) Blind();
+                if (!picture.IsValid()) return;
+                _seenFrame = Time.frameCount;
+                _seenFrom = eye;
+                var size = new RenderTextureDescriptor((camera.cameraTargetDescriptor.width + 1) / 2, (camera.cameraTargetDescriptor.height + 1) / 2, GraphicsFormat.R16G16B16A16_SFloat, 0);
+                if (RenderingUtils.ReAllocateHandleIfNeeded(ref _seen, size, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "Seen last frame"))
+                {
+                    Blind();
+                    Shader.SetGlobalTexture(SeenId, _seen.rt);
+                }
+                using (IRasterRenderGraphBuilder builder = graph.AddRasterRenderPass<Kept>("Air: keep", out Kept data))
+                {
+                    data.Material = _material;
+                    data.Picture = picture;
+                    data.From = camera.GetProjectionMatrix() * camera.GetViewMatrix();
+                    data.Size = new Vector4(size.width, size.height, 1f, 0f);
+                    builder.UseTexture(depth);
+                    builder.UseTexture(picture);
+                    builder.SetRenderAttachment(graph.ImportTexture(_seen), 0, AccessFlags.WriteAll);
+                    // From here on, not while this frame's own ground is drawn.
+                    builder.AllowGlobalStateModification(true);
+                    builder.SetRenderFunc(static (Kept d, RasterGraphContext context) =>
+                    {
+                        Blitter.BlitTexture(context.cmd, d.Picture, new Vector4(1f, 1f, 0f, 0f), d.Material, 3);
+                        context.cmd.SetGlobalMatrix(SeenFromId, d.From);
+                        context.cmd.SetGlobalVector(SeenSizeId, d.Size);
+                    });
+                }
             }
 
             private void Draw(RenderGraph graph, int index, TextureHandle depth, TextureHandle from, TextureHandle to)

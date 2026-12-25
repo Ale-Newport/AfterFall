@@ -13,6 +13,7 @@ TEXTURE2D_FLOAT(_AfterfallRoofMap); // the height of whatever covers each square
 float4 _AfterfallCabin;       // the inside of the car at whose wheel the survivor sits: middle, cosine of its heading
 float4 _AfterfallCabinSize;   // half its width, height and length, sine of its heading (all zero on foot)
 
+#include "AfterfallSeen.hlsl"
 #include "AfterfallMains.hlsl" // the world point at Unity's origin, and the city's lamps for the mirrors
 
 float AfterfallHash(int2 cell)
@@ -137,6 +138,28 @@ void AfterfallWetSurface(float3 positionWS, half3 surfaceNormal, half shine, ino
     }
 }
 
+// Panes and polished metal seen from the side mirror the street along them (AfterfallSeen.hlsl), not the sky alone.
+void AfterfallPolished(float3 positionWS, half3 normalWS, half3 albedo, half metallic, half smoothness, inout half3 emission, inout half occlusion)
+{
+    UNITY_BRANCH
+    if (smoothness > 0.85h)
+    {
+        float3 from = _WorldSpaceCameraPos - positionWS;
+        float away = length(from);
+        half3 view = half3(from / max(away, 1e-3));
+        half aside = 1.0h - saturate(dot(normalWS, view));
+        UNITY_BRANCH
+        if (aside > 0.35h && away < 70.0)
+        {
+            half4 seen = AfterfallSeenAlong(positionWS + normalWS * 0.04, reflect(-view, normalWS));
+            seen.a *= smoothstep(0.35h, 0.55h, aside) * half(saturate(3.5 - away / 20.0));
+            half3 base = lerp(half3(0.04h, 0.04h, 0.04h), albedo, metallic);
+            emission += seen.rgb * seen.a * (base + (1.0h - base) * Pow4(aside) * aside);
+            occlusion *= 1.0h - seen.a;
+        }
+    }
+}
+
 // The ground. sealedness is 1 for asphalt and paving, which hold puddles, and 0 for earth.
 void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
     inout half3 normalWS, inout half3 albedo, inout half smoothness, inout half occlusion, inout half3 emission)
@@ -181,14 +204,24 @@ void AfterfallWetGround(float3 positionWS, half3 groundNormal, half sealedness,
                 half3 view = half3(normalize(_WorldSpaceCameraPos - positionWS));
                 float3 ray = reflect(-view, normalWS);
                 ray.y = max(ray.y, 0.02);
-                float stands;
-                half wall = shine * (1.0h - AfterfallSkyInMirror(positionWS, ray, stands));
                 half mirrored = lerp(0.04h, smoothness, Pow4(1.0h - saturate(dot(normalWS, view))));
-                half3 facing = half3(SafeNormalize(float3(-ray.x, 0.0, -ray.z)));
-                float3 at = ray * stands + float3(p.x, 0.0, p.y);
-                half clear = water * saturate(1.6 - length(positionWS - _WorldSpaceCameraPos) / 35.0);
-                emission += wall * (mirrored * AfterfallWallLight(facing, at, clear, AfterfallMains(positionWS)) + albedo * occlusion * SampleSH(normalWS));
-                occlusion *= 1.0h - wall;
+                // The street itself where it was in the picture, else the wall the roof map knows, else the sky.
+                half4 seen = AfterfallSeenAlong(positionWS, ray);
+                half3 mirror_ = seen.rgb * seen.a;
+                half wall = seen.a;
+                UNITY_BRANCH
+                if (seen.a < 0.98h)
+                {
+                    float stands;
+                    half hidden = (1.0h - AfterfallSkyInMirror(positionWS, ray, stands)) * (1.0h - seen.a);
+                    half3 facing = half3(SafeNormalize(float3(-ray.x, 0.0, -ray.z)));
+                    float3 at = ray * stands + float3(p.x, 0.0, p.y);
+                    half clear = water * saturate(1.6 - length(positionWS - _WorldSpaceCameraPos) / 35.0);
+                    mirror_ += hidden * AfterfallWallLight(facing, at, clear, AfterfallMains(positionWS));
+                    wall += hidden;
+                }
+                emission += shine * (mirrored * mirror_ + wall * albedo * occlusion * SampleSH(normalWS));
+                occlusion *= 1.0h - shine * wall;
             }
         }
     }

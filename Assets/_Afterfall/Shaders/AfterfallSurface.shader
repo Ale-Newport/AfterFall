@@ -217,6 +217,7 @@ Shader "Afterfall/Surface"
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 inputData.bakedGI = SampleSH(inputData.normalWS);
                 AfterfallRoomAmbient(input.positionWS, normalize(input.normalWS), inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
+                AfterfallPolished(input.positionWS, inputData.normalWS, surfaceData.albedo, surfaceData.metallic, surfaceData.smoothness, surfaceData.emission, surfaceData.occlusion);
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);

@@ -164,6 +164,12 @@ Shader "Afterfall/Water"
                 if (_AfterfallAirHorizon.w > 0.0) sky = (half3)AfterfallAirColor(float3(R.x, abs(R.y), R.z)); // the sky itself, with the glow round a low sun
                 half3 treeLine = _HorizonBand.rgb * (ambient + sunLight * 0.35h);
                 sky = lerp(treeLine, sky, max(smoothstep(0.02h, 0.16h, R.y), sea));
+                UNITY_BRANCH
+                if (viewDist < 220.0 && R.y > 0.0h)
+                {
+                    half4 seen = AfterfallSeenAlong(posWS, R);
+                    sky = lerp(sky, seen.rgb, seen.a * (1.0h - (half)smoothstep(150.0, 220.0, viewDist)));
+                }
                 half fresnel = 0.02h + 0.98h * pow(1.0h - saturate(dot(N, V)), 5.0h);
 
                 half3 H = normalize(mainLight.direction + V);
