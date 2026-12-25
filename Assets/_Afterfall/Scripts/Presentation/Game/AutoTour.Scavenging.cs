@@ -142,6 +142,7 @@ namespace Afterfall.Presentation
 
             // ---- everything within reach
             StandAndLook(gc, RoomSpot(gc, house, kitchen.Position.ToUnity(), 1.2f), kitchen.Position.ToUnity() + Vector3.up * 0.8f);
+            yield return Seconds(0.5f); // the session learns where the survivor stands
             s.DropFromSlot(Slot(bag, "nails"), 5);
             yield return Seconds(1f);
             gc.Ui.ToggleNearby();
