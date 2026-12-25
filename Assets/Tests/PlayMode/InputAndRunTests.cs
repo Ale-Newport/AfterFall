@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using Afterfall.Presentation;
 using Afterfall.Presentation.UI;
@@ -251,6 +252,58 @@ namespace Afterfall.Tests.PlayMode
             yield return null;
             Assert.IsFalse(gc.Ui.WindowOpen, "B goes back");
             Assert.AreEqual(crouched, gc.Player.IsCrouching, "and does not crouch as well");
+        }
+
+        [UnityTest]
+        public IEnumerator ThePad_ScrollsWhatIsOnlyToBeRead()
+        {
+            yield return StartGame(4344);
+            GameController gc = Game;
+            for (int i = 0; i < 100; i++) gc.Session.Events.Publish(new Notification($"Message number {i}.", Severity.Info));
+            // The game follows the device used last.
+            Press(_pad.buttonNorth);
+            yield return null;
+            Release(_pad.buttonNorth);
+            gc.Ui.ToggleJournal();
+            yield return null;
+            yield return null;
+            VisualElement journal = gc.Ui.CurrentWindow.Root;
+            var log = journal.Q(className: "journal-messages").Q<ScrollView>();
+            Assert.IsInstanceOf<Toggle>(journal.panel.focusController.focusedElement, "The journal opens on its switch");
+            yield return MoveFocus(journal, NavigationMoveEvent.Direction.Down);
+            if (journal.panel.focusController.focusedElement != log) yield return MoveFocus(journal, NavigationMoveEvent.Direction.Right);
+            Assert.AreSame(log, journal.panel.focusController.focusedElement, "The messages can be stood on");
+            yield return PushRightStickDown();
+            Assert.Greater(log.scrollOffset.y, 0f, "and scrolled");
+
+            gc.Ui.ToggleWorldMap();
+            yield return null;
+            var side = gc.Ui.CurrentWindow.Root.Q<ScrollView>(className: "map-rest");
+            side.style.flexGrow = 0f;
+            side.style.height = 80f;
+            yield return null;
+            yield return null;
+            yield return PushRightStickDown();
+            Assert.Greater(side.scrollOffset.y, 0f, "The side of the map scrolls although the left stick moves the map");
+        }
+
+        private IEnumerator MoveFocus(VisualElement window, NavigationMoveEvent.Direction way)
+        {
+            var button = way == NavigationMoveEvent.Direction.Down ? _pad.dpad.down : _pad.dpad.right;
+            Press(button);
+            // The interface sends these events for the D-pad.
+            using (NavigationMoveEvent e = NavigationMoveEvent.GetPooled(way)) ((VisualElement)window.panel.focusController.focusedElement).SendEvent(e);
+            yield return null;
+            Release(button);
+            yield return null;
+        }
+
+        private IEnumerator PushRightStickDown()
+        {
+            Set(_pad.rightStick, Vector2.down);
+            for (int i = 0; i < 10; i++) yield return null;
+            Set(_pad.rightStick, Vector2.zero);
+            yield return null;
         }
 
         [UnityTest]

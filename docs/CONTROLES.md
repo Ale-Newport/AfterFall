@@ -10,7 +10,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 
 - **LB es un segundo juego de botones**: mantenlo y pulsa otro. El botón solo no actúa entonces.
 - En la **vista estratégica** el stick izquierdo desplaza (L3 más rápido), el derecho gira, los gatillos hacen zoom, A selecciona o coloca lo que está en el centro de la pantalla, RB gira el plano, B cancela y la cruceta llega al panel de la derecha.
-- En el **mapa del mundo** el stick izquierdo mueve el mapa bajo una cruz, los gatillos hacen zoom, A pone el punto de destino y X un marcador ahí; la cruceta llega a los botones del lado.
+- En el **mapa del mundo** el stick izquierdo mueve el mapa bajo una cruz, el derecho desplaza el panel del lado, los gatillos hacen zoom, A pone el punto de destino y X un marcador ahí; la cruceta llega a los botones del lado.
 - Si se desconecta el mando, el juego se pausa.
 - Para escribir (buscadores, nombres) hace falta un teclado.
 - La velocidad del stick derecho está en **Ajustes → Controller sensitivity**; al apuntar es la mitad. "Invert vertical look" vale para los dos dispositivos.
@@ -68,7 +68,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 |---|---|---|---|---|
 | Menú de pausa | Esc | Menú / Start | También cierra cualquier ventana | No |
 | Volver | Esc | B | Sale de una pregunta, de una ventana o de lo que hayas empezado en la vista estratégica, y por último de esa vista. En New Game vuelve una página atrás sin perder lo elegido; si duermes, te despierta | No |
-| Moverse entre controles, elegir | Flechas, Intro | Stick izquierdo o cruceta, A | Un marco muestra el control activo; los deslizadores se mueven hacia los lados y el stick derecho desplaza la lista. En la lista de recetas (y en el catálogo de objetos del panel creativo) arriba y abajo eligen una fila; Intro o A pasan al botón Craft (o añaden el objeto) | No |
+| Moverse entre controles, elegir | Flechas, Intro | Stick izquierdo o cruceta, A | Un marco muestra el control activo; los deslizadores se mueven hacia los lados y el stick derecho desplaza la lista. Una columna que solo se lee (en el diario y en Controls) también recibe el marco, para poder desplazarla. En la lista de recetas (y en el catálogo de objetos del panel creativo) arriba y abajo eligen una fila; Intro o A pasan al botón Craft (o añaden el objeto) | No |
 | Usar o equipar / dividir un montón | Clic derecho / Mayús + clic | X / RB | Sobre una ranura de la mochila | No |
 | Ayuda y controles | F1 | LB + Start | | No |
 | Mochila y fabricación | I | Y | También muestra cómo te encuentras y permite dormir donde estás. Clic derecho en una receta para dejarla arriba; "Recipes with this" en un objeto muestra para qué sirve | No |

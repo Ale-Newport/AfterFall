@@ -38,6 +38,20 @@ namespace Afterfall.Presentation.UI
             return child;
         }
 
+        /// <summary>The class of a scrolling list with nothing in it but text (<see cref="Reading"/>).</summary>
+        public const string ReadingClass = "reading";
+
+        /// <summary>
+        /// Says that a list holds only text. The gamepad and the arrow keys stop at the list itself then, and the right stick
+        /// scrolls it; without a control in it nothing else would lead there.
+        /// </summary>
+        public static ScrollView Reading(this ScrollView list)
+        {
+            list.AddToClassList(ReadingClass);
+            list.focusable = true;
+            return list;
+        }
+
         public static void SetClass(VisualElement e, string cls, bool on)
         {
             if (on) e.AddToClassList(cls);

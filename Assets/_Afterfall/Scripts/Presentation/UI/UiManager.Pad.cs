@@ -78,7 +78,7 @@ namespace Afterfall.Presentation.UI
         }
 
         private static bool IsStop(VisualElement e) =>
-            e is Button || e is ItemSlot || e is BaseVerticalCollectionView || (e.ClassListContains(FieldClass) && e.focusable);
+            e is Button || e is ItemSlot || e is BaseVerticalCollectionView || e.ClassListContains(UiKit.ReadingClass) || (e.ClassListContains(FieldClass) && e.focusable);
 
         /// <summary>The control that contains the focused element, seen from the whole window.</summary>
         private static VisualElement StopOf(VisualElement e, VisualElement scope)
@@ -214,7 +214,7 @@ namespace Afterfall.Presentation.UI
                 if (near >= 0) return near;
             }
             for (int i = 0; i < _stops.Count; i++)
-                if (!_boxes[i].Hidden && !_stops[i].ClassListContains("window-close") && !_stops[i].ClassListContains(TextFieldClass)) return i;
+                if (!_boxes[i].Hidden && !_stops[i].ClassListContains("window-close") && !_stops[i].ClassListContains(TextFieldClass) && !_stops[i].ClassListContains(UiKit.ReadingClass)) return i;
             return _stops.Count > 0 ? 0 : -1;
         }
 
@@ -282,6 +282,8 @@ namespace Afterfall.Presentation.UI
                     now = null;
                 }
                 view.PadUpdate(input, Time.unscaledDeltaTime, now != null || _chosenAt == Time.frameCount);
+                // Only the left stick moves the view: the right one scrolls, as in every window.
+                Scroll(scope, now, input.WindowScroll.ReadValue<float>());
             }
             else if (!StickMovesView) Scroll(scope, now, input.WindowScroll.ReadValue<float>());
         }
@@ -306,7 +308,7 @@ namespace Afterfall.Presentation.UI
         private void Scroll(VisualElement scope, VisualElement now, float push)
         {
             if (Mathf.Abs(push) < 0.2f) return;
-            ScrollView list = now is BaseVerticalCollectionView ? now.Q<ScrollView>() : now?.GetFirstAncestorOfType<ScrollView>();
+            ScrollView list = now is BaseVerticalCollectionView ? now.Q<ScrollView>() : now as ScrollView ?? now?.GetFirstAncestorOfType<ScrollView>();
             if (list == null || !scope.Contains(list)) list = scope.Q<ScrollView>();
             if (list == null) return;
             list.scrollOffset -= new Vector2(0f, push * Mathf.Abs(push) * ScrollSpeed * Time.unscaledDeltaTime);
@@ -390,7 +392,7 @@ namespace Afterfall.Presentation.UI
             }
             // The strategic view has its line at the top of the screen.
             bool view = StickMovesView;
-            int kind = view ? (WindowOpen ? 1 : 2) : now is ItemSlot ? 3 : now != null && now.ClassListContains(SliderClass) ? 4 : now is BaseVerticalCollectionView ? 5 : now != null && now.ClassListContains(TextFieldClass) ? 6 : 7;
+            int kind = view ? (WindowOpen ? 1 : 2) : now is ItemSlot ? 3 : now != null && now.ClassListContains(SliderClass) ? 4 : now is BaseVerticalCollectionView ? 5 : now != null && now.ClassListContains(TextFieldClass) ? 6 : now is ScrollView ? 7 : 8;
             if (kind == _helpFor) return;
             _helpFor = kind;
             GameInput i = App.Input;
@@ -403,6 +405,7 @@ namespace Afterfall.Presentation.UI
                 case 4: _padHelp.text = $"left / right change · {back} back"; break;
                 case 5: _padHelp.text = now.userData is string does ? $"up / down choose · {pick} {does} · {back} back" : $"up / down choose · {back} back"; break;
                 case 6: _padHelp.text = $"type with a keyboard · {back} back"; break;
+                case 7: _padHelp.text = $"right stick scrolls · {back} back"; break;
                 default: _padHelp.text = $"{pick} choose · {back} back"; break;
             }
             UiKit.Show(_padHelp, _padHelp.text.Length > 0);

@@ -10,7 +10,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 
 - **LB is a second set of buttons**: hold it and press another. The plain button does not act then.
 - In the **strategic view** the left stick pans (L3 fast), the right stick turns, the triggers zoom, A selects or places what is in the middle of the screen, RB rotates a blueprint, B cancels, and the D-pad reaches the panel on the right.
-- On the **world map** the left stick moves the map under a cross, the triggers zoom, A sets the waypoint and X places a marker there; the D-pad reaches the buttons at the side.
+- On the **world map** the left stick moves the map under a cross, the right stick scrolls the panel at the side, the triggers zoom, A sets the waypoint and X places a marker there; the D-pad reaches the buttons at the side.
 - Pulling out the controller pauses the game.
 - Typing (search fields, names) needs a keyboard.
 - The speed of the right stick is **Settings → Controller sensitivity**; aiming halves it. "Invert vertical look" applies to both devices.
@@ -68,7 +68,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 |---|---|---|---|---|
 | Pause menu | Esc | Menu / Start | Also closes any window | No |
 | Back | Esc | B | Out of a question, a window, or whatever was begun in the strategic view, and at last out of that view. In New Game it goes back a page and keeps what you chose; asleep, it wakes you | No |
-| Move between controls, choose | Arrow keys, Enter | Left stick or D-pad, A | A frame shows the control in focus; sliders are set sideways, the right stick scrolls. In the list of recipes (and the item catalogue of the creative panel) up and down choose a row; Enter or A goes on to the Craft button (or adds the item) | No |
+| Move between controls, choose | Arrow keys, Enter | Left stick or D-pad, A | A frame shows the control in focus; sliders are set sideways, the right stick scrolls. A column that is only to be read (in the journal and in Controls) takes the frame too, so that it can be scrolled. In the list of recipes (and the item catalogue of the creative panel) up and down choose a row; Enter or A goes on to the Craft button (or adds the item) | No |
 | Use or equip / split a stack | Right click / Shift + click | X / RB | On a slot of the backpack | No |
 | Help and controls | F1 | LB + Start | | No |
 | Backpack and crafting | I | Y | Also shows how you feel, and lets you sleep where you are. Right-click a recipe to keep it at the top; "Recipes with this" on an item lists what it goes into | No |

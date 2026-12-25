@@ -6,7 +6,7 @@ using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
 {
-    /// <summary>The map with the gamepad: the stick moves it under a cross in the middle, the triggers zoom.</summary>
+    /// <summary>The map with the gamepad: the left stick moves it under a cross in the middle, the triggers zoom, the right stick scrolls the side.</summary>
     public sealed partial class WorldMapWindow : IPadWindow
     {
         // Screen widths a second would depend on the window; pixels feel the same at every zoom.
@@ -15,7 +15,7 @@ namespace Afterfall.Presentation.UI
         private bool _crossRead;
 
         public string PadHelp(GameInput i) =>
-            $"{i.Name(i.WindowPick)} waypoint · {i.Name(i.WindowUse)} marker · triggers zoom · D-pad buttons · {i.Name(i.Back)} back";
+            $"{i.Name(i.WindowPick)} waypoint · {i.Name(i.WindowUse)} marker · triggers zoom · right stick scrolls · D-pad buttons · {i.Name(i.Back)} back";
 
         public void PadUpdate(GameInput input, float dt, bool onControl)
         {
