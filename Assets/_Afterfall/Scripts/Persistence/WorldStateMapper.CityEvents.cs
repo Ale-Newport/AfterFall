@@ -28,6 +28,7 @@ namespace Afterfall.Persistence
     {
         static partial void CityEventsToDto(WorldState w, WorldDto dto)
         {
+            EvacuationToDto(w, dto);
             CityEventsState from = w.CityEvents;
             if (!from.Marked) return;
             dto.CityEvents = new CityEventsDto
@@ -41,6 +42,7 @@ namespace Afterfall.Persistence
 
         static partial void CityEventsFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings)
         {
+            EvacuationFromDto(dto, w);
             CityEventsDto from = dto.CityEvents;
             if (from == null) return;
             CityEventsState to = w.CityEvents;

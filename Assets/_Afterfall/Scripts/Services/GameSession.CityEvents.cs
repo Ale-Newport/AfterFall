@@ -15,6 +15,7 @@ namespace Afterfall.Services
             CityEventSystem = new CityEventSystem(this);
             if (World.Settings.CityEvents != CityEventRate.Off) CityEventSystem.PrepareRoads();
             Scheduler.Register(CityEventSystem, 1);
+            CreateEvacuation();
         }
 
         /// <summary>Whether a point is inside a house that is on fire: the smoke is in every room of it.</summary>
