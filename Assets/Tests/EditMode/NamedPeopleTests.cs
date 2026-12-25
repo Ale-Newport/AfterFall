@@ -164,6 +164,39 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ABlowAlreadyRaisedDoesNotReachThemBehindTheDoor()
+        {
+            GameSession g = Street(out ColonistState someone);
+            someone.Vitals.Health = 5;
+            Vec3 step = someone.Position;
+            ZombieState z = Infected(g, step + new Vec3(1, 0, 0));
+            z.Yaw = -90;
+            for (int i = 0; i < 200 && z.WindUpTarget != someone.Id; i++)
+            {
+                someone.Position = step;
+                g.World.Outbreak.Hidden.Clear();
+                TestSupport.Run(g, .05);
+            }
+            Assert.AreEqual(someone.Id, z.WindUpTarget, "Its arms are up");
+            int landed = 0;
+            g.Zombies.ColonistHit += (id, harm) => landed++;
+            var told = new List<string>();
+            using (g.Events.Subscribe<Notification>(n => told.Add(n.Message)))
+            {
+                // The door closes behind them before the arms come down.
+                someone.Position = step;
+                g.World.Outbreak.Scared[someone.Id.Value] = g.Now + ColonySystem.HideSeconds;
+                g.World.Outbreak.Hidden.Add(someone.Id.Value);
+                for (int i = 0; i < 40 && landed == 0; i++) TestSupport.Run(g, .05);
+            }
+            Assert.AreEqual(1, landed, "It struck all the same");
+            Assert.AreEqual(5, someone.Vitals.Health);
+            Assert.IsTrue(g.Colony.IsHidden(someone));
+            Assert.IsEmpty(g.World.Outbreak.Lying);
+            Assert.IsFalse(told.Any(t => t.Contains("have caught")), string.Join(" / ", told));
+        }
+
+        [Test]
         public void AWalkerOfACrossingWhoLeftTheSettlementAndWasCaughtIsNotBackThereAfterALoad()
         {
             GameSession g = Street(out _);
