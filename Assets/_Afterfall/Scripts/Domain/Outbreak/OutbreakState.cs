@@ -9,6 +9,14 @@ namespace Afterfall.Domain.Outbreak
     /// </summary>
     public sealed partial class OutbreakState
     {
+        /// <summary>
+        /// In the key of every burnt-out car the fall leaves. No layout remembers these, so they are saved where they stand,
+        /// whether or not anybody has touched them.
+        /// </summary>
+        public const string WreckMark = ":fall";
+
+        public static bool IsWreck(string seedKey) => seedKey != null && seedKey.IndexOf(WreckMark, StringComparison.Ordinal) > 0;
+
         public bool Started { get; private set; }
 
         /// <summary>Simulation time of the first fever. Weeks Later puts it far before the survivor woke up.</summary>

@@ -30,6 +30,7 @@ namespace Afterfall.Services
         public OutbreakSystem(GameSession session)
         {
             _s = session;
+            _burntSince = session.World.Outbreak.StartedAt;
             _incidentHour = DeterministicRandom.Derive(session.World.Seed, "outbreak:incident").Range(IncidentFrom, IncidentTo);
         }
 

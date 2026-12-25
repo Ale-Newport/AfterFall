@@ -21,13 +21,13 @@ namespace Afterfall.Services
         /// <summary>A step longer than this in one second was a journey: the streets around are new again.</summary>
         private const float Leap = 150f;
 
-        private const string WreckNode = "wreck_car", WreckMark = ":fall";
+        private const string WreckNode = "wreck_car";
 
         private readonly Dictionary<long, (int Fallen, List<DecorPiece> Wrecks)> _wrecks = new Dictionary<long, (int, List<DecorPiece>)>();
         private static readonly List<DecorPiece> NoWrecks = new List<DecorPiece>();
         private readonly HashSet<long> _burnt = new HashSet<long>();
         private Vec3 _burntFrom;
-        private double _burntSince = double.NaN;
+        private double _burntSince;
 
         private void BurnCars()
         {
@@ -72,7 +72,7 @@ namespace Afterfall.Services
             _wrecks.Clear();
             var gone = new List<EntityId>();
             foreach (ResourceNodeState n in World.ResourceNodes.Values)
-                if (!n.Touched && !n.Depleted && n.SeedKey != null && n.SeedKey.IndexOf(WreckMark, StringComparison.Ordinal) > 0) gone.Add(n.Id);
+                if (!n.Touched && !n.Depleted && OutbreakState.IsWreck(n.SeedKey)) gone.Add(n.Id);
             foreach (EntityId id in gone) World.RemoveNode(id);
         }
 
@@ -81,7 +81,7 @@ namespace Afterfall.Services
             float d = Vec3.DistanceXZ(p.At, me);
             if (d > WreckReach || (!fresh && d < WreckNear)) return;
             // Named after its chunk, so it is put away and brought back with the chunk's other nodes.
-            string key = $"c{c.X}_{c.Z}{WreckMark}{p.Spot}";
+            string key = $"c{c.X}_{c.Z}{OutbreakState.WreckMark}{p.Spot}";
             if (World.HasNodeKey(key) || (!fresh && d < WreckDrawn && Seen(p.At))) return;
             Vec3 at = World.Layout.Ground(p.At.X, p.At.Z);
             if (d < 6f || _s.Streets.Inside(at, 1.2f)) return;
