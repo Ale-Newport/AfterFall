@@ -62,12 +62,12 @@ namespace Afterfall.Domain.Items
         public const float FellingRange = 8f, FellingDamage = 55f, FellingChance = 0.5f;
 
         /// <summary>Degrees round the point of aim within which a single bullet lands.</summary>
-        public static float SpreadDegrees(in ShotStats s, bool aiming, bool moving, bool running, bool crouched, float bloom, float arms)
+        public static float SpreadDegrees(in ShotStats s, bool aiming, bool moving, bool running, bool crouched, float bloom)
         {
             float spread = (1f - s.Accuracy) * WorstSpread * (aiming ? 1f : FromHip);
             spread *= running ? Running : moving ? Walking : 1f;
             if (crouched) spread *= Crouched;
-            return (spread + Math.Max(0f, bloom)) * Math.Max(1f, arms);
+            return spread + Math.Max(0f, bloom);
         }
 
         /// <summary>Degrees round the line of a shot within which its pellets fly (0 for a single bullet).</summary>

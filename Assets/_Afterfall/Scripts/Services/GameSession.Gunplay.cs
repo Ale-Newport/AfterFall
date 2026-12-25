@@ -18,9 +18,6 @@ namespace Afterfall.Services
         /// <summary>Experience for a shot that hits, and for each it kills.</summary>
         private const float ShotPractice = 3f, ShotKillPractice = 5f;
 
-        /// <summary>A broken arm or hand shakes: the share of the extra effort of a swing that also throws the aim off.</summary>
-        private const float ArmShake = 0.75f;
-
         private readonly List<ZombieState> _aimedAt = new List<ZombieState>();
         private readonly List<ShotHit> _landed = new List<ShotHit>();
         private readonly List<ShotOffset> _pellets = new List<ShotOffset>();
@@ -54,8 +51,8 @@ namespace Afterfall.Services
         private float BulletSpread(in ShotStats s, bool aiming)
         {
             PlayerActivity a = Player.Activity;
-            float arms = 1f + (WoundRules.SwingCostFactor(Player.Vitals) - 1f) * ArmShake;
-            return GunRules.SpreadDegrees(s, aiming, a.Moving, a.Sprinting, a.Crouching, GunRules.BloomAfter(Player.GunBloom, Now - Player.GunBloomAt), arms) * Modifier(Mod.GunSpread);
+            // A wounded or broken arm is part of the modifier (ConditionRules.Factor), like panic, pain and tiredness.
+            return GunRules.SpreadDegrees(s, aiming, a.Moving, a.Sprinting, a.Crouching, GunRules.BloomAfter(Player.GunBloom, Now - Player.GunBloomAt)) * Modifier(Mod.GunSpread);
         }
 
         /// <summary>
