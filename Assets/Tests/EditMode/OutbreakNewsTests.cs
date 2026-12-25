@@ -138,6 +138,29 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ThePorterAtAStopIsAPorterAndWaitsForNoBusOnceTheCityHasFallen()
+        {
+            for (DistrictStage stage = DistrictStage.Calm; stage <= DistrictStage.Fallen; stage++)
+                for (int stop = 0; stop < 40; stop++)
+                    foreach (int count in new[] { 1, 2 })
+                    {
+                        StreetStories.Terms t = StreetStories.Of(5, "bus:" + stop + ":porter", "a builder", stage, "Northbridge", "Keeping the coastal route open.", "bandage", count);
+                        Assert.IsFalse(t.Story.Contains("builder") || t.Story.Contains("route open"), t.Story);
+                        StringAssert.IsMatch("[.?]$", t.Story);
+                        if (t.Item.Length == 0) continue;
+                        Assert.AreEqual("bandage", t.Item);
+                        Assert.AreEqual(count, t.Count);
+                        StringAssert.Contains(count == 1 ? "One bandage," : "Two bandages,", t.Story);
+                    }
+            // And one of those the coast really has.
+            GameSession g = Quiet(OutbreakMode.WeeksLater);
+            Vec3 stopAt = ((BasinWorld)g.World.Layout.Chunks).Lines.Where(l => l.From.Mode == "Bus").Select(l => l.From.Position).First(p => g.Outbreak.PlaceAt(p.X, p.Z).Id == "northbridge");
+            ChunkContent c = g.World.Layout.EnsureChunk(WorldLayout.ChunkOf(stopAt.X), WorldLayout.ChunkOf(stopAt.Z));
+            SurvivorSeed porter = c.Survivors.First(s => s.Key.EndsWith(":porter"));
+            Assert.AreEqual(1, porter.WantsCount);
+        }
+
+        [Test]
         public void TheOldStoriesReadProperly()
         {
             GameSession g = Quiet(OutbreakMode.Off);
