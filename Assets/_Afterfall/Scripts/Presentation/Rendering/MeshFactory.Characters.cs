@@ -88,7 +88,7 @@ namespace Afterfall.Presentation
         /// <summary>Only the gear a palette carries on its chest (backpack, satchel), for the skinned models.</summary>
         public static CharacterModel CharacterGear(HumanoidRig.Palette p)
         {
-            string key = string.Join(":", "gear", Hex(p.Accent), Hex(p.Shirt), p.Female, p.Backpack, p.Satchel, p.Variant);
+            string key = string.Join(":", "gear", Hex(p.Accent), Hex(p.Shirt), p.Female, p.Backpack, p.Satchel, p.Variant, p.Straps);
             if (CharacterCache.TryGetValue(key, out CharacterModel m) && m.Alive) return m;
             m = new CharacterSculptor(p, false, true).Build(key);
             CharacterCache[key] = m;
@@ -786,6 +786,8 @@ namespace Afterfall.Presentation
             if (_gearOnly) _bones.Clear();
             if (_p.Backpack) Backpack();
             if (_p.Satchel) Satchel();
+            if (_p.Straps == HumanoidRig.PackStraps.Shoulders) ShoulderStraps();
+            else if (_p.Straps == HumanoidRig.PackStraps.Across) AcrossStrap();
             if (_p.Bandana && !_gearOnly) Bandana();
 
             var model = new CharacterModel();
@@ -1865,7 +1867,15 @@ namespace Afterfall.Presentation
                 Sculpt.Box(leather, new Vector3(sx * 0.075f, 0.3f, cz - 0.096f), new Vector3(0.03f, 0.022f, 0.006f), null, 0.002f);
             }
 
-            // Shoulder straps over the jacket, joined by a sternum strap.
+            ShoulderStraps();
+            Bedroll(cz);
+        }
+
+        /// <summary>Shoulder straps over the jacket, joined by a sternum strap.</summary>
+        private void ShoulderStraps()
+        {
+            MeshBuilder leather = B("Chest", CharacterSurface.Leather);
+            Color strap = Sculpt.Lin(0.14f, 0.12f, 0.1f);
             foreach (int sx in new[] { -1, 1 })
             {
                 float a(float deg) => sx > 0 ? deg : 180f - deg;
@@ -1892,8 +1902,13 @@ namespace Afterfall.Presentation
             Sculpt.Tube(leather, sternum, Same(sternum.Count, 0.008f), Same(sternum.Count, 0.0025f), Vector3.forward, 4, _ => strap);
             leather.Color = Sculpt.Lin(0.1f, 0.1f, 0.1f);
             Sculpt.Box(leather, Sculpt.Surf(_torso, 0.27f, 90f, 0.018f), new Vector3(0.03f, 0.02f, 0.008f), null, 0.003f);
+        }
 
-            // Rolled bedroll on top, strapped down.
+        /// <summary>A rolled bedroll on top of the pack, strapped down.</summary>
+        private void Bedroll(float cz)
+        {
+            MeshBuilder leather = B("Chest", CharacterSurface.Leather);
+            Color strap = Sculpt.Lin(0.14f, 0.12f, 0.1f);
             MeshBuilder cloth = B("Chest", CharacterSurface.Cloth);
             Color roll = Sculpt.Lin(0.33f, 0.37f, 0.4f);
             var axis = new List<Vector3>();
@@ -1905,9 +1920,9 @@ namespace Afterfall.Presentation
                 Sculpt.Loop(leather, new Vector3(x, 0.522f, cz - 0.005f), Vector3.up, Vector3.forward, 0.068f, 0.068f, 0.003f, 0.011f, 16, strap);
         }
 
-        private void Satchel()
+        /// <summary>A strap over the right shoulder and across the chest to the left hip.</summary>
+        private void AcrossStrap()
         {
-            MeshBuilder canvas = B("Chest", CharacterSurface.Canvas);
             MeshBuilder leather = B("Chest", CharacterSurface.Leather);
             Color strap = Sculpt.Shade(_accent, 0.6f);
             var front = new List<Vector3> { new Vector3(0.1f, 0.452f, -0.04f), new Vector3(0.1f, 0.44f, 0.04f) };
@@ -1920,6 +1935,13 @@ namespace Afterfall.Presentation
             float[] bangs = { 300f, 268f, 238f, 212f, 196f };
             for (int i = 0; i < bys.Length; i++) back.Add(Sculpt.Surf(_torso, Mathf.Max(bys[i], _hem + 0.01f), bangs[i], 0.01f));
             Sculpt.Tube(leather, back, Same(back.Count, 0.017f), Same(back.Count, 0.004f), Vector3.up, 4, _ => strap);
+        }
+
+        private void Satchel()
+        {
+            AcrossStrap();
+            MeshBuilder canvas = B("Chest", CharacterSurface.Canvas);
+            MeshBuilder leather = B("Chest", CharacterSurface.Leather);
             Quaternion rot = Quaternion.Euler(0f, -60f, 0f);
             var bag = new Vector3(-0.15f, -0.09f, 0.075f);
             canvas.Color = _accent;

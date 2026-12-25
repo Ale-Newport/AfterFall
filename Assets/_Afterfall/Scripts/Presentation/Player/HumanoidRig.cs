@@ -70,6 +70,9 @@ namespace Afterfall.Presentation
             public Footwear Footwear;
             public bool Female, Beard, Backpack, Satchel, Bandana;
 
+            /// <summary>Only the straps of a bag whose own model hangs on the back (see <see cref="WearPack"/>).</summary>
+            public PackStraps Straps;
+
             /// <summary>Picks per-variant details such as how the infected's clothes are torn.</summary>
             public int Variant;
 
@@ -232,6 +235,8 @@ namespace Afterfall.Presentation
                 gear.SetParent(_chest, false);
                 Dress(gear, MeshFactory.CharacterGear(p), "Chest");
                 gear.SetParent(body.Chest, true);
+                _gear = gear;
+                _gearLook = p;
             }
             return true;
         }
