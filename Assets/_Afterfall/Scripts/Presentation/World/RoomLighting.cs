@@ -292,11 +292,14 @@ namespace Afterfall.Presentation
             return true;
         }
 
+        // Only what URP's own shader draws: the skinned bodies and glowing eyes. Packs, straps and things in the hand have the surface
+        // shader, which reads the maps itself and would take this probe for the open sky.
         private static void Dress(List<Renderer> renderers, MaterialPropertyBlock block, LightProbeUsage usage)
         {
+            Shader surface = MaterialLibrary.SurfaceShader;
             foreach (Renderer r in renderers)
             {
-                if (r == null) continue;
+                if (r == null || r.sharedMaterial == null || r.sharedMaterial.shader == surface) continue;
                 r.lightProbeUsage = usage;
                 r.SetPropertyBlock(block);
             }

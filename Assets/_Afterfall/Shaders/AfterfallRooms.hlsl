@@ -55,7 +55,8 @@ half3 AfterfallRoomLampColour(half warmth)
 }
 
 // Replaces the open sky's ambient light on whatever stands in a room, and dims what it mirrors as much.
-// face: the surface's own normal, normalWS: the one with its relief.
+// face: the surface's own normal, normalWS: the one with its relief. SampleSH is the open sky here, so what is drawn with
+// this must not have a light probe of its own (RoomLighting.Dress).
 void AfterfallRoomAmbient(float3 positionWS, half3 face, half3 normalWS, inout half3 ambient, inout half occlusion)
 {
     if (_RoomCount == 0) return;
