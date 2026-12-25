@@ -9,9 +9,9 @@ The survivor, colonists and the infected share one rig, `HumanoidRig` (Presentat
    - Standing uses 14% of the captured weight shift about the clip mean, plus subtle breathing. The gallery measures the chest over a full seven-second loop. Small changes of facing fade into a step between 36 and 104°/s. Ordinary turns ease out near the desired heading. Aiming, building and contact actions keep their directed turns.
    - Other survivors inside 22 m of the camera update their skeletons every frame. Farther away pose updates are staggered by entity ID, accumulating time and distance while navigation, interaction and saved transforms continue every frame. Working survivors keep full-rate poses.
 3. **Actions** (`HumanoidRig.Actions.cs`): a `BodyAction` blended over the base (see below).
-4. **Tool swing** of colonists and the infected's claw (the older one-shot swing).
+4. **Tool swing** of colonists and the infected's claw (the older one-shot swing). The claw is timed to the blow: the arms go up as `ZombieState.WindUp` starts and come down as it ends (see Fighting → The infected).
 5. **Ground** (`PlantFeet`, the survivor): a short probe under each foot finds the ground (terrain, floors, stairs, props); each foot is raised or lowered to it (±0.32 m) and tilted to its slope (±28°), and the hips drop by the lower foot's depth so both legs reach. Smoothed so steps and kerbs do not pop. On a ladder a climbing pose with the ankles on the rungs (`HumanoidRig.Climb.cs`) is blended over all of this, in and out over a quarter of a second (see Hand IK → Ladders).
-6. Hit flinch, then death (knees buckle, the body topples about the feet).
+6. Hit flinch or reel (`Reel`: the trunk is thrown back along the blow and an arm comes up), being held from behind (`Grab`), then lying on the ground and getting up (`SetDown`) and death: knees buckle, the body topples about the feet, forwards or backwards as it was struck.
 7. **Hand IK** (`HumanoidRig.HandIK.cs`): after the pose is applied, an arm can be solved so the palm lands exactly on a world point, the wrist turns the palm to face it, and the fingers curl (see below).
 
 ## Hand IK
@@ -36,8 +36,17 @@ The scripted tour measures the visible palm against its target: both hands withi
 
 | Action | Used for | Length · contact | What happens at contact |
 |---|---|---|---|
-| Punch | Bare hands, knife | 0.45 s · 38 % | Melee hit resolved (whoever is in reach then) |
-| Bat | Weapons | 0.62 s · 45 % | Melee hit |
+| Punch | Bare hands, left and right in turn | 0.45 s · 38 % | Melee hit resolved (whoever is in reach then) |
+| Stab | Knives, screwdrivers | 0.42 s · 40 % | Melee hit |
+| Slash | Machetes, swords; the second one comes back from the other side | 0.55 s · 42 % | Melee hit |
+| Club | One-handed blunt weapons: pipes, hammers, an empty pistol | 0.6 s · 48 % | Melee hit |
+| Bat | Two-handed bats and blades, long guns used as clubs | 0.62 s · 45 % | Melee hit |
+| Thrust | Spears and forks, both hands | 0.6 s · 45 % | Melee hit |
+| Overhead | Sledgehammers; anything swung at an infected on the ground | 0.95 s · 52 % | Melee hit |
+| Ready | A big weapon drawn back (attack held) | held, 1.2 s cycle | (nothing: letting go swings it, and the wind-up already made is skipped) |
+| Shove | V, or attack with empty hands while aiming | 0.42 s · 35 % | Whoever is in front is thrown back (`GameSession.Shove`) |
+| Stomp | V on one that lies there, or bare hands | 0.7 s · 50 % | The boot lands (`GameSession.Stomp`) |
+| Takedown | Attack, crouched right behind an unaware infected (after a step up to it) | 1 s · 55 % | The blade or the arms do it (`GameSession.TakeDown`) |
 | Chop | Axe: trees, the infected | 0.75 s · 48 % | Hit or harvest |
 | Mine | Pickaxe: rock, ore; breaking ground for a tilled plot | 0.8 s · 50 % | Harvest |
 | Hammer | Hammer; building (hold E), repairing structures and broken doors | 0.5 s · 42 % | Build step / repair |
@@ -55,7 +64,7 @@ The scripted tour measures the visible palm against its target: both hands withi
 | Pump / Pour | Gas station pump, pouring a jerrycan (held while fuel flows) | cycles | — |
 | Repair | Repairing a vehicle (held while its window is open) | 1.2 s cycle | — |
 | EnterVehicle / ExitVehicle | Ducking in through the door, straightening up out of it | 0.7 s · 60 % / 0.6 s | Seated at contact |
-| Shoot | A loaded firearm (left click) | 0.55 s · 30 % | The shot: the infected along the crosshair then, nearest first (`GameSession.Fire`); the arms kick up after it |
+| Shoot | A loaded firearm (left click; held for an automatic one) | 0.55 s · 30 %, at once when the firearm is up already | The shot (`GameSession.Shoot`): each projectile is followed from the barrel to what it meets; the arms and the shoulder take the kick (`Recoil`) |
 | Reload | R with a firearm; the Reload and Load buttons | 1.1 s · 72 % (only when it would do something: `GameSession.CanReload`) | The magazine seated or the rounds loaded, or the jam cleared (`GameSession.Reload`) |
 | Reach (radio) | Call out on a ham radio: the hand raised to the mouth with the handset | 0.7 s · 45 % | The call goes out (`GameSession.CallOnRadio`) |
 | Reach (whistle) | Blow a whistle or shout through a bullhorn: the hand raised to the lips | 0.7 s · 45 % | The blast (`GameSession.BlowWhistle`) |
@@ -67,7 +76,12 @@ The scripted tour measures the visible palm against its target: both hands withi
 
 Held actions end when their reason does (the window closes, the fuel stops) or when the survivor walks off; whole-body actions are cancelled by moving faster than 0.9 m/s; seated, only hand actions play (the glovebox), and the hands on the wheel follow the steering.
 
-A click during a wind-up does not start another strike (`GameController._strikePending`); the cooldown and stamina are the domain's (`GameSession.MeleeAttack`, `Harvest`, `ThrowItem`, `Fire`).
+A click during a wind-up does not start another strike (`GameController._strikePending`), but one made up to a quarter of a second before the arms are free is kept and the swing follows at once; the cooldown and stamina are the domain's (`GameSession.MeleeAttack`, `Shove`, `Stomp`, `TakeDown`, `Harvest`, `ThrowItem`, `Shoot`).
+
+## Fighting
+- **Hit-stop.** When a blow lands, both bodies hold the pose for 0.05 s (0.08 s for a heavy or critical one, 0.11 s when it kills): `HumanoidRig.HitStop` stops the rig's clocks only, never the game's. The camera takes a knock along the blow (`CameraRig.Kick`, a damped spring; off with "Camera shake").
+- **A raised firearm** (`HumanoidRig.Gun.cs`). Aiming (right button) or shooting brings the weapon onto the line to what the crosshair lies on in 0.13 s. At rest a tool stands across the fist; raised, it turns in the fist until the barrel runs on from the forearm. The right hand is placed on the line of aim (0.5 m out for a pistol, at the shoulder for a long gun), its wrist is turned so that the barrel lies on the line, and the left hand is solved onto the fore-end or round the first hand from where the weapon then is. Up, down and sideways the chest takes part of the angle and the head looks along the barrel.
+- **The infected.** A blow is announced: the arms rise for the archetype's `attackWindup` (0.5 s for a wanderer, 0.3 s for a runner) and come down as it lands, at whoever is still in reach in front of it. A stagger breaks it off (`CancelSwing`) and the body reels. Knocked down, it falls the way it was struck, lies, and gets up in the last 0.8 s; its hit volume lies along the ground meanwhile. Pushes are domain state (`PushX/Z`), spent by the body on the NavMesh, so nothing is thrown through a wall.
 
 ## Not done yet
-Captured action clips (the actions are keyed poses), turning the upper body to aim while running, colonists' feet on slopes (only the survivor probes the ground), and per-action sounds beyond the swing, hit, door and pump.
+Captured action clips (the actions are keyed poses), colonists' feet on slopes (only the survivor probes the ground), and sounds of their own for the actions outside fighting beyond the swing, door and pump.
