@@ -107,7 +107,7 @@ namespace Afterfall.Presentation
             }
 
             float t0 = Time.realtimeSinceStartup;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107);
+            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, setup: TourRules());
             float timeout = t0 + P(180f);
             while ((_boot.Game == null || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;

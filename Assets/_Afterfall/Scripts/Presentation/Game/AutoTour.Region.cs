@@ -17,7 +17,7 @@ namespace Afterfall.Presentation
         {
             Line("— Greater Millbrook (world version 2) —");
             float t0 = Time.realtimeSinceStartup;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 2);
+            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 2, setup: TourRules());
             float timeout = Time.realtimeSinceStartup + P(180f);
             while ((_boot.Game == null || _boot.Game == previous || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;
