@@ -32,8 +32,8 @@
     "teach": "With a hammer, a crowbar or an axe, hold X at wooden furniture. It gives planks and nails, and makes noise."
   },
   {
-    "id": "board", "group": "The first day", "text": "Board up a door", "trigger": "Deed", "target": "board", "after": [ "take_apart" ],
-    "teach": "Close a door and hold F at it with a hammer, a plank and two nails in the backpack. The infected break the planks before the door. Hold X to take them off."
+    "id": "board", "group": "The first day", "text": "Board up a door or a window", "trigger": "Deed", "target": "board", "after": [ "take_apart" ],
+    "teach": "Hold F at a closed door or a window with a hammer, a plank and two nails in the backpack. The infected break the planks before the door or the glass. Hold X to take them off."
   },
   {
     "id": "rest", "group": "The first day", "text": "Rest behind closed doors", "trigger": "Deed", "target": "rest",
