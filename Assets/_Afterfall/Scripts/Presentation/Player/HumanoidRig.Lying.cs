@@ -100,7 +100,11 @@ namespace Afterfall.Presentation
         private Transform[] Joints => _lieJoints ??= new[] { _chest, _head, _armL, _foreL, _wristL, _armR, _foreR, _wristR, _legL, _shinL, _footL, _legR, _shinR, _footR };
 
         /// <summary>A body used again, or raised from the dead: the next fall starts afresh.</summary>
-        private void ForgetFall() => _lieReady = _lieStill = false;
+        private void ForgetFall()
+        {
+            _lieReady = _lieStill = false;
+            BoxUpright();
+        }
 
         // ------------------------------------------------------------------ frames
 
@@ -281,6 +285,8 @@ namespace Afterfall.Presentation
             Take(_lieVia);
             Lay(dir, 0f);
             Take(_lieTo);
+            _skin?.Sync();
+            BoxLying();
             Show(_lieFrom);
             _lieShare = Vector3.zero;
             _lieReady = true;
@@ -310,6 +316,8 @@ namespace Afterfall.Presentation
             SurveyGround(dir);
             Lay(dir, 0f);
             Take(_lieTo);
+            _skin?.Sync();
+            BoxLying();
             Show(_lieNow);
             if (_deathT <= Folded) return;
             (_lieVia, _lieNow) = (_lieNow, _lieVia);

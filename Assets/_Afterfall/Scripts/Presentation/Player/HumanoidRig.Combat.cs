@@ -187,6 +187,7 @@ namespace Afterfall.Presentation
             if (_rise >= 1f)
             {
                 _rise = -1f;
+                BoxUpright();
                 return false;
             }
             Rise(_rise);

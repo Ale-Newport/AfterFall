@@ -282,6 +282,7 @@ namespace Afterfall.Presentation
             Vector3 eye = EyeFor(gc, chest, 3.2f, 1.2f, Mathf.Atan2(across.x, across.z) * Mathf.Rad2Deg, 42f);
             bool struck = Physics.Raycast(eye, head - eye, out RaycastHit shot, 8f, Layers.SolidMask | Layers.Mask(Layers.Zombie), QueryTriggerInteraction.Ignore);
             Check(struck && shot.collider.gameObject.layer == Layers.Zombie && (shot.point - head).magnitude < 0.35f, "What is aimed at its head from the side strikes the head");
+            Check(rig.Boxed(), "Head, hands and feet are in the boxes the body is culled by");
             side.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(chest - eye));
             side.enabled = true;
             yield return Still("combat_50_lying_on_a_slope");
