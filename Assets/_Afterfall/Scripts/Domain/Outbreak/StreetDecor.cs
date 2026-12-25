@@ -18,8 +18,8 @@ namespace Afterfall.Domain.Outbreak
         public float Yaw;
         public int Seed;
 
-        /// <summary>The lot it lies in front of, for a stable key.</summary>
-        public int Lot;
+        /// <summary>Its number in the chunk, for a stable key.</summary>
+        public int Spot;
     }
 
     /// <summary>
@@ -29,8 +29,15 @@ namespace Afterfall.Domain.Outbreak
     /// </summary>
     public sealed class StreetDecor
     {
-        /// <summary>The part of the frontages with something in front of them once a stage is reached (about 1, 4, 8 and 12 things on 100 m of street).</summary>
+        /// <summary>The part of the spots along the houses that are taken once a stage is reached (about 1, 4, 8 and 12 things on 100 m of street).</summary>
         private static readonly float[] Share = { 0f, .07f, .28f, .57f, .85f };
+
+        /// <summary>One spot on this many metres of frontage, and at most so many before one house.</summary>
+        private const float SpotLength = 5.5f;
+        private const int MostSpots = 16;
+
+        /// <summary>Half of the widest avenue: past it the pavement begins.</summary>
+        private const float RoadHalf = 5f;
 
         private static readonly DecorKind[][] FirstSeen =
         {
@@ -38,7 +45,10 @@ namespace Afterfall.Domain.Outbreak
             new[] { DecorKind.Papers, DecorKind.PoliceTape },
             new[] { DecorKind.Luggage, DecorKind.BoardedWindow, DecorKind.Papers, DecorKind.Warning, DecorKind.Luggage },
             new[] { DecorKind.Body, DecorKind.BrokenGlass, DecorKind.Luggage, DecorKind.BoardedWindow, DecorKind.PoliceTape },
-            new[] { DecorKind.Body, DecorKind.Wreck, DecorKind.BrokenGlass, DecorKind.Papers, DecorKind.Warning }
+            new[]
+            {
+                DecorKind.Body, DecorKind.BrokenGlass, DecorKind.Papers, DecorKind.Warning, DecorKind.Wreck, DecorKind.Luggage, DecorKind.BoardedWindow, DecorKind.PoliceTape
+            }
         };
 
         /// <summary>Nothing lies nearer to a doorway, or to where people wait to cross.</summary>
@@ -64,7 +74,12 @@ namespace Afterfall.Domain.Outbreak
         }
 
         /// <summary>Everything lying in a chunk's streets now, in a fixed order.</summary>
-        public List<DecorPiece> For(ChunkContent c, double now)
+        public List<DecorPiece> For(ChunkContent c, double now) => Find(c, now, false);
+
+        /// <summary>Only the burnt-out cars of it, which costs a fraction of the whole.</summary>
+        public List<DecorPiece> Wrecks(ChunkContent c, double now) => Find(c, now, true);
+
+        private List<DecorPiece> Find(ChunkContent c, double now, bool wrecks)
         {
             var pieces = new List<DecorPiece>();
             if (_basin == null || c.Blocks.Count == 0) return pieces;
@@ -75,79 +90,106 @@ namespace Afterfall.Domain.Outbreak
                 if (path.StreetClass != "entrance" || path.Points.Count < 2) continue;
                 lot++;
                 Vec3 step = path.Points[0], road = path.Points[path.Points.Count - 1];
-                float length = Vec3.DistanceXZ(step, road);
-                if (length < 3f) continue;
                 DistrictStage stage = _timeline.StageAt(step, now);
-                if (stage == DistrictStage.Calm) continue;
-                var rng = DeterministicRandom.Derive(_seed, "outbreak:decor:" + (int)Math.Floor(step.X * 4) + ":" + (int)Math.Floor(step.Z * 4));
-                float roll = rng.NextFloat();
-                if (roll >= Share[(int)stage]) continue;
-                int first = 1;
-                while (roll >= Share[first]) first++;
-                DecorKind kind = FirstSeen[first][rng.Range(0, FirstSeen[first].Length)];
-                int seed = rng.Range(1, 1 << 20);
-                var piece = new DecorPiece { Kind = kind, Seed = seed, Lot = lot };
-                bool placed = kind == DecorKind.BoardedWindow || kind == DecorKind.Warning || kind == DecorKind.BrokenGlass
-                    ? OnWall(c, step, rng, ref piece)
-                    : OnPavement(c, step, road, length, crossings, rng, ref piece);
-                if (placed) pieces.Add(piece);
+                if (stage == DistrictStage.Calm || (wrecks && stage < DistrictStage.Fallen) || !FrontOf(c, step, out Front front)) continue;
+                front.Room = Vec3.DistanceXZ(step, road) - RoadHalf;
+                int spots = Math.Max(1, Math.Min(MostSpots, (int)(front.Shape.Width / SpotLength)));
+                for (int i = 0; i < spots; i++)
+                {
+                    var rng = DeterministicRandom.Derive(_seed, "outbreak:decor:" + (int)Math.Floor(step.X * 4) + ":" + (int)Math.Floor(step.Z * 4) + ":" + i);
+                    float roll = rng.NextFloat();
+                    if (roll >= Share[(int)stage]) continue;
+                    int first = 1;
+                    while (roll >= Share[first]) first++;
+                    var piece = new DecorPiece { Kind = FirstSeen[first][rng.Range(0, FirstSeen[first].Length)], Seed = rng.Range(1, 1 << 20), Spot = lot * MostSpots + i };
+                    if (wrecks && piece.Kind != DecorKind.Wreck) continue;
+                    float along = ((i + .5f) / spots - .5f) * front.Shape.Width;
+                    bool wall = piece.Kind == DecorKind.BoardedWindow || piece.Kind == DecorKind.Warning || piece.Kind == DecorKind.BrokenGlass;
+                    if (wall ? OnWall(front, along, ref piece) : OnPavement(c, front, along, crossings, rng, ref piece))
+                    {
+                        pieces.Add(piece);
+                        continue;
+                    }
+                    if (wrecks) continue;
+                    // No window there, or no room for a car: something small, if even that fits.
+                    piece.Kind = DecorKind.Papers;
+                    if (OnPavement(c, front, along, crossings, rng, ref piece)) pieces.Add(piece);
+                }
             }
             return pieces;
         }
 
-        // On the front of the building the path belongs to: a window of its ground floor, or the wall beside it.
-        private bool OnWall(ChunkContent c, Vec3 step, DeterministicRandom rng, ref DecorPiece piece)
+        // The street side of one building: x runs along the wall, z out of it.
+        private struct Front
         {
+            public Vec3 Origin;
+            public float X, Z, Yaw, Room;
+            public BuildingPlans.CityShape Shape;
+            public string Kind;
+
+            public Vec3 At(float x, float z)
+            {
+                z += Shape.Depth * .5f;
+                return new Vec3(Origin.X + Z * x + X * z, Origin.Y, Origin.Z - X * x + Z * z);
+            }
+        }
+
+        private static bool FrontOf(ChunkContent c, Vec3 step, out Front front)
+        {
+            front = default;
             foreach (PropPlacement b in c.Blocks)
             {
-                if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
+                float reach = b.Size.Z * .5f + .3f;
+                if (Math.Abs(b.Position.X - step.X) > reach || Math.Abs(b.Position.Z - step.Z) > reach || !BuildingPlans.IsCityBlock(b.Kind)) continue;
                 double yaw = b.Yaw * Math.PI / 180;
                 float fx = (float)Math.Sin(yaw), fz = (float)Math.Cos(yaw);
                 float dx = b.Position.X + fx * b.Size.Z * .5f - step.X, dz = b.Position.Z + fz * b.Size.Z * .5f - step.Z;
                 if (dx * dx + dz * dz > .05f) continue;
-                BuildingPlans.CityShape shape = BuildingPlans.ShapeOf(b);
-                // A shed or a church has no windows at this height.
-                if (shape.Facade == "corrugated" || b.Kind == "city_church") return false;
-                // Shop panels fill the ground floor of the bigger houses; there is no bare wall to write on.
-                if (piece.Kind == DecorKind.Warning && shape.Floors >= 3 && !shape.PitchedRoof) piece.Kind = DecorKind.BoardedWindow;
-                float start = -shape.Width * .5f + BuildingPlans.BayOffset(shape.Width);
-                int bays = (int)((shape.Width + .01f) / BuildingPlans.CityBay), from = bays > 0 ? rng.Range(0, bays) : 0;
-                for (int i = 0; i < bays; i++)
-                {
-                    float x = start + ((from + i) % bays + .5f) * BuildingPlans.CityBay;
-                    if (piece.Kind == DecorKind.Warning) x += BuildingPlans.CityBay * .5f;
-                    // Never on or beside the way in.
-                    if (Math.Abs(x) < 2.2f || Math.Abs(x) > shape.Width * .5f - .8f) continue;
-                    Vec3 o = BuildingPlans.CityOrigin(b, shape);
-                    float z = shape.Depth * .5f;
-                    piece.At = new Vec3(o.X + fz * x + fx * z, o.Y, o.Z - fx * x + fz * z);
-                    piece.Yaw = b.Yaw;
-                    return true;
-                }
-                return false;
+                front.Shape = BuildingPlans.ShapeOf(b);
+                front.Origin = BuildingPlans.CityOrigin(b, front.Shape);
+                front.X = fx;
+                front.Z = fz;
+                front.Yaw = b.Yaw;
+                front.Kind = b.Kind;
+                return true;
             }
             return false;
         }
 
-        // Beside the path to the door, off the road, the crossings and everyone's doorstep.
-        private bool OnPavement(ChunkContent c, Vec3 step, Vec3 road, float length, List<Vec3> crossings, DeterministicRandom rng, ref DecorPiece piece)
+        // A window of the ground floor, or the wall beside it.
+        private static bool OnWall(Front front, float along, ref DecorPiece piece)
         {
-            float ax = (road.X - step.X) / length, az = (road.Z - step.Z) / length;
-            Vec3 kerb = Vec3.Lerp(road, step, Math.Min(.6f, 6.2f / length));
-            float room = Vec3.DistanceXZ(kerb, step);
-            bool wreck = piece.Kind == DecorKind.Wreck;
-            float size = wreck ? 2.3f : piece.Kind == DecorKind.PoliceTape ? 1.6f : piece.Kind == DecorKind.Body ? .9f : .6f;
-            float along = (wreck ? 4.6f : 2.4f) + rng.NextFloat() * 2f, side = rng.Chance(.5f) ? 1 : -1, back = wreck ? 0 : rng.NextFloat() * Math.Min(2.2f, room * .6f);
-            float turn = rng.Range(-14f, 14f);
-            for (int i = 0; i < 2; i++, side = -side)
+            BuildingPlans.CityShape shape = front.Shape;
+            // A shed or a church has no windows at this height.
+            if (shape.Facade == "corrugated" || front.Kind == "city_church") return false;
+            // Shop panels fill the ground floor of the bigger houses; there is no bare wall to write on.
+            if (piece.Kind == DecorKind.Warning && shape.Floors >= 3 && !shape.PitchedRoof) piece.Kind = DecorKind.BoardedWindow;
+            float start = -shape.Width * .5f + BuildingPlans.BayOffset(shape.Width);
+            int bays = (int)((shape.Width + .01f) / BuildingPlans.CityBay), bay = (int)Math.Floor((along - start) / BuildingPlans.CityBay);
+            if (bay < 0 || bay >= bays) return false;
+            float x = start + (bay + .5f) * BuildingPlans.CityBay;
+            if (piece.Kind == DecorKind.Warning) x += BuildingPlans.CityBay * .5f;
+            // Never on or beside the way in, nor round the corner.
+            if (Math.Abs(x) < 2.2f || Math.Abs(x) > shape.Width * .5f - .8f) return false;
+            piece.At = front.At(x, 0);
+            piece.Yaw = front.Yaw;
+            return true;
+        }
+
+        // In front of the house, off the road, the crossings and everyone's doorstep.
+        private bool OnPavement(ChunkContent c, Front front, float along, List<Vec3> crossings, DeterministicRandom rng, ref DecorPiece piece)
+        {
+            bool wreck = piece.Kind == DecorKind.Wreck, tape = piece.Kind == DecorKind.PoliceTape;
+            float size = wreck ? 2.3f : tape ? 1.6f : piece.Kind == DecorKind.Body ? .9f : .6f;
+            for (int i = 0; i < 4; i++)
             {
-                float x = kerb.X + az * side * along - ax * back, z = kerb.Z - ax * side * along - az * back;
-                if (_basin.NearRoad(x, z, size * .5f + .15f) || WorldLayout.ChunkOf(x) != c.X || WorldLayout.ChunkOf(z) != c.Z) continue;
-                var at = new Vec3(x, _basin.CoarseHeight(x, z), z);
+                Vec3 at = front.At(along + rng.Range(-1f, 1f), .8f + rng.NextFloat() * Math.Max(.4f, Math.Min(5f, front.Room) - .8f));
+                float turn = rng.Range(-14f, 14f);
+                if (_basin.NearRoad(at.X, at.Z, size * .5f + .15f) || WorldLayout.ChunkOf(at.X) != c.X || WorldLayout.ChunkOf(at.Z) != c.Z) continue;
                 if (!Clear(c, at, size, crossings)) continue;
-                piece.At = at;
-                // Along the street, more or less.
-                piece.Yaw = (float)(Math.Atan2(az, -ax) * 180 / Math.PI) + (piece.Kind == DecorKind.PoliceTape ? 0 : wreck ? turn : turn * 6);
+                piece.At = new Vec3(at.X, _basin.CoarseHeight(at.X, at.Z), at.Z);
+                // Along the street, more or less; tape faces it.
+                piece.Yaw = tape ? front.Yaw : front.Yaw + 90 + (wreck ? turn : turn * 6);
                 return true;
             }
             return false;
@@ -168,12 +210,16 @@ namespace Afterfall.Domain.Outbreak
                 foreach (Vec3 p in crossings)
                     if (Vec3.DistanceXZ(p, at) < CrossingClear + size) return false;
             foreach (var kerb in c.StreetSides)
-                if (Vec3.DistanceXZ(kerb.Point, at) < .7f + size) return false;
+            {
+                bool stall = kerb.Detail == ChunkContent.Kerb.Books || kerb.Detail == ChunkContent.Kerb.Repairs || kerb.Detail == ChunkContent.Kerb.Grocer || kerb.Detail == ChunkContent.Kerb.Cloth;
+                if (Vec3.DistanceXZ(kerb.Point, at) < (stall ? 2.4f : .8f) + size) return false;
+            }
             foreach (VehicleSeed v in c.Vehicles)
                 if (Vec3.DistanceXZ(v.Position, at) < 2.8f + size) return false;
             foreach (PropPlacement b in c.Blocks)
             {
-                if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
+                float reach = (b.Size.X + b.Size.Z) * .5f + size;
+                if (Math.Abs(b.Position.X - at.X) > reach || Math.Abs(b.Position.Z - at.Z) > reach || !BuildingPlans.IsCityBlock(b.Kind)) continue;
                 double yaw = b.Yaw * Math.PI / 180;
                 float dx = at.X - b.Position.X, dz = at.Z - b.Position.Z, s = (float)Math.Sin(yaw), k = (float)Math.Cos(yaw);
                 if (Math.Abs(dx * k - dz * s) < b.Size.X * .5f + size * .6f && Math.Abs(dx * s + dz * k) < b.Size.Z * .5f + size * .6f) return false;

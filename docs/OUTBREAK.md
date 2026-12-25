@@ -26,7 +26,7 @@ Buses, trains, ferries and flights stop two hours before the first of their two 
 ## What is left in the streets
 `StreetDecor` works out, for a chunk and a moment, what lies in front of the houses: papers and police tape first, then luggage, boarded windows and warnings, then broken glass and covered bodies, and burnt-out cars last. A district only ever gets more, and what lies there stays where it was. Nothing lies in a road, on a crossing or on a doorstep. The stage never enters chunk generation.
 
-The pieces go into the chunk's existing trim meshes (`CityMesher.Aftermath`, worker thread): no materials, draw calls or colliders of their own. When a stage changes, a chunk is drawn again once it is more than 225 m away, or at once when the outbreak was moved from the creative panel. Burnt-out cars are `wreck_car` salvage nodes keyed `c{x}_{z}:fall{lot}` (`OutbreakSystem.Wrecks.cs`).
+The pieces go into the chunk's existing trim meshes (`CityMesher.Aftermath`, worker thread): no materials, draw calls or colliders of their own. When a stage changes, a chunk is drawn again once it is more than 225 m away, or at once when the outbreak was moved from the creative panel. Burnt-out cars are `wreck_car` salvage nodes keyed `c{x}_{z}:fall{spot}` (`OutbreakSystem.Wrecks.cs`).
 
 ## Saves
 `WorldDto.Outbreak` holds the start, what is known, who is afraid and where they run, the drivers' nerves, the walkers taken or at home, the cars off the road, the people gone, and the radio log. It is null in games without an outbreak. A sound in the air is not saved, so a scream in the second before a save is not heard after loading it.

@@ -56,10 +56,10 @@ namespace Afterfall.Presentation
                 p.Color = new Color(0.55f, 0.16f, 0.02f);
                 p.Cylinder(new Vector3(s * 1.45f, 0f, 0f), new Vector3(s * 1.45f, 1.05f, 0f), 0.035f, 0.03f, 6);
                 p.Color = new Color(0.03f, 0.03f, 0.03f);
-                p.Cylinder(new Vector3(s * 1.45f, 0f, 0f), new Vector3(s * 1.45f, 0.06f, 0f), 0.17f, 0.15f, 8);
+                p.Cylinder(new Vector3(s * 1.45f, 0f, 0f), new Vector3(s * 1.45f, 0.06f, 0f), 0.17f, 0.15f, 6);
             }
             MeshBuilder m = cell.Close;
-            const int parts = 10;
+            const int parts = 7;
             Vector3 At(int i, float top)
             {
                 float t = i / (float)parts, sag = 4f * t * (1f - t);
@@ -81,7 +81,7 @@ namespace Afterfall.Presentation
 
         private static void Luggage(MeshBuilder m, int seed)
         {
-            int n = 1 + (int)(Hash(seed, 0) * 2.99f);
+            int n = Hash(seed, 0) < 0.55f ? 1 : 2;
             for (int i = 0; i < n; i++)
             {
                 Quaternion turn = Quaternion.Euler(0f, Hash(seed, i + 3) * 360f, 0f);
@@ -160,7 +160,7 @@ namespace Afterfall.Presentation
             m.Box(new Vector3(0f, 0.035f, 0f), new Vector3(0.92f, 0.03f, 2.02f), Quaternion.Euler(0f, 4f * (Hash(seed, 1) - 0.5f), 0f));
             float Fold(Vector3 d) => 1f + 0.09f * Mathf.Sin(d.x * 9f + seed % 7) * Mathf.Cos(d.z * 7f);
             m.Sphere(new Vector3(0f, 0.05f, 0.22f), new Vector3(0.33f, 0.24f, 0.62f), 2, true, Fold);
-            m.Sphere(new Vector3(0f, 0.05f, -0.45f), new Vector3(0.26f, 0.17f, 0.56f), 2, true, Fold);
+            m.Sphere(new Vector3(0f, 0.05f, -0.45f), new Vector3(0.26f, 0.17f, 0.56f), 1, true, Fold);
             m.Sphere(new Vector3(0.02f, 0.06f, 0.82f), new Vector3(0.17f, 0.2f, 0.19f), 1, true);
             m.Sphere(new Vector3(0.01f, 0.06f, -0.9f), new Vector3(0.17f, 0.21f, 0.12f), 1, true);
         }

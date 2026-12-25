@@ -30,7 +30,7 @@ namespace Afterfall.Tests.EditMode
         private static double Moment(GameSession g, DistrictStage stage) =>
             g.Outbreak.TimeOf(OutbreakTimeline.HourOf(g.Outbreak.PlaceAt(Middle.X, Middle.Z), stage) + .05);
 
-        private static string Text(DecorPiece p) => $"{p.Lot} {p.Kind} {p.At} {p.Yaw} {p.Seed}";
+        private static string Text(DecorPiece p) => $"{p.Spot} {p.Kind} {p.At} {p.Yaw} {p.Seed}";
 
         [Test]
         public void ADistrictOnlyGetsMoreAndTheSameSeedGivesTheSame()
@@ -49,6 +49,7 @@ namespace Afterfall.Tests.EditMode
                 {
                     List<DecorPiece> here = g.StreetDecor.For(blocks[i], now);
                     CollectionAssert.AreEqual(here.Select(Text), twin.StreetDecor.For(again[i], now).Select(Text));
+                    CollectionAssert.AreEqual(here.Where(p => p.Kind == DecorKind.Wreck).Select(Text), g.StreetDecor.Wrecks(blocks[i], now).Select(Text));
                     pieces.AddRange(here.Where(p => g.Outbreak.PlaceAt(p.At.X, p.At.Z) == city));
                 }
                 var texts = pieces.Select(Text).ToList();
@@ -64,6 +65,31 @@ namespace Afterfall.Tests.EditMode
                 Assert.IsTrue(before.Any(t => t.Contains(" " + kind + " ")), "No " + kind);
             CollectionAssert.AreNotEqual(before, Blocks(other).SelectMany(c => other.StreetDecor.For(c, Moment(other, DistrictStage.Fallen))).Select(Text).ToList());
             Assert.IsEmpty(blocks.SelectMany(c => g.StreetDecor.For(c, g.Outbreak.TimeOf(0))), "A calm street has nothing");
+        }
+
+        [Test]
+        public void AFallenStreetIsFullOfItAndAnUneasyOneBarely()
+        {
+            GameSession g = City();
+            OutbreakTimeline.Place city = g.Outbreak.PlaceAt(Middle.X, Middle.Z);
+            List<ChunkContent> blocks = Blocks(g);
+            // Streets between houses, measured inside the same four chunks and the same district.
+            float metres = 0;
+            foreach (RoadPath r in g.World.Layout.Roads)
+            {
+                if (r.Rail || r.FootOnly || !r.HasPavements || r.Points.Count < 2) continue;
+                Vec3 at = Vec3.Lerp(r.Points[0], r.Points[1], .5f);
+                if (blocks.Any(c => WorldLayout.ChunkOf(at.X) == c.X && WorldLayout.ChunkOf(at.Z) == c.Z) && g.Outbreak.PlaceAt(at.X, at.Z) == city)
+                    metres += Vec3.DistanceXZ(r.Points[0], r.Points[1]);
+            }
+            Assert.Greater(metres, 1000);
+            float Per100(DistrictStage stage) => blocks.SelectMany(c => g.StreetDecor.For(c, Moment(g, stage))).Count(p => g.Outbreak.PlaceAt(p.At.X, p.At.Z) == city) / metres * 100;
+            float uneasy = Per100(DistrictStage.Uneasy), leaving = Per100(DistrictStage.Evacuation), falling = Per100(DistrictStage.Falling), fallen = Per100(DistrictStage.Fallen);
+            string seen = $"{uneasy:0.0}, {leaving:0.0}, {falling:0.0}, {fallen:0.0} things on 100 m of {metres:0} m";
+            Assert.That(uneasy, Is.InRange(.4f, 2f), seen);
+            Assert.That(leaving, Is.InRange(2f, 6f), seen);
+            Assert.That(falling, Is.InRange(5f, 11f), seen);
+            Assert.That(fallen, Is.InRange(8f, 16f), seen);
         }
 
         [Test]
