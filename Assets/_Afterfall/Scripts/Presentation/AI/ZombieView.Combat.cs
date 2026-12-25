@@ -37,6 +37,7 @@ namespace Afterfall.Presentation
         partial void Woken(ZombieState z)
         {
             _lying = false;
+            _flight.End(Rig.transform);
             LayBody(false);
             if (!z.IsDead) ShowFight(z, 0f);
         }

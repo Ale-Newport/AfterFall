@@ -70,6 +70,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>The path ends behind a door.</summary>
         public bool ToDoor { get; set; }
 
+        /// <summary>Knocked down by a car and not dead of it: they get up as themselves, and run.</summary>
+        public bool Hurt { get; set; }
+
         public bool IsDriver => Key >= DriverKey;
 
         /// <summary>Whether there is anyone to see.</summary>

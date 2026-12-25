@@ -90,6 +90,16 @@ namespace Afterfall.Presentation
         /// <summary>A body used again, or raised from the dead: the next fall starts afresh.</summary>
         private void ForgetFall() => _lieReady = _lieStill = false;
 
+        /// <summary>The body has been carried off while it fell: it is laid on the ground where it is now.</summary>
+        public void LieHere()
+        {
+            if (!_lieReady || !(_dead || _down)) return;
+            SurveyGround(_fallForward ? 1f : -1f);
+            Lay(_fallForward ? 1f : -1f, 0f);
+            Take(_lieTo);
+            _lieStill = false;
+        }
+
         // ------------------------------------------------------------------ frames
 
         private void Take(Frame f)

@@ -226,6 +226,7 @@ namespace Afterfall.Presentation
         {
             if (_rb == null || _rb.isKinematic == !on) return;
             _rb.isKinematic = !on;
+            if (!on) StandSolid();
             _rb.collisionDetectionMode = on ? CollisionDetectionMode.ContinuousDynamic : CollisionDetectionMode.Discrete;
             foreach (WheelCollider w in _wheels) w.enabled = on;
         }
@@ -332,6 +333,7 @@ namespace Afterfall.Presentation
             }
             if (_rb == null || _rb.isKinematic || _gc == null || _gc.Player == null || _gc.Session == null || !_gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState v)) return;
             bool driven = Driven;
+            MeetBodies();
             if (driven && _gc.TerrainTiles != null && _rb.linearVelocity.sqrMagnitude > 1f)
             {
                 Vector3 velocity = _rb.linearVelocity;
@@ -405,13 +407,8 @@ namespace Afterfall.Presentation
         {
             if (_gc == null || _gc.Session == null) return;
             float speed = c.relativeVelocity.magnitude;
-            ZombieView z = c.collider.GetComponentInParent<ZombieView>();
-            if (z != null)
-            {
-                OpResult hit = _gc.Session.Vehicles.HitInfected(Id, z.Id, speed);
-                if (hit.Ok) _gc.Audio?.PlayAt("hit_flesh", z.transform.position + Vector3.up, 1f);
-                return;
-            }
+            // Bodies are met before they touch it (VehicleView.Impacts).
+            if (c.collider.gameObject.layer == Layers.Zombie || c.collider.gameObject.layer == Layers.Character) return;
             if (speed < 6f || _crashCooldown > 0f || c.contactCount == 0) return;
             // A fast car can brush the highway along its tangent. Only motion into the contact delivers a hit.
             float impactSpeed = 0f;

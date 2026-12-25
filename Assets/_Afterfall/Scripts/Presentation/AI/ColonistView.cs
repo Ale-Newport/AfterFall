@@ -156,6 +156,7 @@ namespace Afterfall.Presentation
             {
                 if (Agent.enabled) Agent.enabled = false;
                 if (_hidden) Hide(false);
+                Fly(c, Time.deltaTime);
                 Rig.Animate(0f, false, true, Time.deltaTime);
                 return;
             }

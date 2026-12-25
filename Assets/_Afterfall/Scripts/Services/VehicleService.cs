@@ -488,10 +488,10 @@ namespace Afterfall.Services
         {
             VehicleState v = Get(vehicleId);
             if (v == null || !World.Zombies.TryGetValue(zombieId, out ZombieState z) || z.IsDead || speed < 3f) return OpResult.Fail("none", "");
-            // Being hit by a ton of steel: lethal from about 25 km/h.
-            float damage = speed * speed * 1.8f;
-            bool killed = _s.Zombies.Damage(zombieId, damage, v.Position, new HitImpact { Kind = HitKind.Blunt, Force = 1.6f, KnockdownChance = 1f });
-            v.Body = Math.Max(0f, v.Body - speed * 0.25f);
+            // Being hit by a ton of steel. One that is thrown flies on its own (the body in the scene): it is not pushed besides.
+            bool killed = _s.Zombies.Damage(zombieId, ImpactRules.Harm(speed), v.Position,
+                new HitImpact { Kind = HitKind.Blunt, Force = ImpactRules.BlowAt(speed) == BodyBlow.Throw ? 0f : 1.6f, KnockdownChance = 1f });
+            WearFromBody(v, speed);
             return OpResult.Success(killed ? "Run down." : "Hit.");
         }
 

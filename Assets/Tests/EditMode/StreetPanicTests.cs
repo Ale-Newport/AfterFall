@@ -18,7 +18,7 @@ namespace Afterfall.Tests.EditMode
     public sealed class StreetPanicTests
     {
         /// <summary>A crossing in the middle of Northbridge on the first noon, with the survivor beside it and no infected but the test's own.</summary>
-        private static GameSession City(out StreetTraffic.District area, OutbreakMode mode = OutbreakMode.FirstDays)
+        internal static GameSession City(out StreetTraffic.District area, OutbreakMode mode = OutbreakMode.FirstDays)
         {
             GameSession g = OutbreakTests.Start(mode, 20261107, .25f);
             var middle = new Vec3(1465, 0, 7069);

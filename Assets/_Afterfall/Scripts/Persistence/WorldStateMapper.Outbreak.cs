@@ -60,6 +60,9 @@ namespace Afterfall.Persistence
         public Vec3 Threat { get; set; }
         public List<Vec3> Path { get; set; }
         public bool ToDoor { get; set; }
+
+        /// <summary>Knocked down by a car, not caught by the infected (null: no).</summary>
+        public bool? Hurt { get; set; }
     }
 
     public sealed class DriverDto
@@ -115,7 +118,7 @@ namespace Afterfall.Persistence
                     dto.Outbreak.People.Add(new StreetPersonDto
                     {
                         Key = p.Key, Look = p.Look, Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = p.Timer, Threat = p.Threat,
-                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor
+                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor, Hurt = p.Hurt ? true : (bool?)null
                     });
             }
             if (o.Drivers.Count > 0)
@@ -188,7 +191,7 @@ namespace Afterfall.Persistence
                     if (p == null || p.Key < 0 || !Sound(p.At) || !Sound(p.Threat) || !seen.Add(p.Key)) continue;
                     var person = new StreetPerson
                     {
-                        Key = p.Key, Look = p.Look ?? "", Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = Math.Min(p.Timer, 180f), Threat = p.Threat, ToDoor = p.ToDoor
+                        Key = p.Key, Look = p.Look ?? "", Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = Math.Min(p.Timer, 180f), Threat = p.Threat, ToDoor = p.ToDoor, Hurt = p.Hurt == true
                     };
                     if (p.Path != null)
                         foreach (Vec3 step in p.Path)
