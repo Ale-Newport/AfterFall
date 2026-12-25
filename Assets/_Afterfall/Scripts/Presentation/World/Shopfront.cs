@@ -90,7 +90,7 @@ namespace Afterfall.Presentation
                 if (Within(front, bay) && front.HasWindow(bay))
                 {
                     if (Wide(front, bay)) SideLights(glass, style, width, depth, bay);
-                    Pane(glass, style, width, depth, bay - Opening + 0.03f, bay + Opening - 0.03f, front.Glazed ? Sill : LowSill, front.Glazed ? Head : LowHead);
+                    Pane(glass, style, width, depth, bay - Opening + 0.03f, bay + Opening - 0.03f, front.TallFront ? Sill : LowSill, front.TallFront ? Head : LowHead);
                 }
         }
 
@@ -133,7 +133,7 @@ namespace Afterfall.Presentation
             Color light = Color.Lerp(paint, new Color(.62f, .55f, .42f), lobby ? .16f : .24f), dark = Tone(paint, .6f);
             float a = front.From + 0.04f, b = front.To - 0.04f;
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, hours));
-            float low = front.Glazed ? Sill : LowSill, high = front.Glazed ? Head : LowHead;
+            float low = front.TallFront ? Sill : LowSill, high = front.TallFront ? Head : LowHead;
             int number = 0;
             foreach (float bay in front.Bays)
             {
@@ -153,7 +153,7 @@ namespace Afterfall.Presentation
                 // The side lights.
                 if (!Wide(front, bay)) SideLights(glass, style, width, depth, bay);
                 if (!front.HasWindow(bay)) Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, Head);
-                else if (!front.Glazed)
+                else if (!front.TallFront)
                 {
                     Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, low);
                     Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, high, Head);

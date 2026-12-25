@@ -15,7 +15,7 @@ namespace Afterfall.Tests
             for (int cx = WorldLayout.ChunkOf(1360) - 2; cx <= WorldLayout.ChunkOf(1360) + 2; cx++)
                 for (int cz = WorldLayout.ChunkOf(6970) - 2; cz <= WorldLayout.ChunkOf(6970) + 2; cz++)
                     foreach (PropPlacement b in layout.EnsureChunk(cx, cz).Blocks)
-                        if (BuildingPlans.IsCityBlock(b.Kind) && BuildingPlans.FrontOf(b).Glazed && seen.Add(b.Kind + b.Variant + b.Size.X + b.Size.Z)) yield return BuildingPlans.Get(BuildingPlans.CityBlockPlanId(b));
+                        if (BuildingPlans.IsCityBlock(b.Kind) && BuildingPlans.FrontOf(b).TallFront && seen.Add(b.Kind + b.Variant + b.Size.X + b.Size.Z)) yield return BuildingPlans.Get(BuildingPlans.CityBlockPlanId(b));
         }
 
         [Test]
