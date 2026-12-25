@@ -35,7 +35,15 @@ namespace Afterfall.Domain.Threats
         private const float MarchLeg = 45f;
 
         private const int MostGroups = 24;
-        private const double Waiting = 1e15, SameNoiseSeconds = 8.0, LongestMove = 1800.0;
+        private const double Waiting = 1e15, LongestMove = 1800.0;
+
+        /// <summary>
+        /// A noise goes on while it is heard again within this many seconds, this near where it began, and about as loud (one is
+        /// louder than another when it is so by more than this factor).
+        /// </summary>
+        private const double SameNoiseSeconds = 8.0;
+
+        private const float SameNoiseRange = 40f, SameNoiseLoudness = 1.15f;
         private const float RaidSpeed = 1.4f;
 
         private readonly int[] _drawn = new int[8];
@@ -67,16 +75,35 @@ namespace Afterfall.Domain.Threats
         {
             if (e.Radius < LoudNoise || _world.Player == null || _world.Layout == null || !_threats.SpawningEnabled) return;
             double now = _world.Clock.ElapsedSeconds;
-            // A burst of shots, or a siren that goes on, is one noise.
-            if (now < _state.DrawnUntil && e.Radius <= _state.DrawnRadius * 1.15f && Vec3.DistanceXZ(e.Position, _state.DrawnFrom) < 40f) return;
+            if (GoesOn(e, now)) return;
             // It may be heard before this has ticked for the first time.
             Adopt();
-            _state.DrawnUntil = now + SameNoiseSeconds;
-            _state.DrawnFrom = e.Position;
-            _state.DrawnRadius = e.Radius;
+            _state.Noises.Add(new DrawingNoise { From = e.Position, Radius = e.Radius, Until = now + SameNoiseSeconds });
             float hearing = _zombies.HearingFactor?.Invoke() ?? 1f;
             Divert(e.Position, DivertRange * hearing, now);
             DrawStreets(e.Position, Math.Min(220f, e.Radius * 2f * hearing), now);
+        }
+
+        /// <summary>
+        /// A burst of shots, or a siren that goes on, is one noise for as long as it lasts, also while something else sounds
+        /// further down the street: whoever would come has set out already. A quieter one beside it draws nobody more, but does
+        /// not keep it going.
+        /// </summary>
+        private bool GoesOn(NoiseEvent e, double now)
+        {
+            List<DrawingNoise> noises = _state.Noises;
+            bool known = false;
+            for (int i = noises.Count - 1; i >= 0; i--)
+            {
+                DrawingNoise n = noises[i];
+                if (now >= n.Until) noises.RemoveAt(i);
+                else if (e.Radius <= n.Radius * SameNoiseLoudness && Vec3.DistanceXZ(e.Position, n.From) < SameNoiseRange)
+                {
+                    known = true;
+                    if (n.Radius <= e.Radius * SameNoiseLoudness) n.Until = now + SameNoiseSeconds;
+                }
+            }
+            return known;
         }
 
         /// <summary>Groups on the move near a loud noise go to it instead.</summary>
@@ -123,7 +150,8 @@ namespace Afterfall.Domain.Threats
                     _drawnZ[side] += centre.Z * come;
                     total += come;
                 }
-            bool announce = total >= AnnouncedSize && Vec3.DistanceXZ(noise, _world.Player.Position) < 120f && !_world.Player.Vitals.IsDead;
+            // Told a moment ago: whoever is held back unwarned is announced on the way (MoveGroups).
+            bool announce = total >= AnnouncedSize && now >= _state.WarnedUntil && Vec3.DistanceXZ(noise, _world.Player.Position) < 120f && !_world.Player.Vitals.IsDead;
             int most = -1;
             Vec3 mostFrom = default;
             for (int i = 0; i < 8; i++)

@@ -253,6 +253,52 @@ namespace Afterfall.Tests.EditMode
             Assert.Greater(s.World.Zombies.Values.Count(z => !z.IsDead && Vec3.Distance(z.Position, s.Player.Position) < 60f), near + 3, "and they arrive");
         }
 
+        private static int Drawn(GameSession s) => s.World.Population.Groups.Where(g => g.Kind == InfectedGroupKind.Drawn).Sum(g => g.Count);
+
+        [Test]
+        public void AnAlarmThatGoesOnRinging_EmptiesTheStreetsOnce_AndIsAnnouncedOnce()
+        {
+            GameSession s = Downtown();
+            s.World.Settings.InfectedRespawn = InfectedReturn.Off;
+            Run(s, 5);
+            // Only the clock moves from here on, so the groups stay as they are drawn.
+            int warned = 0;
+            s.Events.Subscribe<ThreatWarningIssued>(_ => warned++);
+            Vec3 at = s.Player.Position, further = at + new Vec3(70f, 0f, 0f);
+            s.EmitNoise(at, 120f, "alarm");
+            int one = Drawn(s);
+            Assert.Greater(one, 10);
+            Assert.AreEqual(1, warned);
+            // The light bar of a car down the street sounds in between: a noise of its own, and only once as well.
+            s.EmitNoise(further, 55f, "siren");
+            int both = Drawn(s);
+            Assert.Greater(both, one);
+            Assert.AreEqual(1, warned, "they were told a moment ago");
+            for (int second = 1; second <= 90; second++)
+            {
+                s.World.Clock.Advance(1);
+                s.EmitNoise(further, 55f, "siren");
+                if (second % 3 == 0) s.EmitNoise(at, 120f, "alarm");
+                if (second == 45)
+                {
+                    GameSession copy = Reload(s);
+                    int before = Drawn(copy);
+                    copy.EmitNoise(at, 120f, "alarm");
+                    Assert.AreEqual(before, Drawn(copy), "also after loading a save");
+                }
+            }
+            Assert.AreEqual(both, Drawn(s));
+            Assert.AreEqual(1, warned);
+            // Something much louder is new, and so is the same alarm on another day.
+            s.EmitNoise(at, 160f, "device");
+            Assert.Greater(Drawn(s), both);
+            both = Drawn(s);
+            s.World.Clock.Advance(60);
+            s.EmitNoise(at, 120f, "alarm");
+            Assert.Greater(Drawn(s), both);
+            Assert.AreEqual(1, s.World.Population.Noises.Count, "what is over is forgotten");
+        }
+
         [Test]
         public void AQuietNoise_EmptiesNoStreet()
         {
