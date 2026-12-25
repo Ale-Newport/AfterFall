@@ -246,6 +246,7 @@ namespace Afterfall.Presentation
                 if (Mathf.Abs(glide) > 0.2f && !_flight) _distance = Mathf.Clamp(_distance - glide * 6f * dt, 1.8f, _vehicle ? 14f : 9f);
             }
             AimView(dt);
+            DriveView(dt);
             _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, WantedDistance, 1f - Mathf.Exp((_aim > 0f ? -18f : -10f) * dt));
 
             Quaternion rot = Quaternion.Euler(_pitch, _yaw, 0);
@@ -254,7 +255,7 @@ namespace Afterfall.Presentation
                 _shake = Mathf.Max(0f, _shake - dt * 2.5f);
                 rot *= Quaternion.Euler(Random.Range(-1f, 1f) * _shake * 2f, Random.Range(-1f, 1f) * _shake * 2f, 0);
             }
-            _target.rotation = rot * Kicked(dt);
+            _target.rotation = rot * Kicked(dt) * Trembled();
         }
 
         /// <summary>Ray through the screen centre (third person, and everywhere with the gamepad) or the mouse cursor (strategic / menus).</summary>

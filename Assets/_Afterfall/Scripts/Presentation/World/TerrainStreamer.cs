@@ -11,7 +11,7 @@ namespace Afterfall.Presentation
     /// the survivor approaches, and far ones are released. Neighbouring tiles are stitched so LOD
     /// seams never open. A 512 m map is a single tile, built at load as before.
     /// </summary>
-    public sealed class TerrainStreamer : MonoBehaviour
+    public sealed partial class TerrainStreamer : MonoBehaviour
     {
         /// <summary>Tiles whose nearest edge is within this distance of the survivor are kept.</summary>
         // Cover the diagonal of the 512 m navigation window even at the
@@ -30,6 +30,7 @@ namespace Afterfall.Presentation
             public volatile bool Abandoned;
             public TerrainData Upload;
             public int NextRow, NextMap;
+            public byte[] Surfaces;
         }
 
         private GameController _gc;
@@ -178,6 +179,7 @@ namespace Afterfall.Presentation
                     false, pool, () => tile.Abandoned);
                 if (weights == null) return null;
                 weights.Heights = WorldBuilder.HeightSamples(layout.Height, x, z, weights.Heights);
+                tile.Surfaces = Survey(weights);
                 return weights;
             }
             // Do not queue the requested landing behind distant facades or other background paints.

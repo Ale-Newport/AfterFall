@@ -49,6 +49,7 @@ namespace Afterfall.Presentation
 
         public float Speed => _rb != null ? _rb.linearVelocity.magnitude : 0f;
         public float ForwardSpeed => _rb != null ? Vector3.Dot(_rb.linearVelocity, transform.forward) : 0f;
+        public float SideSpeed => _rb != null ? Vector3.Dot(_rb.linearVelocity, transform.right) : 0f;
         public bool Driven => _gc != null && _gc.Session.Player.VehicleId == Id;
 
         public static VehicleView Create(GameController gc, VehicleState v, VehicleDefinition def, Transform parent)
@@ -351,42 +352,7 @@ namespace Afterfall.Presentation
                 }
             }
             float fwd = ForwardSpeed;
-            float motor = 0f, brake = 0f, steer = 0f;
-            // The fitted brakes bite harder or softer than the vehicle's own.
-            float brakeTorque = VehicleFitRules.BrakeTorque(v, Def, _gc.Session.Content.Items);
-            bool hand = !driven || Handbrake;
-            if (driven)
-            {
-                float condition = Mathf.Lerp(0.45f, 1f, v.Engine / 100f);
-                if (Throttle > 0.05f)
-                {
-                    if (fwd < -0.6f) brake = brakeTorque * Throttle;
-                    else if (v.EngineOn && fwd * 3.6f < TopKmh(v)) motor = Throttle * Def.MotorTorque * condition;
-                }
-                else if (Throttle < -0.05f)
-                {
-                    if (fwd > 0.6f) brake = brakeTorque * -Throttle;
-                    else if (v.EngineOn && -fwd * 3.6f < 25f) motor = Throttle * Def.MotorTorque * 0.55f * condition;
-                }
-                else if (Mathf.Abs(fwd) < 0.4f) brake = brakeTorque * 0.2f;
-                float sens = Mathf.Lerp(1f, 0.35f, Mathf.Clamp01(Mathf.Abs(fwd) / 28f));
-                steer = Steer * Def.MaxSteerDegrees * sens;
-            }
-            float grip = Mathf.Lerp(0.6f, 1f, v.Tyres / 100f);
-            int driven4 = Def.FourWheelDrive ? 4 : 2;
-            for (int i = 0; i < 4; i++)
-            {
-                WheelCollider w = _wheels[i];
-                bool front = i < 2;
-                if (front) w.steerAngle = steer;
-                // Front-wheel drive for cars, all four for 4x4s.
-                bool powered = Def.FourWheelDrive || front;
-                w.motorTorque = powered ? motor / driven4 : 0f;
-                w.brakeTorque = brake + (hand && !front ? brakeTorque * 0.8f : 0f) + (!driven ? brakeTorque * 0.4f : 0f);
-                WheelFrictionCurve s = w.sidewaysFriction;
-                s.stiffness = 2.1f * grip;
-                w.sidewaysFriction = s;
-            }
+            Drive(v, driven, fwd);
             // Downforce and a gentle self-righting torque keep it planted.
             _rb.AddForce(-transform.up * Mathf.Abs(fwd) * Def.Mass * 0.08f);
             float tilt = Vector3.Angle(transform.up, Vector3.up);
