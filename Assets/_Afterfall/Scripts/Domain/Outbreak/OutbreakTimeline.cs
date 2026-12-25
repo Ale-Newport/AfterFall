@@ -25,6 +25,13 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>Lines stop this long before the first of their two ends falls.</summary>
         public const double LineLead = 2;
 
+        /// <summary>The mains outlast a district by this many hours (at normal pace): nobody is left to mend what breaks.</summary>
+        public const double MainsLeast = 8, MainsMost = 30;
+
+        /// <summary>How often the mains fail while a district falls, and how long the lamps flicker as they go.</summary>
+        private const int PowerCuts = 7;
+        private const double Flicker = .02;
+
         /// <summary>One named district and the hour it falls.</summary>
         public sealed class Place
         {
@@ -35,6 +42,12 @@ namespace Afterfall.Domain.Outbreak
 
             /// <summary>Hours after the outbreak began, at normal pace; infinite for a place that holds out.</summary>
             public double FallsAt { get; internal set; }
+
+            /// <summary>The hour its mains go off for good, counted like <see cref="FallsAt"/>; infinite for a place that holds out.</summary>
+            public double DarkAt { get; internal set; }
+
+            /// <summary>The hours between which the mains fail during the fall, in order.</summary>
+            internal (double From, double To)[] Cuts;
 
             public bool HoldsOut => double.IsPositiveInfinity(FallsAt);
         }
@@ -61,11 +74,13 @@ namespace Afterfall.Domain.Outbreak
             {
                 if (poi.Kind != "city" && poi.Kind != "village") continue;
                 bool holds = (poi.Id == "cragholm" && (cragholm || both)) || (poi.Id == "hightor" && (!cragholm || both));
-                _places.Add(new Place
+                var place = new Place
                 {
                     Id = poi.Id, Name = poi.Name, Center = poi.Center, Index = _places.Count,
                     FallsAt = holds ? double.PositiveInfinity : FallHour(world.Seed, poi.Id)
-                });
+                };
+                PlanMains(world.Seed, place);
+                _places.Add(place);
             }
         }
 
@@ -92,6 +107,19 @@ namespace Afterfall.Domain.Outbreak
                 case "greatermillbrook": return 72 * jitter;
                 case "stonebridge": return 84 * jitter;
                 default: return 96 + 34 * (jitter - .8f) / .4f;
+            }
+        }
+
+        // The cuts grow longer as the fall goes on: seconds at first, half an hour at the end.
+        private static void PlanMains(int seed, Place place)
+        {
+            var rng = DeterministicRandom.Derive(seed, "outbreak:mains:" + place.Id);
+            place.DarkAt = place.FallsAt + FallingHours + rng.Range((float)MainsLeast, (float)MainsMost);
+            place.Cuts = new (double, double)[place.HoldsOut ? 0 : PowerCuts];
+            for (int i = 0; i < place.Cuts.Length; i++)
+            {
+                double from = place.FallsAt + (i + rng.Range(.05f, .4f)) * FallingHours / PowerCuts;
+                place.Cuts[i] = (from, from + .07 * i + rng.Range(.04f, .1f));
             }
         }
 
@@ -169,6 +197,25 @@ namespace Afterfall.Domain.Outbreak
             if (t < 0) return (float)Ramp(-EvacuationLead, 0, .12, .3);
             return (float)Ramp(0, FallingHours, .3, 1);
         }
+
+        /// <summary>
+        /// The mains in a place, 0 to 1: on while it stands, failing again and again while it falls, and off for good some
+        /// hours after it has fallen. A place that holds out keeps them.
+        /// </summary>
+        public float MainsAt(Place place, double now)
+        {
+            double h = Hours(now);
+            if (h >= place.DarkAt) return 0f;
+            foreach ((double from, double to) in place.Cuts)
+            {
+                if (h < from) break;
+                // They come up once more, half as bright, before they stay out.
+                if (h < to) return (int)((h - from) / Flicker) == 1 ? .4f : 0f;
+            }
+            return 1f;
+        }
+
+        public float MainsAt(Vec3 at, double now) => MainsAt(PlaceAt(at.X, at.Z), now);
 
         /// <summary>The next district to fall after <paramref name="now"/>, or null when all that will have.</summary>
         public Place NextFall(double now)

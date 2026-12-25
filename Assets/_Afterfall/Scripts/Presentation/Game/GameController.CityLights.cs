@@ -1,3 +1,4 @@
+using Afterfall.Core;
 using Afterfall.Domain.World;
 using UnityEngine;
 
@@ -16,9 +17,16 @@ namespace Afterfall.Presentation
             CityLights.Reset();
             // The coast's cities are lived in. Nobody has run Kesselmouth's supply for years.
             CityLights.Grid = Session.World.Layout.Chunks is BasinWorld basin && basin.IsCoast ? 1f : 0f;
+            FollowMains();
             var root = new GameObject("Street lights").transform;
             root.SetParent(transform, false);
             _streetLights = new StreetLightPool(root);
+        }
+
+        // In a game with an outbreak each district's lights fail with it. Otherwise they stay as Reset leaves them, on.
+        private void FollowMains()
+        {
+            if (Session.Outbreak != null) CityLights.PowerAt = p => Session.MainsAt(new Vec3(p.x, p.y, p.z));
         }
 
         partial void UpdateCityLights()

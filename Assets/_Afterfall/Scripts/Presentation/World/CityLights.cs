@@ -17,7 +17,8 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The mains power (0 to 1) at a place in world coordinates. Set it to switch parts of the city off: their
-        /// windows, lamps, signs and signals go dark within a second. Null restores the default, on everywhere.
+        /// windows, lamps, signs and signals go dark within a second. The game sets it from the fall (GameSession.MainsAt).
+        /// Null restores the default, on everywhere.
         /// </summary>
         public static Func<Vector3, float> PowerAt
         {

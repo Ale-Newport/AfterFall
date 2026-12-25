@@ -84,6 +84,9 @@ namespace Afterfall.Services
             if (Outbreak != null) intensity = Outbreak.Intensity(Outbreak.PlaceAt(at.X, at.Z), Now);
         }
 
+        /// <summary>The mains at a place now, 0 to 1, as the fall has left them: always 1 in a game without an outbreak.</summary>
+        public float MainsAt(Vec3 at) => Outbreak?.MainsAt(at, Now) ?? 1f;
+
         /// <summary>
         /// Begins the outbreak in a game that has none (an old save of Kessel Coast, or one started without it). The choice
         /// is made once: it can be moved along afterwards, not taken back.

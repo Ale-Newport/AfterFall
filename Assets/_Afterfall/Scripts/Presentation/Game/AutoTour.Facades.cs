@@ -230,6 +230,7 @@ namespace Afterfall.Presentation
             {
                 ("on", null), ("half", at => at.x > 1360f ? 0f : 1f), ("off", _ => 0f), ("back", null)
             };
+            System.Func<Vector3, float> mains = CityLights.PowerAt;
             foreach (var (name, power) in stages)
             {
                 CityLights.PowerAt = power;
@@ -244,6 +245,7 @@ namespace Afterfall.Presentation
                 yield return Seconds(1f);
                 yield return Capture("blackout_above_" + name);
             }
+            CityLights.PowerAt = mains;
             SkipTo(gc, 12.5);
         }
 

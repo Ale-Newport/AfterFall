@@ -67,7 +67,11 @@ namespace Afterfall.Presentation
             Vec3 me = Session.Player.Position;
             // Begun or moved along from the creative menu: everything standing belongs to another day.
             bool begun = Chunks.Traces == null;
-            if (begun) Chunks.Traces = StreetTraces();
+            if (begun)
+            {
+                Chunks.Traces = StreetTraces();
+                FollowMains();
+            }
             begun |= _decorSince != Session.World.Outbreak.StartedAt;
             _decorSince = Session.World.Outbreak.StartedAt;
             if (begun) _redrawNow = true;
