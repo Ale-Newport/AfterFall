@@ -202,6 +202,7 @@ namespace Afterfall.Presentation
                 if (stats.Pellets == 1 && gun.Subcategory == "rifle") GunEffects.Tracer(_shotFrom, l.Point);
                 if (l.Body != null)
                 {
+                    Blood.Hit(l.Point, l.Direction, stats.Pellets > 1 ? 0.3f : 0.85f);
                     if (!marked) Audio.PlayAt("hit_flesh", l.Point, 0.9f);
                     marked = true;
                 }

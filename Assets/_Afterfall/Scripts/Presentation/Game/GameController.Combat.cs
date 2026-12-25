@@ -46,15 +46,20 @@ namespace Afterfall.Presentation
         /// <summary>What the HUD shows of the fight.</summary>
         public CombatFeedback Feedback { get; } = new CombatFeedback();
 
+        /// <summary>Drops, splats and pools of the fight.</summary>
+        public BloodEffects Blood { get; private set; }
+
         /// <summary>How far a big weapon is drawn back (1: a charged blow), or -1 when none is.</summary>
         public float Drawn => _drawnSince < 0f || Time.time - _drawnSince < DrawDelay ? -1f : Mathf.Clamp01((Time.time - _drawnSince) / MeleeRules.ChargeSeconds);
 
         partial void InitializeCombat()
         {
             _subscriptions.Add(Session.Events.Subscribe<InfectedStruck>(OnInfectedStruck));
+            _subscriptions.Add(Session.Events.Subscribe<ZombieKilled>(e => StartCoroutine(PoolUnder(e.ZombieId, e.Position))));
             _subscriptions.Add(Session.Events.Subscribe<PlayerDamaged>(OnPlayerHurt));
             _subscriptions.Add(Session.Events.Subscribe<DeviceWentOff>(OnDeviceWentOff));
             InitializeGunplay();
+            Blood = BloodEffects.Create(this);
         }
 
         partial void UpdateCombat()
@@ -384,6 +389,7 @@ namespace Afterfall.Presentation
             if (view != null) view.Struck(e, stagger);
             Vector3 at = e.Position.ToUnity() + Vector3.up * (wasLying ? 0.3f : 1.2f);
             if (view != null && !wasLying && (e.Down || e.Killed)) Audio.PlayLater("body_fall", e.Position.ToUnity(), 0.8f, 0.42f);
+            Bleed(e, at);
             if (!e.Impact.ByPlayer) return;
             if (e.Amount > 0f) Feedback.Landed(e.Impact.Critical, e.Killed);
             // Stones and rounds sound where they land, with their own flight and report.
@@ -401,10 +407,50 @@ namespace Afterfall.Presentation
             CameraRig.Kick((e.Position - e.From).ToOffset(), e.Impact.Heavy ? 1.8f : hard || e.Killed ? 1.3f : 0.8f);
         }
 
+        /// <summary>The blood of a blow. A bullet's comes where it went in (<see cref="ShowShot"/>), a death's under the body (<see cref="PoolUnder"/>).</summary>
+        private void Bleed(InfectedStruck e, Vector3 at)
+        {
+            if (e.Amount <= 0f) return;
+            float strength = Bloodiness(e.Kind);
+            if (e.Impact.Critical) strength *= 1.4f;
+            if (strength <= 0f) return;
+            Vector3 along = (e.Position - e.From).ToOffset();
+            along.y = 0f;
+            Blood.Hit(at - along.normalized * 0.12f, along, strength);
+        }
+
+        private static float Bloodiness(HitKind kind)
+        {
+            switch (kind)
+            {
+                case HitKind.Blade: return 0.8f;
+                case HitKind.Stab: return 0.55f;
+                case HitKind.Blunt: return 0.4f;
+                case HitKind.Stomp: return 0.6f;
+                case HitKind.Blast: return 0.9f;
+                case HitKind.Fist:
+                case HitKind.Thrown: return 0.15f;
+                default: return 0f;
+            }
+        }
+
+        /// <summary>Once the body has come to rest, a pool spreads under it.</summary>
+        private IEnumerator PoolUnder(EntityId id, Vec3 fell)
+        {
+            yield return new WaitForSeconds(1.1f);
+            ZombieView view = Sync.ZombieViewOf(id);
+            Blood.Pool(view != null ? view.Rig.ChestPosition : fell.ToUnity() + Vector3.up * 0.2f);
+        }
+
         private void OnPlayerHurt(PlayerDamaged d)
         {
-            // Flames take a little many times a second: no blow.
+            // Flames take a little many times a second: no blow, no blood.
             bool blow = d.From != null && d.Amount >= 2f;
+            if (blow)
+            {
+                Vector3 hit = (Session.Player.Position - d.From.Value).ToOffset();
+                Blood.Hit(Player.transform.position + Vector3.up * (Player.IsCrouching ? 0.8f : 1.2f), new Vector3(hit.x, 0f, hit.z), Mathf.Clamp(d.Amount / 45f, 0.15f, 0.6f));
+            }
             Player.Rig.Flash();
             Feedback.Hurting(d.Amount, d.From);
             if (!blow)
