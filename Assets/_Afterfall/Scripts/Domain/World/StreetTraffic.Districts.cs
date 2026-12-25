@@ -294,7 +294,13 @@ namespace Afterfall.Domain.World
             foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f);
             foreach (var parked in _parked) car.YieldTo(parked, 2.35f, 5.8f);
             foreach (var area in _near)
-                if (area.Walking) car.YieldTo(area.Position, 1.65f, 4.4f);
+            {
+                if (!area.Walking) continue;
+                // Crossings are planned without a height; whoever walks there is on the road the car is on.
+                Vec3 walker = area.Position;
+                walker.Y = car.Vehicle.Position.Y;
+                car.YieldTo(walker, 1.65f, 4.4f);
+            }
             if (car.Slot < Capacity)
                 foreach (var other in _running) car.YieldTo(other.Vehicle.Position, 2.15f, 5.6f);
             else

@@ -386,6 +386,50 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
+        public void ACarPastItsLineStillYieldsToWhoeverIsOnTheCrossing()
+        {
+            var game = Start(true, true);
+            var w = game.World;
+            int seen = 0;
+            foreach (var area in game.Traffic.Districts.Where(d => d.HasPedestrian && w.Layout.HeightAt(d.A.X, d.A.Z) > 5f).Take(12))
+            {
+                game.Player.Position = w.Layout.Ground(area.A.X, area.A.Z) + new Vec3(20, 0, 20);
+                StreetTraffic.Car car = null;
+                float where = 0;
+                for (int i = 0; i < 240 && car == null; i++)
+                {
+                    w.Clock.Advance(.125);
+                    game.Traffic.Step(.125);
+                    // A car over its stop line with the crossing a few metres ahead of it.
+                    foreach (var c in game.Traffic.NearbyCars.Where(c => c.InJunction && !c.Braking && c.Speed > 3))
+                        for (float t = .1f; t < .95f && car == null; t += .05f)
+                        {
+                            Vec3 d = Vec3.Lerp(area.A, area.B, t) - c.Vehicle.Position;
+                            float ahead = d.X * c.Forward.X + d.Z * c.Forward.Z, side = System.Math.Abs(d.X * c.Forward.Z - d.Z * c.Forward.X);
+                            if (ahead < 5 || ahead > 8 || side > .5f) continue;
+                            car = c;
+                            where = t;
+                        }
+                }
+                if (car == null) continue;
+                seen++;
+                // The same moment with somebody on the crossing.
+                w.TrafficDelays[area.Key] = where;
+                var loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "crossing", 1), TestSupport.Content, new List<string>());
+                w.TrafficDelays.Remove(area.Key);
+                var again = new GameSession(TestSupport.Content, loaded);
+                for (int i = 0; i < 2; i++)
+                {
+                    loaded.Clock.Advance(.0625);
+                    again.Traffic.Step(.0625);
+                }
+                Assert.IsTrue(again.Traffic.Districts[area.Index].Walking);
+                Assert.IsTrue(again.Traffic.NearbyCars.Single(c => c.Vehicle.SeedKey == car.Vehicle.SeedKey).Braking, area.Key);
+            }
+            Assert.Greater(seen, 2, "Cars were met on their way over a crossing");
+        }
+
+        [Test]
         public void LocalDriverAndPedestrianKeepTheirStateAcrossStreamingAndReload()
         {
             var game = Start(true, true);
