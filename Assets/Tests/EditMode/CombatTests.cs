@@ -4,6 +4,8 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using Afterfall.Services;
@@ -236,6 +238,194 @@ namespace Afterfall.Tests
             s.Zombies.Damage(runner.Id, 1f, s.Player.Position, blow);
             Assert.AreEqual(0f, wanderer.Stagger);
             Assert.Greater(runner.Stagger, 0f);
+        }
+
+        // ------------------------------------------------------------------ weapon classes
+
+        private static void Hold(GameSession s, string item)
+        {
+            s.Player.Inventory.ClearAll();
+            Assert.IsTrue(s.Player.Inventory.TryAdd(item, 1), item);
+            s.SelectHotbar(0);
+            Assert.AreEqual(item, s.EquippedItem?.Id);
+        }
+
+        /// <summary>One swing at everybody given, with the arms rested; returns the harm each took.</summary>
+        private static List<float> Swing(GameSession s, bool charged, params ZombieState[] at)
+        {
+            s.Player.NextActionTime = 0;
+            s.Player.Vitals.Stamina = 100f;
+            foreach (ZombieState z in at)
+            {
+                z.Health = 10000f;
+                z.Down = z.Stagger = z.StaggerClock = 0f;
+                z.Staggers = 0;
+            }
+            OpResult r = s.MeleeAttack(at.Select(z => z.Id).ToArray(), charged);
+            Assert.IsTrue(r.Ok, r.Message);
+            return at.Select(z => 10000f - z.Health).ToList();
+        }
+
+        [Test]
+        public void EachWeaponClass_ReachesAsManyAsItShould_NearestFirst()
+        {
+            GameSession s = Session(8120);
+            ZombieState far = Facing(s, 1.6f), near = Facing(s, 0.9f), middle = Facing(s, 1.2f);
+            void Reaches(string weapon, int count)
+            {
+                Hold(s, weapon);
+                List<float> harm = Swing(s, false, far, near, middle);
+                Assert.Greater(harm[1], 0f, weapon + " hits the nearest");
+                Assert.AreEqual(count, harm.Count(h => h > 0f), weapon);
+                if (count == 2) Assert.AreEqual(0f, harm[0], weapon + " leaves the furthest");
+            }
+
+            Reaches("kitchen_knife", 1);
+            Reaches("spear_crafted", 1);
+            Reaches("machete", 2);
+            Reaches("katana", 3);
+            Reaches("metal_axe", 1);
+            Reaches("lead_pipe", 1);
+            Reaches("baseball_bat", 2);
+            Reaches("sledgehammer", 3);
+            s.Player.Inventory.ClearAll();
+            Assert.AreEqual(1, Swing(s, false, far, near, middle).Count(h => h > 0f), "a fist hits one");
+        }
+
+        [Test]
+        public void ASwing_LosesForceWithEveryBodyItPassesThrough()
+        {
+            GameSession s = Session(8121);
+            ZombieState near = Facing(s, 0.9f), middle = Facing(s, 1.2f), far = Facing(s, 1.6f);
+            Hold(s, "sledgehammer");
+            float damage = s.EquippedItem.Tool.Damage;
+            // Critical blows double some of them; the least of many swings is a plain one.
+            var least = new[] { float.MaxValue, float.MaxValue, float.MaxValue };
+            for (int i = 0; i < 20; i++)
+            {
+                List<float> harm = Swing(s, false, near, middle, far);
+                for (int k = 0; k < 3; k++) least[k] = System.Math.Min(least[k], harm[k]);
+            }
+            Assert.AreEqual(damage, least[0], 0.01f);
+            Assert.AreEqual(damage * 0.6f, least[1], 0.01f);
+            Assert.AreEqual(damage * 0.4f, least[2], 0.01f);
+        }
+
+        [Test]
+        public void ASledgehammer_FellsThem_AKnifeDoesNot_ButCutsDeepNowAndThen()
+        {
+            GameSession s = Session(8122);
+            ZombieState z = Facing(s, 1f);
+            Hold(s, "sledgehammer");
+            int down = 0, staggered = 0;
+            for (int i = 0; i < 60; i++)
+            {
+                Swing(s, false, z);
+                if (z.IsDown) down++;
+                else if (z.Stagger > 0f) staggered++;
+            }
+            Assert.That(down, Is.InRange(15, 42), "about half of its blows");
+            Assert.AreEqual(60, down + staggered, "the rest make it reel");
+
+            Hold(s, "hunting_knife");
+            float damage = s.EquippedItem.Tool.Damage;
+            int deep = 0;
+            for (int i = 0; i < 100; i++)
+            {
+                float harm = Swing(s, false, z)[0];
+                Assert.IsFalse(z.IsDown);
+                Assert.IsTrue(System.Math.Abs(harm - damage) < 0.02f || System.Math.Abs(harm - damage * 3f) < 0.02f, $"{harm}: a swing in reach never misses");
+                if (harm > damage * 2f) deep++;
+            }
+            Assert.That(deep, Is.InRange(3, 30), "a critical stab does three times the harm");
+        }
+
+        [Test]
+        public void AChargedBlow_HitsHarder_CostsMore_AndIsOnlyForBigWeapons()
+        {
+            GameSession s = Session(8123);
+            ZombieState z = Facing(s, 1f);
+            float Least(bool charged)
+            {
+                float least = float.MaxValue;
+                for (int i = 0; i < 12; i++) least = System.Math.Min(least, Swing(s, charged, z)[0]);
+                return least;
+            }
+
+            Hold(s, "sledgehammer");
+            Assert.AreEqual(Least(false) * MeleeRules.ChargeDamage, Least(true), 0.05f);
+            Swing(s, false, z);
+            float plain = 100f - s.Player.Vitals.Stamina;
+            Swing(s, true, z);
+            Assert.AreEqual(plain * MeleeRules.ChargeStamina, 100f - s.Player.Vitals.Stamina, 0.05f);
+
+            Hold(s, "kitchen_knife");
+            Assert.AreEqual(Least(false), Least(true), 0.01f, "a knife is not drawn back");
+        }
+
+        [Test]
+        public void OutOfBreath_BlowsAreWeakerAndSlower_AndThenRefused()
+        {
+            GameSession s = Session(8124);
+            ZombieState z = Facing(s, 1f);
+            Hold(s, "lead_pipe");
+            z.Health = 10000f;
+            s.Player.Vitals.Stamina = 100f;
+            Assert.IsFalse(s.Winded);
+            s.MeleeAttack(new[] { z.Id });
+            double rested = s.Player.NextActionTime - s.Now;
+            s.Player.NextActionTime = 0;
+            s.Player.Vitals.Stamina = 20f;
+            Assert.IsTrue(s.Winded);
+            Assert.IsTrue(s.MeleeAttack(new[] { z.Id }).Ok);
+            Assert.AreEqual(rested * MeleeRules.TiredCooldown, s.Player.NextActionTime - s.Now, 0.001);
+            s.Player.NextActionTime = 0;
+            s.Player.Vitals.Stamina = 1f;
+            Assert.IsFalse(s.CanSwing(out string why));
+            Assert.AreEqual("Too exhausted to swing.", why);
+            Assert.AreEqual("exhausted", s.MeleeAttack(new[] { z.Id }).Code);
+        }
+
+        [Test]
+        public void ABodyOnTheGround_TakesTwiceTheHarm()
+        {
+            GameSession s = Session(8125);
+            ZombieState z = Facing(s, 1f);
+            Hold(s, "metal_axe");
+            float damage = s.EquippedItem.Tool.Damage, least = float.MaxValue;
+            for (int i = 0; i < 12; i++)
+            {
+                z.Health = 10000f;
+                z.Down = 2f;
+                s.Player.NextActionTime = 0;
+                s.Player.Vitals.Stamina = 100f;
+                s.MeleeAttack(new[] { z.Id });
+                least = System.Math.Min(least, 10000f - z.Health);
+            }
+            Assert.AreEqual(damage * MeleeRules.DownedDamage, least, 0.01f);
+        }
+
+        [Test]
+        public void WeaponsAreWorthTheirWeight()
+        {
+            float Damage(string id) => TestSupport.Content.Items.Get(id).Tool.Damage;
+            Assert.AreEqual(34f, Damage("sledgehammer"), 0.5f);
+            Assert.AreEqual(30f, Damage("katana"), 0.5f);
+            Assert.AreEqual(24f, Damage("axe"), 0.5f);
+            Assert.AreEqual(24f, Damage("machete"), 0.5f);
+            Assert.AreEqual(18f, Damage("baseball_bat"), 0.5f);
+            Assert.AreEqual(17f, Damage("lead_pipe"), 0.5f);
+            Assert.AreEqual(16f, Damage("crowbar"), 0.5f);
+            Assert.AreEqual(11f, Damage("kitchen_knife"), 0.5f);
+        }
+
+        [Test]
+        public void EveryWeapon_TrainsBladesOrBlunt()
+        {
+            string Skill(string id) => MeleeRules.SkillOf(TestSupport.Content.Items.Get(id).Tool);
+            foreach (string blade in new[] { "kitchen_knife", "machete", "katana", "metal_axe", "spear_crafted" }) Assert.AreEqual(SkillIds.Blades, Skill(blade), blade);
+            foreach (string blunt in new[] { "lead_pipe", "hammer", "baseball_bat", "sledgehammer", "crowbar" }) Assert.AreEqual(SkillIds.Blunt, Skill(blunt), blunt);
+            Assert.AreEqual(SkillIds.Blunt, MeleeRules.SkillOf(null), "and so do fists");
         }
 
         // ------------------------------------------------------------------ saves

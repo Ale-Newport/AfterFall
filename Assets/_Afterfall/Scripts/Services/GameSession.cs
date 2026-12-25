@@ -437,50 +437,6 @@ namespace Afterfall.Services
             return OpResult.Success(parts.Count > 0 ? string.Join("  ", parts) : "Nothing useful this time.");
         }
 
-        public float AttackRange => EquippedItem?.Tool?.Range ?? 1.6f;
-
-        /// <summary>
-        /// Melee attack. The presentation determines candidate targets with a physics overlap;
-        /// the domain validates range, stamina and cooldown and applies damage.
-        /// </summary>
-        /// <summary>Whether a swing can start now (checked before the wind-up; the blow itself is <see cref="MeleeAttack"/>).</summary>
-        public bool CanSwing(out string reason)
-        {
-            reason = "";
-            if (Player.Vitals.IsDead) reason = DeadReason;
-            else if (Player.Vitals.Stamina < (EquippedItem?.Tool?.StaminaCost ?? 6f) * WoundRules.SwingCostFactor(Player.Vitals)) reason = "Too exhausted to swing.";
-            return reason.Length == 0;
-        }
-
-        public OpResult MeleeAttack(IReadOnlyList<EntityId> zombieTargets)
-        {
-            if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
-            if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
-            ItemDefinition weapon = EquippedItem;
-            ToolStats stats = weapon?.Tool;
-            float damage = stats?.Damage ?? 7f;
-            // A broken arm or hand makes every swing harder.
-            float cost = (stats?.StaminaCost ?? 6f) * WoundRules.SwingCostFactor(Player.Vitals);
-            float cooldown = stats?.Cooldown ?? 0.6f;
-            float range = stats?.Range ?? 1.6f;
-            if (!SurvivalRules.TrySpendStamina(Player.Vitals, cost)) return OpResult.Fail("exhausted", "Too exhausted to swing.");
-            Player.NextActionTime = Now + cooldown;
-            EmitNoise(Player.Position, 9f, "combat");
-            int hits = 0, kills = 0;
-            if (zombieTargets != null)
-            {
-                foreach (EntityId id in zombieTargets)
-                {
-                    if (!World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) continue;
-                    if (Vec3.Distance(z.Position, Player.Position) > range + 1.0f) continue;
-                    hits++;
-                    if (Zombies.Damage(id, damage, Player.Position)) kills++;
-                }
-            }
-            if (hits > 0 && weapon?.Tool != null) WearEquipped(weapon.Tool.WearPerUse);
-            return OpResult.Success(kills > 0 ? "Killed!" : hits > 0 ? "Hit" : "Miss");
-        }
-
         /// <summary>How far a stone can be thrown (m), how far its landing is heard, and what a hit does.</summary>
         public const float ThrowRange = 22f, ThrowNoise = 14f, ThrowDamage = 6f, ThrowCooldown = 0.8f, ThrowStamina = 3f;
 
@@ -516,7 +472,7 @@ namespace Afterfall.Services
             Construction.CreateDrop(new List<ItemStack> { thrown }, landing, Content.Items.NameOf(thrown.ItemId), false);
             EmitNoise(landing, ThrowNoise, "thrown");
             bool hit = target.IsValid && World.Zombies.TryGetValue(target, out ZombieState z) && !z.IsDead && Vec3.Distance(z.Position, landing) < 1.6f;
-            if (hit) Zombies.Damage(target, ThrowDamage, Player.Position);
+            if (hit) Zombies.Damage(target, ThrowDamage, Player.Position, new HitImpact { Kind = HitKind.Thrown, Force = 0.3f, ByPlayer = true });
             return OpResult.Success(hit ? "The stone hits it." : "The stone clatters down: the infected will go and look.");
         }
 

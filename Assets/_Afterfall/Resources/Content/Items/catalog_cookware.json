@@ -21,7 +21,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -76,7 +76,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -149,7 +149,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -695,7 +695,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 9.6,
+   "damage": 12.0,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -1634,7 +1634,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.6,
+   "damage": 10.7,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -1912,7 +1912,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -2038,7 +2038,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -2988,7 +2988,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.5,
+   "damage": 10.7,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -3698,7 +3698,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -3774,7 +3774,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -3874,7 +3874,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 8.7,
+   "damage": 10.8,
    "cooldown": 0.45,
    "range": 1.4,
    "swing": "Stab",
@@ -4122,7 +4122,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.6,
+   "damage": 10.8,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4177,7 +4177,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.9,
+   "damage": 11.1,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4253,7 +4253,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -4290,7 +4290,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 9.2,
+   "damage": 11.6,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4345,7 +4345,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 9.8,
+   "damage": 12.3,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4400,7 +4400,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.1,
+   "damage": 10.2,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4476,7 +4476,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -4572,7 +4572,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.9,
+   "damage": 11.2,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4627,7 +4627,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 9.1,
+   "damage": 11.4,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -4749,7 +4749,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -4994,7 +4994,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -5097,7 +5097,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -5151,7 +5151,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -5227,7 +5227,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -5556,7 +5556,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 8,
+   "damage": 10.8,
    "cooldown": 1.0,
    "range": 1.8,
    "swing": "Bash",
@@ -5640,7 +5640,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 8,
+   "damage": 10.8,
    "cooldown": 1.0,
    "range": 1.8,
    "swing": "Bash",
@@ -5679,7 +5679,7 @@
   "color": "#3A3A3E",
   "tool": {
    "type": "Weapon",
-   "damage": 9,
+   "damage": 12.2,
    "cooldown": 0.9,
    "range": 1.8,
    "swing": "Bash",
@@ -5756,7 +5756,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -5837,7 +5837,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 8,
+   "damage": 10.8,
    "cooldown": 1.0,
    "range": 1.8,
    "swing": "Bash",
@@ -5963,7 +5963,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6021,7 +6021,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6081,7 +6081,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6142,7 +6142,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6203,7 +6203,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6307,7 +6307,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Knife",
-   "damage": 8.8,
+   "damage": 11.0,
    "cooldown": 0.5,
    "range": 1.8,
    "swing": "Stab",
@@ -6383,7 +6383,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6553,7 +6553,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6803,7 +6803,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",
@@ -6907,7 +6907,7 @@
   ],
   "tool": {
    "type": "None",
-   "damage": 0,
+   "damage": 0.0,
    "cooldown": 0.8,
    "range": 1.0,
    "swing": "Auto",

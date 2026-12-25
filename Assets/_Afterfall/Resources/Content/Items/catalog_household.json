@@ -4164,7 +4164,7 @@
   "color": "#C9A227",
   "tool": {
    "type": "Weapon",
-   "damage": 2,
+   "damage": 2.7,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",
@@ -6239,7 +6239,7 @@
   ],
   "tool": {
    "type": "Weapon",
-   "damage": 3,
+   "damage": 4.1,
    "cooldown": 0.6,
    "range": 1.4,
    "swing": "Bash",

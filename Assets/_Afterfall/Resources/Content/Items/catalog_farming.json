@@ -4772,7 +4772,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 13.2,
+   "damage": 24.4,
    "cooldown": 1.2,
    "range": 2.4,
    "swing": "Slash",
@@ -4833,7 +4833,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 12.7,
+   "damage": 23.5,
    "cooldown": 1.2,
    "range": 2.4,
    "swing": "Slash",

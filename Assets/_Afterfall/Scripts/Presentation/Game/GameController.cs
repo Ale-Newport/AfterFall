@@ -682,12 +682,7 @@ namespace Afterfall.Presentation
             }
             else _demolishHold = 0f;
 
-            if (i.Primary.WasPressedThisFrame() && TriggerHeldFirearm()) return;
-            if (i.Primary.WasPressedThisFrame() || (i.Primary.IsPressed() && Session.Now >= Session.Player.NextActionTime && _target is ResourceNodeView held && held.PrimaryHarvests))
-            {
-                if (_target is ResourceNodeView node && node.PrimaryHarvests) HarvestTarget(node);
-                else MeleeAttack();
-            }
+            UpdateWeapons(i);
         }
 
         /// <summary>Where the interaction ray met the current target (null when it was found by proximity): picks a vehicle's part.</summary>
@@ -885,48 +880,7 @@ namespace Afterfall.Presentation
                 ThrowHeld();
                 return;
             }
-            if (!Session.CanSwing(out string why))
-            {
-                ToastThrottled(why, Severity.Warning);
-                return;
-            }
-            Player.FaceAim(0.8f);
-            float contact = Player.Act(StrikeFor(held), Player.transform.position + Vector3.up * 1.2f + CameraForwardFlat());
-            Audio.PlayAt("swing", Player.transform.position + Vector3.up, 0.6f);
-            StartCoroutine(StrikeAt(contact));
-        }
-
-        /// <summary>The blow lands: whoever is in reach then is hit (a step back in the wind-up dodges it).</summary>
-        private System.Collections.IEnumerator StrikeAt(float delay)
-        {
-            _strikePending = true;
-            if (delay > 0f) yield return new WaitForSeconds(delay);
-            _strikePending = false;
-            if (Session.Player.Vitals.IsDead) yield break;
-            float range = Session.AttackRange;
-            Vector3 center = Player.transform.position + Vector3.up * 1.0f + CameraForwardFlat() * (range * 0.6f);
-            Collider[] hits = Physics.OverlapSphere(center, range * 0.7f, Layers.Mask(Layers.Zombie), QueryTriggerInteraction.Ignore);
-            var ids = new List<EntityId>();
-            foreach (Collider c in hits)
-            {
-                ZombieView z = c.GetComponentInParent<ZombieView>();
-                if (z != null && !ids.Contains(z.Id)) ids.Add(z.Id);
-            }
-            OpResult r = Session.MeleeAttack(ids);
-            if (r.Code == "busy") yield break;
-            if (!r.Ok)
-            {
-                ToastThrottled(r.Message, Severity.Warning);
-                yield break;
-            }
-            foreach (EntityId id in ids)
-            {
-                ZombieView v = Sync.ZombieViewOf(id);
-                if (v == null) continue;
-                v.Rig.Flash();
-                Audio.PlayAt("hit_flesh", v.transform.position + Vector3.up * 1.2f, 0.9f);
-            }
-            if (ids.Count > 0) CameraRig.Shake(0.25f);
+            SwingHeld(false);
         }
 
         /// <summary>Throws the held stone where the crosshair points (up to the throw's range): it flies, lands, and is heard there.</summary>

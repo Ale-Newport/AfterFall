@@ -16,6 +16,38 @@ namespace Afterfall.Presentation
         private bool _down;
         private float _rise = -1f, _riseSeconds = 0.8f;
 
+        /// <summary>The next cut or swing comes back from the other side.</summary>
+        public bool Backhand { get; set; }
+
+        private BodyAction _drawnFor = BodyAction.Overhead;
+
+        /// <summary>The swing the body is drawn back for while it plays <see cref="BodyAction.Ready"/>.</summary>
+        public void DrawFor(BodyAction swing) => _drawnFor = swing;
+
+        /// <summary>
+        /// Goes straight to the top of the swing just started (the weapon was drawn back already); returns the seconds saved.
+        /// </summary>
+        public float SkipWindUp()
+        {
+            if (_act == BodyAction.None) return 0f;
+            float to = BodyActions.Duration(_act) * DrawnAt(_act);
+            float saved = Mathf.Max(0f, to - _actT);
+            _actT += saved;
+            _actWeight = 1f;
+            return saved;
+        }
+
+        /// <summary>When (0..1) a swing is fully drawn back.</summary>
+        private static float DrawnAt(BodyAction a)
+        {
+            switch (a)
+            {
+                case BodyAction.Overhead: return 0.38f;
+                case BodyAction.Bat: return 0.32f;
+                default: return 0.3f;
+            }
+        }
+
         /// <summary>The body lies on the ground or is getting up.</summary>
         public bool IsDown => _down || _rise >= 0f;
 
@@ -118,6 +150,169 @@ namespace Afterfall.Presentation
             float pelvis = 12f * up + 12f * squat;
             _footL.localRotation = Quaternion.Euler(Mathf.Lerp(30f, -thigh - knee - pelvis, lift), 0f, 0f);
             _footR.localRotation = Quaternion.Euler(Mathf.Lerp(40f, -(thigh + knee) * 0.8f - pelvis, lift), 0f, 0f);
+        }
+
+        /// <summary>A strike from <paramref name="load"/> to <paramref name="hit"/>: drawn back, let go fast, and eased back to <paramref name="b"/>.</summary>
+        private static Pose Strike(Pose b, Pose load, Pose hit, float t, float drawn, float contact)
+        {
+            if (t < drawn) return Blend(b, load, Ease(t / drawn));
+            if (t < contact) return Blend(load, hit, Mathf.Pow((t - drawn) / (contact - drawn), 1.5f));
+            // The blow carries on a moment before the arms come back.
+            float after = (t - contact) / (1f - contact);
+            return Blend(hit, b, Ease((after - 0.12f) / 0.88f));
+        }
+
+        /// <summary>The poses of fighting (the older ones are in ActionPose).</summary>
+        private Pose FightPose(Pose b, BodyAction act, float t)
+        {
+            // Steps belong to a body that stands: while it walks, the legs keep walking.
+            float still = 1f - Mathf.Clamp01(_lastSpeed / 1.5f);
+            switch (act)
+            {
+                case BodyAction.Stab:
+                {
+                    Pose load = b;
+                    load.ArmR = new Vector3(-24f, -4f, 18f);
+                    load.ForeR = -116f;
+                    load.ArmL = new Vector3(-52f, 14f, -12f);
+                    load.ForeL = -96f;
+                    load.ChestRot = new Vector3(b.ChestRot.x + 4f, b.ChestRot.y + 20f, b.ChestRot.z);
+                    Pose hit = b;
+                    // Every other stab goes in low.
+                    hit.ArmR = new Vector3(Backhand ? -64f : -84f, -14f, 4f);
+                    hit.ForeR = -6f;
+                    hit.ArmL = new Vector3(-30f, 10f, -18f);
+                    hit.ForeL = -80f;
+                    hit.ChestRot = new Vector3(b.ChestRot.x + (Backhand ? 16f : 9f), b.ChestRot.y - 24f, b.ChestRot.z);
+                    hit.HeadRot = new Vector3(b.HeadRot.x - 6f, b.HeadRot.y + 18f, b.HeadRot.z);
+                    hit.Pelvis = b.Pelvis + new Vector3(0f, -0.03f, 0.08f);
+                    hit.FootR.z += 0.14f * still;
+                    return Strike(b, load, hit, t, 0.24f, BodyActions.Contact(act));
+                }
+                case BodyAction.Thrust:
+                {
+                    Pose load = b;
+                    load.ArmR = new Vector3(14f, 8f, 18f);
+                    load.ForeR = -98f;
+                    load.ArmL = new Vector3(-64f, 24f, -6f);
+                    load.ForeL = -44f;
+                    load.ChestRot = new Vector3(b.ChestRot.x + 2f, b.ChestRot.y + 30f, b.ChestRot.z);
+                    load.HeadRot = new Vector3(b.HeadRot.x, b.HeadRot.y - 24f, b.HeadRot.z);
+                    load.Pelvis = b.Pelvis + new Vector3(0f, -0.04f, -0.05f);
+                    Pose hit = b;
+                    hit.ArmR = new Vector3(-62f, -10f, 6f);
+                    hit.ForeR = -24f;
+                    hit.ArmL = new Vector3(-86f, 10f, -4f);
+                    hit.ForeL = -4f;
+                    hit.ChestRot = new Vector3(b.ChestRot.x + 13f, b.ChestRot.y - 12f, b.ChestRot.z);
+                    hit.HeadRot = new Vector3(b.HeadRot.x - 10f, b.HeadRot.y + 8f, b.HeadRot.z);
+                    hit.Pelvis = b.Pelvis + new Vector3(0f, -0.09f, 0.12f);
+                    hit.FootL.z += 0.3f * still;
+                    hit.FootR.z -= 0.16f * still;
+                    hit.FootPitchR += 18f * still;
+                    return Strike(b, load, hit, t, 0.28f, BodyActions.Contact(act));
+                }
+                case BodyAction.Slash:
+                {
+                    // Out to the right and across; the backhand starts where that one ended.
+                    Pose right = b;
+                    right.ArmR = new Vector3(-112f, 60f, 22f);
+                    right.ForeR = -84f;
+                    right.ArmL = new Vector3(-44f, 22f, -14f);
+                    right.ForeL = -62f;
+                    right.ChestRot = new Vector3(b.ChestRot.x - 3f, b.ChestRot.y + 34f, b.ChestRot.z);
+                    right.PelvisRot.y += 10f;
+                    right.HeadRot = new Vector3(b.HeadRot.x, b.HeadRot.y - 28f, b.HeadRot.z);
+                    Pose left = b;
+                    left.ArmR = new Vector3(Backhand ? -86f : -70f, -60f, 4f);
+                    left.ForeR = Backhand ? -92f : -10f;
+                    left.ArmL = new Vector3(20f, 0f, -24f);
+                    left.ForeL = -34f;
+                    left.ChestRot = new Vector3(b.ChestRot.x + 9f, b.ChestRot.y - 38f, b.ChestRot.z);
+                    left.PelvisRot.y -= 12f;
+                    left.HeadRot = new Vector3(b.HeadRot.x - 6f, b.HeadRot.y + 30f, b.HeadRot.z);
+                    left.Pelvis = b.Pelvis + new Vector3(0f, -0.03f, 0.04f);
+                    if (Backhand)
+                    {
+                        right.ArmR = new Vector3(-88f, 58f, 20f);
+                        right.ForeR = -10f;
+                        right.ArmL = new Vector3(12f, 0f, -20f);
+                        right.ChestRot.x = b.ChestRot.x + 6f;
+                        return Strike(b, left, right, t, 0.26f, BodyActions.Contact(act));
+                    }
+                    return Strike(b, right, left, t, 0.26f, BodyActions.Contact(act));
+                }
+                case BodyAction.Club:
+                {
+                    Pose s = ToolSwing(b, t);
+                    // The next blow comes down from the other shoulder.
+                    if (Backhand)
+                    {
+                        s.ArmR.y = b.ArmR.y - (s.ArmR.y - b.ArmR.y) * 2.2f;
+                        s.ChestRot.y = b.ChestRot.y - (s.ChestRot.y - b.ChestRot.y);
+                        s.HeadRot.y = b.HeadRot.y - (s.HeadRot.y - b.HeadRot.y);
+                    }
+                    return s;
+                }
+                case BodyAction.Overhead:
+                {
+                    // Lower for something on the ground.
+                    float low = _actHasTarget ? Mathf.Clamp01((0.9f - transform.InverseTransformPoint(_actTarget).y) / 0.6f) : 0f;
+                    Pose load = b;
+                    load.ArmR = new Vector3(-168f, -8f, 8f);
+                    load.ForeR = -72f;
+                    load.ArmL = new Vector3(-162f, 14f, -8f);
+                    load.ForeL = -78f;
+                    load.ChestRot = new Vector3(b.ChestRot.x - 15f, b.ChestRot.y + 6f, b.ChestRot.z);
+                    load.HeadRot = new Vector3(b.HeadRot.x + 8f, b.HeadRot.y, b.HeadRot.z);
+                    load.Pelvis = b.Pelvis + new Vector3(0f, -0.01f, -0.04f);
+                    Pose hit = b;
+                    hit.ArmR = new Vector3(-46f + 14f * low, -10f, 4f);
+                    hit.ForeR = -8f;
+                    hit.ArmL = new Vector3(-50f + 14f * low, 14f, -4f);
+                    hit.ForeL = -12f;
+                    hit.ChestRot = new Vector3(b.ChestRot.x + 34f + 16f * low, b.ChestRot.y - 4f, b.ChestRot.z);
+                    hit.HeadRot = new Vector3(b.HeadRot.x - 18f, b.HeadRot.y, b.HeadRot.z);
+                    hit.PelvisRot.x += 8f + 8f * low;
+                    hit.Pelvis = b.Pelvis + new Vector3(0f, -0.12f - 0.12f * low, 0.05f);
+                    hit.FootL.z += 0.18f * still;
+                    hit.FootR.z -= 0.12f * still;
+                    return Strike(b, load, hit, t, DrawnAt(act), BodyActions.Contact(act));
+                }
+                case BodyAction.Ready:
+                {
+                    if (_drawnFor == BodyAction.Ready || _drawnFor == BodyAction.None) return b;
+                    bool back = Backhand;
+                    Backhand = false;
+                    Pose drawn = ActionPose(b, _drawnFor, DrawnAt(_drawnFor), false);
+                    Backhand = back;
+                    // Held back against its weight.
+                    drawn.ChestRot.x += Mathf.Sin(_time * 21f) * 0.5f;
+                    drawn.ArmR.x += Mathf.Sin(_time * 17f) * 0.8f;
+                    return drawn;
+                }
+            }
+            return b;
+        }
+
+        /// <summary>The two-handed swing coming back from the left.</summary>
+        private static Pose BackhandBat(Pose b, float t)
+        {
+            Pose load = b;
+            load.ArmR = new Vector3(-88f, -62f, 8f);
+            load.ForeR = -58f;
+            load.ArmL = new Vector3(-84f, -52f, -8f);
+            load.ForeL = -62f;
+            load.ChestRot = new Vector3(b.ChestRot.x, b.ChestRot.y - 38f, 0f);
+            load.PelvisRot.y -= 12f;
+            Pose swing = b;
+            swing.ArmR = new Vector3(-90f, 46f, 14f);
+            swing.ForeR = -20f;
+            swing.ArmL = new Vector3(-86f, 40f, -6f);
+            swing.ForeL = -18f;
+            swing.ChestRot = new Vector3(b.ChestRot.x + 6f, b.ChestRot.y + 36f, 0f);
+            swing.PelvisRot.y += 14f;
+            return Strike(b, load, swing, t, 0.3f, BodyActions.Contact(BodyAction.Bat));
         }
 
         /// <summary>Reeling: the chest thrown along the blow, arms flung out, one foot catching the body, a wobble that dies away.</summary>

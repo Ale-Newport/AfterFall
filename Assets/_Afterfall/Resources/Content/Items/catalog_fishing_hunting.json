@@ -139,7 +139,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 2.8,
+   "damage": 3.8,
    "cooldown": 0.8,
    "range": 2.0,
    "swing": "Bash",
@@ -489,7 +489,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 2.9,
+   "damage": 4.0,
    "cooldown": 0.8,
    "range": 2.0,
    "swing": "Bash",
@@ -616,7 +616,7 @@
   "color": "#8A8F96",
   "tool": {
    "type": "Weapon",
-   "damage": 7.2,
+   "damage": 9.0,
    "cooldown": 0.7,
    "range": 1.6,
    "swing": "Stab",

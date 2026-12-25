@@ -723,8 +723,26 @@ class ToolDefaults:
         self.two, self.gather, self.knock, self.crit, self.actions = two, gather, knock, crit, list(actions)
 
 
+# How hard each way of striking hits against the base damage (two-handed, one-handed); the game's classes are in MeleeRules.
+CLASS_DAMAGE = {"Stab": (1.25, 1.25), "Thrust": (1.35, 1.35), "Slash": (1.85, 1.5), "Chop": (1.6, 1.6), "Bash": (1.2, 1.35), "Heavy": (1.8, 1.55)}
+
+
+def swing_of(type_, swing, two):
+    """The swing the game uses when it is Auto (ToolStats.EffectiveSwing)."""
+    if swing != "Auto":
+        return swing
+    if type_ in ("Axe", "Pickaxe"):
+        return "Heavy" if two else "Chop"
+    if type_ == "Hammer":
+        return "Heavy" if two else "Bash"
+    if type_ == "Knife":
+        return "Stab"
+    return "Heavy" if two else "Slash"
+
+
 def tool_stats(type_, dmg, cooldown, swing, rng=1.8, two=False, gather=1.0, knock=0.4, crit=0.05, actions=()):
-    s = {"type": type_, "damage": round(dmg, 1), "cooldown": round(cooldown, 2), "range": round(rng, 2), "swing": swing,
+    hits = dmg * CLASS_DAMAGE[swing_of(type_, swing, two)][0 if two else 1]
+    s = {"type": type_, "damage": round(hits, 1), "cooldown": round(cooldown, 2), "range": round(rng, 2), "swing": swing,
          "twoHanded": two, "knockback": round(knock, 2), "critChance": round(crit, 3), "staminaCost": round(4 + dmg * 0.45, 1),
          "wearPerUse": 1}
     if type_ in ("Axe", "Pickaxe"):
