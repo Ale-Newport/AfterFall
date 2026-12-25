@@ -1173,13 +1173,8 @@ namespace Afterfall.Presentation
                     Box(Steel, new Vector3(0f, 0.85f, 0f), new Vector3(1.1f, 0.65f, 0.06f), 0.01f, 0.25f);
                     break;
                 case "plant":
-                {
-                    Box(Porcelain, new Vector3(0f, 0.2f, 0f), new Vector3(0.4f, 0.4f, 0.4f), 0.04f, 0.6f + 0.06f * (d.Variant % 4));
-                    MeshBuilder leaves = kit[Mat(Surface.Foliage, new Color(0.3f, 0.45f, 0.22f))];
-                    leaves.Color = new Color(0.8f + 0.04f * (d.Variant % 5), 0.9f, 0.8f, 0.95f);
-                    leaves.Box(o + r * new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.7f, 0.55f), r, 0.2f);
+                    PottedPlant(kit, o, r, d.Variant);
                     break;
-                }
                 case "reading":
                     Box(Wood, new Vector3(0, .74f, -.28f), new Vector3(1.5f, .06f, .79f));
                     foreach (float x in new[] { -.65f, .65f })
@@ -1505,6 +1500,9 @@ namespace Afterfall.Presentation
                     Box(FabricOf(d.Variant), new Vector3(-0.22f, 1.25f, 0.1f), new Vector3(0.36f, 0.85f, 0.14f), 0.05f, 0.8f);
                     Box(FabricOf(d.Variant + 4), new Vector3(0.2f, 1.32f, 0.1f), new Vector3(0.32f, 0.7f, 0.13f), 0.05f, 0.75f);
                     break;
+                default:
+                    PublicPiece(kit, p, d);
+                    break;
             }
         }
 
@@ -1609,11 +1607,11 @@ namespace Afterfall.Presentation
             {
                 PlanDecor d = p.Decor[i];
                 if ((only >= 0 && d.Floor != only) || (gone != null && gone.Contains(i))) continue;
-                if (!d.TryVolume(out var bounds)) continue;
+                if (!d.TryBody(out var bounds)) continue;
                 Vector3 size = new Vector3(bounds.X, bounds.Y, bounds.Z);
                 int index = boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size);
                 boxes.Rotate(index, Quaternion.Euler(0f, d.Yaw, 0f));
-                boxes.Fit(index, d.Kind, p.Id, i);
+                if (d.TryVolume(out _)) boxes.Fit(index, d.Kind, p.Id, i);
             }
             return boxes;
         }

@@ -44,6 +44,7 @@ namespace Afterfall.Domain.Items
                 case "pew":
                 case "loot_wardrobe":
                 case "loot_bookshelf":
+                case "reception":
                 case "loot_counter": planks = 3; nails = 6; return true;
                 default: planks = nails = 0; return false;
             }

@@ -297,6 +297,7 @@ namespace Afterfall.Domain.World
             }
             else Storeys(p, uses, rng, null, 0);
             OpenDisplays(p);
+            FurnishLobby(p);
             return p;
         }
 

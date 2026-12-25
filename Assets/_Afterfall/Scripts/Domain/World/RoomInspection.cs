@@ -19,7 +19,7 @@ namespace Afterfall.Domain.World
                 int side = (int)Math.Round(yaw / 90) & 3;
                 var body = FurnitureBox.Body(x, z, width, depth, side);
                 var access = body.Approach(side);
-                bool use = id != "tv" && id != "nightstand" && id != "plant";
+                bool use = id != "tv" && id != "nightstand" && id != "plant" && id != "planter" && id != "pillar";
                 if (!body.Inside(room, .09f)) issues.Add(id + " outside");
                 if (use && !access.Inside(room, .08f)) issues.Add(id + " no approach");
                 foreach (var other in items)
@@ -34,7 +34,7 @@ namespace Afterfall.Domain.World
                 if (Contains(fx.Floor, fx.X, fx.Z) && !fx.DefId.StartsWith("door", StringComparison.Ordinal))
                     Inspect(fx.DefId, fx.X, fx.Z, fx.Yaw);
             foreach (var decor in plan.Decor)
-                if (Contains(decor.Floor, decor.X, decor.Z) && decor.TryVolume(out _))
+                if (Contains(decor.Floor, decor.X, decor.Z) && decor.TryBody(out _))
                     Inspect(decor.Kind, decor.X, decor.Z, decor.Yaw);
             foreach (var wall in plan.Walls)
             {

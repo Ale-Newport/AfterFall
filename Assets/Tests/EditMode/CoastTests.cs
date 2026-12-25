@@ -970,9 +970,10 @@ namespace Afterfall.Tests.EditMode
             foreach (string row in audit)
                 foreach (char c in row) digest = unchecked((digest ^ c) * 16777619);
             Assert.AreEqual(hillside ? 5162 : metro ? 4632 : 3407, audit.Count);
-            Assert.AreEqual(hillside ? 0x26519aa9u : metro ? 0x465914ccu : 0x4a26bbaeu, digest);
-            Assert.AreEqual(hillside ? 130539 : metro ? 117443 : 76918, used);
-            Assert.AreEqual(hillside ? 268999 : metro ? 253189 : 130861, fixtures);
+            Assert.AreEqual(hillside ? 0x86b0e2f2u : metro ? 0x465914ccu : 0x4a26bbaeu, digest);
+            // On the newest coast 48 lobbies have a desk with two things to search behind it, and 778 seats, tables and the like.
+            Assert.AreEqual(hillside ? 130539 + 778 : metro ? 117443 : 76918, used);
+            Assert.AreEqual(hillside ? 268999 + 96 : metro ? 253189 : 130861, fixtures);
         }
     }
 }

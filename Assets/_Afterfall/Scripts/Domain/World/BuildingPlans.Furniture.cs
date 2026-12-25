@@ -53,7 +53,7 @@ namespace Afterfall.Domain.World
                 case "loot_crate": return (1f, .8f);
                 case "loot_toolbox": return (.7f, .4f);
                 default:
-                    if (new PlanDecor { Kind = id }.TryVolume(out Vec3 s)) return (s.X, s.Z);
+                    if (new PlanDecor { Kind = id }.TryBody(out Vec3 s)) return (s.X, s.Z);
                     throw new ArgumentException("No furniture dimensions for " + id);
             }
         }
