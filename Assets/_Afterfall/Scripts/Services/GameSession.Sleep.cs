@@ -228,12 +228,12 @@ namespace Afterfall.Services
                     what = "The infected are hunting close by!";
                     return true;
                 }
-                if (z.BreachTarget.IsValid && d <= SleepRules.BatteringRange)
+                if ((z.BreachTarget.IsValid || z.AtWindow.Length > 0) && d <= SleepRules.BatteringRange)
                 {
                     what = "Something is battering its way in!";
                     return true;
                 }
-                if (d <= SleepRules.NearRange && Zombies.Adapter.HasLineOfSight(z, at))
+                if (d <= SleepRules.NearRange && Zombies.Sees(z, at))
                 {
                     what = "Something moves close by!";
                     return true;

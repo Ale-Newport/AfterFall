@@ -138,6 +138,8 @@ namespace Afterfall.Services
                     z.Position = z.Home = z.MoveTarget = t.Position = at;
                     z.Mode = ZombieMode.Idle;
                     z.BreachTarget = EntityId.None;
+                    z.Climb = 0f;
+                    z.AtWindow = "";
                     z.TimeSinceSeen = 999f;
                     World.MarkChanged();
                     Events.Publish(new InfectedPlaced(z.Id, at));

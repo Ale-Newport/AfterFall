@@ -57,6 +57,7 @@ namespace Afterfall.Presentation
             bc.size = new Vector3(0.75f, 1.0f, 1.3f);
 
             var agent = go.AddComponent<NavMeshAgent>();
+            agent.areaMask = GameController.OnFoot;
             agent.radius = 0.35f;
             agent.height = 0.95f;
             agent.speed = LivestockRules.WalkSpeed;

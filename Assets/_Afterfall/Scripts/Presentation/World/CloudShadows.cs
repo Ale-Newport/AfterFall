@@ -28,13 +28,24 @@ namespace Afterfall.Presentation
         private Light _lit;
         private Vector2 _offset;
         private float _cover = -1f, _depth = -1f, _wait;
+        private static CloudShadows _overhead;
 
         /// <summary>How much of the light a cloud takes now (0 none).</summary>
         public float Depth => Mathf.Max(0f, _depth);
 
+        /// <summary>What the clouds leave of the sun or the moon at a place, 0 to 1 (as the shaders read the cookie).</summary>
+        internal static float Leave(Vector3 at)
+        {
+            CloudShadows c = _overhead;
+            if (c == null || c._lit == null || c.Depth <= 0f) return 1f;
+            Vector3 place = c._lit.transform.InverseTransformPoint(at);
+            return c._cookie.GetPixelBilinear((place.x - c._offset.x) / Tile + 0.5f, (place.y - c._offset.y) / Tile + 0.5f).r;
+        }
+
         public void Initialize(GameController gc)
         {
             _gc = gc;
+            _overhead = this;
             Light sun = RenderSettings.sun;
             if (sun == null) return;
             _lights = sun.transform.parent != null ? sun.transform.parent.GetComponentsInChildren<Light>(true) : new[] { sun };
@@ -130,6 +141,7 @@ namespace Afterfall.Presentation
 
         private void OnDestroy()
         {
+            if (_overhead == this) _overhead = null;
             if (_lights != null)
                 foreach (Light l in _lights)
                     if (l != null && l.cookie == _cookie) l.cookie = null;

@@ -61,6 +61,20 @@ namespace Afterfall.Presentation
             return n < 4 ? 0 : n < 10 ? 3 : n < 27 ? 1 : 2;
         }
 
+        /// <summary>
+        /// Whether a steel shutter is down over a window (<see cref="Build"/>): over every one of a shop that has shut for good.
+        /// One stuck half way still covers what a body would climb through.
+        /// </summary>
+        internal static bool ShutterDown(PlanWindow window)
+        {
+            if (window.Floor != 0 || window.OutZ <= 0f || !PlanBuilder.StreetFacade(window.Plan)) return false;
+            StreetFront front = BuildingPlans.FrontOf(window.Plan);
+            if (front == null || !Displays(front.Trade) || front.Trade == GroundTrade.Lobby || Hours(front, Frontage.Style(window.Plan)) != 0) return false;
+            foreach (float bay in front.Bays)
+                if (Within(front, bay) && Mathf.Abs(bay - window.X) < 1.4f) return true;
+            return false;
+        }
+
         private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
 
         /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): they go out with the sign.</summary>

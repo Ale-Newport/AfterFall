@@ -40,6 +40,7 @@ namespace Afterfall.Presentation
         partial void RegisterDrivingScenes();
         partial void RegisterSoundScenes();
         partial void RegisterAtmosphereScenes();
+        partial void RegisterWindowsScenes();
 
         private static string ArgumentOf(string flag)
         {
@@ -68,6 +69,7 @@ namespace Afterfall.Presentation
             RegisterDrivingScenes();
             RegisterSoundScenes();
             RegisterAtmosphereScenes();
+            RegisterWindowsScenes();
             string world = ArgumentOf(WorldFlag) ?? "coast";
             float t0 = Time.realtimeSinceStartup;
             _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast", setup: TourRules());

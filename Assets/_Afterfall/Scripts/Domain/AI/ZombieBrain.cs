@@ -14,6 +14,9 @@ namespace Afterfall.Domain.AI
 
         /// <summary>The closed space it was made in (see <see cref="NoiseBoard.Shell"/>).</summary>
         public long Inside;
+
+        /// <summary>It gets out of there through a broken or open window (see <see cref="NoiseBoard.Leaks"/>).</summary>
+        public bool Leaks;
     }
 
     /// <summary>Short-lived buffer of recent noises. Not persisted.</summary>
@@ -36,6 +39,12 @@ namespace Afterfall.Domain.AI
         /// <summary>What is left of a noise's reach once it has to pass a wall.</summary>
         public const float WallFactor = 0.6f;
 
+        /// <summary>Whether a noise made at a point gets out through a broken or open window (null: no window ever is).</summary>
+        public Func<Vec3, bool> Leaks { get; set; }
+
+        /// <summary>What is left of its reach then.</summary>
+        public const float WindowFactor = 0.85f;
+
         /// <summary>Counts noises, so a listener knows whether anything new was made.</summary>
         public long Made { get; private set; }
 
@@ -43,6 +52,7 @@ namespace Afterfall.Domain.AI
         {
             if (radius <= 0f) return;
             var e = new NoiseEvent { Position = position, Radius = radius, Time = now, Source = source, Inside = Shell?.Invoke(position) ?? 0 };
+            e.Leaks = e.Inside != 0 && Leaks != null && Leaks(position);
             _events.Add(e);
             Made++;
             Emitted?.Invoke(e);
@@ -71,7 +81,7 @@ namespace Afterfall.Domain.AI
                 if (Shell != null && d > 0.5f)
                 {
                     if (inside < 0) inside = Shell(listener);
-                    if (e.Inside != inside) reach *= WallFactor;
+                    if (e.Inside != inside) reach *= e.Leaks ? WindowFactor : WallFactor;
                     if (d > reach) continue;
                 }
                 float loudness = 1f - d / reach;

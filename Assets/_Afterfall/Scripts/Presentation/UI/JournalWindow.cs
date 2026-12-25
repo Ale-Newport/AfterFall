@@ -25,6 +25,7 @@ namespace Afterfall.Presentation.UI
         private readonly Label _summary;
         private readonly List<Row> _rows = new List<Row>();
         private readonly VisualElement _messages;
+        private readonly HomeNote _home;
         private int _messagesShown = -1;
         private float _next;
 
@@ -40,6 +41,7 @@ namespace Afterfall.Presentation.UI
                 gc.Settings.ShowObjective = e.newValue;
                 gc.Settings.Save();
             });
+            _home = Root.Put(new HomeNote(gc, false));
             var pages = Root.Put(UiKit.Div("journal-pages"));
             var scroll = pages.Put(new ScrollView(ScrollViewMode.Vertical).Reading());
             scroll.AddToClassList("journal-objectives");
@@ -92,6 +94,7 @@ namespace Afterfall.Presentation.UI
             ShowMessages();
             if (Time.unscaledTime < _next) return;
             _next = Time.unscaledTime + 0.5f;
+            _home.Refresh();
             ObjectiveDefinition next = _journal.Next;
             int met = 0;
             foreach (Row r in _rows)

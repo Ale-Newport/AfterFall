@@ -364,7 +364,20 @@ namespace Afterfall.Presentation
             e.Pending.SetActive(false);
             e.Pending.transform.SetParent(e.Root.transform, false);
             HashSet<int> gone = _gc.Session.World.RemovedIn(plan.Id);
-            e.Prep = _gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, f, gone));
+            Dictionary<string, WindowState> windows = _gc.Session.World.WindowsIn(plan.Id);
+            e.Prep = _gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, f, gone, windows));
+        }
+
+        /// <summary>A window of a building was changed: its storey is made again without it (<see cref="WindowPane"/>).</summary>
+        internal void RefitFloor(string planId, int floor)
+        {
+            foreach (Entry e in _entries.Values)
+            {
+                if (e.Placed == null || e.Placed.Plan.Id != planId) continue;
+                // One that is being made already may have been worked out before the change: Finish looks.
+                if (e.Building != floor) e.Refit.Add(floor);
+                return;
+            }
         }
 
         /// <summary>A piece of a building's furniture was taken apart: its floor is made again without it.</summary>
@@ -385,13 +398,14 @@ namespace Afterfall.Presentation
             BuildingPlan plan = e.Placed.Plan;
             int f = e.Building;
             GameObject go = e.Pending;
-            StreamedMeshes.TakeOwnership(go);
+            StreamedMeshes.TakeOwnership(go, work.Glass, work.Room);
             AddLifts(go.transform, e, f);
             Shapes.SetLayerRecursive(go, Layers.Prop);
             if (e.Floors.TryGetValue(f, out GameObject old)) Destroy(old);
             go.SetActive(true);
             e.Floors[f] = go;
             _gc.Sync?.ShowFittings(e.Id);
+            if (_gc.ShowWindows(work)) e.Refit.Add(f);
             e.Building = -1;
             e.Pending = null;
             e.Prep = null;

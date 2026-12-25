@@ -74,6 +74,8 @@ The scripted tour measures the visible palm against its target: both hands withi
 | Treat | First aid from the backpack (a supply used, or a wound's button) | 2.2 s · 70 %, head bowed, crouched for a leg | The treatment is applied (`GameSession.TreatWound`) |
 | Kindle | Lighting a campfire (its Light button, a fire starter's "Light the fire") | 1.6 s · 60 %, crouched | The flame struck: it catches or goes out (`GameSession.LightFire`) |
 
+**Through a window** (`HumanoidRig.Vault.cs`, 1.4 s; an infected 2.5 s): hands on the sill, one leg over and then the other with the body bent under the frame, and down into the knees. As on a ladder the controller is off and the body is placed every frame, along `ZombieState.ClimbPath`, which the infected use too; they go head first with the arms ahead. The survivor counts as through at half way (`PlayerCharacter.ClimbThrough`): noise, effort and cuts come then, and one who is killed before that stays on the side they came from.
+
 Held actions end when their reason does (the window closes, the fuel stops) or when the survivor walks off; whole-body actions are cancelled by moving faster than 0.9 m/s; seated, only hand actions play (the glovebox), and the hands on the wheel follow the steering.
 
 A click during a wind-up does not start another strike (`GameController._strikePending`), but one made up to a quarter of a second before the arms are free is kept and the swing follows at once; the cooldown and stamina are the domain's (`GameSession.MeleeAttack`, `Shove`, `Stomp`, `TakeDown`, `Harvest`, `ThrowItem`, `Shoot`).

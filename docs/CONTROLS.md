@@ -38,7 +38,10 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Take furniture apart | X (hold) | LB + B (hold) | At wooden furniture, with a hammer, a crowbar or an axe in the backpack: planks and nails, and what was in it lands on the floor | No |
 | Force a locked door | X (hold) | LB + B (hold) | With a crowbar: prises it open; without: a shoulder charge every second or so (loud, tiring, seldom works). Left mouse with an axe or a sledgehammer breaks the door down. The lock is broken for good, and an alarm may go off | No |
 | Take planks off a door | X (hold) | LB + B (hold) | With a crowbar or a hammer; half the planks are still good | No |
-| Board up a door | F (hold) | D-pad down (hold) | At any closed door, with a hammer, a plank and nails; up to four planks | No |
+| Board up a door or a window | F (hold) | D-pad down (hold) | At any closed door or a window that is not standing open, with a hammer, a plank and nails; up to four planks | No |
+| Open or climb through a window | E (hold to open, press to climb) | X | Easing it open takes a moment and is quiet; from outside only when it is not latched. An open or a broken one is climbed on the ground floor; from higher up only with something to stand on outside | No |
+| Break, clear or shut a window | X (hold) | LB + B (hold) | Breaks the glass (loud, and bare hands get cut), picks the splinters out of a broken one so nobody is cut climbing it, shuts one that stands open, takes the planks off one that is boarded up (crowbar or hammer) | No |
+| Draw the curtains or the blind | R | RB | At a window that has them, from inside; the infected outside do not see through them, and the room is darker | No |
 | Silence an alarm | E (hold) | X (hold) | At its panel beside the door; quiet with a screwdriver, loud with something heavy | No |
 | Search a body | E (hold) | X (hold) | About three seconds; what they had on them opens as a container, and E looks again | No |
 | Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove or getting into a vehicle lets go | No |

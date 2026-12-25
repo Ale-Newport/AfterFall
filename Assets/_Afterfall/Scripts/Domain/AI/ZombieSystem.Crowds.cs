@@ -49,7 +49,7 @@ namespace Afterfall.Domain.AI
         private bool ThinksNow(ZombieState z, PlayerState player, bool newNoise, float hearingFactor)
         {
             float period = 0f;
-            if (player != null && !Hunts(z) && !z.BreachTarget.IsValid)
+            if (player != null && !Hunts(z) && !z.BreachTarget.IsValid && z.AtWindow.Length == 0)
             {
                 float d = Vec3.Distance(z.Position, player.Position);
                 period = d <= NearRange ? 0f : d <= MidRange ? MidPeriod : FarPeriod;

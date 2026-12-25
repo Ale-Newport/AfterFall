@@ -14,12 +14,10 @@ namespace Afterfall.Presentation
         /// <summary>How far to the sides a body can be reached (m), and up.</summary>
         private const float ReachWidth = 0.95f, ReachHeight = 0.5f;
 
-        private readonly List<Renderer> _parts = new List<Renderer>();
         private readonly List<Mesh> _baked = new List<Mesh>();
-        private static readonly List<Renderer> Nothing = new List<Renderer>();
         private Vector3 _middle;
         private Afterfall.Core.Vec3 _at;
-        private bool _held, _inRoom;
+        private bool _held;
         private PyreView _pyre;
 
         /// <summary>Copies <paramref name="rig"/>, which lies where <paramref name="c"/> does.</summary>
@@ -33,14 +31,13 @@ namespace Afterfall.Presentation
             view._at = c.Position;
             view._held = c.Held;
             view._middle = go.transform.InverseTransformPoint(rig.ChestPosition);
-            rig.CopyStill(go.transform, view._parts, view._baked);
+            rig.CopyStill(go.transform, view._baked);
             var reach = new GameObject("Reach") { layer = Layers.Interactable };
             reach.transform.SetParent(go.transform, false);
             var box = reach.AddComponent<BoxCollider>();
             box.isTrigger = true;
             box.center = new Vector3(0f, ReachHeight * 0.5f, (c.OnFace ? 0.5f : -0.5f) * CorpseRules.Length);
             box.size = new Vector3(ReachWidth, ReachHeight, CorpseRules.Length + 0.1f);
-            view.Light();
             return view;
         }
 
@@ -74,12 +71,6 @@ namespace Afterfall.Presentation
         public void Interact(GameController gc) => gc.TouchBody(this, 0f);
 
         public void InteractHeld(GameController gc, float dt) => gc.TouchBody(this, dt);
-
-        /// <summary>A body in a room is lit as the room is. Asked for one body in a frame.</summary>
-        internal void Light()
-        {
-            if (_pyre == null) _inRoom = RoomLighting.Light(_parts, Nothing, Middle, _inRoom);
-        }
 
         private void OnDestroy()
         {

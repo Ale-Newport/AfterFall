@@ -104,6 +104,8 @@ namespace Afterfall.Presentation
             agent.obstacleAvoidanceType = ObstacleAvoidanceType.LowQualityObstacleAvoidance;
             view.Agent = agent;
             agent.enabled = false;
+            // It climbs through windows itself (ZombieView.Window.cs).
+            agent.autoTraverseOffMeshLink = false;
             view.Wake(z);
             return view;
         }
@@ -146,6 +148,7 @@ namespace Afterfall.Presentation
                 Rig.Animate(0f, false, true, dt);
                 return;
             }
+            if (AtWindow(z, dt)) return;
             StayOnNavMesh();
             if (!OnNavMesh)
             {
@@ -178,7 +181,7 @@ namespace Afterfall.Presentation
     /// path status from NavMeshAgents. Infected without a view (far away) keep moving in
     /// simplified straight lines so the world stays alive without full simulation cost.
     /// </summary>
-    public sealed class NavZombieAdapter : IZombieWorldAdapter
+    public sealed class NavZombieAdapter : IZombieWorldAdapter, IReachAdapter
     {
         private readonly GameController _gc;
         private readonly DirectZombieAdapter _fallback = new DirectZombieAdapter();
@@ -192,9 +195,12 @@ namespace Afterfall.Presentation
         {
             if (_gc.Sync.ZombieViewOf(zombie.Id) == null) return false;
             Vector3 eye = zombie.Position.ToUnity() + Vector3.up * (_gc.Session.Zombies.LiesLow(zombie) ? 0.45f : 1.6f);
-            Vector3 chest = target.ToUnity() + Vector3.up * 1.3f;
-            return !Physics.Linecast(eye, chest, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+            // Through windows too: what is drawn or nailed across them is the session's to know (ZombieSystem.Obscured).
+            return GlassSight.Clear(eye, target.ToUnity() + Vector3.up * _gc.Session.SeenHeight(target));
         }
+
+        public bool CanReach(ZombieState zombie, Vec3 target) => _gc.Sync.ZombieViewOf(zombie.Id) != null &&
+            !Physics.Linecast(zombie.Position.ToUnity() + Vector3.up * (_gc.Session.Zombies.LiesLow(zombie) ? 0.45f : 1.5f), target.ToUnity() + Vector3.up * 1.2f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
 
         public ZombieNavStatus GetNavStatus(ZombieState zombie)
         {

@@ -45,7 +45,7 @@ namespace Afterfall.Presentation
         /// <summary>A body starts for an infected, new or out of the pool: upright, or in the middle of the fight a save left it in.</summary>
         partial void Woken(ZombieState z)
         {
-            _lying = false;
+            _lying = _overSill = false;
             ShowKind(z);
             Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward || _crawls);
             LayBody(false);

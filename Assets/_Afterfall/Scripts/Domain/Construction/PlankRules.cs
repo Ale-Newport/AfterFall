@@ -20,7 +20,9 @@ namespace Afterfall.Domain.Construction
         public const string RemoveTools = "pry|hammer";
 
         /// <summary>How many planks are still across it (a battered one counts until it gives).</summary>
-        public static int Count(Structure s) => s == null || s.PlankHealth <= 0f ? 0 : Math.Min(MaxPlanks, (int)Math.Ceiling(s.PlankHealth / PlankHealth));
+        public static int Count(Structure s) => s == null ? 0 : Count(s.PlankHealth);
+
+        public static int Count(float health) => health <= 0f ? 0 : Math.Min(MaxPlanks, (int)Math.Ceiling(health / PlankHealth));
 
         public static bool Boarded(Structure s) => s != null && s.PlankHealth > 0f;
 
@@ -30,7 +32,13 @@ namespace Afterfall.Domain.Construction
             if (!DoorRules.IsDoor(s, def)) return "Planks only go across a door.";
             if (DoorRules.IsBroken(s, def)) return "The door is broken off its hinges. Repair it before boarding it up.";
             if (s.DoorOpen) return "Close the door before boarding it up.";
-            if (Count(s) >= MaxPlanks && s.PlankHealth > (MaxPlanks - 1) * PlankHealth + PlankHealth * .5f) return "There is no room for another plank.";
+            return RoomProblem(s.PlankHealth, bag);
+        }
+
+        /// <summary>Why no plank goes on over what is left of those there, whatever they are nailed to; or "".</summary>
+        public static string RoomProblem(float health, Inventory bag)
+        {
+            if (Count(health) >= MaxPlanks && health > (MaxPlanks - 1) * PlankHealth + PlankHealth * .5f) return "There is no room for another plank.";
             if (bag == null || bag.Available(DismantleRules.PlankItem) < 1 || bag.Available(DismantleRules.NailItem) < NailsEach)
                 return $"Each plank takes one wooden plank and {NailsEach} nails.";
             return "";
@@ -41,20 +49,29 @@ namespace Afterfall.Domain.Construction
         {
             string problem = BoardProblem(s, def, bag);
             if (problem.Length > 0) return OpResult.Fail("cannot_board", problem);
-            if (!bag.TryConsume(new[] { new ItemAmount(DismantleRules.PlankItem, 1), new ItemAmount(DismantleRules.NailItem, NailsEach) }))
-                return OpResult.Fail("materials", $"Each plank takes one wooden plank and {NailsEach} nails.");
-            s.PlankHealth = Math.Min(MaxPlanks * PlankHealth, s.PlankHealth + PlankHealth);
+            if (!Use(bag)) return OpResult.Fail("materials", $"Each plank takes one wooden plank and {NailsEach} nails.");
+            s.PlankHealth = WithOneMore(s.PlankHealth);
             s.Touched = true;
             int n = Count(s);
             return OpResult.Success(n == 1 ? "Nailed a plank across the door." : $"Nailed a plank across the door ({n} of {MaxPlanks}).");
         }
 
+        /// <summary>Uses up what one plank takes.</summary>
+        public static bool Use(Inventory bag) => bag.TryConsume(new[] { new ItemAmount(DismantleRules.PlankItem, 1), new ItemAmount(DismantleRules.NailItem, NailsEach) });
+
+        public static float WithOneMore(float health) => Math.Min(MaxPlanks * PlankHealth, health + PlankHealth);
+
+        /// <summary>What comes back of <paramref name="n"/> planks: half of them whole, with their nails.</summary>
+        public static void Saved(int n, out int planks, out int nails)
+        {
+            planks = (n + 1) / 2;
+            nails = n;
+        }
+
         /// <summary>Takes every plank off; half of them come away whole, with their nails.</summary>
         public static void TakeDown(Structure s, out int planks, out int nails)
         {
-            int n = Count(s);
-            planks = (n + 1) / 2;
-            nails = n;
+            Saved(Count(s), out planks, out nails);
             s.PlankHealth = 0f;
             s.Touched = true;
         }

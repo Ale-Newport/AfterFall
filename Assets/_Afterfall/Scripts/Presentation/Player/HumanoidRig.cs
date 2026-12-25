@@ -427,6 +427,7 @@ namespace Afterfall.Presentation
             pose = RaiseGun(pose, dt);
             if (GroundFeet && !_seated) pose = PlantFeet(pose, grounded, dt);
             pose = Climb(pose, dt);
+            pose = Vault(pose, dt);
             if (_swing >= 0f)
             {
                 _swing += dt * (_swing < SwingContact ? _swingRate : SwingRate);

@@ -178,10 +178,10 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// Copies the body as it is now into motionless meshes under <paramref name="into"/>, with the same shared materials and
-        /// distances of detail: no bones, no animation, nothing left to work out. <paramref name="parts"/> gets what is drawn and
-        /// <paramref name="baked"/> the meshes made for it, which are the caller's to destroy.
+        /// distances of detail: no bones, no animation, nothing left to work out. <paramref name="baked"/> gets
+        /// the meshes made for it, which are the caller's to destroy.
         /// </summary>
-        public void CopyStill(Transform into, System.Collections.Generic.List<Renderer> parts, System.Collections.Generic.List<Mesh> baked)
+        public void CopyStill(Transform into, System.Collections.Generic.List<Mesh> baked)
         {
             var near = new System.Collections.Generic.List<Renderer>();
             var far = new System.Collections.Generic.List<Renderer>();
@@ -191,7 +191,6 @@ namespace Afterfall.Presentation
                 Renderer copy = r != null ? Still(r, into, baked) : null;
                 if (copy == null) continue;
                 copies[r] = copy;
-                parts.Add(copy);
             }
             LODGroup group = GetComponentInChildren<LODGroup>(true);
             if (group == null || group.lodCount < 2) return;

@@ -37,6 +37,12 @@ Idle bodies beyond 220 m, and everyone beyond 280 m, go back into the land. The 
 - One that is after somebody else (a walker, a colonist) does not know of the survivor (`StealthRules.HuntsAnother`): no sign is shown over it until it sees them or they strike it.
 - A shot adds 1.5 heat (scaled by its loudness), an explosion 10.
 
+## Windows
+- They see through clear glass, not through curtains, a lowered blind, a shutter or three planks and more (`WindowMap.Hidden`). An open or broken window lets 85 % of a noise's reach out, where a wall leaves 60 %.
+- One that is after somebody in a house and cannot get to them goes for a window on the way if that is nearer than the door: first the planks, then the glass, and then it climbs in, which takes 2.5 s (`ZombieSystem.Windows.cs`). A window that stands open or is broken already it climbs at once. One at a time: the others wait or look for another way.
+- While it climbs it can be struck; one that is staggered or knocked down drops back on the nearer side. `ZombieState` keeps the window and how far through it is, so a save in the middle goes on from there.
+- `GameController.Windows.cs` keeps a NavMesh link for each open or broken ground floor window that stands inside the NavMesh window, in an area only the infected use. They are laid again after each bake and when the world's origin moves.
+
 ## Groups
 Everyone in a group was taken out of the land. Far away a group is a number that walks; near the survivor its members step out of cover, under the same rules, and go on to the same goal. Six or more are announced, with a direction, before the first of them appears.
 

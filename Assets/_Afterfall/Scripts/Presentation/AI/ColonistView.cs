@@ -132,6 +132,7 @@ namespace Afterfall.Presentation
             bc.size = new Vector3(0.8f, 1.8f, 0.8f);
 
             var agent = go.AddComponent<NavMeshAgent>();
+            agent.areaMask = GameController.OnFoot;
             agent.radius = 0.3f;
             agent.height = 1.8f;
             agent.speed = ColonySystem.WalkSpeed;

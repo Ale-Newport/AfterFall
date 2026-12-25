@@ -147,8 +147,11 @@ namespace Afterfall.Domain.World
 
         // ------------------------------------------------------------------ the two maps of a floor
 
-        /// <summary>Daylight on a floor, 1 where it is as light as in the open.</summary>
-        public static RoomLightMap Daylight(BuildingPlan plan, int floor)
+        /// <summary>
+        /// Daylight on a floor, 1 where it is as light as in the open. <paramref name="changed"/>: windows of the building that were
+        /// drawn or boarded up since (null: none).
+        /// </summary>
+        public static RoomLightMap Daylight(BuildingPlan plan, int floor, Dictionary<string, WindowState> changed = null)
         {
             var grid = new Grid(plan, floor);
             foreach (PlanWall w in plan.Walls)
@@ -166,7 +169,9 @@ namespace Afterfall.Domain.World
                     }
                     // A wide window shines from two places.
                     int parts = o.Width > 2f ? 2 : 1;
-                    float glass = o.Width / parts * (o.Top - o.Bottom) * 0.85f, rise = (o.Top + o.Bottom) * 0.5f - 1.1f;
+                    float left = 1f;
+                    if (changed != null && PlanWindows.Of(plan, w, o) is PlanWindow pane && changed.TryGetValue(pane.Key, out WindowState now)) left = WindowRules.Light(pane, now);
+                    float glass = o.Width / parts * (o.Top - o.Bottom) * 0.85f * left, rise = (o.Top + o.Bottom) * 0.5f - 1.1f;
                     for (int i = 0; i < parts; i++)
                     {
                         float along = parts == 1 ? 0f : (i - 0.5f) * o.Width * 0.5f;

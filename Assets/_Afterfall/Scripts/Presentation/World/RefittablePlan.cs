@@ -66,20 +66,21 @@ namespace Afterfall.Presentation
             {
                 RefittablePlan b = Standing[i];
                 if (b._busy || (b._checked && !b._stale)) continue;
-                HashSet<int> gone = b._stale || !b._checked ? gc.Session.World.RemovedIn(b._plan.Id) : null;
+                HashSet<int> gone = gc.Session.World.RemovedIn(b._plan.Id);
+                Dictionary<string, WindowState> windows = gc.Session.World.WindowsIn(b._plan.Id);
                 b._checked = true;
                 b._stale = false;
-                if (gone == null) continue;
+                if (gone == null && windows == null) continue;
                 b._busy = true;
-                b.StartCoroutine(b.Remake(gc, gone));
+                b.StartCoroutine(b.Remake(gc, gone, windows));
                 return;
             }
         }
 
-        private IEnumerator Remake(GameController gc, HashSet<int> gone)
+        private IEnumerator Remake(GameController gc, HashSet<int> gone, Dictionary<string, WindowState> windows)
         {
             BuildingPlan plan = _plan;
-            Task<PlanBuilder.FloorWork> work = gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, -1, gone));
+            Task<PlanBuilder.FloorWork> work = gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, -1, gone, windows));
             while (!work.IsCompleted) yield return null;
             if (work.IsFaulted)
             {
@@ -91,13 +92,14 @@ namespace Afterfall.Presentation
             next.SetActive(false);
             next.transform.SetParent(transform, false);
             while (!PlanBuilder.Realize(next.transform, work.Result, CityBuildingViews.SliceBudgetMs)) yield return null;
-            StreamedMeshes.TakeOwnership(next);
+            StreamedMeshes.TakeOwnership(next, work.Result.Glass, work.Result.Room);
             Shapes.SetLayerRecursive(next, gameObject.layer);
             foreach (GameObject old in _made)
                 if (old != null) Destroy(old);
             _made.Clear();
             _made.Add(next);
             next.SetActive(true);
+            if (gc.ShowWindows(work.Result)) _stale = true;
             _next = null;
             _busy = false;
         }

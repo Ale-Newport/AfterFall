@@ -53,6 +53,8 @@ namespace Afterfall.Presentation
                 _archetype = z.Archetype;
                 _bursts = _archetype == InfectedKinds.Bloated;
                 _crawls = _archetype == InfectedKinds.Crawler;
+                // No way of one that crawls leads over a sill.
+                Agent.areaMask = _crawls ? GameController.OnFoot : UnityEngine.AI.NavMesh.AllAreas;
                 Rig.Become(KindOf(_archetype));
             }
             float back = _crawls ? -z.Ahead : 0f;

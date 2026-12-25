@@ -105,7 +105,7 @@ namespace Afterfall.Presentation.UI
                 if (_near.Count >= Most) break;
                 if (kv.Value == null || (kv.Value.transform.position - me).sqrMagnitude > Range * Range) continue;
                 if (!_gc.Session.World.Zombies.TryGetValue(kv.Key, out ZombieState z) || Level(z, out _) <= 0f) continue;
-                if (Physics.Linecast(eye, kv.Value.transform.position + Vector3.up * 1.6f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) continue;
+                if (!_gc.InPlainSight(eye, kv.Value.transform.position + Vector3.up * 1.6f)) continue;
                 _near.Add(kv.Key);
             }
         }

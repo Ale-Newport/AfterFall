@@ -21,7 +21,10 @@ namespace Afterfall.Presentation.UI
         Vehicle,
 
         /// <summary>A burglar alarm the survivor can hear.</summary>
-        Alarm
+        Alarm,
+
+        /// <summary>The building the survivor marked as home.</summary>
+        Home
     }
 
     /// <summary>One thing drawn on the map or minimap at a world position.</summary>
@@ -55,6 +58,8 @@ namespace Afterfall.Presentation.UI
             }
             if (TrySettlement(w, gc.Session.Content, out Vec3 home))
                 into.Add(new MapSymbol { Kind = MapSymbolKind.Settlement, X = home.X, Z = home.Z, Label = "Your settlement" });
+            if (w.Safehouse != null)
+                into.Add(new MapSymbol { Kind = MapSymbolKind.Home, X = w.Safehouse.Position.X, Z = w.Safehouse.Position.Z, Label = "Home" });
             foreach (ColonistState c in w.Colonists.Values)
                 if (c.Recruited && !c.Vitals.IsDead) into.Add(new MapSymbol { Kind = MapSymbolKind.Survivor, X = c.Position.X, Z = c.Position.Z, Label = c.Name, Ref = c.Id });
             if (gc.Fleet != null && w.Layout.Chunks is BasinWorld coast)
@@ -120,7 +125,7 @@ namespace Afterfall.Presentation.UI
                 case MapSymbolKind.Waypoint: return "map_waypoint";
                 case MapSymbolKind.Marker: return "map_marker";
                 case MapSymbolKind.Bookmark: return "map_bookmark";
-                case MapSymbolKind.Settlement: return "map_settlement";
+                case MapSymbolKind.Settlement: case MapSymbolKind.Home: return "map_settlement";
                 case MapSymbolKind.Vehicle: return "map_vehicle";
                 default: return "map_dot";
             }
@@ -130,6 +135,7 @@ namespace Afterfall.Presentation.UI
         public static Color Tint(MapSymbol s)
         {
             if (s.Kind == MapSymbolKind.Survivor) return new Color(0.45f, 0.9f, 0.45f);
+            if (s.Kind == MapSymbolKind.Home) return new Color(1f, 0.84f, 0.5f);
             if (s.Kind == MapSymbolKind.Alarm) return new Color(1f, 0.32f, 0.2f);
             if (s.Kind != MapSymbolKind.Poi) return Color.white;
             switch (s.PoiKind)

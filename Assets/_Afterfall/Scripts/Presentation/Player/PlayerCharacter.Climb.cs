@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
         /// <summary>The ladder the survivor is on (null when not climbing).</summary>
         public Ladder Ladder { get; private set; }
 
-        public bool Climbing => !ReferenceEquals(Ladder, null);
+        public bool Climbing => !ReferenceEquals(Ladder, null) || _overSill;
 
         /// <summary>Where the hands hold and the ankles go this frame while on the rungs (world; for the tour's checks).</summary>
         public HandHold ClimbHandL { get; private set; }
@@ -53,6 +53,7 @@ namespace Afterfall.Presentation
         /// <summary>Lets go of the ladder where the survivor is (at its foot, or when killed or the ladder is gone).</summary>
         public void LetGo()
         {
+            if (_overSill) LeaveWindow();
             if (!Climbing) return;
             Ladder = null;
             OnRungs = false;
@@ -78,6 +79,7 @@ namespace Afterfall.Presentation
         /// <summary>The frame's climbing, in place of walking; false when not on a ladder (or just stepped off it).</summary>
         private bool UpdateClimb(float dt, bool dead)
         {
+            if (_overSill) return UpdateWindowClimb(dt, dead);
             if (!Climbing) return false;
             if (Ladder == null || dead)
             {

@@ -32,7 +32,7 @@ namespace Afterfall.Presentation
         /// <summary>A figure of each model that bodies are posed on, with its own place to lie at.</summary>
         private readonly Dictionary<string, HumanoidRig> _moulds = new Dictionary<string, HumanoidRig>();
 
-        private int _corpseVersion = -1, _nextUnlaid, _litCorpse;
+        private int _corpseVersion = -1, _nextUnlaid;
         private float _corpseScan;
 
         public CorpseView CorpseViewOf(EntityId id) => _corpses.TryGetValue(id, out CorpseView v) ? v : null;
@@ -62,8 +62,6 @@ namespace Afterfall.Presentation
             if (_corpseViews.Count == 0) return;
             EntityId towed = _gc.Session.DraggedBody;
             if (towed.IsValid && _corpses.TryGetValue(towed, out CorpseView behind) && behind.InTow && w.Corpses.TryGetValue(towed, out CorpseState t)) behind.Follow(t, _gc.Player.transform, Time.deltaTime);
-            if (++_litCorpse >= _corpseViews.Count) _litCorpse = 0;
-            if (_corpseViews[_litCorpse] != null) _corpseViews[_litCorpse].Light();
         }
 
         /// <summary>Takes away the views of bodies that are gone or far, and lists the nearest without one.</summary>

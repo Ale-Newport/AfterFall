@@ -37,6 +37,9 @@ namespace Afterfall.Presentation
             public List<RoomLamp> Fittings;
             public float[] Strength, Warmth;
             public Task<Maps> Work;
+
+            /// <summary>A window was drawn or boarded up since its daylight was worked out.</summary>
+            public bool Stale;
         }
 
         private sealed class House
@@ -84,7 +87,7 @@ namespace Afterfall.Presentation
         private static void Clear(Storey s)
         {
             s.Floor = -1;
-            s.Shown = false;
+            s.Shown = s.Stale = false;
             s.Day = s.Lamps = null;
             s.Fittings = null;
             s.Work = null;
@@ -163,18 +166,36 @@ namespace Afterfall.Presentation
                 RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth);
                 Start(gc, plan, s);
             }
-            else if (s.Work == null && RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth)) Start(gc, plan, s);
+            else if (s.Work == null && (s.Stale || RoomLamps.Burning(plan, floor, s.Fittings, s.Strength, s.Warmth))) Start(gc, plan, s);
         }
 
-        // The daylight of a storey never changes: only its lamps are worked out again.
+        /// <summary>A window of a building was drawn, boarded up or freed: the daylight of its storey is worked out again.</summary>
+        internal static void WindowChanged(string key)
+        {
+            if (!PlanWindows.TryKey(key, out string plan, out int floor)) return;
+            foreach (House h in Held)
+                if (h.Placed != null && h.Placed.Plan.Id == plan)
+                {
+                    foreach (Storey s in h.Storeys)
+                        if (s.Floor == floor) s.Stale = true;
+                    foreach (Storey s in h.Next)
+                        if (s.Floor == floor) s.Stale = true;
+                }
+            _next = 0f;
+        }
+
+        // The daylight of a storey changes with its windows only; otherwise its lamps alone are worked out again. What it
+        // had stays on show until the new light is ready.
         private static void Start(GameController gc, BuildingPlan plan, Storey s)
         {
             int floor = s.Floor;
-            RoomLightMap day = s.Day;
+            RoomLightMap day = s.Stale ? null : s.Day;
+            s.Stale = false;
+            Dictionary<string, WindowState> windows = gc != null && day == null ? gc.Session.World.WindowsIn(plan.Id) : null;
             List<RoomLamp> fittings = s.Fittings;
             var strength = (float[])s.Strength.Clone();
             var warmth = (float[])s.Warmth.Clone();
-            Maps Work() => new Maps { Day = day ?? RoomLight.Daylight(plan, floor), Lamps = RoomLight.Lamplight(plan, floor, fittings, strength, warmth) };
+            Maps Work() => new Maps { Day = day ?? RoomLight.Daylight(plan, floor, windows), Lamps = RoomLight.Lamplight(plan, floor, fittings, strength, warmth) };
             s.Work = gc != null ? gc.PrepareScenery(Work) : Task.FromResult(Work());
         }
 

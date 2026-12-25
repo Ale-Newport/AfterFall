@@ -78,6 +78,7 @@ namespace Afterfall.Persistence
                 };
                 PopulationToDto(z, zd);
                 FallToDto(z, zd);
+                zd.AtWindow = AtWindowToDto(z);
                 dto.Zombies.Add(zd);
             }
             foreach (ColonistState c in Sorted(w.Colonists))
@@ -487,6 +488,7 @@ namespace Afterfall.Persistence
                 };
                 PopulationFromDto(zd, z);
                 FallFromDto(zd, z);
+                AtWindowFromDto(zd.AtWindow, z);
                 w.Zombies[z.Id] = FightFromDto(zd.Fight, z);
                 w.Ids.EnsureAbove(z.Id);
             }
