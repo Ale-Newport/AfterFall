@@ -9,6 +9,7 @@ leave is decided here.
 |---|---|
 | `Condition.cs` | `ConditionState` (saved on `PlayerState.Condition`; null = no effect) and `ConditionRules`: how fatigue, panic, pain, stress and boredom rise and pass, their four steps, and what each step does |
 | `Sleep.cs` | Places to sleep, how well one sleeps there, hours until rested, and the thresholds that keep awake or wake |
+| `Wounds.cs` | Bleeding, dressings, wounds going bad and healing, and first aid (below) |
 | `Infection.cs` | Where a blow lands and what is worn over it, which wounds carry the infection, its stages, antibiotics |
 | `Falls.cs` | Damage and broken legs by metres fallen |
 | `Remedies.cs` | Medicines that work for hours, and small comforts |
@@ -43,6 +44,20 @@ within 25 m, a shot or a horn, being hurt, a raid warning, rain without a roof, 
 saved on waking unless danger is near.
 
 A sleep is not saved: a game saved in the middle of one loads with the survivor awake at that hour.
+
+## Wounds going bad (`WoundRules`)
+
+This is the infection of a dirty wound, which medicine cures; the infection that a bite carries is another matter (`Infection.cs`).
+
+- An open wound gains 5 infection a game hour (a scratch half, a bite half as much again, a filthy survivor up to half more). A clean
+  dressing lets a tenth of that through, for the 12 hours it stays clean; none gets in for 12 hours under a dressing after cleaning.
+- Up to 10 the body copes: the wound goes on healing and there is no fever. From 10 on it stops healing, brings a fever and gets worse
+  by itself until it is cleaned or treated with antibiotics. It shows from 15 on, when any disinfectant still brings it back below 10.
+- So a clean cut dressed within the hour heals in 9 to 10 hours, and a scratch needs nothing. A cut left open goes bad after 2 hours. A
+  gash or a bite that is only dressed goes bad after about 12, when the dressing is dirty: cut it off, clean the wound, dress it again.
+- The wound icon appears a step early, for a dirty dressing or a wound that does not close, and a message is given once when an infection shows.
+
+The starting house has a dressing, disinfectant and blunt scissors in the kitchen; bathrooms often hold the first two.
 
 ## Dying with the infection
 

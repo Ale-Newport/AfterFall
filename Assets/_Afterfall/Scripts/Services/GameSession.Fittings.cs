@@ -212,7 +212,7 @@ namespace Afterfall.Services
                 Id = World.Ids.Allocate(), Key = key, Position = position, Unsearched = true,
                 Contents = new Inventory(World.Ids.Allocate(), Content.Items, slots, label: kind.Replace('_', ' '))
             };
-            FittedLoot.Fill(Content, store.Contents, kind, key, World.Seed, World.Settings.LootAbundance);
+            using (ItemClock.At(LootDate(position))) FittedLoot.Fill(Content, store.Contents, kind, key, World.Seed, World.Settings.LootAbundance);
             World.AddFittedStore(store);
             return store;
         }

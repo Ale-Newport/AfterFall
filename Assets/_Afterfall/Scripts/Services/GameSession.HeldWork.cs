@@ -181,7 +181,7 @@ namespace Afterfall.Services
             if (!PlankRules.Boarded(s)) return OpResult.Fail("not_boarded", "There are no planks on it.");
             ToolRef tool = CarriedTool(PlankRules.RemoveTools);
             if (!tool.Found) return OpResult.Fail("tool_required", "Taking the planks off needs a crowbar or a hammer.");
-            bool done = KeepAt("unboard:" + door.Value, dt, PlankRules.RemoveSeconds * PlankRules.Count(s), out bool beat);
+            bool done = KeepAt("unboard:" + door.Value, dt, PlankRules.RemoveSeconds * PlankRules.Count(s) / Math.Max(0.25f, Modifier(Mod.BuildSpeed)), out bool beat);
             if (beat || done) EmitNoise(s.Position, PlankRules.RemoveNoise, "prising planks off");
             if (!done) return OpResult.Success();
             PlankRules.TakeDown(s, out int planks, out int nails);
@@ -260,13 +260,13 @@ namespace Afterfall.Services
             ItemDefinition tool = EquippedItem;
             if (!BreakInRules.BreaksDoors(tool)) return OpResult.Fail("tool_required", "Only an axe or a sledgehammer gets through a door.");
             if (DoorRules.IsPassable(s, def) || (!s.DoorLocked && !PlankRules.Boarded(s))) return OpResult.Fail("open", "It is not locked: just open it.");
-            if (!Tire(tool.Tool.StaminaCost * WoundRules.SwingCostFactor(Player.Vitals))) return OpResult.Fail("exhausted", "Too exhausted to swing.");
-            Player.NextActionTime = Now + tool.Tool.Cooldown;
+            if (!Tire(SwingCost(false))) return OpResult.Fail("exhausted", "Too exhausted to swing.");
+            Player.NextActionTime = Now + tool.Tool.Cooldown * Modifier(Mod.MeleeCooldown);
             WearEquipped(Math.Max(1, tool.Tool.WearPerUse));
             EmitNoise(s.Position, BreakInRules.BlowNoise, "a door broken down");
             bool boarded = PlankRules.Boarded(s);
             int planks = PlankRules.Count(s);
-            bool gone = Construction.Damage(s, BreakInRules.BlowDamage(tool), "your " + tool.Name.ToLowerInvariant());
+            bool gone = Construction.Damage(s, BreakInRules.BlowDamage(tool) * Modifier(Mod.MeleeDamage), "your " + tool.Name.ToLowerInvariant());
             s.Touched = true;
             if (gone || DoorRules.IsBroken(s, def))
             {
@@ -304,7 +304,7 @@ namespace Afterfall.Services
         /// <summary>Breaking through a door sets off the alarm of its building or flat, if it has one that still works.</summary>
         private void SetOffAlarm(Structure door, BuildingDefinition def)
         {
-            if (door.PlayerBuilt || World.Clock.Day > AlarmRules.LastDay) return;
+            if (door.PlayerBuilt || AlarmRules.BatteriesFlat(World)) return;
             bool entrance = def.Id == "door_entrance";
             string key = AlarmRules.KeyFor(door.SeedKey, entrance);
             if (key.Length == 0 || World.SpentAlarms.Contains(key)) return;

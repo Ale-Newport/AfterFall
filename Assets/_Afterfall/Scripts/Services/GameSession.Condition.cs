@@ -37,6 +37,8 @@ namespace Afterfall.Services
             });
             Events.Subscribe<ColonistDown>(_ => Stress(18f));
             CreateTurned();
+            // Saves from before the bed one wakes in was kept from being dropped with its floor.
+            if (Player != null && Player.SpawnStructureId.IsValid) WakeIn(Player.SpawnStructureId);
         }
 
         partial void TickCondition(double dt)

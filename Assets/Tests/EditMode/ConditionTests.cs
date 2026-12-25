@@ -121,6 +121,23 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void Nerves_DecideHowFarPanicGoes()
+        {
+            var on = GameSettings.FromPreset(DifficultyPreset.Survival);
+            float Settles(float rate, float threat)
+            {
+                var c = new ConditionState();
+                var i = new ConditionInputs { FatigueRate = 1f, PanicRate = rate, Threat = threat };
+                for (int n = 0; n < 200; n++) ConditionRules.Tick(c, new SurvivalState(), on, i, 0.25f, 0.002f);
+                return c.Panic;
+            }
+            Assert.AreEqual(40f, Settles(1f, 40f), 0.01f);
+            Assert.AreEqual(24f, Settles(0.6f, 40f), 0.01f, "the brave stay calmer however long it lasts");
+            Assert.AreEqual(60f, Settles(1.5f, 40f), 0.01f, "the nervous do not");
+            Assert.AreEqual(100f, Settles(1.5f, 90f), 0.01f);
+        }
+
+        [Test]
         public void Boredom_TurnsIntoStress_AndABookOrARestHelps()
         {
             var i = new ConditionInputs { Sheltered = true, FatigueRate = 1f, PanicRate = 1f };

@@ -85,7 +85,7 @@ namespace Afterfall.Presentation
         partial void IntroScavenging(ref string text)
         {
             if (Session.World.Settings.IsCoast())
-                text = "The last bus left you at this stop and is not coming back. " + WhereToGo() + " (F1 for help)";
+                text = "The bus has set you down at your stop on the Kessel Coast. " + WhereToGo() + " (F1 for help)";
         }
 
         /// <summary>Where the survivor's own house is, or what to look for when they have none.</summary>

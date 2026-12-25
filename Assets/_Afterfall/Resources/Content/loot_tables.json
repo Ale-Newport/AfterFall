@@ -194,6 +194,12 @@
         "min": 1,
         "max": 2,
         "chance": 0.3
+      },
+      {
+        "itemId": "disinfectant",
+        "min": 1,
+        "max": 1,
+        "chance": 0.5
       }
     ]
   },
@@ -566,6 +572,12 @@
         "min": 1,
         "max": 1,
         "chance": 0.06
+      },
+      {
+        "itemId": "disinfectant",
+        "min": 1,
+        "max": 1,
+        "chance": 0.3
       }
     ]
   },
@@ -577,7 +589,9 @@
       { "itemId": "bandage", "min": 1, "max": 1, "chance": 1.0 },
       { "itemId": "cloth", "min": 2, "max": 2, "chance": 1.0 },
       { "itemId": "matchbox", "min": 1, "max": 1, "chance": 1.0 },
-      { "itemId": "seed_potato", "min": 2, "max": 2, "chance": 1.0 }
+      { "itemId": "seed_potato", "min": 2, "max": 2, "chance": 1.0 },
+      { "itemId": "disinfectant", "min": 1, "max": 1, "chance": 1.0 },
+      { "itemId": "scissors_blunt_medical", "min": 1, "max": 1, "chance": 1.0 }
     ]
   },
   {

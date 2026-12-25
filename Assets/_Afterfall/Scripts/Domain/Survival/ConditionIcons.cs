@@ -53,8 +53,13 @@ namespace Afterfall.Domain.Survival
                     return stage <= InfectionStage.Hidden ? 0 : (int)stage;
                 case ConditionIcon.BadWound:
                     float bad = 0f;
-                    for (int i = 0; i < v.Wounds.Count; i++) bad = Math.Max(bad, v.Wounds[i].Infection);
-                    return bad < WoundRules.InfectionShows ? 0 : bad < 50f ? 2 : bad < 80f ? 3 : 4;
+                    bool goingBad = false;
+                    for (int i = 0; i < v.Wounds.Count; i++)
+                    {
+                        bad = Math.Max(bad, v.Wounds[i].Infection);
+                        goingBad |= WoundRules.GoingBad(v.Wounds[i]);
+                    }
+                    return bad < WoundRules.InfectionShows ? (goingBad ? 1 : 0) : bad < 50f ? 2 : bad < 80f ? 3 : 4;
                 case ConditionIcon.Fracture:
                     int broken = 0;
                     for (int i = 0; i < v.Wounds.Count; i++)
@@ -87,7 +92,7 @@ namespace Afterfall.Domain.Survival
         {
             new[] { "Bleeding", "Bleeding", "Bleeding badly", "Bleeding to death" },
             new[] { "Infected", "Queasy", "Fever", "Dying of the infection" },
-            new[] { "Infected wound", "Infected wound", "Badly infected wound", "Blood poisoning" },
+            new[] { "Wound not healing", "Infected wound", "Badly infected wound", "Blood poisoning" },
             new[] { "Splinted bone", "Broken bone", "Broken bone", "Broken bone" },
             new[] { "Queasy stomach", "Sick", "Very sick", "Gravely ill" },
             new[] { "Chilly", "Cold", "Very cold", "Freezing" },
@@ -115,7 +120,9 @@ namespace Afterfall.Domain.Survival
                 case ConditionIcon.Infection:
                     return level >= 4 ? "You have hours left, and you will rise again with everything you carry."
                         : "It gets worse over three days and nothing cures it. Antibiotics hold it back once.";
-                case ConditionIcon.BadWound: return "It brings a fever that takes health. Disinfect it, or take antibiotics.";
+                case ConditionIcon.BadWound:
+                    return level == 1 ? "Its dressing is dirty, or it is going bad. Cut the dressing off, clean the wound and dress it again."
+                        : "It brings a fever that takes health. Disinfect it, or take antibiotics.";
                 case ConditionIcon.Fracture:
                     return level == 1 ? "It is knitting. You still move or strike with less ease." : "A leg slows you and stops you jumping; an arm tires every swing. Splint it.";
                 case ConditionIcon.Sick: return "You lose health for hours. Rest, eat well, and boil water before you drink it.";

@@ -48,7 +48,7 @@ namespace Afterfall.Domain.Survival
         /// <summary>Game hours it stays clean after disinfecting (no new infection while above 0).</summary>
         public float CleanHours { get; set; }
 
-        /// <summary>0..100: it stops healing at once, gives fever (sickness) and, past 10, grows by itself until treated.</summary>
+        /// <summary>0..100: up to <see cref="WoundRules.Established"/> the body copes; from there it stops healing, gives fever (sickness) and grows by itself until treated.</summary>
         public float Infection { get; set; }
 
         /// <summary>Glass still in it (a shard wound).</summary>
@@ -103,11 +103,20 @@ namespace Afterfall.Domain.Survival
         /// <summary>A wound disinfected but left open stays clean this long.</summary>
         public const float OpenCleanHours = 3f;
 
-        /// <summary>Infection an unclean open wound gains a game hour (a scratch half, under a fresh dressing 40 %); past 10 it grows this fast by itself.</summary>
+        /// <summary>
+        /// Infection an unclean open wound gains a game hour (a scratch half, a bite half as much again). From <see cref="Established"/>
+        /// on it stops healing and the infection grows by itself.
+        /// </summary>
         public const float InfectionPerHour = 5f, InfectionGrowthPerHour = 2f, Established = 10f;
 
-        /// <summary>An infection shows (red, hot, swollen) past this without examining.</summary>
-        public const float InfectionShows = 25f;
+        /// <summary>
+        /// The share of it that gets under a fresh dressing. A cut dressed within the hour closes (9 hours) before it goes bad; a
+        /// gash and a bite outlast the dressing (<see cref="DressingLifeHours"/>) and have to be cleaned.
+        /// </summary>
+        public const float UnderDressing = 0.1f;
+
+        /// <summary>An infection shows (red, hot, swollen) past this without examining: early enough for any disinfectant to turn it back.</summary>
+        public const float InfectionShows = 15f;
 
         /// <summary>Sickness (fever) an infection of 100 adds a game hour.</summary>
         public const float FeverPerHour = 14f;
@@ -179,8 +188,22 @@ namespace Afterfall.Domain.Survival
 
         public static bool IsInfected(SurvivalState s)
         {
-            foreach (Wound w in s.Wounds) if (w.Infection >= 1f) return true;
+            foreach (Wound w in s.Wounds) if (w.Infection >= Established) return true;
             return false;
+        }
+
+        /// <summary>Under a dressing that has got dirty: it keeps nothing out any more.</summary>
+        public static bool DressingDirty(Wound w) => w.Dressed && w.DressingHours >= DressingLifeHours;
+
+        /// <summary>Whether it has to be seen to before it gets worse: it no longer heals for the infection, or its dressing is dirty.</summary>
+        public static bool GoingBad(Wound w) => w.Kind != WoundKind.Fracture && (w.Infection >= Established || DressingDirty(w));
+
+        /// <summary>How many wounds anyone can see are infected.</summary>
+        public static int ShowingInfection(SurvivalState s)
+        {
+            int n = 0;
+            foreach (Wound w in s.Wounds) if (w.Infection >= InfectionShows) n++;
+            return n;
         }
 
         /// <summary>Why it is not healing, or "" when it is.</summary>
@@ -188,7 +211,7 @@ namespace Afterfall.Domain.Survival
         {
             if (w.Embedded) return "glass in it";
             if (w.Bleeding) return "bleeding";
-            if (w.Infection >= 1f) return "infected";
+            if (w.Infection >= Established) return "infected";
             if (w.Kind == WoundKind.Fracture && !w.Splinted) return "needs a splint";
             return "";
         }
@@ -222,11 +245,11 @@ namespace Afterfall.Domain.Survival
                     else if (w.CleanHours <= 0f)
                     {
                         float rate = InfectionPerHour * (w.Kind == WoundKind.Scratch ? 0.5f : w.Kind == WoundKind.Bite ? 1.5f : 1f) * infectionRate;
-                        if (w.Dressed && w.DressingHours < DressingLifeHours) rate *= 0.4f;
+                        if (w.Dressed && !DressingDirty(w)) rate *= UnderDressing;
                         w.Infection += rate * hours;
                     }
                     w.Infection = Math.Min(100f, w.Infection);
-                    if (w.Infection >= 1f) s.Sickness = Math.Min(100f, s.Sickness + FeverPerHour * (w.Infection / 100f) * hours);
+                    if (w.Infection >= Established) s.Sickness = Math.Min(100f, s.Sickness + FeverPerHour * (w.Infection / 100f) * hours);
                 }
                 if (Holding(w).Length == 0)
                 {
@@ -313,7 +336,7 @@ namespace Afterfall.Domain.Survival
             if (BleedPerHour(w) > 0f) bits.Add(w.Dressed ? "bleeding through the dressing" : "bleeding");
             if (w.Stitched) bits.Add("stitched");
             if (w.Splinted) bits.Add("splinted");
-            if (w.Dressed) bits.Add(w.DressingHours >= DressingLifeHours ? "dressing dirty" : "dressed");
+            if (w.Dressed) bits.Add(DressingDirty(w) ? "dressing dirty" : "dressed");
             if (w.CleanHours > 0f) bits.Add("clean");
             if (w.ExaminedHours > 0f) bits.Add(w.Infection >= 1f ? $"infection {w.Infection:0} %" : "no infection");
             else if (w.Infection >= InfectionShows) bits.Add("infected: red, hot and swollen");
@@ -322,11 +345,11 @@ namespace Afterfall.Domain.Survival
             return name + ": " + string.Join(", ", bits);
         }
 
-        /// <summary>Whether a wound needs treating now: bleeding, glass in it, a known infection or an unsplinted break.</summary>
+        /// <summary>Whether a wound needs treating now: bleeding, glass in it, an infection, a dirty dressing or an unsplinted break.</summary>
         public static bool NeedsCare(SurvivalState s)
         {
             foreach (Wound w in s.Wounds)
-                if (BleedPerHour(w) > 0f || w.Embedded || InfectionKnown(w) || (w.Kind == WoundKind.Fracture && !w.Splinted)) return true;
+                if (BleedPerHour(w) > 0f || w.Embedded || GoingBad(w) || (w.Kind == WoundKind.Fracture && !w.Splinted)) return true;
             return false;
         }
 
@@ -335,17 +358,22 @@ namespace Afterfall.Domain.Survival
         {
             if (s.Wounds.Count == 0) return "";
             var bits = new List<string>();
-            int bleeding = 0, fractures = 0, infected = 0, glass = 0;
+            int bleeding = 0, fractures = 0, infected = 0, glass = 0, dirty = 0, stuck = 0;
             foreach (Wound w in s.Wounds)
             {
                 if (BleedPerHour(w) > 0f) bleeding++;
                 if (w.Kind == WoundKind.Fracture && !w.Splinted) fractures++;
-                if (InfectionKnown(w)) infected++;
                 if (w.Embedded) glass++;
+                if (!GoingBad(w)) continue;
+                if (w.Infection >= Established && InfectionKnown(w)) infected++;
+                else if (DressingDirty(w)) dirty++;
+                else stuck++;
             }
             if (bleeding > 0) bits.Add(bleeding == 1 ? "bleeding" : $"bleeding from {bleeding} wounds");
             if (glass > 0) bits.Add("glass in a wound");
             if (infected > 0) bits.Add(infected == 1 ? "a wound infected" : $"{infected} wounds infected");
+            if (dirty > 0) bits.Add(dirty == 1 ? "a dirty dressing" : $"{dirty} dirty dressings");
+            if (stuck > 0) bits.Add(stuck == 1 ? "a wound not healing" : $"{stuck} wounds not healing");
             if (fractures > 0) bits.Add("a broken bone");
             if (bits.Count == 0) bits.Add(s.Wounds.Count == 1 ? "a wound healing" : $"{s.Wounds.Count} wounds healing");
             return string.Join(" · ", bits);
@@ -431,7 +459,7 @@ namespace Afterfall.Domain.Survival
                     if (fracture) return "A dressing does nothing for a broken bone: it needs a splint.";
                     if (w.Embedded) return "Take the glass out first: a dressing would drive it in.";
                     if (supply != null && supply.Fits == "small" && (w.Kind == WoundKind.Deep || w.Kind == WoundKind.Bite)) return $"An adhesive bandage is far too small for a {KindWord(w.Kind)}.";
-                    if (w.Dressed && w.DressingHours < DressingLifeHours) return "It is dressed already, and the dressing is still clean.";
+                    if (w.Dressed && !DressingDirty(w)) return "It is dressed already, and the dressing is still clean.";
                     if (w.Dressed) return "Cut the dirty dressing off first (medical scissors or a knife).";
                     return "";
                 case Disinfect:

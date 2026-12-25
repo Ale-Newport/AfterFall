@@ -4,10 +4,13 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Progress;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
@@ -141,6 +144,13 @@ namespace Afterfall.Tests
             var inside = w.Structures.Values.Where(s => s.SeedKey.StartsWith(home.Plan) && s.Storage != null).ToList();
             Structure kitchen = inside.Single(s => s.Storage.Count("matchbox") > 0 && s.Storage.Count("water_bottle") >= 2 && s.Storage.Count("bandage") > 0);
             Assert.GreaterOrEqual(kitchen.Storage.Count("canned_food"), 2);
+            var acts = new List<string>();
+            foreach (LootEntry e in TestSupport.Content.LootTables[StartingHouse.Supplies].Entries)
+            {
+                Assert.GreaterOrEqual(kitchen.Storage.Count(e.ItemId), e.Min, e.ItemId + " is not thrown out by the others");
+                acts.AddRange(WoundRules.ActsOf(TestSupport.Content.Items.Get(e.ItemId)));
+            }
+            CollectionAssert.IsSupersetOf(acts, new[] { WoundRules.Dress, WoundRules.Disinfect, WoundRules.CutDressing }, "A first wound can be treated properly.");
             Assert.IsTrue(inside.Any(s => s.Storage.Count(StartingHouse.Bag) > 0));
             Assert.IsTrue(w.Navigation.HasWaypoint);
             Assert.AreEqual(1, w.Navigation.Markers.Count);
@@ -167,6 +177,37 @@ namespace Afterfall.Tests
                 StringAssert.DoesNotContain("Ridge", coast.DescribeRequirements(tech));
             }
             StringAssert.Contains("(0/1)", coast.DescribeRequirements("metalworking"));
+        }
+
+        [Test]
+        public void TheBedOneWakesInIsKept()
+        {
+            GameSession g = Coast();
+            WorldState w = g.World;
+            PlacedPlan house = Around(w.Layout, w.Home.Door).SelectMany(c => c.Blocks).Where(b => b.Kind == "city_semi")
+                .Select(b => BuildingPlans.PlaceCityBlock(b)).First(p => p.Plan.Id != w.Home.Plan);
+            g.City.SeedFloors(house, 0, house.Plan.Floors - 1);
+            Structure bed = w.Structures.Values.First(s => s.SeedKey.StartsWith(house.Plan.Id + ":", StringComparison.Ordinal) && TestSupport.Content.Building(s.DefId).IsBed);
+            Structure other = w.Structures.Values.First(s => s != bed && s.SeedKey.StartsWith(house.Plan.Id + ":f0:", StringComparison.Ordinal));
+            Vec3 home = g.Player.Position;
+            g.Player.Position = bed.Position + new Vec3(0.8f, 0f, 0f);
+            OpResult r = g.RestOn(g.SpotOn(bed));
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual(bed.Id, g.Player.SpawnStructureId);
+            // As a save from before beds were kept.
+            bed.Touched = false;
+            var resumed = new GameSession(TestSupport.Content, Reload(w));
+            foreach (GameSession s in new[] { g, resumed })
+            {
+                if (s == g) bed.Touched = true;
+                s.Player.Position = home + new Vec3(0f, 0f, 3000f);
+                s.City.Prune(s.Player.Position);
+                Assert.IsFalse(s.World.Structures.ContainsKey(other.Id), "The floor below is dropped.");
+                Assert.IsTrue(s.World.Structures.ContainsKey(bed.Id));
+                s.Player.Vitals.Health = 0f;
+                Assert.IsTrue(s.Respawn().Ok);
+                Assert.Less(Vec3.DistanceXZ(s.Player.Position, bed.Position), 2f);
+            }
         }
 
         // ------------------------------------------------------------------ taking furniture apart
@@ -405,6 +446,32 @@ namespace Afterfall.Tests
             Assert.IsFalse(g.StrikeDoor(door.Id).Ok, "Nothing left to break.");
         }
 
+        [Test]
+        public void ABlowAtADoorIsASwingLikeAnyOther()
+        {
+            GameSession g = Bare();
+            Structure door = Door(g);
+            door.LockId = "the flat";
+            door.DoorLocked = true;
+            Hold(g, "stone_axe");
+            (float Harm, float Effort) Blow()
+            {
+                door.Health = TestSupport.Content.Building(door.DefId).MaxHealth;
+                float health = door.Health;
+                Swing(g, door);
+                Assert.AreEqual(g.Now + g.EquippedItem.Tool.Cooldown * g.Modifier(Mod.MeleeCooldown), g.Player.NextActionTime, 1e-6);
+                return (health - door.Health, g.Player.Vitals.MaxStamina - g.Player.Vitals.Stamina);
+            }
+            var fresh = Blow();
+            Assert.AreEqual(BreakInRules.BlowDamage(g.EquippedItem), fresh.Harm, 0.01f);
+            g.Player.EnsureCondition().Fatigue = 95f;
+            var tired = Blow();
+            Assert.AreEqual(fresh.Harm * g.Modifier(Mod.MeleeDamage), tired.Harm, 0.01f);
+            Assert.AreEqual(fresh.Effort * g.Modifier(Mod.MeleeStamina), tired.Effort, 0.05f);
+            Assert.Less(tired.Harm, fresh.Harm);
+            Assert.Greater(tired.Effort, fresh.Effort);
+        }
+
         private static void Swing(GameSession g, Structure door)
         {
             g.World.Clock.Advance(3.0);
@@ -508,6 +575,54 @@ namespace Afterfall.Tests
             Assert.IsEmpty(g.World.Alarms);
         }
 
+        [TestCase(OutbreakMode.FirstDays, 1)]
+        [TestCase(OutbreakMode.WeeksLater, 0)]
+        public void WeeksAfterTheFallNoAlarmHasABatteryLeft(OutbreakMode mode, int ringing)
+        {
+            GameSession g = Bare(9);
+            g.World.Settings.Outbreak = mode;
+            g.World.Outbreak.Begin(mode == OutbreakMode.WeeksLater ? -OutbreakTimeline.WeeksLaterHours * g.World.Clock.SecondsPerGameHour : 0.0);
+            Structure door = Door(g, key: Alarmed(9));
+            door.LockId = "the flat";
+            door.DoorLocked = true;
+            Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
+            Assert.AreEqual(ringing == 0, AlarmRules.BatteriesFlat(g.World));
+            Assert.IsTrue(Keep(() => g.PryDoor(door.Id, 0.2), g).Ok);
+            Assert.AreEqual(ringing, g.World.Alarms.Count);
+        }
+
+        [Test]
+        public void ShopsAreOpenUntilTheirDistrictIsEvacuated()
+        {
+            GameSession g = Coast(s => s.Outbreak = OutbreakMode.FirstDays);
+            WorldState w = g.World;
+            OutbreakTimeline.Place here = g.Outbreak.PlaceAt(w.Home.Door.X, w.Home.Door.Z);
+            Assert.AreEqual(DistrictStage.Calm, g.Outbreak.StageOf(here, g.Now));
+            var shops = new List<PlacedPlan>();
+            var homes = new List<PlacedPlan>();
+            foreach (ChunkContent c in Around(w.Layout, w.Home.Door))
+                foreach (PropPlacement b in c.Blocks)
+                {
+                    if (!BuildingPlans.IsCityBlock(b.Kind)) continue;
+                    PlacedPlan placed = BuildingPlans.PlaceCityBlock(b);
+                    if (placed.Plan.Id == w.Home.Plan || g.Outbreak.PlaceAt(placed.Origin.X, placed.Origin.Z) != here || FrontDoors.LocksOf(placed.Plan, w.Seed, out _).Count == 0) continue;
+                    List<PlacedPlan> kind = AlarmRules.IsShop(placed.Plan, true) ? shops : homes;
+                    if (kind.Count < 4) kind.Add(placed);
+                }
+            Assert.IsNotEmpty(shops);
+            Assert.IsNotEmpty(homes);
+            int Locked(List<PlacedPlan> of) => of.Count(p => w.Structures.Values.Any(s => s.DoorLocked && s.LockId.Length > 0 && s.DefId == FrontDoors.DefId && s.SeedKey.StartsWith(p.Plan.Id + ":", StringComparison.Ordinal)));
+            foreach (PlacedPlan p in shops.Concat(homes)) g.City.SeedFloors(p, 0, 0);
+            Assert.AreEqual(0, Locked(shops), "They are open for business.");
+            Assert.AreEqual(homes.Count, Locked(homes), "People lock up when they are out.");
+
+            // Nobody went in. When the district has fallen and the survivor comes back, their owners have locked them.
+            w.Clock.Advance(g.Outbreak.TimeOf(here.FallsAt) - g.Now);
+            g.City.Prune(w.Home.Door + new Vec3(5000f, 0f, 5000f));
+            foreach (PlacedPlan p in shops) Assert.Greater(g.City.SeedFloors(p, 0, 0), 0);
+            Assert.AreEqual(shops.Count, Locked(shops));
+        }
+
         [Test]
         public void SomeCoastHousesAreLockedAndOldGamesHaveNone()
         {
@@ -605,6 +720,32 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TiredHandsTakeLongerOverPlanks()
+        {
+            GameSession g = Bare();
+            Structure door = Door(g);
+            Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
+            int Beats()
+            {
+                door.PlankHealth = 2 * PlankRules.PlankHealth;
+                int n = 0;
+                OpResult r = Keep(() =>
+                {
+                    n++;
+                    return g.UnboardDoor(door.Id, 0.2);
+                }, g, 400);
+                Assert.IsTrue(r.Ok, r.Message);
+                Assert.IsFalse(PlankRules.Boarded(door));
+                return n;
+            }
+            int fresh = Beats();
+            g.Player.EnsureCondition().Fatigue = 95f;
+            float speed = g.Modifier(Mod.BuildSpeed);
+            Assert.Less(speed, 0.9f);
+            Assert.AreEqual(fresh / speed, Beats(), 2f);
+        }
+
+        [Test]
         public void WhatIsLeftOfABlowReachesTheDoor()
         {
             GameSession g = Bare();
@@ -644,6 +785,41 @@ namespace Afterfall.Tests
             Assert.AreEqual(1, met.Count, "Nothing is announced twice.");
             Assert.AreEqual("eat", resumed.Journal.Next.Id);
             Assert.AreEqual(4, resumed.Journal.Progress(resumed.Journal.All.Single(o => o.Id == "search")));
+        }
+
+        [Test]
+        public void AToolIsLookedForBeforeItIsNeeded()
+        {
+            GameSession g = Bare();
+            List<string> order = g.Journal.All.Select(o => o.Id).ToList();
+            Assert.Less(order.IndexOf("tool"), order.IndexOf("take_apart"));
+            var met = new List<string>();
+            g.Events.Subscribe<ObjectiveMet>(e => met.Add(e.Id));
+            Assert.IsTrue(g.Player.Inventory.TryAdd("screwdriver", 1));
+            TestSupport.Run(g, 1.5);
+            CollectionAssert.DoesNotContain(met, "tool", "It takes no furniture apart.");
+            Assert.IsTrue(g.Player.Inventory.TryAdd("crowbar", 1));
+            TestSupport.Run(g, 1.5);
+            CollectionAssert.Contains(met, "tool", "A found one is as good as a made one.");
+        }
+
+        [Test]
+        public void WhatASurvivorKnowsAndCarriesFromTheStartIsNoNews()
+        {
+            foreach (string job in new[] { "electrician", "builder", "burglar" })
+            {
+                GameSession g = Bare();
+                var met = new List<string>();
+                g.Events.Subscribe<ObjectiveMet>(e => met.Add(e.Id));
+                var who = new SurvivorChoice { Name = "Mara Bell", Occupation = job, Traits = new List<string>() };
+                foreach (TraitDefinition t in TestSupport.Content.Traits.Values.Where(t => t.IsWeakness))
+                    if (CharacterRules.PointsLeft(TestSupport.Content.Occupations[job], who.Traits.Select(x => TestSupport.Content.Traits[x])) < 0) who.Traits.Add(t.Id);
+                OpResult r = g.BeginAs(who);
+                Assert.IsTrue(r.Ok, r.Message);
+                TestSupport.Run(g, 2.5);
+                Assert.IsEmpty(met, job);
+                Assert.IsTrue(g.World.ObjectivesMet.ContainsKey("weapon"), job + " has one in hand all the same.");
+            }
         }
 
         [Test]

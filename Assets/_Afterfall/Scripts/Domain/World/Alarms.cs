@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Outbreak;
 
 namespace Afterfall.Domain.World
 {
@@ -38,6 +39,10 @@ namespace Afterfall.Domain.World
 
         /// <summary>The last day an alarm's battery still rings it.</summary>
         public const int LastDay = 10;
+
+        /// <summary>Whether every alarm's battery has run down: late in the game, or from the start where three weeks have gone by.</summary>
+        public static bool BatteriesFlat(WorldState w) =>
+            w.Clock.Day > LastDay || (w.Outbreak.Started && w.Settings.Outbreak == OutbreakMode.WeeksLater);
 
         public const string ScrewAction = "screw", SmashActions = "hammer|chop|pry";
         public const float ScrewSeconds = 4f, SmashSeconds = 1.6f, SmashNoise = 16f;

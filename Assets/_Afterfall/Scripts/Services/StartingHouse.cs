@@ -10,8 +10,9 @@ namespace Afterfall.Services
 {
     /// <summary>
     /// A new coast game starts at a bus stop with a house of one's own nearby: the nearest one with two floors, its street
-    /// door open and its key in the backpack, food, water, matches and a dressing in the kitchen and a school bag in a wardrobe upstairs. It is
-    /// marked on the map, and the waypoint leads there until the survivor has been back.
+    /// door open and its key in the backpack, food, water, matches and what a first wound needs (a dressing, disinfectant and scissors to
+    /// change it) in the kitchen and a school bag in a wardrobe upstairs. It is marked on the map, and the waypoint leads there until the
+    /// survivor has been back.
     /// </summary>
     public static class StartingHouse
     {
@@ -51,9 +52,9 @@ namespace Afterfall.Services
             }
             Structure kitchen = Store(w, plan, tag, "kitchen", 0) ?? Store(w, plan, tag, "fridge", 0);
             if (kitchen != null && session.Content.LootTables.TryGetValue(Supplies, out LootTable supplies))
-                foreach (ItemAmount a in supplies.Roll(DeterministicRandom.Derive(w.Seed, "start-home"), 1f)) Put(session.Content, kitchen.Storage, a.ItemId, a.Quantity);
+                Stock(session.Content, kitchen.Storage, supplies.Roll(DeterministicRandom.Derive(w.Seed, "start-home"), 1f));
             Structure wardrobe = Store(w, plan, tag, "wardrobe", 1) ?? Store(w, plan, tag, "wardrobe", 0);
-            if (wardrobe != null) Put(session.Content, wardrobe.Storage, Bag, 1);
+            if (wardrobe != null) Stock(session.Content, wardrobe.Storage, new[] { new ItemAmount(Bag, 1) });
 
             Vec3 front = house.ToWorld(entrance.X, entrance.Z + 1.6f, 0);
             w.Home = new StartingHome { Plan = plan.Id, Name = name, Door = new Vec3(front.X, w.Layout.CoarseHeightAt(front.X, front.Z), front.Z) };
@@ -118,13 +119,15 @@ namespace Afterfall.Services
             return null;
         }
 
-        /// <summary>Puts supplies in a cupboard, taking out what lay there when there is no room.</summary>
-        private static void Put(ContentDatabase content, Inventory into, string item, int quantity)
+        /// <summary>Puts supplies in a cupboard, and what lay there back behind them as far as there is room.</summary>
+        private static void Stock(ContentDatabase content, Inventory into, IEnumerable<ItemAmount> supplies)
         {
-            if (!content.Items.TryGet(item, out ItemDefinition def)) return;
-            for (int i = 0; i < into.SlotCount && into.SpaceFor(item) < quantity; i++)
-                if (into.GetSlot(i).ItemId != item) into.TakeFromSlot(i, into.GetSlot(i).Quantity);
-            into.AddUpTo(item, quantity, -1, NewItems.StateOf(def));
+            var before = new List<ItemStack>();
+            for (int i = 0; i < into.SlotCount; i++)
+                if (!into.GetSlot(i).IsEmpty) before.Add(into.TakeFromSlot(i, into.GetSlot(i).Quantity));
+            foreach (ItemAmount a in supplies)
+                if (content.Items.TryGet(a.ItemId, out ItemDefinition def)) into.AddUpTo(a.ItemId, a.Quantity, -1, NewItems.StateOf(def));
+            foreach (ItemStack stack in before) into.TryAddStack(stack);
         }
     }
 }

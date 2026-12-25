@@ -1,4 +1,5 @@
 using System.Collections;
+using Afterfall.Core;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using UnityEngine;
@@ -9,11 +10,14 @@ namespace Afterfall.Presentation
     {
         public bool Travelling { get; private set; }
 
-        /// <summary>Reserve the arrival ground before consuming time. Simulate the wait and journey in bounded slices.</summary>
+        /// <summary>
+        /// Reserve the arrival ground before consuming time. Simulate the wait and journey in bounded slices. Bodies cannot follow
+        /// a clock that fast, so the infected break off the wait and are out of reach during the ride.
+        /// </summary>
         public IEnumerator Travel(TransitStop from, TransitStop to)
         {
             if (Travelling || Teleporting || Player.Vehicle != null || Player.Flight.Active || Player.Climbing || IsDead) yield break;
-            var check = Session.CheckDeparture(from, to, out double due);
+            var check = Session.CheckBoarding(from, to, out double departs, out double due);
             if (!check.Ok) { Toast(check.Message, Severity.Warning); yield break; }
             Ui.CloseWindow();
             Travelling = true;
@@ -23,6 +27,7 @@ namespace Afterfall.Presentation
                 float until = Time.realtimeSinceStartup + 120;
                 while (!IsWorldReadyAt(to.Arrival.ToUnity()) && Time.realtimeSinceStartup < until)
                 {
+                    if (!StillWaiting()) yield break;
                     TerrainTiles.Prefetch(to.Arrival.ToUnity());
                     yield return null;
                 }
@@ -37,7 +42,11 @@ namespace Afterfall.Presentation
                     TerrainTiles.Prefetch(to.Arrival.ToUnity());
                     Session.Paused = false;
                     for (int i = 0; i < 6 && Session.Now < due && !IsDead; i++)
+                    {
+                        if (Session.Now >= departs) Aboard(true);
+                        else if (!StillWaiting()) yield break;
                         Session.Update(System.Math.Min(.25, due - Session.Now));
+                    }
                     Session.Paused = true;
                     Ui.ShowLoading($"{from.Mode} to {to.Name} · {Session.World.Clock.FormatTime()}");
                     yield return null;
@@ -57,10 +66,23 @@ namespace Afterfall.Presentation
             }
             finally
             {
+                Aboard(false);
                 Travelling = false;
                 Ui.HideLoading();
                 Session.Paused = false;
             }
         }
+
+        /// <summary>False, and says why, once the infected have caught up with the survivor at the stop.</summary>
+        private bool StillWaiting()
+        {
+            OpResult wait = Session.CanWaitHere();
+            if (!wait.Ok) Toast(wait.Message, Severity.Danger);
+            return wait.Ok;
+        }
+
+        /// <summary>The survivor stays at the stop in the simulation until they arrive, but nothing there can see or reach a passenger.</summary>
+        private void Aboard(bool riding) =>
+            Session.ReportPlayerTransform(Session.Player.Position, Session.Player.Yaw, new PlayerActivity { Flying = riding });
     }
 }

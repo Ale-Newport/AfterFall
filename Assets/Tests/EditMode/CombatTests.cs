@@ -801,6 +801,10 @@ namespace Afterfall.Tests
 
             WoundRules.Inflict(s.Player.Vitals, WoundKind.Fracture, "left forearm");
             Assert.Greater(s.GunSpread(true), aimed * 1.2f, "a broken arm shakes");
+            Assert.AreEqual(aimed * WoundRules.ArmFactor(s.Player.Vitals, 1.4f), s.GunSpread(true), aimed * 0.1f, "and counts once");
+            ConditionState c = s.Player.EnsureCondition();
+            c.Fatigue = c.Panic = 100f;
+            Assert.LessOrEqual(s.GunSpread(true), aimed * 2.4f + 0.001f, "nothing the body does to the aim goes past its limit");
         }
 
         [Test]
