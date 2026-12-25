@@ -1,0 +1,216 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.Weather;
+using Afterfall.Domain.World;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    public sealed class StreetsTests
+    {
+        private static readonly Lazy<WorldLayout> Coast = new Lazy<WorldLayout>(() => WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true));
+
+        private static RoadPath Road(float width, bool kerbed, string use, params (float X, float Z)[] points)
+        {
+            var road = new RoadPath { Width = width, HasPavements = kerbed, StreetClass = use };
+            foreach (var p in points) road.Points.Add(new Vec3(p.X, 0f, p.Z));
+            return road;
+        }
+
+        private static StreetPlan Plan(int x, int z, params RoadPath[] roads)
+        {
+            var source = new StreetPlan.Source(x, z);
+            foreach (RoadPath r in roads) source.Add(r);
+            return StreetPlan.Build(source);
+        }
+
+        private static StreetPlan CoastPlan(int cx, int cz)
+        {
+            var source = new StreetPlan.Source(cx, cz);
+            for (int i = 0; i < Coast.Value.FixedRoadCount; i++) source.Add(Coast.Value.Roads[i]);
+            for (int z = cz - 1; z <= cz + 1; z++)
+                for (int x = cx - 1; x <= cx + 1; x++)
+                {
+                    ChunkContent c = Coast.Value.EnsureChunk(x, z);
+                    foreach (RoadPath r in c.Streets) source.Add(r);
+                    if (x != cx || z != cz) continue;
+                    foreach (var side in c.StreetSides)
+                        if (side.Detail == ChunkContent.Kerb.Tree) source.Trees.Add(side.Point);
+                }
+            source.Central = true;
+            source.Reserved = StreetTraffic.OnRoute;
+            return StreetPlan.Build(source);
+        }
+
+        [Test]
+        public void AStraightStreetHasAKerbAlongEachSide()
+        {
+            StreetPlan plan = Plan(0, 0, Road(8f, true, "residential", (60f, 200f), (460f, 200f)));
+            // The street ends inside the chunk, so one line runs all the way round it.
+            Assert.AreEqual(1, plan.Kerbs.Count);
+            int beside = 0;
+            foreach (KerbPoint p in plan.Kerbs[0])
+            {
+                Assert.AreEqual(0f, plan.EdgeAt(p.X, p.Z), 0.02f);
+                Assert.AreEqual(1f, p.Nx * p.Nx + p.Nz * p.Nz, 0.01f);
+                Assert.AreEqual(1f, p.Height, 0.001f);
+                if (p.X < 66f || p.X > 454f) continue;
+                beside++;
+                Assert.AreEqual(4f, Math.Abs(p.Z - 200f), 0.02f);
+                Assert.Greater((p.Z - 200f) * p.Nz, 3.9f, "The kerb faces the road");
+            }
+            Assert.Greater(beside, 200);
+            Assert.AreEqual(2f * 400f + Math.PI * 8f, plan.Kerbs[0][plan.Kerbs[0].Count - 1].Along, 2f);
+            Assert.Greater(plan.Marks.Count(m => m.Art == StreetArt.Line || m.Art == StreetArt.Band), 20, "The street has painted lines");
+        }
+
+        [Test]
+        public void CornersAreRoundedAndNoKerbCrossesAMouth()
+        {
+            StreetPlan plan = Plan(0, 0, Road(9f, true, "secondary", (20f, 250f), (490f, 250f)), Road(9f, true, "secondary", (250f, 20f), (250f, 490f)));
+            Assert.AreEqual(4, plan.Kerbs.Count(k => k.Any(p => Math.Abs(p.X - 250f) < 20f && Math.Abs(p.Z - 250f) < 20f)) + (plan.Kerbs.Count == 1 ? 3 : 0), "Four corners");
+            float nearest = float.MaxValue;
+            foreach (List<KerbPoint> run in plan.Kerbs)
+                foreach (KerbPoint p in run)
+                {
+                    float dx = Math.Abs(p.X - 250f), dz = Math.Abs(p.Z - 250f);
+                    Assert.IsFalse(dx < 4.4f && dz < 200f || dz < 4.4f && dx < 200f, $"A kerb stands on the road at {p.X:0.0}, {p.Z:0.0}");
+                    nearest = Math.Min(nearest, (float)Math.Sqrt(dx * dx + dz * dz));
+                }
+            // A square corner would lie 4.5 m each way, 6.36 m from the middle.
+            Assert.Greater(nearest, 6.8f, "The corners are not rounded");
+            Assert.Less(nearest, 9f);
+        }
+
+        [Test]
+        public void ADriveMeetsTheStreetWithoutAStepAndAWiderRoadEndsTheKerb()
+        {
+            RoadPath street = Road(8f, true, "residential", (20f, 200f), (490f, 200f));
+            StreetPlan plan = Plan(0, 0, street, Road(4f, false, "driveway", (150f, 200f), (150f, 240f)), Road(7f, false, "track", (300f, 200f), (300f, 260f)));
+            float At(float x) => plan.Kerbs.SelectMany(k => k).Where(p => p.Z > 200f).OrderBy(p => Math.Abs(p.X - x)).First().Height;
+            Assert.Less(At(150f), 0.01f);
+            Assert.GreaterOrEqual(At(150f), 0f);
+            Assert.AreEqual(1f, At(170f), 0.01f);
+            Assert.AreEqual(-1f, At(300f), 0.01f);
+        }
+
+        [Test]
+        public void StreetsContinueAcrossAChunkBorder()
+        {
+            RoadPath a = Road(10f, true, "secondary", (300f, 100f), (700f, 130f), (900f, 90f)), b = Road(7f, true, "residential", (470f, 340f), (580f, -40f));
+            StreetPlan west = Plan(0, 0, a, b), east = Plan(1, 0, b, a);
+            List<KerbPoint> Ends(StreetPlan p) => p.Kerbs.SelectMany(k => new[] { k[0], k[k.Count - 1] }).Where(e => Math.Abs(e.X - 512f) < 0.001f).OrderBy(e => e.Z).ToList();
+            List<KerbPoint> left = Ends(west), right = Ends(east);
+            Assert.AreEqual(left.Count, right.Count);
+            Assert.Greater(left.Count, 1);
+            for (int i = 0; i < left.Count; i++)
+            {
+                Assert.AreEqual(left[i].Z, right[i].Z, 0.001f);
+                Assert.AreEqual(left[i].Height, right[i].Height, 0.01f);
+                Assert.AreEqual(1f, left[i].Nx * right[i].Nx + left[i].Nz * right[i].Nz, 0.01f);
+            }
+            Assert.IsTrue(west.Marks.All(m => m.X < 512f) && east.Marks.All(m => m.X >= 512f), "Each mark belongs to one chunk");
+        }
+
+        [Test]
+        public void TheSameRoadsInAnyOrderGiveTheSameStreet()
+        {
+            RoadPath[] roads =
+            {
+                Road(9f, true, "secondary", (20f, 250f), (490f, 262f)), Road(7f, true, "residential", (250f, 20f), (262f, 490f)),
+                Road(5f, false, "service", (120f, 252f), (120f, 330f)), Road(2f, false, "footway", (330f, 200f), (330f, 300f))
+            };
+            StreetPlan a = Plan(0, 0, roads), b = Plan(0, 0, roads.Reverse().ToArray());
+            Assert.AreEqual(a.Kerbs.Sum(k => k.Count), b.Kerbs.Sum(k => k.Count));
+            Assert.AreEqual(a.Marks.Count, b.Marks.Count);
+            string Print(StreetPlan p) => string.Join("\n", p.Marks.Select(m => $"{m.Art} {m.X:0.00} {m.Z:0.00} {m.Strength:0.00}").OrderBy(t => t, StringComparer.Ordinal));
+            Assert.AreEqual(Print(a), Print(b));
+        }
+
+        [Test]
+        public void NorthbridgesCentreIsMarkedOutOnTheRoad()
+        {
+            int cx = WorldLayout.ChunkOf(1360f), cz = WorldLayout.ChunkOf(6970f);
+            StreetPlan plan = CoastPlan(cx, cz);
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            StreetPlan again = CoastPlan(cx, cz);
+            clock.Stop();
+            Assert.Less(clock.ElapsedMilliseconds, 4000, "A chunk's streets take too long to plan");
+            Assert.AreEqual(plan.Marks.Count, again.Marks.Count);
+            Assert.Greater(plan.Kerbs.Count, 10);
+            foreach (List<KerbPoint> run in plan.Kerbs)
+                foreach (KerbPoint p in run)
+                {
+                    Assert.IsTrue(p.X >= cx * 512f - 0.01f && p.X <= cx * 512f + 512.01f && p.Z >= cz * 512f - 0.01f && p.Z <= cz * 512f + 512.01f);
+                    Assert.AreEqual(0f, plan.EdgeAt(p.X, p.Z), 0.05f);
+                }
+            foreach (StreetMark m in plan.Marks)
+            {
+                Assert.AreEqual(1f, m.Dx * m.Dx + m.Dz * m.Dz, 0.01f, m.Art.ToString());
+                Assert.IsTrue(m.Strength > 0f && m.Strength <= 1f && m.HalfLength > 0f && m.HalfWidth > 0f, m.Art.ToString());
+                if (m.Art == StreetArt.Band || m.Art == StreetArt.ArrowAhead || m.Art == StreetArt.ArrowBoth)
+                    Assert.Less(plan.EdgeAt(m.X, m.Z), 0.1f, $"{m.Art} at {m.X:0}, {m.Z:0} is painted beside the road");
+            }
+            foreach (StreetArt art in new[] { StreetArt.Line, StreetArt.Band, StreetArt.Seal, StreetArt.Manhole, StreetArt.Drain, StreetArt.TreePit, StreetArt.Leaves, StreetArt.Paper })
+                Assert.IsTrue(plan.Marks.Any(m => m.Art == art), $"No {art} in the centre of Northbridge");
+            // The four signalled crossings of the central junction are there and lie on the road.
+            Assert.GreaterOrEqual(plan.Marks.Count(m => m.Art == StreetArt.Band && Math.Abs(Vec3.DistanceXZ(new Vec3(m.X, 0f, m.Z), NorthbridgeJunction.Centre) - 10.8f) < 1.6f), 24);
+        }
+
+        private static GroundWetness After(float seconds, float rain, float daylight, GroundWetness ground = null)
+        {
+            ground ??= new GroundWetness();
+            for (float t = 0f; t < seconds; t += 0.5f) ground.Step(0.5f, rain, daylight);
+            return ground;
+        }
+
+        [Test]
+        public void ADownpourSoaksTheGroundInAboutAMinuteAndAHalf()
+        {
+            Assert.Less(After(70f, 1f, 1f).Film, 0.95f);
+            Assert.AreEqual(1f, After(95f, 1f, 1f).Film, 0.001f);
+            Assert.AreEqual(0f, After(30f, 1f, 1f).Puddles, 0.001f, "Puddles before the ground is soaked");
+            Assert.Greater(After(150f, 1f, 1f).Puddles, 0.3f);
+            Assert.Less(After(95f, 0.6f, 1f).Film, After(95f, 1f, 1f).Film);
+        }
+
+        [Test]
+        public void TheGroundDriesInAboutEightMinutesAndMoreSlowlyAtNight()
+        {
+            var day = new GroundWetness();
+            day.Settle(1f);
+            Assert.AreEqual(1f, day.Film);
+            Assert.AreEqual(1f, day.Puddles);
+            After(420f, 0f, 1f, day);
+            Assert.Greater(day.Film, 0f);
+            After(70f, 0f, 1f, day);
+            Assert.AreEqual(0f, day.Film);
+            Assert.AreEqual(0f, day.Puddles, "Standing water on dry ground");
+            var night = new GroundWetness();
+            night.Settle(1f);
+            After(490f, 0f, 0.15f, night);
+            Assert.Greater(night.Film, 0.5f);
+        }
+
+        [Test]
+        public void AnyStepLengthIsSafeAndDrizzleLeavesNoPuddles()
+        {
+            var ground = new GroundWetness();
+            ground.Step(8f * 3600f, 1f, 0.15f);
+            Assert.AreEqual(1f, ground.Film);
+            ground.Step(0f, 0f, 1f);
+            ground.Step(-50f, 0f, 1f);
+            ground.Step(float.NaN, 0f, 1f);
+            Assert.AreEqual(1f, ground.Film);
+            ground.Step(8f * 3600f, 0f, 0.15f);
+            Assert.AreEqual(0f, ground.Film);
+            ground.Settle(0.1f);
+            Assert.Greater(ground.Film, 0.3f);
+            Assert.AreEqual(0f, ground.Puddles);
+            ground.Settle(0f);
+            Assert.AreEqual(0f, ground.Film);
+        }
+    }
+}

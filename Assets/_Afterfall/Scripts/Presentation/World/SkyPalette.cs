@@ -184,7 +184,7 @@ namespace Afterfall.Presentation
                 Zenith = C(0.3f, 0.47f, 0.7f), Horizon = C(0.79f, 0.77f, 0.7f), HorizonGlow = C(0.16f, 0.1f, 0.05f), SunHalo = C(0.9f, 0.76f, 0.56f),
                 CloudLit = C(1f, 0.94f, 0.86f), CloudShade = C(0.56f, 0.57f, 0.63f),
                 SunLight = C(1f, 0.82f, 0.62f), SunIntensity = 2.05f, MoonIntensity = 0f, ShadowStrength = 0.86f,
-                AmbientSky = C(0.67f, 0.75f, 0.87f), AmbientEquator = C(0.75f, 0.71f, 0.63f), AmbientGround = C(0.32f, 0.28f, 0.21f),
+                AmbientSky = C(0.66f, 0.71f, 0.77f), AmbientEquator = C(0.75f, 0.71f, 0.63f), AmbientGround = C(0.32f, 0.28f, 0.21f),
                 FogDensity = 0.0027f, Stars = 0f, Exposure = 0.6f, Temperature = 5f, Saturation = -3f, Contrast = 7f,
             } },
             // High sun: dusty pale-blue sky, warm haze at the horizon.
@@ -193,7 +193,7 @@ namespace Afterfall.Presentation
                 Zenith = C(0.29f, 0.47f, 0.72f), Horizon = C(0.74f, 0.78f, 0.78f), HorizonGlow = C(0f, 0f, 0f), SunHalo = C(0.85f, 0.8f, 0.7f),
                 CloudLit = C(1f, 0.99f, 0.96f), CloudShade = C(0.6f, 0.63f, 0.69f),
                 SunLight = C(1f, 0.94f, 0.84f), SunIntensity = 2.3f, MoonIntensity = 0f, ShadowStrength = 0.88f,
-                AmbientSky = C(0.56f, 0.65f, 0.78f), AmbientEquator = C(0.64f, 0.67f, 0.64f), AmbientGround = C(0.3f, 0.27f, 0.21f),
+                AmbientSky = C(0.56f, 0.62f, 0.7f), AmbientEquator = C(0.64f, 0.67f, 0.64f), AmbientGround = C(0.3f, 0.27f, 0.21f),
                 FogDensity = 0.0024f, Stars = 0f, Exposure = 0.35f, Temperature = 4f, Saturation = -5f, Contrast = 7f,
             } },
         };

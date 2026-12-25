@@ -1,0 +1,212 @@
+using System;
+using System.Threading.Tasks;
+using static Afterfall.Presentation.Art.TextureSynth;
+
+namespace Afterfall.Presentation.Art
+{
+    /// <summary>
+    /// The sprays of leaves that broadleaved crowns are built from: four of them on one sheet, two with plain oval
+    /// leaves and two with lobed ones. Red is the tone of a spot, green and blue its slope, alpha its cover, whose
+    /// smaller mip levels keep as much of it as the first, so that crowns do not thin out with distance.
+    /// Plain C# (no UnityEngine), like the other surfaces.
+    /// </summary>
+    public static class LeafAtlas
+    {
+        public const int Cell = 512, Size = Cell * 2, Sprays = 4;
+        /// <summary>Alpha below this is cut away.</summary>
+        public const float Cutoff = 0.42f;
+
+        /// <summary>The corner of a spray on the sheet (0..1); each fills a quarter, its stalk at the bottom.</summary>
+        public static void Corner(int spray, out float u, out float v)
+        {
+            u = (spray & 1) * 0.5f;
+            v = (spray >> 1 & 1) * 0.5f;
+        }
+
+        private sealed class Sheet
+        {
+            public readonly float[] Tone = new float[Size * Size], Nx = new float[Size * Size], Ny = new float[Size * Size], Cover = new float[Size * Size];
+        }
+
+        /// <summary>RGBA mip levels, largest first, linear.</summary>
+        public static byte[][] Generate()
+        {
+            var sheet = new Sheet();
+            Parallel.For(0, Sprays, n => Spray(sheet, n));
+            float[][] level = { sheet.Tone, sheet.Nx, sheet.Ny, sheet.Cover };
+            float full = Share(level[3], 1f);
+            int levels = 1;
+            for (int s = Size; s > 4; s /= 2) levels++;
+            var bytes = new byte[levels][];
+            for (int k = 0, side = Size; k < levels; k++, side /= 2)
+            {
+                // Strengthen the averaged cover until the same share of the sheet passes the cut.
+                float scale = 1f;
+                if (k > 0)
+                {
+                    float lo = 0.5f, hi = 6f;
+                    for (int i = 0; i < 12; i++)
+                    {
+                        scale = (lo + hi) * 0.5f;
+                        if (Share(level[3], scale) < full) lo = scale;
+                        else hi = scale;
+                    }
+                }
+                var b = new byte[side * side * 4];
+                for (int i = 0; i < side * side; i++)
+                {
+                    b[i * 4] = Byte(level[0][i]);
+                    b[i * 4 + 1] = Byte(level[1][i] * 0.5f + 0.5f);
+                    b[i * 4 + 2] = Byte(level[2][i] * 0.5f + 0.5f);
+                    b[i * 4 + 3] = Byte(level[3][i] * scale);
+                }
+                bytes[k] = b;
+                if (k < levels - 1) level = Half(level, side);
+            }
+            return bytes;
+        }
+
+        private static byte Byte(float v) => (byte)(Clamp01(v) * 255f + 0.5f);
+
+        private static float Share(float[] cover, float scale)
+        {
+            int n = 0;
+            foreach (float a in cover)
+                if (a * scale >= Cutoff) n++;
+            return (float)n / cover.Length;
+        }
+
+        // The colour of a cut-away spot must not bleed into the leaves, so tone and slope are weighted by cover.
+        private static float[][] Half(float[][] from, int side)
+        {
+            int half = side / 2;
+            var to = new[] { new float[half * half], new float[half * half], new float[half * half], new float[half * half] };
+            for (int y = 0; y < half; y++)
+                for (int x = 0; x < half; x++)
+                {
+                    int i = y * 2 * side + x * 2, o = y * half + x;
+                    float sum = 0f;
+                    for (int k = 0; k < 4; k++)
+                    {
+                        int j = i + (k & 1) + (k >> 1) * side;
+                        float w = from[3][j] + 0.002f;
+                        sum += w;
+                        for (int c = 0; c < 3; c++) to[c][o] += from[c][j] * w;
+                        to[3][o] += from[3][j] * 0.25f;
+                    }
+                    for (int c = 0; c < 3; c++) to[c][o] /= sum;
+                }
+            return to;
+        }
+
+        private static float Roll(int n, int k) => Hash01(n * 61 + k, 9311);
+
+        private static void Spray(Sheet s, int n)
+        {
+            int ox = (n & 1) * Cell, oy = (n >> 1 & 1) * Cell;
+            bool lobed = n >= 2;
+            for (int y = 0; y < Cell; y++)
+                for (int x = 0; x < Cell; x++) s.Tone[(oy + y) * Size + ox + x] = 0.5f;
+
+            // A stalk with side shoots, each ending in leaves; the lower ones are painted first and lie underneath.
+            int seed = 1000 * (n + 1);
+            const int shoots = 9;
+            for (int layer = 0; layer < 2; layer++)
+                for (int i = 0; i < shoots; i++)
+                {
+                    int k = seed + layer * 100 + i;
+                    float t = (i + 0.5f) / shoots, side = (i & 1) == 0 ? 1f : -1f;
+                    float bx = 0.5f + MathF.Sin(t * 3f + n) * 0.03f, by = 0.05f + t * 0.5f;
+                    float lean = side * (1.25f - t * 0.95f) * (0.75f + 0.5f * Roll(k, 1));
+                    float reach = (0.27f - t * 0.08f) * (0.75f + 0.45f * Roll(k, 2)) * (layer == 0 ? 1.12f : 0.8f);
+                    float ex = bx + MathF.Sin(lean) * reach, ey = by + MathF.Cos(lean) * reach;
+                    if (layer == 0) Twig(s, ox, oy, bx, by, ex, ey);
+                    int leaves = lobed ? 3 : 4;
+                    for (int j = 0; j < leaves; j++)
+                    {
+                        int q = k * 7 + j;
+                        float at = (j + 1f) / leaves, wing = j == leaves - 1 ? 0f : (j & 1) == 0 ? 0.95f : -0.95f;
+                        float turn = lean + wing * (0.7f + 0.5f * Roll(q, 3)) + (Roll(q, 4) - 0.5f) * 0.5f;
+                        float length = (lobed ? 0.18f : 0.15f) * (0.75f + 0.45f * Roll(q, 5));
+                        Leaf(s, ox, oy, Lerp(bx, ex, at), Lerp(by, ey, at), turn, length, lobed, q, layer);
+                    }
+                }
+            Twig(s, ox, oy, 0.5f, 0f, 0.5f + MathF.Sin(1.9f + n) * 0.03f, 0.56f);
+        }
+
+        private static void Twig(Sheet s, int ox, int oy, float ax, float ay, float bx, float by)
+        {
+            int steps = (int)(MathF.Sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)) * Cell);
+            for (int i = 0; i <= steps; i++)
+            {
+                float t = (float)i / Math.Max(1, steps), r = Lerp(2.6f, 1.2f, t);
+                float cx = Lerp(ax, bx, t) * Cell, cy = Lerp(ay, by, t) * Cell;
+                for (int y = (int)(cy - r); y <= (int)(cy + r + 1f); y++)
+                    for (int x = (int)(cx - r); x <= (int)(cx + r + 1f); x++)
+                    {
+                        if (x < 2 || y < 0 || x >= Cell - 2 || y >= Cell - 2) continue;
+                        float a = Clamp01(r + 0.5f - MathF.Sqrt((x + 0.5f - cx) * (x + 0.5f - cx) + (y + 0.5f - cy) * (y + 0.5f - cy)));
+                        int k = (oy + y) * Size + ox + x;
+                        if (a <= s.Cover[k]) continue;
+                        s.Cover[k] = a;
+                        s.Tone[k] = 0.3f;
+                    }
+            }
+        }
+
+        /// <summary>One leaf from its stalk at (px, py), pointing <paramref name="turn"/> from straight up.</summary>
+        private static void Leaf(Sheet s, int ox, int oy, float px, float py, float turn, float length, bool lobed, int seed, int layer)
+        {
+            float dx = MathF.Sin(turn), dy = MathF.Cos(turn), tone = (layer == 0 ? 0.52f : 0.74f) + (Roll(seed, 11) - 0.5f) * 0.26f;
+            float tiltX = (Roll(seed, 12) - 0.5f) * 0.9f, tiltY = (Roll(seed, 13) - 0.5f) * 0.9f, fold = 0.25f + 0.3f * Roll(seed, 14), arch = (Roll(seed, 15) - 0.5f) * 0.5f;
+            float cx = (px + dx * length * 0.5f) * Cell, cy = (py + dy * length * 0.5f) * Cell, reach = length * Cell * 0.72f;
+            float metre = 1f / (length * Cell), soft = 1.4f * metre;
+            for (int y = Math.Max(2, (int)(cy - reach)); y <= Math.Min(Cell - 3, (int)(cy + reach)); y++)
+                for (int x = Math.Max(2, (int)(cx - reach)); x <= Math.Min(Cell - 3, (int)(cx + reach)); x++)
+                {
+                    float rx = (x + 0.5f - px * Cell) * metre, ry = (y + 0.5f - py * Cell) * metre;
+                    // Along the leaf 0..1 from its stalk, and across it.
+                    float along = rx * dx + ry * dy, across = rx * dy - ry * dx + arch * along * (1f - along) * 0.6f;
+                    float inside, vein;
+                    if (lobed)
+                    {
+                        // Five pointed lobes around a point a third of the way up.
+                        float qx = across, qy = along - 0.36f, r = MathF.Sqrt(qx * qx + qy * qy), a = MathF.Abs(MathF.Atan2(qx, qy)) / 0.96f;
+                        int lobe = Math.Min(2, (int)(a + 0.5f));
+                        float off = MathF.Abs(a - lobe), point = Math.Max(0f, 1f - 2f * off);
+                        float rim = (0.2f + 0.36f * MathF.Pow(point, 1.15f) + 0.08f * MathF.Abs(Frac(point * 2.5f) - 0.5f)) * (lobe == 0 ? 1.06f : lobe == 1 ? 0.98f : 0.68f);
+                        inside = rim - r;
+                        float spoke = MathF.Sin(Math.Min(1.5f, off * 0.96f)) * r;
+                        vein = Clamp01(1f - MathF.Min(spoke, 0.2f) / 0.022f) * SmoothStep(0.62f, 0.05f, r);
+                        if (along < 0.2f && MathF.Abs(across) < 0.012f && along > 0f) inside = 0.02f; // stalk
+                    }
+                    else
+                    {
+                        float w = along <= 0f || along >= 1f ? -1f : 0.31f * MathF.Pow(MathF.Sin(MathF.PI * MathF.Pow(along, 0.8f)), 0.85f);
+                        w -= MathF.Abs(MathF.Sin(along * 44f)) * 0.008f;
+                        inside = w - MathF.Abs(across);
+                        float ribs = MathF.Abs(Frac(along * 7f - MathF.Abs(across) * 2.6f) - 0.5f);
+                        vein = MathF.Max(Clamp01(1f - MathF.Abs(across) / 0.016f), Clamp01(1f - (0.5f - ribs) / 0.09f) * 0.45f);
+                    }
+                    int k = (oy + y) * Size + ox + x;
+                    // Shade just outside the rim falls on whatever lies underneath.
+                    if (inside < 0f)
+                    {
+                        if (inside > -0.09f && s.Cover[k] > 0f) s.Tone[k] *= 1f - 0.3f * (1f + inside / 0.09f) * (1f + inside / 0.09f);
+                        if (inside < -soft) continue;
+                    }
+                    float cover = Clamp01(0.5f + inside / (2f * soft));
+                    if (cover <= 0f) continue;
+                    float shade = tone * (0.82f + 0.24f * Clamp01(along)) * (1f + vein * 0.22f) * (1f + (Hash01(k, 9321) - 0.5f) * 0.08f);
+                    // Edges yellow and brown a little here and there.
+                    if (inside < 0.035f && Roll(seed, 16) > 0.55f) shade *= 0.88f;
+                    float bow = across > 0f ? fold : -fold;
+                    float nx = tiltX + bow * dy + arch * 0.4f * dx, ny = tiltY - bow * dx + arch * 0.4f * dy;
+                    s.Tone[k] = Lerp(s.Tone[k], shade, cover);
+                    s.Nx[k] = Lerp(s.Nx[k], Math.Max(-0.9f, Math.Min(0.9f, nx)), cover);
+                    s.Ny[k] = Lerp(s.Ny[k], Math.Max(-0.9f, Math.Min(0.9f, ny)), cover);
+                    s.Cover[k] = MathF.Max(s.Cover[k], cover);
+                }
+        }
+    }
+}

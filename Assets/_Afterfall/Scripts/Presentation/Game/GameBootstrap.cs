@@ -230,7 +230,7 @@ namespace Afterfall.Presentation
             if (_game != null) _game.FinishBackgroundWork();
             try
             {
-                Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup())
+                Task.WhenAll(WorldBuilder.FinishWarmup(), ProceduralTextures.FinishWarmup(), ItemIcons.FinishWarmup(), LeafMaterial.FinishWarmup())
                     .GetAwaiter().GetResult();
             }
             catch (System.Exception ex) { Debug.LogException(ex); }

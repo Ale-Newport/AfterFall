@@ -2,11 +2,28 @@
 
 `BasinWorld.City` lays streets on warped axes, grades density by district and fits frontage rows inside each block. Shops occur on busier streets, sheds concentrate near the docks, and semis have deeper setbacks and gaps between houses. The near building and the skyline take their shape from the same footprint.
 
-Local paved avenues are 12 m wide and have 2.8 m pavement strips. Residential streets are 8 m wide and have 1.8 m strips. Terrain painting uses the existing road coordinates, so the carriageway and its borders follow the same surface as the wheel colliders. Arterial centre dashes and transverse pedestrian crossing stripes occupy the same terrain paint as the road and thin out with worn pavement. Bins, benches, bus shelters and lamps use the street orientation. This pass preserves parcel positions, generated vehicles and container keys.
+Local paved avenues are 12 m wide and have 2.8 m pavement strips. Residential streets are 8 m wide and have 1.8 m strips. Terrain painting uses the existing road coordinates, so the carriageway and its borders follow the same surface as the wheel colliders. Kerbs, road markings and litter lie on top of it ([street surface](#street-surface)). Bins, benches, bus shelters and lamps use the street orientation. This pass preserves parcel positions, generated vehicles and container keys.
 
 A trip through the named districts still shows repeated window grids and long stretches with little frontage detail. The tour’s stop labelled Aldwater faces a building, so that image cannot establish riverbank quality. [Gameplay photographs](../media/reconstruction/basin-tour.jpg) · [Street material](../integrations/MATERIAL_MAKER.md)
 
 Cedar Rise uses independent frontage and depth profiles for its residential rows in new saves. Four sampled sectors produced multiple widths capable of two occupied homes. The domain regression validates both sets of doors and stairs and restores the original small-parcel layout for existing games.
+
+## Street surface
+
+The terrain paints only asphalt and paving. Everything finer comes from `StreetPlan` (Domain), a pure function of the roads that touch a chunk:
+
+- `StreetEdge` is the one outline of the kerbed carriageways: the union of the streets with rounded corners. `WorldBuilder.PaintRoad` and the kerb stones both read it, so paint and kerb cannot drift apart.
+- Kerbs follow that outline, drop for crossings and paths, lie flat across drives and stop where a road without kerbs carries on.
+- Markings are flat quads: zebra crossings, stop and give-way lines, centre dashes, edge lines, kerbside bays (never where moving traffic runs), lane arrows that show only turns the junction has, car park bays and hatched loading yards.
+- Wear follows: patches, sealed cracks, manholes, drains, oil, tyre marks before stop lines, tree squares, leaves and litter.
+
+Chance is seeded by place, so a street that crosses a chunk border is dressed the same from both sides. `StreetMesher` turns a plan into one flat mesh and one kerb mesh per 128 m cell on a worker thread, and `StreetViews` streams them within 440 m. All of it shares one generated sheet (`StreetAtlas`) and the `Afterfall/Street` shader, which fades litter at 72 m, covers and patches at 110 m and paint at 440 m. There are no colliders: driving and navigation do not change. Preview a chunk without Unity with `dotnet run -c Release --project tools/dotnet/ArtPreview -- street-surface <outdir>`.
+
+Street trees (`StreetTrees`) are not objects either. Four shapes with three levels of detail are drawn as instances: bark on the surface shader, crowns of leaf sprays (`LeafAtlas`) on `Afterfall/Foliage`, both bending with the same wind. Birches in the forest wear the same sprays (`LeafMaterial`, `MeshFactory.Clothe`).
+
+## Wet ground
+
+`GroundWetness` (Domain) follows the weather while playing: heavy rain soaks dry ground in about 90 seconds, sunshine dries it in about eight minutes and a night takes far longer. It is not saved; a loaded game starts from the rain falling then. `WetStreets` publishes it as `_AfterfallWet` and `_AfterfallPuddles`. `AfterfallWet.hlsl` darkens and polishes whatever faces the sky and fills hollows on asphalt and paving. A 128 m map of roof heights around the camera, cast on worker threads, keeps rooms, porches and the cabin of the survivor's car dry. Puddles mirror the sky from its reflection probe, which is taken again when the sun or the clouds move; where a wall stands in the way of the mirrored ray, found on the same map, they show the light on a plain wall with rows of windows instead. Smooth surfaces (paint, glass) get a gloss in the rain, rough ones and plants only darken. `CloudShadows` and `GroundMist` belong to the same weather: a drifting light cookie on the sun, and mist on low ground at dawn, dusk and after rain.
 
 ## Revision two
 

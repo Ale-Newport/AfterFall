@@ -195,7 +195,7 @@ namespace Afterfall.Presentation
             return cells;
         }
 
-        private static readonly Color Bark = new Color(0.2f, 0.15f, 0.11f), BirchBark = new Color(0.62f, 0.6f, 0.56f);
+        private static readonly Color Bark = new Color(0.2f, 0.15f, 0.11f), BirchBark = new Color(0.4f, 0.39f, 0.35f);
         private static readonly Color Needles = new Color(0.07f, 0.13f, 0.07f), Leaves = new Color(0.16f, 0.24f, 0.08f);
 
         private static void Conifer(MeshData m, Vector3 p, float s, float yaw, float tone)
@@ -212,11 +212,67 @@ namespace Afterfall.Presentation
         {
             float h = 9.5f * s;
             Prism(m, p, 0.16f * s, 0.12f * s, 0f, h * 0.55f, 4, yaw, BirchBark);
-            Color c = Leaves * tone;
-            c.a = 1f;
-            // A crown of two stacked eight-sided bulbs.
-            Bulb(m, p, 2.2f * s, h * 0.38f, h * 0.82f, yaw, c);
-            Bulb(m, p, 1.5f * s, h * 0.68f, h, yaw + 22f, c * 1.1f);
+            Crown crown = Crowns[Mathf.Abs(Mathf.RoundToInt(p.x * 5.3f + p.z * 3.1f)) % Crowns.Length];
+            Quaternion turn = Quaternion.Euler(0f, yaw, 0f);
+            int first = m.V.Count;
+            for (int i = 0; i < crown.V.Length; i++)
+            {
+                m.V.Add(p + turn * crown.V[i] * s);
+                m.N.Add(turn * crown.N[i]);
+                Color c = Leaves * (tone * crown.Light[i]);
+                c.a = 1f;
+                m.C.Add(c);
+            }
+            foreach (int t in crown.T) m.T.Add(first + t);
+        }
+
+        // An uneven crown of three leaf masses that run into each other, dark below and inside.
+        private sealed class Crown
+        {
+            public Vector3[] V, N;
+            public float[] Light;
+            public int[] T;
+        }
+
+        private static readonly Crown[] Crowns = { MakeCrown(1), MakeCrown(2), MakeCrown(3) };
+
+        private static Crown MakeCrown(int seed)
+        {
+            const float g = 1.618034f;
+            Vector3[] ico =
+            {
+                new Vector3(-1, g, 0), new Vector3(1, g, 0), new Vector3(-1, -g, 0), new Vector3(1, -g, 0), new Vector3(0, -1, g), new Vector3(0, 1, g),
+                new Vector3(0, -1, -g), new Vector3(0, 1, -g), new Vector3(g, 0, -1), new Vector3(g, 0, 1), new Vector3(-g, 0, -1), new Vector3(-g, 0, 1)
+            };
+            int[] faces =
+            {
+                0, 11, 5, 0, 5, 1, 0, 1, 7, 0, 7, 10, 0, 10, 11, 1, 5, 9, 5, 11, 4, 11, 10, 2, 10, 7, 6, 7, 1, 8,
+                3, 9, 4, 3, 4, 2, 3, 2, 6, 3, 6, 8, 3, 8, 9, 4, 9, 5, 2, 4, 11, 6, 2, 10, 8, 6, 7, 9, 8, 1
+            };
+            float turn = seed * 2.1f;
+            Vector4[] masses =
+            {
+                new Vector4(Mathf.Cos(turn) * 0.6f, 4.8f, Mathf.Sin(turn) * 0.6f, 1.75f),
+                new Vector4(-Mathf.Cos(turn + 0.5f) * 0.65f, 6.2f, -Mathf.Sin(turn + 0.5f) * 0.65f, 1.55f),
+                new Vector4(0.15f, 7.9f, -0.1f, 1.2f)
+            };
+            var heart = new Vector3(0f, 6f, 0f);
+            var c = new Crown { V = new Vector3[36], N = new Vector3[36], Light = new float[36], T = new int[180] };
+            for (int k = 0; k < 3; k++)
+            {
+                Vector4 mass = masses[k];
+                for (int i = 0; i < 12; i++)
+                {
+                    Vector3 d = ico[i].normalized;
+                    float r = mass.w * (0.78f + 0.44f * Noise.Hash01(8221 + seed, k, i));
+                    Vector3 v = new Vector3(mass.x, mass.y, mass.z) + new Vector3(d.x * r, d.y * r * 1.1f, d.z * r);
+                    c.V[k * 12 + i] = v;
+                    c.N[k * 12 + i] = (d * 0.5f + (v - heart).normalized * 0.5f + Vector3.up * 0.15f).normalized;
+                    c.Light[k * 12 + i] = Mathf.Lerp(0.5f, 1.2f, Mathf.Clamp01((v.y - 3.4f) / 5.4f)) * (0.85f + 0.3f * Noise.Hash01(8231 + seed, i, k));
+                }
+                for (int i = 0; i < 60; i++) c.T[k * 60 + i] = k * 12 + faces[i];
+            }
+            return c;
         }
 
         private static void Prism(MeshData m, Vector3 p, float r0, float r1, float y0, float y1, int sides, float yaw, Color c)
@@ -242,21 +298,6 @@ namespace Afterfall.Presentation
                 Vector3 b0 = centre + d0 * r, b1 = centre + d1 * r;
                 Tri(m, b0, top, b1, c, d0 + d1 + Vector3.up * 0.5f);
                 Tri(m, b0, b1, centre, c * 0.7f, Vector3.down);
-            }
-        }
-
-        private static void Bulb(MeshData m, Vector3 p, float r, float y0, float y1, float yaw, Color c)
-        {
-            const int sides = 8;
-            float mid = y0 + (y1 - y0) * 0.45f;
-            Vector3 top = p + Vector3.up * y1, bottom = p + Vector3.up * y0;
-            for (int k = 0; k < sides; k++)
-            {
-                float a0 = (yaw + k * 360f / sides) * Mathf.Deg2Rad, a1 = (yaw + (k + 1) * 360f / sides) * Mathf.Deg2Rad;
-                Vector3 d0 = new Vector3(Mathf.Cos(a0), 0f, Mathf.Sin(a0)), d1 = new Vector3(Mathf.Cos(a1), 0f, Mathf.Sin(a1));
-                Vector3 e0 = p + d0 * r + Vector3.up * mid, e1 = p + d1 * r + Vector3.up * mid;
-                Tri(m, e0, top, e1, c, d0 + d1 + Vector3.up * 0.6f);
-                Tri(m, e0, e1, bottom, c * 0.75f, d0 + d1 - Vector3.up * 0.6f);
             }
         }
 

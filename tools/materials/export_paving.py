@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 SOURCE = Path(__file__).resolve().parent
-MATERIALS = ("KesselPaving", "HighwayAsphalt", "BasinEarth", "ArcadeCeramic", "QuayBrick")
+MATERIALS = ("KesselPaving", "BasinEarth", "ArcadeCeramic", "QuayBrick")
 DEST = SOURCE.parents[1] / "Assets/_Afterfall/Resources/Materials"
 
 def import_maps(directory, material):

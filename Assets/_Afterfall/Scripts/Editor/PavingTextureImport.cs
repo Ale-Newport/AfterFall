@@ -11,7 +11,6 @@ namespace Afterfall.EditorTools
             bool architectural = assetPath.StartsWith(root + "ArcadeCeramic/", StringComparison.Ordinal) ||
                 assetPath.StartsWith(root + "QuayBrick/", StringComparison.Ordinal);
             if (!architectural && !assetPath.StartsWith(root + "KesselPaving/", StringComparison.Ordinal) &&
-                !assetPath.StartsWith(root + "HighwayAsphalt/", StringComparison.Ordinal) &&
                 !assetPath.StartsWith(root + "BasinEarth/", StringComparison.Ordinal)) return;
             var texture = (TextureImporter)assetImporter;
             // AfterfallSurface reads uncompressed XY normal values from RG, unlike a TerrainLayer.

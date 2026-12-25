@@ -57,6 +57,7 @@ Shader "Afterfall/Surface"
             #include "AfterfallSurfaceInput.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "AfterfallFacade.hlsl"
+            #include "AfterfallWet.hlsl"
 
             struct Attributes
             {
@@ -192,6 +193,7 @@ Shader "Afterfall/Surface"
                 inputData.positionWS = input.positionWS;
                 inputData.positionCS = input.positionCS;
                 inputData.normalWS = NormalizeNormalPerPixel(normalWS);
+                AfterfallWetSurface(input.positionWS, inputData.normalWS, _WindStrength > 0.0 ? 0.35h : 0.75h, surfaceData.albedo, surfaceData.smoothness);
                 inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
             #if defined(MAIN_LIGHT_CALCULATE_SHADOWS)
                 inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS);

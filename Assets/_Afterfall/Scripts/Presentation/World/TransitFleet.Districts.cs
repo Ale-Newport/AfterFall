@@ -95,7 +95,7 @@ namespace Afterfall.Presentation
             }
         }
 
-        // A single mesh for the poles, housings and markings. The three
+        // A single mesh for the poles and housings (StreetViews draws the markings). The three
         // emissive inserts can change independently without rebuilding it.
         private sealed partial class Intersection
         {
@@ -119,7 +119,6 @@ namespace Afterfall.Presentation
                 var lights = new[] { new MeshBuilder(), new MeshBuilder(), new MeshBuilder() };
                 Vector3 Ground(Vec3 p) => new Vector3(p.X - area.A.X, layout.HeightAt(p.X, p.Z), p.Z - area.A.Z);
                 var metal = new Color(.072f, .085f, .081f);
-                var white = new Color(.92f, .89f, .76f);
                 foreach (var head in area.Heads)
                 {
                     var facing = Quaternion.Euler(0, head.Heading, 0);
@@ -142,11 +141,6 @@ namespace Afterfall.Presentation
                     var disc = lights[head.Phase];
                     disc.Matrix = frame;
                     disc.Cylinder(new Vector3(0, 3.24f, .448f), new Vector3(0, 3.24f, .48f), .152f, .152f, 12);
-                    paint.Color = white;
-                    var right = facing * Vector3.right;
-                    Vec3 stop = head.Bar + new Vec3(right.z, 0, -right.x) * 2.35f;
-                    paint.Matrix = Matrix4x4.TRS(Ground(stop), facing, Vector3.one);
-                    paint.Box(new Vector3(-head.Width * .23f, .038f, 0), new Vector3(head.Width * .42f, .077f, .24f));
                 }
                 Vector3 a = Ground(area.A), b = Ground(area.B);
                 var axis = b - a;
@@ -166,15 +160,7 @@ namespace Afterfall.Presentation
                     paint.Box(new Vector3(1.47f, 2.04f, .11f), new Vector3(.44f, .51f, .23f), bevel: .027f);
                     lights[2].Box(new Vector3(1.47f, 2.04f, .24f), new Vector3(.21f, .21f, .035f), Quaternion.Euler(0, 0, 45));
                 }
-                paint.Color = white;
-                int stripes = Mathf.Max(3, Mathf.RoundToInt((axis.magnitude - 1.5f) / 1.13f));
-                for (int n = 0; n < stripes; n++)
-                {
-                    Vec3 mid = Vec3.Lerp(area.A, area.B, (n + 1f) / (stripes + 1f));
-                    paint.Matrix = Matrix4x4.TRS(Ground(mid), Quaternion.LookRotation(axis), Vector3.one);
-                    paint.Box(Vector3.up * .034f, new Vector3(2.27f, .08f, .57f));
-                }
-                _owned[3] = paint.Build("Signal posts and road paint");
+                _owned[3] = paint.Build("Signal posts");
                 Shapes.Mesh(_root, "Intersection", _owned[3], MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .35f, .3f), Vector3.zero);
                 for (int i = 0; i < 3; i++)
                 {

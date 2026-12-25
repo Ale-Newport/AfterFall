@@ -235,6 +235,9 @@ namespace Afterfall.Domain.World
             return false;
         }
 
+        /// <summary>Whether moving traffic passes close to a kerbside place (safe on any thread).</summary>
+        public static bool OnRoute(Vec3 bay) => Reserved(bay);
+
         private double _lastTick;
         private readonly WorldState _world;
         private readonly BasinWorld _basin;

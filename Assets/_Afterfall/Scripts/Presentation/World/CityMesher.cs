@@ -230,13 +230,7 @@ namespace Afterfall.Presentation
                 int seed = (int)(p.X * 29 + p.Z * 11);
                 switch (side.Detail)
                 {
-                    case ChunkContent.Kerb.Tree:
-                    {
-                        var cell = kit.At(at);
-                        AvenueTree(cell.Close, seed, false);
-                        AvenueTree(cell.Far, seed, true);
-                        break;
-                    }
+                    case ChunkContent.Kerb.Tree: break; // drawn by StreetTrees
                     case ChunkContent.Kerb.Bin: Bin(kit.StreetCell.Posts, Hash(seed, 1)); break;
                     case ChunkContent.Kerb.Telephone: PhoneBox(kit.StreetCell); break;
                     case ChunkContent.Kerb.Bench:
@@ -508,23 +502,6 @@ namespace Afterfall.Presentation
             return code;
         }
 
-        // Preserve the trunk, colour and silhouette across both levels.
-        private static void AvenueTree(MeshBuilder m, int seed, bool distant)
-        {
-            float h = 4.3f + 2f * Hash(seed, 4);
-            float w = 1.8f + Hash(seed, 6);
-            m.Color = new Color(.15f, .096f, .063f);
-            m.Cylinder(Vector3.down * .3f, Vector3.up * h, .22f, .11f, 6);
-            var leaf = Color.Lerp(new Color(.045f, .112f, .037f), new Color(.24f, .26f, .055f), Hash(seed, 2));
-            m.Color = leaf;
-            m.Sphere(new Vector3(0, h, 0), new Vector3(w, w * 1.25f, w), distant ? 0 : 1, false);
-            if (distant) return;
-            m.Color = Tone(leaf, 1.26f);
-            m.Sphere(new Vector3(w * .48f, h + .96f, .32f), new Vector3(w * .77f, w * .91f, w * .74f), 0, false);
-            m.Color = Tone(leaf, .83f);
-            m.Sphere(new Vector3(-w * .62f, h - .62f, -.6f), new Vector3(w * .72f, w * .82f, w * .73f), 0, false);
-        }
-
         private static void Crossing(MeshBuilder m)
         {
             // Active lenses and pedestrian aspects are attached by JunctionLights on the main thread.
@@ -552,7 +529,6 @@ namespace Afterfall.Presentation
             m.Cylinder(new Vector3(13.24f, -.15f, 0), new Vector3(13.24f, 2.35f, 0), .075f, .06f, 8);
             foreach (float x in new[] { 0f, 13.24f })
                 m.Box(new Vector3(x, 2.05f, 0), new Vector3(.3f, .49f, .49f), bevel: .024f);
-            RoadMarkings(m);
         }
 
         // Keep the traffic controller, signal aspects and walk phase independent
@@ -566,16 +542,6 @@ namespace Afterfall.Presentation
             m.Color = new Color(.32f, .19f, .045f);
             m.Box(new Vector3(0, 3.13f, .17f), new Vector3(.52f, 1.31f, .38f));
             m.Box(new Vector3(4.95f, 5.25f, .17f), new Vector3(.52f, 1.31f, .38f));
-            RoadMarkings(m);
-        }
-
-        private static void RoadMarkings(MeshBuilder m)
-        {
-            m.Color = new Color(.91f, .88f, .76f);
-            m.Box(new Vector3(4.2f, .021f, 2.22f), new Vector3(4.32f, .08f, .34f));
-            m.Color = new Color(.73f, .71f, .59f);
-            for (int i = -3; i <= 3; i++)
-                m.Box(new Vector3(6.62f + i * 1.27f, .02f, .2f), new Vector3(.65f, .08f, 2.71f));
         }
 
         private static void Pennant(MeshBuilder m, int seed)
@@ -595,11 +561,7 @@ namespace Afterfall.Presentation
             m.Box(new Vector3(0, .21f, 0), new Vector3(1.7f, .54f, .73f), bevel: .053f);
             m.Color = new Color(.18f, .11f, .076f);
             m.Box(new Vector3(0, .48f, 0), new Vector3(1.58f, .08f, .61f));
-            for (int n = -1; n <= 1; n++)
-            {
-                m.Color = Color.Lerp(new Color(.088f, .16f, .042f), new Color(.29f, .33f, .09f), Hash(seed, n + 3));
-                m.Sphere(new Vector3(n * .5f, .58f, 0), new Vector3(.48f, .24f + .33f * Hash(seed, n + 2), .37f), 0, false);
-            }
+            MeshFactory.PlanterPlants(m, seed, .5f);
         }
 
         private static void Fingerpost(MeshBuilder m)
