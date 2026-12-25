@@ -295,6 +295,7 @@ namespace Afterfall.Presentation
                 case S.Soil: m = MaterialLibrary.Surface(Surface.Soil, StructurePalette.Soil, objectSpace: true, tileScale: 0.35f); break;
                 case S.Foliage: m = MaterialLibrary.Surface(Surface.Foliage, StructurePalette.Foliage, objectSpace: true, tileScale: 0.25f, wind: 0.6f); break;
                 case S.Glass: m = MaterialLibrary.Surface(Surface.Glass, StructurePalette.Glass, 0.85f, objectSpace: true); break;
+                case S.Window: m = MaterialLibrary.WindowGlass(); break;
                 case S.Plain: m = MaterialLibrary.Surface(Surface.Plain, StructurePalette.Plain, objectSpace: true); break;
                 default: m = MaterialLibrary.Emissive(new Color(1f, 0.72f, 0.32f), new Color(1f, 0.55f, 0.15f) * 1.6f); break;
             }

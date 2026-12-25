@@ -182,7 +182,14 @@ namespace Afterfall.Presentation
                 SkipTo(gc, 21.0);
                 yield return Seconds(2f);
                 yield return Capture($"shop_{use}_night");
-                Aim(gc, At(-3f, hz - 9f, 1.85f), At(3f, hz, 1.5f), 66f);
+                if (use == Programme.MarketHall)
+                {
+                    // Behind the stalls' front a market has no room as deep as a shop: down its concourse instead.
+                    PlanRoom hall = placed.Plan.Rooms.Where(r => r.Floor == 0).OrderByDescending(r => r.X1 - r.X0).First();
+                    float middle = (hall.Z0 + hall.Z1) * 0.5f;
+                    Aim(gc, At(hall.X0 + 2f, middle - 0.6f, 1.85f), At(hall.X0 + 12f, middle + 0.4f, 1.5f), 66f);
+                }
+                else Aim(gc, At(-3f, hz - 9f, 1.85f), At(3f, hz, 1.5f), 66f);
                 yield return Seconds(1f);
                 yield return Capture($"shop_{use}_inside_night");
                 SkipTo(gc, 12.5);

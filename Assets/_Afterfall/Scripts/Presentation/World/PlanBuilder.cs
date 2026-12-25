@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// parapet, floor finishes per room and the furniture decoration. Doors, containers and
     /// furniture with a use are structures placed from the same plan, so walls and doorways agree.
     /// </summary>
-    internal static class PlanBuilder
+    internal static partial class PlanBuilder
     {
         private const float Bevel = 0.01f;
 
@@ -249,7 +249,7 @@ namespace Afterfall.Presentation
         private static M DisplayGlass => new M(Surface.Plain, Color.white, look: CityLook.Display);
         private static M LitSigns => new M(Surface.Plain, Color.white, look: CityLook.Lamp);
 
-        private static bool Offices(BuildingPlan p) => Facades.Office(p.Id.StartsWith("cb|city_tower|", StringComparison.Ordinal) ? "city_tower" : "", p.Use);
+        internal static bool Offices(BuildingPlan p) => Facades.Office(p.Id.StartsWith("cb|city_tower|", StringComparison.Ordinal) ? "city_tower" : "", p.Use);
 
         // Painted heads and shutters round the windows of the front (OpeningTrim, and the shader on unbuilt floors).
         private static bool Dressed(BuildingPlan p) => FacadeWalls(p) && p.InteriorRevision == 3 && (p.Use == Programme.Standard || p.Use == Programme.Flats);
@@ -538,6 +538,7 @@ namespace Afterfall.Presentation
                         (f.DefId == "loot_sink" && f.LootTable == "bathroom"))
                         HomeDetails(kit, p, f.DefId, f.Floor, f.X, f.Z, f.Yaw);
                 }
+            CeilingLamps(kit, p, only);
             for (int i = 0; i < p.Decor.Count; i++)
                 if ((only < 0 || p.Decor[i].Floor == only) && (gone == null || !gone.Contains(i))) Decor(kit, p, p.Decor[i]);
         }
@@ -804,9 +805,14 @@ namespace Afterfall.Presentation
                 var sill = new Piece { U0 = pc.U0 - 0.06f, U1 = pc.U1 + 0.06f, V0 = pc.V0 - 0.06f, V1 = pc.V0 };
                 WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out c, out s);
                 trim.Box(c, s, null, 0.008f);
-                var mullion = new Piece { U0 = o.Center - 0.025f, U1 = o.Center + 0.025f, V0 = pc.V0, V1 = pc.V1 };
-                WallBox(w, mullion, 0f, 0.06f, out c, out s);
-                trim.Box(c, s);
+                // A shop's wide window is divided where the posts of its front stand.
+                for (int post = o.Width > 2f ? -1 : 0; post <= (o.Width > 2f ? 1 : 0); post += 2)
+                {
+                    float at = o.Center + post * 0.8f;
+                    var mullion = new Piece { U0 = at - 0.025f, U1 = at + 0.025f, V0 = pc.V0, V1 = pc.V1 };
+                    WallBox(w, mullion, 0f, 0.06f, out c, out s);
+                    trim.Box(c, s);
+                }
                 var transom = new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1 - 0.45f, V1 = pc.V1 - 0.4f };
                 WallBox(w, transom, 0f, 0.06f, out c, out s);
                 trim.Box(c, s);
@@ -1147,13 +1153,8 @@ namespace Afterfall.Presentation
                     Box(Steel, new Vector3(0f, 0.85f, 0f), new Vector3(1.1f, 0.65f, 0.06f), 0.01f, 0.25f);
                     break;
                 case "plant":
-                {
-                    Box(Porcelain, new Vector3(0f, 0.2f, 0f), new Vector3(0.4f, 0.4f, 0.4f), 0.04f, 0.6f + 0.06f * (d.Variant % 4));
-                    MeshBuilder leaves = kit[Mat(Surface.Foliage, new Color(0.3f, 0.45f, 0.22f))];
-                    leaves.Color = new Color(0.8f + 0.04f * (d.Variant % 5), 0.9f, 0.8f, 0.95f);
-                    leaves.Box(o + r * new Vector3(0f, 0.75f, 0f), new Vector3(0.55f, 0.7f, 0.55f), r, 0.2f);
+                    PottedPlant(kit, o, r, d.Variant);
                     break;
-                }
                 case "reading":
                     Box(Wood, new Vector3(0, .74f, -.28f), new Vector3(1.5f, .06f, .79f));
                     foreach (float x in new[] { -.65f, .65f })
@@ -1317,13 +1318,13 @@ namespace Afterfall.Presentation
                             Round(Steel, Vector3.up * (ceiling - .054f), .054f, .074f, .09f);
                             Round(FabricOf(d.Variant + 2), Vector3.up * 2.055f, .22f, .26f,
                                 d.Variant % 2 == 0 ? .1f : .225f);
-                            Round(Porcelain, Vector3.up * 2.047f, .018f, .246f, .258f);
+                            Round(LampGlass, Vector3.up * 2.047f, .018f, .246f, .258f);
                             Round(Steel, Vector3.up * 2.268f, .064f, .052f, .043f);
                         }
                         else
                         {
                             Box(FabricOf(d.Variant + 2), new Vector3(0, 2.17f, 0), new Vector3(.43f, .23f, .43f), .035f);
-                            Box(Porcelain, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
+                            Box(LampGlass, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
                         }
                     }
                     if (d.Kind == "dining" && p.InteriorRevision == 3)
@@ -1479,6 +1480,9 @@ namespace Afterfall.Presentation
                     Box(FabricOf(d.Variant), new Vector3(-0.22f, 1.25f, 0.1f), new Vector3(0.36f, 0.85f, 0.14f), 0.05f, 0.8f);
                     Box(FabricOf(d.Variant + 4), new Vector3(0.2f, 1.32f, 0.1f), new Vector3(0.32f, 0.7f, 0.13f), 0.05f, 0.75f);
                     break;
+                default:
+                    PublicPiece(kit, p, d);
+                    break;
             }
         }
 
@@ -1583,11 +1587,11 @@ namespace Afterfall.Presentation
             {
                 PlanDecor d = p.Decor[i];
                 if ((only >= 0 && d.Floor != only) || (gone != null && gone.Contains(i))) continue;
-                if (!d.TryVolume(out var bounds)) continue;
+                if (!d.TryBody(out var bounds)) continue;
                 Vector3 size = new Vector3(bounds.X, bounds.Y, bounds.Z);
                 int index = boxes.Add("Decor_" + d.Kind, new Vector3(d.X, p.FloorY(d.Floor) + size.y * 0.5f, d.Z), size);
                 boxes.Rotate(index, Quaternion.Euler(0f, d.Yaw, 0f));
-                boxes.Fit(index, d.Kind, p.Id, i);
+                if (d.TryVolume(out _)) boxes.Fit(index, d.Kind, p.Id, i);
             }
             return boxes;
         }

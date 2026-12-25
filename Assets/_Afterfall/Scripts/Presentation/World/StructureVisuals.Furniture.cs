@@ -30,7 +30,25 @@ namespace Afterfall.Presentation
                 Color steel = k.Variant == 0 ? Paint(.36f, .51f, .49f) :
                     k.Variant == 1 ? Paint(.64f, .32f, .22f) :
                     k.Variant == 2 ? Paint(.30f, .43f, .58f) : Paint(.61f, .51f, .34f);
-                k.Span(S.Paint, new Vector3(x0, 0.02f, -t * 0.5f), new Vector3(x1, h, t * 0.5f), steel, 0.008f);
+                // The leaf is open in its upper half for a pane of glass, held by beading and divided in six.
+                float l0 = x0 + w * 0.2f, l1 = x1 - w * 0.2f, sill = 1.17f, head = h - 0.2f;
+                k.Span(S.Paint, new Vector3(x0, 0.02f, -t * 0.5f), new Vector3(x1, sill, t * 0.5f), steel, 0.008f);
+                k.Span(S.Paint, new Vector3(x0, sill, -t * 0.5f), new Vector3(l0, head, t * 0.5f), steel, 0.004f);
+                k.Span(S.Paint, new Vector3(l1, sill, -t * 0.5f), new Vector3(x1, head, t * 0.5f), steel, 0.004f);
+                k.Span(S.Paint, new Vector3(x0, head, -t * 0.5f), new Vector3(x1, h, t * 0.5f), steel, 0.004f);
+                k.Span(S.Window, new Vector3(l0, sill, -0.003f), new Vector3(l1, head, 0.003f), T(1f));
+                Color bead = steel * 1.12f;
+                k.Span(S.Paint, new Vector3(l0 - 0.03f, sill - 0.03f, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, sill + 0.012f, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.Paint, new Vector3(l0 - 0.03f, head - 0.012f, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, head + 0.03f, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.Paint, new Vector3(l0 - 0.03f, sill, -t * 0.5f - 0.009f), new Vector3(l0 + 0.012f, head, t * 0.5f + 0.009f), bead, 0.004f);
+                k.Span(S.Paint, new Vector3(l1 - 0.012f, sill, -t * 0.5f - 0.009f), new Vector3(l1 + 0.03f, head, t * 0.5f + 0.009f), bead, 0.004f);
+                float mid = (l0 + l1) * 0.5f;
+                k.Span(S.Paint, new Vector3(mid - 0.013f, sill, -0.014f), new Vector3(mid + 0.013f, head, 0.014f), bead, 0.003f);
+                for (int n = 1; n < 3; n++)
+                {
+                    float y = Mathf.Lerp(sill, head, n / 3f);
+                    k.Span(S.Paint, new Vector3(l0, y - 0.012f, -0.013f), new Vector3(l1, y + 0.012f, 0.013f), bead, 0.003f);
+                }
                 // The kick plate and the two lower panels turn with the door.
                 for (int face = -1; face <= 1; face += 2)
                 {
@@ -42,8 +60,7 @@ namespace Afterfall.Presentation
                         k.Span(S.Paint, new Vector3(l, .29f, z - .011f), new Vector3(l + w * .5f - .19f, .85f, z + .011f), steel * 1.18f, .008f);
                     }
                 }
-                // Wired-glass panel and a push bar.
-                k.Span(S.Glass, new Vector3(x0 + w * 0.25f, 1.15f, -t * 0.5f - 0.003f), new Vector3(x1 - w * 0.25f, h - 0.25f, t * 0.5f + 0.003f), T(0.9f));
+                // A push bar on either side.
                 k.Span(S.Metal, new Vector3(x0 + 0.12f, 0.98f, t * 0.5f), new Vector3(x1 - 0.1f, 1.04f, t * 0.5f + 0.06f), T(0.8f), 0.01f);
                 k.Span(S.Metal, new Vector3(x0 + 0.12f, 0.98f, -t * 0.5f - 0.06f), new Vector3(x1 - 0.1f, 1.04f, -t * 0.5f), T(0.8f), 0.01f);
             }
@@ -171,7 +188,7 @@ namespace Afterfall.Presentation
             Color enamel = Paint(color);
             k.Span(S.Paint, new Vector3(-hx, 0.04f, -hz), new Vector3(hx, sy, hz), enamel, 0.02f);
             k.Span(S.Paint, new Vector3(-hx + 0.04f, 0.1f, hz - 0.004f), new Vector3(hx - 0.04f, sy - 0.18f, hz + 0.01f), Scale(enamel, 0.92f), 0.01f);
-            k.Span(S.Glass, new Vector3(-hx + 0.12f, 0.3f, hz + 0.008f), new Vector3(hx - 0.12f, sy - 0.32f, hz + 0.014f), T(0.4f));
+            k.Span(S.Glass, new Vector3(-hx + 0.12f, 0.3f, hz + 0.008f), new Vector3(hx - 0.12f, sy - 0.32f, hz + 0.014f), Rel(new Color(0.045f, 0.045f, 0.05f), StructurePalette.Glass));
             k.Span(S.Metal, new Vector3(-hx + 0.1f, sy - 0.24f, hz + 0.01f), new Vector3(hx - 0.1f, sy - 0.21f, hz + 0.05f), T(0.8f), 0.008f);
             for (int i = 0; i < 4; i++)
             {

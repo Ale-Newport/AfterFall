@@ -15,6 +15,7 @@ namespace Afterfall.Presentation
         partial void InitializeCityLights()
         {
             CityLights.Reset();
+            RoomLighting.Reset();
             // The coast's cities are lived in. Nobody has run Kesselmouth's supply for years.
             CityLights.Grid = Session.World.Layout.Chunks is BasinWorld basin && basin.IsCoast ? 1f : 0f;
             FollowMains();

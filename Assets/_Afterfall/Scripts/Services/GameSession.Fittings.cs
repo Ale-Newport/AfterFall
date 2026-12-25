@@ -55,6 +55,8 @@ namespace Afterfall.Services
                 case "desk":
                 case "display":
                 case "trolley":
+                case "reception":
+                case "luggage":
                 case "pallet":
                 case "table":
                 case "dining":

@@ -34,7 +34,7 @@ namespace Afterfall.Presentation
             view._use = $"[E] {Verb(kind)} · {Label(kind)}";
         }
 
-        public static string Label(string kind) => kind == "tv" ? "TV cabinet" : kind.Replace('_', ' ');
+        public static string Label(string kind) => kind == "tv" ? "TV cabinet" : kind == "reception" ? "reception desk" : kind == "luggage" ? "luggage trolley" : kind.Replace('_', ' ');
 
         public static void Seat(Transform parent, Vector3 center, Quaternion rotation, Vector3 size)
         {

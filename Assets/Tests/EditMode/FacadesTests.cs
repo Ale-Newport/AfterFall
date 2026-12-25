@@ -47,7 +47,7 @@ namespace Afterfall.Tests
                 Agree(front.Name.Length == 0 || front.Name == plan.Name, "name " + front.Name);
 
                 StreetFront real = BuildingPlans.FrontOf(plan);
-                Agree(real.Trade == front.Trade && real.Glazed == front.Glazed, "trade " + real.Trade + " against " + front.Trade);
+                Agree(real.Trade == front.Trade && real.Glazed == front.Glazed && real.TallFront == front.TallFront, "trade " + real.Trade + " against " + front.Trade);
                 Agree(Math.Abs(real.From - front.From) < 0.01f && Math.Abs(real.To - front.To) < 0.01f, $"stretch {real.To} against {front.To}");
                 float[] doors = plan.Fixtures.Where(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal)).Select(f => f.X).OrderBy(x => x).ToArray();
                 float[] seen = front.Doors.OrderBy(x => x).ToArray();
@@ -58,7 +58,7 @@ namespace Afterfall.Tests
                 // Every window of a shop's front is one of the bays, with its height; no bay is without its window.
                 PlanWall wall = plan.Walls.First(w => w.Exterior && w.Floor == 0 && w.AlongX && w.Z0 > 0f);
                 PlanOpening[] windows = wall.Openings.Where(o => o.Kind == PlanOpeningKind.Window).ToArray();
-                if (front.Glazed) Agree(windows.All(o => Math.Abs(o.Bottom - 0.6f) < 0.01f && Math.Abs(o.Top - 2.9f) < 0.01f), "window height");
+                if (front.TallFront) Agree(windows.All(o => Math.Abs(o.Bottom - 0.6f) < 0.01f && Math.Abs(o.Top - 2.9f) < 0.01f), "window height");
                 if (front.Trade == GroundTrade.None || front.Trade == GroundTrade.Public || front.Trade == GroundTrade.Market) continue;
                 Agree(real.Bays.Count == front.Bays.Count && real.Bays.Zip(front.Bays, (x, y) => Math.Abs(x - y)).All(d => d < 0.01f), "bays");
                 float[] at = real.Windows.Where(x => x < front.To).OrderBy(x => x).ToArray(), bays = front.Bays.Where(x => x < front.To).ToArray();

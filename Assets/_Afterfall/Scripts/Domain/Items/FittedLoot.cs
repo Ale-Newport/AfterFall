@@ -37,6 +37,8 @@ namespace Afterfall.Domain.Items
                 case "shop_rack": share = ShopShare; return "store";
                 case "pallet": share = ShopShare; return rng.Chance(0.5f) ? "general" : "workshop";
                 case "trolley": share = ShopShare; return "medical";
+                case "reception": share = ShopShare; return "office";
+                case "luggage": share = ShopShare; return "wardrobe";
                 default: return "";
             }
         }

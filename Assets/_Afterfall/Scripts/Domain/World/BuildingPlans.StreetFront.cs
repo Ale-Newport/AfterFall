@@ -34,6 +34,9 @@ namespace Afterfall.Domain.World
         /// <summary>The ground floor has tall windows (0.6 to 2.9 m) on every side.</summary>
         public bool Glazed;
 
+        /// <summary>The front itself has tall windows: every glazed ground floor, and a market of the newest coast.</summary>
+        public bool TallFront;
+
         /// <summary>The front doors' middles, in the building's frame (1.6 m wide, 2.3 m high).</summary>
         public readonly List<float> Doors = new List<float>();
 
@@ -45,6 +48,9 @@ namespace Afterfall.Domain.World
 
         /// <summary>The windows the finished plan has in those bays (a partition can take one away); null when only the block is known.</summary>
         public List<float> Windows;
+
+        /// <summary>Those of them that fill their bay, as wide as the shopfront's glass.</summary>
+        public readonly List<float> Wide = new List<float>();
 
         /// <summary>Whether a bay's window is there to look through, as far as is known.</summary>
         public bool HasWindow(float bay)
@@ -109,6 +115,7 @@ namespace Afterfall.Domain.World
                 default: front.Doors.Add(0f); return front;
             }
             front.Glazed = Glazes(front.Trade);
+            front.TallFront = front.Glazed || (front.Trade == GroundTrade.Market && b.InteriorRevision == 5);
 
             // The entrance is in the walkway beside the stair of each section, as in Section().
             float hx = s.Width * 0.5f, offX = BayOffset(s.Width);
@@ -152,6 +159,7 @@ namespace Afterfall.Domain.World
             if (front.Trade == GroundTrade.None && p.Use == Programme.MarketHall) front.Trade = GroundTrade.Market;
             else if (front.Trade == GroundTrade.None && p.Use != Programme.Standard && p.Use != Programme.Flats) front.Trade = GroundTrade.Public;
             front.Glazed = Glazes(front.Trade);
+            front.TallFront = front.Glazed || (front.Trade == GroundTrade.Market && p.Hillside);
             if (p.PitchedRoof && front.Trade == GroundTrade.Shop)
             {
                 List<float> edges = HouseEdges(p.Width, p.HippedRoof, p.Coastal);
@@ -161,11 +169,45 @@ namespace Afterfall.Domain.World
             {
                 if (w.Floor != 0 || !w.Exterior || !w.AlongX || w.Z0 < 0f) continue;
                 float start = Math.Min(w.X0, w.X1);
-                foreach (PlanOpening o in w.Openings) (o.Kind == PlanOpeningKind.Window ? front.Windows : front.Doors).Add(start + o.Center);
+                foreach (PlanOpening o in w.Openings)
+                {
+                    (o.Kind == PlanOpeningKind.Window ? front.Windows : front.Doors).Add(start + o.Center);
+                    if (o.Kind == PlanOpeningKind.Window && o.Width > 2f) front.Wide.Add(start + o.Center);
+                }
             }
             front.Doors.Sort();
             ClearBays(front, p.Width);
             return front;
+        }
+
+        /// <summary>The glass of a shopfront's bay: from inside its windows are as wide as the street sees them.</summary>
+        public const float DisplayWidth = 3.1f;
+
+        // Opens the windows behind a shopfront to their full width, wherever no door, party wall or corner is in the way.
+        private static void OpenDisplays(BuildingPlan p)
+        {
+            if (!p.Hillside) return;
+            StreetFront front = FrontOf(p);
+            if (!front.TallFront) return;
+            foreach (PlanWall w in p.Walls)
+            {
+                if (w.Floor != 0 || !w.Exterior || !w.AlongX || w.Z0 < 0f) continue;
+                float start = Math.Min(w.X0, w.X1);
+                foreach (PlanOpening o in w.Openings)
+                {
+                    float at = start + o.Center, half = DisplayWidth * 0.5f;
+                    if (o.Kind != PlanOpeningKind.Window || at < front.From || at > front.To) continue;
+                    bool clear = at - half > front.From + Ext && at + half < front.To - Ext;
+                    foreach (PlanOpening other in w.Openings)
+                        if (other != o) clear &= Math.Abs(other.Center - o.Center) > half + (other.Kind == PlanOpeningKind.Door ? other.Width * 0.5f + 0.1f : half + 0.1f);
+                    foreach (PlanWall inner in p.Walls)
+                        if (inner.Floor == 0 && !inner.Exterior && !inner.AlongX && Math.Max(inner.Z0, inner.Z1) > w.Z0 - 0.6f) clear &= Math.Abs(inner.X0 - at) > half + inner.Thickness * 0.5f;
+                    if (clear) o.Width = DisplayWidth;
+                    // A market's stalls had the low windows of the rest of the building behind their tall fronts.
+                    o.Bottom = 0.6f;
+                    o.Top = 2.9f;
+                }
+            }
         }
 
         private static bool Glazes(GroundTrade t) => t == GroundTrade.Shop || t == GroundTrade.Cafe || t == GroundTrade.Pub || t == GroundTrade.Lobby;

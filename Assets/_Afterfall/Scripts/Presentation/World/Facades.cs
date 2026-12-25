@@ -19,7 +19,10 @@ namespace Afterfall.Presentation
         Display = 6,
 
         /// <summary>A lamp's lens or a lit sign: vertex alpha is its strength (<see cref="CityLights.LampStrength"/>).</summary>
-        Lamp = 7
+        Lamp = 7,
+
+        /// <summary>The glass of a room's lamp: it burns while the room is lit (<see cref="RoomLighting"/>).</summary>
+        RoomLamp = 8
     }
 
     /// <summary>
@@ -48,6 +51,13 @@ namespace Afterfall.Presentation
         // Where the wall starts along the shader's grid. The rooms follow from it, so neighbours differ.
         private static float Origin(int style, int side, bool office) =>
             2 * BuildingPlans.CityBay * (((style >> 10) & 31) * 4 + side) + (office ? Offices : 0f);
+
+        /// <summary>The shader's bay at a place along a wall (x for the front and back, z for the sides): rooms share a lamp by it.</summary>
+        internal static int BayAt(int style, bool office, float length, int side, float t)
+        {
+            float half = length * 0.5f;
+            return Mathf.FloorToInt((Origin(style, side, office) - BuildingPlans.BayOffset(length) + (side == 0 || side == 3 ? t + half : half - t)) / BuildingPlans.CityBay);
+        }
 
         /// <summary>
         /// A piece of an outer wall, from <paramref name="t0"/> to <paramref name="t1"/> along it in the building's

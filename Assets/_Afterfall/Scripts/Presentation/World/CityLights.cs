@@ -54,6 +54,7 @@ namespace Afterfall.Presentation
             float homes = Homes[0].y;
             for (int i = 1; i < Homes.Length; i++)
                 if (hour >= Homes[i - 1].x) homes = Mathf.Lerp(Homes[i - 1].y, Homes[i].y, Mathf.InverseLerp(Homes[i - 1].x, Homes[i].x, hour));
+            _homes = homes;
             Shader.SetGlobalVector(CityId, new Vector4(Night, hour, Grid, homes));
             if (_map == null) Shader.SetGlobalTexture(MainsId, Texture2D.whiteTexture);
         }
@@ -68,7 +69,30 @@ namespace Afterfall.Presentation
         /// <summary>A sign that goes off late in the evening, and one that goes off when the shops shut.</summary>
         public const float Evening = 0.5f, ShopHours = 0.6f;
 
-        private static float _hour = 12f;
+        private static float _hour = 12f, _homes = 0.12f;
+
+        /// <summary>
+        /// Whether the room behind a window has its lamp lit at this hour, by the window's bay along the shader's grid and its
+        /// storey: AfterfallRoomLamp in AfterfallMains.hlsl, which lights the same rooms for the street.
+        /// </summary>
+        internal static bool RoomLit(int bay, int storey, bool office, out float tone)
+        {
+            uint h = Hash(bay >> 1, storey, 5);
+            tone = ((h >> 8) & 255u) / 255f;
+            float on = office ? (Hash(bay >> 4, storey, 9) & 255u) / 255f * 1.4f : (h & 255u) / 255f;
+            return _homes > on;
+        }
+
+        private static uint Hash(int x, int y, int z)
+        {
+            unchecked
+            {
+                uint h = ((uint)x * 73856093u) ^ ((uint)y * 19349663u) ^ ((uint)z * 83492791u);
+                h = (h ^ (h >> 15)) * 2246822519u;
+                h = (h ^ (h >> 13)) * 3266489917u;
+                return h ^ (h >> 16);
+            }
+        }
 
         /// <summary>The code of a street lamp: a few are dead, a few fail and stutter, the rest differ a little.</summary>
         internal static float StreetLampCode(float roll, float spread) => roll < 0.07f ? Dead : roll < 0.1f ? 0.3f + 0.06f * spread : 0.8f + 0.2f * spread;

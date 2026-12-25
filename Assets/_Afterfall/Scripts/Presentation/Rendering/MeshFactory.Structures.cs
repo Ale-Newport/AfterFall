@@ -28,6 +28,9 @@ namespace Afterfall.Presentation
         Soil,
         Foliage,
         Glass,
+
+        /// <summary>A pane to look through.</summary>
+        Window,
         Plain,
         Glow
     }
@@ -402,7 +405,7 @@ namespace Afterfall.Presentation
         /// <summary>Contact occlusion and grime near the ground: mossy on wood and stone, rust-brown on metal.</summary>
         private static void ShadeGround(Mesh m, float originY, StructureSlot slot)
         {
-            if (slot == StructureSlot.Glow || slot == StructureSlot.Glass || slot == StructureSlot.Foliage) return;
+            if (slot == StructureSlot.Glow || slot == StructureSlot.Glass || slot == StructureSlot.Window || slot == StructureSlot.Foliage) return;
             Vector3[] v = m.vertices;
             Color[] c = m.colors;
             bool organic = slot == StructureSlot.Timber || slot == StructureSlot.TimberV || slot == StructureSlot.Bark || slot == StructureSlot.BarkH || slot == StructureSlot.Stone || slot == StructureSlot.Brick || slot == StructureSlot.Concrete;

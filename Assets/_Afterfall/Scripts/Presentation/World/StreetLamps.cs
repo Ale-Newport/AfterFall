@@ -56,7 +56,7 @@ namespace Afterfall.Presentation
         // what shows over the sill from the pavement; pointing down, it stays out of the flats above.
         private static readonly (float Candela, float Range, float Angle, float Inner, float Lean)[] Fittings =
         {
-            (64f, 20f, 124f, 50f, 0.34f), (30f, 14f, 164f, 130f, 0.08f), (6.5f, 10f, 152f, 90f, 0.3f)
+            (64f, 20f, 124f, 50f, 0.34f), (17f, 11f, 150f, 36f, 0.45f), (6.5f, 10f, 152f, 90f, 0.3f)
         };
 
         private struct Pick

@@ -138,7 +138,20 @@ namespace Afterfall.Domain.World
                 case "tv": size = new Vec3(1.4f, 0.5f, 0.4f); return true;
                 case "coffee_table": size = new Vec3(1.0f, 0.45f, 0.55f); return true;
                 case "sideboard": size = new Vec3(1.6f, 0.8f, 0.45f); return true;
+                case "reception": size = new Vec3(3f, 1.1f, 0.8f); return true;
+                case "luggage": size = new Vec3(1.1f, 1.7f, 0.62f); return true;
                 default: size = default; return false;
+            }
+        }
+
+        /// <summary>As <see cref="TryVolume"/>, and also for what only stands in the way: pillars and planters.</summary>
+        public bool TryBody(out Vec3 size)
+        {
+            switch (Kind)
+            {
+                case "pillar": size = new Vec3(0.5f, 3.3f, 0.5f); return true;
+                case "planter": size = new Vec3(1.6f, 0.9f, 0.46f); return true;
+                default: return TryVolume(out size);
             }
         }
 

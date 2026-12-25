@@ -83,6 +83,25 @@ namespace Afterfall.Presentation
             }
         }
 
+        /// <summary>
+        /// Where a thing let go of comes to lie (<see cref="GameSession.RestingPlace"/>): short of whatever stands before the
+        /// survivor, on the floor or the stair under that spot, so that it can be seen and picked up again.
+        /// </summary>
+        private Afterfall.Core.Vec3 RestingPlace(Afterfall.Core.Vec3 feet, Afterfall.Core.Vec3 ahead)
+        {
+            const float knee = 0.45f, radius = 0.18f;
+            Vector3 from = feet.ToUnity(), way = Flat(ahead.ToUnity() - from);
+            float far = way.magnitude;
+            if (far < 0.05f || Player == null || Player.Vehicle != null) return ahead;
+            way /= far;
+            // From a little behind the chest: a body stands closer to a cupboard than the sphere is wide.
+            Vector3 start = from + Vector3.up * knee - way * 0.15f;
+            if (Physics.SphereCast(start, radius, way, out RaycastHit wall, far + 0.15f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) far = Mathf.Max(0f, wall.distance - 0.15f);
+            Vector3 spot = from + way * far;
+            if (Physics.Raycast(spot + Vector3.up * knee, Vector3.down, out RaycastHit floor, 3f, Layers.SolidMask, QueryTriggerInteraction.Ignore)) spot.y = floor.point.y;
+            return spot.ToSim();
+        }
+
         private static string Capital(string text) => text.Length == 0 ? text : char.ToUpperInvariant(text[0]) + text.Substring(1);
 
         /// <summary>Puts a hand on a place within reach, stepping up to it when it is a step away.</summary>

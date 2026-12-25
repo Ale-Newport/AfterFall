@@ -58,6 +58,7 @@ Shader "Afterfall/Surface"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "AfterfallFacade.hlsl"
             #include "AfterfallWet.hlsl"
+            #include "AfterfallRooms.hlsl"
 
             struct Attributes
             {
@@ -107,7 +108,8 @@ Shader "Afterfall/Surface"
                     {
                         output.mapPos.z = AfterfallMains(restWS);
                         // _OcclusionStrength is the share of a lamp's light that needs the mains (none for a car's).
-                        if (_ObjectSpace > 6.5) output.mapPos = float3(AfterfallLampLight(input.color.a, lerp(1.0h, output.mapPos.z, _OcclusionStrength)), 0.0, 0.0);
+                        if (_ObjectSpace > 7.5) output.mapPos = float3(0.0, 0.0, 0.0);
+                        else if (_ObjectSpace > 6.5) output.mapPos = float3(AfterfallLampLight(input.color.a, lerp(1.0h, output.mapPos.z, _OcclusionStrength)), 0.0, 0.0);
                         else if (AfterfallHidden(_ObjectSpace, input.uv, restWS)) positionWS = AFTERFALL_NOWHERE;
                     }
                 }
@@ -168,7 +170,13 @@ Shader "Afterfall/Surface"
                 surfaceData.occlusion = lerp(1.0h, cavity, _OcclusionStrength) * input.color.a;
                 surfaceData.emission = _EmissionColor.rgb;
                 UNITY_BRANCH
-                if (_ObjectSpace > 6.5)
+                if (_ObjectSpace > 7.5)
+                {
+                    // A room's lamp, lit with the room.
+                    surfaceData.occlusion = 1.0h;
+                    surfaceData.emission = AfterfallRoomLampGlow(input.positionWS);
+                }
+                else if (_ObjectSpace > 6.5)
                 {
                     // A lamp's lens or a lit sign: painted by day, its own light by night.
                     surfaceData.occlusion = 1.0h;
@@ -208,6 +216,7 @@ Shader "Afterfall/Surface"
             #endif
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(input.positionCS);
                 inputData.bakedGI = SampleSH(inputData.normalWS);
+                AfterfallRoomAmbient(input.positionWS, normalize(input.normalWS), inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
                 inputData.shadowMask = half4(1.0h, 1.0h, 1.0h, 1.0h);
 
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
