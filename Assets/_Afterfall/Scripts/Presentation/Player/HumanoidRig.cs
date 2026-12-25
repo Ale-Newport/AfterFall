@@ -152,7 +152,7 @@ namespace Afterfall.Presentation
         {
             _shambling = shambling;
             _fallForward = shambling || p.Backpack;
-            _pack = !shambling && p.Backpack;
+            _backpack = !shambling && p.Backpack;
             _variant = ((p.Variant % 3) + 3) % 3;
             _runner = p.Runner;
             _time = p.Variant * 1.7f;

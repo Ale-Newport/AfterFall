@@ -145,7 +145,7 @@ namespace Afterfall.Presentation
         public void FallTowards(Vector3 worldDirection)
         {
             // Nobody comes to lie on a backpack.
-            if (_dead || IsDown || _pack || worldDirection.sqrMagnitude < 1e-4f) return;
+            if (_dead || IsDown || _backpack || worldDirection.sqrMagnitude < 1e-4f) return;
             _fallForward = Vector3.Dot(worldDirection, transform.parent != null ? transform.parent.forward : transform.forward) > 0f;
         }
 

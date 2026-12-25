@@ -75,7 +75,7 @@ namespace Afterfall.Presentation
         private Rest _rest;
         private Quaternion _lieTilt = Quaternion.identity;
         private float _lieHeight, _writhe;
-        private bool _lieReady, _lieStill, _pack;
+        private bool _lieReady, _lieStill, _backpack;
 
         /// <summary>What the ground under each hand and ankle lies above the slope of the whole (right hand, left hand, right ankle, left ankle).</summary>
         private readonly float[] _lieUneven = new float[4];

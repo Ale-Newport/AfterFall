@@ -37,13 +37,20 @@ namespace Afterfall.Presentation
                 _renderers.Remove(old.GetComponent<Renderer>());
                 Destroy(old);
             }
-            if (bag == null) return;
+            if (bag == null)
+            {
+                _backpack = false;
+                return;
+            }
             Palette look = _gearLook;
             look.Backpack = look.Satchel = false;
             string shape = bag.Art?.Shape ?? "";
             ItemModelMeshes.Built kit = ItemModelMeshes.For(bag);
             bool pack = kit != null && shape == "backpack" && bag.Wear != null && bag.Wear.Carry >= 4f, duffel = kit != null && shape == "duffel";
-            if (pack || duffel)
+            // Whoever carries one falls on their face (see FallTowards).
+            _backpack = pack || duffel;
+            if (_backpack && !_dead && !IsDown) _fallForward = true;
+            if (_backpack)
             {
                 look.Straps = pack ? PackStraps.Shoulders : PackStraps.Across;
                 Hang(kit, pack, bag.Wear?.Carry ?? 4f);
