@@ -22,10 +22,13 @@ namespace Afterfall.Presentation
         // The helicopter.
         private Transform _craft, _rotor;
         private Light _beam;
-        private GameObject _noseLamp;
+        private GameObject _noseLamp, _running, _beacon;
+        private Transform _shaft;
+        private Material _air;
         private Vector3 _aim;
 
         // The emergency vehicles.
+        private static readonly int StrengthId = Shader.PropertyToID("_Strength");
         private readonly List<Siren> _sirens = new List<Siren>();
         private Material _brakes, _red, _blue;
 
@@ -51,8 +54,12 @@ namespace Afterfall.Presentation
         /// <summary>The helicopter's body while it is about, for the tour.</summary>
         internal Transform Craft => _craft != null && _craft.gameObject.activeSelf ? _craft : null;
 
+        /// <summary>Where the searchlight falls (Unity metres), for the tour.</summary>
+        internal Vector3 Spot => _aim;
+
         private void OnDestroy()
         {
+            if (_air != null) Destroy(_air);
             foreach (CityBlaze b in _blazes) b.Remove();
             _sky?.Remove();
             if (_brakes != null) Destroy(_brakes);
@@ -80,6 +87,7 @@ namespace Afterfall.Presentation
             if (e == null)
             {
                 if (_craft != null && _craft.gameObject.activeSelf) _craft.gameObject.SetActive(false);
+                if (_shaft != null && _shaft.gameObject.activeSelf) _shaft.gameObject.SetActive(false);
                 return;
             }
             if (_craft == null) MakeHelicopter();
@@ -95,13 +103,24 @@ namespace Afterfall.Presentation
             bool night = CityLights.Night > .1f;
             if (_beam.enabled != night) _beam.enabled = night;
             if (_noseLamp.activeSelf != night) _noseLamp.SetActive(night);
+            if (_running.activeSelf != night) _running.SetActive(night);
+            if (_shaft != null && _shaft.gameObject.activeSelf != night) _shaft.gameObject.SetActive(night);
+            bool blink = night && now % 1.1 < .12;
+            if (_beacon.activeSelf != blink) _beacon.SetActive(blink);
             if (!night) return;
             // The searchlight walks along the streets below.
             Vector3 ground = CityEventRules.Beneath(e, now).ToUnity();
             float t = (float)(now % 1000);
             _aim = ground + new Vector3(Mathf.Sin(t * .31f), 0f, Mathf.Cos(t * .23f)) * 38f;
-            _beam.transform.rotation = Quaternion.LookRotation(_aim - _beam.transform.position);
-            _beam.intensity = 900f * CityLights.Night;
+            Vector3 lamp = _beam.transform.position, down = _aim - lamp;
+            Quaternion towards = Quaternion.LookRotation(down);
+            _beam.transform.rotation = towards;
+            // As bright on the street as a lamp over it, from a hundred metres up.
+            _beam.intensity = 15000f * CityLights.Night;
+            if (_shaft == null) return;
+            _shaft.SetPositionAndRotation(lamp, towards);
+            _shaft.localScale = new Vector3(1f, 1f, down.magnitude);
+            _air.SetFloat(StrengthId, .3f * CityLights.Night);
         }
 
         private void MakeHelicopter()
@@ -124,6 +143,30 @@ namespace Afterfall.Presentation
             _beam.enabled = false;
             _noseLamp = Shapes.Mesh(_craft, "Lamp", MeshFactory.Box(new Vector3(.34f, .3f, .2f), .06f), CityLights.CarLamp, new Vector3(0f, .55f, 1.75f), null, false);
             _noseLamp.SetActive(false);
+            // Green and red at the sides, the glare of the searchlight, and a red light that blinks under the belly.
+            _running = Shapes.Mesh(_craft, "Running lights", MeshFactory.Cached("helicopter running lights", () =>
+            {
+                var b = new MeshBuilder { Color = new Color(.85f, .93f, 1f, .95f) };
+                b.Halo(new Vector3(0f, .5f, 1.95f), Vector3.down, 2.1f);
+                b.Color = new Color(1f, .08f, .05f, .9f);
+                b.Halo(new Vector3(-1.15f, 1.3f, .2f), Vector3.down, .7f);
+                b.Color = new Color(.1f, 1f, .3f, .9f);
+                b.Halo(new Vector3(1.15f, 1.3f, .2f), Vector3.down, .7f);
+                return b.Build("Running lights");
+            }), CityLights.CarGlow, Vector3.zero, null, false);
+            _beacon = Shapes.Mesh(_craft, "Beacon", MeshFactory.Cached("helicopter beacon", () =>
+            {
+                var b = new MeshBuilder { Color = new Color(1f, .1f, .06f, .95f) };
+                b.Halo(new Vector3(0f, .25f, -.4f), Vector3.down, 1.5f);
+                return b.Build("Beacon");
+            }), CityLights.CarGlow, Vector3.zero, null, false);
+            _running.SetActive(false);
+            _beacon.SetActive(false);
+            Shader air = Resources.Load<Shader>("SearchBeam");
+            if (air == null || !air.isSupported) return;
+            _air = new Material(air) { name = "searchlight" };
+            _shaft = Shapes.Mesh(transform, "Searchlight shaft", MeshFactory.Beam(), _air, Vector3.zero, null, false).transform;
+            _shaft.gameObject.SetActive(false);
         }
 
         // ------------------------------------------------------------------ the emergency vehicles

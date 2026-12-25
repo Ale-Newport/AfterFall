@@ -121,14 +121,16 @@ namespace Afterfall.Presentation
             float k = Haze;
             if (k <= .001f) return;
             float night = CityLights.Night;
-            look.FogDensity *= 1f + .7f * k;
+            look.FogDensity *= 1f + Mathf.Lerp(1.7f, .8f, night) * k;
             Color smoke = Color.Lerp(new Color(.47f, .41f, .34f), new Color(.17f, .075f, .03f), night);
             // By day it takes the brightness of the hour and keeps the colour of the smoke.
             float light = Mathf.Lerp(Mathf.Max(look.Horizon.r, look.Horizon.g, look.Horizon.b) / .47f, 1f, night);
-            look.Horizon = Color.Lerp(look.Horizon, smoke * light, .5f * k);
+            look.Horizon = Color.Lerp(look.Horizon, smoke * light, .78f * k);
+            look.Zenith = Color.Lerp(look.Zenith, smoke * light * .72f, .34f * k * (1f - .6f * night));
+            look.CloudLit = Color.Lerp(look.CloudLit, smoke * light * 1.35f, .45f * k * (1f - night));
             look.Horizon.a = 1f;
-            look.HorizonGlow = Color.Lerp(look.HorizonGlow, new Color(.42f, .15f, .04f), .45f * k * night);
-            look.SunLight = Color.Lerp(look.SunLight, new Color(1f, .74f, .48f), .3f * k);
+            look.HorizonGlow = Color.Lerp(look.HorizonGlow, new Color(.55f, .19f, .05f), .6f * k * night);
+            look.SunLight = Color.Lerp(look.SunLight, new Color(1f, .72f, .45f), .42f * k);
             look.SunIntensity *= 1f - .18f * k;
         }
     }

@@ -7,6 +7,33 @@ namespace Afterfall.Presentation
     /// <summary>The puffs, flames and glow of a fire, for the Afterfall/CitySmoke shader.</summary>
     public static partial class MeshFactory
     {
+        /// <summary>A strip along z from 0 to 1 whose sides are only in its UVs (Afterfall/SearchBeam).</summary>
+        internal static Mesh Beam() => Cached("beam", () =>
+        {
+            const int parts = 8;
+            var points = new Vector3[(parts + 1) * 2];
+            var sides = new Vector2[points.Length];
+            var corners = new int[parts * 6];
+            for (int i = 0; i <= parts; i++)
+            {
+                for (int s = 0; s < 2; s++)
+                {
+                    points[i * 2 + s] = new Vector3(0f, 0f, i / (float)parts);
+                    sides[i * 2 + s] = new Vector2(s * 2 - 1, 0f);
+                }
+                if (i == parts) break;
+                int c = i * 6, v = i * 2;
+                corners[c] = v;
+                corners[c + 1] = v + 1;
+                corners[c + 2] = v + 2;
+                corners[c + 3] = v + 2;
+                corners[c + 4] = v + 1;
+                corners[c + 5] = v + 3;
+            }
+            // Its width comes from the shader: the bounds hold the widest cone at the length it is used at.
+            return new Mesh { name = "Beam", vertices = points, uv = sides, triangles = corners, bounds = new Bounds(new Vector3(0f, 0f, .5f), new Vector3(40f, 40f, 1.2f)) };
+        });
+
         /// <summary>Collects puffs for one mesh.</summary>
         internal sealed class SmokeBuilder
         {

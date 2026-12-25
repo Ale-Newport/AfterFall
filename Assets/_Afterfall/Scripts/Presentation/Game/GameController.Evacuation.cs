@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
 
         private void InitializeEvacuation()
         {
-            if (Session.EvacuationPosts.Count == 0) return;
+            // Also without an outbreak: one may be started in the middle of a game.
             Evacuation = gameObject.AddComponent<EvacuationViews>();
             Evacuation.Initialize(this);
         }

@@ -78,7 +78,7 @@ Shader "Afterfall/CitySmoke"
                     half3 day = SampleSH(half3(0.0, 1.0, 0.0)) + GetMainLight().color * 0.35h;
                     output.light = half4(lerp(0.035h, 0.2h, (half)life) * day, cover);
                     // Lit from below by what burns there.
-                    output.glow = half3(1.0, 0.3, 0.06) * (half)(exp(-h * 0.11) * (0.16 + 0.55 * _State.z) * flicker);
+                    output.glow = half3(1.0, 0.3, 0.06) * (half)(exp(-h * 0.11) * (0.11 + 0.6 * _State.z) * flicker);
                     output.more.z = (half)life;
                 }
                 else if (kind < 0.75h)

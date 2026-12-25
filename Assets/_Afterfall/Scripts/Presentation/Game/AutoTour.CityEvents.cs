@@ -72,9 +72,9 @@ namespace Afterfall.Presentation
                     yield return Seconds(.5f);
                     yield return Capture("events_helicopter_hud");
                     Film(gc, true);
-                    Vector3 eye = Here().ToUnity() + Vector3.up * 1.7f;
+                    Vector3 eye = Lookout(gc, Here().ToUnity(), craft.position, 26f, 2.5f);
                     for (int i = 0; i < 40 && !Sees(eye, craft.position); i++) yield return Seconds(.4f);
-                    PlaceCamera(gc, eye, Vector3.Lerp(craft.position, eye, .1f), 34);
+                    PlaceCamera(gc, eye, craft.position, 30);
                     yield return Capture("events_helicopter_day");
                     PlaceCamera(gc, craft.position + craft.forward * 9f + craft.right * 5f + Vector3.up * 1.5f, craft.position, 50);
                     yield return Capture("events_helicopter_close");
@@ -100,8 +100,8 @@ namespace Afterfall.Presentation
                     yield return Capture(far < 30f ? "events_fire_day" : "events_fire_day_street");
                 }
                 yield return MeasureFrames("before a burning house", 5);
-                Vector3 from = Here().ToUnity() + Vector3.up * 1.7f, over = fire.At.ToUnity() + Vector3.up * (fire.Size.Y + 14f);
-                PlaceCamera(gc, from, over, 60);
+                Vector3 over = fire.At.ToUnity() + Vector3.up * (fire.Size.Y + 22f), from = Lookout(gc, Here().ToUnity(), over, 60f, 2f);
+                PlaceCamera(gc, from, over - Vector3.up * 9f, 60);
                 yield return Seconds(1f);
                 yield return Capture("events_fire_day_from_afar");
                 Film(gc, false);
@@ -133,8 +133,8 @@ namespace Afterfall.Presentation
                 PlaceCamera(gc, eye, at, 60);
                 yield return Seconds(1f);
                 yield return Capture("events_fire_night");
-                Vector3 from = Here().ToUnity() + Vector3.up * 1.7f;
-                PlaceCamera(gc, from, fire.At.ToUnity() + Vector3.up * (fire.Size.Y + 14f), 60);
+                Vector3 over = fire.At.ToUnity() + Vector3.up * (fire.Size.Y + 22f), from = Lookout(gc, Here().ToUnity(), over, 60f, 2f);
+                PlaceCamera(gc, from, over - Vector3.up * 9f, 60);
                 yield return Seconds(1f);
                 yield return Capture("events_fire_night_from_afar");
                 Film(gc, false);
@@ -196,13 +196,33 @@ namespace Afterfall.Presentation
                 yield return Watch(gc, () => gc.CityEvents.Craft != null && Vector3.Distance(gc.CityEvents.Craft.position, gc.Player.transform.position) < 150f, 60);
                 Film(gc, true);
                 Transform craft = gc.CityEvents.Craft;
-                Vector3 eye = Here().ToUnity() + Vector3.up * 1.7f;
-                for (int i = 0; i < 40 && craft != null && !Sees(eye, craft.position); i++) yield return Seconds(.4f);
                 if (craft != null)
                 {
-                    PlaceCamera(gc, eye, Vector3.Lerp(craft.position, eye, .35f), 62);
+                    Vector3 eye = Lookout(gc, Here().ToUnity(), craft.position, 40f, 2.5f);
+                    for (int i = 0; i < 40 && !Sees(eye, craft.position); i++) yield return Seconds(.4f);
+                    PlaceCamera(gc, eye, Vector3.Lerp(craft.position, gc.CityEvents.Spot, .3f), 62);
                     yield return Capture("events_searchlight_street");
-                    PlaceCamera(gc, craft.position + Vector3.up * 14f - craft.forward * 26f, craft.position - Vector3.up * 30f + craft.forward * 22f, 62);
+                    // From a street near the light on the ground, once it falls on one.
+                    bool Lit(out Vector3 p)
+                    {
+                        Vector3 spot = gc.CityEvents.Spot + Vector3.up * .6f;
+                        for (int a = 0; a < 16; a++)
+                        {
+                            p = Ground(gc, spot + Quaternion.Euler(0f, a * 22.5f, 0f) * Vector3.forward * 34f) + Vector3.up * 1.7f;
+                            if (!Physics.CheckSphere(p, .5f, ViewMask, QueryTriggerInteraction.Ignore) && Sees(p, spot) && Sees(p, craft.position)) return true;
+                        }
+                        p = default;
+                        return false;
+                    }
+                    Vector3 near = default;
+                    for (int i = 0; i < 60 && !Lit(out near); i++) yield return Seconds(.35f);
+                    Check(near != default, "The searchlight falls on a street");
+                    if (near != default)
+                    {
+                        PlaceCamera(gc, near, Vector3.Lerp(gc.CityEvents.Spot, craft.position, .22f), 75);
+                        yield return Capture("events_searchlight_ground");
+                    }
+                    PlaceCamera(gc, craft.position + Vector3.up * 14f - craft.forward * 26f, Vector3.Lerp(craft.position, gc.CityEvents.Spot, .5f), 62);
                     yield return Capture("events_searchlight_above");
                 }
                 Film(gc, false);
@@ -212,7 +232,7 @@ namespace Afterfall.Presentation
             // ---- a bell, where there is a church
             SkipTo(gc, 13);
             game.Creative.SetOutbreakDay(1);
-            yield return gc.TeleportTo(new Vector3(977f, 0f, 3617f), "Gullhaven", false, P(90));
+            yield return gc.TeleportTo(new Vec3(977f, 0f, 3617f).ToUnity(), "Gullhaven", false, P(90));
             RemoveZombies(gc);
             yield return Until(() => gc.NavReady, 30);
             if (Make(gc, CityEventKind.Bell))
@@ -224,6 +244,26 @@ namespace Afterfall.Presentation
                 yield return Capture("events_bell_hud");
                 yield return Over(gc);
             }
+        }
+
+        /// <summary>Someone's eyes within a few steps of a place, where nothing for <paramref name="room"/> metres around the line hides a point in the sky.</summary>
+        private static Vector3 Lookout(GameController gc, Vector3 near, Vector3 point, float within, float room)
+        {
+            Vector3 best = near + Vector3.up * 1.7f;
+            float most = float.MinValue;
+            for (float r = 0f; r <= within; r += 6f)
+                for (int a = 0; a < (r > 0f ? 12 : 1); a++)
+                {
+                    Vector3 p = Ground(gc, near + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * r) + Vector3.up * 1.7f, way = point - p;
+                    if (Physics.CheckSphere(p, .5f, ViewMask, QueryTriggerInteraction.Ignore)) continue;
+                    Vector3 to = way.normalized;
+                    float free = Physics.SphereCast(p + to * (room + .5f), room, to, out RaycastHit hit, way.magnitude, ViewMask, QueryTriggerInteraction.Ignore) ? hit.distance / way.magnitude : 1f;
+                    float worth = free + .3f * Openness(p, point, 55f) - r * .002f + (Sees(p, point) ? 1f : 0f);
+                    if (worth <= most) continue;
+                    most = worth;
+                    best = p;
+                }
+            return best;
         }
 
         /// <summary>A place in the street before a burning house from which its front can be seen.</summary>
@@ -254,7 +294,7 @@ namespace Afterfall.Presentation
             GameSession game = gc.Session;
             if (!FreshOutbreak(gc)) yield break;
             // From a port that still stands towards the city that has gone.
-            yield return gc.TeleportTo(new Vector3(980f, 0f, 3617f), "Gullhaven", false, P(90));
+            yield return gc.TeleportTo(new Vec3(980f, 0f, 3617f).ToUnity(), "Gullhaven", false, P(90));
             RemoveZombies(gc);
             yield return Until(() => gc.NavReady, 30);
             SkipTo(gc, 14);
@@ -337,6 +377,12 @@ namespace Afterfall.Presentation
             if (post == null) yield break;
             SkipTo(gc, 13);
             game.Creative.SetOutbreakDay(1);
+            // Another scene may have been past it.
+            EvacuationState known = game.World.Evacuation;
+            foreach (Structure old in game.World.Structures.Values.Where(x => x.SeedKey.StartsWith("evac:", System.StringComparison.Ordinal)).ToList()) game.World.RemoveStructure(old.Id);
+            known.Built.Clear();
+            known.Overrun.Clear();
+            known.Told.Clear();
             Vector3 Front(float far, float side = 0f) => Ground(gc, post.At.ToUnity() + Quaternion.Euler(0f, post.Yaw, 0f) * new Vector3(side, 0f, far));
             yield return gc.TeleportTo(post.At.ToUnity() + Quaternion.Euler(0f, post.Yaw, 0f) * new Vector3(0f, 0f, 42f), "the evacuation post", false, P(90));
             RemoveZombies(gc);
@@ -366,10 +412,8 @@ namespace Afterfall.Presentation
 
             // To the table, and a name on the list.
             Vector3 table = Table().Position.ToUnity(), ahead = Quaternion.Euler(0f, post.Yaw, 0f) * Vector3.forward;
-            StandAndLook(gc, table + ahead * 1.35f + Vector3.Cross(Vector3.up, ahead) * .5f, table);
-            Vector3 d = table + Vector3.up * .7f - (gc.Player.transform.position + Vector3.up * 1.55f);
-            gc.CameraRig.Look(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 26f);
-            yield return Seconds(1.2f);
+            yield return Regard(gc, Ground(gc, table + ahead * 1.35f + Vector3.Cross(Vector3.up, ahead) * .5f).ToSim(), (table + Vector3.up * .7f).ToSim());
+            yield return Seconds(1f);
             Line("Prompt: " + gc.CurrentPrompt);
             Check(gc.CurrentPrompt != null && gc.CurrentPrompt.Contains("Evacuation post"), "The table can be used");
             yield return Capture("evacuation_3_prompt");

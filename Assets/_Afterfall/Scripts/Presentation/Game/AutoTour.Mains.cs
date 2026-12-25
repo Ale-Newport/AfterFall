@@ -61,7 +61,7 @@ namespace Afterfall.Presentation
             yield return Watch(gc, () => game.MainsAt(Here()) <= 0f, 20);
             double off = game.Now;
             Check(game.MainsAt(Here()) <= 0f, "The power went out");
-            yield return Watch(gc, () => game.Now - off > 5, 20);
+            yield return Watch(gc, () => game.Now - off > 8, 25);
             Shot();
             yield return null;
             yield return Capture("blackout_2_during");
@@ -106,7 +106,7 @@ namespace Afterfall.Presentation
             game.Creative.SetOutbreakDay(1);
             SkipTo(gc, 12);
             game.Creative.SetOutbreakDay(1);
-            yield return gc.TeleportTo(new Vector3(980f, 0f, 3617f), "Gullhaven", false, P(90));
+            yield return gc.TeleportTo(new Vec3(980f, 0f, 3617f).ToUnity(), "Gullhaven", false, P(90));
             RemoveZombies(gc);
             yield return Until(() => gc.NavReady, 30);
             yield return Seconds(3f);
@@ -119,16 +119,18 @@ namespace Afterfall.Presentation
                 floor = hit.point;
                 return !Physics.CheckCapsule(floor + Vector3.up * .35f, floor + Vector3.up * 1.6f, .24f, ViewMask, QueryTriggerInteraction.Ignore);
             }
-            var sinks = new List<(Vector3 At, string Name)>();
+            var sinks = new List<(Vector3 At, float Yaw, string Name)>();
             foreach (var f in FindObjectsByType<FittingView>(FindObjectsSortMode.None))
-                if (f.Kind == "sink") sinks.Add((f.FocusPoint, "a fitted sink"));
+                if (f.Kind == "sink") sinks.Add((f.FocusPoint, f.transform.eulerAngles.y, "a fitted sink"));
             foreach (var s in game.World.Structures.Values)
-                if (s.DefId == "loot_sink" && Vec3.DistanceXZ(s.Position, game.Player.Position) < 160) sinks.Add((s.Position.ToUnity() + Vector3.up * .8f, "a kitchen sink"));
-            foreach ((Vector3 at, string name) in sinks.OrderBy(s => (s.At - gc.Player.transform.position).sqrMagnitude))
+                if (s.DefId == "loot_sink" && Vec3.DistanceXZ(s.Position, game.Player.Position) < 160) sinks.Add((s.Position.ToUnity() + Vector3.up * .8f, s.Yaw, "a kitchen sink"));
+            foreach ((Vector3 at, float yaw, string name) in sinks.OrderBy(s => (s.At - gc.Player.transform.position).sqrMagnitude))
             {
-                for (int i = 0; i < 16 && found == null; i++)
+                // Right before it, or a little to one side.
+                foreach (float turn in new[] { 0f, 20f, -20f, 40f, -40f })
                 {
-                    Vector3 p = at + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * .95f - Vector3.up * .8f;
+                    if (found != null) break;
+                    Vector3 p = at + Quaternion.Euler(0f, yaw + turn, 0f) * Vector3.forward * 1.05f - Vector3.up * .8f;
                     if (!Free(p, out Vector3 floor) || Physics.Linecast(floor + Vector3.up * 1.5f, at + Vector3.up * .25f, out RaycastHit wall, ViewMask, QueryTriggerInteraction.Ignore) && wall.distance < .5f) continue;
                     stand = floor;
                     tap = at;
@@ -139,14 +141,8 @@ namespace Afterfall.Presentation
             Check(found != null, $"{sinks.Count} sinks near; one can be used ({found})");
             if (found == null) yield break;
             Vec3 standing = (stand + Vector3.up * .05f).ToSim(), sink = tap.ToSim();
-            void Face()
-            {
-                Vector3 p = standing.ToUnity(), d = sink.ToUnity() - (p + Vector3.up * 1.55f);
-                gc.Player.Teleport(p);
-                gc.CameraRig.Look(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
-            }
-            Face();
-            yield return Seconds(2f);
+            yield return Regard(gc, standing, sink);
+            yield return Seconds(1f);
             game.Player.Vitals.Thirst = 40f;
             yield return Watch(gc, () => gc.CurrentPrompt != null && gc.CurrentPrompt.Contains("tap"), 6);
             Line("Prompt with water: " + gc.CurrentPrompt);
@@ -160,11 +156,26 @@ namespace Afterfall.Presentation
             RemoveZombies(gc);
             game.Player.Vitals.Thirst = 40f;
             SkipTo(gc, 12);
-            Face();
-            yield return Seconds(2f);
+            yield return Regard(gc, standing, sink);
+            yield return Seconds(1f);
             Line("Prompt without: " + gc.CurrentPrompt);
             Check(game.TapsDry(sink) && game.UseOfTap(sink) != TapUse.Drink, "The tap is dry");
             yield return Capture("blackout_tap_2_dry");
+        }
+
+        /// <summary>Stands somewhere and turns until a thing is in the middle of the picture: the camera looks over a shoulder.</summary>
+        private static IEnumerator Regard(GameController gc, Vec3 standing, Vec3 thing)
+        {
+            gc.Player.Teleport(standing.ToUnity());
+            Vector3 way = thing.ToUnity() - standing.ToUnity();
+            gc.CameraRig.Look(Mathf.Atan2(way.x, way.z) * Mathf.Rad2Deg, 35f);
+            yield return Seconds(1f);
+            for (int i = 0; i < 12; i++)
+            {
+                Vector3 d = thing.ToUnity() - gc.CameraRig.Camera.transform.position;
+                gc.CameraRig.Look(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, Mathf.Atan2(-d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg);
+                yield return Seconds(.12f);
+            }
         }
     }
 }
