@@ -90,6 +90,12 @@ Every inventory has its own `EntityId` and is registered in `WorldState` with it
 
 `SaveSerializer` writes an envelope `{format, schema, checksum, payload}`. The payload holds `SaveHeader` plus `WorldDto` from `WorldStateMapper`. Loading verifies the checksum, applies `SaveMigrations` for older schemas, maps the DTOs back while preserving all ids, and runs `SaveValidator`. `SaveFileStore` writes to a temp file, then `File.Replace`s the old save, keeping a `.bak`. `SaveService.Load` falls back to the backup if the main file is damaged. Saves go in `Application.persistentDataPath/Saves`.
 
+- **Runs.** `WorldState.RunId` names the game a save belongs to; `GameBootstrap` gives one to every new game and to a loaded save that has none (`SaveService.BeginRun`), never `NewGameFactory`, because the id is random. The files of a run are `run_<id>`, `-auto1` to `-auto3` (written in turn), `-quick` and `-copy<n>` (`RunSlots`); ask for `SaveService.AutoSlot` or `QuickSlot` and the service picks the run's own. A file without an id is an older save: it loads as it always did, and saving then writes to the new run, not over it.
+- **One life.** When a permadeath survivor dies, `SaveService.EndRun` writes an `Epitaph` (`run_<id>.epitaph`) and then deletes the saves. A run with an epitaph is refused on load, so an interrupted deletion or a restored file does not bring it back.
+- **Saving while the game goes on.** `SaveInBackground` copies the world into DTOs in one frame (`DetachedSave.Capture`; about 2 ms for a coast save of 1.7 MB) and turns them into text, hash and file on a worker thread (about 180 ms). `Poll` announces the result on the main thread; `Finish` waits for it, and every other use of the store calls it first. A DTO that would share a live object with the simulation has to be copied there: `BackgroundSaveTests` walks the object graph and names what is shared.
+- **Nothing forgotten.** `SaveCoverageTests` fills every property of the saved state types by reflection, saves, loads and compares. A new property that is not mapped fails the test until it is mapped or listed there as not saved, with the reason.
+- A save of a newer schema is reported as such; its backup is not loaded in its place.
+
 ## Presentation layer notes
 
 - **Scene:** `Main.unity` contains only `GameBootstrap` and a post-processing Volume. The world, player, cameras and UI are built in code from the deterministic layout (ADR-0003).
@@ -99,7 +105,12 @@ Every inventory has its own `EntityId` and is registered in `WorldState` with it
   - **Shader variants:** all runtime materials derive from material assets in `Resources/Materials`, so their shaders and variants ship in builds.
   - **Icons:** `Art/IconCanvas` is a small anti-aliased vector rasteriser (signed-distance shapes, gradients, outline, drop shadow). `Art/ItemIconArt` draws each item, and `UI/ItemIcons` caches the textures for the UI.
   - **Review:** the art code under `Presentation/Art` has no UnityEngine dependency, so `tools/dotnet/ArtPreview` can render it headlessly. The model gallery photographs every model in the built player (docs/TESTING.md).
-- **Input:** `GameInput` builds `InputActionAsset` maps in code (Global, Player, Tactical). Maps are enabled per mode. Overrides persist in PlayerPrefs.
+- **Input:** `GameInput` builds `InputActionAsset` maps in code (Global, Player, Tactical, Window). Maps are enabled per mode; Player and Tactical never together, since a chord or a direction key takes the press from every other action of the asset.
+  - **Two devices:** every action has a key and a gamepad button (LB held turns a button into a second one). `UsingPad` says which was used last. Code reads `Sprinting`, `LookStep`, `Drive` and `HotbarStep` instead of the raw actions, so it need not know the device.
+  - **Prompts** are written with the default keys (`[E] Open`, `[Hold X] Demolish`, `press E`). `GameInput.Hint` turns them into the player's own keys or the pad's buttons; toasts and the interaction prompt pass through it already.
+  - **Windows on a pad:** `UiManager.Pad` moves the focus by position (`FocusFinder`) over buttons, slots, fields and lists of whatever window is open, so a new window needs nothing of its own. One whose view moves with the stick implements `IPadWindow`.
+  - **Rebinding:** `ControlBindings` decides which actions listen at the same time, reports a key that is taken and exchanges the two. Choices are kept in PlayerPrefs by action name, not by binding id, so they survive a restart and new actions.
+  - While a text field has the focus (`Ui.Typing`), or a key is being chosen, no hotkey acts.
 - **Cameras:** `CinemachineBrain` blends between a `CinemachineThirdPersonFollow` camera and a transform-driven strategic camera.
 - **Navigation:** a `NavMeshSurface` on the world root is baked asynchronously at runtime from physics colliders. Completed blocking structures carve with `NavMeshObstacle`. Zombies use direct movement until the bake finishes. Constraints learned in the engine:
   - The baked agent is 0.35 m in radius and 1.8 m tall (`ProjectSettings/NavMeshAreas.asset`), matching the characters.
