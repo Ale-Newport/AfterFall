@@ -925,7 +925,7 @@ namespace Afterfall.Presentation
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
-                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
+                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], kit[Mat(Surface.Plain, Color.white)], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
                 return;
             }
             MeshBuilder tar = kit[Concrete];

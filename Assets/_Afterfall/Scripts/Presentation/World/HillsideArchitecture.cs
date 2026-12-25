@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
 
         private static readonly string[] Shops =
         {
-            "CORNERSHOP", "HART AND CO", "FOXTONS", "BELL BROS", "WEST TRADING", "GENERAL STORE", "J BLAKE", "NORTH COOP"
+            "CORNERSHOP", "HART AND CO", "FENTON BROS", "BELL BROS", "WEST TRADING", "GENERAL STORE", "J BLAKE", "NORTH COOP"
         };
 
         // A suspended maintenance stair between the first two upper landings.
@@ -266,7 +266,7 @@ namespace Afterfall.Presentation
                 for (int side = -1; side <= 1; side += 2)
                 {
                     if (form == 0 || form == 3)
-                        for (float u = -x + pitch; u < x - .6f; u += pitch)
+                        for (float u = -x + BuildingPlans.BayOffset(width) + pitch; u < x - .6f; u += pitch)
                             Panel(form == 0 ? Bronze : accent, u, top * .5f + 1.9f, side * (z + .25f), .62f, top - 3.8f, .46f);
                     if (form == 2 || form == 1)
                         for (int i = 1; i < floors; i++)

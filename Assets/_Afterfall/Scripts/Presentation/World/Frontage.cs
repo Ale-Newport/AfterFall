@@ -13,14 +13,15 @@ namespace Afterfall.Presentation
             new Color(.69f,.31f,.22f), new Color(.89f,.69f,.43f), new Color(.49f,.31f,.27f), new Color(.75f,.45f,.31f),
             new Color(.87f,.80f,.65f), new Color(.53f,.24f,.19f), new Color(.71f,.58f,.42f), new Color(.55f,.45f,.39f)
         };
+        // Values, not only hues: anything paler than this is white in the sun and hides the relief.
         private static readonly Color[] Render =
         {
-            new Color(.96f,.92f,.83f), new Color(.90f,.70f,.43f), new Color(.58f,.73f,.78f), new Color(.88f,.62f,.52f),
-            new Color(.59f,.72f,.60f), new Color(.94f,.90f,.88f), new Color(.77f,.67f,.54f), new Color(.64f,.64f,.69f)
+            new Color(.72f,.69f,.62f), new Color(.68f,.52f,.32f), new Color(.43f,.55f,.58f), new Color(.66f,.46f,.39f),
+            new Color(.44f,.54f,.45f), new Color(.70f,.68f,.66f), new Color(.58f,.50f,.41f), new Color(.48f,.48f,.52f)
         };
         private static readonly Color[] Masonry =
         {
-            new Color(.87f,.83f,.75f), new Color(.56f,.60f,.62f), new Color(.77f,.67f,.53f), new Color(.69f,.70f,.65f)
+            new Color(.65f,.62f,.56f), new Color(.42f,.45f,.46f), new Color(.58f,.50f,.40f), new Color(.52f,.52f,.49f)
         };
         private static readonly Color[] Joinery =
         {
@@ -35,7 +36,7 @@ namespace Afterfall.Presentation
                 case "brick": return Brick[style & 7];
                 case "render": return Render[style & 7];
                 case "concrete": return Masonry[style & 3];
-                case "stone": return Color.Lerp(Masonry[style & 3], new Color(.91f,.84f,.68f), .27f);
+                case "stone": return Color.Lerp(Masonry[style & 3], new Color(.68f,.63f,.51f), .27f);
                 default: return new Color(.70f, .72f, .70f);
             }
         }
@@ -112,7 +113,7 @@ namespace Afterfall.Presentation
                 if (!skyline && profile % 2 == 0)
                 {
                     for (int side = -1; side <= 1; side += 2)
-                        for (float u = -x + BuildingPlans.CityBay; u < x - .5f; u += BuildingPlans.CityBay)
+                        for (float u = -x + BuildingPlans.BayOffset(width) + BuildingPlans.CityBay; u < x - .5f; u += BuildingPlans.CityBay)
                             m.Box(new Vector3(u, (top + 3.6f) * .5f, side * (z + .13f)),
                                 new Vector3(.42f, top - 3.6f, .31f));
                 }

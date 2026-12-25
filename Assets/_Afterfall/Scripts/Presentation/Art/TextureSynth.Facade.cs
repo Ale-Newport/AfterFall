@@ -66,8 +66,10 @@ namespace Afterfall.Presentation.Art
                         int col = (int)MathF.Floor(fu);
                         float lx = fu - col;
                         float edge = MathF.Min(MathF.Min(ly, 1f - ly), MathF.Min(lx, 1f - lx) * 0.66f);
-                        float block = SmoothStep(0.02f, 0.06f, edge);
-                        wall = Lerp(0.7f, 0.86f + Hash01(row * 17 + Wrap(col, 6), 305) * 0.08f, block);
+                        // Butted joints a few millimetres wide; the blocks differ more than the joints show.
+                        float block = SmoothStep(0.006f, 0.018f, edge);
+                        wall = Lerp(0.8f, 0.8f + Hash01(row * 17 + Wrap(col, 6), 305) * 0.14f, block);
+                        wall *= 1f + Fbm(u, v, 3, 3, 307) * 0.06f;
                         h = block * 0.6f + 0.2f;
                         crev = Lerp(0.6f, 1f, block);
                         break;
