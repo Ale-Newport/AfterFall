@@ -222,6 +222,57 @@ namespace Afterfall.Tests.EditMode
             Assert.That(someone.Status, Is.Not.EqualTo("Hiding from the infected"), before.ToString());
         }
 
+        /// <summary>Whether a lamp post stands within the outline of a car.</summary>
+        internal static bool LampInside(GameSession g, VehicleState v)
+        {
+            double yaw = v.Yaw * System.Math.PI / 180;
+            float s = (float)System.Math.Sin(yaw), c = (float)System.Math.Cos(yaw);
+            for (int z = WorldLayout.ChunkOf(v.Position.Z - 70); z <= WorldLayout.ChunkOf(v.Position.Z + 70); z++)
+                for (int x = WorldLayout.ChunkOf(v.Position.X - 70); x <= WorldLayout.ChunkOf(v.Position.X + 70); x++)
+                {
+                    ChunkContent chunk = g.World.Layout.EnsureChunk(x, z);
+                    if (chunk == null) continue;
+                    foreach (Vec3 lamp in chunk.TownLamps.Select(l => l.Point).Concat(chunk.StreetSides.Where(k => k.Detail == ChunkContent.Kerb.Lamp).Select(k => k.Point)))
+                    {
+                        float dx = lamp.X - v.Position.X, dz = lamp.Z - v.Position.Z;
+                        if (System.Math.Abs(dx * c - dz * s) < 1f && System.Math.Abs(dx * s + dz * c) < 2.4f) return true;
+                    }
+                }
+            return false;
+        }
+
+        [Test]
+        public void EveryDoorPeopleRunToIsADoorOfTheHouse()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            var doors = new List<StreetMap.Door>();
+            new StreetMap(g.World.Layout).DoorsNear(area.A, 90, doors);
+            var blocks = new List<PropPlacement>();
+            for (int z = WorldLayout.ChunkOf(area.A.Z - 200); z <= WorldLayout.ChunkOf(area.A.Z + 200); z++)
+                for (int x = WorldLayout.ChunkOf(area.A.X - 200); x <= WorldLayout.ChunkOf(area.A.X + 200); x++)
+                    blocks.AddRange(g.World.Layout.EnsureChunk(x, z).Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)));
+            int beside = 0;
+            foreach (StreetMap.Door d in doors)
+            {
+                float nearest = float.MaxValue;
+                foreach (PropPlacement b in blocks)
+                {
+                    if (Vec3.DistanceXZ(b.Position, d.Step) > b.Size.X + b.Size.Z) continue;
+                    foreach (float x in BuildingPlans.FrontOf(b).Doors)
+                    {
+                        float off = Vec3.DistanceXZ(b.Position + WorldGenerator.Rotate(new Vec3(x, 0, b.Size.Z * .5f), b.Yaw), d.Step);
+                        if (off >= nearest) continue;
+                        nearest = off;
+                        if (off < .3f && System.Math.Abs(x) > 1f) beside++;
+                    }
+                }
+                Assert.Less(nearest, .3f, $"No door of any house at {d.Step}");
+                Assert.That(Vec3.DistanceXZ(d.Step, d.Kerb), Is.InRange(1f, 30f));
+            }
+            Assert.Greater(doors.Count, 10);
+            Assert.Greater(beside, 5, "Most stand beside the stairs, not in the middle of the front");
+        }
+
         [Test]
         public void DriversPutTheirFootDownFreezeOrLeaveTheirCar()
         {
@@ -252,6 +303,7 @@ namespace Afterfall.Tests.EditMode
                 Assert.AreEqual(1, v.DoorsOpen);
                 Assert.Greater(v.Fuel, 0);
                 Assert.IsFalse(g.Traffic.Districts.Any(d => d.Heads.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
+                Assert.IsFalse(LampInside(g, v), "Not in a lamp post");
             }
             Assert.AreEqual(cars - left.Count, g.Traffic.Cars.Count + g.Traffic.LocalCars.Count, "Each car is in one place only");
             // Reloading keeps the car where it stands and off the timetable.
