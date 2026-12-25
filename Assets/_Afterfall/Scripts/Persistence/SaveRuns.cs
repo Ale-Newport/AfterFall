@@ -73,6 +73,9 @@ namespace Afterfall.Persistence
         public int ItemsCrafted { get; set; }
         public int Seed { get; set; }
         public string EndedAtUtc { get; set; } = "";
+
+        /// <summary>The survivor got out of the region; <see cref="Cause"/> says how.</summary>
+        public bool Escaped { get; set; }
     }
 
     /// <summary>One run in the Load screen, its saves newest first.</summary>

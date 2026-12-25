@@ -90,5 +90,9 @@
   {
     "id": "village", "group": "A place to stay", "text": "Lead a settlement of five", "trigger": "Recruit", "count": 5, "after": [ "recruit" ],
     "teach": "In the strategic view [Tab], set who does what, mark where to gather, and post a guard. A well-run place looks after itself while you are out."
+  },
+  {
+    "id": "evacuate", "group": "The way out", "text": "Put your name down at an evacuation post", "trigger": "Deed", "target": "register", "world": "coast",
+    "teach": "The radio says where the army takes people out by bus, and until when. A name on the list holds a seat on any bus, and there is a ration pack for it. Leaving ends the run; staying is a choice too. The infected are turned away."
   }
 ]

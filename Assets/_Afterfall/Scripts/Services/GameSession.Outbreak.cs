@@ -108,6 +108,8 @@ namespace Afterfall.Services
             World.Settings.Outbreak = mode;
             World.Settings.OutbreakPace = Math.Max(.25f, Math.Min(4f, pace));
             OpenOutbreak();
+            CreateMains();
+            CreateCityEvents();
             return OpResult.Success(mode == OutbreakMode.WeeksLater ? "Three weeks of the outbreak have passed." : "The outbreak has begun.");
         }
 

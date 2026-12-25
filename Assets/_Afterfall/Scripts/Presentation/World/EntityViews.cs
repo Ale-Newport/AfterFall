@@ -844,8 +844,9 @@ namespace Afterfall.Presentation
                 string action = s.Crop.Water < 30f && !s.Crop.Irrigated ? "[E] Water (uses a water bottle) · " : "";
                 return $"{action}{crop} growing {s.Crop.Growth * 100:0}% · {water}{care}{(s.Crop.Water <= 0f && !s.Crop.Irrigated ? " — DRY, not growing" : "")}{own}";
             }
+            if (gc.Session.PostOf(s.SeedKey) is Domain.Outbreak.EvacuationPost post) return UI.EvacuationWindow.PromptOf(gc.Session, post);
             if (gc.Session.StopFor(s.SeedKey) is TransitStop stop) return $"[E] {stop.Name} · {stop.Mode} · Departures and cargo";
-            string padlocked = s.StorageLocked ? " (padlocked)" : s.DefId == "loot_sink" ? " · [R] Wash hands" : "";
+            string padlocked = s.StorageLocked ? " (padlocked)" : s.DefId == "loot_sink" ? " · [R] " + gc.TapText(s.Position.ToUnity()) : gc.FridgeText(s);
             if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}{(gc.CanTakeApart && Services.GameSession.ComesApart(s) ? "  · [Hold X] Take apart" : "")}";
             if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{ColdText(s)}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
@@ -865,7 +866,7 @@ namespace Afterfall.Presentation
             if (Def.Id == LivestockRules.WaterDish)
                 return $"[E] Pour water in the {Names.Common(named)} — {LivestockRules.Left(gc.Session.Content, s)}/{gc.Session.Content.Items.Get(s.SourceItem)?.Fluid?.CapacityMl ?? 0} ml{own}";
             string use = gc.Session.PlacedUse(s);
-            if (use != null) return $"[E] {FittingView.Verb(use)} · {named}{own}";
+            if (use != null) return $"[E] {(use == "sink" ? gc.TapText(s.Position.ToUnity()) : FittingView.Verb(use))} · {named}{own}";
             // Something set down from the backpack is what it is (an alarm clock, a painting), not the building it became.
             if (!string.IsNullOrEmpty(s.SourceItem)) return $"{gc.Session.Content.Items.NameOf(s.SourceItem)}{own}";
             return $"{Def.Name} ({s.Health:0}/{Def.MaxHealth:0}){own}";
@@ -938,6 +939,11 @@ namespace Afterfall.Presentation
                 OpResult fr = !s.Crop.Planted ? gc.Session.PlantCrop(s.Id) : s.Crop.Ready ? gc.Session.HarvestCrop(s.Id) : gc.Session.WaterCrop(s.Id);
                 gc.Toast(fr.Message, fr.Ok ? Severity.Success : Severity.Warning);
                 if (fr.Ok) gc.Player.Act(BodyAction.Harvest, transform.position);
+                return;
+            }
+            if (gc.Session.PostOf(s.SeedKey) is Domain.Outbreak.EvacuationPost post)
+            {
+                gc.Ui.OpenWindow(new UI.EvacuationWindow(gc.Ui, gc, post));
                 return;
             }
             if (gc.Session.StopFor(s.SeedKey) is TransitStop stop)

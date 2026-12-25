@@ -123,15 +123,15 @@ namespace Afterfall.Services
                     Practise(SkillIds.Fitness, 0.4f);
                     return OpResult.Success($"Warmed up. Body warmth {v.Warmth:0}%.");
                 case FittingAction.Play:
-                    if (kind != "instrument" && !SettlementPowered()) return NoMains();
+                    if (kind != "instrument" && !HasPower(position)) return NoMains(position);
                     OpResult played = SitDown(15f, 10f, 30f, "You take a break. The noise may attract infected.", true);
                     if (played.Ok) EmitNoise(position, kind == "stage" ? 42 : kind == "instrument" ? 24 : 9, kind);
                     return played;
                 case FittingAction.Appliance:
-                    if (!SettlementPowered()) return NoMains();
+                    if (!HasPower(position)) return NoMains(position);
                     return PrepareRefreshment(kind, position);
                 case FittingAction.Dry:
-                    if (!SettlementPowered()) return NoMains();
+                    if (!HasPower(position)) return NoMains(position);
                     int dried = 0;
                     if (Player.Worn != null)
                         for (int i = 0; i < Player.Worn.SlotCount; i++)
@@ -143,7 +143,7 @@ namespace Afterfall.Services
                         }
                     return dried == 0 ? OpResult.Fail("dry", "Your clothes are dry.") : OpResult.Success($"Dried {dried} worn pieces.");
                 case FittingAction.Dishes:
-                    if (!SettlementPowered()) return NoMains();
+                    if (!HasPower(position)) return NoMains(position);
                     for (int i = 0; i < Player.Inventory.SlotCount; i++)
                     {
                         var piece = Player.Inventory.GetSlot(i);
@@ -219,8 +219,6 @@ namespace Afterfall.Services
             return store;
         }
 
-        private static OpResult NoMains() => OpResult.Fail("power", "This needs power at the settlement.");
-
         private OpResult PrepareRefreshment(string kind, Vec3 position)
         {
             Inventory bag = Player.Inventory;
@@ -261,9 +259,10 @@ namespace Afterfall.Services
                 if (def?.Machine?.Station == FurnitureRules.WaterPumpStation && !def.IsBroken(s.Health) && Farming.PumpHasPower(s))
                     return OpResult.Success("Used running water.");
             }
+            if (CityWater(position)) return OpResult.Success("Used running water.");
             Inventory bag = Player.Inventory;
             var taken = new List<ItemStack>();
-            if (!bag.TryTake("water_bottle", 1, taken)) return OpResult.Fail("water", "Bring a water bottle or power a nearby water pump.");
+            if (!bag.TryTake("water_bottle", 1, taken)) return NoWater(position);
             if (bag.TryAdd("empty_bottle", 1)) return OpResult.Success("Returned the empty bottle.");
             foreach (ItemStack stack in taken) bag.TryAddStack(stack);
             return OpResult.Fail("space", "Make space for the empty bottle.");

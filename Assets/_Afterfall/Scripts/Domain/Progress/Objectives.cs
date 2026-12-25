@@ -6,6 +6,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
@@ -56,7 +57,7 @@ namespace Afterfall.Domain.Progress
     public static class Deeds
     {
         public const string Drink = "drink", Eat = "eat", Search = "search", Rest = "rest", Fire = "fire", TakeApart = "take_apart", Board = "board",
-            BreakIn = "break_in";
+            BreakIn = "break_in", Register = "register";
     }
 
     /// <summary>One line of the journal (Content/objectives.json, in the order they are offered).</summary>
@@ -95,6 +96,8 @@ namespace Afterfall.Domain.Progress
             {
                 if (o.World.Length > 0 && o.World == "coast" != w.Settings.IsCoast()) continue;
                 if (o.Trigger == ObjectiveTrigger.Home && w.Home == null) continue;
+                // The buses leave in the first days only.
+                if (o.Target == Deeds.Register && w.Settings.Outbreak != OutbreakMode.FirstDays) continue;
                 list.Add(o);
             }
             return list;

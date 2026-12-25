@@ -12,7 +12,20 @@ Stages are functions of the seed, the pace and the clock. They are not saved, sl
 `OutbreakSystem` (Services, once a second) publishes `DistrictStageChanged` and keeps what the survivor knows. They learn a stage by being there, by walking in, or from a radio; the map shades only that (`OutbreakMapLayer`).
 
 ## The mains
-`OutbreakTimeline.MainsAt(place, now)` is the electricity of a district, 0 to 1, from the seed and the clock like everything else: on while it stands, seven cuts while it falls (seconds at first, half an hour at the end, each with a flicker), and off for good 8 to 30 hours after it has fallen, at an hour of its own (`Place.DarkAt`). A place that holds out keeps its light. `GameSession.MainsAt(point)` answers for now and is 1 in a game without an outbreak. `GameController.FollowMains` gives it to `CityLights.PowerAt`, which the windows, shops, street lamps and traffic signals follow. Sockets, taps and fridges do not follow it yet.
+`OutbreakTimeline.MainsAt(place, now)` is the electricity of a district, 0 to 1, from the seed and the clock like everything else: on while it stands, seven cuts while it falls (seconds at first, half an hour at the end, each with a flicker), and off for good 8 to 30 hours after it has fallen, at an hour of its own (`Place.DarkAt`). A place that holds out keeps its light. `GameSession.MainsAt(point)` answers for now and is 1 in a game without an outbreak. `GameController.FollowMains` gives it to `CityLights.PowerAt`, which the windows, shops, street lamps and traffic signals follow.
+
+`GameSettings.Mains` ("Power and water" under New Game) says when it ends: as above, from the start, two weeks later (`MainsEnd.WeeksLater`), or never. The cuts while a district falls stay in the last two.
+
+Water goes last: `OutbreakTimeline.Water.cs` gives every place an hour at which its taps run dry, 24 to 72 hours after its power is gone for good (`Place.DryAt`). It has a random stream of its own, so no other hour moved. A place that holds out keeps both.
+
+What follows them, only with an outbreak and only in the city's own buildings (`GameSession.Mains.cs`):
+
+- **Sockets.** Arcade cabinets, washers, dryers and dishwashers run where they stand while the district has power. A refusal names the district.
+- **Taps.** R at a sink drinks, then fills up to five empty bottles or a vessel, then washes, whichever the survivor needs. Once the taps are dry a wash takes a bottle, as in a game without an outbreak.
+- **Fridges.** A fridge (`loot_fridge`) keeps food at a quarter of its usual rate while it has power, whether or not anybody was near. What is in it when it is first opened has aged from the hours it was without.
+- **Signals.** At a dark signal every driver stops at the line and the arms take turns of four seconds (`StreetTraffic.Mains.cs`). The part of the cycle in which people cross stays theirs.
+
+A settlement stays on its own grid: the city's power feeds nothing the survivor has built. `MainsSystem` publishes `MainsChanged` for the place the survivor is in. Everything follows from the seed and the clock, so nothing of this is saved.
 
 ## People and drivers
 `StreetTraffic.Panic` runs four times a second for the crossings around the survivor, in every game on the coast, with or without an outbreak. The rule:
@@ -42,8 +55,30 @@ Buses, trains, ferries and flights stop two hours before the first of their two 
 
 The pieces go into the chunk's existing trim meshes (`CityMesher.Aftermath`, worker thread): no materials, draw calls or colliders of their own. When a stage changes, a chunk is drawn again once it is more than 225 m away, or at once when the outbreak was moved from the creative panel (`ChunkViews.Rebuild` with `traces`). A chunk drawn again for any other reason, such as a building becoming real, keeps the traces it had. Burnt-out cars are `wreck_car` salvage nodes keyed `c{x}_{z}:fall{spot}` (`OutbreakSystem.Wrecks.cs`).
 
+## What happens by itself
+`CityEventSystem` lets one thing at a time happen in the city around the survivor (`CityEventRules`): shots a long way off, a scream, a church bell, an emergency convoy, a house on fire, a transformer going up as the power fails, and once, 30 to 78 hours in, an army helicopter that the radio announces two hours before. The clock is cut into stretches of three hours; whether something happens in one, when and what, follows from the seed. "City events" under New Game (`GameSettings.CityEvents`) sets normal, rare or off. An hour that was slept through or jumped over brings nothing afterwards.
+
+Each is a noise at a real place (`EmitNoise`), so the infected near it go there: the rotor pulls them along under the helicopter, the bell empties the streets around the church. Rules: nothing begins within its own reach of the survivor's base, none in the first twenty minutes, while they sleep or are dead, and the loud ones begin out of sight. A line and a caption say what it is and from where.
+
+- **Sirens** (`StreetTraffic.Sirens.cs`) are two vehicles that drive along the fixed main roads through the traffic; other cars pull over and wait.
+- **Fires** burn for six hours, three at the most. Inside the house `InBurningHouse` counts as smoke, like a smoky room.
+- **Views** (`CityEventViews`) read the state each frame, so a loaded game shows the same thing. Smoke, flames and glow are one mesh per fire and one shader (`Resources/CitySmoke.shader`), without simulation. Without the shader there is no smoke. The helicopter's searchlight is a real spot light with a drawn shaft (`Resources/SearchBeam.shader`) that ends before it meets a wall.
+
+## The way out
+Three evacuation posts, beside the bus stops of Northbridge, Gullhaven and Greater Millbrook (`EvacuationRules`, `EvacuationSystem`). Each is open for twelve hours and its last bus leaves an hour before its district falls, so they close one after the other. The radio tells of a post twelve hours before it opens and calls for the last bus two hours before it leaves; whoever stands at the tents needs no radio. A post that is known is marked on the map.
+
+- **The ground** comes from the survey (`BasinWorld.PostSite`): the nearest open spot to the stop, clear of roads, houses and their paths. The table, tents and sandbags are keyed fixtures (`evac:<town>:<thing>`), made once when the survivor is within 420 m and not looking.
+- **The table** takes a name once and gives a ration pack. The list serves every post. Nobody who carries the infection is taken, and nobody boards with the infected on their heels.
+- **Boarding** ends the run after a question (`GameSession.LeaveRegion`, `SurvivorEvacuated`). In a run with one life its saves go and it is remembered as a survivor who got out; otherwise the saves stay.
+- **Staying** has its own reward: once the district has fallen the crates the army left stand behind the tents, with a few infected about unless a base is near.
+
+## Smoke in the sky
+`OutbreakTimeline.SmokeOver` is the smoke over a place, 0 to 1: rising while it falls, full for a day after, a third of it for good. `FallenSky` draws a column over the six nearest such places, red from below at night, and `FallenSky.Tint` puts a brown haze into the look of the sky (`SkyLook`) in the streets of one.
+
 ## Saves
 `WorldDto.Outbreak` holds the start, what is known, who is afraid and where they run, the drivers' nerves, the walkers taken or at home, the cars off the road, the people gone, and the radio log. Without an outbreak it is null while nobody is afraid; otherwise it holds only the frightened, the hidden and the fallen, with no start. The burnt-out cars standing around the survivor are saved with the other salvage nodes even when untouched, so nothing built or parked beside one makes it vanish. A sound in the air is not saved, so a scream in the second before a save is not heard after loading it.
 
+`WorldDto.CityEvents` holds the event going on (with the convoy's road and where its vehicles are), the fires and what has been decided; `WorldDto.Evacuation` the name on the list, what was told and what was put up. Both are null in games without an outbreak.
+
 ## Trying it
-Creative panel (F6) → World → Outbreak: start it in a game that has none, jump to the next stage where you stand, or set the day of the outbreak, forwards or backwards. Tests: `OutbreakTests`, `MainsTests`, `StreetPanicTests`, `NamedPeopleTests`, `StreetThinningTests`, `OutbreakNewsTests`, `StreetDecorTests`, `StreetScenesTests`. In the build: `-afterfall-tour <outdir> -afterfall-tour-scene outbreak`; the scene `horde` shows the same people in a game without an outbreak.
+Creative panel (F6) → World → Outbreak: start it in a game that has none, jump to the next stage where you stand, or set the day of the outbreak, forwards or backwards. "Something happens nearby" starts each event, and "The city fails here" brings a power cut, the end of the power or the water, or the hour an evacuation post opens or closes. Tests: `OutbreakTests`, `MainsTests`, `CityMainsTests`, `StreetPanicTests`, `NamedPeopleTests`, `StreetThinningTests`, `OutbreakNewsTests`, `StreetDecorTests`, `StreetScenesTests`, `CityEventTests`, `EvacuationTests`. In the build: `-afterfall-tour <outdir> -afterfall-tour-scene outbreak`; `blackout` shows one street and one tap before and after the mains fail, `events` each event, `fallensky` the smoke, `evacuation` a post from its opening to the last bus (it ends the run, so ask for it last); the scene `horde` shows the same people in a game without an outbreak.

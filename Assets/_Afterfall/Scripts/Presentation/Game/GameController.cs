@@ -76,7 +76,7 @@ namespace Afterfall.Presentation
         public double Playtime { get; private set; }
         public string CurrentPrompt { get; private set; }
 
-        public bool IsDead => Session.Player.Vitals.IsDead;
+        public bool IsDead => Session.Player.Vitals.IsDead || Session.LeftFrom != null;
         public bool GameplayInputActive => Running && !Backdrop && !Ui.AnyWindowOpen && !CameraRig.TacticalActive && !IsDead;
         public bool LookInputActive => GameplayInputActive;
         public bool TacticalInputActive => Running && CameraRig.TacticalActive && !Ui.AnyWindowOpen && !Ui.Typing;
@@ -469,7 +469,7 @@ namespace Afterfall.Presentation
             }
             if (!Travelling && !Respawning && !SleepKeys()) HandleGlobalInput();
             UpdateInputMaps();
-            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking || TacticalPaused;
+            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking || TacticalPaused || Session.LeftFrom != null;
             FreezeTime(Session.Paused);
             if (!Session.Paused)
             {

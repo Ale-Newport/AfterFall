@@ -318,6 +318,7 @@ namespace Afterfall.Domain.World
 
         private void Advance(double now, double dt, Vec3 eye, bool distant)
         {
+            FollowMains(now);
             foreach (var car in _cars)
             {
                 car.Hold = 0;
@@ -332,7 +333,7 @@ namespace Afterfall.Domain.World
                 int arm = car.Route.Arm;
                 if (arm >= 0 && car.ToStop < 14)
                 {
-                    bool stop = NorthbridgeJunction.Signal(arm, now) != NorthbridgeJunction.Light.Green;
+                    bool stop = !MiddleLets(arm, car.ToStop, now);
                     if (!stop && !distant)
                         foreach (var person in _world.Colonists.Values)
                         {

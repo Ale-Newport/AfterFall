@@ -74,7 +74,7 @@ namespace Afterfall.Services
 
         /// <summary>Whether a generated structure is wooden furniture that comes apart (not a settlement's, not a cargo locker).</summary>
         public static bool ComesApart(Structure s) =>
-            s != null && s.IsComplete && !s.PlayerBuilt && !s.SeedKey.StartsWith("transit:", StringComparison.Ordinal) && DismantleRules.ComesApart(s.DefId);
+            s != null && s.IsComplete && !s.PlayerBuilt && !s.SeedKey.StartsWith("transit:", StringComparison.Ordinal) && !Afterfall.Domain.Outbreak.EvacuationRules.IsTable(s.SeedKey) && DismantleRules.ComesApart(s.DefId);
 
         /// <summary>
         /// Takes apart a piece of furniture that is part of a building (<paramref name="key"/> names it), adding

@@ -146,7 +146,7 @@ namespace Afterfall.Presentation.UI
         {
             var row = UiKit.Div("list-item", "run-past");
             var about = row.Put(UiKit.Div("col", "grow", "run-about"));
-            about.Add(UiKit.Text($"{e.RunName} — {Days(e.Day)}", "run-past-name"));
+            about.Add(UiKit.Text($"{e.RunName} — {Days(e)}", "run-past-name"));
             foreach (string line in EpitaphLines(e)) about.Add(UiKit.Text(line, "muted"));
             row.Add(UiKit.Btn("Forget", () => ui.Ask("Forget this run?", $"“{e.RunName}” will no longer be listed.", "Forget", () =>
             {
@@ -156,12 +156,12 @@ namespace Afterfall.Presentation.UI
             return row;
         }
 
-        private static string Days(int day) => day <= 1 ? "died on the first day" : $"died on day {day}";
+        private static string Days(Epitaph e) => (e.Escaped ? "got out" : "died") + (e.Day <= 1 ? " on the first day" : $" on day {e.Day}");
 
         /// <summary>What there is to say about a run that ended: how, and what was done in it.</summary>
         internal static IEnumerable<string> EpitaphLines(Epitaph e)
         {
-            yield return Joined("Cause of death: " + (string.IsNullOrEmpty(e.Cause) ? "unknown" : e.Cause), e.Place, e.World, e.Difficulty);
+            yield return Joined(e.Escaped ? e.Cause : "Cause of death: " + (string.IsNullOrEmpty(e.Cause) ? "unknown" : e.Cause), e.Place, e.World, e.Difficulty);
             yield return Joined(Count(e.InfectedKilled, "infected killed", "infected killed"), Count(e.StructuresBuilt, "structure built", "structures built"),
                 Count(e.ItemsCrafted, "item crafted", "items crafted"), Playtime(e.PlaytimeSeconds) + " played");
         }
@@ -184,7 +184,7 @@ namespace Afterfall.Presentation.UI
         private static VisualElement Death(UiManager ui)
         {
             var root = UiKit.Div("layer", "death");
-            root.Add(UiKit.Text("YOU DIED", "death-title"));
+            Label heading = root.Put(UiKit.Text("YOU DIED", "death-title"));
             Label cause = root.Put(UiKit.Text("", "subtitle"));
             Label info = root.Put(UiKit.Text("", "wrap"));
             info.style.maxWidth = 760;
@@ -203,6 +203,12 @@ namespace Afterfall.Presentation.UI
                 GameController.Death death = ui.Game != null ? ui.Game.LastDeath : null;
                 if (death == null || death == shown) return;
                 shown = death;
+                if (death.EvacuatedFrom != null)
+                {
+                    GotOut(ui, death, root, heading, cause, info);
+                    UiKit.Show(respawn, false);
+                    return;
+                }
                 cause.text = $"{SimulationClock.Stamp(death.Day, death.TimeOfDay)}. Cause of death: {death.Cause}.";
                 if (death.EndsRun)
                 {

@@ -16,6 +16,12 @@ namespace Afterfall.Domain.Items
     /// </summary>
     public static class ColdStorage
     {
+        /// <summary>The fridge of a house in the city, on the city's own mains, and how much of the ageing it takes off.</summary>
+        public const string HouseFridge = "loot_fridge";
+        public const float FridgeKeep = .75f;
+
+        public static bool IsHouseFridge(Structure s) => s != null && !s.PlayerBuilt && s.DefId == HouseFridge && s.IsComplete && s.Storage != null;
+
         /// <summary>True while <paramref name="s"/> is a cold store that has power: food in it keeps.</summary>
         public static bool IsCold(ContentDatabase content, Structure s)
         {
@@ -62,6 +68,9 @@ namespace Afterfall.Domain.Items
         private readonly List<Structure> _cold = new List<Structure>();
         private double _last = double.NaN;
 
+        /// <summary>Whether the city's mains are on at a place: its houses' fridges then keep their food. Null: they are cupboards.</summary>
+        public Func<Vec3, bool> Mains { get; set; }
+
         public ColdStorageSystem(WorldState world, ContentDatabase content)
         {
             _world = world;
@@ -80,6 +89,9 @@ namespace Afterfall.Domain.Items
             _cold.Clear();
             foreach (Structure s in _world.Structures.Values)
                 if (s.Power != null && s.Power.Powered && ColdStorage.IsCold(_content, s)) _cold.Add(s);
+            if (Mains != null)
+                foreach (Structure s in _world.Structures.Values)
+                    if (ColdStorage.IsHouseFridge(s) && !s.Storage.IsEmpty && Mains(s.Position)) ColdStorage.Chill(s.Storage, _content.Items, hours, ColdStorage.FridgeKeep, now);
             foreach (Structure s in _cold)
                 ColdStorage.Chill(s.Storage, _content.Items, hours, _content.Building(s.DefId).Cooler.Keep, now);
         }

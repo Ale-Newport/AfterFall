@@ -284,7 +284,7 @@ namespace Afterfall.Domain.World
                 if (distance < 0) distance += car.Route.Length;
                 if (distance >= 12) continue;
                 District area = _districts[mark.Head.Group];
-                if ((area.Walking && Vec3.DistanceXZ(_focus, area.A) < 365) || area.Held || area.Light(mark.Head, now) != NorthbridgeJunction.Light.Green)
+                if ((area.Walking && Vec3.DistanceXZ(_focus, area.A) < 365) || area.Held || !Lets(area, mark.Head, distance, now))
                     car.Brake(distance);
             }
         }
@@ -316,10 +316,12 @@ namespace Afterfall.Domain.World
             float dt = (float)Math.Min(.25, now - _localTime);
             if (dt <= 0) return;
             _localTime = now;
+            FollowMains(now);
             RefreshWindow(eye);
             GatherObstacles(eye);
             foreach (var area in _near) area.Step(this, now, dt);
             if (_fall != null) StepOutbreak(eye, dt);
+            if (_sirens.Count > 0) StepSirens(eye, dt);
             foreach (var car in _running)
             {
                 car.Hold = 0;

@@ -1,0 +1,151 @@
+// Smoke, flames and their glow over a burning house or a fallen district. One mesh of puffs (four corners at one
+// point, spread here to face the camera) that rise, drift and thin out by the clock: nothing is simulated.
+// The corner is in the UVs. Normal: x where in its life a puff is, y its size (m), z how high it rises (1: 46 m).
+// Colour: r a random number, b the kind (0 smoke, 0.5 flame, 1 glow), a its strength.
+Shader "Afterfall/CitySmoke"
+{
+    Properties
+    {
+        _Wind("Drift at the end of a puff's life (m)", Vector) = (26, 0, 15, 0)
+        // Set for each fire: x how strongly it burns, y how much of it the haze lets through, z how dark the night is.
+        _State("Fire", Vector) = (1, 1, 0, 0)
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+10" "IgnoreProjector"="True" }
+        Pass
+        {
+            Blend One OneMinusSrcAlpha
+            ZWrite Off
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vertex
+            #pragma fragment Fragment
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Wind;
+                float4 _State;
+            CBUFFER_END
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                half4 color : COLOR;
+                float2 uv : TEXCOORD0;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 corner : TEXCOORD0;
+                half4 light : TEXCOORD1; // premultiplied later: colour and how much it covers
+                half3 glow : TEXCOORD2;
+                half3 more : TEXCOORD3;  // seed, kind, age
+            };
+
+            Varyings Vertex(Attributes input)
+            {
+                Varyings output;
+                float scale = length(float3(UNITY_MATRIX_M._m00, UNITY_MATRIX_M._m10, UNITY_MATRIX_M._m20));
+                float3 at = TransformObjectToWorld(input.positionOS.xyz);
+                float phase = input.normalOS.x, size = input.normalOS.y, lift = input.normalOS.z;
+                half kind = input.color.b, strength = input.color.a * (half)_State.x;
+                float3 toEye = _WorldSpaceCameraPos - at;
+                float away = max(length(toEye), 0.01);
+                toEye /= away;
+                float3 right = normalize(cross(float3(0.0, 1.0, 0.0), toEye) + float3(1e-4, 0.0, 0.0));
+                float3 up = cross(toEye, right);
+                float2 corner = input.uv;
+                float flicker = 0.82 + 0.18 * sin(_Time.y * 11.0 + phase * 20.0) * sin(_Time.y * 7.3 + phase * 9.0);
+                output.glow = 0.0h;
+                output.light = 0.0h;
+                output.more = half3(input.color.r, kind, 0.0h);
+                if (kind < 0.25h)
+                {
+                    float life = frac(_Time.y * 0.055 / max(lift, 0.3) + phase);
+                    float h = 46.0 * lift * (1.0 - pow(1.0 - life, 1.5));
+                    float2 sway = sin(_Time.y * 0.19 + phase * 37.0 + float2(0.0, 1.7)) * h * 0.07;
+                    at += (float3(sway.x, h, sway.y) + _Wind.xyz * (life * life * lift)) * scale;
+                    size *= lerp(1.0, 7.0, sqrt(life)) * scale;
+                    float turn = (input.color.r - 0.5) * (6.28 + _Time.y * 0.22), s, c;
+                    sincos(turn, s, c);
+                    float2 spun = float2(corner.x * c - corner.y * s, corner.x * s + corner.y * c);
+                    at += (right * spun.x + up * spun.y) * size;
+                    half cover = strength * (half)(smoothstep(0.0, 0.05, life) * pow(1.0 - life, 1.15));
+                    half3 day = SampleSH(half3(0.0, 1.0, 0.0)) + GetMainLight().color * 0.35h;
+                    output.light = half4(lerp(0.035h, 0.2h, (half)life) * day, cover);
+                    // Lit from below by what burns there.
+                    output.glow = half3(1.0, 0.3, 0.06) * (half)(exp(-h * 0.11) * (0.11 + 0.6 * _State.z) * flicker);
+                    output.more.z = (half)life;
+                }
+                else if (kind < 0.75h)
+                {
+                    float life = frac(_Time.y * 1.15 * lift + phase);
+                    size *= (1.15 - 0.75 * life) * scale;
+                    at += up * (life * 1.5 * input.normalOS.y * scale) + (right * corner.x * 0.62 + up * corner.y * 1.15) * size;
+                    output.light.a = strength * (half)(sin(life * 3.1416) * flicker);
+                    output.more.z = (half)life;
+                }
+                else
+                {
+                    size *= scale;
+                    at += (right * corner.x + up * corner.y) * size + toEye * min(away * 0.3, 1.5);
+                    output.light.a = strength * (half)(flicker * (0.1 + 0.9 * _State.z));
+                }
+                output.corner = input.uv;
+                // Never a wall of smoke right before the eyes.
+                output.light.a *= (half)smoothstep(1.0, 7.0, away);
+                output.positionCS = TransformWorldToHClip(at);
+                return output;
+            }
+
+            half Cell(float2 p)
+            {
+                p = frac(p * float2(0.1031, 0.1030) + 0.137);
+                p += dot(p, p.yx + 33.33);
+                return (half)frac((p.x + p.y) * p.x * 7.31);
+            }
+
+            half Billow(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Cell(i), Cell(i + float2(1, 0)), (half)f.x), lerp(Cell(i + float2(0, 1)), Cell(i + float2(1, 1)), (half)f.x), (half)f.y);
+            }
+
+            half4 Fragment(Varyings input) : SV_Target
+            {
+                half seed = input.more.x, kind = input.more.y;
+                half r = (half)length(input.corner);
+                half clear = (half)_State.y;
+                if (kind > 0.75h)
+                {
+                    half halo = saturate(1.0h - r);
+                    return half4(half3(1.0, 0.34, 0.07) * (halo * halo * input.light.a * 0.4h * clear), 0.0h);
+                }
+                float2 p = input.corner * 1.9 + seed * 61.0;
+                if (kind > 0.25h)
+                {
+                    // A tongue: narrow at the tip, torn by what rises through it.
+                    half torn = Billow(input.corner * float2(2.6, 1.7) + float2(seed * 47.0, -_Time.y * 3.4));
+                    half2 q = half2(input.corner.x / (0.95h - 0.45h * (half)input.corner.y), (half)input.corner.y);
+                    half tongue = saturate(1.05h - length(q) - torn * 0.62h);
+                    half3 fire = lerp(half3(1.0, 0.16, 0.02), half3(1.0, 0.62, 0.2), saturate(tongue * 2.2h));
+                    return half4(fire * (smoothstep(0.0h, 0.3h, tongue) * input.light.a * 2.4h * clear), 0.0h);
+                }
+                half n = Billow(p) * 0.65h + Billow(p * 2.3 + 7.1 + _Time.y * 0.05) * 0.35h;
+                half puff = saturate((1.0h - r) * 1.5h - (1.0h - n) * 0.62h);
+                half cover = saturate(puff * 1.5h) * input.light.a;
+                half3 lit = input.light.rgb * (0.7h + 0.6h * n) + input.glow * (0.4h + n);
+                // Far off it goes the way of everything in the haze.
+                lit = lerp(unity_FogColor.rgb, lit, clear);
+                cover *= 0.25h + 0.75h * clear;
+                return half4(lit * cover, cover);
+            }
+            ENDHLSL
+        }
+    }
+}
