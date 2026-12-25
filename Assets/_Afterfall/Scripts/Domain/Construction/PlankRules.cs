@@ -16,6 +16,9 @@ namespace Afterfall.Domain.Construction
         /// <summary>Seconds to nail one up and to take one off, and how far each is heard.</summary>
         public const float BoardSeconds = 2.5f, RemoveSeconds = 1.5f, BoardNoise = 8f, RemoveNoise = 10f;
 
+        /// <summary>What takes planks off (an axe only breaks them).</summary>
+        public const string RemoveTools = "pry|hammer";
+
         /// <summary>How many planks are still across it (a battered one counts until it gives).</summary>
         public static int Count(Structure s) => s == null || s.PlankHealth <= 0f ? 0 : Math.Min(MaxPlanks, (int)Math.Ceiling(s.PlankHealth / PlankHealth));
 

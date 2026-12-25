@@ -337,6 +337,10 @@ namespace Afterfall.Presentation
                 yield return Capture("runs_13_controls_with_a_gamepad");
                 gc.Ui.OpenSettings();
                 yield return Seconds(0.4f);
+                // The bindings end the page of settings.
+                ScrollView page = gc.Ui.CurrentWindow.Root.Q<ScrollView>();
+                page.scrollOffset = new Vector2(0f, page[page.childCount - 1].layout.y);
+                yield return Seconds(0.2f);
                 yield return Capture("runs_14_key_bindings");
                 gc.Ui.CloseWindow();
                 yield return Seconds(0.2f);

@@ -220,7 +220,7 @@ namespace Afterfall.Presentation.UI
                     _doors.text = def.Doors == 0 ? "No doors" : v.DoorsOpen != 0 ? "Close the doors" : "Open the doors";
                     _doors.SetEnabled(def.Doors > 0 && !inside);
                     if (_glove != null) _glove.text = v.GloveboxOpen ? "Look in the glovebox" : "Open the glovebox";
-                    problem = inside ? "Inside: the glovebox is within reach; get out (E) for the trunk and the hood." : "";
+                    problem = inside ? Gc.Input.Hint("Inside: the glovebox is within reach; get out [E] for the trunk and the hood.") : "";
                     break;
                 }
                 case Mode.Parts:

@@ -124,7 +124,7 @@ namespace Afterfall.Presentation.UI
                 HideTooltip();
                 return;
             }
-            _tooltip.text = text;
+            _tooltip.text = App.Input != null ? App.Input.Hint(text) : text;
             _tooltip.style.left = panelPosition.x + 18f;
             _tooltip.style.top = panelPosition.y + 18f;
             UiKit.Show(_tooltip, true);

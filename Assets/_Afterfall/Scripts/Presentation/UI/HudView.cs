@@ -150,7 +150,7 @@ namespace Afterfall.Presentation.UI
             _prompt.text = _gc.Input.Hint(prompt) ?? "";
             UiKit.Show(_prompt, !string.IsNullOrEmpty(prompt));
 
-            if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · {(_gc.Input.UsingPad ? PadFlight : KeyFlight)}";
+            if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · {_gc.Input.Hint(_gc.Input.UsingPad ? PadFlight : KeyFlight)}";
             else if (_gc.Build.IsPlacing) _mode.text = (tactical ? "STRATEGIC VIEW · " : "") + "BUILD MODE";
             else if (tactical) _mode.text = (_gc.TacticalPaused ? "TIME STANDS STILL · " : "") + _gc.Input.Hint(_gc.Input.UsingPad ? PadStrategic : KeyStrategic);
             else _mode.text = "";
@@ -258,7 +258,7 @@ namespace Afterfall.Presentation.UI
             string tag = gs.IsCreative() ? "CREATIVE  ·  " : gs.DeveloperTools ? "DEV TOOLS  ·  " : "";
             _clock.text = $"{tag}{clock.FormatTime()}{(clock.IsNight ? " (night)" : "")}  ·  {WeatherTuning.Describe(weather.Kind)}{(weather.ColdSnap > 0.05f ? ", cold snap" : "")}  {weather.OutdoorC:0} °C";
 
-            _warnings.text = Warnings(v);
+            _warnings.text = _gc.Input.Hint(Warnings(v));
             RefreshAreaReadouts();
         }
 
@@ -269,7 +269,7 @@ namespace Afterfall.Presentation.UI
             if (v.Thirst <= 0f) lines.Add("! Dehydrated — you are losing health. Drink now.");
             if (v.Health < 30f && !v.IsDead) lines.Add("! Badly hurt — use a bandage");
             // The condition icons tell the rest; only what kills is spelled out here.
-            if (WoundRules.IsBleeding(v) && !v.IsDead) lines.Add("! Bleeding — dress the wound from the backpack (I)");
+            if (WoundRules.IsBleeding(v) && !v.IsDead) lines.Add("! Bleeding — dress the wound from the backpack [I]");
             if (_gc.Session.Infection >= InfectionStage.Dying && !v.IsDead) lines.Add("! The infection is killing you");
             if (v.Warmth <= 0f && !v.IsDead) lines.Add("! Freezing — you are losing health. Get to a fire or under a roof.");
             WeatherForecast forecast = _gc.Session.Forecast();

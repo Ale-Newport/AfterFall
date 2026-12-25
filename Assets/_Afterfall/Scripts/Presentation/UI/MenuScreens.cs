@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -107,41 +108,45 @@ namespace Afterfall.Presentation.UI
         private readonly UiManager _ui;
         private readonly VisualElement _bindings;
 
+        /// <summary>Every setting and the key bindings, on one scrolling page between the title and the way back: rows go here, not into <see cref="Root"/>.</summary>
+        private readonly ScrollView _body;
+
         public SettingsWindow(UiManager ui)
         {
             _ui = ui;
             AppSettings s = ui.App.Settings;
             Root = UiKit.Div("window", "window-center");
             Root.Add(UiKit.Text("Settings", "title"));
-            var quality = Root.Put(new DropdownField("Graphics quality", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel()));
+            _body = Root.Put(new ScrollView(ScrollViewMode.Vertical) { horizontalScrollerVisibility = ScrollerVisibility.Hidden });
+            _body.style.flexGrow = 1;
+            NewGameScreen.FollowKeyboard(Root, () => _body);
+            var quality = _body.Put(new DropdownField("Graphics quality", new List<string>(QualitySettings.names), QualitySettings.GetQualityLevel()));
             quality.RegisterValueChangedCallback(e => { s.GraphicsQuality = e.newValue; Apply(); });
 #if AFTERFALL_URP && UNITY_STANDALONE_OSX && !UNITY_EDITOR
-            var adaptive = Root.Put(new Toggle("Adapt 3D resolution under GPU load (High)") { value = s.AdaptiveScale });
+            var adaptive = _body.Put(new Toggle("Adapt 3D resolution under GPU load (High)") { value = s.AdaptiveScale });
             adaptive.RegisterValueChangedCallback(e => { s.AdaptiveScale = e.newValue; Apply(); });
 #endif
-            var sens = Root.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { value = s.MouseSensitivity });
+            var sens = _body.Put(new Slider("Mouse sensitivity", 0.1f, 4f) { value = s.MouseSensitivity });
             sens.RegisterValueChangedCallback(e => { s.MouseSensitivity = e.newValue; Apply(); });
-            var fov = Root.Put(new Slider("Field of view", 40f, 80f) { value = s.FieldOfView });
+            var fov = _body.Put(new Slider("Field of view", 40f, 80f) { value = s.FieldOfView });
             fov.RegisterValueChangedCallback(e => { s.FieldOfView = e.newValue; Apply(); });
-            var scale = Root.Put(new Slider("Interface scale", 0.7f, 1.6f) { value = s.UiScale });
+            var scale = _body.Put(new Slider("Interface scale", 0.7f, 1.6f) { value = s.UiScale });
             scale.RegisterValueChangedCallback(e => { s.UiScale = e.newValue; Apply(); });
-            var volume = Root.Put(new Slider("Master volume", 0f, 1f) { value = s.MasterVolume });
+            var volume = _body.Put(new Slider("Master volume", 0f, 1f) { value = s.MasterVolume });
             volume.RegisterValueChangedCallback(e => { s.MasterVolume = e.newValue; Apply(); });
-            var captions = Root.Put(new Toggle("Sound captions (subtitles for important sounds)") { value = s.Captions });
+            var captions = _body.Put(new Toggle("Sound captions (subtitles for important sounds)") { value = s.Captions });
             captions.RegisterValueChangedCallback(e => { s.Captions = e.newValue; Apply(); });
-            var invert = Root.Put(new Toggle("Invert vertical look") { value = s.InvertY });
+            var invert = _body.Put(new Toggle("Invert vertical look") { value = s.InvertY });
             invert.RegisterValueChangedCallback(e => { s.InvertY = e.newValue; Apply(); });
-            var shake = Root.Put(new Toggle("Camera shake") { value = s.CameraShake });
+            var shake = _body.Put(new Toggle("Camera shake") { value = s.CameraShake });
             shake.RegisterValueChangedCallback(e => { s.CameraShake = e.newValue; Apply(); });
-            var fps = Root.Put(new Toggle("Show performance overlay (F3)") { value = s.ShowFps });
+            var fps = _body.Put(new Toggle(ui.App.Input.Hint("Show performance overlay (F3)")) { value = s.ShowFps });
             fps.RegisterValueChangedCallback(e => { s.ShowFps = e.newValue; Apply(); });
             AddAreaSettings(s);
-            var head = Root.Put(UiKit.Div("row"));
+            var head = _body.Put(UiKit.Div("row"));
             head.Add(UiKit.Text("Key bindings", "subtitle"));
             head.Add(UiKit.Btn("Reset to defaults", () => { ui.App.Input.ResetBindings(); BuildBindings(); }, "btn--small"));
-            var scroll = Root.Put(new ScrollView());
-            scroll.style.flexGrow = 1;
-            _bindings = scroll;
+            _bindings = _body.Put(UiKit.Div("col"));
             BuildBindings();
             Root.Add(UiKit.Btn("Back", () =>
             {

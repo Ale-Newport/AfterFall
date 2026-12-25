@@ -837,10 +837,24 @@ namespace Afterfall.Tests
             OpResult r = s.Shoot(true, (offsets, hits) => traced++);
             Assert.AreEqual("empty", r.Code);
             StringAssert.Contains("empty", r.Message);
+            StringAssert.Contains("[R]", r.Message, "The key is written so that it follows the device and a rebound key.");
             Assert.AreEqual(0, traced);
             s.Player.Inventory.ClearAll();
             s.Player.NextActionTime = 0;
             Assert.AreEqual("cannot_fire", s.Shoot(true, null).Code);
+        }
+
+        [Test]
+        public void AJammedGun_SaysWhichKeyClearsIt()
+        {
+            GameSession s = Session(8136);
+            HoldGun(s, "pistol", 5);
+            int slot = s.Player.SelectedHotbar;
+            ItemStack gun = s.Player.Inventory.GetSlot(slot);
+            s.Player.Inventory.SetSlotRaw(slot, gun.WithState(gun.State.WithJammed(true)));
+            OpResult r = s.Shoot(true, null);
+            Assert.AreEqual("jammed", r.Code, r.Message);
+            StringAssert.Contains("[R]", r.Message);
         }
 
         [Test]

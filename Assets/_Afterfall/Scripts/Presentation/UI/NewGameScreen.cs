@@ -50,12 +50,6 @@ namespace Afterfall.Presentation.UI
             _next = actions.Put(UiKit.Btn("Next", () => ShowPage(Page + 1), "btn--primary"));
 
             FollowKeyboard(this, () => _pages[Page]);
-            RegisterCallback<KeyDownEvent>(e =>
-            {
-                if (e.keyCode != UnityEngine.KeyCode.Escape || (e.target is VisualElement v && (v is TextField || v.GetFirstAncestorOfType<TextField>() != null))) return;
-                e.StopPropagation();
-                Back();
-            });
             _setup.Refresh();
             ShowPage(0);
             // Whatever page is open, the reason the game cannot start yet stands by the buttons.
@@ -107,7 +101,8 @@ namespace Afterfall.Presentation.UI
             (last ? _start : _next).schedule.Execute(() => (last ? _start : _next).Focus());
         }
 
-        private void Back()
+        /// <summary>The page before; from the first one, the main menu. Also Esc and the gamepad's way back (<see cref="UiManager"/> hears those).</summary>
+        internal void Back()
         {
             if (Page > 0) ShowPage(Page - 1);
             else _ui.ShowMainMenu();
@@ -149,8 +144,8 @@ namespace Afterfall.Presentation.UI
             page.Add(UiKit.Text("Which game?", "subtitle"));
             Cards(page, new[]
             {
-                ((int)GameMode.Survival, "Survival", "Every rule applies. Developer tools can be turned on later (F6), which marks the save.", ""),
-                ((int)GameMode.Creative, "Creative", "Free, instant building with every blueprint, no harm, item and teleport tools (F6) and free flight (F7). Saves are marked Creative.", "")
+                ((int)GameMode.Survival, "Survival", _ui.App.Input.Hint("Every rule applies. Developer tools can be turned on later (F6), which marks the save."), ""),
+                ((int)GameMode.Creative, "Creative", _ui.App.Input.Hint("Free, instant building with every blueprint, no harm, item and teleport tools (F6) and free flight (F7). Saves are marked Creative."), "")
             }, () => (int)_setup.Mode, v => _setup.Mode = (GameMode)v);
         }
 

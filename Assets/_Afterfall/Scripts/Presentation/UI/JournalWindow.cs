@@ -12,7 +12,7 @@ namespace Afterfall.Presentation.UI
         {
             public ObjectiveDefinition Objective;
             public VisualElement Root, Mark;
-            public Label Text, When;
+            public Label Text, When, Teach;
             public int Progress = -1;
             public bool Met, Next;
         }
@@ -52,7 +52,7 @@ namespace Afterfall.Presentation.UI
                 var title = text.Put(UiKit.Div("row"));
                 row.Text = title.Put(UiKit.Text("", "journal-text"));
                 row.When = title.Put(UiKit.Text("", "muted"));
-                text.Add(UiKit.Text(o.Teach, "muted"));
+                row.Teach = text.Put(UiKit.Text("", "muted"));
                 _rows.Add(row);
             }
         }
@@ -66,6 +66,7 @@ namespace Afterfall.Presentation.UI
             foreach (Row r in _rows)
             {
                 ObjectiveDefinition o = r.Objective;
+                r.Teach.text = Gc.Input.Hint(o.Teach);
                 bool done = _journal.Met(o), isNext = o == next;
                 int progress = _journal.Progress(o);
                 if (done) met++;

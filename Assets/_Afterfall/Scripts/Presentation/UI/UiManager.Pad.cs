@@ -189,7 +189,8 @@ namespace Afterfall.Presentation.UI
                 int row = list.selectedIndex + step;
                 if (row < 0 || row >= list.itemsSource.Count) return false;
                 list.SetSelection(row);
-                list.ScrollToItem(row);
+                // Choosing may have put the list in another order.
+                if (list.selectedIndex >= 0) list.ScrollToItem(list.selectedIndex);
                 return true;
             }
             return false;
@@ -267,7 +268,8 @@ namespace Afterfall.Presentation.UI
             if (Game == null) MenuKeys(input);
             if (scope == null || !input.UsingPad || input.Listening) return;
             VisualElement now = Focused(scope);
-            if (now is ItemSlot slot)
+            // LB + X closes a window of its own; the plain button does not act then.
+            if (now is ItemSlot slot && !input.PadShifted)
             {
                 if (input.WindowUse.WasPressedThisFrame()) slot.Press(1, false);
                 else if (input.WindowSplit.WasPressedThisFrame()) slot.Press(0, true);
@@ -292,7 +294,13 @@ namespace Afterfall.Presentation.UI
             else if (!esc && !input.Back.WasPressedThisFrame()) return;
             else if (Asking) CancelQuestion();
             else if (WindowOpen) CloseWindow();
-            else if (_menuPage) ShowMainMenu();
+            else if (_menuPage)
+            {
+                // New Game goes back a page at a time and keeps what was chosen.
+                NewGameScreen setup = _mainMenu.Q<NewGameScreen>();
+                if (setup != null) setup.Back();
+                else ShowMainMenu();
+            }
         }
 
         private void Scroll(VisualElement scope, VisualElement now, float push)
@@ -393,7 +401,7 @@ namespace Afterfall.Presentation.UI
                 case 2: _padHelp.text = ""; break;
                 case 3: _padHelp.text = $"{pick} pick up / put down · {use} use or equip · {half} take half · {back} back"; break;
                 case 4: _padHelp.text = $"left / right change · {back} back"; break;
-                case 5: _padHelp.text = $"up / down choose · {back} back"; break;
+                case 5: _padHelp.text = now.userData is string does ? $"up / down choose · {pick} {does} · {back} back" : $"up / down choose · {back} back"; break;
                 case 6: _padHelp.text = $"type with a keyboard · {back} back"; break;
                 default: _padHelp.text = $"{pick} choose · {back} back"; break;
             }

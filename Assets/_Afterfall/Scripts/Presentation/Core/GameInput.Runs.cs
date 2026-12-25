@@ -273,6 +273,7 @@ namespace Afterfall.Presentation
                 case "A/D": return UsingPad ? PadName(Move) : $"{PartName(Move, "left")}/{PartName(Move, "right")}";
                 case "WASD": return UsingPad ? PadName(Move) : null;
                 case "LB": return UsingPad ? PadShiftName(Build) : null;
+                case "1 to 8": return UsingPad ? $"{PadName(HotbarPrevious)} / {PadName(HotbarNext)}" : null;
                 case "W": return UsingPad ? PadName(Move) + " up" : PartName(Move, "up");
                 case "S": return UsingPad ? PadName(Move) + " down" : PartName(Move, "down");
                 case "Esc": return UsingPad ? PadName(Back) : Changed(Pause) ? KeyName(Pause) : null;
@@ -403,12 +404,19 @@ namespace Afterfall.Presentation
         /// <summary>A key is being chosen, or was in this frame: it must not do anything else.</summary>
         public bool Listening => _listening != null || _heardAt == Time.frameCount;
 
+        /// <summary>
+        /// Whether the horn and the car radio do something. Until then neither the key settings nor the lists of controls
+        /// (<see cref="UI.ControlsReference"/>) name them; true shows both everywhere.
+        /// </summary>
+        public static readonly bool CarExtras = false;
+
         private void CollectSlots()
         {
             foreach (InputActionMap map in Asset.actionMaps)
             {
                 foreach (InputAction a in map.actions)
                 {
+                    if (!CarExtras && (a == Horn || a == Radio)) continue;
                     // Sticks, wheels and pointers are what they are.
                     if (a.type != InputActionType.Button && a != Move && a != TacPan && a != TacRotate && a != Throttle && a != Brake) continue;
                     string with = "";

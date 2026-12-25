@@ -197,7 +197,7 @@ namespace Afterfall.Presentation
             SwingHeld(false);
         }
 
-        private string FoePrompt() => !ArmsFree ? null : _foeUnaware ? "[LMB] Take down" : !_foeDown ? null : Session.HeldFirearmLoaded ? $"[{GameInput.Display(Input.Shove, 0)}] Stomp on it" : "[LMB] Finish";
+        private string FoePrompt() => !ArmsFree ? null : _foeUnaware ? "[LMB] Take down" : !_foeDown ? null : Session.HeldFirearmLoaded ? "[V] Stomp on it" : "[LMB] Finish";
 
         /// <summary>A big weapon held back over the shoulder: let go, it strikes, harder the longer rule allows (<see cref="MeleeRules.ChargeSeconds"/>).</summary>
         private void Draw(bool held)

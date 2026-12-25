@@ -123,6 +123,7 @@ namespace Afterfall.Presentation.UI
 
     public sealed partial class SettingsWindow
     {
+        // Each area adds its rows to _body, the page that scrolls.
         partial void CombatSettings(AppSettings s);
         partial void ConditionSettings(AppSettings s);
         partial void ScavengingSettings(AppSettings s);

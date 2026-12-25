@@ -1,5 +1,10 @@
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.RegularExpressions;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.Progress;
+using Afterfall.Domain.World;
 using Afterfall.Services;
 using NUnit.Framework;
 
@@ -22,6 +27,9 @@ namespace Afterfall.Tests
                 case "RMB": return "LT";
                 case "Esc": return "B";
                 case "W/S": return "RT/LT";
+                case "M": return "View";
+                case "G": return "LB + X";
+                case "1 to 8": return "D-pad left / D-pad right";
                 default: return null;
             }
         }
@@ -36,6 +44,10 @@ namespace Afterfall.Tests
         [TestCase("Select another structure (RMB to cancel).", "Select another structure (LT to cancel).")]
         [TestCase("keep holding F; about 40% to work", "keep holding D-pad down; about 40% to work")]
         [TestCase("Close (Esc)", "Close (B)")]
+        [TestCase("Your house is marked on the map [M].", "Your house is marked on the map [View].")]
+        [TestCase("[G] lists everything within reach.", "[LB + X] lists everything within reach.")]
+        [TestCase("Pick it with [1 to 8].", "Pick it with [D-pad left / D-pad right].")]
+        [TestCase("Click. The Pistol is empty: reload [R].", "Click. The Pistol is empty: reload [RB].")]
         public void Hints_NameTheButtonsInUse(string written, string shown) => Assert.AreEqual(shown, ControlHints.Translate(written, Pad));
 
         [TestCase("[Generator running]")]
@@ -47,6 +59,64 @@ namespace Afterfall.Tests
         [TestCase("an open [ bracket")]
         [TestCase("")]
         public void Hints_LeaveOtherWordsAlone(string written) => Assert.AreSame(written, ControlHints.Translate(written, Pad));
+
+        /// <summary>The default keys that hints may name: the ones <c>GameInput.NameOf</c> knows.</summary>
+        private static readonly string[] Known =
+        {
+            "A/D", "B", "C", "E", "Esc", "F", "F1", "F3", "F5", "F6", "F7", "F9", "G", "I", "J", "K", "L", "LB", "LMB", "M", "Q", "R", "RMB",
+            "S", "Shift", "Space", "Tab", "V", "W", "W/S", "WASD", "X", "1 to 8"
+        };
+
+        /// <summary>A key that is still named after every known one was replaced: "(I)", "(F4)", "[P]", "G lists", "hold U".</summary>
+        private static readonly Regex LeftOver = new Regex(@"\((?:[A-Z]|F\d{1,2})\)|\[[^\]]*\]|\bF\d{1,2}\b|(?<![\w'’.&-])[B-HJ-Z](?![\w'’.&-])", RegexOptions.CultureInvariant);
+
+        private static IEnumerable<(string Where, string Text)> Guidance()
+        {
+            foreach (ObjectiveDefinition o in TestSupport.Content.Objectives.Values)
+            {
+                yield return ("objective " + o.Id, o.Text);
+                yield return ("objective " + o.Id, o.Teach);
+            }
+            yield return ("the guide in the main menu", HelpGuide.Text(null));
+            WorldState valley = TestSupport.BareWorld(5);
+            yield return ("the guide in the valley", HelpGuide.Text(new GameSession(TestSupport.Content, valley)));
+            valley.Home = new StartingHome { Name = "Your house" };
+            yield return ("the guide with a home", HelpGuide.Text(new GameSession(TestSupport.Content, valley)));
+        }
+
+        /// <summary>The journal and the guide are read with a pad in hand too: a key written so that it is not recognised stays the wrong button.</summary>
+        [Test]
+        public void TheJournalAndTheGuide_NameKeysThatFollowTheDevice()
+        {
+            int named = 0;
+            foreach ((string where, string text) in Guidance())
+            {
+                string shown = ControlHints.Translate(text, key =>
+                {
+                    if (System.Array.IndexOf(Known, key) < 0) return null;
+                    named++;
+                    return "button";
+                }).Replace("[button]", "button").Replace("[Hold button]", "button");
+                Match left = LeftOver.Match(shown);
+                Assert.IsFalse(left.Success, $"{where}: “{left.Value}” is not a key the game replaces, in “{shown}”.");
+            }
+            Assert.Greater(named, 25);
+        }
+
+        [Test]
+        public void DescriptionsOfItemsAndBuildings_NameOnlyKnownKeys()
+        {
+            var asked = new HashSet<string>();
+            string Ask(string key)
+            {
+                asked.Add(key);
+                return "button";
+            }
+            foreach (BuildingDefinition b in TestSupport.Content.Buildings.Values) ControlHints.Translate(b.Description, Ask);
+            foreach (ItemDefinition d in TestSupport.Content.Items.All) ControlHints.Translate(d.Description, Ask);
+            CollectionAssert.IsSubsetOf(asked, Known);
+            CollectionAssert.Contains(asked, "X", "What can be packed up says how.");
+        }
 
         // ------------------------------------------------------------------ bindings
 
