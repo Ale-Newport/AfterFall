@@ -42,6 +42,9 @@ namespace Afterfall.Presentation
 
         public static float CloudDrift = 1f;
 
+        /// <summary>How many stops the eye has opened in a dark room (or closed under bright lamps); see <see cref="RoomLighting"/>.</summary>
+        public static float Adaptation;
+
         private ReflectionProbe _probe;
         private float _probeElevation = float.NaN, _probeCover;
         private int _capture = -1;
@@ -154,7 +157,7 @@ namespace Afterfall.Presentation
 
             if (_gradeProfile != null)
             {
-                _exposure?.Invoke(look.Exposure);
+                _exposure?.Invoke(look.Exposure + Adaptation);
                 _contrast?.Invoke(look.Contrast);
                 _saturation?.Invoke(look.Saturation);
                 _temperature?.Invoke(look.Temperature);

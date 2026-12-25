@@ -65,6 +65,9 @@ namespace Afterfall.Presentation
 
         private static float LampCode(int hours) => hours == 0 ? CityLights.Dead : hours == 1 ? CityLights.Evening : hours == 3 ? CityLights.ShopHours : 0.85f;
 
+        /// <summary>The code of the lamps inside (<see cref="CityLights.LampStrength"/>): they go out with the sign.</summary>
+        internal static float InsideLamps(StreetFront front, int style) => LampCode(Hours(front, style));
+
         private static float GlassCode(StreetFront front, int hours)
         {
             int trade = front.Trade == GroundTrade.Cafe ? 1 : front.Trade == GroundTrade.Pub ? 2 : front.Trade == GroundTrade.Lobby ? 3 : front.Trade == GroundTrade.Market ? 4 : 0;

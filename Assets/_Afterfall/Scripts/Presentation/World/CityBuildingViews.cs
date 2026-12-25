@@ -103,6 +103,19 @@ namespace Afterfall.Presentation
             return null;
         }
 
+        /// <summary>The buildings near the survivor with the storeys that stand, for the light in their rooms.</summary>
+        internal void Lit(List<RoomLighting.Candidate> near, float reach)
+        {
+            Vector3 me = _gc.Player.transform.position.ToWorld();
+            foreach (Entry e in _entries.Values)
+            {
+                if (e.Placed == null || e.Leaving || (e.Floors.Count == 0 && e.Building < 0)) continue;
+                float distance = Distance(me, e.Block);
+                if (distance > reach) continue;
+                near.Add(new RoomLighting.Candidate { Placed = e.Placed, From = e.WantFrom, To = Mathf.Min(e.WantTo, e.WantFrom + 2), Distance = distance });
+            }
+        }
+
         private void Update()
         {
             if (_gc == null || !_gc.Running || _gc.Player == null) return;

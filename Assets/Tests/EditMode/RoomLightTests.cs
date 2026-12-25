@@ -1,0 +1,96 @@
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Domain.World;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>The light in rooms, worked out from a building's plan (<see cref="RoomLight"/>).</summary>
+    public class RoomLightTests
+    {
+        // Two rooms side by side, 10 by 6 m in all: a window on the left's outer wall, a doorway between them.
+        private static BuildingPlan TwoRooms(bool doorway)
+        {
+            var p = new BuildingPlan { Id = "test", Width = 10f, Depth = 6f, Floors = 1 };
+            p.Rooms.Add(new PlanRoom { Name = "bright", X0 = -4.7f, X1 = -0.1f, Z0 = -2.7f, Z1 = 2.7f });
+            p.Rooms.Add(new PlanRoom { Name = "dark", X0 = 0.1f, X1 = 4.7f, Z0 = -2.7f, Z1 = 2.7f });
+            var outer = new PlanWall { X0 = -4.85f, X1 = -4.85f, Z0 = -3f, Z1 = 3f, Thickness = 0.3f, Exterior = true };
+            outer.Openings.Add(new PlanOpening { Kind = PlanOpeningKind.Window, Center = 3f, Width = 1.6f, Bottom = 0.9f, Top = 2.3f });
+            p.Walls.Add(outer);
+            var middle = new PlanWall { X0 = 0f, X1 = 0f, Z0 = -3f, Z1 = 3f, Thickness = 0.15f };
+            if (doorway) middle.Openings.Add(new PlanOpening { Kind = PlanOpeningKind.Door, Center = 3f, Width = 1.6f, Bottom = 0f, Top = 2.3f });
+            p.Walls.Add(middle);
+            return p;
+        }
+
+        private static float At(RoomLightMap m, float x, float z) => m.At(x, z, out _, out _);
+
+        [Test]
+        public void DaylightFallsOffFromTheWindow()
+        {
+            RoomLightMap m = RoomLight.Daylight(TwoRooms(false), 0);
+            float near = At(m, -4f, 0f), middle = At(m, -2.4f, 0f), far = At(m, -0.5f, 0f);
+            Assert.That(near, Is.GreaterThan(middle * 1.5f));
+            Assert.That(middle, Is.GreaterThan(far * 1.3f));
+            Assert.That(far, Is.GreaterThan(0.05f), "the far wall of a room with a window is not black");
+            m.At(-2.4f, 0f, out float towardsX, out float towardsZ);
+            Assert.That(towardsX, Is.LessThan(-0.3f), "it comes from the window");
+            Assert.That(towardsZ, Is.EqualTo(0f).Within(0.1f));
+        }
+
+        [Test]
+        public void WallsKeepLightInAndDoorwaysLetSomeThrough()
+        {
+            float shut = At(RoomLight.Daylight(TwoRooms(false), 0), 1.5f, 0f), open = At(RoomLight.Daylight(TwoRooms(true), 0), 1.5f, 0f);
+            Assert.That(open, Is.GreaterThan(shut * 1.5f));
+            // Hard against the wall the dark room stays as dark as in its middle.
+            RoomLightMap m = RoomLight.Daylight(TwoRooms(false), 0);
+            Assert.That(At(m, 0.3f, 2f), Is.EqualTo(At(m, 2.5f, 2f)).Within(0.03f));
+            Assert.That(shut, Is.GreaterThan(0f), "nobody walks in the pitch dark");
+        }
+
+        [Test]
+        public void ALampLightsItsRoomOnly()
+        {
+            BuildingPlan p = TwoRooms(false);
+            List<RoomLamp> lamps = RoomLight.Lamps(p, 0);
+            Assert.That(lamps.Select(l => l.Room.Name), Is.EquivalentTo(new[] { "bright", "dark" }));
+            RoomLightMap m = RoomLight.Lamplight(p, 0, lamps, lamps.Select(l => l.Room.Name == "dark" ? 1f : 0f).ToArray(), new[] { 1f, 1f });
+            Assert.That(At(m, 2.4f, 0f), Is.GreaterThan(0.5f));
+            Assert.That(At(m, 4.2f, 2.2f), Is.LessThan(At(m, 2.4f, 0f)));
+            Assert.That(At(m, -2.4f, 0f), Is.LessThan(0.01f));
+            m.At(2.4f, 0f, out _, out _, out float warmth);
+            Assert.That(warmth, Is.EqualTo(1f).Within(0.02f));
+            Assert.That(RoomLight.Lamplight(p, 0, lamps, new float[2], new float[2]).Data.Where((b, i) => i % 4 == 0).Max(), Is.Zero, "no lamp burns");
+        }
+
+        [Test]
+        public void EveryKindOfBuildingHasItsLight()
+        {
+            foreach (string id in new[] { BuildingPlans.MillbrookApartmentsId, BuildingPlans.EastgateApartmentsId })
+            {
+                BuildingPlan p = BuildingPlans.Get(id);
+                for (int f = 0; f < p.Floors; f++)
+                {
+                    RoomLightMap m = RoomLight.Daylight(p, f);
+                    CollectionAssert.AreEqual(m.Data, RoomLight.Daylight(p, f).Data, "the same plan is lit alike");
+                    foreach (PlanWall w in p.Walls.Where(w => w.Floor == f && w.Exterior))
+                        foreach (PlanOpening o in w.Openings.Where(o => o.Kind == PlanOpeningKind.Window))
+                        {
+                            BuildingPlanValidator.OpeningCentre(w, o, out float x, out float z);
+                            float inX = w.AlongX ? 0f : -System.Math.Sign(w.X0), inZ = w.AlongX ? -System.Math.Sign(w.Z0) : 0f;
+                            Assert.That(At(m, x + inX, z + inZ), Is.GreaterThan(0.3f), $"{id} floor {f}: light at the window {x:0.0}, {z:0.0}");
+                        }
+                    List<RoomLamp> lamps = RoomLight.Lamps(p, f);
+                    foreach (RoomLamp l in lamps)
+                    {
+                        Assert.That(p.RoomAt(f, l.X, l.Z), Is.SameAs(l.Room), $"{id} floor {f}: a lamp hangs in its room");
+                        Assert.That(p.Holes.Any(h => h.Floor == f + 1 && l.X > System.Math.Min(h.X0, h.X1) && l.X < System.Math.Max(h.X0, h.X1) && l.Z > System.Math.Min(h.Z0, h.Z1) && l.Z < System.Math.Max(h.Z0, h.Z1)), Is.False, "no lamp hangs in a stairwell's opening");
+                    }
+                    foreach (PlanRoom r in p.Rooms.Where(r => r.Floor == f && System.Math.Min(System.Math.Abs(r.X1 - r.X0), System.Math.Abs(r.Z1 - r.Z0)) > 2f && !p.Holes.Any(h => h.Floor == f + 1)))
+                        Assert.That(lamps.Any(l => l.Room == r), Is.True, $"{id} floor {f}: {r.Name} has a lamp");
+                }
+            }
+        }
+    }
+}

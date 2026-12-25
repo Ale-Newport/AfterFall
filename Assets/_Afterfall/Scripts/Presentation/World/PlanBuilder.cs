@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     /// parapet, floor finishes per room and the furniture decoration. Doors, containers and
     /// furniture with a use are structures placed from the same plan, so walls and doorways agree.
     /// </summary>
-    internal static class PlanBuilder
+    internal static partial class PlanBuilder
     {
         private const float Bevel = 0.01f;
 
@@ -249,7 +249,7 @@ namespace Afterfall.Presentation
         private static M DisplayGlass => new M(Surface.Plain, Color.white, look: CityLook.Display);
         private static M LitSigns => new M(Surface.Plain, Color.white, look: CityLook.Lamp);
 
-        private static bool Offices(BuildingPlan p) => Facades.Office(p.Id.StartsWith("cb|city_tower|", StringComparison.Ordinal) ? "city_tower" : "", p.Use);
+        internal static bool Offices(BuildingPlan p) => Facades.Office(p.Id.StartsWith("cb|city_tower|", StringComparison.Ordinal) ? "city_tower" : "", p.Use);
 
         // Painted heads and shutters round the windows of the front (OpeningTrim, and the shader on unbuilt floors).
         private static bool Dressed(BuildingPlan p) => FacadeWalls(p) && p.InteriorRevision == 3 && (p.Use == Programme.Standard || p.Use == Programme.Flats);
@@ -538,6 +538,7 @@ namespace Afterfall.Presentation
                         (f.DefId == "loot_sink" && f.LootTable == "bathroom"))
                         HomeDetails(kit, p, f.DefId, f.Floor, f.X, f.Z, f.Yaw);
                 }
+            CeilingLamps(kit, p, only);
             for (int i = 0; i < p.Decor.Count; i++)
                 if ((only < 0 || p.Decor[i].Floor == only) && (gone == null || !gone.Contains(i))) Decor(kit, p, p.Decor[i]);
         }
@@ -1337,13 +1338,13 @@ namespace Afterfall.Presentation
                             Round(Steel, Vector3.up * (ceiling - .054f), .054f, .074f, .09f);
                             Round(FabricOf(d.Variant + 2), Vector3.up * 2.055f, .22f, .26f,
                                 d.Variant % 2 == 0 ? .1f : .225f);
-                            Round(Porcelain, Vector3.up * 2.047f, .018f, .246f, .258f);
+                            Round(LampGlass, Vector3.up * 2.047f, .018f, .246f, .258f);
                             Round(Steel, Vector3.up * 2.268f, .064f, .052f, .043f);
                         }
                         else
                         {
                             Box(FabricOf(d.Variant + 2), new Vector3(0, 2.17f, 0), new Vector3(.43f, .23f, .43f), .035f);
-                            Box(Porcelain, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
+                            Box(LampGlass, new Vector3(0, 2.055f, 0), new Vector3(.39f, .024f, .39f), .01f);
                         }
                     }
                     if (d.Kind == "dining" && p.InteriorRevision == 3)

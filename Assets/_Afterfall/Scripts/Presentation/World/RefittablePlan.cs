@@ -27,6 +27,20 @@ namespace Afterfall.Presentation
             foreach (Transform child in building.transform) view._made.Add(child.gameObject);
         }
 
+        private PlacedPlan _placed;
+
+        /// <summary>The buildings near a place, for the light in their rooms.</summary>
+        internal static void Lit(List<RoomLighting.Candidate> near, Vector3 at, float reach)
+        {
+            foreach (RefittablePlan b in Standing)
+            {
+                float distance = Vector3.Distance(at, b.transform.position) - Mathf.Max(b._plan.Width, b._plan.Depth) * 0.5f;
+                if (distance > reach) continue;
+                if (b._placed == null) b._placed = new PlacedPlan { Plan = b._plan, Origin = b.transform.position.ToSim(), Yaw = b.transform.eulerAngles.y };
+                near.Add(new RoomLighting.Candidate { Placed = b._placed, From = 0, To = Mathf.Min(2, b._plan.Floors - 1), Distance = distance });
+            }
+        }
+
         private void OnEnable() => Standing.Add(this);
 
         private void OnDisable()

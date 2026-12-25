@@ -51,6 +51,7 @@ namespace Afterfall.Presentation
         private void Update()
         {
             if (_gc?.Session == null) return;
+            if (_gc.Player != null) RoomLighting.Update(_gc, Time.deltaTime);
             SimulationClock clock = _gc.Session.World.Clock;
             Camera cam = _gc.CameraRig != null ? _gc.CameraRig.Camera : null;
             Afterfall.Domain.Weather.WeatherReadout w = _gc.Session.WeatherNow;
