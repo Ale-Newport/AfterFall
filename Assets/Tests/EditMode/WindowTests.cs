@@ -1,0 +1,644 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
+using Afterfall.Domain.World;
+using Afterfall.Persistence;
+using Afterfall.Services;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>Windows: naming them, opening, breaking, boarding and climbing through, and the infected that come in by them.</summary>
+    public class WindowTests
+    {
+        private const int Seed = 20261107;
+
+        /// <summary>A coast game whose survivor stands in their own house, with its plan in the layout, nobody about and nothing in their way.</summary>
+        private static GameSession AtHome(out PlacedPlan house)
+        {
+            GameSettings settings = GameSettings.FromPreset(DifficultyPreset.Survival);
+            settings.WorldVersion = 3;
+            settings.BasinContent = GameSettings.HillsideContent;
+            GameSession g = NewGameFactory.Create(TestSupport.Content, Seed, settings);
+            house = BuildingPlans.LocateCityBlock(g.World.Layout, g.World.Home.Plan);
+            g.City.Activate(house);
+            Alone(g);
+            return g;
+        }
+
+        private static void Alone(GameSession g)
+        {
+            g.Threats.SpawningEnabled = false;
+            g.World.Zombies.Clear();
+        }
+
+        private static WorldState Reload(WorldState w)
+        {
+            var warnings = new List<string>();
+            WorldState loaded = SaveSerializer.Deserialize(SaveSerializer.Serialize(w, "windows", 1), TestSupport.Content, warnings);
+            Assert.IsEmpty(warnings);
+            Assert.IsEmpty(SaveValidator.Validate(loaded));
+            return loaded;
+        }
+
+        /// <summary>A window of the ground floor that a body gets through, with the room or the dress asked for.</summary>
+        private static WindowSite Site(GameSession g, PlacedPlan house, Func<PlanWindow, bool> want = null)
+        {
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0))
+            {
+                var site = new WindowSite(house, w);
+                if (!w.Fixed && (want == null || want(w)) && g.Windows.TryWay(site, true, g.Windows.Ground, out _, out _, out _)) return site;
+            }
+            Assert.Fail("No such window in " + house.Plan.Id);
+            return default;
+        }
+
+        private static void Stand(GameSession g, WindowSite site, bool inside, float away = 0.9f)
+        {
+            Vec3 at = site.At(0f, 0f, (site.Window.Wall.Thickness * 0.5f + away) * (inside ? -1f : 1f));
+            if (!inside) at.Y = g.World.Layout.HeightAt(at.X, at.Z);
+            g.Player.Position = at;
+        }
+
+        private static OpResult Keep(Func<OpResult> step, GameSession g, int most = 100)
+        {
+            OpResult r = OpResult.Fail("none", "");
+            for (int i = 0; i < most; i++)
+            {
+                r = step();
+                if (!r.Ok || r.Message.Length > 0) return r;
+                g.World.Clock.Advance(0.2);
+                g.Player.Vitals.Stamina = g.Player.Vitals.MaxStamina;
+            }
+            return r;
+        }
+
+        private static OpResult Smash(GameSession g, string key)
+        {
+            g.Player.Vitals.Stamina = g.Player.Vitals.MaxStamina;
+            g.Player.NextActionTime = 0;
+            return g.StrikeWindow(key);
+        }
+
+        private static void Give(GameSession g, string item, int n) => Assert.IsTrue(g.Player.Inventory.TryAdd(item, n), item);
+
+        private static bool Heard(GameSession g, float radius) => g.Zombies.Noise.Events.Any(n => Math.Abs(n.Radius - radius) < 0.01f);
+
+        /// <summary>
+        /// The house as the infected meet it: they see in through its windows but not through its walls, reach nobody through a
+        /// pane or planks, and walk straight on until a wall holds them up.
+        /// </summary>
+        private sealed class HouseAdapter : IZombieWorldAdapter, IReachAdapter
+        {
+            private readonly GameSession _g;
+            private readonly PlacedPlan _house;
+            private readonly DirectZombieAdapter _direct = new DirectZombieAdapter();
+
+            public HouseAdapter(GameSession g, PlacedPlan house)
+            {
+                _g = g;
+                _house = house;
+            }
+
+            public bool HasLineOfSight(ZombieState z, Vec3 target) => Clear(z.Position, target, 1.6f, 1.3f, w => true);
+            public bool CanReach(ZombieState z, Vec3 target) => Clear(z.Position, target, 1.6f, 1.3f, w => WindowRules.Passable(_g.World.WindowAt(w.Key)));
+            public ZombieNavStatus GetNavStatus(ZombieState z) => new ZombieNavStatus { ReachedDestination = _direct.GetNavStatus(z).ReachedDestination };
+
+            public void Apply(ZombieState z, ZombieArchetype a, ZombieDecision d, float dt)
+            {
+                Vec3 before = z.Position;
+                _direct.Apply(z, a, d, dt);
+                if (Clear(before, z.Position, 0.5f, 0.5f, w => false)) return;
+                z.Position = before;
+            }
+
+            private bool Clear(Vec3 from, Vec3 to, float fromUp, float toUp, Func<PlanWindow, bool> passes)
+            {
+                _house.ToPlan(from, out float x0, out float z0, out _);
+                _house.ToPlan(to, out float x1, out float z1, out _);
+                float y0 = from.Y + fromUp - _house.Origin.Y - _house.Plan.GroundFloorY, y1 = to.Y + toUp - _house.Origin.Y - _house.Plan.GroundFloorY;
+                foreach (PlanWall w in _house.Plan.Walls)
+                {
+                    if (w.Floor != 0 || !w.Exterior) continue;
+                    float a = w.AlongX ? z0 - w.Z0 : x0 - w.X0, b = w.AlongX ? z1 - w.Z0 : x1 - w.X0;
+                    if (a * b > 0f || Math.Abs(a - b) < 1e-5f) continue;
+                    float t = a / (a - b), u = w.AlongX ? x0 + (x1 - x0) * t - Math.Min(w.X0, w.X1) : z0 + (z1 - z0) * t - Math.Min(w.Z0, w.Z1), y = y0 + (y1 - y0) * t;
+                    if (u < 0f || u > w.Length) continue;
+                    PlanOpening o = w.Openings.Find(x => x.Kind == PlanOpeningKind.Window && Math.Abs(u - x.Center) < x.Width * 0.5f && y > x.Bottom && y < x.Top);
+                    if (o == null || !passes(PlanWindows.Of(_house.Plan, w, o))) return false;
+                }
+                return true;
+            }
+        }
+
+        private static ZombieState Hunter(GameSession g, PlacedPlan house, WindowSite site, float away = 2.2f)
+        {
+            g.Zombies.Adapter = new HouseAdapter(g, house);
+            g.World.Settings.Nerves = false;
+            Vec3 at = site.At(0f, 0f, site.Window.Wall.Thickness * 0.5f + away);
+            at.Y = g.World.Layout.HeightAt(at.X, at.Z);
+            ZombieState z = g.Zombies.Spawn(at, "wanderer", new DeterministicRandom(7));
+            Vec3 to = site.Middle - at;
+            z.Yaw = (float)(Math.Atan2(to.X, to.Z) * 180.0 / Math.PI);
+            return z;
+        }
+
+        private static void Think(GameSession g, double seconds, Func<bool> until = null)
+        {
+            for (double t = 0; t < seconds && (until == null || !until()); t += 0.1)
+            {
+                g.World.Clock.Advance(0.1);
+                g.Zombies.Tick(0.1);
+            }
+        }
+
+        // ------------------------------------------------------------------ names
+
+        private static List<BuildingPlan> SomeOfEachKind()
+        {
+            var plans = new List<BuildingPlan> { BuildingPlans.MillbrookApartments(), BuildingPlans.Get(BuildingPlans.CityPlanId(BuildingPlans.SupermarketKind, "test", "Test Supermarket", 1)) };
+            for (int floors = 3; floors <= 6; floors++) plans.Add(BuildingPlans.Get(BuildingPlans.CityPlanId(BuildingPlans.FlatsKind, "test" + floors, "Test Flats", floors)));
+            foreach (bool coast in new[] { false, true })
+            {
+                WorldLayout l = coast ? WorldGenerator.Generate(Seed, 3, WorldGenerator.CurrentBasinParcelRevision, coast: true, northbridge: true, hillside: true) : WorldGenerator.Generate(Seed, 3);
+                int cx = WorldLayout.ChunkOf(l.PlayerSpawn.X), cz = WorldLayout.ChunkOf(l.PlayerSpawn.Z);
+                foreach ((int x, int z) in coast ? new[] { (cx, cz), (cx + 1, cz), (cx, cz + 1) } : new[] { (78, 59), (65, 66), (60, 58) })
+                {
+                    ChunkContent c = l.EnsureChunk(x, z);
+                    plans.AddRange(c.Plans.Select(p => p.Plan));
+                    plans.AddRange(c.Blocks.Select(BuildingPlans.PlaceCityBlock).Where(p => p != null).Select(p => p.Plan));
+                }
+            }
+            return plans.GroupBy(p => p.Id).Select(p => p.First()).ToList();
+        }
+
+        [Test]
+        public void EveryWindowHasANameOfItsOwn_WhateverOrderThePlanListsItsWallsIn()
+        {
+            int windows = 0, dressed = 0;
+            foreach (BuildingPlan plan in SomeOfEachKind())
+            {
+                List<PlanWindow> all = Enumerable.Range(0, plan.Floors).SelectMany(f => PlanWindows.On(plan, f)).ToList();
+                windows += all.Count;
+                dressed += all.Count(w => w.Dress != WindowDress.None);
+                Assert.AreEqual(plan.Walls.Where(w => w.Exterior).Sum(w => w.Openings.Count(o => o.Kind == PlanOpeningKind.Window)), all.Count, plan.Id);
+                Assert.AreEqual(all.Count, all.Select(w => w.Key).Distinct().Count(), plan.Id);
+                foreach (PlanWindow w in all)
+                {
+                    Assert.IsTrue(PlanWindows.TryKey(w.Key, out string id, out int floor), w.Key);
+                    Assert.AreEqual(plan.Id, id);
+                    Assert.AreEqual(w.Floor, floor);
+                    Assert.AreSame(w, PlanWindows.Find(plan, w.Key));
+                    Assert.AreEqual(plan.Id, AlarmRules.BuildingOf(w.Key));
+                    if (!plan.DomesticRevision) Assert.AreEqual(WindowDress.None, w.Dress);
+                }
+                BuildingPlan again = BuildingPlans.Get(plan.Id);
+                if (ReferenceEquals(again, plan) || all.Any(w => w.Key.Contains(".2"))) continue;
+                again.Walls.Reverse();
+                foreach (PlanWall w in again.Walls) w.Openings.Reverse();
+                CollectionAssert.AreEquivalent(all.Select(w => w.Key), Enumerable.Range(0, plan.Floors).SelectMany(f => PlanWindows.On(again, f)).Select(w => w.Key));
+            }
+            Assert.Greater(windows, 1000);
+            Assert.Greater(dressed, 100);
+        }
+
+        [Test]
+        public void ABodyLandsInTheRoomBehindMostWindows_ClearOfWhatStandsThere()
+        {
+            WorldState world = TestSupport.BareWorld();
+            var map = new WindowMap(world, TestSupport.Content);
+            int through = 0, all = 0;
+            var reasons = new HashSet<string>();
+            foreach (BuildingPlan plan in SomeOfEachKind())
+            {
+                var placed = new PlacedPlan { Plan = plan, Origin = new Vec3(500f, 10f, 700f), Yaw = 30f };
+                foreach (PlanWindow w in PlanWindows.On(plan, 0))
+                {
+                    var site = new WindowSite(placed, w);
+                    all++;
+                    if (!map.TryWay(site, true, p => placed.Origin.Y, out Vec3 from, out Vec3 to, out string problem))
+                    {
+                        reasons.Add(problem);
+                        Assert.IsNotEmpty(problem);
+                        continue;
+                    }
+                    through++;
+                    Assert.Greater(site.Outward(from), 0f);
+                    Assert.Less(site.Outward(to), 0f);
+                    placed.ToPlan(to, out float x, out float z, out int floor);
+                    PlanRoom room = plan.RoomAt(0, x, z);
+                    Assert.IsNotNull(room, w.Key);
+                    Assert.AreEqual(0, floor);
+                    foreach (PlanDecor d in plan.Decor.Where(d => d.Floor == 0 && d.TryBody(out _)))
+                    {
+                        d.TryBody(out Vec3 size);
+                        Vec3 local = WorldGenerator.Rotate(new Vec3(x - d.X, 0f, z - d.Z), -d.Yaw);
+                        Assert.IsFalse(Math.Abs(local.X) < size.X * 0.5f + 0.2f && Math.Abs(local.Z) < size.Z * 0.5f + 0.2f, $"{w.Key} lands in a {d.Kind}");
+                    }
+                }
+            }
+            TestContext.WriteLine($"{through} of {all} ground-floor windows can be climbed through; the others: {string.Join(" / ", reasons)}");
+            Assert.Greater(through, all * 0.75f);
+        }
+
+        // ------------------------------------------------------------------ the survivor
+
+        [Test]
+        public void OpeningAWindow_IsQuietButALatchKeepsStrangersOut()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            int latched = 0, all = 0;
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0))
+            {
+                if (w.Fixed) continue;
+                var site = new WindowSite(house, w);
+                Stand(g, site, false);
+                bool locked = WindowRules.Latched(g.World.Seed, w, null);
+                OpResult r = g.OpenWindow(w.Key);
+                Assert.AreEqual(!locked, r.Ok, r.Message);
+                if (locked)
+                {
+                    StringAssert.Contains("latched", r.Message);
+                    latched++;
+                }
+                all++;
+                Stand(g, site, true);
+                if (locked) Assert.IsTrue(g.OpenWindow(w.Key).Ok, "From inside a latch is no matter.");
+                Assert.IsFalse(Heard(g, WindowRules.BreakNoise));
+                Assert.IsTrue(g.World.WindowAt(w.Key).Open);
+                Assert.IsTrue(g.CloseWindow(w.Key).Ok);
+                Stand(g, site, false);
+                Assert.AreEqual("latched", g.OpenWindow(w.Key).Code, "Shut from inside it is latched.");
+            }
+            Assert.Greater(all, 2);
+            Assert.Less(latched, all);
+            var plan = new PlanWindow { Opening = new PlanOpening { Width = 1.6f, Bottom = 0.9f, Top = 2.3f } };
+            int share = 0;
+            for (int i = 0; i < 1000; i++)
+            {
+                plan.Key = "x:window:0:n" + i;
+                if (WindowRules.Latched(1, plan, null)) share++;
+            }
+            Assert.That(share, Is.InRange(250, 350));
+        }
+
+        [Test]
+        public void BreakingAWindow_IsLoudAndCutsABareHand_AndTheSplintersCutAClimber()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Stand(g, site, false);
+            Assert.AreEqual("shut", g.CanClimb(site.Key, out _, out _).Code);
+            Assert.AreEqual("clear", g.ClearWindow(site.Key, 0.2).Code);
+            int cuts = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                g.World.Windows.Clear();
+                g.Player.Vitals.Wounds.Clear();
+                Assert.IsTrue(Smash(g, site.Key).Ok);
+                cuts += g.Player.Vitals.Wounds.Count(w => w.Kind == WoundKind.Shard);
+                g.Player.Vitals.Health = g.Player.Vitals.MaxHealth;
+            }
+            Assert.That(cuts, Is.InRange(100, 180), "About a third of bare-handed blows.");
+            Assert.IsTrue(Heard(g, WindowRules.BreakNoise));
+            Give(g, "hammer", 1);
+            for (int i = 0; i < 60; i++)
+            {
+                g.World.Windows.Clear();
+                g.Player.Vitals.Wounds.Clear();
+                Assert.IsTrue(Smash(g, site.Key).Ok);
+                Assert.IsEmpty(g.Player.Vitals.Wounds, "A hammer keeps the hand out of it.");
+            }
+            int climbs = 0;
+            for (int i = 0; i < 400; i++)
+            {
+                g.Player.Vitals.Wounds.Clear();
+                g.Player.Vitals.Stamina = 100f;
+                g.ClimbedThrough(site.Key);
+                climbs += g.Player.Vitals.Wounds.Count;
+            }
+            Assert.That(climbs, Is.InRange(65, 135), "About a quarter of the climbs over splinters.");
+            Assert.IsTrue(g.CanClimb(site.Key, out Vec3 from, out Vec3 to).Ok);
+            Assert.Greater(site.Outward(from), 0f);
+            Assert.Less(site.Outward(to), 0f);
+            OpResult cleared = Keep(() => g.ClearWindow(site.Key, 0.2), g);
+            Assert.IsTrue(cleared.Ok, cleared.Message);
+            Assert.IsTrue(g.World.WindowAt(site.Key).Cleared);
+            g.Player.Vitals.Wounds.Clear();
+            for (int i = 0; i < 100; i++) g.ClimbedThrough(site.Key);
+            Assert.IsEmpty(g.Player.Vitals.Wounds);
+        }
+
+        [Test]
+        public void PlanksGoUpAndComeDown_AsOnADoor()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Stand(g, site, true);
+            StringAssert.Contains("plank", g.BoardWindow(site.Key, 0.2).Message);
+            Give(g, DismantleRules.PlankItem, 6);
+            Give(g, DismantleRules.NailItem, 12);
+            Assert.AreEqual("tool_required", g.BoardWindow(site.Key, 0.2).Code);
+            Give(g, "hammer", 1);
+            Assert.IsTrue(g.OpenWindow(site.Key).Ok);
+            StringAssert.Contains("Close", g.BoardWindow(site.Key, 0.2).Message);
+            Assert.IsTrue(g.CloseWindow(site.Key).Ok);
+            for (int i = 1; i <= PlankRules.MaxPlanks; i++)
+            {
+                OpResult r = Keep(() => g.BoardWindow(site.Key, 0.2), g);
+                Assert.IsTrue(r.Ok, r.Message);
+                Assert.AreEqual(i, WindowRules.Planks(g.World.WindowAt(site.Key)));
+            }
+            Assert.AreEqual(2, g.Player.Inventory.Available(DismantleRules.PlankItem));
+            Assert.AreEqual(4, g.Player.Inventory.Available(DismantleRules.NailItem));
+            Assert.IsFalse(Keep(() => g.BoardWindow(site.Key, 0.2), g).Ok, "No room for a fifth.");
+            Assert.AreEqual("boarded", g.CanClimb(site.Key, out _, out _).Code);
+            Assert.AreEqual("boarded", g.OpenWindow(site.Key).Code);
+            Assert.AreEqual("tool_required", Smash(g, site.Key).Code);
+            OpResult off = Keep(() => g.UnboardWindow(site.Key, 0.2), g);
+            Assert.IsTrue(off.Ok, off.Message);
+            Assert.AreEqual(4, g.Player.Inventory.Available(DismantleRules.PlankItem));
+            Assert.AreEqual(8, g.Player.Inventory.Available(DismantleRules.NailItem));
+            Assert.AreEqual(0, WindowRules.Planks(g.World.WindowAt(site.Key)));
+        }
+
+        [Test]
+        public void UpstairsNobodyClimbsOut_UnlessSomethingStandsUnderTheWindow()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = default;
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 1))
+            {
+                var s = new WindowSite(house, w);
+                if (!w.Fixed && g.Windows.TryWay(s, false, p => house.Origin.Y + house.Plan.FloorY(1), out _, out _, out _)) site = s;
+            }
+            Assert.IsTrue(site.Valid);
+            Stand(g, site, true);
+            Assert.IsTrue(g.OpenWindow(site.Key).Ok);
+            OpResult r = g.CanClimb(site.Key, out _, out _);
+            Assert.IsFalse(r.Ok);
+            StringAssert.Contains("down to the ground", r.Message);
+            // A truck, a stack of crates: whatever the game finds under the window.
+            g.Footing = at => site.SillY - 1.2f;
+            Assert.IsTrue(g.CanClimb(site.Key, out _, out Vec3 to).Ok);
+            Assert.AreEqual(site.SillY - 1.2f, to.Y, 0.01f);
+        }
+
+        [Test]
+        public void AWindowPutBackAsItWas_IsForgotten()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house, w => w.Dress == WindowDress.Curtains);
+            var seen = new List<WindowChange>();
+            g.Events.Subscribe<WindowChanged>(e => seen.Add(e.Change));
+            Stand(g, site, false);
+            Assert.AreEqual("outside", g.DrawCurtain(site.Key).Code);
+            Stand(g, site, true);
+            Assert.IsEmpty(g.World.Windows);
+            Assert.IsTrue(g.DrawCurtain(site.Key).Ok);
+            Assert.IsTrue(WindowRules.Hides(site.Window, g.World.WindowAt(site.Key)));
+            Assert.AreEqual(1, g.World.Windows.Count);
+            Assert.IsTrue(g.DrawCurtain(site.Key).Ok);
+            Assert.IsEmpty(g.World.Windows);
+            CollectionAssert.AreEqual(new[] { WindowChange.Curtain, WindowChange.Curtain }, seen);
+        }
+
+        [Test]
+        public void AShopWindowBrokenFromOutside_SetsOffItsAlarm()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            g.World.Settings.Outbreak = Domain.Outbreak.OutbreakMode.Off;
+            WindowSite site = Site(g, house);
+            int seed = Enumerable.Range(1, 4000).First(s => AlarmRules.Armed(s, house.Plan.Id, AlarmRules.IsShop(house.Plan, true)));
+            var w = new WorldState(seed, g.World.Settings, new SimulationClock(), new IdAllocator()) { Layout = g.World.Layout, Player = g.Player };
+            var armed = new GameSession(TestSupport.Content, w);
+            armed.City.Activate(house);
+            Stand(armed, site, true);
+            Assert.IsTrue(Smash(armed, site.Key).Ok);
+            Assert.IsEmpty(w.Alarms, "From inside nobody breaks in.");
+            w.Windows.Clear();
+            Stand(armed, site, false);
+            Assert.IsTrue(Smash(armed, site.Key).Ok);
+            Assert.AreEqual(1, w.Alarms.Count);
+            Assert.Less(site.Outward(w.Alarms[0].Position), 0f, "Its panel hangs inside.");
+        }
+
+        // ------------------------------------------------------------------ sight and sound
+
+        [Test]
+        public void CurtainsAndThreePlanksHide_GlassAndTwoPlanksDoNot()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house, w => w.Dress == WindowDress.Curtains);
+            Stand(g, site, true, 1.5f);
+            ZombieState z = Hunter(g, house, site, 4f);
+            Assert.IsTrue(g.Zombies.Sees(z, g.Player.Position), "Glass hides nobody.");
+            g.World.Windows[site.Key] = new WindowState { Drawn = true };
+            Assert.IsFalse(g.Zombies.Sees(z, g.Player.Position));
+            g.World.Windows[site.Key] = new WindowState { Drawn = true, Broken = true };
+            Assert.IsFalse(g.Zombies.Sees(z, g.Player.Position), "A curtain hides behind a broken pane too.");
+            g.World.Windows[site.Key] = new WindowState { PlankHealth = 2 * PlankRules.PlankHealth };
+            Assert.IsTrue(g.Zombies.Sees(z, g.Player.Position));
+            g.World.Windows[site.Key] = new WindowState { PlankHealth = 3 * PlankRules.PlankHealth };
+            Assert.IsFalse(g.Zombies.Sees(z, g.Player.Position));
+        }
+
+        [Test]
+        public void ANoiseCarriesFurtherThroughABrokenWindow()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Stand(g, site, true);
+            Vec3 outside = site.At(0f, 0f, 15f);
+            bool Hears()
+            {
+                g.Zombies.Noise.Expire(1e9);
+                g.EmitNoise(g.Player.Position, 21f, "test");
+                return g.Zombies.Noise.TryHear(outside, 1f, out _);
+            }
+            Assert.IsFalse(Hears());
+            g.World.Windows[site.Key] = new WindowState { Broken = true };
+            Assert.IsTrue(Hears());
+            g.World.Windows[site.Key].PlankHealth = 3 * PlankRules.PlankHealth;
+            Assert.IsFalse(Hears(), "Boards keep it in.");
+        }
+
+        // ------------------------------------------------------------------ the infected
+
+        [Test]
+        public void TheInfectedBreakThePlanksThenTheGlass_AndClimbIn()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            g.World.Windows[site.Key] = new WindowState { PlankHealth = PlankRules.PlankHealth };
+            Stand(g, site, true, 3f);
+            ZombieState z = Hunter(g, house, site);
+            var told = new List<string>();
+            var seen = new List<WindowChange>();
+            g.Events.Subscribe<Notification>(n => told.Add(n.Message));
+            g.Events.Subscribe<WindowChanged>(e => seen.Add(e.Change));
+            Think(g, 5);
+            Assert.AreEqual(site.Key, z.AtWindow, "It is held up at the window and starts on it.");
+            WindowState s = g.World.WindowAt(site.Key);
+            Assert.IsFalse(s.Broken);
+            Think(g, 30, () => s.PlankHealth <= 0f);
+            Assert.LessOrEqual(s.PlankHealth, 0f);
+            Assert.IsFalse(s.Broken, "The planks take the blows first.");
+            Think(g, 30, () => s.Broken);
+            Assert.IsTrue(s.Broken);
+            Assert.Greater(site.Outward(z.Position), 0f, "Still outside.");
+            Think(g, 6, () => z.IsClimbing);
+            Assert.IsTrue(z.IsClimbing);
+            Assert.IsTrue(g.Zombies.SomeoneIn(site.Key));
+            Stand(g, site, true);
+            Assert.AreEqual("blocked", g.CanClimb(site.Key, out _, out _).Code);
+            Stand(g, site, true, 3f);
+            double began = g.Now;
+            Think(g, 6, () => !z.IsClimbing);
+            Assert.AreEqual(WindowRules.InfectedClimbSeconds, g.Now - began, 0.25);
+            Assert.Less(site.Outward(z.Position), 0f, "It is in the room.");
+            Assert.AreEqual("", z.AtWindow);
+            CollectionAssert.Contains(seen, WindowChange.Unboarded);
+            CollectionAssert.Contains(seen, WindowChange.Broken);
+            Assert.IsTrue(told.Any(t => t.Contains("climbing in")), string.Join("\n", told));
+        }
+
+        [Test]
+        public void NobodyIsStruckThroughAPane()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Stand(g, site, true, 0.3f);
+            float health = g.Player.Vitals.Health;
+            ZombieState z = Hunter(g, house, site, 0.5f);
+            Assert.Less(Vec3.Distance(z.Position, g.Player.Position), 1.7f);
+            Think(g, 3);
+            Assert.AreEqual(health, g.Player.Vitals.Health, "Its arms do not go through glass.");
+            Assert.AreEqual(site.Key, z.AtWindow, "It goes for the pane at once.");
+            Think(g, 20, () => WindowRules.Broken(g.World.WindowAt(site.Key)));
+            Assert.IsTrue(WindowRules.Broken(g.World.WindowAt(site.Key)));
+            Think(g, 6, () => g.Player.Vitals.Health < health);
+            Assert.Less(g.Player.Vitals.Health, health, "Through the hole it reaches them.");
+        }
+
+        [Test]
+        public void BehindACurtain_NobodyIsNoticedAndNoWindowBroken()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house, w => w.Dress == WindowDress.Curtains);
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0)) g.World.Windows[w.Key] = new WindowState { Drawn = w.Dress != WindowDress.None, PlankHealth = w.Dress == WindowDress.None ? 400f : 0f };
+            Stand(g, site, true, 0.6f);
+            ZombieState z = Hunter(g, house, site, 1.2f);
+            z.IdleTimer = 1000f;
+            Think(g, 20);
+            Assert.AreEqual(ZombieMode.Idle, z.Mode);
+            Assert.IsFalse(g.World.Windows.Values.Any(s => s.Broken));
+        }
+
+        [Test]
+        public void HeldUpOutsideForSomethingThatIsNotInTheHouse_NoWindowIsTouched()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            Stand(g, site, false, 30f);
+            ZombieState z = Hunter(g, house, site, 0.8f);
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = site.At(0f, 0f, 12f);
+            z.StallTime = ZombieSystem.StallSeconds;
+            Vec3 at = z.Position;
+            Think(g, 1.0);
+            Assert.AreEqual("", z.AtWindow);
+            z.BreachTarget = EntityId.None;
+            z.Position = at;
+            z.Mode = ZombieMode.Investigate;
+            z.MoveTarget = site.At(0f, 0f, -2f);
+            z.LastGoalDistance = 0.1f;
+            z.StallTime = ZombieSystem.StallSeconds;
+            Think(g, 1.5, () => z.AtWindow.Length > 0);
+            Assert.AreEqual(site.Key, z.AtWindow, "For a noise inside it does.");
+        }
+
+        [Test]
+        public void AClimberThatIsStaggered_DropsBackOnTheNearerSide()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            g.World.Windows[site.Key] = new WindowState { Broken = true };
+            Stand(g, site, true, 3f);
+            ZombieState z = Hunter(g, house, site, 1f);
+            Assert.IsTrue(g.Zombies.ClimbThrough(z, site.Key));
+            ZombieState other = Hunter(g, house, site, 1.2f);
+            Assert.IsFalse(g.Zombies.ClimbThrough(other, site.Key), "One after the other.");
+            g.World.Zombies.Remove(other.Id);
+            Think(g, 0.8);
+            g.Zombies.Push(z.Id, g.Player.Position, new HitImpact { Kind = HitKind.Blunt, Force = 1f, MinStagger = 0.4f, ByPlayer = true });
+            Assert.IsFalse(z.IsClimbing);
+            Assert.Greater(site.Outward(z.Position), 0f);
+        }
+
+        // ------------------------------------------------------------------ saves
+
+        [Test]
+        public void WindowsAreSaved_AndALoadedGameGoesOnTheSame()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house);
+            List<PlanWindow> windows = PlanWindows.On(house.Plan, 0).ToList();
+            g.World.Windows[windows[0].Key] = new WindowState { Drawn = true, Latch = true, GlassHealth = 12.5f };
+            g.World.Windows[windows[1].Key] = new WindowState { Broken = true, Cleared = true, GlassHealth = 0f, PlankHealth = 130f };
+            g.World.Windows[windows[2].Key] = new WindowState { Open = true, Latch = false };
+            g.World.Windows[site.Key] = new WindowState { Broken = true, GlassHealth = 0f };
+            g.World.WindowRolls = 17;
+            g.World.Safehouse = new Safehouse { Plan = house.Plan.Id, Name = "Here", Position = house.Origin };
+            Stand(g, site, true, 3f);
+            ZombieState z = Hunter(g, house, site, 1f);
+            Assert.IsTrue(g.Zombies.ClimbThrough(z, site.Key));
+            Think(g, 0.7);
+            string first = SaveSerializer.Serialize(g.World, "a", 1);
+            WorldState loaded = Reload(g.World);
+            foreach (KeyValuePair<string, WindowState> kv in g.World.Windows)
+            {
+                WindowState l = loaded.WindowAt(kv.Key), s = kv.Value;
+                Assert.AreEqual((s.Broken, s.Cleared, s.Open, s.Drawn, s.Latch, s.GlassHealth, s.PlankHealth), (l.Broken, l.Cleared, l.Open, l.Drawn, l.Latch, l.GlassHealth, l.PlankHealth), kv.Key);
+            }
+            Assert.AreEqual(17, loaded.WindowRolls);
+            Assert.AreEqual("Here", loaded.Safehouse.Name);
+            string World(string save) => JObject.Parse(save)["payload"]["World"].ToString();
+            Assert.AreEqual(World(first), World(SaveSerializer.Serialize(loaded, "a", 1)), "Saved again it is the same.");
+            var h = new GameSession(TestSupport.Content, loaded);
+            h.Threats.SpawningEnabled = false;
+            h.City.Activate(house);
+            h.Zombies.Adapter = new HouseAdapter(h, house);
+            ZombieState y = loaded.Zombies[z.Id];
+            for (int i = 0; i < 60; i++)
+            {
+                Think(g, 0.1);
+                Think(h, 0.1);
+                Assert.AreEqual(z.Position, y.Position, "Tick " + i);
+                Assert.AreEqual(z.Climb, y.Climb);
+                Assert.AreEqual(z.Mode, y.Mode);
+            }
+        }
+
+        [Test]
+        public void ASaveFromBeforeWindows_LoadsWithEveryWindowWhole()
+        {
+            GameSession g = AtHome(out _);
+            string save = SaveSerializer.Serialize(g.World, "old", 1);
+            var world = (JObject)JObject.Parse(save)["payload"]["World"];
+            Assert.IsNull(world["Windows"], "Nothing is written while nothing has changed, so an old save looks the same.");
+            Assert.IsNull(world["WindowRolls"]);
+            Assert.IsNull(world["Safehouse"]);
+            WorldState loaded = SaveSerializer.Deserialize(save, TestSupport.Content, new List<string>());
+            Assert.IsEmpty(loaded.Windows);
+            Assert.IsNull(loaded.Safehouse);
+        }
+    }
+}

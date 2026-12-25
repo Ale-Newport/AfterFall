@@ -149,6 +149,7 @@ namespace Afterfall.Domain.AI
             _noisesHeard = Noise.Made;
             SortIds();
             CountBatterers();
+            CountAtWindows();
             GiveTurns();
             IReadOnlyList<Colony.ColonistState> strangers = _ids.Count > 0 ? Strangers?.Invoke() : null;
             foreach (EntityId id in _ids)
@@ -166,7 +167,7 @@ namespace Afterfall.Domain.AI
                 float fdt = z.Lag;
                 z.Lag = 0f;
                 ZombieArchetype a = _content.Archetype(z.Archetype);
-                if (Fighting(z, a, player, alive, fdt)) continue;
+                if (Climbs(z, fdt) || Fighting(z, a, player, alive, fdt)) continue;
                 var p = new ZombiePerception { TargetAlive = alive };
                 EntityId colonistTarget = EntityId.None;
                 if (player != null)
@@ -249,15 +250,23 @@ namespace Afterfall.Domain.AI
             if (Construction == null) return false;
             if (p.TargetVisible && p.TargetAlive && p.TargetDistance <= a.AttackRange)
             {
-                z.BreachTarget = EntityId.None;
-                return false;
+                // Seen but not within its grasp: there is a window between them.
+                bool pane = !CanReach(z, p.TargetPosition);
+                if (!pane || (z.AtWindow.Length == 0 && !FindWindowBetween(z, p.TargetPosition)))
+                {
+                    z.BreachTarget = EntityId.None;
+                    z.LeaveWindow();
+                    return false;
+                }
             }
+            if (z.AtWindow.Length > 0) return WorkAtWindow(z, a, p, dt, now);
             if (!z.BreachTarget.IsValid)
             {
                 if (z.StallTime < StallSeconds) return false;
                 // Nothing to break here, or no room at it: it looks again after another while.
                 z.StallTime = 0f;
                 Structure blocker = NearestBlocker(z.Position, BreachReach);
+                if (FindWindow(z, blocker == null ? BreachReach : Vec3.DistanceXZ(blocker.Position, z.Position) - FootprintRadius(blocker))) return WorkAtWindow(z, a, p, dt, now);
                 if (blocker == null || !JoinBatterers(blocker.Id)) return false;
                 z.BreachTarget = blocker.Id;
             }

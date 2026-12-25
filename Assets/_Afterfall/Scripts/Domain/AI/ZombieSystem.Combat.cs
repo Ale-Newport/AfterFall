@@ -149,6 +149,7 @@ namespace Afterfall.Domain.AI
         private static void EndFight(ZombieState z)
         {
             DropBlow(z);
+            z.LeaveWindow();
             z.Stagger = z.Down = z.PushX = z.PushZ = z.StaggerClock = 0f;
             z.Staggers = 0;
         }
@@ -175,7 +176,7 @@ namespace Afterfall.Domain.AI
         private bool Reaches(ZombieState z, ZombieArchetype a, Vec3 target) =>
             Vec3.Distance(z.Position, target) <= a.AttackRange * BlowReach
             && PerceptionRules.InViewCone(z.Position, z.Yaw, target, BlowArc)
-            && Adapter.HasLineOfSight(z, target);
+            && CanReach(z, target);
 
         /// <summary>
         /// A blow without harm of its own (a shove): throws the body back from <paramref name="from"/> and may stagger or fell it.
@@ -213,6 +214,7 @@ namespace Afterfall.Domain.AI
             if (impact.KnockdownChance > 0f && _world.CombatRng.Chance(impact.KnockdownChance))
             {
                 DropBlow(z);
+                z.LeaveWindow();
                 z.Stagger = 0f;
                 z.Down = DownSeconds + GetUpSeconds;
                 return true;
@@ -220,6 +222,7 @@ namespace Afterfall.Domain.AI
             if (z.Staggers >= StaggersInARow) return false;
             if (impact.Force < poise * StaggerShare && impact.MinStagger <= 0f) return false;
             DropBlow(z);
+            z.LeaveWindow();
             z.Staggers++;
             z.StaggerClock = 0f;
             z.Stagger = Math.Max(z.Stagger, Math.Max(impact.MinStagger, Math.Min(StaggerMax, Math.Max(StaggerMin, 0.35f + 0.4f * impact.Force / poise))));

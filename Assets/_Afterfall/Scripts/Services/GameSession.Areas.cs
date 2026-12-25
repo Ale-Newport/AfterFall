@@ -21,6 +21,7 @@ namespace Afterfall.Services
         partial void CreateCorpses();
         partial void CreateMains();
         partial void CreateCityEvents();
+        partial void CreateWindows();
 
         private void CreateAreas()
         {
@@ -34,6 +35,7 @@ namespace Afterfall.Services
             CreateCorpses();
             CreateMains();
             CreateCityEvents();
+            CreateWindows();
         }
 
         // Ten times a second while the survivor is alive (PlayerSystem).

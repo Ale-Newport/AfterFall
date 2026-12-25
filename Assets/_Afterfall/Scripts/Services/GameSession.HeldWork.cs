@@ -304,18 +304,19 @@ namespace Afterfall.Services
         /// <summary>Breaking through a door sets off the alarm of its building or flat, if it has one that still works.</summary>
         private void SetOffAlarm(Structure door, BuildingDefinition def)
         {
-            if (door.PlayerBuilt || AlarmRules.BatteriesFlat(World)) return;
+            if (door.PlayerBuilt) return;
             bool entrance = def.Id == "door_entrance";
-            string key = AlarmRules.KeyFor(door.SeedKey, entrance);
-            if (key.Length == 0 || World.SpentAlarms.Contains(key)) return;
-            if (!AlarmRules.Armed(World.Seed, key, AlarmRules.IsShop(BuildingAround(door)?.Plan, entrance))) return;
+            Vec3 panel = PanelSpot(door, def, entrance, out float yaw);
+            RaiseAlarm(AlarmRules.KeyFor(door.SeedKey, entrance), AlarmRules.IsShop(BuildingAround(door)?.Plan, entrance), door.Position, panel, yaw);
+        }
+
+        private void RaiseAlarm(string key, bool shop, Vec3 at, Vec3 panel, float yaw)
+        {
+            if (key.Length == 0 || AlarmRules.BatteriesFlat(World) || World.SpentAlarms.Contains(key) || !AlarmRules.Armed(World.Seed, key, shop)) return;
             World.SpentAlarms.Add(key);
-            World.Alarms.Add(new BuildingAlarm
-            {
-                Key = key, Until = Now + AlarmRules.RingSeconds, NextRing = Now, Position = PanelSpot(door, def, entrance, out float yaw), Yaw = yaw
-            });
+            World.Alarms.Add(new BuildingAlarm { Key = key, Until = Now + AlarmRules.RingSeconds, NextRing = Now, Position = panel, Yaw = yaw });
             World.MarkChanged();
-            Events.Publish(new AlarmRinging(key, door.Position));
+            Events.Publish(new AlarmRinging(key, at));
             Events.Publish(new Notification("A burglar alarm goes off! Silence it at its panel by the door, or be gone before they come.", Severity.Danger));
         }
 

@@ -77,6 +77,7 @@ namespace Afterfall.Persistence
                     LastGoalDistance = z.LastGoalDistance >= 0f ? z.LastGoalDistance : (float?)null
                 };
                 PopulationToDto(z, zd);
+                zd.AtWindow = AtWindowToDto(z);
                 dto.Zombies.Add(zd);
             }
             foreach (ColonistState c in Sorted(w.Colonists))
@@ -485,6 +486,7 @@ namespace Afterfall.Persistence
                     BreachTarget = new EntityId(zd.BreachTarget ?? 0), StallTime = zd.StallTime ?? 0f, LastGoalDistance = zd.LastGoalDistance ?? -1f
                 };
                 PopulationFromDto(zd, z);
+                AtWindowFromDto(zd.AtWindow, z);
                 w.Zombies[z.Id] = FightFromDto(zd.Fight, z);
                 w.Ids.EnsureAbove(z.Id);
             }

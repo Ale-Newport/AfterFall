@@ -108,7 +108,7 @@ namespace Afterfall.Services
                     continue;
                 }
                 if (d > ConditionRules.PanicRange) continue;
-                if (z.Mode != ZombieMode.Chase && z.Mode != ZombieMode.Attack && !Zombies.Adapter.HasLineOfSight(z, p.Position)) continue;
+                if (z.Mode != ZombieMode.Chase && z.Mode != ZombieMode.Attack && !Zombies.Sees(z, p.Position)) continue;
                 count++;
                 nearest = Math.Min(nearest, d);
             }
