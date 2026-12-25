@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using NUnit.Framework;
 
 namespace Afterfall.Tests
@@ -59,5 +60,34 @@ namespace Afterfall.Tests
                 Assert.That(Math.Abs(mist[i] - mist[i - 1]), Is.LessThan(0.00075f), $"mist at {i / 60f:0.00}");
             }
         }
+
+        [Test]
+        public void EveryFittingOfACityBuildingKnowsTheStoreyItIsDrawnWith()
+        {
+            WorldLayout layout = WorldGenerator.Generate(20261107, 3, coast: true, northbridge: true, hillside: true);
+            int buildings = 0, fittings = 0;
+            foreach (PropPlacement block in layout.EnsureChunk(WorldLayout.ChunkOf(1360f), WorldLayout.ChunkOf(6970f)).Blocks)
+            {
+                PlacedPlan placed = BuildingPlans.PlaceCityBlock(block);
+                if (placed == null) continue;
+                buildings++;
+                foreach (PlanFixture f in placed.Plan.Fixtures)
+                {
+                    fittings++;
+                    Assert.That(CityInteriors.BuildingOf(f.Key, out string building), Is.True, f.Key);
+                    Assert.That(building, Is.EqualTo(BuildingPlans.CityBlockPlanId(block)), f.Key);
+                    placed.ToPlan(placed.ToWorld(f.X, f.Z, f.Floor), out _, out _, out int floor);
+                    Assert.That(floor, Is.EqualTo(f.Floor), f.Key);
+                }
+            }
+            Assert.That(buildings, Is.GreaterThan(5));
+            Assert.That(fittings, Is.GreaterThan(100));
+        }
+
+        [TestCase(null)]
+        [TestCase("")]
+        [TestCase("cottage|3:f0:door:entrance")]
+        [TestCase("cb|city_flats|1_2|9|9|9|3")]
+        public void WhatIsNotInACityBuildingIsAlwaysDrawn(string key) => Assert.That(CityInteriors.BuildingOf(key, out _), Is.False);
     }
 }
