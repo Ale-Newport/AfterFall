@@ -16,6 +16,9 @@ namespace Afterfall.Presentation
         public static Vector3 ToUnity(this Vec3 v) => new Vector3(v.X - Origin.x, v.Y, v.Z - Origin.z);
         public static Vec3 ToSim(this Vector3 v) => new Vec3(v.x + Origin.x, v.y, v.z + Origin.z);
 
+        /// <summary>A direction or an offset (no origin): the same in both.</summary>
+        public static Vector3 ToOffset(this Vec3 v) => new Vector3(v.X, v.Y, v.Z);
+
         /// <summary>A Unity position as a world position (still a Vector3).</summary>
         public static Vector3 ToWorld(this Vector3 v) => new Vector3(v.x + Origin.x, v.y, v.z + Origin.z);
 

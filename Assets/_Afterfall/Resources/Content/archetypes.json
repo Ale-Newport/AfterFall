@@ -13,6 +13,8 @@
     "attackRange": 1.7,
     "attackDamage": 12,
     "attackCooldown": 1.6,
+    "attackWindup": 0.5,
+    "poise": 1.0,
     "loseTargetSeconds": 5,
     "searchSeconds": 12,
     "wanderRadius": 14
@@ -31,6 +33,8 @@
     "attackRange": 1.6,
     "attackDamage": 9,
     "attackCooldown": 1.1,
+    "attackWindup": 0.3,
+    "poise": 0.6,
     "loseTargetSeconds": 7,
     "searchSeconds": 16,
     "wanderRadius": 22

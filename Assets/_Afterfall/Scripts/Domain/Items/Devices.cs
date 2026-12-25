@@ -124,8 +124,8 @@ namespace Afterfall.Domain.Items
         private readonly List<Structure> _live = new List<Structure>();
         private readonly List<EntityId> _gone = new List<EntityId>();
 
-        /// <summary>Hurts the survivor (amount, source).</summary>
-        public Action<float, string> DamagePlayer { get; set; }
+        /// <summary>Hurts the survivor (amount, source, where it came from).</summary>
+        public Action<float, string, Vec3> DamagePlayer { get; set; }
 
         /// <summary>A noise the infected hear (position, radius, source).</summary>
         public Action<Vec3, float, string> EmitNoise { get; set; }
@@ -286,10 +286,10 @@ namespace Afterfall.Domain.Items
                 {
                     if (z.IsDead) continue;
                     float hurt = DeviceRules.BlastAt(Vec3.Distance(z.Position, s.Position), d.Radius, DeviceRules.BlastDamage);
-                    if (hurt > 0f) _zombies.Damage(z.Id, hurt, s.Position);
+                    if (hurt > 0f) _zombies.Damage(z.Id, hurt, s.Position, new HitImpact { Kind = HitKind.Blast, Force = 1.6f, KnockdownChance = 1f, Heavy = true });
                 }
                 float mine = DeviceRules.BlastAt(toPlayer, d.Radius, DeviceRules.BlastPlayerDamage);
-                if (mine > 0f) DamagePlayer?.Invoke(mine, "the blast of a " + name);
+                if (mine > 0f) DamagePlayer?.Invoke(mine, "the blast of a " + name, s.Position);
                 EmitNoise?.Invoke(s.Position, DeviceRules.BlastHeard, "device");
             }
             else if (d.Effect == DeviceRules.Noise || d.Effect == DeviceRules.Fire)
@@ -321,7 +321,7 @@ namespace Afterfall.Domain.Items
                     if (!z.IsDead && Vec3.DistanceXZ(z.Position, s.Position) < d.Radius) _zombies.Damage(z.Id, DeviceRules.FireDps * dt, s.Position);
                 Vec3? player = PlayerPosition?.Invoke();
                 if (player.HasValue && Vec3.DistanceXZ(player.Value, s.Position) < d.Radius)
-                    DamagePlayer?.Invoke(DeviceRules.FirePlayerDps * dt, "the flames of a " + Names.Common(_content.Items.NameOf(s.SourceItem)));
+                    DamagePlayer?.Invoke(DeviceRules.FirePlayerDps * dt, "the flames of a " + Names.Common(_content.Items.NameOf(s.SourceItem)), s.Position);
             }
             // A racket goes on, heard again each second it lasts.
             if (d.Effect == DeviceRules.Noise && Math.Floor(now) != Math.Floor(now - dt)) EmitNoise?.Invoke(s.Position, d.Radius, "device");

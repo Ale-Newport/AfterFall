@@ -296,7 +296,7 @@ namespace Afterfall.Presentation
             Animate(_lastSpeed, _lastCrouching, _lastGrounded, 0f);
         }
 
-        public void PlaySwing() => _swing = 0f;
+        public void PlaySwing() => PlaySwing(0f);
 
         public void PlaySwingIfIdle()
         {
@@ -311,7 +311,8 @@ namespace Afterfall.Presentation
 
         public void SetDead(bool dead)
         {
-            if (dead && !_dead) _deathT = 0f;
+            // One that dies on the ground stays as it lies.
+            if (dead && !_dead && !_down) _deathT = 0f;
             _dead = dead;
         }
 
@@ -379,6 +380,7 @@ namespace Afterfall.Presentation
                 AnimateDeath(dt);
                 return;
             }
+            if (AnimateDown(dt)) return;
             _crouch = Mathf.MoveTowards(_crouch, crouching ? 1f : 0f, dt * 5f);
             _air = Mathf.MoveTowards(_air, grounded ? 0f : 1f, dt * 6f);
             // The body's turning (its local rotation is reset every frame, so this is its parent's).
@@ -393,10 +395,11 @@ namespace Afterfall.Presentation
             pose = Climb(pose, dt);
             if (_swing >= 0f)
             {
-                _swing += dt * 3.2f;
+                _swing += dt * (_swing < SwingContact ? _swingRate : SwingRate);
                 pose = _shambling ? ClawSwing(pose, Mathf.Min(_swing, 1f)) : ToolSwing(pose, Mathf.Min(_swing, 1f));
                 if (_swing >= 1f) _swing = -1f;
             }
+            pose = Reeling(pose, dt);
 
             Vector3 root = Vector3.zero;
             if (_hitFlash > 0f)

@@ -32,6 +32,13 @@ namespace Afterfall.Domain.AI
         public float AttackRange { get; set; } = 1.7f;
         public float AttackDamage { get; set; } = 12f;
         public float AttackCooldown { get; set; } = 1.6f;
+
+        /// <summary>Seconds from the arms going up to the blow landing.</summary>
+        public float AttackWindup { get; set; } = 0.5f;
+
+        /// <summary>How firmly it stands: the lower, the more easily a blow staggers it.</summary>
+        public float Poise { get; set; } = 1f;
+
         public float LoseTargetSeconds { get; set; } = 5f;
         public float SearchSeconds { get; set; } = 12f;
         public float WanderRadius { get; set; } = 14f;

@@ -85,7 +85,7 @@ namespace Afterfall.Services
                 // What gets through may leave a wound (WoundRules.FromAttack).
                 if (Vehicles.AbsorbAttack(dmg)) return;
                 float hurt = dmg * (1f - WearRules.Protection(Player.Worn, Content.Items));
-                DamagePlayer(hurt, "the infected");
+                DamagePlayer(hurt, "the infected", z.Position);
                 WoundFromAttack(hurt);
             };
             Zombies.Construction = Construction;
@@ -108,7 +108,7 @@ namespace Afterfall.Services
             Scheduler.Register(new ColdStorageSystem(World, Content), 1.0);
             Devices = new DeviceSystem(World, Content, Zombies, Events)
             {
-                DamagePlayer = (amount, source) => DamagePlayer(amount, source),
+                DamagePlayer = (amount, source, from) => DamagePlayer(amount, source, from),
                 EmitNoise = EmitNoise,
                 PlayerPosition = () => Player == null || Player.Vitals.IsDead ? (Vec3?)null : Player.Position
             };
@@ -520,11 +520,11 @@ namespace Afterfall.Services
             return OpResult.Success(hit ? "The stone hits it." : "The stone clatters down: the infected will go and look.");
         }
 
-        public void DamagePlayer(float amount, string source)
+        public void DamagePlayer(float amount, string source, Vec3? from = null)
         {
             if (Player == null || Player.Vitals.IsDead) return;
             if (World.Settings.IsCreative() && World.Settings.CreativeInvulnerable) return;
-            Events.Publish(new PlayerDamaged(amount, source));
+            Events.Publish(new PlayerDamaged(amount, source, from));
             // Getting hurt puts the book down.
             if (Player.Reading != null) ReadingRules.Stop(Player);
             if (SurvivalRules.Damage(Player.Vitals, amount)) HandleDeath(source);

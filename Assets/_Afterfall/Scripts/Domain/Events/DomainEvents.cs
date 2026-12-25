@@ -154,14 +154,18 @@ namespace Afterfall.Domain.Events
 
     public sealed class PlayerDamaged : IGameEvent
     {
-        public PlayerDamaged(float amount, string source)
+        public PlayerDamaged(float amount, string source, Vec3? from = null)
         {
             Amount = amount;
             Source = source;
+            From = from;
         }
 
         public float Amount { get; }
         public string Source { get; }
+
+        /// <summary>Where the harm came from, when it came from somewhere (an infected, a blast).</summary>
+        public Vec3? From { get; }
         public override string ToString() => $"PlayerDamaged {Amount:0.#} by {Source}";
     }
 

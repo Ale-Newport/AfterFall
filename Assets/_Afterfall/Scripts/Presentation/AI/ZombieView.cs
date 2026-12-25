@@ -101,6 +101,7 @@ namespace Afterfall.Presentation
             }
             view._lastPos = go.transform.position;
             if (z.IsDead) view.SetDead();
+            else view.ShowFight(z, 0f);
             return view;
         }
 
@@ -147,7 +148,8 @@ namespace Afterfall.Presentation
                 target.y = _gc.GroundHeight(target);
                 transform.position = Vector3.MoveTowards(transform.position, target, 6f * dt);
             }
-            transform.rotation = OnNavMesh && Agent.velocity.sqrMagnitude > 0.05f
+            ShowFight(z, dt);
+            if (!z.IsDown) transform.rotation = OnNavMesh && Agent.velocity.sqrMagnitude > 0.05f
                 ? Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(new Vector3(Agent.velocity.x, 0, Agent.velocity.z)), dt * 8f)
                 : Quaternion.Slerp(transform.rotation, Quaternion.Euler(0, z.Yaw, 0), dt * 6f);
 
@@ -220,7 +222,7 @@ namespace Afterfall.Presentation
                 }
                 if (decision.Attack && v != null)
                 {
-                    v.Rig.PlaySwing();
+                    v.Rig.PlaySwing(zombie.WindUp);
                     _gc.Audio?.ZombieAttack(v.transform.position);
                 }
                 return;
@@ -260,7 +262,7 @@ namespace Afterfall.Presentation
             }
             if (decision.Attack)
             {
-                v.Rig.PlaySwing();
+                v.Rig.PlaySwing(zombie.WindUp);
                 _gc.Audio?.ZombieAttack(v.transform.position);
             }
         }

@@ -71,7 +71,7 @@ namespace Afterfall.Persistence
                 {
                     Id = z.Id.Value, Archetype = z.Archetype, Position = z.Position, Yaw = z.Yaw, Health = z.Health, Mode = z.Mode,
                     Home = z.Home, MoveTarget = z.MoveTarget, LastKnownTarget = z.LastKnownTarget, TimeSinceSeen = z.TimeSinceSeen, DeadTime = z.DeadTime,
-                    AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer
+                    AttackCooldown = z.AttackCooldown, ModeTime = z.ModeTime, IdleTimer = z.IdleTimer, Fight = FightToDto(z)
                 });
             }
             foreach (ColonistState c in Sorted(w.Colonists))
@@ -471,7 +471,7 @@ namespace Afterfall.Persistence
                     Home = zd.Home, MoveTarget = zd.MoveTarget, LastKnownTarget = zd.LastKnownTarget, TimeSinceSeen = zd.TimeSinceSeen, DeadTime = zd.DeadTime,
                     AttackCooldown = zd.AttackCooldown, ModeTime = zd.ModeTime, IdleTimer = zd.IdleTimer
                 };
-                w.Zombies[z.Id] = z;
+                w.Zombies[z.Id] = FightFromDto(zd.Fight, z);
                 w.Ids.EnsureAbove(z.Id);
             }
 
