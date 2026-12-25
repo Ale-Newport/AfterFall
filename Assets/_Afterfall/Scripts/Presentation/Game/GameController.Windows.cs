@@ -250,7 +250,8 @@ namespace Afterfall.Presentation
         /// <summary>A blow that met nobody goes into the window ahead: planks give way to an axe, glass to anything.</summary>
         private bool StrikeWindowAhead()
         {
-            if (!(_target is WindowPane pane) || pane == null || Session.Windows.ShutterDown(pane.Window)) return false;
+            // Only one that is looked at: a swing beside a window leaves it whole.
+            if (!(_target is WindowPane pane) || pane == null || AimPoint == null || Session.Windows.ShutterDown(pane.Window)) return false;
             WindowState s = Session.World.WindowAt(pane.Key);
             bool planks = WindowRules.Planks(s) > 0;
             if (planks ? !BreakInRules.BreaksDoors(Session.EquippedItem) : WindowRules.Open(s) || (WindowRules.Broken(s) && (s.Cleared || Session.EquippedItem?.Tool == null))) return false;
