@@ -300,6 +300,7 @@ namespace Afterfall.Domain.World
             float aside = 0;
             if (leaving) aside = KerbSide;
             else if (_infected.Count > 0 || _fall.People.Count > 0) aside = Around(car);
+            if (_sirens.Count > 0 && !leaving) aside = GiveWay(car, aside, dt);
             if (mood == DriverMood.Freeze || (leaving && car.Side > KerbSide * .45f)) Halt(car, dt);
             foreach (Hazard z in _infected) car.YieldTo(z.At, 1.45f, 3.7f);
             foreach (StreetPerson p in _fall.People)

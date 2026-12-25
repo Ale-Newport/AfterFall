@@ -182,6 +182,8 @@ namespace Afterfall.Domain.World
                 case "scream": return e.Radius * 1.5f;
                 case "device": return e.Radius >= DeviceRules.BlastHeard ? e.Radius * 1.5f : 0f;
                 case "alarm": return Math.Min(e.Radius, AlarmFright);
+                case CityEventRules.ShotsSource:
+                case CityEventRules.BlastSource: return e.Radius;
                 default: return 0f;
             }
         }

@@ -21,7 +21,7 @@ namespace Afterfall.Services
         /// </summary>
         internal void TickSmoke(double dt)
         {
-            InSmoke = !Player.Vitals.IsDead && Devices.SmokeAt(Player.Position);
+            InSmoke = !Player.Vitals.IsDead && (Devices.SmokeAt(Player.Position) || InBurningHouse(Player.Position));
             BreathingFiltered = false;
             if (!InSmoke)
             {

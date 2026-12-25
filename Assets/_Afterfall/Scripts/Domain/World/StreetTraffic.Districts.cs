@@ -317,6 +317,7 @@ namespace Afterfall.Domain.World
             GatherObstacles(eye);
             foreach (var area in _near) area.Step(this, now, dt);
             if (_fall != null) StepOutbreak(eye, dt);
+            if (_sirens.Count > 0) StepSirens(eye, dt);
             foreach (var car in _running)
             {
                 car.Hold = 0;
