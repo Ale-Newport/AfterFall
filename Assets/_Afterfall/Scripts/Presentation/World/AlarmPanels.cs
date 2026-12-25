@@ -29,7 +29,8 @@ namespace Afterfall.Presentation
                 // Outside is whichever side of the door has no room behind it.
                 Vector3 ahead = turn * Vector3.forward;
                 float side = plan.RoomAt(0, f.X + ahead.x * 0.8f, f.Z + ahead.z * 0.8f) == null ? 1f : -1f;
-                Vector3 at = new Vector3(f.X, plan.FloorY(0) + 2.75f, f.Z) + ahead * (side * 0.24f);
+                // Between the head of the door (2.3 m) and the canopy (from 2.6 m), which would hide it from the street.
+                Vector3 at = new Vector3(f.X, plan.FloorY(0) + 2.45f, f.Z) + ahead * (side * 0.24f);
                 Material box = MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.86f, 0.78f, 0.3f));
                 Material lens = MaterialLibrary.Surface(Art.Surface.Plain, new Color(0.2f, 0.34f, 0.62f), 0.75f);
                 GameObject bell = Shapes.BevelBox(building, "Alarm bell", box, at, new Vector3(0.3f, 0.26f, 0.11f), 0.015f, false, turn);
