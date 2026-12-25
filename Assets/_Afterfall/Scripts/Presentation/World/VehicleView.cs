@@ -409,11 +409,7 @@ namespace Afterfall.Presentation
             if (z != null)
             {
                 OpResult hit = _gc.Session.Vehicles.HitInfected(Id, z.Id, speed);
-                if (hit.Ok)
-                {
-                    z.Rig.Flash();
-                    _gc.Audio?.PlayAt("hit_flesh", z.transform.position + Vector3.up, 1f);
-                }
+                if (hit.Ok) _gc.Audio?.PlayAt("hit_flesh", z.transform.position + Vector3.up, 1f);
                 return;
             }
             if (speed < 6f || _crashCooldown > 0f || c.contactCount == 0) return;

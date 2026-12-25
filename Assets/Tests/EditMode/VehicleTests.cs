@@ -3,6 +3,7 @@ using System.Linq;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
@@ -177,6 +178,18 @@ namespace Afterfall.Tests
             // Running one down at speed kills it.
             OpResult hit = s.Vehicles.HitInfected(sedan.Id, z.Id, 14f);
             Assert.IsTrue(hit.Ok && z.IsDead, hit.Message);
+
+            // One that lives through it is thrown to the ground, whatever it was about to do.
+            ZombieState slow = s.Zombies.Spawn(sedan.Position + new Vec3(1.5f, 0f, 0f), "wanderer", DeterministicRandom.Derive(4, "z"));
+            slow.WindUp = 0.3f;
+            var struck = new List<InfectedStruck>();
+            using (s.Events.Subscribe<InfectedStruck>(e => struck.Add(e)))
+                Assert.IsTrue(s.Vehicles.HitInfected(sedan.Id, slow.Id, 4f).Ok);
+            Assert.IsFalse(slow.IsDead);
+            Assert.IsTrue(slow.IsDown);
+            Assert.AreEqual(0f, slow.WindUp);
+            Assert.AreEqual(slow.Id, struck.Single().ZombieId);
+            Assert.IsFalse(struck[0].Impact.ByPlayer, "the car did it");
 
             s.Vehicles.ReportDriving(sedan.Id, sedan.Position, sedan.Yaw, 0f, 0f, 0.1, 0f);
             s.Vehicles.Exit();
