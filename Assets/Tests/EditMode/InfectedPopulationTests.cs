@@ -362,8 +362,10 @@ namespace Afterfall.Tests.EditMode
             for (int hour = 0; hour < 240; hour++)
             {
                 s.World.Clock.Advance(s.World.Clock.SecondsPerGameHour);
+                // No horde takes anyone out of these streets: only who comes back is counted.
+                s.World.Population.NextHordeAt = double.MaxValue;
                 s.Population.Tick(0.5);
-                s.World.Population.Groups.Clear();
+                Assert.IsEmpty(s.World.Population.Groups);
             }
             int back = cleared.Sum(s.Population.Hidden);
             if (setting == InfectedReturn.Off) Assert.Less(back, missing * 0.1f, "Only the few who wander over from streets nobody cleared");

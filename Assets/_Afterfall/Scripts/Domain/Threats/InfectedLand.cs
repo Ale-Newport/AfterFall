@@ -20,7 +20,7 @@ namespace Afterfall.Domain.Threats
         /// <summary>Beyond this distance from the start the land is as full as anywhere else.</summary>
         private const float QuietEdge = 280f;
 
-        private const float PerMarkedPoint = 1.5f, Wild = 0.15f;
+        private const float PerMarkedPoint = 2.5f, Wild = 0.25f;
         private const int CacheLimit = 8192;
 
         private readonly WorldState _world;

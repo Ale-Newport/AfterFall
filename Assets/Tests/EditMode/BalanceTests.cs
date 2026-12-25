@@ -12,9 +12,10 @@ namespace Afterfall.Tests
     /// <summary>
     /// The balance of a new life, measured with <see cref="SurvivalBot"/>. The short lives run with every suite; the long
     /// matrix is run by hand before and after a change to needs, loot, weather or the infected (docs/TESTING.md) and prints
-    /// a table to compare. The bands were set around what the finished bot measured, not from a target for the design: a median
-    /// of 7 days in Exploration (the whole week), 3.3 in Survival and 1.0 in Hardcore; 3.0 and 1.5 days on the coast with
-    /// four containers opened in each. They are wide on purpose and catch a game that became impossible or trivial.
+    /// a table to compare. The bot never tires of being careful, so it lives longer than most people would. Last measured
+    /// in the valley: in Exploration all five live through the week; in Survival two of five die late in it, one of a bite and
+    /// one of hunger; in Hardcore all five die, half of them by day 4. The bands are wide on purpose and catch a game that
+    /// became impossible or trivial.
     /// </summary>
     public class BalanceTests
     {
@@ -106,8 +107,10 @@ namespace Afterfall.Tests
             Print(table);
             double easy = Of(DifficultyPreset.Exploration), normal = Of(DifficultyPreset.Survival), hard = Of(DifficultyPreset.Hardcore);
             Assert.GreaterOrEqual(lives[DifficultyPreset.Exploration].Count(l => l.Alive), 3, "most Exploration lives reach day 7");
-            Assert.That(normal, Is.InRange(1.5, 6.5), "a Survival life lasts more than a night and is not safe for a week");
-            Assert.That(hard, Is.InRange(0.25, 4.0), "a Hardcore life is short, but not over at once");
+            Assert.GreaterOrEqual(normal, 1.5, "a Survival life lasts more than a night");
+            Assert.That(lives[DifficultyPreset.Survival].Count(l => !l.Alive), Is.InRange(1, 4), "and is not safe for a week, even for the careful");
+            Assert.That(hard, Is.InRange(0.25, 5.0), "a Hardcore life is short, but not over at once");
+            Assert.LessOrEqual(lives[DifficultyPreset.Hardcore].Count(l => l.Alive), 1, "and hardly anybody sees the end of the week");
             Assert.LessOrEqual(hard, normal, "Hardcore is no easier than Survival");
             Assert.LessOrEqual(normal, easy, "and Survival no easier than Exploration");
             Assert.IsTrue(coast.All(l => l.Days >= 0.75 && l.Searched >= 2), "a life on the coast lasts through the first night and finds things to search");

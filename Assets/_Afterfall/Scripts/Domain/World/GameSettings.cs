@@ -121,7 +121,7 @@ namespace Afterfall.Domain.World
                 case DifficultyPreset.Hardcore:
                     return new GameSettings
                     {
-                        Preset = preset, EnemyDensity = 1.6f, LootAbundance = 0.6f, SurvivalDrain = 1.4f,
+                        Preset = preset, EnemyDensity = 2f, LootAbundance = 0.5f, SurvivalDrain = 1.4f,
                         EnemyDamage = 1.5f, WeatherSeverity = 1.5f, TacticalPause = false, Permadeath = true, TimedLooting = true, LockedHouses = true
                     };
                 default:
