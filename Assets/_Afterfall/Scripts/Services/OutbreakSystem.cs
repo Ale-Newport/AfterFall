@@ -25,11 +25,13 @@ namespace Afterfall.Services
         public const string ScreamSource = "scream";
 
         private readonly GameSession _s;
+        private readonly StreetHost _streets;
         private readonly float _incidentHour;
 
-        public OutbreakSystem(GameSession session)
+        public OutbreakSystem(GameSession session, StreetHost streets)
         {
             _s = session;
+            _streets = streets;
             _burntSince = session.World.Outbreak.StartedAt;
             _incidentHour = DeterministicRandom.Derive(session.World.Seed, "outbreak:incident").Range(IncidentFrom, IncidentTo);
         }

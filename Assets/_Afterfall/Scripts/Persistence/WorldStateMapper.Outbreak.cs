@@ -30,8 +30,10 @@ namespace Afterfall.Persistence
         public List<StreetPersonDto> People { get; set; }
         public SortedDictionary<string, DriverDto> Drivers { get; set; }
 
-        /// <summary>Named people in hiding, by id: until when.</summary>
+        /// <summary>Named people who are afraid, by id: until when; those of them behind a door; and those lying dead: when they get up.</summary>
         public SortedDictionary<long, double> Scared { get; set; }
+        public List<long> Hidden { get; set; }
+        public SortedDictionary<long, double> Lying { get; set; }
 
         /// <summary>Named people who keep to a doorway (ids), and those who left, died or turned (keys).</summary>
         public List<long> Inside { get; set; }
@@ -72,7 +74,10 @@ namespace Afterfall.Persistence
 
     public sealed partial class WorldDto
     {
-        /// <summary>Null in games without an outbreak and in every save from before there was one.</summary>
+        /// <summary>
+        /// Null in every save from before there was an outbreak, and in games without one until the infected frighten
+        /// somebody in a street; then it holds those people and no beginning.
+        /// </summary>
         public OutbreakDto Outbreak { get; set; }
     }
 
@@ -81,7 +86,7 @@ namespace Afterfall.Persistence
         static partial void OutbreakToDto(WorldState w, WorldDto dto)
         {
             OutbreakState o = w.Outbreak;
-            if (!o.Started) return;
+            if (!o.Started && !o.Marked) return;
             dto.Outbreak = new OutbreakDto
             {
                 StartedAt = o.StartedAt,
@@ -94,6 +99,8 @@ namespace Afterfall.Persistence
                 Settled = o.Settled,
                 Round = o.Round,
                 Scared = o.Scared.Count == 0 ? null : o.Scared,
+                Hidden = o.Hidden.Count == 0 ? null : new List<long>(o.Hidden),
+                Lying = o.Lying.Count == 0 ? null : o.Lying,
                 Inside = o.Inside.Count == 0 ? null : new List<long>(o.Inside),
                 Gone = o.Gone.Count == 0 ? null : new List<string>(o.Gone),
                 Restless = o.Restless.Count == 0 ? null : o.Restless,
@@ -138,14 +145,18 @@ namespace Afterfall.Persistence
         static partial void OutbreakFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings)
         {
             OutbreakDto from = dto.Outbreak;
-            if (from == null || w.Settings.Outbreak == OutbreakMode.Off) return;
-            if (double.IsNaN(from.StartedAt) || double.IsInfinity(from.StartedAt))
-            {
-                warnings?.Add("The outbreak had no beginning; it starts over from now.");
-                return;
-            }
+            if (from == null) return;
             OutbreakState o = w.Outbreak;
-            o.Begin(from.StartedAt);
+            // Without an outbreak only the people of the streets are in it.
+            if (w.Settings.Outbreak != OutbreakMode.Off)
+            {
+                if (double.IsNaN(from.StartedAt) || double.IsInfinity(from.StartedAt))
+                {
+                    warnings?.Add("The outbreak had no beginning; it starts over from now.");
+                    return;
+                }
+                o.Begin(from.StartedAt);
+            }
             Stages(from.Announced, o.Announced);
             Stages(from.Known, o.Known);
             o.IncidentDone = from.Incident;
@@ -157,6 +168,9 @@ namespace Afterfall.Persistence
             o.ScreamAt = from.ScreamAt;
             if (from.Scared != null)
                 foreach (KeyValuePair<long, double> kv in from.Scared) o.Scared[kv.Key] = kv.Value;
+            foreach (long id in from.Hidden ?? new List<long>()) o.Hidden.Add(id);
+            if (from.Lying != null)
+                foreach (KeyValuePair<long, double> kv in from.Lying) o.Lying[kv.Key] = kv.Value;
             foreach (long id in from.Inside ?? new List<long>()) o.Inside.Add(id);
             foreach (string key in from.Gone ?? new List<string>())
                 if (key != null) o.Gone.Add(key);

@@ -164,6 +164,8 @@ namespace Afterfall.Domain.Colony
         {
             if (!_world.Colonists.TryGetValue(colonistId, out ColonistState c)) return OpResult.Fail("missing", "There is nobody here.");
             if (c.Recruited) return OpResult.Fail("already", $"{c.Name} already lives in your settlement.");
+            if (c.Activity == ColonistActivity.Down) return OpResult.Fail("dead", $"{c.Name} is dead.");
+            if (Vec3.Distance(c.Position, recruiterPosition) <= 4f && AfraidLine(c) is string afraid) return OpResult.Fail("afraid", $"{c.Name}: \"{afraid}\"");
             StreetStories.Terms terms = TermsOf(c);
             OpResult offer = Offer(c.Name, terms, c.Position, recruiterPosition, pack, out var bed);
             return offer.Ok ? Welcome(c, bed) : offer;
@@ -457,7 +459,7 @@ namespace Afterfall.Domain.Colony
                 c.HasMoveTarget = false;
                 return;
             }
-            if (TakeFright(c, now, dt) || FollowStage(c, now, dt, toPlayer)) return;
+            if (TakeFright(c, now, dt, toPlayer) || FollowStage(c, now, dt, toPlayer)) return;
             int crossing = NorthbridgeJunction.Crossing(c.SeedKey);
             if (crossing >= 0)
             {
@@ -601,16 +603,21 @@ namespace Afterfall.Domain.Colony
             if (c.CurrentJob.IsValid && _world.Jobs.TryGetValue(c.CurrentJob, out Job j)) Fail(c, j, $"{c.Name} died ({cause})");
             c.Activity = ColonistActivity.Down;
             c.Status = $"Dead ({cause})";
-            var stacks = new List<ItemStack>();
-            for (int i = 0; i < c.Carry.SlotCount; i++)
-                if (!c.Carry.GetSlot(i).IsEmpty) stacks.Add(c.Carry.GetSlot(i));
-            c.Carry.ClearAll();
-            if (stacks.Count > 0) _construction.CreateDrop(stacks, c.Position, $"{c.Name}'s belongings", false);
+            DropPack(c);
             _bus?.Publish(new Notification($"{c.Name} has died ({cause}).", Severity.Danger));
             _bus?.Publish(new ColonistDown(c.Id, c.Name));
             double now = _world.Clock.ElapsedSeconds;
             foreach (ColonistState o in _world.Colonists.Values)
                 if (o != c && o.Recruited && o.Activity != ColonistActivity.Down) MoraleRules.Remember(o, $"{c.Name} died", -20f, now, _world.Clock.SecondsPerGameHour, 48f);
+        }
+
+        private void DropPack(ColonistState c)
+        {
+            var stacks = new List<ItemStack>();
+            for (int i = 0; i < c.Carry.SlotCount; i++)
+                if (!c.Carry.GetSlot(i).IsEmpty) stacks.Add(c.Carry.GetSlot(i));
+            c.Carry.ClearAll();
+            if (stacks.Count > 0) _construction.CreateDrop(stacks, c.Position, $"{c.Name}'s belongings", false);
         }
 
         /// <summary>A guard swaps a weapon worn below this share of its durability for a fresh one of the same kind.</summary>
@@ -974,7 +981,11 @@ namespace Afterfall.Domain.Colony
         public void DamageColonist(EntityId id, float amount, string source)
         {
             if (!_world.Colonists.TryGetValue(id, out ColonistState c) || c.Activity == ColonistActivity.Down) return;
-            if (SurvivalRules.Damage(c.Vitals, amount)) Down(c, source);
+            if (SurvivalRules.Damage(c.Vitals, amount))
+            {
+                if (Streets != null && !c.Recruited && c.SeedKey.Length > 0) Caught(c, source);
+                else Down(c, source);
+            }
             else if (c.Recruited) MoraleRules.Remember(c, $"attacked by {source}", -6f, _world.Clock.ElapsedSeconds, _world.Clock.SecondsPerGameHour, 6f);
         }
 

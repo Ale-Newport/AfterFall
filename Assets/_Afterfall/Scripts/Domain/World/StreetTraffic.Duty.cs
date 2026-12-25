@@ -266,7 +266,7 @@ namespace Afterfall.Domain.World
         /// <summary>Everybody leaves at once: stop and go all the way out of the city.</summary>
         private void Crawl(Car car, double now)
         {
-            if (car.InJunction || (car.Nerve != null && car.Nerve.Mood != DriverMood.Calm) ||
+            if (_timeline == null || car.InJunction || (car.Nerve != null && car.Nerve.Mood != DriverMood.Calm) ||
                 _timeline.StageOf(car.Home, now) != DistrictStage.Evacuation) return;
             car.Hold = Math.Max(car.Hold, .45 + .45 * Math.Sin(now * .45 + car.Slot * 1.7));
         }

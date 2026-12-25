@@ -5,6 +5,7 @@ using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Threats;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Services;
@@ -55,22 +56,67 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void EverydayNoiseFrightensNobodyAndOffChangesNothing()
+        public void EverydayNoiseFrightensNobody()
         {
             GameSession g = City(out StreetTraffic.District area);
             foreach (string source in new[] { "car horn", "engine", "footsteps", "construction", "door", "harvest" }) g.EmitNoise(g.Player.Position, 60, source);
             TestSupport.Run(g, 2);
             Assert.IsEmpty(g.Traffic.People);
             Assert.IsTrue(area.OnStreet);
+        }
 
-            GameSession off = City(out area, OutbreakMode.Off);
-            Assert.IsNull(off.Zombies.Crowd);
-            off.EmitNoise(off.Player.Position, 80, "gunshot");
-            Vec3 at = area.A;
-            off.Zombies.Spawn(off.World.Layout.Ground(at.X, at.Z), "wanderer", DeterministicRandom.Derive(1, "test"));
-            TestSupport.Run(off, 5);
-            Assert.IsEmpty(off.Traffic.People);
-            Assert.IsTrue(area.OnStreet);
+        [Test]
+        public void WithoutAnOutbreakAShotOrTheInfectedEmptyALivingStreetToo()
+        {
+            GameSession g = City(out StreetTraffic.District area, OutbreakMode.Off);
+            Assert.IsNull(g.Outbreak);
+            Assert.IsFalse(g.World.Outbreak.Marked);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            TestSupport.Run(g, 15);
+            Assert.IsFalse(area.OnStreet);
+            Assert.IsTrue(g.Traffic.People.Any(p => p.Mood == StreetMood.Shelter));
+            for (int i = 0; i < 40 && g.Zombies.Noise.Events.Any(StreetTraffic.Frightening); i++) TestSupport.Run(g, .5);
+
+            // Saved and gone on with like any other panic, and still no outbreak.
+            GameSession copy = OutbreakTests.Reload(g);
+            copy.Threats.SpawningEnabled = false;
+            Assert.IsNull(copy.Outbreak);
+            Assert.IsFalse(copy.World.Outbreak.Started);
+            Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
+            TestSupport.Run(g, 30);
+            TestSupport.Run(copy, 30);
+            Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
+            TestSupport.Run(g, 170, .1);
+            Assert.IsEmpty(g.Traffic.People);
+            Assert.IsTrue(area.OnStreet, "Back at the crossing: nothing has fallen here");
+
+            // The infected themselves, without a sound.
+            Vec3 at = area.Position;
+            g.Zombies.Spawn(g.World.Layout.Ground(at.X + 12, at.Z), "wanderer", DeterministicRandom.Derive(1, "test"));
+            TestSupport.Run(g, 2);
+            Assert.IsFalse(area.OnStreet, "They have seen it");
+            Assert.IsNotNull(area.Panic);
+
+            // An outbreak begun now takes the street as it is.
+            int afraid = g.Traffic.People.Count;
+            Assert.IsTrue(g.StartOutbreak(OutbreakMode.FirstDays).Ok);
+            Assert.GreaterOrEqual(g.Traffic.People.Count, afraid);
+            TestSupport.Run(g, 2);
+            Assert.IsTrue(OutbreakTests.Reload(g).World.Outbreak.Started);
+        }
+
+        [Test]
+        public void AnAlarmFrightensOnlyThoseBesideIt()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            Vec3 at = area.Position;
+            g.EmitNoise(g.World.Layout.Ground(at.X + StreetTraffic.AlarmFright + 8, at.Z), AlarmRules.Loudness, "alarm");
+            TestSupport.Run(g, 1);
+            Assert.IsTrue(area.OnStreet, "Down the street it is only noise");
+            g.EmitNoise(g.World.Layout.Ground(at.X + 15, at.Z), AlarmRules.Loudness, "alarm");
+            TestSupport.Run(g, 1);
+            Assert.IsNotNull(area.Panic);
+            Assert.AreEqual(0f, StreetTraffic.FrightReach(new NoiseEvent { Position = at, Radius = 60, Source = "engine" }));
         }
 
         [Test]
@@ -203,6 +249,61 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(area.OnStreet);
             Assert.IsTrue(area.Indoors || area.Panic != null);
             Assert.IsFalse(g.Traffic.Nearby.Any(d => d.OnStreet && Vec3.DistanceXZ(d.A, g.Player.Position) < 50), "Nobody comes back out");
+        }
+
+        [Test]
+        public void WhoeverIsKilledTurnsHoweverFarTheSurvivorIsUnlessTheInfectionIsOff([Values(true, false)] bool infection)
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            if (!infection) g.World.Settings.Infection = InfectionMode.Off;
+            // Farther than any infected may be spawned, but still in the streets the panic follows.
+            StreetTraffic.District far = g.Traffic.Nearby.Where(d => d.OnStreet && Vec3.DistanceXZ(d.Position, g.Player.Position) > ThreatDirector.MaxSpawnDistance + 20).OrderBy(d => Vec3.DistanceXZ(d.Position, g.Player.Position)).First();
+            g.Traffic.Strike(far.Index, EntityId.None, 10);
+            Assert.AreEqual(StreetMood.Down, far.Panic.Mood);
+            var moods = new HashSet<StreetMood>();
+            for (int i = 0; i < 29 * 5; i++)
+            {
+                TestSupport.Run(g, .2);
+                if (far.Panic != null) moods.Add(far.Panic.Mood);
+            }
+            Assert.AreEqual(infection, moods.Contains(StreetMood.Rising));
+            Assert.AreEqual(infection, !moods.Contains(StreetMood.Dead));
+            Assert.AreEqual(infection ? 1 : 0, g.World.Zombies.Values.Count(z => z.Look == far.SurvivorKey));
+        }
+
+        [Test]
+        public void NobodyTurnsBesideTheSurvivorsBase()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            TestSupport.Build(g.World, "storage_crate", g.World.Layout.Ground(area.A.X + 6, area.A.Z + 6));
+            g.Traffic.Strike(area.Index, EntityId.None, 10);
+            TestSupport.Run(g, 27);
+            Assert.AreEqual(StreetMood.Dead, area.Panic.Mood);
+            Assert.IsFalse(g.World.Zombies.Values.Any(z => z.Look.Length > 0));
+        }
+
+        [Test]
+        public void SomeoneFrightenedSaysSoInsteadOfJoining()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            Vec3 at = area.Position;
+            g.Player.Position = g.World.Layout.Ground(at.X + 1, at.Z);
+            Assert.IsNull(g.Traffic.AfraidLine(area));
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            TestSupport.Run(g, .5);
+            string line = g.Traffic.AfraidLine(area);
+            Assert.IsNotNull(line);
+            OpResult talk = g.RecruitPedestrian(area);
+            Assert.AreEqual("afraid", talk.Code);
+            Assert.AreEqual($"{area.Name}: \"{line}\"", talk.Message);
+            foreach (bool crouching in new[] { true, false })
+                foreach (bool infected in new[] { true, false })
+                    for (int i = 0; i < 40; i++)
+                    {
+                        string said = StreetStories.Afraid(i, "survivor:walk:1:" + i, crouching, infected);
+                        Assert.That(said.Length, Is.InRange(5, 60));
+                        Assert.AreEqual(said, StreetStories.Afraid(i, "survivor:walk:1:" + i, crouching, infected));
+                    }
         }
 
         [Test]

@@ -1,6 +1,9 @@
+using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.AI;
+using Afterfall.Domain.Colony;
 using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Threats;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 
@@ -10,19 +13,35 @@ namespace Afterfall.Services
     internal sealed class StreetPanicSystem : ISimulationSystem
     {
         private readonly StreetTraffic _traffic;
+        private readonly StreetHost _host;
 
-        public StreetPanicSystem(StreetTraffic traffic)
+        public StreetPanicSystem(StreetTraffic traffic, StreetHost host)
         {
             _traffic = traffic;
+            _host = host;
         }
 
         public string Name => "Street panic";
-        public void Tick(double dt) => _traffic.Panic(dt);
+
+        public void Tick(double dt)
+        {
+            _traffic.Panic(dt);
+            _host.RaiseTheCaught();
+        }
     }
 
-    // What the streets need from the rest of the game while people run in them.
-    internal sealed partial class OutbreakSystem : IStreetHost
+    /// <summary>What the streets need from the rest of the game while people run in them, with or without an outbreak.</summary>
+    internal sealed class StreetHost : IStreetHost
     {
+        private readonly GameSession _s;
+
+        public StreetHost(GameSession session)
+        {
+            _s = session;
+        }
+
+        private WorldState World => _s.World;
+
         public void Cry(string clip, Vec3 at, float noise, string source)
         {
             if (noise > 0) _s.EmitNoise(at, noise, source);
@@ -31,19 +50,60 @@ namespace Afterfall.Services
 
         public bool Seen(Vec3 at) => _s.PlaceInView?.Invoke(at + new Vec3(0, 1, 0)) == true;
 
-        public bool CanRise(Vec3 at) => _s.Threats.IsValidSpawn(at, 0f);
+        /// <summary>
+        /// With the infection about, whoever they kill gets up, however far from the survivor that is. Never in the water, and
+        /// never beside the survivor's base: nobody turns up inside a wall that kept the infected out.
+        /// </summary>
+        public bool CanRise(Vec3 at) =>
+            World.Settings.Infection != InfectionMode.Off && !World.Layout.IsWater(at.X, at.Z) && !_s.Threats.NearBase(at, ThreatDirector.BaseExclusionRadius);
 
-        public void Rise(StreetPerson person)
+        public void Rise(StreetPerson person) => Rise(person, 0f);
+
+        private void Rise(StreetPerson person, float lying)
         {
             var rng = DeterministicRandom.Derive(World.Seed, "outbreak:turned:" + person.Look);
             ZombieState z = _s.Zombies.Spawn(World.Layout.Ground(person.At.X, person.At.Z), rng.Chance(.2f) ? "runner" : "wanderer", rng);
             z.Look = person.Look;
             z.Yaw = person.Yaw;
+            z.Down = lying;
             // Up and swaying for a moment before they notice anyone.
             z.IdleTimer = rng.Range(1.5f, 3f);
             // The street puts their body away in this frame; theirs as an infected must be there in the same one.
             World.MarkChanged();
         }
+
+        /// <summary>
+        /// Named people the infected killed get up again when their time has come, one at a time. Where nobody can, the body
+        /// lies there until it has been as long as any other and nobody is looking.
+        /// </summary>
+        public void RaiseTheCaught()
+        {
+            OutbreakState streets = World.Outbreak;
+            if (streets.Lying.Count == 0 || World.Player == null) return;
+            foreach (KeyValuePair<long, double> kv in streets.Lying)
+            {
+                if (_s.Now < kv.Value) continue;
+                bool there = World.Colonists.TryGetValue(new EntityId(kv.Key), out ColonistState c);
+                if (there)
+                {
+                    bool turns = CanRise(c.Position) && _s.Traffic.RoomForTurned(World.Player.Position);
+                    if (!turns && (_s.Now < kv.Value + ZombieSystem.CorpseSeconds || Seen(c.Position))) continue;
+                    if (turns) Rise(new StreetPerson { Look = LookOf(c), At = c.Position, Yaw = c.Yaw }, ZombieSystem.GetUpSeconds + .5f);
+                    World.Colonists.Remove(c.Id);
+                    streets.Gone.Add(c.SeedKey);
+                    World.MarkChanged();
+                }
+                streets.Lying.Remove(kv.Key);
+                return;
+            }
+        }
+
+        /// <summary>
+        /// Who a named person was, for the infected they become: their key, and the outfit they wore unless the key tells it
+        /// (a walker of the crossings).
+        /// </summary>
+        internal static string LookOf(ColonistState c) =>
+            c.SeedKey.StartsWith("survivor:street:", System.StringComparison.Ordinal) ? c.SeedKey : c.SeedKey + StreetPerson.OutfitMark + c.Id.Value % 3;
 
         public bool LeaveCar(StreetTraffic.Car car, bool inPanic)
         {

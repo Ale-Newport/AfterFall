@@ -21,6 +21,9 @@ namespace Afterfall.Presentation
         private float _speed;
         private float _poseTime, _poseDistance;
         private int _posePeriod;
+        private CapsuleCollider _body;
+        private GameObject _hitbox;
+        private bool _hidden;
 
         public bool HoldToInteract => false;
         public bool PrimaryHarvests => false;
@@ -114,12 +117,14 @@ namespace Afterfall.Presentation
             col.center = new Vector3(0, 0.9f, 0);
             col.height = 1.8f;
             col.radius = 0.3f;
+            view._body = col;
             view.Rig = HumanoidRig.Create(go.transform, SurvivorPalette(c.SeedKey, (int)(c.Id.Value % 3)), false);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Character);
             // Interaction hitbox (trigger) so the survivor can be aimed at.
             var hit = new GameObject("Hitbox");
             hit.transform.SetParent(go.transform, false);
             hit.layer = Layers.Interactable;
+            view._hitbox = hit;
             var bc = hit.AddComponent<BoxCollider>();
             bc.isTrigger = true;
             bc.center = new Vector3(0, 0.9f, 0);
@@ -150,9 +155,13 @@ namespace Afterfall.Presentation
             if (down)
             {
                 if (Agent.enabled) Agent.enabled = false;
+                if (_hidden) Hide(false);
                 Rig.Animate(0f, false, true, Time.deltaTime);
                 return;
             }
+            // Behind a door there is nobody to see, to talk to or to walk into.
+            bool hidden = !c.Recruited && _gc.Session.Colony.IsHidden(c);
+            if (hidden != _hidden) Hide(hidden);
             // In the large region the NavMesh follows the survivor: an agent whose tile went away is
             // taken off and placed again when the NavMesh is back under it.
             if (Agent.enabled && _gc.NavReady && !Agent.isOnNavMesh) Agent.enabled = false;
@@ -195,6 +204,11 @@ namespace Afterfall.Presentation
                 }
             }
             Vector3 pos = transform.position;
+            if (_hidden)
+            {
+                _lastPos = pos;
+                return;
+            }
             _speed = Mathf.Lerp(_speed, new Vector3(pos.x - _lastPos.x, 0, pos.z - _lastPos.z).magnitude / dt, dt * 8f);
             _lastPos = pos;
             // Navigation, targeting and interaction still update above on every frame.
@@ -214,10 +228,19 @@ namespace Afterfall.Presentation
             if (c.Activity == ColonistActivity.Working && _speed < 0.2f) Rig.PlaySwingIfIdle();
         }
 
+        private void Hide(bool hidden)
+        {
+            _hidden = hidden;
+            Rig.gameObject.SetActive(!hidden);
+            _hitbox.SetActive(!hidden);
+            _body.enabled = !hidden;
+        }
+
         public string Prompt(GameController gc)
         {
             if (!gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return null;
             if (c.Activity == ColonistActivity.Down) return $"{c.Name} (dead)";
+            if (!c.Recruited && gc.Session.Colony.AfraidLine(c) != null) return Frightened(c.Name);
             if (!c.Recruited)
                 return Invitation(gc, c.Name, gc.Session.Colony.TermsOf(c));
             return $"[E] {c.Name}: {c.Status}  · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}% · morale {c.Morale:0} ({MoraleRules.Describe(c.Morale)})";
@@ -228,6 +251,8 @@ namespace Afterfall.Presentation
                 : terms.Item.Length > 0 && terms.Count > 0
                 ? $"[E] Talk to {name} — they ask for {terms.Count} × {gc.Session.Content.Items.NameOf(terms.Item)} and a free bedroll"
                 : $"[E] Talk to {name} — invite them to your settlement (needs a free bedroll)";
+
+        internal static string Frightened(string name) => $"[E] Talk to {name} (frightened)";
 
         public void Interact(GameController gc)
         {

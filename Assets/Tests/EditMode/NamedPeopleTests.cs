@@ -1,0 +1,216 @@
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Colony;
+using Afterfall.Domain.Events;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    /// <summary>The people who can be invited, when the infected come into their street: they run, hide, come back, or are caught.</summary>
+    public sealed class NamedPeopleTests
+    {
+        /// <summary>A calm street with one of its named people, the survivor 12 m away from them and no infected but the test's own.</summary>
+        private static GameSession Street(out ColonistState someone, OutbreakMode mode = OutbreakMode.Off, string kind = "survivor:walk:")
+        {
+            GameSession g = OutbreakTests.Start(mode, 20261107, .25f);
+            g = OutbreakTests.StandAt(g, new Vec3(1465, 0, 7069));
+            Vec3 me = g.Player.Position;
+            long id = g.World.Colonists.Values.Where(c => c.SeedKey.StartsWith(kind)).OrderBy(c => Vec3.DistanceXZ(c.Position, me)).First().Id.Value;
+            Vec3 there = g.World.Colonists[new EntityId(id)].Position;
+            g = OutbreakTests.StandAt(g, there + new Vec3(0, 0, 12));
+            TestSupport.Run(g, 1);
+            someone = g.World.Colonists.Values.Where(c => c.SeedKey.StartsWith(kind)).OrderBy(c => Vec3.DistanceXZ(c.Position, there)).First();
+            return g;
+        }
+
+        private static ZombieState Infected(GameSession g, Vec3 at) =>
+            g.Zombies.Spawn(g.World.Layout.Ground(at.X, at.Z), "wanderer", DeterministicRandom.Derive(1, "test:" + at.X));
+
+        [TestCase(OutbreakMode.Off)]
+        [TestCase(OutbreakMode.FirstDays)]
+        public void WithTheInfectedInTheStreetTheyGoBehindADoorAndComeBackToTheirPlace(OutbreakMode mode)
+        {
+            GameSession g = Street(out ColonistState someone, mode);
+            Vec3 place = someone.Anchor;
+            Assert.IsNull(g.Colony.AfraidLine(someone));
+            ZombieState z = Infected(g, someone.Position + new Vec3(10, 0, 0));
+            bool ran = false;
+            for (int i = 0; i < 200 && !g.Colony.IsHidden(someone); i++)
+            {
+                TestSupport.Run(g, .1);
+                ran |= someone.Status == "Running from the infected";
+            }
+            Assert.IsTrue(ran);
+            Assert.IsTrue(g.Colony.IsHidden(someone), someone.Status + " at " + someone.Position);
+            Assert.IsTrue(g.Traffic.AtDoor(someone.Position), "On the step of a door");
+            CollectionAssert.DoesNotContain(g.Colony.InTheOpen(), someone, "Nothing can take them there");
+
+            // As long as it is out there they stay.
+            z.Position = g.World.Layout.Ground(someone.Position.X, someone.Position.Z);
+            for (int i = 0; i < 120; i++)
+            {
+                z.Position = g.World.Layout.Ground(someone.Position.X + 2, someone.Position.Z);
+                TestSupport.Run(g, 1);
+                Assert.IsTrue(g.Colony.IsHidden(someone));
+            }
+            Assert.AreEqual(100, someone.Vitals.Health);
+            g.World.Zombies.Clear();
+            TestSupport.Run(g, 80, .1);
+            Assert.IsFalse(g.Colony.IsHidden(someone));
+            Assert.IsNull(g.Colony.AfraidLine(someone));
+            Assert.IsTrue(BasinWorld.WalkEnd(someone.SeedKey, out Vec3 end));
+            TestSupport.Run(g, 40, .1);
+            Assert.Less(WorldLayout.DistanceToSegmentXZ(someone.Position.X, someone.Position.Z, place, end, out _), 1.5f, "Back on their walk");
+        }
+
+        [Test]
+        public void TheSurvivorAtTheDoorBringsThemOutSooner()
+        {
+            GameSession g = Street(out ColonistState someone);
+            var told = new List<string>();
+            using (g.Events.Subscribe<Notification>(n => told.Add(n.Message)))
+            {
+                ZombieState z = Infected(g, someone.Position + new Vec3(10, 0, 0));
+                for (int i = 0; i < 200 && !g.Colony.IsHidden(someone); i++) TestSupport.Run(g, .1);
+                Assert.IsTrue(g.Colony.IsHidden(someone));
+                g.Player.Position = g.World.Layout.Ground(someone.Position.X, someone.Position.Z);
+                z.Position = g.World.Layout.Ground(someone.Position.X + 14, someone.Position.Z);
+                TestSupport.Run(g, 6);
+                Assert.AreEqual(1, told.Count(t => t.StartsWith(someone.Name + ", behind the door: ")), string.Join(" / ", told));
+                Assert.IsTrue(g.Colony.IsHidden(someone));
+            }
+            g.World.Zombies.Clear();
+            TestSupport.Run(g, 5);
+            Assert.IsFalse(g.Colony.IsHidden(someone));
+            OpResult talk = g.Recruit(someone.Id);
+            Assert.AreNotEqual("afraid", talk.Code, talk.Message);
+        }
+
+        [Test]
+        public void WhoeverIsAfraidSaysAShortLineAndKeepsWhatTheyAskFor()
+        {
+            GameSession g = Street(out ColonistState someone);
+            g.Player.Position = g.World.Layout.Ground(someone.Position.X + 1, someone.Position.Z);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            TestSupport.Run(g, .5);
+            string line = g.Colony.AfraidLine(someone), wish = someone.WantsItem;
+            Assert.IsNotNull(line);
+            g.Player.Position = someone.Position;
+            OpResult talk = g.Recruit(someone.Id);
+            Assert.AreEqual("afraid", talk.Code);
+            Assert.AreEqual($"{someone.Name}: \"{line}\"", talk.Message);
+            Assert.AreEqual(wish, someone.WantsItem);
+            Assert.IsFalse(someone.Recruited);
+        }
+
+        /// <summary>An infected gets hold of someone who cannot get away.</summary>
+        private static List<string> Catch(GameSession g, ColonistState someone)
+        {
+            var told = new List<string>();
+            using (g.Events.Subscribe<Notification>(n => told.Add(n.Message)))
+            {
+                someone.Vitals.Health = 5;
+                Vec3 corner = someone.Position;
+                Infected(g, corner + new Vec3(1, 0, 0)).Yaw = -90;
+                for (int i = 0; i < 400 && someone.Activity != ColonistActivity.Down; i++)
+                {
+                    someone.Position = corner;
+                    g.World.Outbreak.Hidden.Clear();
+                    TestSupport.Run(g, .1);
+                }
+                g.World.Zombies.Clear();
+            }
+            return told;
+        }
+
+        [TestCase(true)]
+        [TestCase(false)]
+        public void WhoeverIsCaughtIsNotLostWithoutAWordAndTurnsWithTheInfection(bool infection)
+        {
+            GameSession g = Street(out ColonistState someone);
+            if (!infection) g.World.Settings.Infection = InfectionMode.Off;
+            string key = someone.SeedKey, name = someone.Name;
+            List<string> told = Catch(g, someone);
+            Assert.AreEqual(ColonistActivity.Down, someone.Activity, "Caught like anybody else");
+            Assert.AreEqual(1, told.Count(t => t == $"The infected have caught {name}."), string.Join(" / ", told));
+            Assert.AreEqual("dead", g.Recruit(someone.Id).Code);
+            Assert.AreEqual(1, g.World.Outbreak.Lying.Count);
+            Assert.IsTrue(g.World.Colonists.ContainsKey(someone.Id), "The body lies there first");
+
+            GameSession copy = OutbreakTests.Reload(g);
+            copy.Threats.SpawningEnabled = false;
+            foreach (GameSession s in new[] { g, copy })
+            {
+                TestSupport.Run(s, ColonySystem.LiesTo + 2, .1);
+                ZombieState up = s.World.Zombies.Values.SingleOrDefault(z => z.Look.StartsWith(key));
+                Assert.AreEqual(infection, up != null);
+                Assert.AreEqual(!infection, s.World.Colonists.Values.Any(c => c.SeedKey == key));
+                if (!infection)
+                {
+                    // Without the infection the dead stay dead, and are carried away in the end.
+                    TestSupport.Run(s, ZombieSystem.CorpseSeconds + 5, .25);
+                    Assert.IsFalse(s.World.Colonists.Values.Any(c => c.SeedKey == key));
+                }
+                Assert.IsEmpty(s.World.Outbreak.Lying);
+                Assert.IsTrue(s.World.Outbreak.Gone.Contains(key));
+                Assert.IsFalse(OutbreakTests.Reload(s).World.Colonists.Values.Any(c => c.SeedKey == key), "And nobody makes them again");
+            }
+        }
+
+        [Test]
+        public void ThoseWhoLiveInTheCountryAndColonistsAreNotCountedAmongThem()
+        {
+            Assert.IsTrue(SurvivorSeeds.OfTheStreets("survivor:walk:1:2") && SurvivorSeeds.OfTheStreets("transit:bus:1:porter") && SurvivorSeeds.OfTheStreets("survivor:ward:1:2"));
+            Assert.IsFalse(SurvivorSeeds.OfTheStreets("survivor:kingsmoor") || SurvivorSeeds.OfTheStreets("survivor:station:4") || SurvivorSeeds.OfTheStreets(""));
+            GameSession g = Street(out ColonistState someone);
+            CollectionAssert.Contains(g.Colony.InTheOpen(), someone);
+            someone.Recruited = true;
+            CollectionAssert.DoesNotContain(g.Colony.InTheOpen(), someone);
+        }
+
+        [Test]
+        public void TheirFearGoesOnTheSameAfterAReload()
+        {
+            GameSession g = Street(out ColonistState someone);
+            ZombieState z = Infected(g, someone.Position + new Vec3(10, 0, 0));
+            TestSupport.Run(g, 3);
+            g.World.Zombies.Clear();
+            for (int i = 0; i < 40 && g.Zombies.Noise.Events.Any(StreetTraffic.Frightening); i++) TestSupport.Run(g, .5);
+            Assert.IsNotEmpty(g.World.Outbreak.Scared);
+            GameSession copy = OutbreakTests.Reload(g);
+            copy.Threats.SpawningEnabled = false;
+            string People(GameSession s) => string.Join("\n", s.World.Colonists.Values.Where(c => Vec3.DistanceXZ(c.Position, s.Player.Position) < 140)
+                .OrderBy(c => c.SeedKey, System.StringComparer.Ordinal).Select(c => $"{c.SeedKey} {c.Status} {c.Position}"));
+            for (int i = 0; i < 10; i++)
+            {
+                Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy), $"after {i * 10} s");
+                Assert.AreEqual(People(g), People(copy), $"after {i * 10} s");
+                TestSupport.Run(g, 10);
+                TestSupport.Run(copy, 10);
+            }
+        }
+
+        [Test]
+        public void KeepingTrackOfThemIsCheap()
+        {
+            GameSession g = Street(out _);
+            for (int i = 0; i < 60; i++) Infected(g, g.Player.Position + new Vec3(i % 8 * 9 - 36, 0, i / 8 * 9 - 36));
+            TestSupport.Run(g, 3);
+            var watch = System.Diagnostics.Stopwatch.StartNew();
+            const int rounds = 200;
+            for (int i = 0; i < rounds; i++) g.Colony.InTheOpen();
+            double open = watch.Elapsed.TotalMilliseconds / rounds;
+            watch.Restart();
+            for (int i = 0; i < rounds; i++) g.Colony.Tick(0);
+            double tick = watch.Elapsed.TotalMilliseconds / rounds;
+            TestContext.WriteLine($"{open:0.000} ms to list them, {tick:0.000} ms for everybody's fear ({g.World.Colonists.Count} people, {g.World.Outbreak.Scared.Count} afraid)");
+            Assert.Less(open, .2);
+            Assert.Less(tick, 2);
+        }
+    }
+}

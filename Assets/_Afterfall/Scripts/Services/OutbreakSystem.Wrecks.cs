@@ -82,7 +82,7 @@ namespace Afterfall.Services
             if (d > WreckReach || (!fresh && d < WreckNear)) return;
             // Named after its chunk, so it is put away and brought back with the chunk's other nodes.
             string key = $"c{c.X}_{c.Z}{OutbreakState.WreckMark}{p.Spot}";
-            if (World.HasNodeKey(key) || (!fresh && d < WreckDrawn && Seen(p.At))) return;
+            if (World.HasNodeKey(key) || (!fresh && d < WreckDrawn && _streets.Seen(p.At))) return;
             Vec3 at = World.Layout.Ground(p.At.X, p.At.Z);
             if (d < 6f || _s.Streets.Inside(at, 1.2f)) return;
             foreach (VehicleState v in World.Vehicles.Values)

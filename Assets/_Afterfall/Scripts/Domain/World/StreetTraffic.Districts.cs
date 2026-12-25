@@ -115,7 +115,8 @@ namespace Afterfall.Domain.World
 
         public OpResult Invite(District area, ColonySystem colony)
         {
-            if (area?.Panic != null && area.Panic.Alive) return OpResult.Fail("afraid", "They are too frightened to talk.");
+            string afraid = AfraidLine(area);
+            if (afraid != null) return OpResult.Fail("afraid", $"{area.Name}: \"{afraid}\"");
             if (!CanMeet(area)) return OpResult.Fail("missing", "There is nobody here.");
             if (_world.Player.InVehicle) return OpResult.Fail("driving", "Get out of the vehicle to talk.");
             Vec3 p = area.Position;
