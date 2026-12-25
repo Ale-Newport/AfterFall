@@ -227,9 +227,9 @@ namespace Afterfall.Services
         public float CarriedWeight => Player.Inventory.TotalWeight + WornLoad;
         /// <summary>Walking speed: slower with too much carried, in heavy armour, with a wounded leg (less once it is dressed or splinted), tired, ill or in pain.</summary>
         public float SpeedMultiplier => Math.Max(SlowestWalk, Modifier(Mod.MoveSpeed) *
-            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, CarryComfort, CarryMax) * WoundRules.SpeedFactor(Player.Vitals) * WearRules.Mobility(Player.Worn, Content.Items));
+            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, CarryComfort, CarryMax) * WoundRules.SpeedFactor(Player.Vitals) * WearRules.Mobility(Player.Worn, Content.Items) * (DraggedBody.IsValid ? Domain.Corpses.CorpseRules.DragPace : 1f));
 
-        public bool CanSprint => !Player.Vitals.IsDead && Player.Vitals.Stamina > 1f;
+        public bool CanSprint => !Player.Vitals.IsDead && Player.Vitals.Stamina > 1f && !DraggedBody.IsValid;
 
         // ================================================================== items
 
@@ -870,7 +870,15 @@ namespace Afterfall.Services
                 pos = store.Position;
             }
             else if (World.Drops.TryGetValue(owner, out WorldDrop d)) pos = d.Position;
-            else if (World.Corpses.TryGetValue(owner, out Afterfall.Domain.Corpses.CorpseState body)) pos = Afterfall.Domain.Corpses.CorpseRules.Middle(body);
+            else if (World.Corpses.TryGetValue(owner, out Afterfall.Domain.Corpses.CorpseState body))
+            {
+                pos = Afterfall.Domain.Corpses.CorpseRules.Middle(body);
+                if (body.Burning)
+                {
+                    reason = "It is burning.";
+                    return false;
+                }
+            }
             else if (World.Vehicles.TryGetValue(owner, out Afterfall.Domain.Vehicles.VehicleState veh))
             {
                 pos = veh.Position;

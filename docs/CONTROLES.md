@@ -40,6 +40,11 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Quitar las tablas de una puerta | X (mantener) | LB + B (mantener) | Con una palanca o un martillo; la mitad de las tablas se aprovechan | No |
 | Tapiar una puerta | F (mantener) | Cruceta abajo (mantener) | Ante cualquier puerta cerrada, con un martillo, una tabla y clavos; hasta cuatro tablas | No |
 | Silenciar una alarma | E (mantener) | X (mantener) | En su panel, junto a la puerta; sin ruido con un destornillador, con ruido con algo pesado | No |
+| Registrar un cadáver | E (mantener) | X (mantener) | Unos tres segundos; lo que llevaba encima se abre como un contenedor, y con E vuelves a mirar | No |
+| Arrastrar un cadáver | R | RB | Sin un arma de fuego en la mano: lo coges por los tobillos, y otra vez para soltarlo. Andas a la mitad de velocidad y no puedes esprintar; las puertas se siguen abriendo con E; un golpe, un empujón o subir a un vehículo lo suelta | No |
+| Enterrar un cadáver | X (mantener) | LB + B (mantener) | Con una pala u otra herramienta de cavar, en tierra abierta (no en una calle, una acera ni un suelo); unos 16 segundos. Lo que lleve encima se entierra con él | No |
+| Señalar una tumba | E | X | Una tabla y dos clavos | No |
+| Quemar un cadáver | F (mantener) | Cruceta abajo (mantener) | Al aire libre, con cerillas, un mechero u otra llama y medio litro de gasolina en un bidón, o 4 de madera. El fuego pasa a los cadáveres que lo tocan y quema a quien esté dentro | No |
 | Todo lo que está al alcance | G | LB + X | Una sola ventana con todos los contenedores de alrededor y lo que hay en el suelo; G otra vez la cierra | No |
 | Girar plano / ventana del vehículo / recargar | R | RB | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla | No |
 | Luz que llevas | L | Cruceta arriba | Enciende y apaga una linterna, un farol o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero | No |

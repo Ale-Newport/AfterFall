@@ -44,6 +44,9 @@ namespace Afterfall.Domain.Corpses
         /// <summary>The settlers' morale after a burial near the camp.</summary>
         public const float BuriedMorale = 3f;
 
+        /// <summary>How ill the smell alone makes the survivor, and a settler (points of sickness).</summary>
+        public const float MostSickness = 60f, MostSettlerSickness = 25f;
+
         /// <summary>
         /// Sickness points an hour that <paramref name="ripe"/> rotting bodies give somebody among them. The body clears eight an
         /// hour by itself, so two of them make ill slowly and a heap of them within half a day.
@@ -79,6 +82,14 @@ namespace Afterfall.Domain.Corpses
 
         public const int PetrolDl = 5;
 
+        /// <summary>Without petrol: a pyre of this much firewood under it.</summary>
+        public const string PyreWood = "wood";
+
+        public const int PyreWoods = 4;
+
+        /// <summary>What a fire does to whoever stands in it, a second.</summary>
+        public const float FireDamage = 6f;
+
         /// <summary>Fire goes over to bodies whose middles lie this near (m), after this many seconds.</summary>
         public const float CatchRange = 1.6f, CatchAfter = 6f;
 
@@ -86,7 +97,15 @@ namespace Afterfall.Domain.Corpses
         public const float FlareSeconds = 3f, FireRange = 1.1f;
 
         /// <summary>How fast the survivor walks with a body in tow, and how far behind it follows (m).</summary>
-        public const float DragPace = 0.5f, DragReach = 0.75f;
+        public const float DragPace = 0.5f, DragReach = 0.35f;
+
+        /// <summary>How near its feet somebody has to be to take hold, and how far off the hold slips (m).</summary>
+        public const float HoldRange = 1.6f, SlipRange = 3f;
+
+        /// <summary>Planks and nails for a marker, and how near the grave it is put up (m).</summary>
+        public const int MarkerPlanks = 1, MarkerNails = 2;
+
+        public const float GraveRange = 3f;
 
         /// <summary>Length of a body from the heels to the crown (m): it lies from its position along its yaw.</summary>
         public const float Length = 1.75f;
@@ -100,6 +119,59 @@ namespace Afterfall.Domain.Corpses
 
         /// <summary>The middle of a body, about where its pockets are.</summary>
         public static Vec3 Middle(CorpseState c) => c.Position + Along(c) * (Length * 0.5f);
+
+        /// <summary>
+        /// Draws a body behind somebody who has it by the ankles: the feet come after them, the rest follows the feet like a
+        /// trailer.
+        /// </summary>
+        public static void Drag(CorpseState c, Vec3 to)
+        {
+            Vec3 feet = c.Position, back = new Vec3(feet.X - to.X, 0f, feet.Z - to.Z);
+            float d = back.Magnitude;
+            if (d <= DragReach) return;
+            Vec3 head = feet + Along(c) * Length;
+            Vec3 at = to + back * (DragReach / d);
+            // Stairs and slopes: the feet are at the height of the feet they follow.
+            at.Y = to.Y;
+            Vec3 along = new Vec3(head.X - at.X, 0f, head.Z - at.Z);
+            c.Position = at;
+            if (along.Magnitude > 0.05f) c.Yaw = YawOf(along, c.OnFace);
+        }
+
+        /// <summary>The yaw of a body whose head lies <paramref name="along"/> from its feet.</summary>
+        private static float YawOf(Vec3 along, bool onFace)
+        {
+            float s = onFace ? 1f : -1f;
+            return (float)(Math.Atan2(along.X * s, along.Z * s) * 180.0 / Math.PI);
+        }
+
+        /// <summary>Turns a body on its back where it lies.</summary>
+        public static void TurnOver(CorpseState c)
+        {
+            if (!c.OnFace) return;
+            Vec3 along = Along(c);
+            c.OnFace = false;
+            c.Yaw = YawOf(along, false);
+        }
+
+        /// <summary>Whether a spade goes into the ground here: not through a floor, a road or a pavement, and not into water.</summary>
+        public static bool SoftGround(WorldLayout l, Vec3 at)
+        {
+            if (l == null) return true;
+            if (l.RoomAt(at, out _) != null || l.IsWater(at.X, at.Z)) return false;
+            foreach (RoadPath r in l.Roads)
+            {
+                if (!r.Paved && !r.Rail) continue;
+                float half = r.Width * 0.5f + (r.HasPavements ? 3f : 0.4f);
+                for (int i = 0; i + 1 < r.Points.Count; i++)
+                {
+                    Vec3 a = r.Points[i], b = r.Points[i + 1];
+                    if (Math.Min(a.X, b.X) > at.X + half || Math.Max(a.X, b.X) < at.X - half || Math.Min(a.Z, b.Z) > at.Z + half || Math.Max(a.Z, b.Z) < at.Z - half) continue;
+                    if (WorldLayout.DistanceToSegmentXZ(at.X, at.Z, a, b, out _) < half) return false;
+                }
+            }
+            return true;
+        }
 
         // ------------------------------------------------------------------ making them
 

@@ -20,6 +20,7 @@ namespace Afterfall.Presentation
         private Vector3 _middle;
         private Afterfall.Core.Vec3 _at;
         private bool _held, _inRoom;
+        private PyreView _pyre;
 
         /// <summary>Copies <paramref name="rig"/>, which lies where <paramref name="c"/> does.</summary>
         internal static CorpseView Create(Transform parent, CorpseState c, HumanoidRig rig)
@@ -46,6 +47,21 @@ namespace Afterfall.Presentation
         /// <summary>The body has been taken up, put down or moved since it was laid out here.</summary>
         internal bool Outdated(CorpseState c) => _held != c.Held || (!c.Held && Afterfall.Core.Vec3.Distance(_at, c.Position) > 0.01f);
 
+        /// <summary>Whether it is being dragged along.</summary>
+        internal bool InTow => _held;
+
+        /// <summary>Comes after whoever drags it: the state moves in steps, the view glides.</summary>
+        internal void Follow(CorpseState c, float dt)
+        {
+            float k = 1f - Mathf.Exp(-14f * dt);
+            transform.SetPositionAndRotation(Vector3.Lerp(transform.position, c.Position.ToUnity(), k), Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, c.Yaw, 0f), k));
+        }
+
+        internal void Burn(GameController gc, CorpseState c)
+        {
+            if (_pyre == null) _pyre = PyreView.Light(gc, this, c);
+        }
+
         /// <summary>The middle of its chest (world).</summary>
         public Vector3 Middle => transform.TransformPoint(_middle);
 
@@ -60,7 +76,10 @@ namespace Afterfall.Presentation
         public void InteractHeld(GameController gc, float dt) => gc.TouchBody(this, dt);
 
         /// <summary>A body in a room is lit as the room is. Asked for one body in a frame.</summary>
-        internal void Light() => _inRoom = RoomLighting.Light(_parts, Nothing, Middle, _inRoom);
+        internal void Light()
+        {
+            if (_pyre == null) _inRoom = RoomLighting.Light(_parts, Nothing, Middle, _inRoom);
+        }
 
         private void OnDestroy()
         {

@@ -80,7 +80,7 @@ namespace Afterfall.Presentation
         private static readonly Rest Dragged = new Rest
         {
             HandR = new Vector3(0.26f, 1.92f, 0.05f), ElbowR = new Vector3(1f, 0f, 0f), HandL = new Vector3(-0.32f, 1.86f, 0.05f), ElbowL = new Vector3(-1f, 0f, 0f),
-            AnkleR = new Vector3(0.09f, 0.1f, 0.46f), KneeR = new Vector3(0.3f, 0f, 1f), AnkleL = new Vector3(-0.09f, 0.1f, 0.46f), KneeL = new Vector3(-0.3f, 0f, 1f),
+            AnkleR = new Vector3(0.1f, 0.12f, 0.6f), KneeR = new Vector3(0.3f, 0f, 1f), AnkleL = new Vector3(-0.1f, 0.12f, 0.6f), KneeL = new Vector3(-0.3f, 0f, 1f),
             Chest = new Vector3(-3f, 2f, 0f), Head = new Vector3(-14f, 12f, 3f), ToeR = 6f, ToeL = 10f
         };
 

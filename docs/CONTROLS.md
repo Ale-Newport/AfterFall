@@ -40,6 +40,11 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Take planks off a door | X (hold) | LB + B (hold) | With a crowbar or a hammer; half the planks are still good | No |
 | Board up a door | F (hold) | D-pad down (hold) | At any closed door, with a hammer, a plank and nails; up to four planks | No |
 | Silence an alarm | E (hold) | X (hold) | At its panel beside the door; quiet with a screwdriver, loud with something heavy | No |
+| Search a body | E (hold) | X (hold) | About three seconds; what they had on them opens as a container, and E looks again | No |
+| Drag a body | R | RB | With no firearm in hand: takes it by the ankles, again to let go. You walk at half pace and cannot sprint; doors still open with E; a blow, a shove or getting into a vehicle lets go | No |
+| Bury a body | X (hold) | LB + B (hold) | With a shovel or another digging tool, on open ground (not a road, a pavement or a floor); about 16 seconds. What is on the body goes with it | No |
+| Mark a grave | E | X | One plank and two nails | No |
+| Burn a body | F (hold) | D-pad down (hold) | Outdoors, with matches, a lighter or another flame and half a litre of petrol in a jerrycan, or 4 wood. The fire goes over to bodies that touch it and burns whoever stands in it | No |
 | Everything within reach | G | LB + X | One window for every container around you and what lies on the ground; G again closes it | No |
 | Rotate blueprint / vehicle window / reload | R | RB | Rotates while placing; at a vehicle opens its window; holding a firearm, reloads it (the fullest magazine, or loose rounds) or clears a jam | No |
 | Carried light | L | D-pad up | A torch, lantern or candle on and off (the one on goes off first); a flame light is lit with matches or a lighter | No |

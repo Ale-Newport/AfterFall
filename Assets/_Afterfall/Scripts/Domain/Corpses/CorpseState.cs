@@ -130,5 +130,15 @@ namespace Afterfall.Domain.World
             Corpses.Remove(id);
             CorpsesChanged();
         }
+
+        public void AddGrave(GraveState g)
+        {
+            Graves.Add(g);
+            CorpsesChanged();
+            if (Graves.Count <= CorpseRules.MostGraves) return;
+            int old = Graves.FindIndex(o => o.Kind == GraveKind.Ashes);
+            if (old < 0) old = Graves.FindIndex(o => o.Kind == GraveKind.Mound);
+            if (old >= 0) Graves.RemoveAt(old);
+        }
     }
 }

@@ -60,6 +60,8 @@ namespace Afterfall.Presentation
             if (all || _corpseVersion != w.CorpseVersion || _corpseScan <= 0f) ScanCorpses(w);
             LayCorpses(w, all);
             if (_corpseViews.Count == 0) return;
+            EntityId towed = _gc.Session.DraggedBody;
+            if (towed.IsValid && _corpses.TryGetValue(towed, out CorpseView behind) && behind.InTow && w.Corpses.TryGetValue(towed, out CorpseState t)) behind.Follow(t, Time.deltaTime);
             if (++_litCorpse >= _corpseViews.Count) _litCorpse = 0;
             if (_corpseViews[_litCorpse] != null) _corpseViews[_litCorpse].Light();
         }
@@ -69,6 +71,7 @@ namespace Afterfall.Presentation
         {
             _corpseVersion = w.CorpseVersion;
             _corpseScan = 1f;
+            ScanGraves(w);
             _unlaid.Clear();
             _nextUnlaid = 0;
             if (w.Corpses.Count == 0 && _corpses.Count == 0) return;
@@ -88,6 +91,8 @@ namespace Afterfall.Presentation
                 if (!wanted) _corpsesDone.Add(kv.Key);
             }
             foreach (EntityId id in _corpsesDone) DropCorpseView(id);
+            foreach (KeyValuePair<EntityId, CorpseView> kv in _corpses)
+                if (w.Corpses[kv.Key].Burning) kv.Value.Burn(_gc, w.Corpses[kv.Key]);
             _unlaid.RemoveAll(u => _corpses.TryGetValue(u.Id, out CorpseView v) && !v.Outdated(w.Corpses[u.Id]));
         }
 
@@ -110,6 +115,7 @@ namespace Afterfall.Presentation
                 DropCorpseView(id);
                 _corpses[id] = view;
                 _corpseViews.Add(view);
+                if (c.Burning) view.Burn(_gc, c);
                 laid++;
             }
         }
@@ -132,6 +138,29 @@ namespace Afterfall.Presentation
             CorpseView view = CorpseView.Create(_corpsesRoot, c, mould);
             place.gameObject.SetActive(false);
             return view;
+        }
+
+        private readonly Dictionary<GraveState, GraveView> _graves = new Dictionary<GraveState, GraveView>();
+        private readonly List<GraveState> _gravesDone = new List<GraveState>();
+
+        /// <summary>Graves and ashes drawn (diagnostics).</summary>
+        public int GraveViews => _graves.Count;
+
+        private void ScanGraves(WorldState w)
+        {
+            if (w.Graves.Count == 0 && _graves.Count == 0) return;
+            Vector3 player = w.Player.Position.ToUnity();
+            _gravesDone.Clear();
+            foreach (KeyValuePair<GraveState, GraveView> kv in _graves)
+                if (kv.Value == null || kv.Value.Shown != kv.Key.Kind || !w.Graves.Contains(kv.Key) || Vector3.Distance(kv.Key.Position.ToUnity(), player) > CorpseViewRadius + CorpseKeepMargin)
+                    _gravesDone.Add(kv.Key);
+            foreach (GraveState g in _gravesDone)
+            {
+                if (_graves[g] != null) Destroy(_graves[g].gameObject);
+                _graves.Remove(g);
+            }
+            foreach (GraveState g in w.Graves)
+                if (!_graves.ContainsKey(g) && Vector3.Distance(g.Position.ToUnity(), player) <= CorpseViewRadius) _graves[g] = GraveView.Create(_corpsesRoot, g);
         }
 
         private HumanoidRig MouldFor(CorpseState c)
