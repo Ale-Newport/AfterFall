@@ -42,7 +42,7 @@ namespace Afterfall.Presentation.UI
             for (int i = 0; i < _feelings.Length; i++)
             {
                 var icon = (ConditionIcon)i;
-                int level = ConditionIcons.Level(icon, p, s.World.Settings, carried);
+                int level = ConditionIcons.Level(icon, p, s.World.Settings, carried, s.CarryComfort, s.CarryMax);
                 any |= level > 0;
                 if (level == _feelingShown[i]) continue;
                 _feelingShown[i] = level;

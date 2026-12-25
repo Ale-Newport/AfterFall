@@ -1,0 +1,90 @@
+[
+  {
+    "id": "unemployed",
+    "name": "Between jobs",
+    "description": "No trade and nothing packed, but nothing to unlearn either: the most points to spend on who you are.",
+    "points": 8
+  },
+  {
+    "id": "builder",
+    "name": "Builder",
+    "description": "You put up houses before you had to board one up.",
+    "points": 0,
+    "skills": { "building": 3, "strength": 1 },
+    "items": ["hammer:1", "nails:20"]
+  },
+  {
+    "id": "mechanic",
+    "name": "Mechanic",
+    "description": "Any engine will talk to you if you listen long enough.",
+    "points": -2,
+    "skills": { "mechanics": 3, "crafting": 1 },
+    "items": ["wrench:1", "screwdriver:1", "copper_wire:2"]
+  },
+  {
+    "id": "nurse",
+    "name": "Nurse",
+    "description": "You have dressed worse than this on a night shift.",
+    "points": -2,
+    "skills": { "first_aid": 4 },
+    "items": ["bandage:4", "disinfectant:2"]
+  },
+  {
+    "id": "security_guard",
+    "name": "Security guard",
+    "description": "Long nights, long corridors, and a heavy torch.",
+    "points": -2,
+    "skills": { "blunt": 2, "fitness": 1, "locks": 1 },
+    "items": ["nightstick:1", "hand_torch:1"]
+  },
+  {
+    "id": "forester",
+    "name": "Forester",
+    "description": "At home among the trees, with an axe in hand.",
+    "points": -2,
+    "skills": { "blades": 2, "foraging": 2, "strength": 1 },
+    "items": ["hand_axe:1", "matches:1"]
+  },
+  {
+    "id": "farmhand",
+    "name": "Farmhand",
+    "description": "Up before the sun, and you know what to do with a handful of seed.",
+    "points": 0,
+    "skills": { "farming": 3, "strength": 1 },
+    "items": ["seed_potato:4", "carrot_seed:3"],
+    "techs": ["agriculture"]
+  },
+  {
+    "id": "cook",
+    "name": "Cook",
+    "description": "You can make a meal of what others throw away.",
+    "points": 0,
+    "skills": { "cooking": 4, "blades": 1 },
+    "items": ["kitchen_knife:1", "matches:1"]
+  },
+  {
+    "id": "electrician",
+    "name": "Electrician",
+    "description": "You understand generators, wiring and the metalwork that goes with them from the first day.",
+    "points": -4,
+    "skills": { "mechanics": 2, "crafting": 1 },
+    "items": ["screwdriver:1", "copper_wire:4"],
+    "techs": ["metalworking", "electricity"]
+  },
+  {
+    "id": "burglar",
+    "name": "Burglar",
+    "description": "Locks, latches and quiet feet. Nobody asks what you did before any more.",
+    "points": -6,
+    "skills": { "locks": 3, "stealth": 2, "mechanics": 1 },
+    "items": ["screwdriver:1", "credit_card:1"]
+  },
+  {
+    "id": "courier",
+    "name": "Courier",
+    "description": "Forty stops a day, always at a run, and always carrying something.",
+    "points": 0,
+    "skills": { "fitness": 2, "strength": 1 },
+    "items": ["water_bottle:2"]
+  }
+]

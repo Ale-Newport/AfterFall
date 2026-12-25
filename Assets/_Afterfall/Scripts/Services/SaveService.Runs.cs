@@ -21,10 +21,13 @@ namespace Afterfall.Services
         public void BeginRun(WorldState world)
         {
             if (!RunSlots.IsId(world.RunId)) world.RunId = RunSlots.NewId();
-            if (string.IsNullOrWhiteSpace(world.RunName)) world.RunName = FreshName(world.Settings.WorldLabel());
+            if (!string.IsNullOrWhiteSpace(world.RunName)) return;
+            // A run is one survivor's life: it goes by their name when they have one.
+            string survivor = world.Player?.Character.Name;
+            world.RunName = FreshName(string.IsNullOrWhiteSpace(survivor) ? world.Settings.WorldLabel() : survivor);
         }
 
-        /// <summary>"Kessel Coast", or "Kessel Coast 2" when a run already has that name.</summary>
+        /// <summary>"Mara Bell", or "Mara Bell 2" when a run already has that name.</summary>
         private string FreshName(string name)
         {
             var taken = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

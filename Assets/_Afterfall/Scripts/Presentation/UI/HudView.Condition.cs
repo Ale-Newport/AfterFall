@@ -72,10 +72,10 @@ namespace Afterfall.Presentation.UI
         {
             PlayerState p = _gc.Session.Player;
             GameSettings settings = _gc.Session.World.Settings;
-            float carried = _gc.Session.CarriedWeight, now = Time.unscaledTime;
+            float carried = _gc.Session.CarriedWeight, comfort = _gc.Session.CarryComfort, most = _gc.Session.CarryMax, now = Time.unscaledTime;
             foreach (ConditionPlate plate in _plates)
             {
-                int level = ConditionIcons.Level(plate.Icon, p, settings, carried);
+                int level = ConditionIcons.Level(plate.Icon, p, settings, carried, comfort, most);
                 if (level == plate.Level) continue;
                 if (level > 0)
                 {

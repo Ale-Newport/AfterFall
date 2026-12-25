@@ -28,6 +28,7 @@ namespace Afterfall.Presentation.UI
         private readonly ColonyPanel _colony;
         private readonly VisualElement _zones;
         private string _zonesShown;
+        private readonly Button _pause;
 
         public VisualElement Root { get; }
 
@@ -42,6 +43,7 @@ namespace Afterfall.Presentation.UI
 
             _left = Root.Put(UiKit.Div("panel", "tactical-left"));
             _left.Add(UiKit.Text("Settlement", "title"));
+            _pause = _left.Put(UiKit.Btn("", () => _gc.ToggleTacticalPause(), "btn--small"));
             _left.Add(UiKit.Text("Stockpile (backpack + your storage)", "subtitle", "wrap"));
             _resources = _left.Put(UiKit.Text("", "wrap"));
             _left.Add(UiKit.Text("Electricity", "subtitle"));
@@ -74,6 +76,9 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(Root, on);
             if (!on) return;
             UpdateLabels();
+            UiKit.Show(_pause, _gc.MayPauseTactically);
+            _pause.text = _gc.TacticalPaused ? "Let time run on" : "Stop time";
+            UiKit.SetClass(_pause, "btn--selected", _gc.TacticalPaused);
             _slow -= Time.unscaledDeltaTime;
             if (_slow > 0f) return;
             _slow = 0.25f;

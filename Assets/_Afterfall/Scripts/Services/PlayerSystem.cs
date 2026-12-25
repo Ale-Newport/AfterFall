@@ -81,14 +81,15 @@ namespace Afterfall.Services
             if (done != null)
             {
                 w.Metrics.ItemsCrafted++;
+                _session.Crafted(done);
                 _session.Events.Publish(new RecipeCompleted(EntityId.None, done.Id));
                 _session.Events.Publish(new Notification($"Crafted {done.Name}.", Severity.Success));
                 foreach (ItemAmount o in done.Outputs) _session.Tech.Record(UnlockTrigger.CraftItem, o.ItemId, o.Quantity);
             }
 
-            ItemDefinition read = ReadingRules.Tick(p, _session.Content.Items, dt, w.Clock.SecondsPerGameHour, out string stopped);
+            ItemDefinition read = ReadingRules.Tick(p, _session.Content.Items, dt * _session.Modifier(Mod.ReadSpeed), w.Clock.SecondsPerGameHour, out string stopped);
             if (stopped != null) _session.Events.Publish(new Notification(stopped, Severity.Info));
-            if (read != null) _session.Events.Publish(new Notification(ReadingRules.Finish(read, _session.Tech).Message, Severity.Success));
+            if (read != null) _session.Events.Publish(new Notification(_session.FinishReading(read), Severity.Success));
 
             // Lights that are on use their battery or fuel; a candle or torch burns away.
             _lightNotes.Clear();

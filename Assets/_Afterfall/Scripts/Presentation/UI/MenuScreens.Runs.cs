@@ -30,6 +30,14 @@ namespace Afterfall.Presentation.UI
 
         internal static string Joined(params string[] parts) => string.Join(" · ", Array.FindAll(parts, p => !string.IsNullOrEmpty(p)));
 
+        /// <summary>The survivor and what they did for a living: "Mara Bell, nurse", or only the trade when the run goes by their name.</summary>
+        private static string Who(UiManager ui, SaveHeader h, string runName)
+        {
+            string job = ui.App.Content?.Occupation(h.Occupation)?.Name ?? "";
+            if (string.IsNullOrEmpty(h.Survivor) || runName == h.Survivor) return job;
+            return job.Length > 0 ? h.Survivor + ", " + job.ToLowerInvariant() : h.Survivor;
+        }
+
         internal static string Playtime(double seconds)
         {
             int minutes = Mathf.Max(0, (int)(seconds / 60.0));
@@ -78,7 +86,7 @@ namespace Afterfall.Presentation.UI
             {
                 SaveHeader h = latest.Header;
                 string mode = h.Mode == "Survival" ? "" : h.Mode;
-                about.Add(UiKit.Text(Joined($"Day {h.Day}, {h.TimeOfDay}", h.Place, h.World, h.Difficulty, mode), "wrap"));
+                about.Add(UiKit.Text(Joined(Who(ui, h, run.Name), $"Day {h.Day}, {h.TimeOfDay}", h.Place, h.World, h.Difficulty, mode), "wrap"));
                 about.Add(UiKit.Text($"{Playtime(h.PlaytimeSeconds)} played · last on {latest.LastWriteUtc.ToLocalTime():g}", "muted"));
             }
             if (!legacy)

@@ -66,6 +66,7 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Use or equip / split a stack | Right click / Shift + click | X / RB | On a slot of the backpack | No |
 | Help and controls | F1 | LB + Start | | No |
 | Backpack and crafting | I | Y | Also shows how you feel, and lets you sleep where you are | No |
+| Character | K | LB + Y | Who you are, skills and what they change, traits, wounds, and what it all comes to; also from the backpack | No |
 | Construction menu | B | LB + A | | No |
 | Strategic view | Tab | LB + RB | W A S D pan, Q / E rotate, wheel zoom, left click select, right click command, middle drag pan, Shift fast pan, R rotate blueprint | No |
 | World map | M | View / Select | Left click waypoint, right click marker, drag to pan, wheel zoom | No |

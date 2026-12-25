@@ -66,6 +66,7 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Usar o equipar / dividir un montón | Clic derecho / Mayús + clic | X / RB | Sobre una ranura de la mochila | No |
 | Ayuda y controles | F1 | LB + Start | | No |
 | Mochila y fabricación | I | Y | También muestra cómo te encuentras y permite dormir donde estás | No |
+| Personaje | K | LB + Y | Quién eres, habilidades y lo que cambian, rasgos, heridas y el efecto de todo junto; también desde la mochila | No |
 | Menú de construcción | B | LB + A | | No |
 | Vista estratégica | Tab | LB + RB | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |
 | Mapa del mundo | M | Vista / Select | Clic izquierdo punto de destino, clic derecho marcador, arrastrar para mover, rueda zoom | No |

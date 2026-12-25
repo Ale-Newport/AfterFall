@@ -826,9 +826,7 @@ namespace Afterfall.Presentation
         private IEnumerator MainMenuScreens()
         {
             UiManager ui = _boot.Ui;
-            ui.ReplaceMainMenuContent(MenuScreens.NewGame(ui));
-            yield return Seconds(0.4f);
-            yield return Capture("01b_new_game");
+            yield return NewGamePages(ui);
             ui.ReplaceMainMenuContent(MenuScreens.LoadGame(ui));
             yield return Seconds(0.4f);
             yield return Capture("01c_load_game");

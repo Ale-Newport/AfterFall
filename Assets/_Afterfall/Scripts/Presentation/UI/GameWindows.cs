@@ -170,7 +170,9 @@ namespace Afterfall.Presentation.UI
             left.style.width = 600;
             left.Add(UiKit.Text("Click to select · click another slot to move · right-click to use/equip · shift-click to split · first row = hotbar", "muted"));
             _slots = Grid(left, PlayerState.BackpackSlots, PlayerState.HotbarSize, OnSlot);
-            _weight = left.Put(UiKit.Text("", "muted"));
+            var load = left.Put(UiKit.Div("row"));
+            _weight = load.Put(UiKit.Text("", "muted", "grow"));
+            load.Add(UiKit.Btn($"Character ({GameInput.Display(gc.Input.Character, 0)})", () => Ui.ToggleCharacter(), "btn--small"));
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             _wornInfo = left.Put(UiKit.Text("", "muted"));
             _wornList = left.Put(UiKit.Div("row", "wrap-row"));
@@ -280,7 +282,7 @@ namespace Afterfall.Presentation.UI
                 _slots[i].SetSelected(i == _selected);
                 _slots[i].SetActive(i == Gc.Session.Player.SelectedHotbar);
             }
-            _weight.text = $"Weight {inv.TotalWeight:0.0} / {PlayerState.CarryMaxKg:0} kg (comfortable up to {PlayerState.CarryComfortKg:0} kg)";
+            _weight.text = $"Weight {inv.TotalWeight:0.0} / {Gc.Session.CarryMax:0} kg (comfortable up to {Gc.Session.CarryComfort:0} kg)";
             RefreshWorn(items);
             RefreshDetail(inv, items);
             RefreshRecipes(inv);
@@ -668,6 +670,10 @@ namespace Afterfall.Presentation.UI
                 string teaches = string.IsNullOrEmpty(d.Readable.Teaches) ? "" : " · teaches " + (Gc.Session.Content.Techs.TryGetValue(d.Readable.Teaches, out var t) ? t.Name : d.Readable.Teaches);
                 bool read = Gc.Session.World.Tech.GetProgress(Afterfall.Domain.Technology.UnlockTrigger.ReadItem, d.Id) > 0;
                 lines.Add($"Reading: {ReadingRules.FormatMinutes(d.Readable.Minutes)}{teaches}{(d.Readable.Relax > 0 ? " · relaxing" : "")}{(read ? " · read before" : "")}");
+                string manual = Manuals.Describe(d);
+                if (manual.Length > 0) lines.Add(manual);
+                float begun = ReadingRules.HalfRead(Gc.Session.Player, d.Id);
+                if (begun >= 1f) lines.Add($"You put it down with {ReadingRules.FormatMinutes(d.Readable.Minutes - begun)} left; reading goes on from there.");
             }
             if (d.Container != null)
             {
@@ -988,7 +994,7 @@ namespace Afterfall.Presentation.UI
             }
             Fill(_containerSlots, inv, Gc.Session.Content.Items);
             Fill(_bagSlots, Gc.Session.Player.Inventory, Gc.Session.Content.Items);
-            _status.text = $"Backpack {Gc.Session.CarriedWeight:0.0}/{PlayerState.CarryMaxKg:0} kg";
+            _status.text = $"Backpack {Gc.Session.CarriedWeight:0.0}/{Gc.Session.CarryMax:0} kg";
         }
     }
 

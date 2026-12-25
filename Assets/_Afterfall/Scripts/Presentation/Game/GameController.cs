@@ -458,7 +458,7 @@ namespace Afterfall.Presentation
             if (_scenery.Count != 0) _scenery.RemoveAll(t => t.IsCompletedSuccessfully);
             if (!Travelling && !Respawning && !SleepKeys()) HandleGlobalInput();
             UpdateInputMaps();
-            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking;
+            Session.Paused = IsPausingWindow(Ui.CurrentWindow) || Ui.MenuOpen || Ui.Asking || TacticalPaused;
             FreezeTime(Session.Paused);
             if (!Session.Paused)
             {
@@ -568,7 +568,7 @@ namespace Afterfall.Presentation
             if (Cursor.visible != shown) Cursor.visible = shown;
         }
 
-        private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow;
+        private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow || w is WorldRulesWindow;
 
         public void SetTactical(bool on)
         {

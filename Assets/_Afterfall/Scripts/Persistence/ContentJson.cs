@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Survival;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.World;
 using Newtonsoft.Json;
@@ -23,6 +24,8 @@ namespace Afterfall.Persistence
         public string Archetypes { get; set; }
         public string Vehicles { get; set; }
         public string Fluids { get; set; }
+        public string Occupations { get; set; }
+        public string Traits { get; set; }
 
         /// <summary>The item catalog packs (<c>Items/&lt;pack&gt;.json</c>, listed in <c>item_packs.json</c>) by pack name.</summary>
         public List<KeyValuePair<string, string>> ItemPacks { get; set; } = new List<KeyValuePair<string, string>>();
@@ -59,6 +62,8 @@ namespace Afterfall.Persistence
             foreach (LootTable l in Parse<LootTable>(src.LootTables, "loot_tables")) db.AddLootTable(l);
             foreach (ZombieArchetype a in Parse<ZombieArchetype>(src.Archetypes, "archetypes")) db.Archetypes[a.Id] = a;
             foreach (Afterfall.Domain.Vehicles.VehicleDefinition v in Parse<Afterfall.Domain.Vehicles.VehicleDefinition>(src.Vehicles, "vehicles")) db.Vehicles[v.Id] = v;
+            foreach (OccupationDefinition o in Parse<OccupationDefinition>(src.Occupations, "occupations")) db.AddOccupation(o);
+            foreach (TraitDefinition t in Parse<TraitDefinition>(src.Traits, "traits")) db.AddTrait(t);
             return db;
         }
 
@@ -77,7 +82,7 @@ namespace Afterfall.Persistence
 
         public static readonly string[] FileNames =
         {
-            "items", "recipes", "buildings", "technologies", "resource_nodes", "loot_tables", "archetypes", "vehicles", "fluids", "item_packs", "recipe_packs"
+            "items", "recipes", "buildings", "technologies", "resource_nodes", "loot_tables", "archetypes", "vehicles", "fluids", "item_packs", "recipe_packs", "occupations", "traits"
         };
 
         /// <summary>Folder (under Content) of the item catalog packs.</summary>
@@ -97,6 +102,8 @@ namespace Afterfall.Persistence
                 ItemPacks = Packs(read, "item_packs", ItemPackFolder),
                 RecipePacks = Packs(read, "recipe_packs", RecipePackFolder),
                 Fluids = read("fluids"),
+                Occupations = read("occupations"),
+                Traits = read("traits"),
                 Items = read("items"),
                 Recipes = read("recipes"),
                 Buildings = read("buildings"),

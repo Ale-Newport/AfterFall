@@ -979,7 +979,7 @@ namespace Afterfall.Presentation
 
         private static string RepairCostText(GameController gc, Structure s)
         {
-            List<ItemAmount> cost = gc.Session.Construction.RepairCost(s);
+            List<ItemAmount> cost = gc.Session.RepairCostOf(s);
             var parts = new List<string>();
             foreach (ItemAmount a in cost) parts.Add($"{a.Quantity} {gc.Session.Content.Items.NameOf(a.ItemId)}");
             return (parts.Count == 0 ? "free" : string.Join(", ", parts)) + (gc.Session.HasTool(ToolType.Hammer) ? "" : " + hammer");

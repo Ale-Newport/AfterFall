@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Afterfall.Core;
 using Afterfall.Domain.Items;
@@ -104,8 +105,9 @@ namespace Afterfall.Domain.Crafting
 
         public List<CraftJob> Jobs { get; } = new List<CraftJob>();
 
+        /// <summary>Queues a recipe; <paramref name="speed"/> (the crafter's skill) shortens the job, fixed when it is queued.</summary>
         public OpResult Enqueue(RecipeDefinition recipe, Inventory inventory, TechnologyState tech, ICollection<string> stations, TechnologyService techService = null,
-            IReadOnlyList<Inventory> toolSources = null)
+            IReadOnlyList<Inventory> toolSources = null, float speed = 1f)
         {
             if (Jobs.Count >= MaxJobs) return OpResult.Fail("queue_full", "Crafting queue is full.");
             CraftCheck check = CraftingRules.Check(recipe, inventory, tech, stations, techService, toolSources);
@@ -118,7 +120,7 @@ namespace Afterfall.Domain.Crafting
                 IReadOnlyList<Inventory> sources = toolSources ?? new[] { inventory };
                 foreach (string req in recipe.Tools) ToolActions.Wear(ToolActions.Find(req, sources));
             }
-            Jobs.Add(new CraftJob { RecipeId = recipe.Id, Duration = recipe.Duration });
+            Jobs.Add(new CraftJob { RecipeId = recipe.Id, Duration = recipe.Duration / Math.Max(0.1f, speed) });
             return OpResult.Success($"Crafting {recipe.Name}");
         }
 

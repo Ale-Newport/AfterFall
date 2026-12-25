@@ -195,9 +195,9 @@ namespace Afterfall.Domain.Items
 
         /// <summary>
         /// One try at slipping the spring latch of a locked door with its own lock with a card from <paramref name="slot"/>: it
-        /// opens on a roll of <paramref name="rng"/> under the card's chance; each try wears the card.
+        /// opens on a roll of <paramref name="rng"/> under the card's chance (plus <paramref name="skill"/>); each try wears the card.
         /// </summary>
-        public static OpResult Slip(Structure s, BuildingDefinition def, Inventory bag, int slot, DeterministicRandom rng)
+        public static OpResult Slip(Structure s, BuildingDefinition def, Inventory bag, int slot, DeterministicRandom rng, float skill = 0f)
         {
             if (s == null || def == null || !def.IsDoor) return OpResult.Fail("not_door", "A card only slips a door's latch.");
             ItemStack st = slot >= 0 && slot < bag.SlotCount ? bag.GetSlot(slot) : ItemStack.Empty;
@@ -205,7 +205,7 @@ namespace Afterfall.Domain.Items
             if (Padlocked(s)) return OpResult.Fail("padlock", "A padlock has no latch to slip. Bolt cutters would do it.");
             if (!s.DoorLocked) return OpResult.Fail("unlocked", "It is not locked.");
             if (DoorRules.IsBroken(s, def)) return OpResult.Fail("broken", "The door is broken off its hinges.");
-            bool opened = rng.NextFloat() < card.Latch.Chance;
+            bool opened = rng.NextFloat() < card.Latch.Chance + skill;
             bool bent = card.HasDurability && bag.Wear(slot, 1);
             string name = card.Name.ToLowerInvariant();
             if (!opened) return OpResult.Fail("latch_held", bent ? $"The latch held, and the {name} bent beyond use." : $"The latch held. Try the {name} again.");

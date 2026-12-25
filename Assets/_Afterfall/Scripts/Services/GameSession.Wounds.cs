@@ -30,7 +30,7 @@ namespace Afterfall.Services
             {
                 if (act == WoundRules.Stitch) ToolActions.Wear(ToolActions.Find(WoundRules.Suture, ToolSources()));
                 if (Player.Inventory.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
-                if (item.Consumable != null) SurvivalRules.Apply(Player.Vitals, item.Consumable);
+                if (item.Consumable != null) ApplyTreatment(item.Consumable);
             }
             else
             {
@@ -38,6 +38,8 @@ namespace Afterfall.Services
                     return OpResult.Fail("reserved", "The suture needle is reserved.");
                 if (item.Tool != null) Player.Inventory.Wear(slot, System.Math.Max(1, item.Tool.WearPerUse));
             }
+            // Looking again, or cutting a dressing off, is not treating anything.
+            Practise(SkillIds.FirstAid, act == WoundRules.Examine ? (w.ExaminedHours > 0f ? 0f : 1f) : act == WoundRules.CutDressing ? 0f : 8f);
             string done = WoundRules.Apply(Player.Vitals, w, act, item.FirstAid);
             if (act == WoundRules.Antibiotic)
             {

@@ -35,7 +35,8 @@ namespace Afterfall.Domain.Survival
         public const int Count = (int)ConditionIcon.Overloaded + 1;
 
         /// <summary>The level of an icon for the survivor as they are now.</summary>
-        public static int Level(ConditionIcon icon, PlayerState p, GameSettings settings, float carriedKg)
+        public static int Level(ConditionIcon icon, PlayerState p, GameSettings settings, float carriedKg,
+            float comfortKg = PlayerState.CarryComfortKg, float maxKg = PlayerState.CarryMaxKg)
         {
             SurvivalState v = p.Vitals;
             ConditionState c = p.Condition;
@@ -74,7 +75,7 @@ namespace Afterfall.Domain.Survival
                 case ConditionIcon.Toilet: return v.Bladder < 60f ? 0 : v.Bladder < 80f ? 1 : v.Bladder < 93f ? 2 : 3;
                 case ConditionIcon.Dirty: return v.Hygiene >= 40f ? 0 : v.Hygiene >= 20f ? 1 : v.Hygiene >= 5f ? 2 : 3;
                 case ConditionIcon.Overloaded:
-                    float over = (carriedKg - PlayerState.CarryComfortKg) / (PlayerState.CarryMaxKg - PlayerState.CarryComfortKg);
+                    float over = (carriedKg - comfortKg) / Math.Max(1f, maxKg - comfortKg);
                     return over <= 0f ? 0 : over < 0.4f ? 1 : over < 0.8f ? 2 : 3;
                 default: return 0;
             }

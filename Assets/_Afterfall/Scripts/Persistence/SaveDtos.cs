@@ -35,6 +35,9 @@ namespace Afterfall.Persistence
 
         /// <summary>The map being played.</summary>
         public string World { get; set; }
+        /// <summary>The survivor's name and occupation id (empty in older saves).</summary>
+        public string Survivor { get; set; } = "";
+        public string Occupation { get; set; } = "";
     }
 
     public sealed class MapMarkerDto

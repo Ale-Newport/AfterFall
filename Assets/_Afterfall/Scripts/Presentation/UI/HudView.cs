@@ -152,7 +152,7 @@ namespace Afterfall.Presentation.UI
 
             if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · {(_gc.Input.UsingPad ? PadFlight : KeyFlight)}";
             else if (_gc.Build.IsPlacing) _mode.text = (tactical ? "STRATEGIC VIEW · " : "") + "BUILD MODE";
-            else if (tactical) _mode.text = _gc.Input.Hint(_gc.Input.UsingPad ? PadStrategic : KeyStrategic);
+            else if (tactical) _mode.text = (_gc.TacticalPaused ? "TIME STANDS STILL · " : "") + _gc.Input.Hint(_gc.Input.UsingPad ? PadStrategic : KeyStrategic);
             else _mode.text = "";
             UiKit.Show(_mode, _mode.text.Length > 0);
 
@@ -172,7 +172,7 @@ namespace Afterfall.Presentation.UI
                     _craftShown = "read:" + reading.Id;
                     UiKit.SetIcon(_craftIcon, reading);
                 }
-                _craftLabel.text = $"Reading {reading.Name} — move to put it down";
+                _craftLabel.text = $"Reading {reading.Name} — move to put it down (you keep your place)";
                 _craftBar.Set(ReadingRules.Progress(p, items), "");
             }
             if (job != null)
@@ -250,8 +250,8 @@ namespace Afterfall.Presentation.UI
             _warmth.Set(v.Warmth / 100f, $"Warmth {v.Warmth:0}%{(v.Warmth <= 0f ? " FREEZING" : cold ? " COLD" : "")} · {p.FeltTemperatureC:0} °C{trend}");
             _warmth.SetColor(cold ? ColdColor : WarmColor);
             float carried = _gc.Session.CarriedWeight;
-            _carry.text = $"Carrying {carried:0.0} / {PlayerState.CarryMaxKg:0} kg{(carried > PlayerState.CarryComfortKg ? "  (encumbered)" : "")}";
-            UiKit.SetClass(_carry, "warn", carried > PlayerState.CarryComfortKg);
+            _carry.text = $"Carrying {carried:0.0} / {_gc.Session.CarryMax:0} kg{(carried > _gc.Session.CarryComfort ? "  (encumbered)" : "")}";
+            UiKit.SetClass(_carry, "warn", carried > _gc.Session.CarryComfort);
             var clock = _gc.Session.World.Clock;
             WeatherReadout weather = _gc.Session.WeatherNow;
             GameSettings gs = _gc.Session.World.Settings;

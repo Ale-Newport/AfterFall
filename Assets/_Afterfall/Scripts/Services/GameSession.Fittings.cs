@@ -117,6 +117,7 @@ namespace Afterfall.Services
                     v.Stamina -= 15f;
                     v.SinceExertion = 0f;
                     v.Warmth = Math.Min(100f, v.Warmth + 8f);
+                    Practise(SkillIds.Fitness, 0.4f);
                     return OpResult.Success($"Warmed up. Body warmth {v.Warmth:0}%.");
                 case FittingAction.Play:
                     if (kind != "instrument" && !SettlementPowered()) return NoMains();

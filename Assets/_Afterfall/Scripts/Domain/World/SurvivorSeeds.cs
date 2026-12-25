@@ -38,6 +38,9 @@ namespace Afterfall.Domain.World
             ("snack_bar", 3, "Three snack bars and a bed, and you've got yourself a worker.")
         };
 
+        /// <summary>A name for the player's survivor.</summary>
+        public static string AnyName(DeterministicRandom rng) => FirstNames[rng.Range(0, FirstNames.Length)] + " " + LastNames[rng.Range(0, LastNames.Length)];
+
         /// <summary>A survivor met <paramref name="where"/> ("in Ashford", "at Miller Farm"), standing at <paramref name="position"/>.</summary>
         public static SurvivorSeed Make(int worldSeed, string key, Vec3 position, string poiId, string where)
         {

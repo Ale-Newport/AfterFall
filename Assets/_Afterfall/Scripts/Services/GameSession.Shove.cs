@@ -21,7 +21,7 @@ namespace Afterfall.Services
             reason = "";
             if (Player.Vitals.IsDead) reason = DeadReason;
             else if (Player.InVehicle) reason = "Not from inside a vehicle.";
-            else if (Player.Vitals.Stamina < stamina * Modifier(Mod.MeleeStamina) * 0.5f) reason = tired;
+            else if (Player.Vitals.Stamina < stamina * ModifierFor(Mod.MeleeStamina, SkillIds.Blunt) * 0.5f) reason = tired;
             return reason.Length == 0;
         }
 
@@ -34,8 +34,8 @@ namespace Afterfall.Services
             if (!CanShove(out string why)) return OpResult.Fail(Player.Vitals.IsDead ? "dead" : Player.InVehicle ? "in_vehicle" : "exhausted", why);
             if (Now < Player.NextActionTime) return OpResult.Fail("busy", "");
             bool tired = Winded;
-            SurvivalRules.TrySpendStamina(Player.Vitals, ShoveRules.Stamina * Modifier(Mod.MeleeStamina));
-            Player.NextActionTime = Now + ShoveRules.Cooldown * Modifier(Mod.MeleeCooldown);
+            SurvivalRules.TrySpendStamina(Player.Vitals, ShoveRules.Stamina * ModifierFor(Mod.MeleeStamina, SkillIds.Blunt));
+            Player.NextActionTime = Now + ShoveRules.Cooldown * ModifierFor(Mod.MeleeCooldown, SkillIds.Blunt);
             EmitNoise(Player.Position, ShoveRules.Noise, "combat");
             int moved = 0, down = 0;
             foreach (ZombieState z in InReach(targets, ShoveRules.Reach + ReachSlack, ShoveRules.Targets))
@@ -60,11 +60,11 @@ namespace Afterfall.Services
             // A body is as long as it is tall: its feet may be further off than its head.
             if (Vec3.Distance(z.Position, Player.Position) > ShoveRules.StompReach + BodyLength + ReachSlack * 0.5f) return OpResult.Fail("too_far", "Too far away.");
             bool tired = Winded;
-            SurvivalRules.TrySpendStamina(Player.Vitals, ShoveRules.StompStamina * Modifier(Mod.MeleeStamina));
-            Player.NextActionTime = Now + ShoveRules.StompCooldown * Modifier(Mod.MeleeCooldown);
+            SurvivalRules.TrySpendStamina(Player.Vitals, ShoveRules.StompStamina * ModifierFor(Mod.MeleeStamina, SkillIds.Blunt));
+            Player.NextActionTime = Now + ShoveRules.StompCooldown * ModifierFor(Mod.MeleeCooldown, SkillIds.Blunt);
             EmitNoise(Player.Position, ShoveRules.StompNoise, "combat");
             bool critical = World.CombatRng.Chance(ShoveRules.StompCrit);
-            float harm = ShoveRules.StompDamage * Modifier(Mod.MeleeDamage) * (tired ? MeleeRules.TiredDamage : 1f) * (critical ? 2f : 1f);
+            float harm = ShoveRules.StompDamage * ModifierFor(Mod.MeleeDamage, SkillIds.Blunt) * (tired ? MeleeRules.TiredDamage : 1f) * (critical ? 2f : 1f);
             bool killed = Zombies.Damage(z.Id, harm, Player.Position, new HitImpact { Kind = HitKind.Stomp, Critical = critical, Heavy = true, ByPlayer = true });
             Practise(SkillIds.Blunt, HitPractice + (killed ? KillPractice : 0f));
             return OpResult.Success(killed ? "Killed!" : "Hit");

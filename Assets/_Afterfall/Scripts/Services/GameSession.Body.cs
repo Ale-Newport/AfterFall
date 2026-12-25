@@ -50,7 +50,7 @@ namespace Afterfall.Services
         }
 
         /// <summary>How far over the comfortable weight the survivor carries, 0..1.</summary>
-        private float Overload => Math.Max(0f, Math.Min(1f, (CarriedWeight - PlayerState.CarryComfortKg) / (PlayerState.CarryMaxKg - PlayerState.CarryComfortKg)));
+        private float Overload => Math.Max(0f, Math.Min(1f, (CarriedWeight - CarryComfort) / Math.Max(1f, CarryMax - CarryComfort)));
 
         /// <summary>The survivor landed after dropping <paramref name="metres"/>: a high fall hurts, may break a leg, and is heard.</summary>
         public void Land(float metres)

@@ -55,7 +55,7 @@ namespace Afterfall.Services
                 bool garden = Content.Items.Get(id)?.Garden != null;
                 return OpResult.Fail("no_plot", garden ? "Stand at a planter bed or a tilled plot where it can go." : "Stand at an empty planter bed or tilled plot to plant it.");
             }
-            return Content.Items.Get(id).Garden != null ? Farming.Treat(plot, Player.Inventory, id) : Farming.Plant(plot, Player.Inventory, id);
+            return Content.Items.Get(id).Garden != null ? Farmed(Farming.Treat(plot, Player.Inventory, id), 1f) : Farmed(Farming.Plant(plot, Player.Inventory, id), 2f);
         }
     }
 }

@@ -67,9 +67,10 @@ namespace Afterfall.Domain.Items
         /// <summary>
         /// One cast with the rod or net in <paramref name="slot"/>. Uses one bait if any is carried. On a bite, a fish
         /// chosen by <paramref name="rng"/> (lighter fish are likelier) goes into <paramref name="inv"/> (or is reported
-        /// as dropped if there is no room); the hook or lure may be lost; the rod wears.
+        /// as dropped if there is no room); the hook or lure may be lost; the rod wears. <paramref name="skill"/> is added to
+        /// the chance of a bite.
         /// </summary>
-        public static OpResult Fish(Inventory inv, int slot, DeterministicRandom rng, out string caught)
+        public static OpResult Fish(Inventory inv, int slot, DeterministicRandom rng, out string caught, float skill = 0f)
         {
             caught = null;
             OpResult can = CanFish(inv, slot);
@@ -79,7 +80,7 @@ namespace Afterfall.Domain.Items
             bool net = rod.Tackle.Role == "net";
             var used = new List<string> { Names.Common(rod.Name) };
 
-            float chance = (net ? NetChance : RodChance) + rod.Tackle.Bonus;
+            float chance = (net ? NetChance : RodChance) + rod.Tackle.Bonus + skill;
             int line = net ? -1 : SlotOf(inv, "line");
             string lineId = line >= 0 ? inv.GetSlot(line).ItemId : null;
             if (lineId != null)

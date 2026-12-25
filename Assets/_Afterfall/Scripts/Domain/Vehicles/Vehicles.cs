@@ -410,9 +410,9 @@ namespace Afterfall.Domain.Vehicles
         }
 
         /// <summary>Chance (0–1) that one hotwiring attempt works: practice with electrics, a charged battery and a sound vehicle help.</summary>
-        public static float HotwireChance(VehicleState v, VehicleDefinition def, bool knowsElectrics)
+        public static float HotwireChance(VehicleState v, VehicleDefinition def, bool knowsElectrics, float skill = 0f)
         {
-            float p = 0.45f + (knowsElectrics ? 0.25f : 0f) + (v.Battery - 50f) / 400f + (v.Engine - 50f) / 500f - def.HotwireDifficulty * 0.35f;
+            float p = 0.45f + skill + (knowsElectrics ? 0.25f : 0f) + (v.Battery - 50f) / 400f + (v.Engine - 50f) / 500f - def.HotwireDifficulty * 0.35f;
             return Math.Max(0.1f, Math.Min(0.95f, p));
         }
 
@@ -422,7 +422,7 @@ namespace Afterfall.Domain.Vehicles
         /// works or not. Success lets the vehicle start without a key; failure sparks, sets the horn off
         /// (the caller makes the noise) and chips the ignition.
         /// </summary>
-        public static OpResult Hotwire(VehicleState v, VehicleDefinition def, Inventory inv, bool knowsElectrics, DeterministicRandom rng, out bool loudFailure)
+        public static OpResult Hotwire(VehicleState v, VehicleDefinition def, Inventory inv, bool knowsElectrics, DeterministicRandom rng, out bool loudFailure, float skill = 0f)
         {
             loudFailure = false;
             if (v.Hotwired || v.KeyInIgnition || HasKey(inv, v)) return OpResult.Fail("not_needed", "No need: it starts with its key.");
@@ -431,7 +431,7 @@ namespace Afterfall.Domain.Vehicles
             if (inv.Available(HotwireWire) <= 0) return OpResult.Fail("no_wire", "You need a length of copper wire.");
             if (v.Battery < 5f) return OpResult.Fail("flat", "Nothing happens: the battery is flat.");
             inv.TryRemove(HotwireWire, 1);
-            float chance = HotwireChance(v, def, knowsElectrics);
+            float chance = HotwireChance(v, def, knowsElectrics, skill);
             if (rng.NextFloat() < chance)
             {
                 v.Hotwired = true;
@@ -500,7 +500,8 @@ namespace Afterfall.Domain.Vehicles
             }
         }
 
-        public static OpResult Repair(VehicleState v, VehicleComponent c, Inventory from, bool hasHammer, VehicleDefinition def = null)
+        /// <summary>One repair of a component with materials from <paramref name="from"/>; <paramref name="skill"/> scales the condition it brings back.</summary>
+        public static OpResult Repair(VehicleState v, VehicleComponent c, Inventory from, bool hasHammer, VehicleDefinition def = null, float skill = 1f)
         {
             float now = Condition(v, c);
             if (now >= 99.5f) return OpResult.Fail("fine", $"The {c.ToString().ToLowerInvariant()} needs no repair.");
@@ -518,9 +519,9 @@ namespace Afterfall.Domain.Vehicles
             }
             switch (c)
             {
-                case VehicleComponent.Engine: v.Engine = Math.Min(100f, v.Engine + 40f); break;
-                case VehicleComponent.Body: v.Body = Math.Min(100f, v.Body + 35f); break;
-                case VehicleComponent.Tyres: v.Tyres = Math.Min(100f, v.Tyres + 50f); break;
+                case VehicleComponent.Engine: v.Engine = Math.Min(100f, v.Engine + 40f * skill); break;
+                case VehicleComponent.Body: v.Body = Math.Min(100f, v.Body + 35f * skill); break;
+                case VehicleComponent.Tyres: v.Tyres = Math.Min(100f, v.Tyres + 50f * skill); break;
                 default: v.Battery = 100f; break;
             }
             return OpResult.Success($"Repaired the {c.ToString().ToLowerInvariant()} ({Condition(v, c):0}%).");

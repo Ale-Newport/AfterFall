@@ -110,6 +110,7 @@ namespace Afterfall.Presentation.UI
                 R("Use or equip / split a stack", new Keys("Right click / Shift + click", $"{GameInput.PadName(i.WindowUse)} / {GameInput.PadName(i.WindowSplit)}"), "On a slot of the backpack"),
                 R("Help and controls", K(i.Help), ""),
                 R("Backpack and crafting", K(i.Inventory), "Also shows how you feel, and lets you sleep where you are"),
+                R("Character", K(i.Character), "Who you are, your skills, traits, wounds and what they come to"),
                 R("Construction menu", K(i.Build), ""),
                 R("Strategic view", K(i.ToggleTactical), $"{Composite(i.TacPan)} pan, {K(i.TacRotate, 1)}/{K(i.TacRotate, 2)} rotate, wheel zoom, {K(i.TacSelect)} select, {K(i.TacCommand)} cancel. Gamepad: left stick pan, right stick turn, triggers zoom, {GameInput.PadName(i.TacSelect)} select what is in the middle, D-pad the panel"),
                 R("World map", K(i.WorldMap), $"Left click waypoint, right click marker, drag, wheel zoom. Gamepad: stick moves, triggers zoom, {GameInput.PadName(i.WindowPick)} waypoint, {GameInput.PadName(i.WindowUse)} marker, D-pad the buttons"),
