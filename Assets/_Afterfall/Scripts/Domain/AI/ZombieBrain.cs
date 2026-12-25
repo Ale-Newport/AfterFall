@@ -75,7 +75,7 @@ namespace Afterfall.Domain.AI
         {
             if (!lineOfSightClear) return false;
             float d = Vec3.Distance(z.Position, target);
-            if (d <= a.ProximitySense) return true;
+            if (d <= StealthRules.SenseRadius(z, a, target, crouching, sprinting)) return true;
             if (d > EffectiveSightRange(a, daylight01, crouching, sprinting) * weatherFactor) return false;
             return InViewCone(z.Position, z.Yaw, target, a.SightFovDegrees);
         }

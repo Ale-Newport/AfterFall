@@ -524,6 +524,135 @@ namespace Afterfall.Tests
             Assert.AreEqual("missing", s.Stomp(z.Id).Code);
         }
 
+        // ------------------------------------------------------------------ sneaking up
+
+        private static void Crouch(GameSession s, bool crouching = true, bool moving = false)
+        {
+            s.Player.Activity = new PlayerActivity { Crouching = crouching, Moving = moving };
+        }
+
+        /// <summary>An unaware infected <paramref name="distance"/> metres east with its back to the survivor, that stays where it is.</summary>
+        private static ZombieState Turned(GameSession s, float distance)
+        {
+            ZombieState z = Facing(s, distance);
+            z.Yaw = 90f;
+            z.IdleTimer = 100f;
+            return z;
+        }
+
+        [Test]
+        public void ACrouchedSurvivor_IsSensedLater_LeastOfAllFromBehind()
+        {
+            ZombieArchetype a = ZombieArchetype.Wanderer();
+            var z = new ZombieState { Position = new Vec3(0f, 0f, 0f), Yaw = 0f };
+            Vec3 ahead = new Vec3(0f, 0f, 2f), behind = new Vec3(0f, 0f, -2f), side = new Vec3(2f, 0f, 0f);
+            Assert.AreEqual(2.5f, StealthRules.SenseRadius(z, a, behind, false, false), 0.001f, "on foot nothing changes");
+            Assert.AreEqual(3.25f, StealthRules.SenseRadius(z, a, behind, false, true), 0.001f);
+            Assert.AreEqual(1.125f, StealthRules.SenseRadius(z, a, ahead, true, false), 0.001f);
+            Assert.AreEqual(1.125f, StealthRules.SenseRadius(z, a, side, true, false), 0.001f, "beside it is not behind it");
+            Assert.AreEqual(0.675f, StealthRules.SenseRadius(z, a, behind, true, false), 0.001f);
+
+            GameSession s = Session(8150);
+            ZombieState back = Turned(s, 1.2f);
+            Crouch(s);
+            TestSupport.Run(s, 3.0, 0.1);
+            Assert.IsTrue(StealthRules.Unaware(back), "a crouched survivor can stand right behind it");
+            Crouch(s, false);
+            TestSupport.Run(s, 0.3, 0.1);
+            Assert.IsFalse(StealthRules.Unaware(back), "one who stands up there cannot");
+        }
+
+        [Test]
+        public void SomebodyCrouchedInTheOpen_IsMadeOutInAMoment_AndForgottenAgain()
+        {
+            GameSession s = Session(8151);
+            ZombieState z = Facing(s, 8f);
+            z.IdleTimer = 100f;
+            Crouch(s);
+            TestSupport.Run(s, 0.4, 0.1);
+            Assert.That(z.Awareness, Is.InRange(0.3f, 0.9f), "it has begun to notice");
+            Assert.AreEqual(ZombieMode.Idle, z.Mode);
+            Vec3 p = s.Player.Position;
+            s.Player.Position = new Vec3(p.X - 60f, p.Y, p.Z);
+            TestSupport.Run(s, 3.0, 0.1);
+            Assert.AreEqual(0f, z.Awareness, "and forgets who is gone");
+            Assert.AreEqual(ZombieMode.Idle, z.Mode);
+            s.Player.Position = p;
+            TestSupport.Run(s, 1.2, 0.1);
+            Assert.AreEqual(ZombieMode.Chase, z.Mode);
+            ZombieState next = Facing(s, 9f);
+            Crouch(s, false);
+            TestSupport.Run(s, 0.1, 0.1);
+            Assert.AreEqual(ZombieMode.Chase, next.Mode, "somebody on their feet is noticed at once");
+            Assert.Less(StealthRules.SecondsToNotice(ZombieArchetype.Wanderer(), 4f), StealthRules.SecondsToNotice(ZombieArchetype.Wanderer(), 12f), "the further off, the longer it looks");
+        }
+
+        [Test]
+        public void ABladeFromBehind_KillsWithoutASound()
+        {
+            GameSession s = Session(8152);
+            ZombieState z = Turned(s, 1f), other = Turned(s, 9f);
+            Hold(s, "hunting_knife");
+            int durability = s.Player.EquippedStack.Durability, wear = s.EquippedItem.Tool.WearPerUse;
+            Crouch(s);
+            Assert.IsTrue(s.CanTakeDown(z.Id, out string why), why);
+            Assert.IsTrue(s.Seize(z.Id, 0.6f).Ok);
+            TestSupport.Run(s, 0.5, 0.1);
+            Assert.IsTrue(StealthRules.Unaware(z), "held, not alarmed");
+            OpResult r = s.TakeDown(z.Id);
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.IsTrue(z.IsDead);
+            Assert.AreEqual(94f, s.Player.Vitals.Stamina, 0.6f);
+            Assert.AreEqual(durability - wear * 2, s.Player.EquippedStack.Durability, "hard on the blade");
+            TestSupport.Run(s, 1.0, 0.1);
+            Assert.AreEqual(ZombieMode.Idle, other.Mode, "the next one heard nothing");
+        }
+
+        [Test]
+        public void BareHandsFromBehind_PutItOnTheGround()
+        {
+            GameSession s = Session(8153);
+            ZombieState z = Turned(s, 1f);
+            s.Player.Inventory.ClearAll();
+            Crouch(s);
+            float health = z.Health;
+            Assert.IsTrue(s.TakeDown(z.Id).Ok);
+            Assert.IsTrue(z.IsDown);
+            Assert.AreEqual(health - MeleeRules.FistDamage * StealthRules.TakedownDamage, z.Health, 0.01f);
+        }
+
+        [Test]
+        public void ATakedown_SaysWhatIsMissing()
+        {
+            GameSession s = Session(8154);
+            string Why(ZombieState z)
+            {
+                s.CanTakeDown(z.Id, out string why);
+                OpResult r = s.TakeDown(z.Id);
+                Assert.AreEqual("cannot_take_down", r.Code);
+                Assert.AreEqual(why, r.Message);
+                Assert.AreEqual(100f, s.Player.Vitals.Stamina, "a refusal costs nothing");
+                return why;
+            }
+
+            ZombieState a = Turned(s, 1f);
+            Crouch(s, false);
+            Assert.AreEqual("Crouch to come up on it unheard.", Why(a));
+            Crouch(s);
+            Assert.AreEqual("Get closer.", Why(Turned(s, 2f)));
+            Assert.AreEqual("Get behind it.", Why(Facing(s, 1f)));
+            a.Mode = ZombieMode.Chase;
+            Assert.AreEqual("It has noticed you.", Why(a));
+            a.Mode = ZombieMode.Idle;
+            a.Health = 0f;
+            a.Mode = ZombieMode.Dead;
+            Assert.AreEqual("Nothing there.", Why(a));
+            ZombieState b = Turned(s, 1f);
+            s.Player.Vitals.Stamina = 1f;
+            s.CanTakeDown(b.Id, out string tired);
+            Assert.AreEqual("Too tired.", tired);
+        }
+
         // ------------------------------------------------------------------ guns
 
         [Test]

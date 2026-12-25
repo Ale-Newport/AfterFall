@@ -91,6 +91,31 @@ namespace Afterfall.Presentation
             _reel = 0f;
         }
 
+        private float _grab, _grabSeconds = 1f;
+
+        /// <summary>Held from behind for <paramref name="seconds"/>: the head is dragged back and the arms claw at the air.</summary>
+        public void Grab(float seconds)
+        {
+            _grab = _grabSeconds = Mathf.Max(0.1f, seconds);
+            _swing = -1f;
+        }
+
+        private Pose Grabbed(Pose b, float dt)
+        {
+            if (_grab <= 0f) return b;
+            _grab -= dt;
+            float k = Ease((_grabSeconds - _grab) / 0.18f) * Ease(_grab / 0.12f), claw = Mathf.Sin(_time * 19f);
+            Pose p = b;
+            p.ChestRot = new Vector3(b.ChestRot.x - 24f, b.ChestRot.y + claw * 7f, b.ChestRot.z);
+            p.HeadRot = new Vector3(-34f, claw * 9f, 12f);
+            p.ArmL = new Vector3(-112f + claw * 16f, 30f, -26f);
+            p.ArmR = new Vector3(-112f - claw * 16f, -30f, 26f);
+            p.ForeL = p.ForeR = -86f;
+            p.Pelvis = b.Pelvis + new Vector3(0f, -0.05f, 0.05f);
+            p.FootR.z += 0.12f;
+            return Blend(b, p, k);
+        }
+
         /// <summary>Which way the body falls: away from a blow going <paramref name="worldDirection"/>.</summary>
         public void FallTowards(Vector3 worldDirection)
         {
@@ -108,6 +133,7 @@ namespace Afterfall.Presentation
             if (down && !_down)
             {
                 _deathT = atOnce ? 1f : 0f;
+                _grab = 0f;
                 _swing = _reel = _rise = -1f;
             }
             else if (!down && _down)
@@ -341,6 +367,41 @@ namespace Afterfall.Presentation
                     hit.ArmR = new Vector3(18f, 0f, 30f);
                     return Strike(b, load, hit, t, 0.34f, BodyActions.Contact(act));
                 }
+                case BodyAction.Takedown:
+                {
+                    // Coming up out of the crouch, the left arm goes round the neck.
+                    Pose hold = b;
+                    hold.Pelvis = new Vector3(b.Pelvis.x, Mathf.Lerp(b.Pelvis.y, CharacterLayout.PelvisY - 0.07f, 0.8f), b.Pelvis.z + 0.06f);
+                    hold.PelvisRot = new Vector3(6f, b.PelvisRot.y, b.PelvisRot.z);
+                    hold.ChestRot = new Vector3(12f, 20f, 0f);
+                    hold.HeadRot = new Vector3(-4f, -14f, 0f);
+                    hold.ArmL = new Vector3(-98f, 24f, -2f);
+                    hold.ForeL = -72f;
+                    hold.ArmR = new Vector3(-28f, 26f, 26f);
+                    hold.ForeR = -112f;
+                    hold.FootL = new Vector3(-(_hipX + 0.03f), CharacterLayout.AnkleY, 0.16f);
+                    hold.FootR = new Vector3(_hipX + 0.03f, CharacterLayout.AnkleY, -0.2f);
+                    hold.FootPitchR = 16f;
+                    Pose hit = hold;
+                    hit.ChestRot = new Vector3(16f, -14f, 0f);
+                    hit.HeadRot = new Vector3(4f, 8f, 0f);
+                    hit.ArmR = new Vector3(-88f, -22f, 6f);
+                    hit.ForeR = -34f;
+                    // The body goes down with the arms, not away from them.
+                    Pose down = hit;
+                    down.ChestRot = new Vector3(42f, -4f, 0f);
+                    down.Pelvis = hit.Pelvis + new Vector3(0f, -0.2f, 0.02f);
+                    down.ArmL = new Vector3(-58f, 8f, -8f);
+                    down.ForeL = -26f;
+                    down.ArmR = new Vector3(-46f, -4f, 10f);
+                    down.ForeR = -30f;
+                    float contact = BodyActions.Contact(act);
+                    if (t < 0.28f) return Blend(b, hold, Ease(t / 0.28f));
+                    if (t < 0.44f) return hold;
+                    if (t < contact) return Blend(hold, hit, Mathf.Pow((t - 0.44f) / (contact - 0.44f), 1.4f));
+                    if (t < 0.78f) return Blend(hit, down, Ease((t - contact) / (0.78f - contact)));
+                    return Blend(down, b, Ease((t - 0.78f) / 0.22f));
+                }
                 case BodyAction.Ready:
                 {
                     if (_drawnFor == BodyAction.Ready || _drawnFor == BodyAction.None) return b;
@@ -380,6 +441,7 @@ namespace Afterfall.Presentation
         /// <summary>Reeling: the chest thrown along the blow, arms flung out, one foot catching the body, a wobble that dies away.</summary>
         private Pose Reeling(Pose b, float dt)
         {
+            b = Grabbed(b, dt);
             if (_reel < 0f) return b;
             _reel += dt / _reelSeconds;
             if (_reel >= 1f)

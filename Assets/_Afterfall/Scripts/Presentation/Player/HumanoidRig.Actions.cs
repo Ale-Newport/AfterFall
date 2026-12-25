@@ -65,7 +65,9 @@ namespace Afterfall.Presentation
         /// <summary>Both palms thrown out from the chest with a step in.</summary>
         Shove,
         /// <summary>A knee brought up and the boot stamped down on something lying there.</summary>
-        Stomp
+        Stomp,
+        /// <summary>From behind: one arm round the neck, the other hand strikes, and the body is let down.</summary>
+        Takedown
     }
 
     /// <summary>
@@ -110,6 +112,7 @@ namespace Afterfall.Presentation
                 case BodyAction.Ready: return 1.2f;
                 case BodyAction.Shove: return 0.42f;
                 case BodyAction.Stomp: return 0.7f;
+                case BodyAction.Takedown: return 1f;
                 default: return 0.5f;
             }
         }
@@ -141,6 +144,7 @@ namespace Afterfall.Presentation
                 case BodyAction.Overhead: return 0.52f;
                 case BodyAction.Shove: return 0.35f;
                 case BodyAction.Stomp: return 0.5f;
+                case BodyAction.Takedown: return 0.55f;
                 default: return 0.45f;
             }
         }

@@ -20,6 +20,7 @@ Todas las teclas y botones de esta lista se pueden cambiar en **Ajustes → Key 
 | Atacar / recolectar / lanzar / disparar | Botón izquierdo | Con la herramienta o arma en la mano; una piedra en la mano se lanza hacia donde apuntas (queda en el suelo y los infectados van al ruido); un arma de fuego cargada dispara hacia la mira (hace mucho ruido: la oyen los infectados de lejos), descargada se usa como porra; nunca desguaza chatarra. Un clic justo antes de tener los brazos libres no se pierde; mantén el botón para seguir golpeando con un arma ligera, o para echar atrás una pesada y golpear más fuerte; a un infectado en el suelo se le golpea desde arriba con el doble de daño | No |
 | Empujar / pisar | V | Echa atrás a los infectados que tienes delante y puede tirarlos al suelo: mejor por la espalda, peor sin aliento. Al que ya está en el suelo lo pisas. Con las manos vacías, atacar mientras apuntas también empuja | No |
 | Cancelar colocación | Botón derecho | | No |
+| Eliminar por la espalda | Botón izquierdo, agachado justo detrás de un infectado que no te ha notado | Un arma de filo lo mata al momento, cualquier otra cosa lo tira al suelo; casi no hace ruido y desgasta más el arma | No |
 | Barra rápida | 1 – 8 | Equipa el objeto de la ranura | No |
 | Soltar objeto | Q | | No |
 | Demoler / romper ventanilla | X (mantener) | Quita una estructura tuya; en un vehículo cerrado, rompe una ventanilla (hace ruido) | No |

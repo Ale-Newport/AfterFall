@@ -19,6 +19,7 @@ namespace Afterfall.Persistence
         public float PushZ { get; set; }
         public int Staggers { get; set; }
         public float StaggerClock { get; set; }
+        public float Awareness { get; set; }
     }
 
     public sealed partial class WorldDto

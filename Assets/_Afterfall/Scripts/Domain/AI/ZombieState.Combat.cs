@@ -31,6 +31,9 @@ namespace Afterfall.Domain.AI
         /// <summary>Seconds after a stagger during which the next one counts as in a row, or, once steady, none happens.</summary>
         public float StaggerClock { get; set; }
 
+        /// <summary>How far it has made out the survivor it sees (0..1): at 1 it hunts.</summary>
+        public float Awareness { get; set; }
+
         /// <summary>Lying on the ground or getting up.</summary>
         public bool IsDown => Down > 0f && !IsDead;
 

@@ -155,7 +155,8 @@ namespace Afterfall.Presentation
             // A door's handle or something on the ground out of reach: step up to it first, then take it.
             float walk = Vehicle != null ? 0f :
                 action == BodyAction.OpenDoor ? PlanApproach(target, HandleStandOff) :
-                action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) : 0f;
+                action == BodyAction.PickUp ? PlanApproach(target, PickStandOff) :
+                action == BodyAction.Takedown ? PlanApproach(target, TakedownStandOff) : 0f;
             if (walk > 0f)
             {
                 _pendingAct = action;
@@ -174,6 +175,9 @@ namespace Afterfall.Presentation
 
         /// <summary>How far from something on the ground the survivor stands to pick it up (squatting, the hand reaches down in front of the feet).</summary>
         private const float PickStandOff = 0.3f;
+
+        /// <summary>How far behind an infected's middle the survivor stands to take it down (the two bodies touch).</summary>
+        private const float TakedownStandOff = 0.74f;
 
         /// <summary>How far from a shelf or table top the survivor stands to take something from it.</summary>
         private const float TakeStandOff = 0.45f;

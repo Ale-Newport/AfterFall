@@ -9,6 +9,8 @@ namespace Afterfall.Presentation.UI
             var marks = Root.Put(new Toggle("Hit markers on the crosshair") { value = s.HitMarkers });
             marks.RegisterValueChangedCallback(e => { s.HitMarkers = e.newValue; Apply(); });
             var faint = Root.Put(new Toggle("Red edges and heartbeat when badly hurt") { value = s.LowHealthEffects });
+            var aware = Root.Put(new Toggle("Signs over infected that notice something") { value = s.AwarenessMarkers });
+            aware.RegisterValueChangedCallback(e => { s.AwarenessMarkers = e.newValue; Apply(); });
             faint.RegisterValueChangedCallback(e => { s.LowHealthEffects = e.newValue; Apply(); });
         }
     }

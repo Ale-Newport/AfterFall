@@ -8,6 +8,7 @@ namespace Afterfall.Presentation.UI
     public sealed partial class HudView
     {
         private CombatOverlay _combat;
+        private AwarenessMarkers _awareness;
         private VisualElement _edges;
         private Label _ammo;
         private float _edgesShown = -1f;
@@ -23,6 +24,8 @@ namespace Afterfall.Presentation.UI
             _edges.style.unityBackgroundImageTintColor = new Color(0.62f, 0.03f, 0.02f);
             _edges.style.display = DisplayStyle.None;
             Root.Insert(0, _edges);
+            _awareness = new AwarenessMarkers(_gc);
+            Root.Insert(1, _awareness.Root);
             _combat = Root.Put(new CombatOverlay(_gc));
             _ammo = _equipped.parent.Put(UiKit.Text("", "hud-equipped"));
             _ammo.style.marginLeft = 14f;
@@ -32,6 +35,7 @@ namespace Afterfall.Presentation.UI
 
         partial void RefreshCombat(bool visible)
         {
+            _awareness.Refresh(visible);
             _combat.Refresh(visible);
             RefreshEdges(visible);
             RefreshAmmo();

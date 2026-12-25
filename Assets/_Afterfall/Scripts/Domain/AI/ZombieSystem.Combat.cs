@@ -150,6 +150,12 @@ namespace Afterfall.Domain.AI
             return moved;
         }
 
+        /// <summary>Holds an infected where it stands for <paramref name="seconds"/>, without hurting or alarming it.</summary>
+        public void Hold(EntityId id, float seconds)
+        {
+            if (_world.Zombies.TryGetValue(id, out ZombieState z) && !z.IsDead && !z.IsDown) z.Stagger = Math.Max(z.Stagger, seconds);
+        }
+
         /// <summary>What a blow does to a body that survives it. Returns true if it staggers or goes down.</summary>
         private bool Feel(ZombieState z, Vec3 from, HitImpact impact)
         {

@@ -68,7 +68,7 @@ namespace Afterfall.Presentation
             {
                 _swingHeld = false;
                 _foe = EntityId.None;
-                _foeDown = false;
+                _foeDown = _foeUnaware = false;
             }
         }
 
@@ -84,7 +84,8 @@ namespace Afterfall.Presentation
             {
                 switch (Player.Rig.Action)
                 {
-                    case BodyAction.Stomp: return 0.2f;
+                    case BodyAction.Stomp:
+                    case BodyAction.Takedown: return 0.2f;
                     case BodyAction.Overhead: return 0.45f;
                     case BodyAction.Ready: return 0.65f;
                     default: return 1f;
@@ -111,6 +112,7 @@ namespace Afterfall.Presentation
                 _foe = id;
                 _foeDown = z.IsDown;
             }
+            _foeUnaware = _foe.IsValid && !_foeDown && Session.CanTakeDown(_foe, out _);
         }
 
         // ------------------------------------------------------------------ the attack button
@@ -135,6 +137,12 @@ namespace Afterfall.Presentation
             if (_drawnSince >= 0f)
             {
                 Draw(held);
+                return;
+            }
+            if (pressed && _foeUnaware && ArmsFree && !i.Secondary.IsPressed())
+            {
+                _swingAsked = -1f;
+                TakeDown(_foe);
                 return;
             }
             if (pressed && TriggerHeldFirearm()) return;
@@ -177,7 +185,7 @@ namespace Afterfall.Presentation
             SwingHeld(false);
         }
 
-        private string FoePrompt() => !_foeDown || !ArmsFree ? null : Session.HeldFirearmLoaded ? $"[{GameInput.Display(Input.Shove, 0)}] Stomp on it" : "[LMB] Finish";
+        private string FoePrompt() => !ArmsFree ? null : _foeUnaware ? "[LMB] Take down" : !_foeDown ? null : Session.HeldFirearmLoaded ? $"[{GameInput.Display(Input.Shove, 0)}] Stomp on it" : "[LMB] Finish";
 
         /// <summary>A big weapon held back over the shoulder: let go, it strikes, harder the longer rule allows (<see cref="MeleeRules.ChargeSeconds"/>).</summary>
         private void Draw(bool held)

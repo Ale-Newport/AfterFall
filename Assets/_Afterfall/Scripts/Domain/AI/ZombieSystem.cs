@@ -142,6 +142,7 @@ namespace Afterfall.Domain.AI
             float sightFactor = SightFactor?.Invoke() ?? 1f;
             float hearingFactor = HearingFactor?.Invoke() ?? 1f;
             float playerDaylight = (PlayerLightRadius?.Invoke() ?? 0f) > 0f ? 1f : daylight;
+            float sneak = alive && player.Activity.Crouching ? SneakSight?.Invoke() ?? 1f : 1f;
             var toRemove = new List<EntityId>();
 
             var ids = new List<EntityId>(_world.Zombies.Keys);
@@ -166,8 +167,9 @@ namespace Afterfall.Domain.AI
                     if (alive && p.TargetDistance <= a.SightRange * 1.2f)
                     {
                         bool los = Adapter.HasLineOfSight(z, player.Position) && !(Obscured?.Invoke(z.Position, player.Position) ?? false);
-                        p.TargetVisible = PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, los, sightFactor);
+                        p.TargetVisible = PerceptionRules.CanSee(z, a, player.Position, playerDaylight, player.Activity.Crouching, player.Activity.Sprinting, los, sightFactor * sneak);
                     }
+                    p.TargetVisible = Notices(z, a, p.TargetVisible, p.TargetDistance, player, fdt);
                 }
                 // Colonists are prey too: the nearest visible living one wins if closer than a visible player.
                 foreach (Colony.ColonistState c in _world.Colonists.Values)

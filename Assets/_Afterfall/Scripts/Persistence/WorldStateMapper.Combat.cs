@@ -20,11 +20,11 @@ namespace Afterfall.Persistence
 
         private static ZombieFightDto FightToDto(ZombieState z)
         {
-            if (z.WindUp <= 0f && z.Stagger <= 0f && z.Down <= 0f && z.PushX == 0f && z.PushZ == 0f && z.Staggers == 0 && z.StaggerClock <= 0f) return null;
+            if (z.WindUp <= 0f && z.Stagger <= 0f && z.Down <= 0f && z.PushX == 0f && z.PushZ == 0f && z.Staggers == 0 && z.StaggerClock <= 0f && z.Awareness <= 0f) return null;
             return new ZombieFightDto
             {
                 WindUp = z.WindUp, Target = z.WindUpTarget.Value, Prey = z.WindUpPrey, Stagger = z.Stagger, Down = z.Down,
-                PushX = z.PushX, PushZ = z.PushZ, Staggers = z.Staggers, StaggerClock = z.StaggerClock
+                PushX = z.PushX, PushZ = z.PushZ, Staggers = z.Staggers, StaggerClock = z.StaggerClock, Awareness = z.Awareness
             };
         }
 
@@ -40,6 +40,7 @@ namespace Afterfall.Persistence
             z.PushZ = f.PushZ;
             z.Staggers = f.Staggers;
             z.StaggerClock = f.StaggerClock;
+            z.Awareness = f.Awareness;
             return z;
         }
     }
