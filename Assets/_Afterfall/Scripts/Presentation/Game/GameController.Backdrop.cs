@@ -82,11 +82,16 @@ namespace Afterfall.Presentation
             // The parked cars, the stalls and the street furniture of the city, which a new game first has around its own start.
             session.Streaming.Warm(world.Player.Position);
             // The survivor has this corner to himself: whoever waits here would stand in the picture or in front of the lens.
-            var near = new List<Afterfall.Core.EntityId>();
+            // The streaming makes the people of a street again unless they are known to have gone.
+            var near = new List<Afterfall.Domain.Colony.ColonistState>();
             Vec3 lens = new Vec3(centre.X + view.From.x, 0f, centre.Z + view.From.z);
             foreach (Afterfall.Domain.Colony.ColonistState c in world.Colonists.Values)
-                if (Vec3.DistanceXZ(c.Position, world.Player.Position) < MenuRoom || Vec3.DistanceXZ(c.Position, lens) < MenuRoom) near.Add(c.Id);
-            foreach (Afterfall.Core.EntityId id in near) world.Colonists.Remove(id);
+                if (Vec3.DistanceXZ(c.Position, world.Player.Position) < MenuRoom || Vec3.DistanceXZ(c.Position, lens) < MenuRoom) near.Add(c);
+            foreach (Afterfall.Domain.Colony.ColonistState c in near)
+            {
+                world.Colonists.Remove(c.Id);
+                if (c.SeedKey.Length > 0) world.Outbreak.Gone.Add(c.SeedKey);
+            }
             if (world.Player.Inventory.AddUpTo("bag_field_pack_army", 1) > 0)
                 for (int i = 0; i < world.Player.Inventory.SlotCount; i++)
                     if (world.Player.Inventory.GetSlot(i).ItemId == "bag_field_pack_army") session.Wear(i);
