@@ -994,6 +994,12 @@ namespace Afterfall.Presentation
             string label = title.ToUpperInvariant().Replace('É', 'E');
             for (int i = 0; i < label.Length; i++)
             {
+                if (label[i] == '-' || label[i] == '–')
+                {
+                    Vector3 from = centre + right * (i * 6 + .5f - label.Length * 3) + Vector3.up * (.5f * pitch);
+                    PropGeo.Quad(b, from, from + right * 5f, from + right * 5f + Vector3.down * pitch, from + Vector3.down * pitch, facing, white, white, white, white);
+                    continue;
+                }
                 int index = label[i] >= '0' && label[i] <= '9' ? label[i] - '0' + 26 :
                     label[i] >= 'A' && label[i] <= 'Z' ? label[i] - 'A' : -1;
                 if (index < 0) continue;
