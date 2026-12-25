@@ -1,37 +1,218 @@
 #ifndef AFTERFALL_TERRAIN_INCLUDED
 #define AFTERFALL_TERRAIN_INCLUDED
 
-// URP's terrain lighting with our own ground response in front of it. The three terrain shaders
-// (first four layers, further layers, baked distance colour) all include this file, which wraps
-// the one lighting call of TerrainLitPasses.hlsl and leaves the rest of the package code as it is.
-//
-// No ground of ours is metal, so a terrain layer's metallic value says how sealed it is instead:
-// 1 for asphalt, paving and road paint, 0 for everything that grows, crumbles or soaks.
+// The ground in one pass, whatever lies on it. The weights of all layers come from up to three maps a tile, the
+// layers themselves from two texture arrays (GroundSurfaces.cs); the three strongest at a pixel are read, and where
+// they meet the one that stands higher shows: stones out of the grass, earth in the cracks of the asphalt.
+// Nothing repeats to the eye: a second, much larger copy of each layer and slow noise change its tone, and far away
+// only those are left. Steep ground takes its rock from the side, so that no cliff is stretched.
 
-#define _NORMALMAP 1
-
-#include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitInput.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "AfterfallWet.hlsl"
+#include "AfterfallSurf.hlsl"
 
-half4 AfterfallTerrainPBR(InputData inputData, half3 albedo, half sealedness, half3 specular, half smoothness,
-    half occlusion, half3 emission, half alpha)
+#define GROUND_LAYERS 13
+#define GROUND_ROCK 3
+#define GROUND_DIRT 2
+#define GROUND_SIDE 512.0 // metres across a tile
+
+TEXTURE2D_ARRAY(_AfterfallGroundColor);  // colour and smoothness
+SAMPLER(sampler_AfterfallGroundColor);
+TEXTURE2D_ARRAY(_AfterfallGroundRelief); // slope and height
+float4 _AfterfallGroundShape[GROUND_LAYERS]; // repeats across a tile, strength of the slope, how sealed, how much its height counts
+float4 _AfterfallGroundTone[GROUND_LAYERS];  // mean colour
+
+TEXTURE2D(_Weights0);
+TEXTURE2D(_Weights1);
+TEXTURE2D(_Weights2);
+SAMPLER(sampler_Weights0);
+
+CBUFFER_START(UnityPerMaterial)
+    float4 _WeightsGrid; // from the tile's 0..1 to the middle of the first and last texel: scale, offset
+    float _Earth;        // the slice of the tile's bare earth
+CBUFFER_END
+
+struct GroundPoint
 {
-    half3 ground = normalize(inputData.tangentToWorld[2]);
+    float2 at, dx, dy; // metres from the corner of the tile, and across a pixel
+    float away;
+};
+
+struct GroundLook
+{
+    float3 color;
+    float smoothness, height, sealed;
+    float2 slope;
+};
+
+GroundLook AfterfallGroundLayer(GroundPoint g, int layer)
+{
+    float4 shape = _AfterfallGroundShape[layer];
+    float3 tone = _AfterfallGroundTone[layer].rgb;
+    GroundLook look;
+    look.sealed = shape.z;
+
+    // The large copy lies turned by a quarter, 3.7 times as big and so blurred that it changes the tone, not the grain.
+    float wide = max(round(shape.x * 0.27), 1.0) / GROUND_SIDE;
+    float blur = log2(max(max(length(g.dx), length(g.dy)) * wide * 512.0, 1.0) + 10.0);
+    float4 broad = SAMPLE_TEXTURE2D_ARRAY_LOD(_AfterfallGroundColor, sampler_AfterfallGroundColor, float2(g.at.y, -g.at.x) * wide, layer, blur);
+    float3 vary = clamp(broad.rgb / max(tone, 0.004), 0.45, 1.9);
+    vary = lerp(dot(vary, 0.3333), vary, 0.35);
+    vary = lerp(1.0, vary, (0.8 - 0.45 * shape.z) * (1.0 - 0.6 * smoothstep(220.0, 700.0, g.away)));
+
+    float grain = 1.0 - smoothstep(35.0, 130.0, g.away);
+    look.color = tone;
+    look.smoothness = broad.a;
+    look.height = 0.5;
+    look.slope = 0.0;
     UNITY_BRANCH
-    if (sealedness > 0.05h)
+    if (grain > 0.0)
     {
-        // Traffic, repairs and years of weather: broad tones that hide the texture's repeat.
-        float2 p = inputData.positionWS.xz + _AfterfallOrigin.xz;
-        half tone = (AfterfallNoise(p * 0.045) - 0.5) * 0.18 + (AfterfallNoise(p * 0.21 + 7.3) - 0.5) * 0.1;
-        albedo *= 1.0h + tone * sealedness;
+        float fine = shape.x / GROUND_SIDE;
+        float4 grainy = SAMPLE_TEXTURE2D_ARRAY_GRAD(_AfterfallGroundColor, sampler_AfterfallGroundColor, g.at * fine, layer, g.dx * fine, g.dy * fine);
+        float3 relief = SAMPLE_TEXTURE2D_ARRAY_GRAD(_AfterfallGroundRelief, sampler_AfterfallGroundColor, g.at * fine, layer, g.dx * fine, g.dy * fine).rgb;
+        look.color = lerp(tone, grainy.rgb, grain);
+        look.smoothness = lerp(look.smoothness, grainy.a, grain);
+        look.height = lerp(0.5, relief.b, grain);
+        look.slope = (relief.rg * 2.0 - 1.0) * (shape.y * grain);
     }
-    AfterfallWetGround(inputData.positionWS, ground, sealedness, inputData.normalWS, albedo, smoothness, occlusion, emission);
-    return UniversalFragmentPBR(inputData, albedo, 0.0h, specular, smoothness, occlusion, emission, alpha);
+    look.color *= vary;
+    return look;
 }
 
-#define UniversalFragmentPBR AfterfallTerrainPBR
-#include "Packages/com.unity.render-pipelines.universal/Shaders/Terrain/TerrainLitPasses.hlsl"
-#undef UniversalFragmentPBR
+// A layer seen from the side, for rock too steep to lie on the ground's plan.
+#define SIDE(map, plane, scale) SAMPLE_TEXTURE2D_ARRAY_GRAD(map, sampler_AfterfallGroundColor, local.plane * (scale), GROUND_ROCK, dx.plane * (scale), dy.plane * (scale))
+void AfterfallCliff(float3 local, float3 dx, float3 dy, float3 normalWS, float away, out float3 color, out float smoothness, out float3 slope)
+{
+    float fine = _AfterfallGroundShape[GROUND_ROCK].x / GROUND_SIDE;
+    float2 blend = pow(abs(normalWS.xz), 4.0);
+    blend /= blend.x + blend.y;
+    float4 ca = SIDE(_AfterfallGroundColor, zy, fine), cb = SIDE(_AfterfallGroundColor, xy, fine);
+    float3 wide = SIDE(_AfterfallGroundColor, zy, fine * 0.23).rgb * blend.x + SIDE(_AfterfallGroundColor, xy, fine * 0.23).rgb * blend.y;
+    float2 na = SIDE(_AfterfallGroundRelief, zy, fine).rg * 2.0 - 1.0, nb = SIDE(_AfterfallGroundRelief, xy, fine).rg * 2.0 - 1.0;
+    float4 rock = ca * blend.x + cb * blend.y;
+    // Beds of stone, a little uneven, that run through the whole face.
+    float bed = AfterfallNoise(float2(local.y * 0.55 + AfterfallNoise(local.xz * 0.05) * 3.0, 3.7));
+    color = rock.rgb * clamp(wide / max(_AfterfallGroundTone[GROUND_ROCK].rgb, 0.004), 0.5, 1.7) * (0.8 + 0.4 * bed);
+    smoothness = rock.a;
+    slope = (float3(0.0, na.y, na.x) * blend.x + float3(nb.x, nb.y, 0.0) * blend.y) * _AfterfallGroundShape[GROUND_ROCK].y * (1.0 - smoothstep(60.0, 160.0, away));
+}
+
+// The ground at a point: colour, smoothness, how much the grain shades itself, how sealed it is and which way it faces.
+void AfterfallGround(float2 uv, float3 positionWS, float3 facing, out half3 albedo, out half smoothness, out half occlusion, out half sealedness, out half3 normalWS)
+{
+    float2 at = uv * _WeightsGrid.x + _WeightsGrid.y;
+    float4 a = SAMPLE_TEXTURE2D(_Weights0, sampler_Weights0, at), b = SAMPLE_TEXTURE2D(_Weights1, sampler_Weights0, at), c = SAMPLE_TEXTURE2D(_Weights2, sampler_Weights0, at);
+    float w[12] = { a.x, a.y, a.z, a.w, b.x, b.y, b.z, b.w, c.x, c.y, c.z, c.w };
+
+    // The strongest three, less the fourth: a layer comes in from nothing when it takes another's place.
+    float3 top = 0.0;
+    int3 id = 0;
+    float rest = 0.0;
+    [unroll]
+    for (int i = 0; i < 12; i++)
+    {
+        float v = w[i];
+        if (v > top.x)
+        {
+            rest = top.z;
+            top = float3(v, top.xy);
+            id = int3(i, id.xy);
+        }
+        else if (v > top.y)
+        {
+            rest = top.z;
+            top = float3(top.x, v, top.y);
+            id = int3(id.x, i, id.y);
+        }
+        else if (v > top.z)
+        {
+            rest = top.z;
+            top.z = v;
+            id.z = i;
+        }
+        else rest = max(rest, v);
+    }
+    top = max(top - rest, 0.0);
+    top.x += 1e-3;
+    top /= top.x + top.y + top.z;
+
+    GroundPoint g;
+    g.at = uv * GROUND_SIDE;
+    g.dx = ddx(g.at);
+    g.dy = ddy(g.at);
+    g.away = distance(positionWS, _WorldSpaceCameraPos);
+
+    GroundLook looks[3];
+    float3 share = 0.0;
+    [unroll]
+    for (int k = 0; k < 3; k++)
+    {
+        looks[k] = (GroundLook)0;
+        UNITY_BRANCH
+        if (top[k] > 0.004)
+        {
+            int layer = id[k] == GROUND_DIRT ? (int)_Earth : id[k];
+            looks[k] = AfterfallGroundLayer(g, layer);
+            // How high it stands here. What there is little of only shows where it is highest.
+            share[k] = top[k] + (looks[k].height - 0.5) * 0.7 * _AfterfallGroundShape[layer].w * saturate(top[k] * 5.0);
+        }
+    }
+    // Far off, where the grain is gone, the edges are soft again.
+    float level = max(share.x, max(share.y, share.z)) - 0.22 - 0.4 * smoothstep(15.0, 110.0, g.away);
+    share = max(share - level, 0.0) * saturate(top * 40.0);
+    share /= max(share.x + share.y + share.z, 1e-4);
+
+    float3 color = looks[0].color * share.x + looks[1].color * share.y + looks[2].color * share.z;
+    float gloss = looks[0].smoothness * share.x + looks[1].smoothness * share.y + looks[2].smoothness * share.z;
+    float height = looks[0].height * share.x + looks[1].height * share.y + looks[2].height * share.z;
+    float sealed = looks[0].sealed * share.x + looks[1].sealed * share.y + looks[2].sealed * share.z;
+    float2 slope = looks[0].slope * share.x + looks[1].slope * share.y + looks[2].slope * share.z;
+    float3 lean = float3(slope.x, 0.0, slope.y);
+
+    float steep = smoothstep(0.8, 0.62, facing.y);
+    float3 local = float3(g.at.x, positionWS.y, g.at.y), dx = float3(g.dx.x, ddx(positionWS.y), g.dx.y), dy = float3(g.dy.x, ddy(positionWS.y), g.dy.y);
+    UNITY_BRANCH
+    if (steep > 0.0)
+    {
+        float3 cliff, turned;
+        float cliffGloss;
+        AfterfallCliff(local, dx, dy, facing, g.away, cliff, cliffGloss, turned);
+        // The edge between them runs along the stones.
+        float edge = saturate((steep * 1.6 - 0.3 + (0.5 - height) * 0.6));
+        color = lerp(color, cliff, edge);
+        gloss = lerp(gloss, cliffGloss, edge);
+        lean = lerp(lean, turned, edge);
+        sealed *= 1.0 - edge;
+    }
+
+    // Broad tones: worn paving in patches of a few metres, open land drier and greener by the hundred metres.
+    float2 p = positionWS.xz + _AfterfallOrigin.xz;
+    float patches = AfterfallNoise(p * 0.045) - 0.5, spots = AfterfallNoise(p * 0.21 + 7.3) - 0.5, land = AfterfallNoise(p * 0.0061 + 3.1) - 0.5;
+    color *= 1.0 + sealed * (patches * 0.18 + spots * 0.1) + (1.0 - sealed) * (patches * 0.22 + spots * 0.1 + land * float3(0.42, 0.26, 0.05));
+
+    albedo = (half3)color;
+    smoothness = (half)gloss;
+    // The hollows between blades and stones see less of the sky.
+    occlusion = (half)lerp(1.0, saturate(0.55 + height * 0.65), (1.0 - 0.6 * sealed) * (1.0 - smoothstep(20.0, 60.0, g.away)));
+    sealedness = (half)sealed;
+    normalWS = (half3)normalize(facing + lean);
+
+    // Where the sea comes up the shore the sand is dark and shines, under the wash and after it.
+    float above = positionWS.y - _AfterfallSurf.x;
+    UNITY_BRANCH
+    if (_AfterfallSurf.y > 0.0 && above > -0.3 && above < 0.9 && g.away < 500.0)
+    {
+        half3 wash = (half3)AfterfallWash(p, above);
+        half gone = 1.0h - (half)smoothstep(250.0, 500.0, g.away);
+        wash *= half3(1.0h, gone, gone);
+        albedo *= lerp(1.0h, 0.52h, wash.x);
+        smoothness = lerp(smoothness, 0.62h, wash.x);
+        smoothness = lerp(smoothness, 0.93h, wash.y);
+        normalWS = normalize(lerp(normalWS, (half3)facing, wash.y * 0.9h));
+        albedo = lerp(albedo, half3(0.72h, 0.74h, 0.72h), wash.z * 0.8h);
+        smoothness = lerp(smoothness, 0.3h, wash.z * 0.8h);
+    }
+}
 
 #endif

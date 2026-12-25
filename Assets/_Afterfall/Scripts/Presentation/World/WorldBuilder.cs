@@ -21,55 +21,18 @@ namespace Afterfall.Presentation
         /// <summary>Splat map resolution (texels across the whole map).</summary>
         public const int SplatResolution = 1024;
 
-        private static TerrainLayer[] _layers, _basinLayers, _cityLayers, _regionCityLayers;
-        private const int PavingLayer = TerrainSurfaces.Count, RoadPaintLayer = PavingLayer + 1;
-        private static Task<LayerPixels[]> _pendingLayers;
+        private const int PavingLayer = GroundSurfaces.Paving, RoadPaintLayer = GroundSurfaces.RoadPaint;
 
-        internal static Task FinishWarmup()
-        {
-            Task running = _pendingLayers;
-            _pendingLayers = null;
-            return running ?? Task.CompletedTask;
-        }
-        private static Material _terrainMaterial, _waterMaterial;
+        internal static Task FinishWarmup() => GroundSurfaces.FinishWarmup();
+
+        private static Material _waterMaterial;
         private static Texture2D _ripples;
-
-        /// <summary>
-        /// A ground layer from an authored material. No mask map: without the shader's mask keyword its mere
-        /// presence makes a layer half metal and half mirror, which turned the city's asphalt into blue water.
-        /// </summary>
-        private static TerrainLayer AuthoredLayer(string material, float metres, float relief, float smoothness, float sealedness)
-        {
-            string path = $"Materials/{material}/{material}_";
-            return new TerrainLayer
-            {
-                name = material,
-                diffuseTexture = Resources.Load<Texture2D>(path + "albedo"),
-                normalMapTexture = Resources.Load<Texture2D>(path + "normal"),
-                normalScale = relief,
-                smoothness = smoothness,
-                smoothnessSource = TerrainLayerSmoothnessSource.Constant,
-                metallic = sealedness,
-                tileSize = Vector2.one * metres
-            };
-        }
-
-        // The ground shader reads a layer's metallic value as how sealed it is: whether rain stands on it or soaks in.
-        private static float Sealedness(int layer) =>
-            layer == TerrainSurfaces.Asphalt ? 1f : layer == TerrainSurfaces.Dirt ? 0.35f : layer == TerrainSurfaces.Gravel ? 0.2f : 0f;
 
         /// <summary>Side of one terrain tile in metres (heights at 1 m, splat at 0.5 m).</summary>
         public const float TileSize = 512f;
 
         /// <summary>Tiles across a layout (a 512 m valley is one tile).</summary>
         public static int TilesAcross(WorldLayout layout) => Mathf.Max(1, Mathf.CeilToInt(layout.Size / TileSize - 0.001f));
-
-        /// <summary>Starts generating the terrain layer textures (call early; <see cref="BuildTile"/> waits for them).</summary>
-        public static void PrepareLayers()
-        {
-            bool fresh = _layers == null || _layers[0] == null || _layers[0].diffuseTexture == null;
-            if (fresh && _pendingLayers == null) _pendingLayers = Task.Run(GenerateLayerPixels);
-        }
 
         /// <summary>
         /// Samples the same height field as the physics tile, including shared boundary samples.
@@ -101,146 +64,52 @@ namespace Afterfall.Presentation
             return heights;
         }
 
+        /// <summary>
+        /// The tile's heights and collider. The terrain engine draws a pass for every four of its own layers, so it is given
+        /// one and no weights: the ground is painted by our shader from <see cref="GroundTile"/>, all layers in one pass.
+        /// </summary>
         internal static TerrainData StartTile(WorldLayout layout, GroundWeights weights)
         {
+            if (_engineLayer == null) _engineLayer = new[] { new TerrainLayer { name = "Ground", diffuseTexture = Texture2D.grayTexture } };
             var data = new TerrainData
             {
                 heightmapResolution = weights.Heights.GetLength(0),
-                alphamapResolution = weights.Resolution,
-                baseMapResolution = Mathf.Min(1024, weights.Resolution)
+                alphamapResolution = 16,
+                baseMapResolution = 16
             };
             data.size = new Vector3(TileSize, layout.Height.MaxHeight, TileSize);
+            data.terrainLayers = _engineLayer;
             return data;
         }
 
-        internal static bool TrySetTileLayers(TerrainData data, WorldLayout layout, int tx, int tz, GroundWeights weights)
+        private static TerrainLayer[] _engineLayer;
+
+        /// <summary>The tile's material and empty weight maps, or null while the ground's textures are still being made.</summary>
+        internal static GroundTile StartGround(WorldLayout layout, int tx, int tz, GroundWeights weights)
         {
-            if (_layers == null || _layers[0] == null || _layers[0].diffuseTexture == null)
-            {
-                Task<LayerPixels[]> pixels = _pendingLayers ??= Task.Run(GenerateLayerPixels);
-                if (!pixels.IsCompleted) return false;
-                _pendingLayers = null;
-                UploadLayers(pixels.Result);
-            }
+            if (!GroundSurfaces.Ready()) return null;
             bool inBasin = layout.Version == 3 && (tx >= 4 || tz >= 4 || layout.Chunks is BasinWorld coast && coast.IsCoast);
-            if (inBasin && (_basinLayers == null || _basinLayers[0] != _layers[0]))
-            {
-                _basinLayers = (TerrainLayer[])_layers.Clone();
-                _basinLayers[TerrainSurfaces.Dirt] = AuthoredLayer("BasinEarth", 2.7f, 0.28f, 0.12f, Sealedness(TerrainSurfaces.Dirt));
-            }
-            var baseLayers = inBasin ? _basinLayers : _layers;
-            // Retain both variants when crossing the legacy region boundary repeatedly.
-            ref TerrainLayer[] city = ref (inBasin ? ref _cityLayers : ref _regionCityLayers);
-            if (weights.Layers > TerrainSurfaces.Count && (city == null || city[0] != baseLayers[0]))
-            {
-                city = new TerrainLayer[RoadPaintLayer + 1];
-                Array.Copy(baseLayers, city, baseLayers.Length);
-                city[PavingLayer] = AuthoredLayer("KesselPaving", 2.4f, 0.55f, 0.18f, 1f);
-                city[RoadPaintLayer] = new TerrainLayer
-                {
-                    name = "Worn road paint", diffuseTexture = Texture2D.whiteTexture,
-                    diffuseRemapMax = new Vector4(0.72f, 0.69f, 0.58f, 1f),
-                    smoothness = 0.2f, smoothnessSource = TerrainLayerSmoothnessSource.Constant, metallic = 1f,
-                    tileSize = Vector2.one
-                };
-            }
-            data.terrainLayers = weights.Layers > TerrainSurfaces.Count ? city : baseLayers;
-            return true;
+            return new GroundTile(weights, inBasin);
         }
 
         // Publish visuals and the collider together, only when all control maps are resident.
-        internal static Terrain ActivateTile(TerrainData data, int tx, int tz, Transform parent)
+        internal static Terrain ActivateTile(TerrainData data, GroundTile ground, int tx, int tz, Transform parent)
         {
-            data.SetBaseMapDirty();
             GameObject go = Terrain.CreateTerrainGameObject(data);
             go.name = $"Terrain {tx},{tz}";
-            go.AddComponent<RuntimeTerrainTile>().Initialize(data);
+            go.AddComponent<RuntimeTerrainTile>().Initialize(data, ground);
             go.transform.SetParent(parent, false);
             go.transform.localPosition = new Vector3(tx * TileSize, 0f, tz * TileSize);
             go.layer = Layers.Terrain;
             Terrain t = go.GetComponent<Terrain>();
             t.allowAutoConnect = false; // Neighbours are managed by TerrainStreamer.
-            t.materialTemplate = TerrainMaterial();
+            t.materialTemplate = ground.Material;
             t.heightmapPixelError = 3f;
-            // City pavement and paint add another terrain lighting pass. Sample the
-            // baked colour farther down the street while keeping the near markings.
-            t.basemapDistance = data.alphamapLayers > TerrainSurfaces.Count ? 128f : 240f;
+            t.basemapDistance = 20000f; // the shader simplifies itself with distance
             // Instanced terrain needs a hidden normal-map shader that player builds strip, leaving the
             // ground unlit; the regular path lights it from mesh normals.
             t.drawInstanced = false;
             return t;
-        }
-
-
-        // ------------------------------------------------------------------ layers
-
-        private sealed class LayerPixels
-        {
-            public byte[] Color;
-            public byte[] Normal;
-            public Color Mean;
-        }
-
-        /// <summary>Starts generating the ground textures in the background as soon as the game launches.</summary>
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        private static void PrewarmLayers()
-        {
-            if (_layers == null && _pendingLayers == null) _pendingLayers = Task.Run(GenerateLayerPixels);
-        }
-
-        private static LayerPixels[] GenerateLayerPixels()
-        {
-            TerrainLayerArt[] art = TerrainSurfaces.Layers;
-            var result = new LayerPixels[art.Length];
-            Parallel.For(0, art.Length, i =>
-            {
-                TerrainMaps m = art[i].Generate(TerrainSurfaces.Resolution);
-                int count = m.Size * m.Size;
-                var color = new byte[count * 4];
-                var normal = new byte[count * 4];
-                for (int p = 0; p < count; p++)
-                {
-                    int o = p * 4;
-                    color[o] = ToByte(Mathf.LinearToGammaSpace(m.Color[o]));
-                    color[o + 1] = ToByte(Mathf.LinearToGammaSpace(m.Color[o + 1]));
-                    color[o + 2] = ToByte(Mathf.LinearToGammaSpace(m.Color[o + 2]));
-                    color[o + 3] = ToByte(m.Color[o + 3]);
-                    // RGB holds the normal and A is 1, which the AG and RGB unpack paths both read correctly.
-                    normal[o] = ToByte(m.Normal[o] * 0.5f + 0.5f);
-                    normal[o + 1] = ToByte(m.Normal[o + 1] * 0.5f + 0.5f);
-                    normal[o + 2] = ToByte(m.Normal[o + 2] * 0.5f + 0.5f);
-                    normal[o + 3] = 255;
-                }
-                m.Mean(out float r, out float g, out float b);
-                result[i] = new LayerPixels { Color = color, Normal = normal, Mean = new Color(r, g, b, 1f) };
-            });
-            return result;
-        }
-
-        private static void UploadLayers(LayerPixels[] pixels)
-        {
-            TerrainLayerArt[] art = TerrainSurfaces.Layers;
-            int size = TerrainSurfaces.Resolution;
-            _layers = new TerrainLayer[art.Length];
-            for (int i = 0; i < art.Length; i++)
-            {
-                Texture2D diffuse = Upload(art[i].Name + " diffuse", size, pixels[i].Color, false);
-                Texture2D normal = Upload(art[i].Name + " normal", size, pixels[i].Normal, true);
-                // Offset every layer differently so their repeats never line up.
-                var offset = new Vector2(TextureSynth.Hash01(i, 0, 811) * art[i].TileMeters, TextureSynth.Hash01(i, 1, 811) * art[i].TileMeters);
-                _layers[i] = new TerrainLayer
-                {
-                    name = art[i].Name,
-                    diffuseTexture = diffuse,
-                    normalMapTexture = normal,
-                    normalScale = art[i].NormalScale,
-                    tileSize = new Vector2(art[i].TileMeters, art[i].TileMeters),
-                    tileOffset = offset,
-                    smoothness = 1f, // the diffuse alpha carries smoothness
-                    smoothnessSource = TerrainLayerSmoothnessSource.DiffuseAlphaChannel,
-                    metallic = Sealedness(i)
-                };
-            }
         }
 
         private static Texture2D Upload(string name, int size, byte[] rgba, bool linear)
@@ -257,15 +126,7 @@ namespace Afterfall.Presentation
             return tex;
         }
 
-        private static byte ToByte(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);
-
-        private static Material TerrainMaterial()
-        {
-            if (_terrainMaterial != null) return _terrainMaterial;
-            // A copy: the terrain engine writes each tile's layers into its material.
-            _terrainMaterial = new Material(MaterialLibrary.Terrain()) { name = "Afterfall Terrain" };
-            return _terrainMaterial;
-        }
+        internal static byte ToByte(float v) => (byte)Mathf.Clamp(Mathf.RoundToInt(v * 255f), 0, 255);
 
         // ------------------------------------------------------------------ splat painting
 
@@ -990,6 +851,7 @@ namespace Afterfall.Presentation
             if (size > 0f)
                 Shapes.Part(root.transform, "Lake", MeshFactory.Quad, WaterMaterial(),
                     new Vector3(layout.LakeCenter.X, layout.WaterLevel, layout.LakeCenter.Z), new Vector3(size, size, 1f), Quaternion.Euler(90f, 0f, 0f), false).layer = 4;
+            Shader.SetGlobalVector("_AfterfallSurf", layout.Chunks is BasinWorld ? new Vector4(layout.SeaLevel, 1f, 0f, 0f) : Vector4.zero);
             if (layout.Chunks is BasinWorld basin)
             {
                 // The sea: strips along the coast from just inland of the shore to the map's edge, at sea level.
@@ -1222,13 +1084,14 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Upload a single control texture on the main thread.</summary>
-        public void Upload(TerrainData data, int index)
+        public void Upload(TerrainData data, int index) => Upload(data.GetAlphamapTexture(index), index, false);
+
+        internal void Upload(Texture2D control, int index, bool release)
         {
-            Texture2D control = data.GetAlphamapTexture(index);
             // Color32 is RGBA in memory. Bypass conversion only for that exact texture format.
             if (control.format == TextureFormat.RGBA32) control.SetPixelData(_maps[index], 0);
             else control.SetPixels32(_maps[index]);
-            control.Apply(true, false);
+            control.Apply(true, release);
         }
     }
 }

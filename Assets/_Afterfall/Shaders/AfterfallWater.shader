@@ -50,6 +50,7 @@ Shader "Afterfall/Water"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareOpaqueTexture.hlsl"
             #include "AfterfallAir.hlsl"
+            #include "AfterfallSurf.hlsl"
 
             TEXTURE2D(_RippleMap);
             SAMPLER(sampler_RippleMap);
@@ -109,12 +110,21 @@ Shader "Afterfall/Water"
 
                 // Three ripple layers drifting in different directions; flatter far away (less aliasing).
                 float t = _Time.y * _RippleSpeed;
-                float2 uv = posWS.xz * _RippleTile;
+                float2 world = posWS.xz + _AfterfallOrigin.xz;
+                half sea = _AfterfallSurf.y * (1.0h - saturate((half)(abs(posWS.y - _AfterfallSurf.x) * 4.0)));
+                float2 uv = world * _RippleTile;
                 half4 r1 = Ripple(uv + float2(0.021, 0.013) * t);
                 half4 r2 = Ripple(uv * 0.41 + float2(-0.009, 0.016) * t);
                 half4 r3 = Ripple(uv * 2.3 + float2(0.031, -0.024) * t);
                 half2 slope = (r1.xy + r2.xy * 1.2h + r3.xy * 0.45h) * _RippleStrength;
                 slope *= lerp(0.2h, 1.0h, saturate(1.0h - viewDist / 180.0h));
+                UNITY_BRANCH
+                if (sea > 0.0h)
+                {
+                    // The open sea heaves: long swells that still show where the ripples are too small to see.
+                    half4 s1 = Ripple(uv * 0.083 + float2(0.0041, 0.0027) * t), s2 = Ripple(uv.yx * 0.031 + float2(-0.0013, 0.0018) * t);
+                    slope += (s1.xy * 0.5h + s2.xy * 0.4h) * _RippleStrength * sea * saturate(1.0h - viewDist / 1400.0h);
+                }
                 half3 N = normalize(half3(slope.x, 1.0h, slope.y));
 
                 // Depth of the scene behind the water, and how far the view ray travels through it.
@@ -140,9 +150,10 @@ Shader "Afterfall/Water"
 
                 // Light reaching the eye through the water: the refracted bed, absorbed with distance,
                 // replaced by murky in-scattered light.
-                half3 transmit = (half3)exp(-_Absorption.rgb * path);
+                // The sea is clearer than a lake: pale over the sand, green, then blue.
+                half3 transmit = (half3)exp(-lerp(_Absorption.rgb, float3(0.46, 0.13, 0.11), sea) * path);
                 half3 bed = SampleSceneColor(refrUV) * _ShallowTint.rgb;
-                half3 scatter = _DeepColor.rgb * (ambient * 1.2h + sunLight * 0.6h);
+                half3 scatter = lerp(_DeepColor.rgb, half3(0.011h, 0.043h, 0.054h), sea) * (ambient * 1.2h + sunLight * 0.6h);
                 half3 underwater = bed * transmit + scatter * (1.0h - transmit);
 
                 // Reflection: horizon (fog colour) to zenith (ambient sky), with the dark tree line.
@@ -150,8 +161,9 @@ Shader "Afterfall/Water"
                 half3 horizon = unity_FogColor.rgb;
                 half3 zenith = ambient * 0.9h;
                 half3 sky = lerp(horizon, zenith, saturate(R.y * 1.6h));
+                if (_AfterfallAirHorizon.w > 0.0) sky = (half3)AfterfallAirColor(float3(R.x, abs(R.y), R.z)); // the sky itself, with the glow round a low sun
                 half3 treeLine = _HorizonBand.rgb * (ambient + sunLight * 0.35h);
-                sky = lerp(treeLine, sky, smoothstep(0.02h, 0.16h, R.y));
+                sky = lerp(treeLine, sky, max(smoothstep(0.02h, 0.16h, R.y), sea));
                 half fresnel = 0.02h + 0.98h * pow(1.0h - saturate(dot(N, V)), 5.0h);
 
                 half3 H = normalize(mainLight.direction + V);
@@ -162,7 +174,10 @@ Shader "Afterfall/Water"
 
                 // Soft shoreline with a faint, broken foam line.
                 half foam = (1.0h - smoothstep(0.0h, _FoamWidth, depthBelow)) * smoothstep(0.45h, 0.65h, r1.a * 0.6h + r3.a * 0.4h);
-                color = lerp(color, _FoamColor.rgb * (ambient + sunLight), foam * 0.35h);
+                foam *= 0.35h;
+                UNITY_BRANCH
+                if (sea > 0.0h && depthBelow < 3.0 && viewDist < 700.0) foam = max(foam, (half)AfterfallBreakers(world, depthBelow) * 0.85h * sea * (1.0h - (half)smoothstep(350.0, 700.0, viewDist)));
+                color = lerp(color, _FoamColor.rgb * (ambient + sunLight), foam);
                 half alpha = saturate(depthBelow / max(_ShoreFade, 1e-3));
 
                 color = AfterfallThroughAir(color, posWS, InitializeInputDataFog(float4(posWS, 1.0), input.fogFactor), input.positionCS.xy);

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using Afterfall.Core;
 using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
 using UnityEngine;
 
 namespace Afterfall.Presentation
@@ -492,6 +493,11 @@ namespace Afterfall.Presentation
             int verts = n + 1;
             var v = new Vector3[verts * verts];
             var c = new Color[verts * verts];
+            // The mean colours of the same layers the detailed ground is painted with (WorldBuilder), so that a tile which
+            // comes or goes does not change the colour of the land. Woods are mostly crowns from afar.
+            Color dry = GroundSurfaces.Tone(TerrainSurfaces.DryGrass), rock = GroundSurfaces.Tone(TerrainSurfaces.Rock), snow = GroundSurfaces.Tone(TerrainSurfaces.Snow), sand = GroundSurfaces.Tone(TerrainSurfaces.Sand);
+            Color open = Color.Lerp(GroundSurfaces.Tone(TerrainSurfaces.Meadow), dry, 0.4f), town = Color.Lerp(GroundSurfaces.Tone(GroundSurfaces.Paving), dry, 0.65f);
+            Color wood = Color.Lerp(GroundSurfaces.Tone(TerrainSurfaces.ForestFloor), new Color(0.034f, 0.054f, 0.018f), 0.6f);
             float x0 = centre.x - FarSize * 0.5f, z0 = centre.z - FarSize * 0.5f;
             for (int j = 0; j < verts; j++)
                 for (int i = 0; i < verts; i++)
@@ -501,16 +507,17 @@ namespace Afterfall.Presentation
                     // Below the detailed tiles everywhere, even in the hollows of rough mountain ground.
                     float drop = 3f + (basin != null ? basin.Roughness(x, z) * 4.5f : 0f);
                     v[j * verts + i] = new Vector3(x, h - drop, z);
-                    Color col = new Color(0.33f, 0.38f, 0.22f);
+                    Color col = open;
                     if (basin != null)
                     {
                         BiomeSample b = basin.Biome(x, z);
-                        col = Color.Lerp(col, new Color(0.18f, 0.26f, 0.14f), Mathf.Clamp01(b.Forest));
-                        col = Color.Lerp(col, new Color(0.5f, 0.46f, 0.32f), b.Farm * 0.6f + b.Moor * 0.7f);
-                        col = Color.Lerp(col, new Color(0.62f, 0.42f, 0.3f), b.Badlands);
-                        col = Color.Lerp(col, new Color(0.45f, 0.44f, 0.43f), b.City * 0.85f + b.Mountain * Mathf.Clamp01((h - 300f) / 200f) * 0.7f);
-                        col = Color.Lerp(col, new Color(0.88f, 0.9f, 0.93f), b.Snow);
-                        col = Color.Lerp(col, new Color(0.74f, 0.68f, 0.52f), b.Beach);
+                        col = Color.Lerp(col, wood, Mathf.Clamp01(b.Forest));
+                        col = Color.Lerp(col, dry, b.Farm * 0.6f + b.Moor * 0.7f);
+                        col = Color.Lerp(col, sand, b.Badlands * 0.8f);
+                        col = Color.Lerp(col, town, b.City * 0.85f);
+                        col = Color.Lerp(col, rock, b.Mountain * Mathf.Clamp01((h - 300f) / 200f) * 0.7f);
+                        col = Color.Lerp(col, snow, b.Snow);
+                        col = Color.Lerp(col, sand, b.Beach);
                     }
                     c[j * verts + i] = col;
                 }
