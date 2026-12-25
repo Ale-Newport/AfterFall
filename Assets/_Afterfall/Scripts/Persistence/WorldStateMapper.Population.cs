@@ -59,9 +59,13 @@ namespace Afterfall.Persistence
 
     public sealed partial class ZombieDto
     {
+        /// <summary>Seconds since it last thought; missing in saves from before the infected took turns to think.</summary>
         public float? Lag { get; set; }
         public double? MoansAt { get; set; }
         public int? Group { get; set; }
+
+        /// <summary>Who it was, for someone of the street who turned (<see cref="ZombieState.Look"/>).</summary>
+        public string Look { get; set; }
 
         /// <summary>Where its group is going (x, y, z), when it belongs to one.</summary>
         public float[] March { get; set; }
@@ -138,16 +142,18 @@ namespace Afterfall.Persistence
         /// <summary>What an infected has under way besides its state: absent when there is nothing to say.</summary>
         private static void PopulationToDto(ZombieState z, ZombieDto dto)
         {
-            if (z.Lag != 0f) dto.Lag = z.Lag;
+            dto.Lag = z.Lag;
+            if (z.Look.Length > 0) dto.Look = z.Look;
             if (z.MoansAt != 0) dto.MoansAt = z.MoansAt;
             if (z.Group == 0) return;
             dto.Group = z.Group;
             dto.March = new[] { z.March.X, z.March.Y, z.March.Z };
         }
 
-        private static void PopulationFromDto(ZombieDto dto, ZombieState z, bool oldSave)
+        private static void PopulationFromDto(ZombieDto dto, ZombieState z)
         {
-            z.Lag = dto.Lag ?? (oldSave ? ZombieSystem.FirstLag(z.Id) : 0f);
+            z.Lag = dto.Lag ?? ZombieSystem.FirstLag(z.Id);
+            z.Look = dto.Look ?? "";
             z.MoansAt = dto.MoansAt ?? 0;
             z.Group = dto.Group ?? 0;
             z.March = dto.March != null && dto.March.Length == 3 ? new Vec3(dto.March[0], dto.March[1], dto.March[2]) : Vec3.Zero;

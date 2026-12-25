@@ -39,7 +39,7 @@ done
 for i in $(seq 1 "$parts"); do : > "$out/part$i"; load[$i]=0; done
 while read -r w item; do
   best=1
-  for i in $(seq 2 "$parts"); do [ "${load[$i]}" -lt "${load[$best]}" ] && best=$i; done
+  for ((i = 2; i <= parts; i++)); do [ "${load[$i]}" -lt "${load[$best]}" ] && best=$i; done
   echo "$item" >> "$out/part$best"
   load[$best]=$((load[best] + w))
 done < <(sort -rn "$out/items")

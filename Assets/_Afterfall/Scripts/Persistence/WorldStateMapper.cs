@@ -481,7 +481,7 @@ namespace Afterfall.Persistence
                     AttackCooldown = zd.AttackCooldown, ModeTime = zd.ModeTime, IdleTimer = zd.IdleTimer,
                     BreachTarget = new EntityId(zd.BreachTarget ?? 0), StallTime = zd.StallTime ?? 0f, LastGoalDistance = zd.LastGoalDistance ?? -1f
                 };
-                PopulationFromDto(zd, z, dto.Population == null);
+                PopulationFromDto(zd, z);
                 w.Zombies[z.Id] = FightFromDto(zd.Fight, z);
                 w.Ids.EnsureAbove(z.Id);
             }

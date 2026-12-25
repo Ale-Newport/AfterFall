@@ -79,6 +79,7 @@ namespace Afterfall.Tests
         {
             GameSession s = TestSupport.NewSession(32);
             PlayerState p = s.Player;
+            p.EnsureCondition();
             p.Reading = new ReadingState { ItemId = "wood" };
             p.Crafting.Jobs.Add(new CraftJob { RecipeId = TestSupport.Content.Recipes.Keys.First() });
             var fill = new Filler();

@@ -228,6 +228,7 @@ namespace Afterfall.Tests.EditMode
         {
             GameSession s = Downtown(96.0);
             s.World.Settings.InfectedRespawn = InfectedReturn.Off;
+            s.World.Settings.Infection = InfectionMode.Off; // the survivor, caught by so many, does not become one of them
             Run(s, 5);
             int everyone = Everyone(s);
             for (int leg = 0; leg < 6; leg++)

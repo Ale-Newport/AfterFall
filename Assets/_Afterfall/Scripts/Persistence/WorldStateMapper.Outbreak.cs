@@ -44,8 +44,6 @@ namespace Afterfall.Persistence
         public long LastBulletin { get; set; } = -1;
         public List<HeardBulletin> Radio { get; set; }
 
-        /// <summary>Who the turned infected were, by id.</summary>
-        public SortedDictionary<long, string> Looks { get; set; }
         public double ScreamAt { get; set; } = -1000;
     }
 
@@ -122,8 +120,6 @@ namespace Afterfall.Persistence
                         Mood = kv.Value.Mood, Until = kv.Value.Until, HornAt = kv.Value.HornAt, Side = kv.Value.Side, Lean = kv.Value.Lean, Speed = kv.Value.Speed
                     };
             }
-            foreach (ZombieState z in w.Zombies.Values)
-                if (z.Look.Length > 0) (dto.Outbreak.Looks ??= new SortedDictionary<long, string>())[z.Id.Value] = z.Look;
         }
 
         private static string Bits(bool[] bits) => Array.IndexOf(bits, true) < 0 ? null : PackBits(bits);
@@ -194,9 +190,6 @@ namespace Afterfall.Persistence
                             Mood = kv.Value.Mood, Until = kv.Value.Until, HornAt = kv.Value.HornAt, Speed = kv.Value.Speed, Lean = kv.Value.Lean,
                             Side = Math.Max(-3f, Math.Min(3f, kv.Value.Side))
                         };
-            if (from.Looks != null)
-                foreach (KeyValuePair<long, string> kv in from.Looks)
-                    if (w.Zombies.TryGetValue(new EntityId(kv.Key), out ZombieState z)) z.Look = kv.Value ?? "";
         }
 
         private static SortedDictionary<string, int> Stages(SortedDictionary<string, DistrictStage> from)

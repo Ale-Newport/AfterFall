@@ -46,6 +46,7 @@ namespace Afterfall.Tests.EditMode
         {
             GameSession s = TestSupport.NewSession();
             s.Threats.SpawningEnabled = false;
+            s.World.Settings.Nerves = false; // the survivor's own look at them is not counted here
             s.World.Zombies.Clear();
             s.World.Colonists.Clear();
             adapter = new CountingAdapter();

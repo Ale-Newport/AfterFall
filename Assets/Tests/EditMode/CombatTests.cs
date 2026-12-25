@@ -20,6 +20,9 @@ namespace Afterfall.Tests
         {
             GameSession s = TestSupport.NewSession(seed);
             s.Threats.SpawningEnabled = false;
+            // The blows themselves: a steady hand that learns nothing between two of them.
+            s.World.Settings.Nerves = false;
+            s.World.Settings.XpRate = 0f;
             foreach (EntityId id in s.World.Zombies.Keys.ToList()) s.World.Zombies.Remove(id);
             if (midday) s.World.Clock.Advance(s.World.Clock.DayLengthSeconds * 0.2);
             return s;
