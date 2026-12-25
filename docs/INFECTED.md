@@ -44,10 +44,38 @@ Everyone in a group was taken out of the land. Far away a group is a number that
 - **Hordes.** From the second day one forms every 6 to 12 game hours out of the fullest streets within 1.5 km (12 to 40 strong, at most three at once) and wanders between built-up places for 9 to 16 hours. Now and then it passes near the survivor.
 - **Raids.** At heat 35, at night, 4 + heat/10 infected (at most 16) set out for the loudest part of the base after a 30 s warning. They come out of the hordes and streets within 600 m. If those have been cleared, nobody comes and the survivor is told so.
 
+## Uncommon ones
+Most infected are walkers and runners. From the third day (`InfectedKinds.FirstDay`) a few of those who step out of the land are something else, one kind at a time, with "Uncommon infected" on (on in every preset; a save made before has it off). Each can be told apart from afar, announces what it does, and has something that works against it. The first time one is within 25 m in the open, a line says what it is and what helps (`ZombieArchetype.Hint`, `WorldState.KindsMet`).
+
+| Kind | What it does | What helps | How often, once they are all about |
+|---|---|---|---|
+| Crawler | Drags itself along at 0.8 m/s, low and quiet | A boot (V), or walking away | 2.8 % |
+| Bloated | Slow, heavy, takes a lot; dead, it swells for 1.8 s and bursts into gas | Kill it from a distance or step back; a mask with a working filter | 1.8 %, more around hospitals |
+| Screamer | Keeps its distance, draws breath for 1.5 s and screams: heard 38 m away | Hit or shove it, or get out of its sight, before the breath is drawn | 1.2 %, more among offices and shops |
+| Armoured (police, soldier, firefighter) | A vest and a helmet take 40 to 70 % of a blow | The legs, a knockdown first (nothing guards one on the ground), fire, a car | 0.2 % each, up to 22 % within 45 m of their station |
+
+- `InfectedKinds.Share` gives the odds by place, station and day; never more than 8 % together (30 % at a station), and at most two screamers, four bloated and six of any other alive at once. Groups on the march have no crawlers.
+- A walker shot in the legs that is left with half its health or less crawls from then on.
+- `GasCloud` (saved): 2.6 m wide, hangs 8 s, 2.5 health and 4 sickness a second (sickness up to 40). It harms the survivor and makes settlers ill; the burst is heard 14 m away.
+- What the armoured wore is on their bodies (below): vests, helmets, a firefighter's jacket.
+- `HumanoidRig.Kinds.cs` gives them their looks (girth, skin, uniforms, `MeshFactory.InfectedKit`) and their ways of moving; `AudioDirector.Kinds.cs` their voices, each with a caption.
+
+## The dead
+A body lies where it fell (`CorpseState`, saved) as it died: toppled, dropped by a blow or shot to the head, thrown, or run over. Whoever was caught in the street and did not get up lies there too, and so does a settler who died.
+
+- **Kept** for 72 game hours, at most 300 in the world and 45 in one 64 m square. The oldest goes first, and none within 30 m of the survivor or in view (`CorpseRules.NextToGo`).
+- **Drawn** as motionless copies of the meshes it had (`HumanoidRig.CopyStill`): no bones, no agent, nothing per frame.
+- **Searched** by holding E for three seconds. What was on them (`CorpseLoot`) depends on who they were, how they died and where: rolled once, from the body's own id, and little: one stack on average, three on somebody caught in the street.
+- **Dragged** with R, by the ankles, at half the pace, always on its back.
+- **Buried** by holding X with a shovel or a spade (16 s, open ground only); E puts a marker on the grave for a plank and two nails. Settlers near by take comfort from it, the more if the dead had a name.
+- **Burnt** by holding F with a flame and half a litre of petrol or four pieces of wood, never indoors. The fire goes over to bodies within 1.6 m, hurts whoever stands in it, and leaves ash after 75 s.
+- **Left lying** for more than 12 hours they rot. Two or more within 12 m make the survivor ill (a mask with a working filter keeps it off) and settlers too, and every one within 30 m weighs on the settlers' morale.
+
 ## What a crowd costs
 - Thinking: every tick within 30 m or while hunting, 5 times a second up to 70 m, twice beyond, with the time in between added up. A new noise makes whoever hears it think at once. The view cone is checked before the ray.
-- Bodies: made nearest first, one new or three pooled in a frame; posed every frame within 20 m, then every 2nd, 4th and 8th; corpses stop once they lie still. At most eight paths in a frame, and no avoidance beyond 40 m.
+- Bodies: made nearest first, one new or three pooled in a frame; posed every frame within 20 m, then every 2nd, 4th and 8th; the dead become motionless copies once they lie still. At most eight paths in a frame, and no avoidance beyond 40 m.
 - At most four batter the same structure.
 - At most four have their arms up against the survivor at once (three on Exploration); the others wait beside them with their arms down until one of those blows has landed or been broken off, and whoever has waited longest is next (`ZombieSystem.StrikersAtOnce`). Blows at walkers and colonists do not count.
 
 Measure with `-afterfall-tour-scene horde` (0, 40 and 90 infected on the Northbridge avenue, standing and chasing, by day and night).
+The scene `bodies` (`kinds` for the uncommon ones alone) shows the dead of a street, what can be done with them, and each uncommon kind.
