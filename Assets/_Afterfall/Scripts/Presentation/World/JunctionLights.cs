@@ -62,9 +62,11 @@ namespace Afterfall.Presentation
         {
             if (_root.activeSelf != near) _root.SetActive(near);
             if (!near) return;
+            bool power = CityLights.Power(_bases[0]) > 0.5f;
             for (int arm = 0; arm < 4; arm++)
             {
                 _poles[arm].position = _bases[arm] - Conversions.Origin;
+                if (_heads[arm].gameObject.activeSelf != power) _heads[arm].gameObject.SetActive(power);
                 int phase = (int)NorthbridgeJunction.Signal(arm, now);
                 if (_shown[arm] != phase)
                 {
@@ -72,8 +74,8 @@ namespace Afterfall.Presentation
                     _heads[arm].localPosition = Vector3.up * ((1 - phase) * .39f);
                     _discs[arm, 0].sharedMaterial = _discs[arm, 1].sharedMaterial = _lenses[phase];
                 }
-                bool walk = NorthbridgeJunction.Walk(now) && traffic.CrossingClear(arm);
-                bool wait = !walk && (!NorthbridgeJunction.Clearing(now) || now % 1 < .62);
+                bool walk = power && NorthbridgeJunction.Walk(now) && traffic.CrossingClear(arm);
+                bool wait = power && !walk && (!NorthbridgeJunction.Clearing(now) || now % 1 < .62);
                 if (_walk[arm].activeSelf != walk) _walk[arm].SetActive(walk);
                 if (_wait[arm].activeSelf != wait) _wait[arm].SetActive(wait);
             }

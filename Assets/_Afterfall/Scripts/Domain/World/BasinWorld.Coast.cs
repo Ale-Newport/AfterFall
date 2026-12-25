@@ -516,6 +516,7 @@ namespace Afterfall.Domain.World
                     (s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) || WalkEnds.ContainsKey(s.Key) || NorthbridgeJunction.Crossing(s.Key) >= 0) &&
                     Vec3.DistanceXZ(spawn, s.Position) < 24));
             PopulateFinds(c);
+            if (HasHillside) PlaceTownLamps(c);
         }
     }
 }

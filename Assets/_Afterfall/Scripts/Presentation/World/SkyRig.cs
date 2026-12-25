@@ -18,6 +18,7 @@ namespace Afterfall.Presentation
         private const string VolumeTypeName = "UnityEngine.Rendering.Volume, Unity.RenderPipelines.Core.Runtime";
         private const string ProfileTypeName = "UnityEngine.Rendering.VolumeProfile, Unity.RenderPipelines.Core.Runtime";
         private const string ColorAdjustmentsTypeName = "UnityEngine.Rendering.Universal.ColorAdjustments, Unity.RenderPipelines.Universal.Runtime";
+        private const string BloomTypeName = "UnityEngine.Rendering.Universal.Bloom, Unity.RenderPipelines.Universal.Runtime";
         private const string WhiteBalanceTypeName = "UnityEngine.Rendering.Universal.WhiteBalance, Unity.RenderPipelines.Universal.Runtime";
 
         private static Material _sky;
@@ -45,7 +46,7 @@ namespace Afterfall.Presentation
         private float _probeElevation = float.NaN;
         private int _capture = -1;
         private ScriptableObject _gradeProfile;
-        private Action<float> _exposure, _contrast, _saturation, _temperature;
+        private Action<float> _exposure, _contrast, _saturation, _temperature, _bloomThreshold, _bloomScatter;
 
         /// <summary>The shared skybox material, or null when the sky shader is unavailable (then cameras clear to the fog colour).</summary>
         public static Material SkyMaterial
@@ -107,6 +108,13 @@ namespace Afterfall.Presentation
             _saturation = Parameter(adjust, "saturation");
             _temperature = Parameter(balance, "temperature");
             Parameter(balance, "tint")?.Invoke(2f);
+            Type bloomType = Type.GetType(BloomTypeName);
+            if (bloomType != null)
+            {
+                object bloom = add.Invoke(_gradeProfile, new object[] { bloomType, false });
+                _bloomThreshold = Parameter(bloom, "threshold");
+                _bloomScatter = Parameter(bloom, "scatter");
+            }
 
             // Configured while inactive so the volume registers with its final priority and profile.
             var go = new GameObject("TimeOfDayGrade");
@@ -150,6 +158,10 @@ namespace Afterfall.Presentation
                 _contrast?.Invoke(look.Contrast);
                 _saturation?.Invoke(look.Saturation);
                 _temperature?.Invoke(look.Temperature);
+                // After dark lamps glow wider; the day keeps the values of the base profile.
+                float night = Mathf.Clamp01(-sunElevation / 8f);
+                _bloomThreshold?.Invoke(Mathf.Lerp(1f, 0.95f, night));
+                _bloomScatter?.Invoke(Mathf.Lerp(0.62f, 0.7f, night));
             }
 
             // The first capture has no previous elevation. Spread it and each

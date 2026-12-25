@@ -198,9 +198,11 @@ namespace Afterfall.Presentation
                 Vector3 origin = _area.A.ToUnity();
                 if (_root.position != origin) _root.position = origin;
                 double time = now + _area.Offset;
+                bool power = CityLights.Power(new Vector3(_area.A.X, _area.A.Y, _area.A.Z)) > 0.5f;
                 for (int i = 0; i < 2; i++)
                 {
                     if (_lamps[i] == null) continue;
+                    if (_lamps[i].enabled != power) _lamps[i].enabled = power;
                     int phase = (int)NorthbridgeJunction.Signal(i, time);
                     if (i == 0 ? phase == _primary : phase == _secondary) continue;
                     if (i == 0) _primary = phase;
@@ -208,7 +210,7 @@ namespace Afterfall.Presentation
                     _lamps[i].transform.localPosition = Vector3.up * ((1 - phase) * .43f);
                     _lamps[i].sharedMaterial = lenses[phase];
                 }
-                bool visible = !NorthbridgeJunction.Clearing(time) || time % 1 < .62;
+                bool visible = power && (!NorthbridgeJunction.Clearing(time) || time % 1 < .62);
                 if (_visible != visible || _walk < 0)
                 {
                     _visible = visible;

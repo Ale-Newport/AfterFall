@@ -160,7 +160,7 @@ namespace Afterfall.Presentation
     /// crevices). Front faces wind clockwise; <see cref="Face"/> orients itself away from a point
     /// inside the solid so callers never have to think about winding.
     /// </summary>
-    public sealed class MeshBuilder
+    public sealed partial class MeshBuilder
     {
         private readonly List<Vector3> _v = new List<Vector3>();
         private readonly List<Vector3> _n = new List<Vector3>();

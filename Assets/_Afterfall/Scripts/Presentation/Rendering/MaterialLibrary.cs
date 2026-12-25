@@ -106,6 +106,25 @@ namespace Afterfall.Presentation
             return m;
         }
 
+        /// <summary>
+        /// A surface drawn as one of the city's looks (AfterfallFacade.hlsl): walls with windows, the rooms and
+        /// shops behind them, and what the mains light at night. <paramref name="glow"/> is the light of a lamp.
+        /// </summary>
+        public static Material City(Art.Surface surface, CityLook look, Color? glow = null, float mains = 1f)
+        {
+            string key = $"city:{surface.Key}:{(int)look}:{glow}:{mains}";
+            if (Cache.TryGetValue(key, out Material m)) return m;
+            m = new Material(Surface(surface, UnityEngine.Color.white)) { name = key, enableInstancing = true };
+            m.SetFloat(ObjectSpace, (float)look);
+            if (look == CityLook.Lamp)
+            {
+                m.SetColor(EmissionColor, glow ?? UnityEngine.Color.white);
+                m.SetFloat(OcclusionStrength, mains);
+            }
+            Cache[key] = m;
+            return m;
+        }
+
         public static Material Emissive(Color color, Color emission)
         {
             string key = $"emi:{ColorUtility.ToHtmlStringRGBA(color)}:{ColorUtility.ToHtmlStringRGBA(emission)}";

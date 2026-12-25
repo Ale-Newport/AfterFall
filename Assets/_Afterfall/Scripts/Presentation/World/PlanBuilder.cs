@@ -18,7 +18,7 @@ namespace Afterfall.Presentation
     {
         private const float Bevel = 0.01f;
 
-        private static M Mat(Surface s, Color c, float? smooth = null, float? metal = null) => new M(s, c, smooth, metal, false);
+        private static M Mat(Surface s, Color c, float? smooth = null, float? metal = null) => new M(s, c, smooth, metal);
 
         private static M Brick => Mat(Surface.Brick, new Color(0.6f, 0.36f, 0.28f));
         private static M Plaster => Mat(Surface.Plaster, new Color(0.8f, 0.77f, 0.7f));
@@ -123,34 +123,34 @@ namespace Afterfall.Presentation
 
         // ------------------------------------------------------------ materials as keys, kits and collider lists
 
-        /// <summary>A material by what it is (surface, tint, finish, facade or not), so geometry can be built off the main thread.</summary>
+        /// <summary>A material by what it is (surface, tint, finish, or one of the city's looks), so geometry can be built off the main thread.</summary>
         internal readonly struct M : IEquatable<M>
         {
             public readonly Surface Surface;
             public readonly Color Tint;
             public readonly float Smooth, Metal; // NaN: the surface's own
-            public readonly bool Facade;
+            public readonly CityLook? Look;
 
-            public M(Surface surface, Color tint, float? smooth, float? metal, bool facade)
+            public M(Surface surface, Color tint, float? smooth = null, float? metal = null, CityLook? look = null)
             {
                 Surface = surface;
                 Tint = tint;
                 Smooth = smooth ?? float.NaN;
                 Metal = metal ?? float.NaN;
-                Facade = facade;
+                Look = look;
             }
 
             /// <summary>The material itself (main thread: it may be made now).</summary>
-            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Facade
-                ? MaterialLibrary.Facade(Surface, Tint)
+            public Material Resolve() => ReferenceEquals(Surface, Art.Surface.Glass) ? MaterialLibrary.WindowGlass() : Look.HasValue
+                ? (Look.Value == CityLook.Lamp ? CityLights.Lamp : MaterialLibrary.City(Surface, Look.Value))
                 : MaterialLibrary.Surface(Surface, Tint, float.IsNaN(Smooth) ? (float?)null : Smooth, float.IsNaN(Metal) ? (float?)null : Metal, true, 1f, 0f, null, false);
 
-            public bool Equals(M o) => ReferenceEquals(Surface, o.Surface) && Tint == o.Tint && Facade == o.Facade
+            public bool Equals(M o) => ReferenceEquals(Surface, o.Surface) && Tint == o.Tint && Look == o.Look
                 && (Smooth == o.Smooth || (float.IsNaN(Smooth) && float.IsNaN(o.Smooth))) && (Metal == o.Metal || (float.IsNaN(Metal) && float.IsNaN(o.Metal)));
 
             public override bool Equals(object obj) => obj is M o && Equals(o);
 
-            public override int GetHashCode() => (Surface != null ? Surface.GetHashCode() : 0) ^ Tint.GetHashCode() ^ (Facade ? 1 : 0);
+            public override int GetHashCode() => (Surface != null ? Surface.GetHashCode() : 0) ^ Tint.GetHashCode() ^ (Look.HasValue ? (int)Look.Value : 0);
         }
 
         /// <summary>Mesh builders by material key; baked into pieces on the main thread.</summary>
@@ -239,12 +239,20 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>True for a city building, whose outer walls wear its facade texture (painted windows fall in the real openings).</summary>
+        /// <summary>True for a city building, whose outer walls are the street's (the drawn windows fall in the real openings).</summary>
         private static bool FacadeWalls(BuildingPlan p) => CitySurfaces.FacadeOf(p.Facade) != null && p.Id.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal);
 
         public static Material FacadeMaterial(BuildingPlan p) => FacadeKey(p).Resolve();
 
-        private static M FacadeKey(BuildingPlan p) => new M(CitySurfaces.FacadeOf(p.Facade), Color.white, null, null, true);
+        private static M FacadeKey(BuildingPlan p, CityLook look = CityLook.Windows) => new M(CitySurfaces.FacadeOf(p.Facade), Color.white, look: look);
+
+        private static M DisplayGlass => new M(Surface.Plain, Color.white, look: CityLook.Display);
+        private static M LitSigns => new M(Surface.Plain, Color.white, look: CityLook.Lamp);
+
+        private static bool Offices(BuildingPlan p) => Facades.Office(p.Id.StartsWith("cb|city_tower|", StringComparison.Ordinal) ? "city_tower" : "", p.Use);
+
+        // Painted heads and shutters round the windows of the front (OpeningTrim, and the shader on unbuilt floors).
+        private static bool Dressed(BuildingPlan p) => FacadeWalls(p) && p.InteriorRevision == 3 && (p.Use == Programme.Standard || p.Use == Programme.Flats);
 
         /// <summary>The parts of a city building's outside, redrawn one at a time as floors come and go.</summary>
         public enum ShellPart
@@ -275,12 +283,10 @@ namespace Afterfall.Presentation
                 // A corrugated warehouse has no window-grid texture. Its unbuilt shell shares
                 // the real wall material until the streamed floor replaces it.
                 MeshBuilder f = kit[FacadeWalls(p) ? FacadeKey(p) : WallMaterial(p)];
-                f.Color = Frontage.Finish(p.Facade, Frontage.Style(p));
-                float ow = BuildingPlans.BayOffset(p.Width), od = BuildingPlans.BayOffset(p.Depth);
-                f.FacadeQuad(new Vector3(-hx, 0f, hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.forward, -ow);
-                f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(hx, 0f, -hz), y0, y1, Vector3.back, -ow);
-                f.FacadeQuad(new Vector3(-hx, 0f, -hz), new Vector3(-hx, 0f, hz), y0, y1, Vector3.left, -od);
-                f.FacadeQuad(new Vector3(hx, 0f, -hz), new Vector3(hx, 0f, hz), y0, y1, Vector3.right, -od);
+                StreetFront front = y0 < 0f ? BuildingPlans.FrontOf(p) : null;
+                int style = Frontage.Style(p);
+                Facades.Walls(f, Frontage.Finish(p.Facade, style), style, Offices(p), Dressed(p), p.Width, p.Depth, y0, y1, front);
+                if (front != null && FacadeWalls(p) && Shopfront.Displays(front.Trade)) Shopfront.Panes(kit[DisplayGlass], front, style, p.Width, p.Depth);
                 // Plaster behind, so the empty floors read as walls from inside too.
                 MeshBuilder pl = kit[Plaster];
                 pl.Color = new Color(0.8f, 0.8f, 0.8f, 0.9f);
@@ -539,21 +545,13 @@ namespace Afterfall.Presentation
         /// <summary>The outer face of a city building's wall piece in its facade texture (UVs from the building's corner, up from its base).</summary>
         private static void FacadeFace(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc)
         {
-            MeshBuilder f = kit[new M(CitySurfaces.FacadeOf(p.Facade, openings: true), Color.white, null, null, true)];
-            f.Color = Frontage.Finish(p.Facade, Frontage.Style(p));
-            float o = Outward(w), face = w.Thickness * 0.5f + 0.004f;
-            if (w.AlongX)
-            {
-                float z = w.Z0 + o * face, x0 = Mathf.Min(w.X0, w.X1);
-                float u0 = (x0 + p.Width * 0.5f) - BuildingPlans.BayOffset(p.Width);
-                f.FacadeQuad(new Vector3(x0 + pc.U0, 0f, z), new Vector3(x0 + pc.U1, 0f, z), pc.V0, pc.V1, new Vector3(0f, 0f, o), u0 + pc.U0);
-            }
-            else
-            {
-                float x = w.X0 + o * face, z0 = Mathf.Min(w.Z0, w.Z1);
-                float u0 = (z0 + p.Depth * 0.5f) - BuildingPlans.BayOffset(p.Depth);
-                f.FacadeQuad(new Vector3(x, 0f, z0 + pc.U0), new Vector3(x, 0f, z0 + pc.U1), pc.V0, pc.V1, new Vector3(o, 0f, 0f), u0 + pc.U0);
-            }
+            MeshBuilder f = kit[FacadeKey(p, CityLook.Openings)];
+            float o = Outward(w), start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1);
+            int side = Facades.SideOf(w.AlongX, o), style = Frontage.Style(p);
+            Color finish = Frontage.Finish(p.Facade, style);
+            finish.a = Facades.Code(style, Dressed(p) && side == 0);
+            f.Color = finish;
+            Facades.Piece(f, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, 0.004f);
         }
 
         private static M WallMaterial(BuildingPlan p)
@@ -793,6 +791,16 @@ namespace Afterfall.Presentation
                 WallBox(w, pc, 0f, 0.03f, out Vector3 c, out Vector3 s);
                 kit[Glass].Color = new Color(1f, 1f, 1f, 1f);
                 kit[Glass].Box(c, s);
+                if (w.Exterior && FacadeWalls(p) && !(w.Floor == 0 && (o.Top > 2.6f || p.Use == Programme.MarketHall)))
+                {
+                    // After dark somebody may be in: the room as the facade showed it, seen from outside only.
+                    // (A shop has a real light instead: Shopfront.Spill.)
+                    MeshBuilder lit = kit[new M(Surface.Plain, Color.white, look: CityLook.Room)];
+                    int side = Facades.SideOf(w.AlongX, Outward(w)), style = Frontage.Style(p);
+                    float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1);
+                    lit.Color = new Color(1f, 1f, 1f, Facades.Code(style, false));
+                    Facades.Piece(lit, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, -(w.Thickness * 0.5f + 0.025f));
+                }
                 var sill = new Piece { U0 = pc.U0 - 0.06f, U1 = pc.U1 + 0.06f, V0 = pc.V0 - 0.06f, V1 = pc.V0 };
                 WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out c, out s);
                 trim.Box(c, s, null, 0.008f);
@@ -802,8 +810,7 @@ namespace Afterfall.Presentation
                 var transom = new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1 - 0.45f, V1 = pc.V1 - 0.4f };
                 WallBox(w, transom, 0f, 0.06f, out c, out s);
                 trim.Box(c, s);
-                if (w.Exterior && w.AlongX && Outward(w) > 0 && FacadeWalls(p) && p.InteriorRevision == 3 &&
-                    (p.Use == Programme.Standard || p.Use == Programme.Flats))
+                if (w.Exterior && w.AlongX && Outward(w) > 0 && Dressed(p))
                 {
                     int style = Frontage.Style(p);
                     int profile = (style >> 8) & 3;
@@ -920,13 +927,15 @@ namespace Afterfall.Presentation
             int style = Frontage.Style(p);
             if (FacadeWalls(p))
                 Frontage.Accents(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth, p.TotalHeight, p.Floors, p.PitchedRoof, metro: p.DomesticRevision);
+            if (FacadeWalls(p))
+                Shopfront.Build(kit[Mat(Surface.Plain, Color.white)], kit[LitSigns], kit[DisplayGlass], BuildingPlans.FrontOf(p), style, p.Use, p.Width, p.Depth, p.Hillside, false);
             if (p.Hillside)
                 HillsideArchitecture.Build(kit[Mat(Surface.Plain, Color.white)], style, p.Width, p.Depth,
                     p.TotalHeight, p.Floors, p.PitchedRoof, p.Use);
             if (p.PitchedRoof)
             {
                 Color tone = p.HippedRoof ? new Color(0.55f, 0.32f, 0.24f) : new Color(0.42f, 0.44f, 0.48f);
-                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
+                HouseRoof.Build(kit[Mat(Surface.Shingles, tone)], kit[Brick], kit[Mat(Surface.Plain, Color.white)], p.Width, p.Depth, p.TotalHeight, p.HippedRoof, style & 7, true);
                 return;
             }
             MeshBuilder tar = kit[Concrete];
@@ -970,11 +979,13 @@ namespace Afterfall.Presentation
             Lettering(kit[Porcelain], title, centre, facing, pitch);
         }
 
-        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float pitch)
+        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float pitch) =>
+            Lettering(b, title, centre, facing, pitch, new Color(1f, .98f, .89f));
+
+        internal static void Lettering(MeshBuilder b, string title, Vector3 centre, Vector3 facing, float pitch, Color white)
         {
             Vector3 right = Vector3.Cross(facing, Vector3.up) * pitch;
             string label = title.ToUpperInvariant().Replace('É', 'E');
-            Color white = new Color(1f, .98f, .89f);
             for (int i = 0; i < label.Length; i++)
             {
                 int index = label[i] >= '0' && label[i] <= '9' ? label[i] - '0' + 26 :
@@ -1034,39 +1045,7 @@ namespace Afterfall.Presentation
 
         private static void Entrance(PlanKit kit, BuildingPlan p)
         {
-            if (p.Use != Programme.Standard && p.Use != Programme.Flats)
-            {
-                // A continuous lintel above shopfronts and a recessed band of public-building colour.
-                float half = p.Width * .5f, front = p.Depth * .5f, y = p.FloorY(0);
-                bool civic = p.Use == Programme.Hospital || p.Use == Programme.Clinic;
-                bool arcade = p.Use == Programme.MarketHall || p.Use == Programme.Store || p.Use == Programme.Pub;
-                Color colour = civic ? new Color(.09f, .42f, .43f) : arcade ? new Color(.54f, .21f, .10f) :
-                    p.Use == Programme.FireStation ? new Color(.65f, .09f, .04f) : new Color(.12f, .24f, .37f);
-                MeshBuilder trim = kit[Trim];
-                trim.Color = colour;
-                trim.Box(new Vector3(0, y + 3.12f, front + .14f), new Vector3(p.Width + .15f, .35f, .35f), null, .025f);
-                Lettering(kit, p.Name, new Vector3(0, y + 3.12f, front + .325f), Vector3.forward, .037f);
-                MeshBuilder facing = kit[Mat(CitySurfaces.QuayBrick, Color.white)];
-                facing.Color = Color.white;
-                for (float x = -half; x <= half + .01f; x += BuildingPlans.CityBay)
-                {
-                    facing.Box(new Vector3(x, y + 1.46f, front + .12f), new Vector3(.39f, 2.92f, .3f), null, .015f);
-                    if (arcade && !p.Hillside && x + BuildingPlans.CityBay <= half + .01f)
-                    {
-                        float centre = x + BuildingPlans.CityBay / 2;
-                        trim.Box(new Vector3(centre, y + 2.92f, front + .94f), new Vector3(3.6f, .09f, 1.9f));
-                        trim.Box(new Vector3(centre, y + 2.82f, front + 1.87f), new Vector3(3.6f, .2f, .08f));
-                    }
-                }
-                if (civic)
-                {
-                    trim.Box(new Vector3(half, y + 3.95f, front + .68f), new Vector3(.16f, 1.48f, 1.48f));
-                    MeshBuilder plate = kit[Porcelain];
-                    plate.Color = Color.white;
-                    plate.Box(new Vector3(half, y + 3.95f, front + .68f), new Vector3(.19f, 1.05f, .3f));
-                    plate.Box(new Vector3(half, y + 3.95f, front + .68f), new Vector3(.19f, .3f, 1.05f));
-                }
-            }
+            StreetFront shop = Dressed(p) ? BuildingPlans.FrontOf(p) : null;
             // A small concrete canopy and step over the front door(s) on the ground floor.
             foreach (PlanWall w in p.Walls)
             {
@@ -1079,7 +1058,7 @@ namespace Afterfall.Presentation
                     WallBox(w, canopy, outward * (w.Thickness * 0.5f + 0.6f), 1.2f, out Vector3 c, out Vector3 s);
                     kit[Concrete].Color = new Color(0.9f, 0.9f, 0.9f, 1f);
                     kit[Concrete].Box(c, s, null, 0.02f);
-                    if (FacadeWalls(p) && p.InteriorRevision == 3 && (p.Use == Programme.Standard || p.Use == Programme.Flats))
+                    if (Dressed(p))
                     {
                         // Painted timber fascia and pilasters stand outside the clear opening.
                         int style = Frontage.Style(p);
@@ -1090,7 +1069,10 @@ namespace Afterfall.Presentation
                         WallBox(w, canopy, outward * (w.Thickness * .5f + 1.205f), .055f, out c, out s);
                         timber.Box(c, s, null, .007f);
                         Vector3 normal = (w.AlongX ? Vector3.forward : Vector3.right) * outward;
-                        Lettering(kit, p.Name, c + normal * .033f, normal, Mathf.Min(.031f, 2.28f / (6 * p.Name.Length)));
+                        // A shopfront already carries the name in large letters.
+                        float at = Mathf.Min(w.X0, w.X1) + o.Center;
+                        if (!Shopfront.Displays(shop.Trade) || !w.AlongX || outward < 0f || at < shop.From || at > shop.To)
+                            Lettering(kit, p.Name, c + normal * .033f, normal, Mathf.Min(.031f, 2.28f / (6 * p.Name.Length)));
                         canopy.V0 += .105f;
                         for (int side = -1; side <= 1; side += 2)
                         {

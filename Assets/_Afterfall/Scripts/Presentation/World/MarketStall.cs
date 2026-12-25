@@ -10,12 +10,8 @@ namespace Afterfall.Presentation
         // The two ends follow the ground height of each stall independently.
         public static void Garland(MeshBuilder mesh, Vector3 from, Vector3 to)
         {
-            const int count = 15;
-            Vector3 Rope(int n)
-            {
-                float t = n / (float)count;
-                return Vector3.Lerp(from, to, t) + Vector3.up * (4.85f - 3.8f * t * (1 - t));
-            }
+            const int count = Spans;
+            Vector3 Rope(int n) => Sag(from, to, n);
             for (int i = 0; i < count; i++)
             {
                 Vector3 a = Rope(i), b = Rope(i + 1);
@@ -32,6 +28,24 @@ namespace Afterfall.Presentation
                 Vector3 end = (a + b) * .5f + new Vector3(.043f, -.55f, .085f);
                 mesh.Tri(left, end, right);
                 mesh.Tri(left, right, end);
+            }
+        }
+
+        private const int Spans = 15;
+
+        private static Vector3 Sag(Vector3 from, Vector3 to, int n)
+        {
+            float t = n / (float)Spans;
+            return Vector3.Lerp(from, to, t) + Vector3.up * (4.85f - 3.8f * t * (1 - t));
+        }
+
+        /// <summary>The lamps on the same rope, lit while the market is open.</summary>
+        public static void Bulbs(MeshBuilder lit, Vector3 from, Vector3 to)
+        {
+            for (int i = 1; i < Spans; i++)
+            {
+                lit.Color = new Color(1f, .72f, .38f, CityLights.Evening);
+                lit.Box(Sag(from, to, i) + Vector3.down * .07f, Vector3.one * .085f);
             }
         }
 

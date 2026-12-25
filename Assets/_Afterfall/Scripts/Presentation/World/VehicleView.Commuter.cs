@@ -15,7 +15,7 @@ namespace Afterfall.Presentation
             private readonly VehicleMeshes _mesh;
             private readonly float _radius;
             private HumanoidRig _driver;
-            private readonly GameObject _brakeLights, _distant;
+            private readonly GameObject _brakeLights, _distant, _lamps;
             private readonly VehicleDefinition _definition;
             private Transform _detail;
             private float _driverTime;
@@ -44,6 +44,11 @@ namespace Afterfall.Presentation
                 for (int s = -1; s <= 1; s += 2)
                     Shapes.Mesh(_brakeLights.transform, "Brake", glass, brakeMaterial,
                         new Vector3(s * .62f, pickup ? .86f : .79f, (pickup ? -2.3f : -2.25f) - .028f), null, false);
+                _lamps = new GameObject("Lamps");
+                _lamps.transform.SetParent(Root, false);
+                Shapes.Mesh(_lamps.transform, "Lenses", MeshFactory.CarLamps(pickup), CityLights.CarLamp, Vector3.zero, null, false);
+                Shapes.Mesh(_lamps.transform, "Glow", MeshFactory.CarGlow(pickup), CityLights.CarGlow, Vector3.zero, null, false);
+                _lamps.SetActive(false);
                 _definition = def;
                 var shape = MeshFactory.DistantCar(_mesh, pickup, paint, _radius, def.WheelHalfTrack, def.WheelFrontZ, def.WheelRearZ);
                 _distant = Shapes.Mesh(Root, "Through traffic", shape, PaintMat, Vector3.zero, null, false);
@@ -90,6 +95,8 @@ namespace Afterfall.Presentation
                 if (!Root.gameObject.activeSelf) Root.gameObject.SetActive(true);
                 bool braking = car.Braking && distanceSquared < 100 * 100;
                 if (_brakeLights.activeSelf != braking) _brakeLights.SetActive(braking);
+                bool dark = CityLights.Night > 0.02f;
+                if (_lamps.activeSelf != dark) _lamps.SetActive(dark);
                 bool detailed = distanceSquared < (_distant.activeSelf ? 54 * 54 : 62 * 62);
                 if (detailed && _detail == null) AddDetail();
                 if (_distant.activeSelf == detailed)

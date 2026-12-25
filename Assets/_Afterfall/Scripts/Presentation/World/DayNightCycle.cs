@@ -77,6 +77,7 @@ namespace Afterfall.Presentation
             float elevation = Mathf.Asin(Mathf.Clamp(toSun.y, -1f, 1f)) * Mathf.Rad2Deg;
             SkyLook look = SkyPalette.Evaluate(elevation);
             if (weather.Cloud > 0f || weather.Flash > 0f) look = SkyPalette.ApplyWeather(look, weather.Cloud, weather.Rain, weather.Storm, weather.Flash);
+            CityLights.Publish(elevation, timeOfDay01, weather.Storm);
             SkyRig.CloudCover = Mathf.Lerp(0.42f, 0.97f, Mathf.Clamp01((weather.Cloud - 0.15f) / 0.85f));
             SkyRig.CloudDrift = 1f + 3f * weather.Storm;
 

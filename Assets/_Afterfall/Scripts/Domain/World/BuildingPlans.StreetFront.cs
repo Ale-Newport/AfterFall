@@ -1,0 +1,173 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+
+namespace Afterfall.Domain.World
+{
+    /// <summary>What a city building's ground floor is to a passer-by.</summary>
+    public enum GroundTrade
+    {
+        /// <summary>Homes (or a shed, or a church): no shopfront.</summary>
+        None,
+        Shop,
+        Cafe,
+        Pub,
+
+        /// <summary>An arcade of small shops.</summary>
+        Market,
+
+        /// <summary>The lobby of an office tower or a hotel.</summary>
+        Lobby,
+
+        /// <summary>A public building: hospital, school, library, station.</summary>
+        Public
+    }
+
+    /// <summary>A city building's ground floor as seen from the street, known without laying out its rooms.</summary>
+    public sealed class StreetFront
+    {
+        public GroundTrade Trade;
+
+        /// <summary>The building's name, for the ones whose name depends on nothing else ("" for houses).</summary>
+        public string Name = "";
+
+        /// <summary>The ground floor has tall windows (0.6 to 2.9 m) on every side.</summary>
+        public bool Glazed;
+
+        /// <summary>The front doors' middles, in the building's frame (1.6 m wide, 2.3 m high).</summary>
+        public readonly List<float> Doors = new List<float>();
+
+        /// <summary>The stretch of the front that belongs to the trade (a corner shop is the first house of its row).</summary>
+        public float From, To;
+
+        /// <summary>The middles of the front's bays that have a window: those clear of the doors.</summary>
+        public readonly List<float> Bays = new List<float>();
+
+        /// <summary>The windows the finished plan has in those bays (a partition can take one away); null when only the block is known.</summary>
+        public List<float> Windows;
+
+        /// <summary>Whether a bay's window is there to look through, as far as is known.</summary>
+        public bool HasWindow(float bay)
+        {
+            if (Windows == null) return true;
+            foreach (float x in Windows)
+                if (Math.Abs(x - bay) < 0.1f) return true;
+            return false;
+        }
+    }
+
+    public static partial class BuildingPlans
+    {
+        /// <summary>
+        /// The ground floor of a city block from the street. It repeats the first decisions of
+        /// <see cref="MakeCityBuilding"/> (the tests compare it with the finished plans), so the far view of a
+        /// building shows the shop, the name and the doors it has when somebody walks up to it.
+        /// </summary>
+        public static StreetFront FrontOf(PropPlacement b)
+        {
+            CityShape s = ShapeOf(b);
+            var front = new StreetFront { From = -s.Width * 0.5f, To = s.Width * 0.5f };
+            bool shops = (b.Variant & 8) != 0;
+            var rng = DeterministicRandom.Derive(9091, CityBlockPlanId(b));
+            string street = Streets[rng.Range(0, Streets.Length)];
+            List<float> edges = null;
+            switch (b.Kind)
+            {
+                case "city_tower":
+                    front.Trade = GroundTrade.Lobby;
+                    front.Name = street + " Tower";
+                    break;
+                case "city_midrise":
+                    rng.Range(0, 3); // the kind of tower, drawn for every building
+                    int programme = b.Variant >> 4;
+                    var use = programme > 0 && programme < ProgrammeNames.Length ? (Programme)programme : Programme.Standard;
+                    front.Name = street + " " + (use == Programme.Standard ? "Mansions" : ProgrammeNames[programme]);
+                    switch (use)
+                    {
+                        case Programme.Standard:
+                            if (shops || rng.NextFloat() < 0.4f) front.Trade = rng.NextFloat() < 0.35f ? GroundTrade.Cafe : GroundTrade.Shop;
+                            break;
+                        case Programme.Store: front.Trade = GroundTrade.Shop; break;
+                        case Programme.Pub: front.Trade = GroundTrade.Pub; break;
+                        case Programme.Hotel:
+                        case Programme.Hostel: front.Trade = GroundTrade.Lobby; break;
+                        case Programme.MarketHall: front.Trade = GroundTrade.Market; break;
+                        case Programme.Flats: break;
+                        default: front.Trade = GroundTrade.Public; break;
+                    }
+                    break;
+                case "city_terrace":
+                case "city_semi":
+                    edges = HouseEdges(s.Width, b.Kind == "city_semi", b.MetreKey);
+                    if (shops)
+                    {
+                        front.Trade = GroundTrade.Shop;
+                        if (edges.Count > 2) front.To = edges[1];
+                    }
+                    break;
+                case "city_shed": front.Doors.Add(-2f); return front;
+                default: front.Doors.Add(0f); return front;
+            }
+            front.Glazed = Glazes(front.Trade);
+
+            // The entrance is in the walkway beside the stair of each section, as in Section().
+            float hx = s.Width * 0.5f, offX = BayOffset(s.Width);
+            if (edges == null) edges = new List<float> { -hx, hx };
+            for (int i = 0; i + 1 < edges.Count; i++)
+            {
+                float xa = i == 0 ? -hx + Ext : edges[i] + Part * 0.5f;
+                float core = -hx + offX;
+                while (core < xa + StairWidth + 1.7f) core += CityBay;
+                front.Doors.Add((xa + StairWidth + core) * 0.5f);
+            }
+            ClearBays(front, s.Width);
+            return front;
+        }
+
+        // The same margins as Windows().
+        private static void ClearBays(StreetFront front, float width)
+        {
+            foreach (float u in BayCentres(width))
+            {
+                float x = u - width * 0.5f;
+                bool clear = true;
+                foreach (float door in front.Doors)
+                    if (Math.Abs(door - x) < 0.8f + 1f) clear = false;
+                if (clear) front.Bays.Add(x);
+            }
+        }
+
+        /// <summary>The same, read off the finished building: what stands in front of its built and unbuilt floors.</summary>
+        public static StreetFront FrontOf(BuildingPlan p)
+        {
+            float hx = p.Width * 0.5f;
+            var front = new StreetFront { From = -hx, To = hx, Name = p.PitchedRoof ? "" : p.Name, Windows = new List<float>() };
+            foreach (PlanRoom r in p.Rooms)
+            {
+                if (r.Floor != 0) continue;
+                if (r.Name == "Shop") front.Trade = GroundTrade.Shop;
+                else if (r.Name == "Café") front.Trade = p.Use == Programme.Pub ? GroundTrade.Pub : GroundTrade.Cafe;
+                else if (r.Name == "Lobby") front.Trade = GroundTrade.Lobby;
+            }
+            if (front.Trade == GroundTrade.None && p.Use == Programme.MarketHall) front.Trade = GroundTrade.Market;
+            else if (front.Trade == GroundTrade.None && p.Use != Programme.Standard && p.Use != Programme.Flats) front.Trade = GroundTrade.Public;
+            front.Glazed = Glazes(front.Trade);
+            if (p.PitchedRoof && front.Trade == GroundTrade.Shop)
+            {
+                List<float> edges = HouseEdges(p.Width, p.HippedRoof, p.Coastal);
+                if (edges.Count > 2) front.To = edges[1];
+            }
+            foreach (PlanWall w in p.Walls)
+            {
+                if (w.Floor != 0 || !w.Exterior || !w.AlongX || w.Z0 < 0f) continue;
+                float start = Math.Min(w.X0, w.X1);
+                foreach (PlanOpening o in w.Openings) (o.Kind == PlanOpeningKind.Window ? front.Windows : front.Doors).Add(start + o.Center);
+            }
+            front.Doors.Sort();
+            ClearBays(front, p.Width);
+            return front;
+        }
+
+        private static bool Glazes(GroundTrade t) => t == GroundTrade.Shop || t == GroundTrade.Cafe || t == GroundTrade.Pub || t == GroundTrade.Lobby;
+    }
+}

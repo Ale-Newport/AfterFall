@@ -82,6 +82,7 @@ namespace Afterfall.Presentation
             Vector3 player = _game.Player.transform.position;
             UpdateStreetTraffic(eye, player);
             if (_coast.HasHillside) OutbreakViews();
+            HeadlampSpots(eye);
             for (int i = 0; i < Vehicles.Length; i++)
             {
                 TransitLine line = _coast.Lines[i];
