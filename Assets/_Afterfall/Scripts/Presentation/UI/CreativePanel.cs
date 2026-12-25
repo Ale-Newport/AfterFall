@@ -258,6 +258,7 @@ namespace Afterfall.Presentation.UI
                 weatherRow.Add(UiKit.Btn(k.ToString(), () => Report(_gc.Session.Creative.HoldWeather(kind)), "btn--small"));
             }
             weatherRow.Add(UiKit.Btn("Natural", () => Report(_gc.Session.Creative.ResumeWeather()), "btn--small"));
+            OutbreakRow(left);
 
             var right = cols.Put(UiKit.Div("col", "creative-col", "grow"));
             right.Add(UiKit.Text("Teleport", "subtitle"));
