@@ -24,7 +24,7 @@ namespace Afterfall.Presentation.UI
             options.Add(new WorldOption
             {
                 Group = "Survivor", Label = "The infection", Choices = new[] { "Off", "Bites", "Bites and scratches" }, Live = true,
-                Hint = "Bites kill within three days, and nothing cures it: you rise again with your belongings, and wake up as another survivor would. Scratches can carry it too if you choose so.",
+                Hint = "A bite kills within three days, and nothing cures it. What you become keeps your belongings until you put it down. Scratches can carry it too if you choose so.",
                 Read = s => (int)s.Infection, Write = (s, i) => s.Infection = (InfectionMode)i
             });
         }

@@ -20,7 +20,7 @@ namespace Afterfall.Presentation
 
         /// <summary>
         /// The long tour runs for most of a game day without a rest: there the survivor neither tires nor frets nor catches the
-        /// infection, so its walks and fights measure the same every time. The scene below turns to all of that.
+        /// infection, so its walks and fights measure the same every time. The scene below is about all of that.
         /// </summary>
         private static void SteadyBody(GameController gc)
         {
@@ -35,6 +35,8 @@ namespace Afterfall.Presentation
             GameSession s = gc.Session;
             HudView hud = gc.Ui.Hud;
             PlayerState p = s.Player;
+            s.World.Settings.SleepNeeded = s.World.Settings.Nerves = true;
+            s.World.Settings.Infection = InfectionMode.Bites;
             RemoveZombies(gc);
             SkipTo(gc, 15.0);
             p.Condition = null;

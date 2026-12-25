@@ -24,8 +24,9 @@ sources of one name and clamps the product, so a survivor who is tired, hurt, sc
 - `Nerves`: panic, pain, stress and boredom.
 - `Infection`: `Off`, `Bites` or `BitesAndScratches`.
 
-New games have the first two on, and bites on every difficulty but Exploration. All three are off in saves from before they existed,
-which play as they did.
+New games have the first two on, and bites on every difficulty but Exploration. All three are off in saves from before they existed;
+they can be turned on (and off again, which ends an infection) in a running game. Falls, the stamina of a jump, wounded limbs, wet
+clothes and the risk of untreated water are part of every game.
 
 ## Sleeping
 

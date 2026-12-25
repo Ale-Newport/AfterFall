@@ -42,6 +42,12 @@ namespace Afterfall.Services
         private void TickInfection(ConditionState c, float hours)
         {
             if (!c.Infected) return;
+            if (World.Settings.Infection == InfectionMode.Off)
+            {
+                // Turned off in a running game: whoever carries it is free of it.
+                c.ClearInfection();
+                return;
+            }
             InfectionRules.Tick(c, Player.Vitals, hours);
             InfectionStage stage = InfectionRules.StageOf(c);
             if (stage > c.InfectionTold)
@@ -81,6 +87,8 @@ namespace Afterfall.Services
                 if (!held.TryAddStack(st)) throw new InvalidOperationException("The survivor's belongings did not fit.");
             World.RegisterInventory(held, z.Id);
             World.Turned.Add(new TurnedSurvivor { ZombieId = z.Id, Position = at, Belongings = held });
+            // It has left the dead: a game saved and loaded before waking up raises nobody a second time.
+            Player.Condition.ClearInfection();
             World.MarkChanged();
             Events.Publish(new SurvivorTurned(z.Id, at));
             return true;
@@ -132,6 +140,7 @@ namespace Afterfall.Services
                     z.BreachTarget = EntityId.None;
                     z.TimeSinceSeen = 999f;
                     World.MarkChanged();
+                    Events.Publish(new InfectedPlaced(z.Id, at));
                 }
                 if (i != World.Turned.Count - 1) continue;
                 Vec3 d = z.Position - spawn;

@@ -48,6 +48,20 @@ namespace Afterfall.Domain.Events
         public override string ToString() => $"SurvivorTurned {ZombieId}";
     }
 
+    /// <summary>An infected was put somewhere else at once; its body, which otherwise tells where it is, has to follow.</summary>
+    public sealed class InfectedPlaced : IGameEvent
+    {
+        public InfectedPlaced(EntityId zombieId, Vec3 position)
+        {
+            ZombieId = zombieId;
+            Position = position;
+        }
+
+        public EntityId ZombieId { get; }
+        public Vec3 Position { get; }
+        public override string ToString() => $"InfectedPlaced {ZombieId}";
+    }
+
     /// <summary>One of the settlement died.</summary>
     public sealed class ColonistDown : IGameEvent
     {

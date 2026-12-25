@@ -230,7 +230,7 @@ namespace Afterfall.Presentation
 
     public sealed partial class ZombieView
     {
-        /// <summary>Puts the body where the simulation has it, after a sleep; the agent finds the NavMesh again by itself.</summary>
+        /// <summary>Puts the body where the simulation has it, after a sleep or a move; the agent finds the NavMesh again by itself.</summary>
         internal void PlaceAt(ZombieState s)
         {
             if (Agent != null) Agent.enabled = false;

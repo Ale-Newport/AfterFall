@@ -97,6 +97,21 @@ namespace Afterfall.Tests
         }
 
         [Test]
+        public void TurningTheInfectionOff_EndsIt()
+        {
+            GameSession s = ConditionTests.Calm(3);
+            s.World.Settings.Infection = InfectionMode.Bites;
+            InfectionRules.Infect(s.Player.EnsureCondition());
+            s.Player.Condition.InfectedHours = 40f;
+            TestSupport.Run(s, 1);
+            Assert.AreEqual(InfectionStage.Fever, s.Infection);
+            s.World.Settings.Infection = InfectionMode.Off;
+            TestSupport.Run(s, 1);
+            Assert.AreEqual(InfectionStage.None, s.Infection);
+            Assert.IsFalse(s.Player.Vitals.IsDead);
+        }
+
+        [Test]
         public void TheInfection_RunsThroughItsStages_AndKills()
         {
             GameSession s = Bitten();
@@ -127,6 +142,18 @@ namespace Afterfall.Tests
             Assert.AreEqual(22f, c.InfectedHours, 0.01f);
             Assert.IsFalse(InfectionRules.Hold(c), "once");
             Assert.IsTrue(c.Infected);
+
+            // Taken from the backpack they work without any wound that has gone bad.
+            GameSession s = ConditionTests.Calm();
+            InfectionRules.Infect(s.Player.EnsureCondition());
+            s.Player.Condition.InfectedHours = 20f;
+            Assert.IsTrue(s.Player.Inventory.TryAdd("antibiotics", 2));
+            Assert.IsEmpty(s.Wounds);
+            OpResult taken = s.UseItem(ConditionTests.SlotOf(s, "antibiotics"));
+            Assert.IsTrue(taken.Ok, taken.Message);
+            StringAssert.Contains("held for 12 hours", taken.Message);
+            Assert.AreEqual(1, s.Player.Inventory.Count("antibiotics"));
+            Assert.IsTrue(s.Player.Condition.InfectionTreated);
         }
 
         [Test]
@@ -152,7 +179,12 @@ namespace Afterfall.Tests
             risen = back.World.Turned.Single();
             Assert.AreEqual(7, risen.Belongings.Count("planks"), "kept in the save");
             back.Threats.SpawningEnabled = false;
+            TestSupport.Run(back, 1);
+            Assert.AreSame(risen, back.World.Turned.Single(), "a game loaded while dead raises nobody twice");
+            InfectedPlaced placed = null;
+            back.Events.Subscribe<InfectedPlaced>(e => placed = e);
             back.Respawn();
+            Assert.AreEqual(risen.ZombieId, placed?.ZombieId, "its body is told to follow");
             Assert.IsFalse(back.Player.Condition.Infected, "waking is a fresh start");
             Assert.Greater(Vec3.Distance(back.World.Zombies[risen.ZombieId].Position, back.Player.Position), GameSession.TurnedFromSpawn - 1f, "never beside where one wakes");
             back.World.Zombies[risen.ZombieId].Mode = ZombieMode.Idle;

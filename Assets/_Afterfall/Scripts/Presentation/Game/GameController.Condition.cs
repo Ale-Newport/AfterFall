@@ -45,6 +45,11 @@ namespace Afterfall.Presentation
             // Whatever was asleep when the last game closed is not any more.
             AudioListener.volume = Settings.MasterVolume;
             _subscriptions.Add(Session.Events.Subscribe<SurvivorWoke>(w => _woke = w));
+            _subscriptions.Add(Session.Events.Subscribe<InfectedPlaced>(e =>
+            {
+                ZombieView view = Sync.ZombieViewOf(e.ZombieId);
+                if (view != null && Session.World.Zombies.TryGetValue(e.ZombieId, out ZombieState z)) view.PlaceAt(z);
+            }));
         }
 
         partial void UpdateCondition()

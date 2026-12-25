@@ -173,11 +173,16 @@ namespace Afterfall.Domain.Items
         /// <summary>A full suit of armour slows this much and no more.</summary>
         public const float MinMobility = 0.72f;
 
-        /// <summary>Movement multiplier of everything worn (heavy armour slows).</summary>
+        /// <summary>Movement multiplier of everything worn (heavy armour slows). Asked every frame, so it makes no garbage.</summary>
         public static float Mobility(Inventory worn, ItemCatalog catalog)
         {
             float m = 1f;
-            ForEach(worn, catalog, w => m *= Math.Max(0.3f, Math.Min(1.2f, w.Mobility)));
+            for (int i = 0; worn != null && i < worn.SlotCount; i++)
+            {
+                ItemStack st = worn.GetSlot(i);
+                if (st.IsEmpty || !catalog.TryGet(st.ItemId, out ItemDefinition d) || d.Wear == null) continue;
+                m *= Math.Max(0.3f, Math.Min(1.2f, d.Wear.Mobility));
+            }
             return Math.Max(MinMobility, m);
         }
 
