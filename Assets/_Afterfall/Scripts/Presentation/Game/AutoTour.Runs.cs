@@ -47,7 +47,13 @@ namespace Afterfall.Presentation
         private IEnumerator RunsUntilPlaying(GameController before)
         {
             float until = Time.realtimeSinceStartup + P(240f);
-            while ((_boot.Game == null || _boot.Game == before || !_boot.Game.Running) && Time.realtimeSinceStartup < until) yield return null;
+            while ((_boot.Game == null || _boot.Game == before || !_boot.Game.Running) && Time.realtimeSinceStartup < until)
+            {
+                float began = Time.realtimeSinceStartup;
+                yield return null;
+                // Loading a world has its own limit and does not use up the scene's.
+                _sceneEnd += Time.realtimeSinceStartup - began;
+            }
         }
 
         // ------------------------------------------------------------------ the load screen

@@ -20,6 +20,7 @@ namespace Afterfall.Presentation
 
         /// <summary>Seconds (times the patience) a focused scene may take before it is failed.</summary>
         private const float SceneBudget = 420f;
+        private float _sceneEnd;
 
         private readonly Dictionary<string, Func<GameController, IEnumerator>> _scenes = new Dictionary<string, Func<GameController, IEnumerator>>(StringComparer.Ordinal);
 
@@ -98,8 +99,8 @@ namespace Afterfall.Presentation
         /// <summary>Steps a scene and everything it waits on, turning an exception or an endless wait into a failed check.</summary>
         private IEnumerator Guarded(string name, IEnumerator scene)
         {
-            float end = Time.realtimeSinceStartup + P(SceneBudget);
-            return Stepped(scene, () => Time.realtimeSinceStartup > end ? $"did not finish within {P(SceneBudget):0} s" : null, (steps, wrong) =>
+            _sceneEnd = Time.realtimeSinceStartup + P(SceneBudget);
+            return Stepped(scene, () => Time.realtimeSinceStartup > _sceneEnd ? $"did not finish within {P(SceneBudget):0} s" : null, (steps, wrong) =>
             {
                 Line($"FAIL: scene {name} {wrong}");
                 return false;
