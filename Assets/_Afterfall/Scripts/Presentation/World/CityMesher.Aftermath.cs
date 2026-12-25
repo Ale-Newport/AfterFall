@@ -19,7 +19,7 @@ namespace Afterfall.Presentation
                 Kit.Cell cell = kit.StreetCell;
                 switch (p.Kind)
                 {
-                    case DecorKind.Papers: Papers(cell.Close, p.Seed); break;
+                    case DecorKind.Papers: Papers(cell.Close, p.Seed, p.Drift); break;
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
                     case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
                     case DecorKind.BoardedWindow: Boards(cell.Close, p.Seed); break;
@@ -33,17 +33,33 @@ namespace Afterfall.Presentation
 
         private static Vector3 Turn(float degrees, float x, float y, float z) => Quaternion.Euler(0f, degrees, 0f) * new Vector3(x, y, z);
 
-        private static void Papers(MeshBuilder m, int seed)
+        // Newspaper, letters and the yellow leaflets of the evacuation: blown about, or swept into a heap along the wall behind them
+        // (0.4 m back), where some of them stand.
+        private static void Papers(MeshBuilder m, int seed, bool drift)
         {
-            for (int i = 0; i < 9; i++)
+            int n = drift ? 17 : 9;
+            for (int i = 0; i < n; i++)
             {
-                float turn = Hash(seed, i) * 360f, x = (Hash(seed, i + 20) - 0.5f) * 1.7f, z = (Hash(seed, i + 40) - 0.5f) * 1.3f;
-                float lift = 0.03f + 0.004f * i, curl = 0.015f + 0.05f * Hash(seed, i + 60);
+                float turn = Hash(seed, i) * 360f, across = Hash(seed, i + 40), kind = Hash(seed, i + 100);
+                float x = (Hash(seed, i + 20) - 0.5f) * (drift ? 1.7f : 1.9f), z = drift ? -0.32f + 0.75f * across * across * across : (across - 0.5f) * 1.5f;
+                float lift = 0.03f + 0.004f * i, curl = 0.015f + 0.05f * Hash(seed, i + 60), w = 0.105f, l = 0.15f;
                 float shade = 0.42f + 0.3f * Hash(seed, i + 80);
-                m.Color = new Color(shade, shade * 0.97f, shade * 0.86f);
+                if (kind < 0.3f)
+                {
+                    w = 0.19f;
+                    l = 0.28f;
+                    shade *= 0.72f;
+                }
+                m.Color = kind > 0.8f ? new Color(shade, shade * 0.72f, shade * 0.16f) : new Color(shade, shade * 0.97f, shade * 0.86f);
                 var at = new Vector3(x, 0f, z);
-                m.Quad(at + Turn(turn, -0.105f, lift, -0.15f), at + Turn(turn, -0.105f, lift, 0.15f),
-                    at + Turn(turn, 0.105f, lift + curl, 0.15f), at + Turn(turn, 0.105f, lift + curl * 0.4f, -0.15f));
+                if (drift && across < 0.42f && i % 2 == 0)
+                {
+                    // Pressed against the wall, its top bent over.
+                    Vector3 side = Turn((Hash(seed, i + 120) - 0.5f) * 34f, w, 0f, 0f), foot = new Vector3(x, 0.02f, -0.26f + 0.06f * across), top = new Vector3(x, 1.7f * l, -0.37f);
+                    m.Quad(foot + side, top + side, top - side, foot - side);
+                    continue;
+                }
+                m.Quad(at + Turn(turn, -w, lift, -l), at + Turn(turn, -w, lift, l), at + Turn(turn, w, lift + curl, l), at + Turn(turn, w, lift + curl * 0.4f, -l));
             }
         }
 
@@ -79,29 +95,70 @@ namespace Afterfall.Presentation
             new Color(0.16f, 0.035f, 0.03f), new Color(0.03f, 0.05f, 0.11f), new Color(0.12f, 0.075f, 0.035f), new Color(0.035f, 0.04f, 0.035f), new Color(0.05f, 0.1f, 0.085f)
         };
 
+        private static readonly Color[] Clothes =
+        {
+            new Color(0.32f, 0.3f, 0.27f), new Color(0.05f, 0.075f, 0.16f), new Color(0.24f, 0.05f, 0.045f), new Color(0.2f, 0.17f, 0.07f), new Color(0.06f, 0.06f, 0.065f)
+        };
+
         private static void Luggage(MeshBuilder m, int seed)
         {
             int n = Hash(seed, 0) < 0.55f ? 1 : 2;
+            var black = new Color(0.02f, 0.02f, 0.02f);
             for (int i = 0; i < n; i++)
             {
                 Quaternion turn = Quaternion.Euler(0f, Hash(seed, i + 3) * 360f, 0f);
                 var at = new Vector3((i - (n - 1) * 0.5f) * 0.68f, 0f, (Hash(seed, i + 6) - 0.5f) * 0.4f);
                 bool lies = Hash(seed, i + 9) < 0.55f;
-                Vector3 size = lies ? new Vector3(0.46f, 0.22f, 0.66f) : new Vector3(0.46f, 0.66f, 0.22f);
+                float k = 0.82f + 0.26f * Hash(seed, i + 15);
+                Vector3 size = lies ? new Vector3(0.46f, 0.22f, 0.66f) * k : new Vector3(0.46f, 0.66f, 0.22f) * k;
                 m.Color = Cases[(seed + i) % Cases.Length];
-                m.Box(at + Vector3.up * (size.y * 0.5f), size, turn, 0.03f);
-                m.Color = new Color(0.02f, 0.02f, 0.02f);
-                m.Box(at + turn * (lies ? new Vector3(0f, 0.11f, 0.35f) : new Vector3(0f, 0.685f, 0f)), lies ? new Vector3(0.17f, 0.04f, 0.04f) : new Vector3(0.17f, 0.05f, 0.04f), turn);
-                if (!lies) continue;
-                // Whoever dropped it did not stop to close it.
-                m.Color = new Color(0.2f + 0.3f * Hash(seed, i + 12), 0.2f, 0.24f);
-                m.Box(at + turn * new Vector3(0.36f, 0.03f, 0.05f), new Vector3(0.3f, 0.06f, 0.4f), turn * Quaternion.Euler(0f, 24f, 0f));
+                m.Box(at + Vector3.up * (size.y * 0.5f + (lies ? 0f : 0.035f)), size, turn, 0.03f);
+                m.Color = black;
+                m.Box(at + turn * (lies ? new Vector3(0f, size.y * 0.5f, size.z * 0.53f) : new Vector3(0f, size.y + 0.06f, 0f)), lies ? new Vector3(0.17f, 0.04f, 0.04f) : new Vector3(0.17f, 0.05f, 0.04f), turn);
+                // A strap round it, or the wheels it stands on.
+                if (lies) m.Box(at + turn * new Vector3(0f, size.y * 0.5f, size.z * 0.24f), new Vector3(size.x + 0.012f, size.y + 0.012f, 0.045f), turn);
+                else
+                {
+                    for (int s = -1; s <= 1; s += 2) m.Box(at + turn * new Vector3(s * size.x * 0.36f, 0.02f, 0f), new Vector3(0.05f, 0.05f, size.z * 0.8f), turn);
+                    continue;
+                }
+                // Whoever dropped it did not stop to close it: what was in it lies about.
+                for (int c = 0; c < 3; c++) Garment(m, at + turn * new Vector3(0.38f + 0.12f * c, 0f, -0.28f + 0.3f * c), Clothes[(seed / 7 + i + c) % Clothes.Length], seed + c * 31 + i);
+            }
+        }
+
+        // Something to wear, dropped: a low crumpled patch.
+        private static void Garment(MeshBuilder m, Vector3 at, Color colour, int seed)
+        {
+            const int points = 7;
+            float turn = Hash(seed, 200) * 6.28f, stretch = 0.75f + 0.5f * Hash(seed, 201);
+            Vector3 Rim(int i)
+            {
+                float a = turn - (i % points) * 2f * Mathf.PI / points, r = 0.17f + 0.13f * Hash(seed, 210 + i % points);
+                return at + new Vector3(Mathf.Cos(a) * r * stretch, 0.022f, Mathf.Sin(a) * r / stretch);
+            }
+            var hub = at + new Vector3(0f, 0.075f + 0.05f * Hash(seed, 202), 0f);
+            for (int i = 0; i < points; i++)
+            {
+                m.Color = colour * (0.75f + 0.5f * Hash(seed, 220 + i));
+                m.Tri(hub, Rim(i), Rim(i + 1));
             }
         }
 
         // Planks across a ground-floor window (1.6 by 1.4 m, its middle 1.75 m up), proud of a shop's glazing.
         private static void Boards(MeshBuilder m, int seed)
         {
+            if (Hash(seed, 40) < 0.28f)
+            {
+                // A sheet of plywood with two battens over it.
+                float tone = 0.8f + 0.35f * Hash(seed, 41);
+                m.Color = new Color(0.3f * tone, 0.205f * tone, 0.11f * tone);
+                m.Box(new Vector3(0f, 1.76f, 0.125f), new Vector3(1.74f, 1.44f, 0.02f), Quaternion.Euler(0f, 0f, (Hash(seed, 42) - 0.5f) * 3f));
+                m.Color = new Color(0.17f * tone, 0.105f * tone, 0.055f * tone);
+                for (int s = -1; s <= 1; s += 2)
+                    m.Box(new Vector3(0f, 1.76f + s * 0.46f, 0.15f), new Vector3(1.94f, 0.11f, 0.03f), Quaternion.Euler(0f, 0f, (Hash(seed, 44 + s) - 0.5f) * 7f));
+                return;
+            }
             for (int i = 0; i < 4; i++)
             {
                 float shade = 0.7f + 0.5f * Hash(seed, i);
