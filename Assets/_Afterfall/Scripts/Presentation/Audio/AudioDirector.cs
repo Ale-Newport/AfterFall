@@ -266,11 +266,12 @@ namespace Afterfall.Presentation
             SetCaption($"[Infected lunges {Direction(position)}]", 3f);
         }
 
-        /// <summary>Where a sound comes from, seen from where the player looks.</summary>
+        /// <summary>Where a sound comes from as the survivor would say it, facing where the player looks.</summary>
         internal string Direction(Vector3 source)
         {
             Transform cam = _gc.CameraRig.ViewTransform;
-            Vector3 to = source - _ear;
+            // From where the survivor stands: what is between them and the camera is behind them.
+            Vector3 to = source - _head;
             to.y = 0f;
             Vector3 fwd = Vector3.ProjectOnPlane(cam.forward, Vector3.up);
             float angle = Vector3.SignedAngle(fwd, to, Vector3.up);
