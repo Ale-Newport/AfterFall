@@ -26,7 +26,7 @@ namespace Afterfall.Services
             double minute = World.Clock.Hours24 * 60;
             wait = Math.Ceiling(minute / from.Interval) * from.Interval - minute;
             journey = 2 + (int)Math.Ceiling(metres * .06 / from.Speed);
-            return OpResult.Success();
+            return CheckService(from, to, wait);
         }
 
         public OpResult CheckDeparture(TransitStop from, TransitStop to, out double due)

@@ -92,6 +92,17 @@ namespace Afterfall.Presentation
                     float breath = Noise(rnd) * (0.12f + 0.35f * fall);
                     return (Lowpass(voice, 0.32f, i) * 0.55f + Mathf.Sin(2 * Mathf.PI * 2f * phase) * 0.16f + breath) * Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((1.5f - t) / 0.5f) * 0.8f;
                 });
+                case "radio_static": return Clip(name, 1.6f, (t, i) =>
+                    Lowpass(Noise(rnd), 0.45f, i) * (0.35f + 0.25f * Mathf.Sin(2 * Mathf.PI * 1.3f * t)) * Mathf.Clamp01(t / 0.08f) * Mathf.Clamp01((1.6f - t) / 0.4f));
+                // Someone reading the news on a small speaker: syllables, no words.
+                case "radio_voice": return Clip(name, 2.6f, (t, i) =>
+                {
+                    float syllable = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(2 * Mathf.PI * 2.4f * t + 1.7f * Mathf.Sin(2 * Mathf.PI * 0.7f * t))), 0.6f);
+                    float phase = 128f * t + 2.2f * Mathf.Sin(2 * Mathf.PI * 1.1f * t);
+                    float voice = (2f * Mathf.Repeat(phase, 1f) - 1f) * 0.4f + Mathf.Sin(2 * Mathf.PI * 5f * phase) * 0.18f + Mathf.Sin(2 * Mathf.PI * 9f * phase) * 0.1f;
+                    float hiss = Lowpass(Noise(rnd), 0.5f, i) * 0.12f;
+                    return (Mathf.Clamp(voice * syllable * 1.8f, -0.5f, 0.5f) + hiss) * Mathf.Clamp01(t / 0.06f) * Mathf.Clamp01((2.6f - t) / 0.3f);
+                });
                 // A dozen voices shouting over each other, some way off.
                 case "crowd_panic":
                 {

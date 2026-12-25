@@ -61,6 +61,7 @@ namespace Afterfall.Presentation
                         _brakes = MaterialLibrary.EmissiveInstance(new Color(1f, .025f, .012f), new Color(2.6f, .05f, .01f));
                     _local[slot] = new VehicleView.Commuter(transform, car, _game.Session.Content.Vehicle(car.Vehicle.DefId), _brakes);
                     _local[slot].Root.gameObject.AddComponent<TrafficDriver>().Car = car;
+                    _slotCar[slot] = car;
                     created = true;
                 }
                 _local[slot].Pose(car, d);
@@ -80,11 +81,13 @@ namespace Afterfall.Presentation
             }
             Vector3 player = _game.Player.transform.position;
             UpdateStreetTraffic(eye, player);
+            if (_coast.HasHillside) OutbreakViews();
             for (int i = 0; i < Vehicles.Length; i++)
             {
                 TransitLine line = _coast.Lines[i];
                 var v = Vehicles[i];
-                var axis = line.Locate(now, v);
+                double at = ServiceTime(line, now);
+                var axis = line.Locate(at, v);
                 Vector3 p = v.Position.ToUnity();
                 float range = line.From.Mode == "Air" ? 750 : 400;
                 if ((eye - p).sqrMagnitude > range * range &&
@@ -100,10 +103,10 @@ namespace Afterfall.Presentation
                     _rotor[i] = PropBuilder.ServiceVehicle(_body[i], line.From.Mode);
                 }
                 var pitch = -Mathf.Asin(Mathf.Clamp(axis.Y, -1, 1)) * Mathf.Rad2Deg;
-                if (line.From.Mode == "Bus" && (now + line.Phase) % (line.HalfPeriod * 2) >= line.HalfPeriod) pitch = -pitch;
+                if (line.From.Mode == "Bus" && (at + line.Phase) % (line.HalfPeriod * 2) >= line.HalfPeriod) pitch = -pitch;
                 _body[i].SetPositionAndRotation(p, Quaternion.Euler(pitch, v.Yaw, 0));
                 if (!_body[i].gameObject.activeSelf) _body[i].gameObject.SetActive(true);
-                if (_rotor[i] != null) _rotor[i].localRotation = Quaternion.Euler(0, (float)(now * 910 % 360), 0);
+                if (_rotor[i] != null) _rotor[i].localRotation = Quaternion.Euler(0, (float)(at * 910 % 360), 0);
             }
         }
     }

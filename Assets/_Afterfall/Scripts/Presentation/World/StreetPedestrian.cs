@@ -24,7 +24,7 @@ namespace Afterfall.Presentation
         }
 
         public string Prompt(GameController gc) => gc.Session.Traffic.CanMeet(_area)
-            ? ColonistView.Invitation(gc, _area.Name, _area.WantsItem, _area.WantsCount) : null;
+            ? ColonistView.Invitation(gc, _area.Name, gc.Session.Colony.TermsOf(_area)) : null;
 
         public void Interact(GameController gc)
         {

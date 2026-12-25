@@ -97,6 +97,10 @@ namespace Afterfall.Domain.Outbreak
 
         private double Pace => _settings.OutbreakPace > 0 ? _settings.OutbreakPace : 1;
 
+        /// <summary>The simulation time the outbreak began, and the seconds of a game hour.</summary>
+        internal double Began => _state.StartedAt;
+        internal double GameHour => _clock.SecondsPerGameHour;
+
         /// <summary>Hours of the outbreak so far, at normal pace.</summary>
         public double Hours(double now) => (now - _state.StartedAt) / _clock.SecondsPerGameHour * Pace;
 

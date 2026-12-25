@@ -42,7 +42,9 @@ namespace Afterfall.Services
         public void Tick(double dt)
         {
             Announce();
+            Listen();
             FirstInfected();
+            MeetTheirFate();
         }
 
         /// <summary>The place the survivor is in, or null in open country.</summary>

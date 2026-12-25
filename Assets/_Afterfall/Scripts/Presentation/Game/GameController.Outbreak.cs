@@ -8,13 +8,13 @@ namespace Afterfall.Presentation
     public sealed partial class GameController
     {
         /// <summary>Beyond this nobody notices a person or a parked car come or go.</summary>
-        private const float NoticeDistance = 260f;
+        private const float NoticeDistance = 320f;
 
         partial void IntroOutbreak(ref string text)
         {
             if (Session.Outbreak == null) return;
             text = Session.World.Settings.Outbreak == OutbreakMode.WeeksLater
-                ? "Three weeks since the fever came out of the hospital in St Anne. The buses have stopped, the radio repeats itself, and the streets belong to the infected. You are still here. (F1 for controls)"
+                ? "Three weeks since the fever came out of the hospital in St Anne. The buses have stopped, the radio has gone quiet, and the streets belong to the infected. You are still here. (F1 for controls)"
                 : "Your first morning on the Kessel Coast. The bus still ran and the shops are open, but the hospital in St Anne has been taking in people with a fever for three days. Find food, water and a door that locks before it spreads. (F1 for controls)";
         }
 
@@ -22,6 +22,19 @@ namespace Afterfall.Presentation
         {
             Session.PlaceInView = InView;
             _subscriptions.Add(Session.Events.Subscribe<StreetSound>(OnStreetSound));
+            _subscriptions.Add(Session.Events.Subscribe<BulletinHeard>(OnBulletin));
+        }
+
+        /// <summary>The last bulletin heard and when it leaves the screen (unscaled time).</summary>
+        public Bulletin OnAir { get; private set; }
+        public float OnAirUntil { get; private set; }
+
+        private void OnBulletin(BulletinHeard e)
+        {
+            OnAir = e.Bulletin;
+            // Two lines take longer to read than one.
+            OnAirUntil = Time.unscaledTime + (e.Bulletin.Text.Length > 90 ? 10f : 8f);
+            if (Audio != null) Audio.Play2D(e.Bulletin.Silence ? "radio_static" : "radio_voice", .5f);
         }
 
         private bool InView(Vec3 at)

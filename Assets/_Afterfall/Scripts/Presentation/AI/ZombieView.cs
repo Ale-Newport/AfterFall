@@ -79,7 +79,7 @@ namespace Afterfall.Presentation
             col.center = new Vector3(0, 0.9f, 0);
             col.height = 1.8f;
             col.radius = 0.35f;
-            view.Rig = HumanoidRig.Create(go.transform, PaletteFor((int)(z.Id.Value % 3)), true);
+            view.Rig = HumanoidRig.Create(go.transform, LookOf(z), true);
             Shapes.SetLayerRecursive(view.Rig.gameObject, Layers.Zombie);
 
             var agent = go.AddComponent<NavMeshAgent>();

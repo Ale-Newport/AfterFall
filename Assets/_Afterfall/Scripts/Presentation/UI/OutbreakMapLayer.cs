@@ -20,7 +20,8 @@ namespace Afterfall.Presentation.UI
 
         private readonly WorldState _world;
         private readonly OutbreakTimeline _timeline;
-        private readonly Label _news;
+        private readonly Label _news, _radio;
+        private double _heard = double.NaN;
         private Texture2D _shade;
         private int _drawn = -1;
 
@@ -33,6 +34,10 @@ namespace Afterfall.Presentation.UI
             side.Add(UiKit.Text("The outbreak", "subtitle"));
             _news = side.Put(UiKit.Text("", "wrap"));
             side.Add(UiKit.Text("Shades show what you last saw or heard: yellow uneasy, orange being evacuated, red falling, dark red fallen.", "muted", "wrap"));
+            side.Add(UiKit.Text("Heard on the radio", "subtitle"));
+            var log = side.Put(new ScrollView());
+            log.style.maxHeight = 190;
+            _radio = log.contentContainer.Put(UiKit.Text("", "wrap"));
             RegisterCallback<DetachFromPanelEvent>(_ =>
             {
                 if (_shade != null) Object.Destroy(_shade);
@@ -52,6 +57,7 @@ namespace Afterfall.Presentation.UI
             style.top = top;
             style.width = size;
             style.height = size;
+            Log();
             int version = 17;
             foreach (KeyValuePair<string, DistrictStage> kv in _world.Outbreak.Known) version = version * 31 + kv.Key.Length * 7 + (int)kv.Value;
             version = version * 31 + _world.Outbreak.Known.Count;
@@ -59,6 +65,23 @@ namespace Afterfall.Presentation.UI
             _drawn = version;
             Draw();
             _news.text = News();
+        }
+
+        /// <summary>The last bulletins, the newest first.</summary>
+        private void Log()
+        {
+            List<HeardBulletin> heard = _world.Outbreak.Radio;
+            double last = heard.Count == 0 ? -1 : heard[heard.Count - 1].At;
+            if (last == _heard) return;
+            _heard = last;
+            var text = new StringBuilder();
+            for (int i = heard.Count - 1; i >= 0; i--)
+            {
+                if (text.Length > 0) text.Append('\n');
+                string when = _timeline.When(heard[i].At);
+                text.Append(char.ToUpperInvariant(when[0])).Append(when, 1, when.Length - 1).Append(": ").Append(heard[i].Text);
+            }
+            _radio.text = text.Length == 0 ? "Nothing yet. A radio that is on, or a television with power near you, picks up the news." : text.ToString();
         }
 
         private static Color32 Shade(DistrictStage stage)

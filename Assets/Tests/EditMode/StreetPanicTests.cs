@@ -1,0 +1,332 @@
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Colony;
+using Afterfall.Domain.Events;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    /// <summary>What walkers, drivers and named people of the coast do when the infected come.</summary>
+    public sealed class StreetPanicTests
+    {
+        /// <summary>A crossing in the middle of Northbridge on the first noon, with the survivor beside it and no infected but the test's own.</summary>
+        private static GameSession City(out StreetTraffic.District area, OutbreakMode mode = OutbreakMode.FirstDays)
+        {
+            GameSession g = OutbreakTests.Start(mode, 20261107, .25f);
+            var middle = new Vec3(1465, 0, 7069);
+            area = g.Traffic.Districts.OrderBy(d => Vec3.DistanceXZ(d.A, middle)).First();
+            // Beside the crossing, off the road.
+            Vec3 a = area.A, back = (area.A - area.B).Normalized;
+            g = OutbreakTests.StandAt(g, a + back * 3 + new Vec3(-back.Z, 0, back.X) * 14);
+            area = g.Traffic.Districts[area.Index];
+            TestSupport.Run(g, 1.5);
+            return g;
+        }
+
+        private static int InTheOpen(GameSession g, Vec3 at, float radius) =>
+            g.Traffic.Nearby.Count(d => d.OnStreet && Vec3.DistanceXZ(d.Position, at) < radius) +
+            g.Traffic.People.Count(p => p.Alive && p.Mood != StreetMood.Cower && Vec3.DistanceXZ(p.At, at) < radius);
+
+        [Test]
+        public void AShotEmptiesTheCrossingWithinFifteenSeconds()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            Vec3 at = area.A;
+            Assert.IsTrue(area.OnStreet);
+            int before = InTheOpen(g, at, 60);
+            Assert.Greater(before, 0);
+            g.EmitNoise(g.Player.Position, 80, "gunshot");
+            bool ran = false;
+            for (int i = 0; i < 60; i++)
+            {
+                TestSupport.Run(g, .25);
+                ran |= g.Traffic.People.Any(p => p.Mood == StreetMood.Flee);
+            }
+            Assert.IsTrue(ran, "Somebody ran");
+            Assert.AreEqual(0, g.Traffic.Nearby.Count(d => d.OnStreet && Vec3.DistanceXZ(d.Position, at) < 60));
+            Assert.IsFalse(g.Traffic.People.Any(p => p.Mood == StreetMood.Flee && Vec3.DistanceXZ(p.At, at) < 30), "Everyone near has got somewhere");
+            Assert.IsTrue(g.Traffic.People.Any(p => p.Mood == StreetMood.Shelter), "Some of them behind a door");
+        }
+
+        [Test]
+        public void EverydayNoiseFrightensNobodyAndOffChangesNothing()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            foreach (string source in new[] { "car horn", "engine", "footsteps", "construction", "door", "harvest" }) g.EmitNoise(g.Player.Position, 60, source);
+            TestSupport.Run(g, 2);
+            Assert.IsEmpty(g.Traffic.People);
+            Assert.IsTrue(area.OnStreet);
+
+            GameSession off = City(out area, OutbreakMode.Off);
+            Assert.IsNull(off.Zombies.Crowd);
+            off.EmitNoise(off.Player.Position, 80, "gunshot");
+            Vec3 at = area.A;
+            off.Zombies.Spawn(off.World.Layout.Ground(at.X, at.Z), "wanderer", DeterministicRandom.Derive(1, "test"));
+            TestSupport.Run(off, 5);
+            Assert.IsEmpty(off.Traffic.People);
+            Assert.IsTrue(area.OnStreet);
+        }
+
+        [Test]
+        public void NobodyRunsThroughABuilding()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            var map = new StreetMap(g.World.Layout);
+            int legs = 0;
+            for (int shot = 0; shot < 3; shot++)
+            {
+                g.EmitNoise(g.Player.Position, 90, "gunshot");
+                var last = new Dictionary<int, Vec3>();
+                for (int i = 0; i < 80; i++)
+                {
+                    TestSupport.Run(g, .2, .1);
+                    foreach (StreetPerson p in g.Traffic.People)
+                    {
+                        if (!p.Alive) continue;
+                        Assert.IsFalse(map.Inside(p.At, -.05f), $"{p.Key} is inside a wall ({p.Mood}) at {p.At}");
+                        if (last.TryGetValue(p.Key, out Vec3 from) && Vec3.DistanceXZ(from, p.At) > .05f)
+                        {
+                            legs++;
+                            Assert.LessOrEqual(Vec3.DistanceXZ(from, p.At), StreetPerson.RunSpeed * .21f, "Nobody jumps");
+                        }
+                        last[p.Key] = p.At;
+                    }
+                }
+            }
+            Assert.Greater(legs, 60);
+        }
+
+        /// <summary>An infected on top of the crossing's walker.</summary>
+        private static ZombieState Bite(GameSession g, StreetTraffic.District area)
+        {
+            Vec3 at = area.Position;
+            ZombieState z = g.Zombies.Spawn(g.World.Layout.Ground(at.X + .8f, at.Z), "wanderer", DeterministicRandom.Derive(1, "test:" + area.Index));
+            z.Yaw = -90;
+            for (int i = 0; i < 60 && !area.Taken; i++) TestSupport.Run(g, .1);
+            Assert.IsTrue(area.Taken, "The infected got them");
+            return z;
+        }
+
+        [Test]
+        public void ACaughtWalkerLiesInTheStreetThenGetsUpAsOneOfThem()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            var heard = new List<string>();
+            using (g.Events.Subscribe<StreetSound>(s => heard.Add(s.Clip)))
+            {
+                ZombieState biter = Bite(g, area);
+                Assert.Contains(StreetSound.Scream, heard);
+                Assert.AreEqual(StreetMood.Down, area.Panic.Mood);
+                Assert.IsTrue(area.Shown, "The body is there to see");
+                g.Player.Position = g.World.Layout.Ground(area.Panic.At.X + 2, area.Panic.At.Z);
+                OpResult talk = g.RecruitPedestrian(area);
+                Assert.IsFalse(talk.Ok);
+                g.Player.Position = g.World.Layout.Ground(area.A.X + 45, area.A.Z + 12);
+                g.World.Zombies.Remove(biter.Id);
+
+                // The street remembers after a reload, down to the second they get up.
+                GameSession copy = OutbreakTests.Reload(g);
+                copy.Threats.SpawningEnabled = false;
+                copy.World.Zombies.Clear();
+                StreetTraffic.District same = copy.Traffic.Districts[area.Index];
+                Assert.IsTrue(same.Taken);
+                Assert.IsFalse(copy.Traffic.CanMeet(same));
+                foreach (GameSession s in new[] { g, copy })
+                {
+                    TestSupport.Run(s, 28);
+                    ZombieState turned = s.World.Zombies.Values.SingleOrDefault(z => z.Look == area.SurvivorKey);
+                    Assert.IsNotNull(turned, "They get up, looking as they did");
+                    Assert.IsFalse(s.Traffic.Districts[area.Index].Shown);
+                    Assert.IsFalse(s.Traffic.Districts[area.Index].OnStreet);
+                }
+                ZombieState one = g.World.Zombies.Values.Single(z => z.Look == area.SurvivorKey), two = copy.World.Zombies.Values.Single(z => z.Look == area.SurvivorKey);
+                Assert.AreEqual(one.Archetype, two.Archetype);
+                Assert.AreEqual(area.SurvivorKey, OutbreakTests.Reload(g).World.Zombies.Values.Single(z => z.Look.Length > 0).Look);
+            }
+        }
+
+        [Test]
+        public void APanicGoesOnTheSameAfterAReload()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            g.EmitNoise(g.Player.Position, 80, "gunshot");
+            TestSupport.Run(g, 3);
+            // Let the last scream die down first: a sound is not saved.
+            for (int i = 0; i < 40 && g.Zombies.Noise.Events.Any(StreetTraffic.Frightening); i++) TestSupport.Run(g, .5);
+            Assert.IsNotEmpty(g.Traffic.People);
+            GameSession copy = OutbreakTests.Reload(g);
+            copy.Threats.SpawningEnabled = false;
+            Assert.IsEmpty(copy.World.Zombies);
+            Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy));
+            for (int i = 0; i < 12; i++)
+            {
+                TestSupport.Run(g, 10);
+                TestSupport.Run(copy, 10);
+                Assert.AreEqual(OutbreakTests.Payload(g), OutbreakTests.Payload(copy), $"apart after {(i + 1) * 10} s");
+            }
+        }
+
+        [Test]
+        public void PeopleComeBackWhenItHasBeenQuiet()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            TestSupport.Run(g, 20);
+            Assert.IsNotEmpty(g.Traffic.People);
+            TestSupport.Run(g, 200, .1);
+            Assert.IsEmpty(g.Traffic.People, string.Join(", ", g.Traffic.People.Select(p => p.Mood + " " + p.Timer)));
+            Assert.IsTrue(area.OnStreet, "Back at the crossing");
+        }
+
+        [Test]
+        public void InAFallingDistrictTheyStayIndoors()
+        {
+            GameSession g = City(out StreetTraffic.District area);
+            g.World.Clock.Advance(g.Outbreak.TimeOf(g.Outbreak.PlaceAt(area.A.X, area.A.Z).FallsAt + 1) - g.Now);
+            g.EmitNoise(g.Player.Position, 60, "gunshot");
+            TestSupport.Run(g, 150, .1);
+            Assert.IsFalse(area.OnStreet);
+            Assert.IsTrue(area.Indoors || area.Panic != null);
+            Assert.IsFalse(g.Traffic.Nearby.Any(d => d.OnStreet && Vec3.DistanceXZ(d.A, g.Player.Position) < 50), "Nobody comes back out");
+        }
+
+        [Test]
+        public void NamedPeopleRunAndHideToo()
+        {
+            GameSession g = City(out _);
+            ColonistState someone = g.World.Colonists.Values.Where(c => !c.Recruited).OrderBy(c => Vec3.DistanceXZ(c.Position, g.Player.Position)).First();
+            g.Player.Position = g.World.Layout.Ground(someone.Position.X + 20, someone.Position.Z);
+            TestSupport.Run(g, 1);
+            g.EmitNoise(g.Player.Position, 80, "gunshot");
+            Vec3 before = someone.Position;
+            TestSupport.Run(g, 1);
+            Assert.That(someone.Status, Is.EqualTo("Running from the infected").Or.EqualTo("Hiding from the infected"));
+            Assert.IsTrue(g.World.Outbreak.Scared.ContainsKey(someone.Id.Value));
+            TestSupport.Run(g, 85, .1);
+            Assert.IsFalse(g.World.Outbreak.Scared.ContainsKey(someone.Id.Value), "And calms down again");
+            Assert.That(someone.Status, Is.Not.EqualTo("Hiding from the infected"), before.ToString());
+        }
+
+        [Test]
+        public void DriversPutTheirFootDownFreezeOrLeaveTheirCar()
+        {
+            GameSession g = City(out _);
+            var moods = new HashSet<DriverMood>();
+            var horns = 0;
+            var keys = new HashSet<string>(g.Traffic.Cars.Concat(g.Traffic.LocalCars).Select(c => c.Vehicle.SeedKey));
+            int cars = keys.Count;
+            using (g.Events.Subscribe<StreetSound>(s => horns += s.Clip == StreetSound.Horn ? 1 : 0))
+                for (int i = 0; i < 40; i++)
+                {
+                    g.EmitNoise(g.Player.Position, 80, "gunshot");
+                    for (int j = 0; j < 20; j++)
+                    {
+                        TestSupport.Run(g, .5);
+                        foreach (DriverNerve n in g.World.Outbreak.Drivers.Values) moods.Add(n.Mood);
+                    }
+                }
+            CollectionAssert.IsSupersetOf(moods, new[] { DriverMood.Rush, DriverMood.Freeze, DriverMood.Bail });
+            Assert.Greater(horns, 0);
+            List<VehicleState> left = g.World.Vehicles.Values.Where(v => keys.Contains(v.SeedKey)).ToList();
+            Assert.IsNotEmpty(left, "At least one car stands empty");
+            Assert.LessOrEqual(left.Count, StreetTraffic.LeftNearby + 1);
+            foreach (VehicleState v in left)
+            {
+                Assert.IsTrue(v.KeyInIgnition);
+                Assert.IsFalse(v.EngineOn);
+                Assert.AreEqual(1, v.DoorsOpen);
+                Assert.Greater(v.Fuel, 0);
+                Assert.IsFalse(g.Traffic.Districts.Any(d => d.Heads.Any(h => Vec3.DistanceXZ(h.Bar, v.Position) < 1.5f)), "Not on a stop line");
+            }
+            Assert.AreEqual(cars - left.Count, g.Traffic.Cars.Count + g.Traffic.LocalCars.Count, "Each car is in one place only");
+            // Reloading keeps the car where it stands and off the timetable.
+            GameSession copy = OutbreakTests.Reload(g);
+            Assert.AreEqual(left.Count, copy.World.Vehicles.Values.Count(v => keys.Contains(v.SeedKey)));
+            Assert.AreEqual(g.Traffic.Cars.Count, copy.Traffic.Cars.Count);
+        }
+
+        [Test]
+        public void CarsSteerAroundTheInfectedAndNeverOverThem()
+        {
+            GameSession g = City(out _);
+            // A car on open road with one infected standing in its lane.
+            StreetTraffic.Car car = null;
+            for (int i = 0; i < 200 && car == null; i++)
+            {
+                TestSupport.Run(g, .25);
+                car = g.Traffic.Cars.Concat(g.Traffic.NearbyCars).FirstOrDefault(c => c.CanPullOver(3) && c.Speed > 7 && c.ToStop > 60 &&
+                    Vec3.DistanceXZ(c.Vehicle.Position, g.Player.Position) is float d && d > 45 && d < 130 &&
+                    !g.Traffic.Cars.Concat(g.Traffic.NearbyCars).Any(o => o != c && Vec3.DistanceXZ(o.Vehicle.Position, c.Vehicle.Position) < 25));
+            }
+            Assert.IsNotNull(car);
+            Vec3 at = car.Vehicle.Position + car.Forward * 24;
+            ZombieState z = g.Zombies.Spawn(g.World.Layout.Ground(at.X, at.Z), "wanderer", DeterministicRandom.Derive(1, "test"));
+            float closest = float.MaxValue, aside = 0;
+            for (int i = 0; i < 200; i++)
+            {
+                z.Position = g.World.Layout.Ground(at.X, at.Z);
+                z.Mode = ZombieMode.Idle;
+                TestSupport.Run(g, .05);
+                if (!g.Traffic.Active(car)) break;
+                Vec3 delta = z.Position - car.Vehicle.Position;
+                float ahead = delta.X * car.Forward.X + delta.Z * car.Forward.Z, lane = System.Math.Abs(delta.X * car.Forward.Z - delta.Z * car.Forward.X);
+                aside = System.Math.Max(aside, System.Math.Abs(car.Side));
+                if (System.Math.Abs(ahead) < 2.1f) closest = System.Math.Min(closest, lane);
+            }
+            Assert.Greater(aside, .6f, "It steered aside");
+            Assert.Greater(closest, 1.1f, "And not over them");
+        }
+
+        [Test]
+        public void NoCarDrivesIntoAnOccupiedCrossing()
+        {
+            GameSession g = City(out _);
+            int held = 0;
+            for (int i = 0; i < 1600; i++)
+            {
+                if (i % 200 == 0) g.EmitNoise(g.Player.Position, 80, "gunshot");
+                TestSupport.Run(g, .05);
+                foreach (StreetPerson p in g.Traffic.People)
+                {
+                    if (!p.InStreet) continue;
+                    foreach (StreetTraffic.Car car in g.Traffic.NearbyCars.Concat(g.Traffic.Cars))
+                    {
+                        Vec3 delta = p.At - car.Vehicle.Position;
+                        if (System.Math.Abs(delta.X) > 6 || System.Math.Abs(delta.Z) > 6) continue;
+                        float ahead = delta.X * car.Forward.X + delta.Z * car.Forward.Z, lane = System.Math.Abs(delta.X * car.Forward.Z - delta.Z * car.Forward.X);
+                        // Someone may run into the side of a car; a moving car must not run into them.
+                        if (ahead > 0 && ahead < 2f && lane < .8f && car.Speed > 5f) held++;
+                    }
+                }
+            }
+            Assert.Less(held, 4, "Cars brake for people running across");
+        }
+
+        [Test]
+        public void TheFourTimesASecondPassIsCheap()
+        {
+            GameSession g = City(out _);
+            for (int i = 0; i < 40; i++)
+            {
+                Vec3 p = g.Player.Position;
+                g.Zombies.Spawn(g.World.Layout.Ground(p.X + i % 8 * 14 - 50, p.Z + i / 8 * 20 - 40), "wanderer", DeterministicRandom.Derive(i, "test"));
+            }
+            TestSupport.Run(g, 5);
+            var watch = new System.Diagnostics.Stopwatch();
+            const int rounds = 200;
+            g.Traffic.Panic(0);
+            watch.Start();
+            for (int i = 0; i < rounds; i++) g.Traffic.Panic(0);
+            watch.Stop();
+            double ms = watch.Elapsed.TotalMilliseconds / rounds;
+            TestContext.WriteLine($"{ms:0.000} ms with {g.Traffic.Nearby.Count} crossings, {g.Traffic.People.Count} people, {g.World.Zombies.Count} infected");
+            Assert.Less(ms, 1.0, "Budget 0.3 ms on an idle machine");
+        }
+    }
+}

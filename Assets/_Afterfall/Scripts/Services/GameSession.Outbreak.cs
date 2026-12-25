@@ -21,8 +21,9 @@ namespace Afterfall.Services
         /// <summary>Set by the presentation: whether the player can see a spot now (nothing appears or goes there). Unset, nothing is seen.</summary>
         public Func<Vec3, bool> PlaceInView { get; set; }
 
-        /// <summary>The survivor carries a radio that is on and picks up the emergency broadcast.</summary>
-        public bool HearsBroadcast() => Player != null && !Player.Vitals.IsDead && RadioRules.Listening(Player.Inventory, Content.Items);
+        /// <summary>The survivor carries a radio that is on and picks up the emergency broadcast, or their own television is on nearby.</summary>
+        public bool HearsBroadcast() => Player != null && !Player.Vitals.IsDead &&
+            (RadioRules.Listening(Player.Inventory, Content.Items) || (_outbreak != null && _outbreak.SetPlaysNear(Player.Position)));
 
         partial void CreateOutbreak()
         {
@@ -43,6 +44,35 @@ namespace Afterfall.Services
             OutbreakTimeline.Place here = fresh ? _outbreak.Here() : null;
             if (here != null) World.Outbreak.Known[here.Id] = Outbreak.StageOf(here, Now);
             Scheduler.Register(_outbreak, 1);
+            Traffic.BeginOutbreak(World.Outbreak, Outbreak, Streets, Zombies.Noise, _outbreak);
+            Zombies.Crowd = Traffic;
+            Colony.Frightens = Traffic.Frightens;
+            Colony.Refuge = Traffic.Refuge;
+            Colony.Shelter = Traffic.Shelter;
+            Colony.Outbreak = Outbreak;
+            Scheduler.Register(new StreetPanicSystem(Traffic), 4);
+        }
+
+        /// <summary>
+        /// When the last service between two stops leaves (or left): the last round departure before the line stops. Infinite
+        /// while there is no end in sight.
+        /// </summary>
+        public double LastDeparture(TransitStop from, TransitStop to)
+        {
+            double end = Outbreak?.LineEndsAt(from.Position, to.Position) ?? double.PositiveInfinity;
+            if (double.IsInfinity(end)) return end;
+            double minute = World.Clock.SecondsPerGameHour / 60, midnight = World.Clock.StartTimeOfDay * 1440;
+            return (Math.Floor((midnight + end / minute) / from.Interval + 1e-6) * from.Interval - midnight) * minute;
+        }
+
+        private OpResult CheckService(TransitStop from, TransitStop to, double wait)
+        {
+            if (Outbreak == null) return OpResult.Success();
+            double last = LastDeparture(from, to);
+            if (Now + wait * World.Clock.SecondsPerGameHour / 60 <= last + .5) return OpResult.Success();
+            string service = from.Mode == "Rail" ? "train" : from.Mode == "Ferry" ? "ferry" : from.Mode == "Air" ? "flight" : "bus";
+            string when = Outbreak.When(last);
+            return OpResult.Fail("ended", $"The last {service} left {(when.StartsWith("day", StringComparison.Ordinal) ? "on " : "")}{when}.");
         }
 
         partial void OutbreakIntensity(Vec3 at, ref float intensity)
@@ -70,6 +100,8 @@ namespace Afterfall.Services
         {
             float pace = World.Settings.OutbreakPace > 0f ? World.Settings.OutbreakPace : 1f;
             World.Outbreak.Begin(Now - hours / pace * World.Clock.SecondsPerGameHour);
+            // The streets jump with it.
+            World.Outbreak.Settled = false;
             _outbreak.Announce();
         }
     }

@@ -6,6 +6,7 @@ using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
@@ -163,25 +164,27 @@ namespace Afterfall.Domain.Colony
         {
             if (!_world.Colonists.TryGetValue(colonistId, out ColonistState c)) return OpResult.Fail("missing", "There is nobody here.");
             if (c.Recruited) return OpResult.Fail("already", $"{c.Name} already lives in your settlement.");
-            OpResult offer = Offer(c.Name, c.Story, c.WantsItem, c.WantsCount, c.Position, recruiterPosition, pack, out var bed);
+            StreetStories.Terms terms = TermsOf(c);
+            OpResult offer = Offer(c.Name, terms, c.Position, recruiterPosition, pack, out var bed);
             return offer.Ok ? Welcome(c, bed) : offer;
         }
 
         // Street walkers do not need an inventory, an ID or a colony tick until they join.
         internal OpResult InviteWalker(SurvivorSeed seed, Vec3 position)
         {
-            OpResult offer = Offer(seed.Name, seed.Story, seed.WantsItem, seed.WantsCount, position,
-                _world.Player.Position, _world.Player.Inventory, out var bed);
+            OpResult offer = Offer(seed.Name, TermsOf(seed, position), position, _world.Player.Position, _world.Player.Inventory, out var bed);
             if (!offer.Ok) return offer;
             seed.Position = position;
             return Welcome(NewSurvivor(_world, _content, seed), bed);
         }
 
-        private OpResult Offer(string name, string story, string item, int count, Vec3 position,
-            Vec3 recruiterPosition, Inventory pack, out Structure bed)
+        private OpResult Offer(string name, StreetStories.Terms terms, Vec3 position, Vec3 recruiterPosition, Inventory pack, out Structure bed)
         {
             bed = null;
+            string story = terms.Story, item = terms.Item;
+            int count = terms.Count;
             if (Vec3.Distance(position, recruiterPosition) > 4f) return OpResult.Fail("too_far", "Move closer to talk.");
+            if (terms.Settled) return OpResult.Fail("settled", $"{name}: \"{story}\"");
             bool needs = item.Length > 0 && count > 0;
             if (needs)
             {
@@ -418,7 +421,7 @@ namespace Afterfall.Domain.Colony
             c.Morale = 35f;
             c.Activity = ColonistActivity.Idle;
             c.Status = "Left your settlement";
-            c.Story = "I couldn't live like that at your place. A bed under a roof and food in store, and I might give it another try.";
+            c.Story = LeftStory;
         }
 
         // ================================================================== survivors not yet found
@@ -454,6 +457,7 @@ namespace Afterfall.Domain.Colony
                 c.HasMoveTarget = false;
                 return;
             }
+            if (TakeFright(c, now, dt) || FollowStage(c, now, dt, toPlayer)) return;
             int crossing = NorthbridgeJunction.Crossing(c.SeedKey);
             if (crossing >= 0)
             {

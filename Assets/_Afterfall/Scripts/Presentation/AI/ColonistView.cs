@@ -219,13 +219,14 @@ namespace Afterfall.Presentation
             if (!gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return null;
             if (c.Activity == ColonistActivity.Down) return $"{c.Name} (dead)";
             if (!c.Recruited)
-                return Invitation(gc, c.Name, c.WantsItem, c.WantsCount);
+                return Invitation(gc, c.Name, gc.Session.Colony.TermsOf(c));
             return $"[E] {c.Name}: {c.Status}  · food {c.Vitals.Hunger:0}% · water {c.Vitals.Thirst:0}% · morale {c.Morale:0} ({MoraleRules.Describe(c.Morale)})";
         }
 
-        internal static string Invitation(GameController gc, string name, string item, int count) =>
-            item.Length > 0 && count > 0
-                ? $"[E] Talk to {name} — they ask for {count} × {gc.Session.Content.Items.NameOf(item)} and a free bedroll"
+        internal static string Invitation(GameController gc, string name, Afterfall.Domain.Outbreak.StreetStories.Terms terms) =>
+            terms.Settled ? $"[E] Talk to {name}"
+                : terms.Item.Length > 0 && terms.Count > 0
+                ? $"[E] Talk to {name} — they ask for {terms.Count} × {gc.Session.Content.Items.NameOf(terms.Item)} and a free bedroll"
                 : $"[E] Talk to {name} — invite them to your settlement (needs a free bedroll)";
 
         public void Interact(GameController gc)

@@ -20,13 +20,13 @@ namespace Afterfall.Domain.World
             public int Group { get; internal set; }
         }
 
-        public sealed class District
+        public sealed partial class District
         {
             public Vec3[] Nodes { get; internal set; }
             public string SurvivorKey { get; internal set; }
             public bool HasPedestrian { get; internal set; }
             internal int Seed;
-            internal int Index;
+            public int Index { get; internal set; }
             private SurvivorSeed _identity;
             internal SurvivorSeed Identity => _identity ??= SurvivorSeeds.Make(Seed, SurvivorKey, A, "", "on the coast");
             public string Name => Identity.Name;
@@ -62,7 +62,7 @@ namespace Afterfall.Domain.World
             internal void Step(StreetTraffic system, double now, float dt)
             {
                 WalkLit = NorthbridgeJunction.Walk(now + Offset) && system.Clear(this);
-                if (!HasPedestrian || (!Walking && (!WalkLit || now < TalkingUntil || system._world.Clock.IsNight))) return;
+                if (!OnStreet || (!Walking && (!WalkLit || now < TalkingUntil || system._world.Clock.IsNight))) return;
                 float delta = dt * 1.76f / Vec3.DistanceXZ(A, B);
                 Progress = Math.Clamp(Progress + (Returning ? -delta : delta), 0, 1);
                 Walking = Progress > 0 && Progress < 1;
@@ -110,11 +110,12 @@ namespace Afterfall.Domain.World
 
         private static string Coordinate(Vec3 p) => (int)Math.Round(p.X * 100) + ":" + (int)Math.Round(p.Z * 100);
 
-        public bool CanMeet(District area) => area != null && area.HasPedestrian &&
+        public bool CanMeet(District area) => area != null && area.OnStreet &&
             (uint)area.Index < (uint)_districts.Count && _districts[area.Index] == area;
 
         public OpResult Invite(District area, ColonySystem colony)
         {
+            if (area?.Panic != null && area.Panic.Alive) return OpResult.Fail("afraid", "They are too frightened to talk.");
             if (!CanMeet(area)) return OpResult.Fail("missing", "There is nobody here.");
             if (_world.Player.InVehicle) return OpResult.Fail("driving", "Get out of the vehicle to talk.");
             Vec3 p = area.Position;
@@ -278,7 +279,7 @@ namespace Afterfall.Domain.World
                 if (distance < 0) distance += car.Route.Length;
                 if (distance >= 12) continue;
                 District area = _districts[mark.Head.Group];
-                if ((area.Walking && Vec3.DistanceXZ(_focus, area.A) < 365) || area.Light(mark.Head, now) != NorthbridgeJunction.Light.Green)
+                if ((area.Walking && Vec3.DistanceXZ(_focus, area.A) < 365) || area.Held || area.Light(mark.Head, now) != NorthbridgeJunction.Light.Green)
                     car.Brake(distance);
             }
         }
@@ -287,6 +288,7 @@ namespace Afterfall.Domain.World
         {
             car.BrakeForDriver(now, dt);
             if (Vec3.DistanceXZ(eye, car.Vehicle.Position) > 250) return;
+            if (_fall != null) Dodge(car, now, dt);
             car.YieldTo(eye, _world.Player.InVehicle ? 2.65f : 1.55f, _world.Player.InVehicle ? 6.3f : 4.2f);
             foreach (var person in _people) car.YieldTo(person, 1.55f, 4.2f);
             foreach (var parked in _parked) car.YieldTo(parked, 2.35f, 5.8f);
@@ -306,6 +308,7 @@ namespace Afterfall.Domain.World
             RefreshWindow(eye);
             GatherObstacles(eye);
             foreach (var area in _near) area.Step(this, now, dt);
+            if (_fall != null) StepOutbreak(eye, dt);
             foreach (var car in _running)
             {
                 car.Hold = 0;
@@ -315,10 +318,10 @@ namespace Afterfall.Domain.World
             }
             foreach (var car in _running)
             {
-                car.Cursor = (car.Cursor + dt * (1 - car.Hold)) % car.Route.Period;
+                car.Cursor = (car.Cursor + dt * (1 - car.Hold) * car.Haste) % car.Route.Period;
                 _world.TrafficDelays[car.Vehicle.SeedKey] = car.Cursor;
                 float old = car.Metres;
-                if (car.Hold < 1) car.Place(_basin, car.Cursor - car.Phase);
+                if (car.Hold < 1 || car.Sliding) car.Place(_basin, car.Cursor - car.Phase);
                 car.Speed = ((car.Metres - old + car.Route.Length) % car.Route.Length) / dt;
             }
         }

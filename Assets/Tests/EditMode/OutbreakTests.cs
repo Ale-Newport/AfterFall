@@ -33,6 +33,21 @@ namespace Afterfall.Tests.EditMode
             return new GameSession(TestSupport.Content, loaded);
         }
 
+        /// <summary>
+        /// The game with the survivor standing somewhere else, everything around them loaded and seeded, no infected and
+        /// none coming.
+        /// </summary>
+        internal static GameSession StandAt(GameSession g, Vec3 at)
+        {
+            g.Player.Position = g.World.Layout.Ground(at.X, at.Z);
+            g.World.Outbreak.IncidentDone = true;
+            // A loaded game makes the streets around the survivor at once instead of over the next seconds.
+            g = Reload(g);
+            g.Threats.SpawningEnabled = false;
+            g.World.Zombies.Clear();
+            return g;
+        }
+
         /// <summary>What a save keeps of the outbreak (a reloaded coast seeds nearby chunks at once, so whole worlds differ in ids).</summary>
         internal static string Payload(GameSession g) =>
             SaveSerializer.ParseObject(SaveSerializer.Serialize(g.World, "outbreak", 1))["payload"]["World"]["Outbreak"].ToString();
