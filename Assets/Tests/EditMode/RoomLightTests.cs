@@ -1,5 +1,7 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
+using Afterfall.Core;
 using Afterfall.Domain.World;
 using NUnit.Framework;
 
@@ -62,6 +64,52 @@ namespace Afterfall.Tests
             m.At(2.4f, 0f, out _, out _, out float warmth);
             Assert.That(warmth, Is.EqualTo(1f).Within(0.02f));
             Assert.That(RoomLight.Lamplight(p, 0, lamps, new float[2], new float[2]).Data.Where((b, i) => i % 4 == 0).Max(), Is.Zero, "no lamp burns");
+        }
+
+        [Test]
+        public void AnEyeUnderTheCeilingIsOnItsOwnStorey()
+        {
+            foreach (float height in new[] { 3.2f, BuildingPlans.CityFloorHeight })
+            {
+                BuildingPlan p = TwoRooms(true);
+                p.Floors = 4;
+                p.FloorHeight = height;
+                var placed = new PlacedPlan { Plan = p, Origin = new Vec3(40f, 12f, -7f), Yaw = 30f };
+                for (int f = 0; f < p.Floors; f++)
+                {
+                    Vec3 floor = placed.ToWorld(2f, 1f, f);
+                    // From the soles to where the shoulder camera stops: a quarter of a metre under the slab.
+                    for (float up = 0f; up < height - p.SlabThickness - 0.24f; up += 0.05f)
+                    {
+                        Assert.That(placed.ToStorey(floor + new Vec3(0f, up + 0.001f, 0f), out float x, out float z, out int storey), Is.True, $"{up:0.00} m above floor {f} of {p.Floors}");
+                        Assert.That(storey, Is.EqualTo(f), $"{up:0.00} m above floor {f}, storeys of {height} m");
+                        Assert.That(x, Is.EqualTo(2f).Within(0.01f));
+                        Assert.That(z, Is.EqualTo(1f).Within(0.01f));
+                    }
+                    // Feet may still be a step below their floor.
+                    Assert.That(placed.ToPlan(floor - new Vec3(0f, 0.5f, 0f), out _, out _, out int stands), Is.True);
+                    Assert.That(stands, Is.EqualTo(f));
+                }
+                Assert.That(placed.ToStorey(placed.ToWorld(2f, 1f, p.Floors) + new Vec3(0f, 0.1f, 0f), out _, out _, out _), Is.False, "on the roof one is outside");
+            }
+        }
+
+        [Test]
+        public void TheStoreyLeftByLiftKeepsItsLightUntilTheSurvivorStepsOut()
+        {
+            const int floors = 14;
+            for (int from = 0; from < floors; from++)
+                for (int to = 0; to < floors; to++)
+                {
+                    LitStoreys lit = LitStoreys.Riding(floors, from, to);
+                    for (int f = Math.Max(0, from - 1); f <= Math.Min(floors - 1, from + 1); f++)
+                        Assert.That(f, Is.InRange(lit.From, lit.To), $"{from} to {to}: storey {f} is still in sight");
+                    Assert.That(lit.To - lit.From, Is.LessThan(3), "there are maps for three storeys");
+                    LitStoreys there = LitStoreys.Riding(floors, to, to);
+                    Assert.That(there.NextTo, Is.LessThan(there.NextFrom), "arrived, nothing more is on the way");
+                    for (int f = there.From; f <= there.To; f++)
+                        Assert.That((f >= lit.From && f <= lit.To) || (f >= lit.NextFrom && f <= lit.NextTo), Is.True, $"{from} to {to}: storey {f} is worked out before the survivor sees it");
+                }
         }
 
         [Test]
