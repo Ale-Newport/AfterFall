@@ -680,6 +680,13 @@ namespace Afterfall.Presentation
                 }
             }
 
+            // X at furniture, a locked or boarded door: take it apart, force it, free it. F at a door: board it up.
+            if (HoldJob())
+            {
+                _demolishHold = 0f;
+                return;
+            }
+
             if (_target is StructureView sv && i.Deconstruct.IsPressed())
             {
                 _demolishHold += Time.deltaTime;

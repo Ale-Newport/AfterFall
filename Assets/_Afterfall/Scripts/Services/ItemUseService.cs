@@ -3,6 +3,7 @@ using Afterfall.Core;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Events;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Progress;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.World;
 
@@ -40,7 +41,11 @@ namespace Afterfall.Services
             float before = _s.Player.Vitals.Sickness;
             ItemStack meal = slot >= 0 && slot < Inv.SlotCount ? Inv.GetSlot(slot) : ItemStack.Empty;
             OpResult r = FoodRules.Eat(Inv, slot, _s.Player.Vitals, ItemClock.Now, _s.Rng, _s.ToolSources(), _s.Modifier(Mod.SicknessChance));
-            if (r.Ok) _s.SavourCooking(meal);
+            if (r.Ok)
+            {
+                _s.SavourCooking(meal);
+                _s.Did(Deeds.Eat);
+            }
             return Report(r, before);
         }
 
@@ -50,7 +55,11 @@ namespace Afterfall.Services
             float before = _s.Player.Vitals.Sickness;
             string fluid = slot >= 0 && slot < Inv.SlotCount ? FluidRules.FluidOf(Inv.GetSlot(slot)) : null;
             OpResult r = FluidRules.Drink(Inv, slot, _s.Player.Vitals, _s.Content.Fluids, _s.Rng, out int drunk, _s.Modifier(Mod.SicknessChance));
-            if (r.Ok) _s.FeelDrink(fluid, drunk);
+            if (r.Ok)
+            {
+                _s.FeelDrink(fluid, drunk);
+                _s.Did(Deeds.Drink);
+            }
             return Report(r, before);
         }
 

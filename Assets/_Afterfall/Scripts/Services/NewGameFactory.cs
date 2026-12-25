@@ -106,6 +106,7 @@ namespace Afterfall.Services
             world.RegisterInventory(player.Worn, player.Id);
             // Livestock came after clothing, so their ids follow everything seeded before them.
             WorldSeeding.EnsureAnimals(world);
+            StartingHouse.Prepare(session);
             world.Exploration.Reveal(player.Position, GameSession.RevealRadius);
             return session;
         }

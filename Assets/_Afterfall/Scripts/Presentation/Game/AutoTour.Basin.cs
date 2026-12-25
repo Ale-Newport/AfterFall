@@ -23,7 +23,7 @@ namespace Afterfall.Presentation
             bool homes = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-neighbourhood") >= 0;
             bool legacy = homes && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast1") >= 0;
             _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, 3, coast, legacy,
-                homes && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast2") >= 0);
+                homes && System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-afterfall-tour-coast2") >= 0, setup: TourRules());
             float timeout = Time.realtimeSinceStartup + P(240f);
             while ((_boot.Game == null || _boot.Game == previous || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;
@@ -743,6 +743,7 @@ namespace Afterfall.Presentation
                     if (store != null && firstStore == null)
                     {
                         firstStore = store;
+                        store.Contents.ClearAll(); // whatever was found in it
                         var bag = gc.Session.Player.Inventory;
                         bool added = bag.TryAdd("bandage", 1);
                         int slot = Enumerable.Range(0, bag.SlotCount).FirstOrDefault(i => bag.GetSlot(i).ItemId == "bandage");

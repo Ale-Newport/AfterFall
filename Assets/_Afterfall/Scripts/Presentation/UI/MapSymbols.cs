@@ -18,7 +18,10 @@ namespace Afterfall.Presentation.UI
         Poi,
         Settlement,
         Survivor,
-        Vehicle
+        Vehicle,
+
+        /// <summary>A burglar alarm the survivor can hear.</summary>
+        Alarm
     }
 
     /// <summary>One thing drawn on the map or minimap at a world position.</summary>
@@ -76,6 +79,9 @@ namespace Afterfall.Presentation.UI
             }
             foreach (MapMarker m in w.Navigation.Markers)
                 into.Add(new MapSymbol { Kind = m.Kind == MarkerKind.Bookmark ? MapSymbolKind.Bookmark : MapSymbolKind.Marker, X = m.Position.X, Z = m.Position.Z, Label = m.Name, Ref = m.Id });
+            foreach (BuildingAlarm a in w.Alarms)
+                if (Vec3.DistanceXZ(a.Position, w.Player.Position) <= AlarmRules.Loudness)
+                    into.Add(new MapSymbol { Kind = MapSymbolKind.Alarm, X = a.Position.X, Z = a.Position.Z, Label = "Alarm ringing" });
             if (w.Navigation.HasWaypoint)
                 into.Add(new MapSymbol { Kind = MapSymbolKind.Waypoint, X = w.Navigation.Waypoint.X, Z = w.Navigation.Waypoint.Z, Label = w.Navigation.WaypointLabel });
             Vector3 p0 = gc.Player.transform.position.ToWorld();
@@ -124,6 +130,7 @@ namespace Afterfall.Presentation.UI
         public static Color Tint(MapSymbol s)
         {
             if (s.Kind == MapSymbolKind.Survivor) return new Color(0.45f, 0.9f, 0.45f);
+            if (s.Kind == MapSymbolKind.Alarm) return new Color(1f, 0.32f, 0.2f);
             if (s.Kind != MapSymbolKind.Poi) return Color.white;
             switch (s.PoiKind)
             {

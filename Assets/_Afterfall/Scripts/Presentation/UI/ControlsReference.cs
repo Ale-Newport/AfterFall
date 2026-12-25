@@ -88,6 +88,9 @@ namespace Afterfall.Presentation.UI
                 R("Hotbar", new Keys("1 – 8", $"{GameInput.PadName(i.HotbarPrevious)} / {GameInput.PadName(i.HotbarNext)}"), "Equip the slot"),
                 R("Drop held item", K(i.Drop), ""),
                 R("Demolish / smash window", K(i.Deconstruct) + " (hold)", "Your structures; at a locked vehicle, a window (loud)"),
+                R("Take apart / force a door", K(i.Deconstruct) + " (hold)", "Wooden furniture with a hammer, crowbar or axe; a locked door with a crowbar or your shoulder; planks off a boarded door"),
+                R("Board up a door", K(i.Engine) + " (hold)", "At a closed door, with a hammer, planks and nails; a plank at a time, up to four"),
+                R("Everything within reach", K(i.Search), "The containers around you and the ground in one window; again to close"),
                 R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm (also clears a jam)"),
                 R("Carried light", K(i.Lights), "Torch, lantern or candle on and off; a flame light takes a match")
             };
@@ -111,6 +114,7 @@ namespace Afterfall.Presentation.UI
                 R("Help and controls", K(i.Help), ""),
                 R("Backpack and crafting", K(i.Inventory), "Also shows how you feel, and lets you sleep where you are"),
                 R("Character", K(i.Character), "Who you are, your skills, traits, wounds and what they come to"),
+                R("Journal", K(i.Journal), "What to do next and what it teaches"),
                 R("Construction menu", K(i.Build), ""),
                 R("Strategic view", K(i.ToggleTactical), $"{Composite(i.TacPan)} pan, {K(i.TacRotate, 1)}/{K(i.TacRotate, 2)} rotate, wheel zoom, {K(i.TacSelect)} select, {K(i.TacCommand)} cancel. Gamepad: left stick pan, right stick turn, triggers zoom, {GameInput.PadName(i.TacSelect)} select what is in the middle, D-pad the panel"),
                 R("World map", K(i.WorldMap), $"Left click waypoint, right click marker, drag, wheel zoom. Gamepad: stick moves, triggers zoom, {GameInput.PadName(i.WindowPick)} waypoint, {GameInput.PadName(i.WindowUse)} marker, D-pad the buttons"),

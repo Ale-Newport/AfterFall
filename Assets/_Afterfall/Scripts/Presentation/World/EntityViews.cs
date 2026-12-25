@@ -381,6 +381,19 @@ namespace Afterfall.Presentation
             _padlockGo.AddComponent<MeshRenderer>().sharedMaterials = built.Materials;
         }
 
+        private int _planks;
+        private GameObject _planksGo;
+
+        /// <summary>The planks nailed across a door (<see cref="PlankRules"/>), from jamb to jamb on both faces, drawn as many as are left.</summary>
+        public void RefreshPlanks(Structure s)
+        {
+            int count = s == null || !Def.IsDoor ? 0 : PlankRules.Count(s);
+            if (count == _planks) return;
+            _planks = count;
+            if (_planksGo != null) Destroy(_planksGo);
+            _planksGo = count == 0 ? null : DoorPlanks.Build(transform, count, Def.SizeX, Def.SizeY, Def.SizeZ, (int)(Id.Value % 97));
+        }
+
         private string _furnitureItem = "";
         private GameObject _furnitureModel;
 
@@ -833,7 +846,7 @@ namespace Afterfall.Presentation
             }
             if (gc.Session.StopFor(s.SeedKey) is TransitStop stop) return $"[E] {stop.Name} · {stop.Mode} · Departures and cargo";
             string padlocked = s.StorageLocked ? " (padlocked)" : s.DefId == "loot_sink" ? " · [R] Wash hands" : "";
-            if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}";
+            if (!s.PlayerBuilt && s.Storage != null) return $"[E] Search {Def.Name}{padlocked}{(s.Searched ? (s.Storage.IsEmpty ? " (empty)" : " (searched)") : "")}{(gc.CanTakeApart && Services.GameSession.ComesApart(s) ? "  · [Hold X] Take apart" : "")}";
             if (s.Storage != null) return $"[E] Open {StorageName(s)}{padlocked}{ColdText(s)}{own}";
             if (s.Machine != null) return $"[E] Operate {Def.Name} — {UI.UiKit.StatusText(s.Machine)}{own}";
             // A piece set down from the backpack (a brazier, a floor lamp, a kitchen range) is what it is, not the building it became.
@@ -879,7 +892,7 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>What a store is called: a storage piece of furniture by its own name ("Filing Cabinet"), the rest by their building.</summary>
-        private string StorageName(Structure s) => FurnitureRules.IsStorage(Def.Id) && s.Storage != null ? s.Storage.Label : Def.Name;
+        internal string StorageName(Structure s) => FurnitureRules.IsStorage(Def.Id) && s.Storage != null ? s.Storage.Label : Def.Name;
 
         public void Interact(GameController gc)
         {
@@ -967,8 +980,11 @@ namespace Afterfall.Presentation
             bool key = DoorRules.HasKey(gc.Session.Player.Inventory, s);
             string lockName = DoorRules.LockName(s);
             if (s.DoorOpen) return $"[E] Close {Def.Name.ToLowerInvariant()}";
-            if (s.DoorLocked) return key ? $"[E] Unlock and open (you have the key to {lockName}) · [R] Unlock only" : $"Locked — needs the key to {lockName}";
-            return $"[E] Open {Def.Name.ToLowerInvariant()}{(key ? " · [R] Lock with your key" : "")}";
+            string board = gc.CanBoardUp && PlankRules.Count(s) < PlankRules.MaxPlanks ? "  · [Hold F] Board up" : "";
+            if (PlankRules.Boarded(s)) return $"{Def.Name}, {PlankRules.Describe(s)}{(gc.CanTakeApart ? "  · [Hold X] Take them off" : " — a crowbar or a hammer takes them off")}{board}";
+            string force = s.PlayerBuilt ? "" : gc.HasCrowbar ? "  · [Hold X] Force it with your crowbar" : LockRules.Padlocked(s) ? "" : "  · [Hold X] Try your shoulder";
+            if (s.DoorLocked) return (key ? $"[E] Unlock and open (you have the key to {lockName}) · [R] Unlock only" : $"Locked — needs the key to {lockName}{force}") + board;
+            return $"[E] Open {Def.Name.ToLowerInvariant()}{(key ? " · [R] Lock with your key" : "")}{(s.LockBroken && string.IsNullOrEmpty(s.LockId) ? " (its lock is broken)" : "")}{board}";
         }
 
         /// <summary>E repairs pieces with no other use (walls, barricades, foundations) and anything broken.</summary>

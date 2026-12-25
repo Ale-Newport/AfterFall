@@ -40,6 +40,7 @@ namespace Afterfall.Domain.Construction
                 s.DoorOpen = false;
                 return OpResult.Success($"{def.Name} closed.");
             }
+            if (PlankRules.Boarded(s)) return OpResult.Fail("boarded", $"It is {PlankRules.Describe(s)}. Take them off with a crowbar or a hammer first.");
             if (s.DoorLocked)
             {
                 if (!HasKey(keys, s)) return OpResult.Fail("locked", $"Locked. It needs the key to {LockName(s)}.");
@@ -56,6 +57,7 @@ namespace Afterfall.Domain.Construction
         public static OpResult SetLocked(Structure s, BuildingDefinition def, Inventory keys, bool locked)
         {
             if (!IsDoor(s, def)) return OpResult.Fail("not_door", "That is not a door.");
+            if (s.LockBroken && string.IsNullOrEmpty(s.LockId)) return OpResult.Fail("no_lock", "Its lock was broken open. A padlock would still go on it.");
             if (string.IsNullOrEmpty(s.LockId)) return OpResult.Fail("no_lock", $"The {def.Name.ToLowerInvariant()} has no lock.");
             if (s.DoorLocked == locked) return OpResult.Success(locked ? "Already locked." : "Already unlocked.");
             if (IsBroken(s, def)) return OpResult.Fail("broken", "The lock is useless while the door is broken.");
@@ -74,6 +76,7 @@ namespace Afterfall.Domain.Construction
         {
             if (!IsDoor(s, def)) return OpResult.Fail("not_door", "That is not a door.");
             if (IsPassable(s, def)) return OpResult.Success();
+            if (PlankRules.Boarded(s)) return OpResult.Fail("boarded", $"the {def.Name.ToLowerInvariant()} is boarded up");
             // A combination they know, or the key in their hands: they pass and it locks again when the door shuts.
             if (s.DoorLocked && !HasKey(carry, s)) return OpResult.Fail("locked", $"the door to {LockName(s)} is locked");
             s.DoorOpen = true;

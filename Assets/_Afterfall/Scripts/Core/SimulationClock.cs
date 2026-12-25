@@ -30,6 +30,9 @@ namespace Afterfall.Core
         /// <summary>1-based day counter.</summary>
         public int Day => (int)Math.Floor(TotalDays) + 1;
 
+        /// <summary>The day a simulation time falls on (the first is 1).</summary>
+        public int DayAt(double elapsedSeconds) => (int)Math.Floor(StartTimeOfDay + elapsedSeconds / DayLengthSeconds) + 1;
+
         /// <summary>Fraction of the current day in [0,1): 0 = midnight, 0.5 = noon.</summary>
         public double TimeOfDay01 => TotalDays - Math.Floor(TotalDays);
 

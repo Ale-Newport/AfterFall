@@ -180,7 +180,7 @@ namespace Afterfall.Domain.Items
             if (s == null || def == null) return OpResult.Fail("missing", "There is nothing there.");
             if (!Padlocked(s))
                 return OpResult.Fail("no_padlock", !string.IsNullOrEmpty(s.LockId) && s.DoorLocked
-                    ? "That is the door's own lock: there is no shackle to cut. Find its key."
+                    ? "That is the door's own lock: there is no shackle to cut. Find its key, or force the door."
                     : "There is no padlock on it.");
             if (!tool.Found) return OpResult.Fail("no_tool", pry ? "You need a crowbar to prise the hasp off." : "You need bolt cutters.");
             bool hardened = bag.Catalog.TryGet(s.Padlock, out ItemDefinition padlock) && padlock.Padlock != null && padlock.Padlock.Hardened;

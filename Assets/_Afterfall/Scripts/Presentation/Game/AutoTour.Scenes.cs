@@ -66,7 +66,7 @@ namespace Afterfall.Presentation
             RegisterSoundScenes();
             string world = ArgumentOf(WorldFlag) ?? "coast";
             float t0 = Time.realtimeSinceStartup;
-            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast");
+            _boot.StartNewGame(DifficultyPreset.Survival, 20261107, GameMode.Survival, world == "valley" ? 1 : world == "region" ? 2 : 3, world == "coast", setup: TourRules());
             float timeout = t0 + P(300f);
             while ((_boot.Game == null || !_boot.Game.Running) && Time.realtimeSinceStartup < timeout) yield return null;
             GameController gc = _boot.Game;

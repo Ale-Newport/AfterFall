@@ -93,6 +93,7 @@ namespace Afterfall.Presentation
                 {
                     kv.Value.RefreshVisualState(s, dt, observer, s.Crop != null ? _gc.Session.Farming.PlanOf(s).Form : null);
                     kv.Value.RefreshPadlock(s, _gc.Session.Content.Items);
+                    kv.Value.RefreshPlanks(s);
                     kv.Value.RefreshDevice(s, _gc.Session.Content, dt);
                     kv.Value.RefreshFurniture(s, _gc.Session.Content);
                     kv.Value.RefreshAnimalSupply(s, _gc.Session.Content);

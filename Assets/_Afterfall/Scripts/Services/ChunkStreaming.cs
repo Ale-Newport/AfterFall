@@ -273,12 +273,21 @@ namespace Afterfall.Services
                 if (string.IsNullOrEmpty(n.Key) || w.HasNodeKey(n.Key)) continue;
                 ResourceNodeDefinition def = _session.Content.Node(n.DefId);
                 if (def == null) continue;
+                // Finds came after the first coast games: they never turn up under what a survivor has built since.
+                if (n.Key.StartsWith(Domain.World.BasinWorld.FindsPrefix, StringComparison.Ordinal) && BuiltOver(w, n.Position)) continue;
                 w.AddNode(new ResourceNodeState
                 {
                     Id = w.Ids.Allocate(), DefId = n.DefId, Position = n.Position, Yaw = n.Yaw, Scale = n.Scale,
                     RemainingHarvests = def.Harvests, SeedKey = n.Key
                 });
             }
+        }
+
+        private static bool BuiltOver(WorldState w, Vec3 at)
+        {
+            foreach (Structure s in w.StructuresNear(at, 5f))
+                if (s.PlayerBuilt && Vec3.DistanceXZ(s.Position, at) < 3.5f) return true;
+            return false;
         }
 
         /// <summary>The chunk a keyed node belongs to: "c{x}_{z}:…" keys name it; Millbrook's ("r:…") go by position.</summary>
@@ -291,7 +300,8 @@ namespace Afterfall.Services
                 if (us > 1 && colon > us && int.TryParse(k.Substring(1, us - 1), out int x) && int.TryParse(k.Substring(us + 1, colon - us - 1), out int z))
                     return ChunkContent.ChunkKey(x, z);
             }
-            float max = Domain.World.BasinWorld.BlockSize - 1f;
+            // Only Millbrook's own nodes lie in a block smaller than the world.
+            float max = k.StartsWith("r:", StringComparison.Ordinal) ? Domain.World.BasinWorld.BlockSize - 1f : float.MaxValue;
             return ChunkContent.ChunkKey(WorldLayout.ChunkOf(Math.Min(n.Position.X, max)), WorldLayout.ChunkOf(Math.Min(n.Position.Z, max)));
         }
 

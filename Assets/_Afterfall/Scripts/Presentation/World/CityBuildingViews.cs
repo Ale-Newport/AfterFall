@@ -32,6 +32,9 @@ namespace Afterfall.Presentation
             public bool Leaving;
             public int LeaveVersion;
 
+            /// <summary>Built floors to make again: furniture on them was taken apart.</summary>
+            public readonly HashSet<int> Refit = new HashSet<int>();
+
             /// <summary>The floor a lift ride is taking the survivor to (its floors are kept while it gets ready), or -1.</summary>
             public int Ride = -1;
 
@@ -245,6 +248,7 @@ namespace Afterfall.Presentation
             e.WantTo = -1;
             Part(e, PlanBuilder.ShellPart.Roof, 0, -1);
             Reshell(e);
+            AlarmPanels.HangBells(e.Root.transform, e.Placed.Plan, _gc.Session);
             // The stand-in leaves the chunk mesh now the building stands.
             _gc.Chunks.Rebuild(e.Chunk);
         }
@@ -267,7 +271,6 @@ namespace Afterfall.Presentation
         /// </summary>
         private bool Step(Entry e)
         {
-            BuildingPlan plan = e.Placed.Plan;
             // A floor still being built that is no longer wanted is abandoned.
             if (e.Building >= 0 && e.Ride < 0 && (e.Building < e.WantFrom || e.Building > e.WantTo)) CancelBuild(e);
             // Drop floors out of range first (cheap). During a lift ride nothing is dropped: the survivor
@@ -303,24 +306,55 @@ namespace Afterfall.Presentation
                 }
                 return true;
             }
+            // Then a floor that lost a piece of furniture: made again beside the old one, which goes when it is whole.
+            if (e.Refit.Count > 0)
+            {
+                int again = -1;
+                foreach (int f in e.Refit)
+                    if (e.Floors.ContainsKey(f)) again = f;
+                if (again < 0) e.Refit.Clear();
+                else
+                {
+                    e.Refit.Remove(again);
+                    StartFloor(e, again);
+                    return false;
+                }
+            }
             // The floor in the middle of the range (the survivor's, or a lift's destination) first.
             int mid = e.Ride >= 0 ? e.Ride : (e.WantFrom + e.WantTo) / 2;
             for (int k = 0; k <= 2 * (e.WantTo - e.WantFrom + 1); k++)
             {
                 int f = mid + (k % 2 == 0 ? k / 2 : -(k + 1) / 2);
                 if (f < e.WantFrom || f > e.WantTo || e.Floors.ContainsKey(f)) continue;
-                e.Building = f;
-                e.Prepared = false;
-                e.Slices = 0;
-                e.SlowestSlice = 0f;
-                e.Pending = new GameObject($"Floor {f}");
-                e.Pending.SetActive(false);
-                e.Pending.transform.SetParent(e.Root.transform, false);
-                int floor = f;
-                e.Prep = _gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, floor));
+                StartFloor(e, f);
                 return false;
             }
             return false;
+        }
+
+        private void StartFloor(Entry e, int f)
+        {
+            BuildingPlan plan = e.Placed.Plan;
+            e.Building = f;
+            e.Prepared = false;
+            e.Slices = 0;
+            e.SlowestSlice = 0f;
+            e.Pending = new GameObject($"Floor {f}");
+            e.Pending.SetActive(false);
+            e.Pending.transform.SetParent(e.Root.transform, false);
+            HashSet<int> gone = _gc.Session.World.RemovedIn(plan.Id);
+            e.Prep = _gc.PrepareScenery(() => PlanBuilder.PrepareFloor(plan, f, gone));
+        }
+
+        /// <summary>A piece of a building's furniture was taken apart: its floor is made again without it.</summary>
+        public void Refit(string planId, int ordinal)
+        {
+            foreach (Entry e in _entries.Values)
+            {
+                if (e.Placed == null || e.Placed.Plan.Id != planId || ordinal < 0 || ordinal >= e.Placed.Plan.Decor.Count) continue;
+                e.Refit.Add(e.Placed.Plan.Decor[ordinal].Floor);
+                return;
+            }
         }
 
         /// <summary>A floor made whole: lifts, layer, shown; its fittings seeded, the shell redrawn around it, the NavMesh told.</summary>
@@ -333,6 +367,7 @@ namespace Afterfall.Presentation
             StreamedMeshes.TakeOwnership(go);
             AddLifts(go.transform, e, f);
             Shapes.SetLayerRecursive(go, Layers.Prop);
+            if (e.Floors.TryGetValue(f, out GameObject old)) Destroy(old);
             go.SetActive(true);
             e.Floors[f] = go;
             e.Building = -1;

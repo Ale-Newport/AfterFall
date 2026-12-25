@@ -67,7 +67,7 @@ namespace Afterfall.Services
             int created = 0;
             foreach (FixtureSeed f in fixtures)
             {
-                if (world.HasStructureKey(f.Key)) continue;
+                if (world.HasStructureKey(f.Key) || world.RemovedFittings.Contains(f.Key)) continue;
                 BuildingDefinition def = content.Building(f.DefId);
                 if (def == null) continue;
                 Structure s = StructureFactory.Create(world, def, f.Position, f.Yaw, StructureState.Complete);

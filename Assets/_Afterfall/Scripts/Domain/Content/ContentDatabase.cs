@@ -99,6 +99,10 @@ namespace Afterfall.Domain.Content
         public void AddNode(ResourceNodeDefinition n) => AddUnique(ResourceNodes, n.Id, n, "resource node");
         public void AddLootTable(LootTable l) => AddUnique(LootTables, l.Id, l, "loot table");
 
+        /// <summary>The journal's objectives (<c>objectives.json</c>), in the order they are offered.</summary>
+        public Dictionary<string, Progress.ObjectiveDefinition> Objectives { get; } = new Dictionary<string, Progress.ObjectiveDefinition>(StringComparer.Ordinal);
+        public void AddObjective(Progress.ObjectiveDefinition o) => AddUnique(Objectives, o.Id, o, "objective");
+
         private static void AddUnique<T>(Dictionary<string, T> dict, string id, T value, string kind)
         {
             if (string.IsNullOrWhiteSpace(id)) throw new ArgumentException($"A {kind} has an empty id.");
@@ -213,6 +217,12 @@ namespace Afterfall.Domain.Content
             foreach (LootTable l in db.LootTables.Values)
                 foreach (LootEntry e in l.Entries)
                     if (!db.Items.Contains(e.ItemId)) errors.Add($"Loot table {l.Id}: unknown item '{e.ItemId}'.");
+
+            foreach (Progress.ObjectiveDefinition o in db.Objectives.Values)
+            {
+                string problem = Progress.ObjectiveRules.Problem(o, db);
+                if (problem != null) errors.Add($"Objective {o.Id}: {problem}.");
+            }
 
             CatalogValidator.Validate(db, errors);
             return errors;

@@ -55,6 +55,12 @@ namespace Afterfall.Domain.Construction
         /// <summary>A combination padlock's three digits, known to the survivor and the settlement; "" for a keyed one.</summary>
         public string PadlockCode { get; set; } = "";
 
+        /// <summary>Doors: its own lock was forced and never locks again (a padlock still goes on it).</summary>
+        public bool LockBroken { get; set; }
+
+        /// <summary>Doors: what is left of the planks nailed across it (<c>PlankRules</c>); 0 when there are none.</summary>
+        public float PlankHealth { get; set; }
+
         /// <summary>A store held shut by its padlock (doors use <see cref="DoorLocked"/>).</summary>
         public bool StorageLocked { get; set; }
 

@@ -363,7 +363,7 @@ namespace Afterfall.Presentation
             if (a == BodyAction.None) return;
             bool stale = false;
             if (a == BodyAction.Pump || a == BodyAction.Pour) stale = !_gc.Session.Fuel.Active;
-            else if (a == BodyAction.Search || a == BodyAction.Repair) stale = !_gc.Ui.WindowOpen;
+            else if (a == BodyAction.Search || a == BodyAction.Repair) stale = !_gc.Ui.WindowOpen && !_gc.HandsAtWork;
             if (stale) EndAction();
         }
 

@@ -11,6 +11,7 @@ using Afterfall.Domain.Power;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.Weather;
 using Afterfall.Domain.World;
+using Afterfall.Services;
 using UnityEngine;
 using UnityEngine.UIElements;
 using EntityId = Afterfall.Core.EntityId;
@@ -90,67 +91,20 @@ namespace Afterfall.Presentation.UI
             r.Outputs.Count > 0 && items.TryGet(r.Outputs[0].ItemId, out ItemDefinition d) ? d : null;
     }
 
-    /// <summary>A recipe in a list: output icon, name and a short status tag; the whole row is a button.</summary>
-    internal sealed class RecipeRow
-    {
-        public readonly Button Button;
-        private readonly Label _tag;
-        private readonly VisualElement _icon;
-        private readonly ItemDefinition _output;
-        private bool _iconSet;
-
-        public RecipeRow(RecipeDefinition r, ItemCatalog items, System.Action onClick)
-        {
-            Button = UiKit.Btn("", onClick, "btn--small", "recipe-row");
-            // Hundreds of recipes: the icon is shown once it is warmed up (EnsureIcon), not drawn here for each row.
-            _output = WindowBase.OutputOf(r, items);
-            _icon = Button.Put(UiKit.ItemIcon(null, "icon-36"));
-            EnsureIcon(items, default);
-            int qty = r.Outputs.Count > 0 ? r.Outputs[0].Quantity : 1;
-            Label name = Button.Put(UiKit.Text(qty > 1 ? $"{r.Name}  ×{qty}" : r.Name, "recipe-name"));
-            name.pickingMode = PickingMode.Ignore;
-            _tag = Button.Put(UiKit.Text("", "recipe-tag"));
-            _tag.pickingMode = PickingMode.Ignore;
-        }
-
-        public void EnsureIcon(ItemCatalog items, Rect viewport)
-        {
-            if (_iconSet || _output == null) return;
-            if (ItemIcons.IsReady(_output))
-            {
-                UiKit.SetIcon(_icon, _output);
-                _iconSet = true;
-            }
-            else if (viewport.height > 0 && viewport.Overlaps(Button.worldBound))
-                ItemIcons.Request(items, _output);
-        }
-
-        public void Set(string tag, string tone, bool selected, bool available)
-        {
-            _tag.text = tag;
-            UiKit.SetTone(_tag, tone);
-            UiKit.SetClass(Button, "btn--selected", selected);
-            UiKit.SetClass(Button, "btn--disabled", !available);
-        }
-    }
-
     /// <summary>Backpack, item details and crafting.</summary>
     public sealed partial class InventoryWindow : WindowBase
     {
         private readonly ItemSlot[] _slots;
         private readonly Label _weight, _detailTitle, _detailText;
-        private readonly VisualElement _detailIcon, _detailActions, _recipeList, _queue;
+        private readonly VisualElement _detailIcon, _detailActions, _queue;
         private readonly VisualElement _recipeIcon, _ingredients;
         private readonly Label _recipeName, _recipeMeta, _recipeStatus, _recipeTools;
+        private readonly HashSet<string> _recipesTake = new HashSet<string>();
         private readonly SortedSet<string> _craftActions = new SortedSet<string>(System.StringComparer.Ordinal);
         private readonly List<ItemChip> _ingredientChips = new List<ItemChip>();
         private readonly Button _craftButton;
         private int _selected = -1;
-        private string _recipe, _recipeShown, _detailShown;
-        private readonly Dictionary<string, RecipeRow> _recipeRows = new Dictionary<string, RecipeRow>();
-        private readonly TextField _recipeSearch;
-        private readonly Toggle _onlyCraftable;
-        private HashSet<string> _recipeMatch;
+        private string _detailShown;
         private int _queueCount = -1;
         private readonly Label _wornInfo;
         private readonly VisualElement _wornList;
@@ -192,29 +146,12 @@ namespace Afterfall.Presentation.UI
             right.style.marginLeft = 16;
             right.Add(UiKit.Text("Crafting", "subtitle"));
             right.Add(UiKit.Text(craftingFocus ? "You are at a crafting station: its recipes are available here." : "Hand recipes work anywhere; station recipes need the station nearby.", "muted"));
-            // Search by recipe, product, ingredient or category, and optionally show only what can be made now.
-            var filterRow = right.Put(UiKit.Div("row"));
-            filterRow.Add(UiKit.Text("Search", "muted"));
-            _recipeSearch = filterRow.Put(new TextField { value = "" });
-            _recipeSearch.style.flexGrow = 1;
-            _recipeSearch.RegisterValueChangedCallback(_ => FilterRecipes());
-            _onlyCraftable = filterRow.Put(new Toggle("Can make now") { value = false });
-            _onlyCraftable.RegisterValueChangedCallback(_ => Refresh());
-            var scroll = right.Put(new ScrollView());
-            scroll.style.height = 260;
-            _recipeList = scroll;
+            BuildRecipeList(right);
             foreach (RecipeDefinition r in gc.Session.Content.Recipes.Values)
                 if (r.NeedsTools)
                     foreach (string req in r.Tools) _craftActions.UnionWith(ToolActions.Alternatives(req));
-            foreach (RecipeDefinition r in gc.Session.PlayerRecipes())
-            {
-                RecipeDefinition rr = r;
-                var row = new RecipeRow(rr, items, () => { _recipe = rr.Id; Refresh(); });
-                _recipeRows[r.Id] = row;
-                _recipeList.Add(row.Button);
-                // Open on something useful: the first recipe that can be crafted right now, else the first one.
-                if (_recipe == null || (!gc.Session.CheckRecipe(_recipe).CanCraft && gc.Session.CheckRecipe(r.Id).CanCraft)) _recipe = r.Id;
-            }
+            foreach (RecipeEntry e in _book.All)
+                foreach (ItemAmount a in e.Recipe.Inputs) _recipesTake.Add(a.ItemId);
 
             var panel = right.Put(UiKit.Div("recipe-panel"));
             var head = panel.Put(UiKit.Div("row"));
@@ -223,6 +160,10 @@ namespace Afterfall.Presentation.UI
             headText.style.marginLeft = 8;
             _recipeName = headText.Put(UiKit.Text("Select a recipe.", "subtitle"));
             _recipeMeta = headText.Put(UiKit.Text("", "muted"));
+            _favourite = head.Put(UiKit.Btn("☆ Favourite", () =>
+            {
+                if (_recipe != null) Favour(_recipe);
+            }, "btn--small"));
             _ingredients = panel.Put(UiKit.Div("formula"));
             _recipeTools = panel.Put(UiKit.Text("", "wrap"));
             _recipeStatus = panel.Put(UiKit.Text("", "wrap"));
@@ -237,9 +178,12 @@ namespace Afterfall.Presentation.UI
         /// <summary>Searches the recipe list for <paramref name="search"/> and selects <paramref name="recipeId"/> (the scripted tour).</summary>
         internal void ShowRecipe(string recipeId, string search)
         {
-            _recipeSearch.value = search ?? "";
+            _recipeSearch.SetValueWithoutNotify(search ?? "");
+            Search(search);
             _recipe = recipeId;
-            Refresh();
+            Reselect();
+            int at = _shownRecipes.FindIndex(e => e.Recipe.Id == recipeId);
+            if (at >= 0) _recipeList.ScrollToItem(at);
         }
 
         /// <summary>Selects backpack slot <paramref name="slot"/> so its details show (the scripted tour).</summary>
@@ -786,117 +730,13 @@ namespace Afterfall.Presentation.UI
                     }
                 }
                 GearActions(inv, st, d, items, slot);
+                string used = st.ItemId;
+                if (_recipesTake.Contains(used) || (d.Tool != null && _craftActions.Any(d.Tool.Can))) _detailActions.Add(UiKit.Btn("Recipes with this", () => ShowUses(used), "btn--small"));
                 _detailActions.Add(UiKit.Btn("Drop 1", () => Report(Gc.Session.DropFromSlot(slot, 1)), "btn--small"));
                 _detailActions.Add(UiKit.Btn("Drop stack", () => { Report(Gc.Session.DropFromSlot(slot, 9999)); _selected = -1; }, "btn--small"));
             }
         }
 
-        /// <summary>Recipes whose name, category, product or ingredients contain every word of the search (null: all).</summary>
-        private void FilterRecipes()
-        {
-            string q = (_recipeSearch.value ?? "").Trim().ToLowerInvariant();
-            if (q.Length == 0)
-            {
-                _recipeMatch = null;
-                Refresh();
-                return;
-            }
-            string[] words = q.Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
-            ItemCatalog items = Gc.Session.Content.Items;
-            _recipeMatch = new HashSet<string>();
-            foreach (string id in _recipeRows.Keys)
-            {
-                RecipeDefinition r = Gc.Session.Content.Recipe(id);
-                string text = (r.Name + " " + r.Category + " " + string.Join(" ", r.Outputs.Select(a => items.NameOf(a.ItemId))) + " "
-                    + string.Join(" ", r.Inputs.Select(a => items.NameOf(a.ItemId)))).ToLowerInvariant();
-                if (words.All(w => text.Contains(w))) _recipeMatch.Add(id);
-            }
-            Refresh();
-        }
-
-        private void RefreshRecipes(Inventory inv)
-        {
-            ItemCatalog items = Gc.Session.Content.Items;
-            // Prefetch a row above and below the visible recipes. Before first layout
-            // the next UI refresh will pick up the actual scroll bounds.
-            Rect viewport = _recipeList.worldBound;
-            if (viewport.height > 0)
-            {
-                viewport.yMin -= 48;
-                viewport.yMax += 48;
-            }
-            foreach (KeyValuePair<string, RecipeRow> kv in _recipeRows)
-            {
-                if (_recipeMatch != null && !_recipeMatch.Contains(kv.Key))
-                {
-                    UiKit.Show(kv.Value.Button, false);
-                    continue;
-                }
-                RecipeDefinition r = Gc.Session.Content.Recipe(kv.Key);
-                CraftCheck c = Gc.Session.CheckRecipe(kv.Key);
-                bool show = !_onlyCraftable.value || c.CanCraft || kv.Key == _recipe;
-                UiKit.Show(kv.Value.Button, show);
-                if (!show) continue;
-                kv.Value.EnsureIcon(items, viewport);
-                string where = r.IsHandRecipe ? "By hand" : CraftingRules.StationName(r.Station);
-                bool selected = kv.Key == _recipe;
-                if (c.Locked) kv.Value.Set("Locked", "bad", selected, false);
-                else if (c.CanCraft) kv.Value.Set(where, "good", selected, true);
-                else if (c.StationMissing) kv.Value.Set("Needs " + where, "warn", selected, false);
-                else kv.Value.Set(where, null, selected, false);
-            }
-            if (_recipe != null)
-            {
-                RecipeDefinition r = Gc.Session.Content.Recipe(_recipe);
-                CraftCheck c = Gc.Session.CheckRecipe(_recipe);
-                if (_recipeShown != _recipe)
-                {
-                    // Rebuild the ingredient chips only when another recipe is picked; counts update below.
-                    _recipeShown = _recipe;
-                    UiKit.SetIcon(_recipeIcon, OutputOf(r, items));
-                    _recipeName.text = r.Name;
-                    string outs = string.Join(", ", r.Outputs.Select(a => $"{a.Quantity} × {Name(a.ItemId)}"));
-                    _recipeMeta.text = $"Makes {outs} · {r.Duration:0.#} s · {(r.IsHandRecipe ? "by hand" : "at a " + CraftingRules.StationName(r.Station))}";
-                    _ingredients.Clear();
-                    _ingredientChips.Clear();
-                    for (int k = 0; k < r.Inputs.Count; k++) _ingredientChips.Add(_ingredients.Put(new ItemChip("icon-32")));
-                }
-                for (int i = 0; i < r.Inputs.Count && i < _ingredientChips.Count; i++)
-                {
-                    ItemAmount a = r.Inputs[i];
-                    int have = inv.Available(a.ItemId);
-                    _ingredientChips[i].Set(Def(a.ItemId), $"{Name(a.ItemId)} {Mathf.Min(have, a.Quantity)}/{a.Quantity}", have >= a.Quantity ? "good" : "bad");
-                }
-                // The tools it needs, found (in the backpack or a crate within reach) or missing.
-                if (r.NeedsTools)
-                {
-                    var parts = new List<string>();
-                    foreach (string req in r.Tools) parts.Add(ToolActions.Describe(req) + (c.MissingTools.Contains(req) ? " (missing)" : ""));
-                    _recipeTools.text = "Tools: " + string.Join(" · ", parts);
-                    UiKit.SetTone(_recipeTools, c.MissingTools.Count > 0 ? "bad" : "good");
-                }
-                else _recipeTools.text = "";
-                _recipeStatus.text = c.CanCraft ? "Ready to craft." : c.Reason;
-                UiKit.SetTone(_recipeStatus, c.CanCraft ? "good" : "bad");
-                UiKit.SetClass(_craftButton, "btn--disabled", !c.CanCraft);
-            }
-            List<CraftJob> jobs = Gc.Session.Player.Crafting.Jobs;
-            if (jobs.Count != _queueCount)
-            {
-                _queueCount = jobs.Count;
-                _queue.Clear();
-                for (int i = 0; i < jobs.Count; i++)
-                {
-                    int idx = i;
-                    RecipeDefinition r = Gc.Session.Content.Recipe(jobs[i].RecipeId);
-                    var row = _queue.Put(UiKit.Div("row", "queue-row"));
-                    if (r != null) row.Add(UiKit.ItemIcon(OutputOf(r, items), "icon-28"));
-                    row.Add(UiKit.Text(r?.Name ?? jobs[i].RecipeId, "grow", "queue-name"));
-                    row.Add(UiKit.Btn("Cancel", () => { Report(Gc.Session.CancelCraft(idx)); _queueCount = -1; }, "btn--small"));
-                }
-                if (jobs.Count == 0) _queue.Add(UiKit.Text("Nothing queued.", "muted"));
-            }
-        }
     }
 
     /// <summary>Two-pane transfer between a container (storage, loot, drop) and the backpack.</summary>
@@ -904,13 +744,12 @@ namespace Afterfall.Presentation.UI
     {
         private readonly EntityId _inventoryId;
         private readonly ItemSlot[] _containerSlots, _bagSlots;
-        private readonly Label _status;
-        private readonly System.Action _onTake;
+        private readonly Button _look;
+        private readonly LootPane _hands;
 
         public ContainerWindow(UiManager ui, GameController gc, EntityId inventoryId, string title, System.Action onTake = null) : base(ui, gc, title)
         {
             _inventoryId = inventoryId;
-            _onTake = onTake;
             Inventory inv = gc.Session.World.FindInventory(inventoryId);
             Root.Add(UiKit.Text("Click a stack to move it to the other side (shift-click moves half).", "muted"));
             var body = Root.Put(UiKit.Div("row"));
@@ -920,6 +759,7 @@ namespace Afterfall.Presentation.UI
             var head = left.Put(UiKit.Div("row"));
             head.Add(UiKit.Text(title, "subtitle"));
             head.Add(UiKit.Btn("Take all", TakeAll, "btn--small", "btn--primary"));
+            _look = head.Put(UiKit.Btn("Look through it", () => Report(Gc.Session.OpenStore(_inventoryId)), "btn--small"));
             if (gc.Session.World.Structures.TryGetValue(gc.Session.World.OwnerOf(inventoryId), out Structure piece)
                 && Afterfall.Services.GameSession.CanSlide(piece))
             {
@@ -934,7 +774,7 @@ namespace Afterfall.Presentation.UI
             right.style.width = 600;
             right.Add(UiKit.Text("Backpack", "subtitle"));
             _bagSlots = Grid(right, PlayerState.BackpackSlots, PlayerState.HotbarSize, (s, e) => Move(Gc.Session.Player.Inventory.Id, _inventoryId, s.Index, e.shiftKey));
-            _status = Root.Put(UiKit.Text("", "muted"));
+            _hands = new LootPane(gc, Root, onTake);
         }
 
         internal static OpResult Slide(GameController gc, EntityId inventory, int direction)
@@ -966,23 +806,14 @@ namespace Afterfall.Presentation.UI
 
         private void Move(EntityId from, EntityId to, int slot, bool half)
         {
-            Inventory src = Gc.Session.World.FindInventory(from);
-            if (src == null) return;
-            ItemStack st = src.GetSlot(slot);
-            if (st.IsEmpty) return;
-            OpResult r = Gc.Session.Transfer(from, slot, to, half ? Mathf.Max(1, st.Quantity / 2) : st.Quantity);
-            if (!r.Ok || !string.IsNullOrEmpty(r.Message)) Report(r);
-            if (r.Ok && from == _inventoryId) _onTake?.Invoke();
+            Report(_hands.Move(from, slot, to, half));
             Refresh();
         }
 
         /// <summary>Takes everything that fits into the backpack (the "Take all" button).</summary>
-        public void TakeAll()
-        {
-            OpResult r = Gc.Session.TakeAll(_inventoryId);
-            Report(r);
-            if (r.Ok) _onTake?.Invoke();
-        }
+        public void TakeAll() => Report(_hands.TakeAll(_inventoryId));
+
+        public override void OnClose() => _hands.Close();
 
         public override void Refresh()
         {
@@ -992,9 +823,14 @@ namespace Afterfall.Presentation.UI
                 Ui.CloseWindow();
                 return;
             }
-            Fill(_containerSlots, inv, Gc.Session.Content.Items);
+            bool unknown = Gc.Session.Unsearched(_inventoryId);
+            UiKit.Show(_look, unknown && !Gc.Session.Looting.Busy);
+            if (unknown) foreach (ItemSlot s in _containerSlots) s.Set(ItemStack.Empty, Gc.Session.Content.Items);
+            else Fill(_containerSlots, inv, Gc.Session.Content.Items);
             Fill(_bagSlots, Gc.Session.Player.Inventory, Gc.Session.Content.Items);
-            _status.text = $"Backpack {Gc.Session.CarriedWeight:0.0}/{Gc.Session.CarryMax:0} kg";
+            _hands.Mark(_containerSlots, _inventoryId);
+            _hands.Mark(_bagSlots, Gc.Session.Player.Inventory.Id);
+            _hands.Refresh();
         }
     }
 

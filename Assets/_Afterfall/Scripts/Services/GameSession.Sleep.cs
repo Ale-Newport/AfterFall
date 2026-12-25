@@ -148,6 +148,7 @@ namespace Afterfall.Services
             Player.Activity = SleepingActivity;
             // Whoever sleeps in a bed wakes up in it after a death as well.
             if (spot.Bed.IsValid) Player.SpawnStructureId = spot.Bed;
+            Rested();
             return OpResult.Success($"You fall asleep on the {SleepRules.Name(spot.Place)}.");
         }
 
@@ -157,6 +158,7 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             if (!Player.InVehicle && spot.Place != SleepPlace.Floor && Vec3.Distance(spot.Position, Player.Position) > InteractRange + 1f) return OpResult.Fail("too_far", "Move closer.");
             OpResult r = SitDown(spot.Place == SleepPlace.Bed || spot.Place == SleepPlace.Tent || spot.Place == SleepPlace.Bedroll ? 55f : spot.Place == SleepPlace.Floor ? 15f : 25f, 3f, 0f, "You sit down and catch your breath.");
+            if (r.Ok) Rested();
             if (r.Ok && spot.Bed.IsValid) Player.SpawnStructureId = spot.Bed;
             return r;
         }
@@ -241,7 +243,7 @@ namespace Afterfall.Services
             for (int i = 0; i < events.Count; i++)
             {
                 NoiseEvent e = events[i];
-                if (e.Source != "gunshot" && e.Source != "car horn" && e.Source != "device") continue;
+                if (e.Source != "gunshot" && e.Source != "car horn" && e.Source != "device" && e.Source != "alarm") continue;
                 if (Vec3.Distance(e.Position, Player.Position) <= e.Radius * 0.6f) return true;
             }
             return false;

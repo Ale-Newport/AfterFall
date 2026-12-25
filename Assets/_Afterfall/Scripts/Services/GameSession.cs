@@ -10,6 +10,7 @@ using Afterfall.Domain.Events;
 using Afterfall.Domain.Industry;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Power;
+using Afterfall.Domain.Progress;
 using Afterfall.Domain.Survival;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.Threats;
@@ -295,6 +296,8 @@ namespace Afterfall.Services
             if (Player.Inventory.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
             if (WoundRules.IsFirstAid(def)) ApplyTreatment(def.Consumable);
             else SurvivalRules.Apply(Player.Vitals, def.Consumable);
+            if (def.Consumable.Thirst > 0f) Did(Deeds.Drink);
+            if (def.Consumable.Hunger > 0f) Did(Deeds.Eat);
             string felt = Medicate(def);
             if (!string.IsNullOrEmpty(def.Consumable.Returns))
                 GiveToPlayerOrDrop(new ItemAmount(def.Consumable.Returns, 1), "Dropped items");
@@ -399,7 +402,9 @@ namespace Afterfall.Services
 
         public OpResult DrinkFromWater()
         {
-            return DrinkOpenWater();
+            OpResult r = DrinkOpenWater();
+            if (r.Ok) Did(Deeds.Drink);
+            return r;
         }
 
         // ================================================================== gathering & combat
@@ -481,6 +486,7 @@ namespace Afterfall.Services
             Events.Publish(new PlayerDamaged(amount, source, from));
             // Getting hurt puts the book down.
             if (Player.Reading != null) ReadingRules.Stop(Player);
+            if (amount >= 1f) StopLooting("You are hurt and let go of it.");
             if (SurvivalRules.Damage(Player.Vitals, amount)) HandleDeath(source);
         }
 
@@ -492,6 +498,7 @@ namespace Afterfall.Services
         {
             if (_deathHandled) return;
             _deathHandled = true;
+            StopLooting();
             PlayerState p = Player;
             var stacks = new List<ItemStack>();
             for (int i = 0; i < p.Inventory.SlotCount; i++)
@@ -548,35 +555,24 @@ namespace Afterfall.Services
 
         public HashSet<string> StationsInRange()
         {
-            var set = new HashSet<string>(StringComparer.Ordinal);
-            if (_benchUntil > Now && InFittingRange(_benchPosition)) set.Add("workbench");
-            foreach (Structure s in World.Structures.Values)
-            {
-                if (!s.IsComplete) continue;
-                BuildingDefinition def = Content.Building(s.DefId);
-                if (def == null || string.IsNullOrEmpty(def.CraftingStation)) continue;
-                // A fire is a cooking station only while it burns.
-                if (s.Heater != null && !s.Heater.Lit) continue;
-                // A cooker is one only while it has power (it draws it while the survivor stands at it).
-                if (def.Cooker != null && (s.Power == null || !s.Power.Powered)) continue;
-                if (Vec3.Distance(s.Position, Player.Position) <= StationRange) set.Add(def.CraftingStation);
-            }
-            return set;
+            var here = new CraftContext();
+            LookRound(here);
+            return here.Stations;
         }
 
         public CraftCheck CheckRecipe(string recipeId)
         {
-            RecipeDefinition r = Content.Recipe(recipeId);
-            return r == null ? new CraftCheck { Reason = "Unknown recipe" } : CraftingRules.Check(r, Player.Inventory, World.Tech, StationsInRange(), Tech, ToolSources());
+            var here = new CraftContext();
+            LookRound(here);
+            return CheckRecipe(recipeId, here);
         }
 
         /// <summary>Where a recipe's tools are looked for: the backpack first, then storage within <see cref="StationRange"/>.</summary>
         public List<Inventory> ToolSources()
         {
-            var list = new List<Inventory> { Player.Inventory };
-            foreach (Structure s in World.Structures.Values)
-                if (s.IsComplete && s.Storage != null && Vec3.Distance(s.Position, Player.Position) <= StationRange) list.Add(s.Storage);
-            return list;
+            var here = new CraftContext();
+            LookRound(here);
+            return here.Tools;
         }
 
         /// <summary>Whether the rod or net in <paramref name="slot"/> can be cast here and now, and why not.</summary>
@@ -630,7 +626,9 @@ namespace Afterfall.Services
             if (Player.Vitals.IsDead) return OpResult.Fail("dead", DeadReason);
             RecipeDefinition r = Content.Recipe(recipeId);
             if (r == null) return OpResult.Fail("unknown", "Unknown recipe.");
-            return Player.Crafting.Enqueue(r, Player.Inventory, World.Tech, StationsInRange(), Tech, ToolSources(), ModifierFor(Mod.CraftSpeed, SkillRules.ForRecipe(r.Category)));
+            var here = new CraftContext();
+            LookRound(here);
+            return Player.Crafting.Enqueue(r, Player.Inventory, World.Tech, here.Stations, Tech, here.Tools, ModifierFor(Mod.CraftSpeed, SkillRules.ForRecipe(r.Category)));
         }
 
         public OpResult CancelCraft(int index) => Player.Crafting.Cancel(index, Player.Inventory, Content.Recipes);
@@ -741,6 +739,7 @@ namespace Afterfall.Services
                 return OpResult.Fail("not_bed", "That is not a finished bed.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + 1f) return OpResult.Fail("too_far", "Move closer.");
             Player.SpawnStructureId = s.Id;
+            Rested();
             return OpResult.Success("Respawn point set. You will wake up here.");
         }
 
@@ -930,7 +929,10 @@ namespace Afterfall.Services
 
         public void MarkSearched(EntityId inventoryId)
         {
-            if (World.Structures.TryGetValue(World.OwnerOf(inventoryId), out Structure s)) s.Searched = true;
+            if (Unsearched(inventoryId)) Did(Deeds.Search);
+            if (World.FittedStores.TryGetValue(World.OwnerOf(inventoryId), out FittedStore fitted)) fitted.Unsearched = false;
+            if (!World.Structures.TryGetValue(World.OwnerOf(inventoryId), out Structure s)) return;
+            s.Searched = true;
         }
 
         public bool IsMachineOutput(EntityId inventoryId)

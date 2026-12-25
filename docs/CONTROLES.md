@@ -35,6 +35,12 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Barra rápida | 1 – 8 | Cruceta izquierda / derecha | Equipa el objeto de la ranura | No |
 | Soltar objeto | Q | LB + cruceta abajo | | No |
 | Demoler / romper ventanilla | X (mantener) | LB + B (mantener) | Quita una estructura tuya; en un vehículo cerrado, rompe una ventanilla (hace ruido) | No |
+| Desmontar muebles | X (mantener) | LB + B (mantener) | Ante un mueble de madera, con un martillo, una palanca o un hacha en la mochila: tablas y clavos, y lo que hubiera dentro queda en el suelo | No |
+| Forzar una puerta cerrada | X (mantener) | LB + B (mantener) | Con una palanca, la abre haciendo cuña; sin ella, un golpe de hombro cada segundo más o menos (ruidoso, cansa y rara vez funciona). El botón izquierdo con un hacha o una maza derriba la puerta. La cerradura queda rota para siempre y puede saltar una alarma | No |
+| Quitar las tablas de una puerta | X (mantener) | LB + B (mantener) | Con una palanca o un martillo; la mitad de las tablas se aprovechan | No |
+| Tapiar una puerta | F (mantener) | Cruceta abajo (mantener) | Ante cualquier puerta cerrada, con un martillo, una tabla y clavos; hasta cuatro tablas | No |
+| Silenciar una alarma | E (mantener) | X (mantener) | En su panel, junto a la puerta; sin ruido con un destornillador, con ruido con algo pesado | No |
+| Todo lo que está al alcance | G | LB + X | Una sola ventana con todos los contenedores de alrededor y lo que hay en el suelo; G otra vez la cierra | No |
 | Girar plano / ventana del vehículo / recargar | R | RB | Gira mientras colocas; junto a un vehículo abre su ventana; con un arma de fuego en la mano, recarga (el cargador más lleno o cartuchos sueltos) o desencasquilla | No |
 | Luz que llevas | L | Cruceta arriba | Enciende y apaga una linterna, un farol o una vela (primero apaga la que está encendida); una luz de llama se enciende con cerillas o un mechero | No |
 | Segunda acción de una parte del vehículo | F | Cruceta abajo | Cerrar una puerta, subir la compuerta, sacar combustible a un bidón | No |
@@ -65,7 +71,9 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Moverse entre controles, elegir | Flechas, Intro | Stick izquierdo o cruceta, A | Un marco muestra el control activo; los deslizadores se mueven hacia los lados y el stick derecho desplaza la lista | No |
 | Usar o equipar / dividir un montón | Clic derecho / Mayús + clic | X / RB | Sobre una ranura de la mochila | No |
 | Ayuda y controles | F1 | LB + Start | | No |
-| Mochila y fabricación | I | Y | También muestra cómo te encuentras y permite dormir donde estás | No |
+| Mochila y fabricación | I | Y | También muestra cómo te encuentras y permite dormir donde estás. Clic derecho en una receta para dejarla arriba; "Recipes with this" en un objeto muestra para qué sirve | No |
+| Diario | J | LB + View | Qué hacer ahora y qué enseña; la línea sobre las constantes vitales se puede quitar aquí o en Ajustes | No |
+| Mover una pila en la ventana de un contenedor | Clic izquierdo | A (RB mueve la mitad) | Con Mayús, la mitad. Si saquear lleva tiempo, la pila espera su turno; otro clic la deja donde está. Alejarse, recibir daño o cerrar la ventana lo detiene, y no se pierde nada | No |
 | Personaje | K | LB + Y | Quién eres, habilidades y lo que cambian, rasgos, heridas y el efecto de todo junto; también desde la mochila | No |
 | Menú de construcción | B | LB + A | | No |
 | Vista estratégica | Tab | LB + RB | W A S D desplazar, Q / E girar, rueda zoom, clic izquierdo seleccionar, clic derecho ordenar, arrastrar con el botón central, Mayús desplazamiento rápido, R girar plano | No |

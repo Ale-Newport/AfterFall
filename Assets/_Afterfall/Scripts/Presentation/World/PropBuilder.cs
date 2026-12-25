@@ -44,7 +44,10 @@ namespace Afterfall.Presentation
                 case "pylon": Pylon(t, s); break;
                 case "cliff": Cliff(t, s, p.Variant * 13 + place % 7); break;
                 case "silo": Silo(t, s); break;
-                case "apartment": PlanBuilder.Build(t, Afterfall.Domain.World.BuildingPlans.Get(p.PlanId)); break;
+                case "apartment":
+                    PlanBuilder.Build(t, Afterfall.Domain.World.BuildingPlans.Get(p.PlanId));
+                    RefittablePlan.Attach(go, Afterfall.Domain.World.BuildingPlans.Get(p.PlanId));
+                    break;
                 case "power_pole_old": OldPole(t, s, place % 4); break;
                 case "bridge": Bridge(t, s); break;
                 case "interchange": Interchange(t, p.Variant); break;

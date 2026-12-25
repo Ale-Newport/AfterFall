@@ -48,6 +48,8 @@ namespace Afterfall.Services
             to = Math.Min(plan.Floors - 1, to);
             var seeds = new List<FixtureSeed>();
             var floors = new List<string>();
+            Dictionary<string, string> locks = null, spares = null;
+            if (from == 0 && World.Settings.LockedHouses && World.Settings.IsCoast()) locks = FrontDoors.LocksOf(plan, World.Seed, out spares);
             for (int f = from; f <= to; f++)
             {
                 string key = FloorKey(plan.Id, f);
@@ -63,6 +65,12 @@ namespace Afterfall.Services
                     };
                     seed.KeysInside.AddRange(fx.KeysInside);
                     seed.ItemsInside.AddRange(fx.ItemsInside);
+                    if (locks != null && locks.TryGetValue(fx.Key, out string address))
+                    {
+                        seed.LockId = address;
+                        seed.Locked = true;
+                    }
+                    if (spares != null && spares.TryGetValue(fx.Key, out string spare)) seed.KeysInside.Add(spare);
                     seeds.Add(seed);
                 }
             }
