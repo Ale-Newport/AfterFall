@@ -1159,7 +1159,7 @@ namespace Afterfall.Presentation
             float hx = sx * 0.5f, hz = sz * 0.5f;
             Color paint = Paint(color);
             k.Span(S.Paint, new Vector3(-hx, 0f, -hz + 0.02f), new Vector3(hx, 0.12f, hz - 0.02f), Scale(paint, 0.55f), 0.005f);
-            k.Span(S.Paint, new Vector3(-hx + 0.02f, 0.12f, -hz), new Vector3(hx - 0.02f, sy - 0.03f, -hz + 0.025f), Scale(paint, 0.9f), 0.004f);
+            ShelfBack(k, hx, sy, hz, paint);
             foreach (float xs in new[] { -1f, 1f })
                 k.Span(S.Paint, new Vector3(xs * (hx - 0.02f), 0f, -hz), new Vector3(xs * hx, sy, hz), paint, 0.005f);
             k.Span(S.Paint, new Vector3(-hx, sy - 0.03f, -hz), new Vector3(hx, sy, hz), paint, 0.006f);
@@ -1227,6 +1227,34 @@ namespace Afterfall.Presentation
                         }
                     }
                 }
+            }
+        }
+
+        /// <summary>
+        /// The back of a store shelf, which stands free in the aisle: a grooved panel set in between posts and rails, with
+        /// hooks and the few packets left on them.
+        /// </summary>
+        private static void ShelfBack(StructureKit k, float hx, float sy, float hz, Color paint)
+        {
+            float face = -hz + 0.055f, low = 0.12f, high = sy - 0.03f;
+            Color board = Paint(0.66f, 0.6f, 0.49f), groove = Scale(board, 0.3f);
+            k.Span(S.Paint, new Vector3(-hx + 0.02f, low, face), new Vector3(hx - 0.02f, high, face + 0.025f), board);
+            foreach (float x in new[] { -hx + 0.045f, 0f, hx - 0.045f })
+                k.Span(S.Paint, new Vector3(x - 0.025f, low, -hz + 0.005f), new Vector3(x + 0.025f, high, face), Scale(paint, 0.8f), 0.004f);
+            foreach (float y in new[] { low + 0.03f, high - 0.04f })
+                k.Span(S.Paint, new Vector3(-hx + 0.02f, y - 0.03f, -hz + 0.012f), new Vector3(hx - 0.02f, y + 0.03f, face), Scale(paint, 0.7f), 0.004f);
+            int rows = Mathf.FloorToInt((high - low - 0.2f) / 0.13f);
+            for (int i = 1; i <= rows; i++)
+                k.Span(S.Paint, new Vector3(-hx + 0.07f, low + 0.08f + i * 0.13f, face - 0.002f), new Vector3(hx - 0.07f, low + 0.092f + i * 0.13f, face), groove);
+            if (!k.Detail) return;
+            Color[] packets = { Paint(0.7f, 0.2f, 0.14f), Paint(0.2f, 0.36f, 0.5f), Paint(0.78f, 0.62f, 0.24f), Paint(0.8f, 0.78f, 0.72f) };
+            for (int i = 0; i < 8; i++)
+            {
+                float x = (i % 4 - 1.5f) * (hx * 0.46f) + (k.Rand(700 + i) - 0.5f) * 0.1f, y = low + (i < 4 ? 0.62f : 1.14f) + 0.004f;
+                k.Span(S.Metal, new Vector3(x - 0.003f, y - 0.003f, -hz + 0.004f), new Vector3(x + 0.003f, y + 0.003f, face), T(0.6f));
+                if (k.Rand(710 + i) < 0.45f) continue;
+                float w = 0.05f + k.Rand(720 + i) * 0.03f, h = 0.13f + k.Rand(730 + i) * 0.08f;
+                k.Box(S.Paint, new Vector3(x, y - h * 0.5f, face - 0.022f), new Vector3(w * 2f, h, 0.022f), packets[(int)(k.Rand(740 + i) * packets.Length) % packets.Length], 0.003f, Quaternion.Euler(0f, 0f, (k.Rand(750 + i) - 0.5f) * 9f));
             }
         }
 
