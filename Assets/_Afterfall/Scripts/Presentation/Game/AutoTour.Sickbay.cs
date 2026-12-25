@@ -12,7 +12,7 @@ namespace Afterfall.Presentation
 {
     /// <summary>
     /// The scripted tour's sickbay scene, after the amusements: a folding cot, a drip stand and a medical scale set down by
-    /// the settlement's crate. The cot is a bed ("[E] Folding Camp Cot: rest — set respawn point") the survivor rests on,
+    /// the settlement's crate. The cot is a bed ("[E] Folding Camp Cot: rest or sleep") the survivor rests on,
     /// and the colonist counts a sickbay with proper equipment. The respawn point is put back and the pieces packed up.
     /// </summary>
     public sealed partial class AutoTour

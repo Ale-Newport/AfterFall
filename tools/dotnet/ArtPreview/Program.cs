@@ -37,7 +37,7 @@ internal static class Program
     {
         if (args.Length < 2)
         {
-            Console.Error.WriteLine("usage: ArtPreview <textures|icons|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
+            Console.Error.WriteLine("usage: ArtPreview <textures|icons|conditions|items|catalog|map|survey|census|diversity|furniture|plan-cost|atlas|hillside|streets|all> <outdir> [filter | seed] [revision or world version] [furniture scope: sample|centres|full|other|region]");
             return 2;
         }
         string mode = args[0], outDir = Path.GetFullPath(args[1]);
@@ -48,6 +48,7 @@ internal static class Program
         if (mode == "plan-cost") return PlanCost.Write(outDir);
         if (mode == "textures" || mode == "all") Textures(outDir, filter);
         if (mode == "icons" || mode == "all") Icons(outDir, filter);
+        if (mode == "conditions" || mode == "all") ConditionGlyphs(outDir);
         if (mode == "map" || mode == "all") Map(outDir, filter, args.Length > 3 ? args[3] : null);
         if (mode == "items" || mode == "all") ItemModels(outDir, filter);
         if (mode == "furniture" || mode == "survey" || mode == "census" || mode == "diversity" || mode == "atlas")
@@ -152,6 +153,18 @@ internal static class Program
             Console.WriteLine($"{id,-22} {(ItemIconArt.HasDrawing(id) ? "drawing" : "category symbol (" + category + ")")}");
         }
         Sheet(Path.Combine(outDir, "icons_sheet.png"), list);
+    }
+
+    /// <summary>The survivor's condition icons (ConditionIcons).</summary>
+    private static void ConditionGlyphs(string outDir)
+    {
+        var list = new List<(string id, IconCanvas icon)>();
+        for (int i = 0; i < Afterfall.Domain.Survival.ConditionIcons.Count; i++)
+        {
+            string glyph = Afterfall.Domain.Survival.ConditionIcons.Glyph((Afterfall.Domain.Survival.ConditionIcon)i);
+            list.Add((glyph, ItemIconArt.RenderGlyph(glyph, 128)));
+        }
+        Sheet(Path.Combine(outDir, "condition_sheet.png"), list);
     }
 
     /// <summary>All icons on slot-coloured tiles: a row of 128 px tiles, then the same icons at 56 px.</summary>
