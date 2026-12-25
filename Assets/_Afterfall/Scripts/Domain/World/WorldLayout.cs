@@ -299,13 +299,24 @@ namespace Afterfall.Domain.World
             return new Vec3(Origin.X + o.X, Origin.Y + Plan.FloorY(floor), Origin.Z + o.Z);
         }
 
-        /// <summary>Plan-frame position and floor of a world point, or false when it is outside the building.</summary>
-        public bool ToPlan(Vec3 p, out float x, out float z, out int floor)
+        /// <summary>
+        /// Plan-frame position and floor of somebody's feet or a thing on the floor, or false when it is outside the building.
+        /// Feet may be a step below their floor; for a point in the air see <see cref="ToStorey"/>.
+        /// </summary>
+        public bool ToPlan(Vec3 p, out float x, out float z, out int floor) => ToPlan(p, 0.6f, out x, out z, out floor);
+
+        /// <summary>
+        /// The same for a point in the air, such as an eye close under the ceiling: a storey reaches from its floor to the next one,
+        /// as the shaders count it (AfterfallRoomMaps).
+        /// </summary>
+        public bool ToStorey(Vec3 p, out float x, out float z, out int floor) => ToPlan(p, 0f, out x, out z, out floor);
+
+        private bool ToPlan(Vec3 p, float below, out float x, out float z, out int floor)
         {
             Vec3 local = WorldGenerator.Rotate(new Vec3(p.X - Origin.X, 0f, p.Z - Origin.Z), -Yaw);
             x = local.X;
             z = local.Z;
-            floor = (int)Math.Floor((p.Y - Origin.Y - Plan.GroundFloorY + 0.6f) / Plan.FloorHeight);
+            floor = (int)Math.Floor((p.Y - Origin.Y - Plan.GroundFloorY + below) / Plan.FloorHeight);
             return Math.Abs(x) <= Plan.Width * 0.5f && Math.Abs(z) <= Plan.Depth * 0.5f && floor >= 0 && floor < Plan.Floors;
         }
     }

@@ -234,7 +234,7 @@ namespace Afterfall.Presentation
             Vec3 place = at.ToSim();
             foreach (House h in Held)
             {
-                if (h.Placed == null || !h.Placed.ToPlan(place, out float x, out float z, out int floor)) continue;
+                if (h.Placed == null || !h.Placed.ToStorey(place, out float x, out float z, out int floor)) continue;
                 Storey s = h.Storeys[floor % Storeys];
                 if (!s.Shown || s.Floor != floor) return false;
                 float day = s.Day.At(x, z, out float dx, out float dz), lamps = 0f, lx = 0f, lz = 0f, warmth = 0f;
