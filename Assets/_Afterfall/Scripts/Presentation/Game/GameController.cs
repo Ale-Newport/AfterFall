@@ -497,13 +497,15 @@ namespace Afterfall.Presentation
         private void HandleGlobalInput()
         {
             GameInput i = Input;
+            if (i.Listening) return;
             // Words typed into a field are not commands; Esc leaves the field first.
             if (Ui.Typing)
             {
                 if (i.Pause.WasPressedThisFrame()) Ui.StopTyping();
                 return;
             }
-            if (i.Pause.WasPressedThisFrame())
+            if (i.Back.WasPressedThisFrame()) StepBack();
+            if (i.Pause.WasPressedThisFrame() && !Ui.ListOpen)
             {
                 if (Ui.Asking) Ui.CancelQuestion();
                 else if (Build.IsPlacing) Build.Cancel();
@@ -549,6 +551,7 @@ namespace Afterfall.Presentation
             if (!GameplayInputActive) return;
             for (int h = 0; h < i.Hotbar.Length; h++)
                 if (i.Hotbar[h].WasPressedThisFrame()) Session.SelectHotbar(h);
+            if (i.HotbarStep != 0 && Player.Vehicle == null) Session.SelectHotbar((Session.Player.SelectedHotbar + i.HotbarStep + i.Hotbar.Length) % i.Hotbar.Length);
             if (i.Drop.WasPressedThisFrame())
             {
                 OpResult r = Session.DropFromSlot(Session.Player.SelectedHotbar, 1);
@@ -558,7 +561,8 @@ namespace Afterfall.Presentation
 
         private void UpdateInputMaps()
         {
-            Input.SetMode(GameplayInputActive || PlacementInputActive, TacticalInputActive);
+            // Never both: the same keys move the survivor and the strategic camera, and only one of them would get each press.
+            Input.SetMode(GameplayInputActive, TacticalInputActive);
         }
 
         private void UpdateCursor()
@@ -566,7 +570,8 @@ namespace Afterfall.Presentation
             bool free = Ui.AnyWindowOpen || CameraRig.TacticalActive || IsDead;
             CursorLockMode mode = free ? CursorLockMode.None : CursorLockMode.Locked;
             if (Cursor.lockState != mode) Cursor.lockState = mode;
-            if (Cursor.visible != free) Cursor.visible = free;
+            bool shown = free && !Input.UsingPad;
+            if (Cursor.visible != shown) Cursor.visible = shown;
         }
 
         private static bool IsPausingWindow(IWindow w) => w is PauseWindow || w is SettingsWindow || w is HelpWindow || w is LoadWindow;
@@ -1303,7 +1308,7 @@ namespace Afterfall.Presentation
                 return;
             }
             GameInput i = Input;
-            Vector2 move = i.Move.ReadValue<Vector2>();
+            Vector2 move = i.Drive();
             v.Throttle = move.y;
             v.Steer = move.x;
             v.Handbrake = i.Jump.IsPressed();
@@ -1349,7 +1354,7 @@ namespace Afterfall.Presentation
                 else
                 {
                     _hotwire += Time.deltaTime;
-                    CurrentPrompt = $"Hotwiring under the dashboard… {Mathf.Clamp01(_hotwire / v.Def.HotwireSeconds) * 100f:0}% (keep holding F; about {chance * 100f:0}% to work)";
+                    CurrentPrompt = $"Hotwiring under the dashboard… {Mathf.Clamp01(_hotwire / v.Def.HotwireSeconds) * 100f:0}% (keep holding [F]; about {chance * 100f:0}% to work)";
                     if (_hotwire >= v.Def.HotwireSeconds)
                     {
                         _hotwire = -1f;

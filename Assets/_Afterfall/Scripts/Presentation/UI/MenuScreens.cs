@@ -4,7 +4,6 @@ using Afterfall.Domain.Events;
 using Afterfall.Domain.World;
 using Afterfall.Persistence;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.UIElements;
 
 namespace Afterfall.Presentation.UI
@@ -253,28 +252,13 @@ namespace Afterfall.Presentation.UI
             _ui.App.ApplySettings();
         }
 
-        private void BuildBindings()
-        {
-            _bindings.Clear();
-            foreach ((string label, InputAction action, int index) in _ui.App.Input.Rebindables())
-            {
-                var row = _bindings.Put(UiKit.Div("list-item"));
-                row.Add(UiKit.Text(label, "grow"));
-                Label key = row.Put(UiKit.Text(GameInput.Display(action, index)));
-                key.style.width = 160;
-                InputAction a = action;
-                int i = index;
-                row.Add(UiKit.Btn("Rebind", () =>
-                {
-                    key.text = "press a key…";
-                    _ui.App.Input.StartRebind(a, i, () => key.text = GameInput.Display(a, i));
-                }, "btn--small"));
-            }
-        }
-
         public VisualElement Root { get; }
         public void Refresh() { }
-        public void OnClose() => _ui.App.Settings.Save();
+        public void OnClose()
+        {
+            _ui.App.Input.StopListening();
+            _ui.App.Settings.Save();
+        }
     }
 
     public sealed class HelpWindow : IWindow
@@ -294,18 +278,18 @@ namespace Afterfall.Presentation.UI
             keys.horizontalScrollerVisibility = ScrollerVisibility.Hidden;
             keys.Add(ControlsReference.Build(ui.App.Input));
             Label guide = cols.Put(UiKit.Text(
-                "Getting started\n" +
+                ui.App.Input.Hint("Getting started\n" +
                 "1. Loot the supply crate at your camp. Gather fiber, branches and stones by hand.\n" +
-                "2. Craft rope and a stone axe (I). Equip it and chop trees.\n" +
-                "3. Build a workbench (B), saw planks, then foundations, walls and a crate.\n" +
+                "2. Craft rope and a stone axe [I]. Equip it and chop trees.\n" +
+                "3. Build a workbench [B], saw planks, then foundations, walls and a crate.\n" +
                 "4. Find iron ore at the Old Quarry (north) — needs a pickaxe — to unlock furnaces.\n" +
                 "5. Smelt ingots. Recover the generator schematic at the Ridge Substation (dangerous).\n" +
                 "6. Build a generator and a Machine Workshop next to it; fuel with cans from the gas station or charcoal.\n" +
                 "7. Machine gears to unlock the electric water pump — clean water forever.\n" +
                 "Noise and light attract the infected. Night is dangerous. Machines explain why they stop.\n\n" +
-                "Vehicles: aim at a part. E opens a door, gets in through the driver's door, opens the glovebox through the passenger's, " +
-                "lifts the trunk lid or the hood; F closes it again. Fuel: E at a gas station pump fills a vehicle or a jerrycan; " +
-                "E at the filler pours a jerrycan in, F siphons. Burnt-out wrecks are scrap: hold E to salvage them.", "wrap", "grow"));
+                "Vehicles: aim at a part. [E] opens a door, gets in through the driver's door, opens the glovebox through the passenger's, " +
+                "lifts the trunk lid or the hood; [F] closes it again. Fuel: [E] at a gas station pump fills a vehicle or a jerrycan; " +
+                "[E] at the filler pours a jerrycan in, [F] siphons. Burnt-out wrecks are scrap: [Hold E] to salvage them."), "wrap", "grow"));
             guide.style.whiteSpace = WhiteSpace.Normal;
             guide.style.flexShrink = 1;
             guide.style.minWidth = 0;

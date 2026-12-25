@@ -15,7 +15,7 @@ namespace Afterfall.Presentation.UI
         /// True while the keyboard writes into a text or number field, and in the frame the field is left
         /// (the same Esc must not also close the window).
         /// </summary>
-        public bool Typing => _typedLastFrame || FocusedField() != null;
+        public bool Typing => _typedLastFrame || (!UsingPad && FocusedField() != null);
 
         public void StopTyping() => FocusedField()?.Blur();
 
@@ -26,7 +26,12 @@ namespace Afterfall.Presentation.UI
             return e;
         }
 
-        private void LateUpdate() => _typedLastFrame = FocusedField() != null;
+        private void LateUpdate()
+        {
+            FollowFocus();
+            // The pad only stands on a field; its buttons keep working there.
+            _typedLastFrame = !UsingPad && FocusedField() != null;
+        }
 
         // ------------------------------------------------------------------ questions
 

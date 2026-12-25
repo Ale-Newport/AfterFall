@@ -65,6 +65,7 @@ namespace Afterfall.Presentation.UI
             {
                 var slot = new ItemSlot(i, (i + 1).ToString());
                 slot.AddToClassList("slot--hotbar");
+                slot.focusable = false;
                 slot.Clicked = (s, e) => _gc.Session.SelectHotbar(s.Index);
                 _hotbar[i] = _hotbarRow.Put(slot);
             }
@@ -81,7 +82,7 @@ namespace Afterfall.Presentation.UI
             _placeTitle = _placePanel.Put(UiKit.Text("", "subtitle"));
             _placeCost = _placePanel.Put(UiKit.Div("formula", "cost-row"));
             _placeReasons = _placePanel.Put(UiKit.Text("", "wrap"));
-            _placePanel.Add(UiKit.Text("LMB place · R / wheel rotate · RMB cancel · B change", "muted"));
+            _placeKeys = _placePanel.Put(UiKit.Text("", "muted"));
             foreach (VisualElement e in new VisualElement[] { _vitals, _craftPanel, _placePanel }) e.pickingMode = PickingMode.Ignore;
             BuildAreas();
         }
@@ -125,7 +126,7 @@ namespace Afterfall.Presentation.UI
             UiKit.Show(_hotbarRow, !tactical);
             _gc.Ui.SetToastsBesidePanel(tactical);
             UiKit.Show(_vitals, true);
-            UiKit.Show(_crosshair, !tactical && !windows && !v.IsDead);
+            UiKit.Show(_crosshair, (!tactical || _gc.Input.UsingPad) && !windows && !v.IsDead);
             Minimap.Refresh(!tactical && !v.IsDead);
             Afterfall.Domain.Vehicles.VehicleState car = _gc.Session.Vehicles.Current;
             UiKit.Show(_vehicle, car != null);
@@ -146,12 +147,12 @@ namespace Afterfall.Presentation.UI
             }
 
             string prompt = windows || v.IsDead ? null : _gc.CurrentPrompt;
-            _prompt.text = prompt ?? "";
+            _prompt.text = _gc.Input.Hint(prompt) ?? "";
             UiKit.Show(_prompt, !string.IsNullOrEmpty(prompt));
 
-            if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · WASD · Space/Ctrl · Shift boost · wheel speed · F7 land";
+            if (_gc.Player.Flight.Active) _mode.text = $"FREE FLIGHT · {_gc.Player.Flight.CurrentSpeed:0} m/s (cruise {_gc.Player.Flight.Speed:0}) · {(_gc.Input.UsingPad ? PadFlight : KeyFlight)}";
             else if (_gc.Build.IsPlacing) _mode.text = (tactical ? "STRATEGIC VIEW · " : "") + "BUILD MODE";
-            else if (tactical) _mode.text = "STRATEGIC VIEW — Tab to return · LMB select · WASD pan · Q/E rotate · wheel zoom";
+            else if (tactical) _mode.text = _gc.Input.Hint(_gc.Input.UsingPad ? PadStrategic : KeyStrategic);
             else _mode.text = "";
             UiKit.Show(_mode, _mode.text.Length > 0);
 
@@ -196,6 +197,7 @@ namespace Afterfall.Presentation.UI
             BuildingDefinition def = _gc.Build.Current;
             ItemCatalog items = _gc.Session.Content.Items;
             _placeTitle.text = def.Name;
+            _placeKeys.text = _gc.Input.Hint(_gc.Input.UsingPad ? "[LMB] place · [R] rotate · [RMB] cancel" : "[LMB] place · [R] / wheel rotate · [RMB] cancel · [B] change");
             if (def.Id != _costShown)
             {
                 // One chip per material, built when the blueprint changes and updated every frame.

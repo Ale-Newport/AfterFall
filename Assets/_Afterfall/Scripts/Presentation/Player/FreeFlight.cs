@@ -62,7 +62,8 @@ namespace Afterfall.Presentation
                 transform.position += Vector3.up * 1.7f;
                 _gc.Player.Rig.gameObject.SetActive(false);
                 _gc.CameraRig.SetFlight(true);
-                message = $"Free flight on — WASD, Space/Ctrl up/down, Shift boost, wheel speed ({Speed:0} m/s). F7 to land.";
+                message = _gc.Input.UsingPad ? $"Free flight on ({Speed:0} m/s); the line at the top names the buttons. F7 to land."
+                    : $"Free flight on — WASD, Space/Ctrl up/down, Shift boost, wheel speed ({Speed:0} m/s). F7 to land.";
                 return true;
             }
 
@@ -136,9 +137,10 @@ namespace Afterfall.Presentation
                 Vector2 move = i.Move.ReadValue<Vector2>();
                 float up = (i.Jump.IsPressed() ? 1f : 0f) - (i.Crouch.IsPressed() ? 1f : 0f);
                 input = new Vector3(move.x, up, move.y);
-                boost = i.Sprint.IsPressed();
+                boost = i.Sprinting;
                 float wheel = i.Zoom.ReadValue<float>();
                 if (Mathf.Abs(wheel) > 0.01f) SetSpeed(Speed * (wheel > 0f ? 1.25f : 0.8f));
+                else if (Mathf.Abs(i.PadZoom) > 0.2f) SetSpeed(Speed * Mathf.Pow(4f, i.PadZoom * dt));
             }
             if (input.sqrMagnitude > 1f) input.Normalize();
 

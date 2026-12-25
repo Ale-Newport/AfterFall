@@ -15,7 +15,7 @@ namespace Afterfall.Presentation.UI
     /// pan, wheel to zoom around the cursor; left-click sets the waypoint, right-click places a
     /// named marker. The game keeps running underneath.
     /// </summary>
-    public sealed class WorldMapWindow : IWindow
+    public sealed partial class WorldMapWindow : IWindow
     {
         private const float DragThreshold = 5f;
 
@@ -59,7 +59,7 @@ namespace Afterfall.Presentation.UI
 
             var head = side.Put(UiKit.Div("row"));
             head.Add(UiKit.Text("Map", "title", "grow"));
-            head.Add(UiKit.Btn("Close (M)", () => _ui.CloseWindow(), "btn--small"));
+            head.Add(UiKit.Btn(gc.Input.Hint("Close [M]"), () => _ui.CloseWindow(), "btn--small", "window-close"));
             var zoomRow = side.Put(UiKit.Div("row"));
             zoomRow.Add(UiKit.Btn("+", () => ZoomAround(0.66f, null), "btn--small"));
             zoomRow.Add(UiKit.Btn("−", () => ZoomAround(1.5f, null), "btn--small"));
@@ -78,7 +78,8 @@ namespace Afterfall.Presentation.UI
             _waypointInfo = side.Put(UiKit.Text("", "wrap"));
             var wpRow = side.Put(UiKit.Div("row"));
             wpRow.Add(UiKit.Btn("Clear waypoint", () => Report(_gc.Session.ClearWaypoint()), "btn--small"));
-            side.Add(UiKit.Text("Left-click the map to set the waypoint. Right-click to place a marker with the name below.", "muted"));
+            side.Add(UiKit.Text(gc.Input.UsingPad ? $"{gc.Input.Name(gc.Input.WindowPick)} sets the waypoint at the cross. {gc.Input.Name(gc.Input.WindowUse)} places a marker with the name below."
+                : "Left-click the map to set the waypoint. Right-click to place a marker with the name below.", "muted"));
             _markerName = side.Put(new TextField { value = "" });
 
             side.Add(UiKit.Text("Your markers", "subtitle"));
@@ -119,6 +120,7 @@ namespace Afterfall.Presentation.UI
         {
             WorldState w = _gc.Session.World;
             UiKit.Show(_reveal, _gc.Session.Creative.Enabled);
+            ShowCross();
             if (!_gc.Session.Creative.Enabled && _gc.Maps.RevealAll) _gc.Maps.RevealAll = false;
             MapNavigation nav = w.Navigation;
             if (nav.HasWaypoint)

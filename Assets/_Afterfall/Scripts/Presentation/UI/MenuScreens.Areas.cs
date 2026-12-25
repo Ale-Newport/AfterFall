@@ -127,6 +127,7 @@ namespace Afterfall.Presentation.UI
         partial void SoundSettings(AppSettings s);
         partial void GraphicsSettings(AppSettings s);
         partial void DrivingSettings(AppSettings s);
+        partial void RunsSettings(AppSettings s);
 
         private void AddAreaSettings(AppSettings s)
         {
@@ -135,6 +136,7 @@ namespace Afterfall.Presentation.UI
             CombatSettings(s);
             ConditionSettings(s);
             DrivingSettings(s);
+            RunsSettings(s);
         }
     }
 }

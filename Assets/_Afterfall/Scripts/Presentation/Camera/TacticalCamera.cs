@@ -45,9 +45,11 @@ namespace Afterfall.Presentation
                     Vector2 d = input.TacLook.ReadValue<Vector2>();
                     _focus -= yawRot * new Vector3(d.x, 0, d.y) * (_distance * 0.0025f);
                 }
-                _yaw += input.TacRotate.ReadValue<float>() * 90f * dt;
+                _yaw += (input.TacRotate.ReadValue<float>() + input.TacTurn.ReadValue<float>()) * 90f * dt;
                 float zoom = input.TacZoom.ReadValue<float>();
                 if (Mathf.Abs(zoom) > 0.01f && !_gc.Build.IsPlacing) _distance = Mathf.Clamp(_distance * (zoom > 0 ? 0.88f : 1.14f), 18f, 160f);
+                float glide = input.TacPadZoom.ReadValue<float>();
+                if (Mathf.Abs(glide) > 0.1f) _distance = Mathf.Clamp(_distance * Mathf.Pow(0.3f, glide * dt), 18f, 160f);
             }
             float s = _gc.Session.World.Layout.Size;
             _focus.x = Mathf.Clamp(_focus.x, 0f, s);

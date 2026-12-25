@@ -231,9 +231,9 @@ namespace Afterfall.Presentation
                 _target.position = Vector3.Lerp(_target.position, anchor, 1f - Mathf.Exp(-20f * dt));
             }
 
-            if (!TacticalActive && _gc.LookInputActive && Mouse.current != null)
+            if (!TacticalActive && _gc.LookInputActive)
             {
-                Vector2 look = _gc.Input.Look.ReadValue<Vector2>() * (0.09f * _gc.Settings.MouseSensitivity);
+                Vector2 look = _gc.Input.LookStep(_gc.Settings, dt, _gc.Player.IsAiming);
                 _lookIdle = look.sqrMagnitude > 0.0001f ? 0f : _lookIdle + dt;
                 if (_vehicle && _lookIdle > 1.2f && _gc.Player.Vehicle != null && _gc.Player.Vehicle.Speed > 3f)
                     _yaw = Mathf.MoveTowardsAngle(_yaw, _gc.Player.Vehicle.transform.eulerAngles.y, 90f * dt);
@@ -242,6 +242,8 @@ namespace Afterfall.Presentation
                 _pitch = _flight ? Mathf.Clamp(_pitch, -85f, 85f) : Mathf.Clamp(_pitch, -40f, 70f);
                 float zoom = _gc.Input.Zoom.ReadValue<float>();
                 if (Mathf.Abs(zoom) > 0.01f && !_gc.Build.IsPlacing && !_flight) _distance = Mathf.Clamp(_distance - Mathf.Sign(zoom) * 0.6f, 1.8f, _vehicle ? 14f : 9f);
+                float glide = _gc.Input.PadZoom;
+                if (Mathf.Abs(glide) > 0.2f && !_flight) _distance = Mathf.Clamp(_distance - glide * 6f * dt, 1.8f, _vehicle ? 14f : 9f);
             }
             _follow.CameraDistance = _flight ? _distance : Mathf.Lerp(_follow.CameraDistance, _distance, 1f - Mathf.Exp(-10f * dt));
 
@@ -254,10 +256,10 @@ namespace Afterfall.Presentation
             _target.rotation = rot;
         }
 
-        /// <summary>Ray through the screen centre (third person) or the mouse cursor (strategic / menus).</summary>
+        /// <summary>Ray through the screen centre (third person, and everywhere with the gamepad) or the mouse cursor (strategic / menus).</summary>
         public Ray AimRay(bool useCursor)
         {
-            if (useCursor && Mouse.current != null) return _camera.ScreenPointToRay(Mouse.current.position.ReadValue());
+            if (useCursor && Mouse.current != null && !_gc.Input.UsingPad) return _camera.ScreenPointToRay(Mouse.current.position.ReadValue());
             return _camera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
         }
     }

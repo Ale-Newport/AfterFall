@@ -41,6 +41,33 @@ namespace Afterfall.Presentation
             if (Time.timeScale == 0f) Time.timeScale = _resumeScale;
         }
 
+        // ------------------------------------------------------------------ the gamepad
+
+        /// <summary>
+        /// The pad's way back (B): out of a question, a window or what was begun in the strategic view, and at last
+        /// out of that view. On foot the same button crouches.
+        /// </summary>
+        private void StepBack()
+        {
+            // An open list closes itself.
+            if (Ui.ListOpen) return;
+            if (Ui.Asking) Ui.CancelQuestion();
+            else if (Ui.CurrentWindow is UI.SettingsWindow || Ui.CurrentWindow is UI.LoadWindow) Ui.OpenPause();
+            else if (Ui.WindowOpen) Ui.CloseWindow();
+            else if (!CameraRig.TacticalActive) return;
+            else if (Build.IsPlacing) Build.Cancel();
+            else if (!Tactical.StepBack()) SetTactical(false);
+        }
+
+        private void PauseWithoutPad()
+        {
+            if (!Input.PadLost) return;
+            Input.PadLost = false;
+            if (IsDead || Ui.AnyWindowOpen) return;
+            Ui.OpenPause();
+            Toast("The controller is gone. The game waits.", Severity.Warning);
+        }
+
         // ------------------------------------------------------------------ saves and the end of a run
 
         /// <summary>What the death screen says of the last death.</summary>
@@ -88,7 +115,11 @@ namespace Afterfall.Presentation
             if (App.Saves.SaveInBackground(Session, slot, Playtime)) _savingUntil = Time.unscaledTime + 1.5f;
         }
 
-        partial void UpdateRuns() => App.Saves.Poll();
+        partial void UpdateRuns()
+        {
+            App.Saves.Poll();
+            PauseWithoutPad();
+        }
 
         private void OnSaved(SaveCompleted s)
         {

@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -8,12 +7,10 @@ namespace Afterfall.Presentation
     /// <summary>
     /// All input actions, defined in code so the game needs no generated assets. Gameplay
     /// scripts read actions from here instead of polling devices, and every binding can be
-    /// rebound at runtime (overrides persist in PlayerPrefs).
+    /// rebound at runtime (the choices are kept in PlayerPrefs).
     /// </summary>
     public sealed partial class GameInput : IDisposable
     {
-        private const string OverridesKey = "afterfall.bindings";
-
         public readonly InputActionAsset Asset;
         public readonly InputActionMap Global;
         public readonly InputActionMap Player;
@@ -90,7 +87,8 @@ namespace Afterfall.Presentation
             TacFast = Button(Tactical, "Fast Pan", "<Keyboard>/leftShift");
             TacRotateBuild = Button(Tactical, "Rotate Blueprint", "<Keyboard>/r");
 
-            LoadOverrides();
+            AddPad();
+            LoadBindings();
             Global.Enable();
         }
 
@@ -101,33 +99,12 @@ namespace Afterfall.Presentation
 
         public void SetMode(bool player, bool tactical)
         {
+            // The mouse buttons and R mean something else in the strategic view, and so do hints that name them.
+            if (tactical != Tactical.enabled) _hints.Clear();
             if (player) Player.Enable();
             else Player.Disable();
             if (tactical) Tactical.Enable();
             else Tactical.Disable();
-        }
-
-        /// <summary>Rebindable entries for the settings screen (composite parts are listed individually).</summary>
-        public List<(string Label, InputAction Action, int BindingIndex)> Rebindables()
-        {
-            var list = new List<(string, InputAction, int)>();
-            foreach (InputActionMap map in new[] { Global, Player, Tactical })
-            {
-                foreach (InputAction a in map.actions)
-                {
-                    if (a.name == "Look" || a.name == "Pointer Delta" || a.name == "Zoom") continue;
-                    for (int i = 0; i < a.bindings.Count; i++)
-                    {
-                        InputBinding b = a.bindings[i];
-                        if (b.isComposite) continue;
-                        if (b.path.StartsWith("<Gamepad>", StringComparison.Ordinal) || b.path.Contains("Arrow")) continue;
-                        string label = b.isPartOfComposite ? $"{map.name}: {a.name} {PartLabel(a.name, b.name)}" : $"{map.name}: {a.name}";
-                        if (!b.isPartOfComposite && i > 0) label += " (alt)";
-                        list.Add((label, a, i));
-                    }
-                }
-            }
-            return list;
         }
 
         /// <summary>Player-facing name of a composite part: movement reads forward/back, not up/down.</summary>
@@ -149,56 +126,9 @@ namespace Afterfall.Presentation
             return action.GetBindingDisplayString(bindingIndex, InputBinding.DisplayStringOptions.DontIncludeInteractions);
         }
 
-        public void StartRebind(InputAction action, int bindingIndex, Action onDone)
-        {
-            bool wasEnabled = action.enabled;
-            action.Disable();
-            action.PerformInteractiveRebinding(bindingIndex)
-                .WithCancelingThrough("<Keyboard>/escape")
-                .OnComplete(op =>
-                {
-                    op.Dispose();
-                    if (wasEnabled) action.Enable();
-                    SaveOverrides();
-                    onDone?.Invoke();
-                })
-                .OnCancel(op =>
-                {
-                    op.Dispose();
-                    if (wasEnabled) action.Enable();
-                    onDone?.Invoke();
-                })
-                .Start();
-        }
-
-        public void ResetBindings()
-        {
-            foreach (InputActionMap map in Asset.actionMaps) map.RemoveAllBindingOverrides();
-            PlayerPrefs.DeleteKey(OverridesKey);
-        }
-
-        public void SaveOverrides()
-        {
-            PlayerPrefs.SetString(OverridesKey, Asset.SaveBindingOverridesAsJson());
-            PlayerPrefs.Save();
-        }
-
-        private void LoadOverrides()
-        {
-            string json = PlayerPrefs.GetString(OverridesKey, "");
-            if (string.IsNullOrEmpty(json)) return;
-            try
-            {
-                Asset.LoadBindingOverridesFromJson(json);
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning("[Afterfall] Ignoring invalid saved key bindings: " + ex.Message);
-            }
-        }
-
         public void Dispose()
         {
+            ReleasePad();
             Asset.Disable();
             UnityEngine.Object.Destroy(Asset);
         }

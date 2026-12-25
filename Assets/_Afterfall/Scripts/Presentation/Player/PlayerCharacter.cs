@@ -395,10 +395,11 @@ namespace Afterfall.Presentation
             {
                 GameInput input = _gc.Input;
                 move = input.Move.ReadValue<Vector2>();
-                wantSprint = input.Sprint.IsPressed();
+                wantSprint = input.Sprinting;
                 jump = input.Jump.WasPressedThisFrame();
                 if (input.Crouch.WasPressedThisFrame()) ToggleCrouch();
-                if (input.Walk.WasPressedThisFrame()) _walkToggle = !_walkToggle;
+                if (input.UsingPad) _walkToggle = !wantSprint && input.StrollsWith(ref move);
+                else if (input.Walk.WasPressedThisFrame()) _walkToggle = !_walkToggle;
                 // Holding the right button (when not placing) keeps the body facing the view: side steps and backpedalling.
                 _aiming = input.Secondary.IsPressed() && !_gc.Build.IsPlacing;
             }
