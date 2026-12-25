@@ -67,8 +67,8 @@ Sirve cualquier mando, junto con el teclado y el ratón. El juego sigue el últi
 | Función | Atajo | Mando | Cómo se usa | Creativo / dev |
 |---|---|---|---|---|
 | Menú de pausa | Esc | Menú / Start | También cierra cualquier ventana | No |
-| Volver | Esc | B | Sale de una pregunta, de una ventana o de lo que hayas empezado en la vista estratégica, y por último de esa vista | No |
-| Moverse entre controles, elegir | Flechas, Intro | Stick izquierdo o cruceta, A | Un marco muestra el control activo; los deslizadores se mueven hacia los lados y el stick derecho desplaza la lista | No |
+| Volver | Esc | B | Sale de una pregunta, de una ventana o de lo que hayas empezado en la vista estratégica, y por último de esa vista. En New Game vuelve una página atrás sin perder lo elegido; si duermes, te despierta | No |
+| Moverse entre controles, elegir | Flechas, Intro | Stick izquierdo o cruceta, A | Un marco muestra el control activo; los deslizadores se mueven hacia los lados y el stick derecho desplaza la lista. En la lista de recetas (y en el catálogo de objetos del panel creativo) arriba y abajo eligen una fila; Intro o A pasan al botón Craft (o añaden el objeto) | No |
 | Usar o equipar / dividir un montón | Clic derecho / Mayús + clic | X / RB | Sobre una ranura de la mochila | No |
 | Ayuda y controles | F1 | LB + Start | | No |
 | Mochila y fabricación | I | Y | También muestra cómo te encuentras y permite dormir donde estás. Clic derecho en una receta para dejarla arriba; "Recipes with this" en un objeto muestra para qué sirve | No |

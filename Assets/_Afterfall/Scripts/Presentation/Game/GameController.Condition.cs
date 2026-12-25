@@ -90,7 +90,7 @@ namespace Afterfall.Presentation
         private bool SleepKeys()
         {
             if (!Sleeping) return false;
-            if (Input.Pause.WasPressedThisFrame()) Session.WakeUp("You wake up.", false);
+            if (Input.Pause.WasPressedThisFrame() || Input.Back.WasPressedThisFrame()) Session.WakeUp("You wake up.", false);
             return true;
         }
 

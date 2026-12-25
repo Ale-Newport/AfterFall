@@ -67,8 +67,8 @@ Any gamepad works, together with the keyboard and mouse. The game follows the de
 | Function | Shortcut | Controller | How to use | Creative / dev |
 |---|---|---|---|---|
 | Pause menu | Esc | Menu / Start | Also closes any window | No |
-| Back | Esc | B | Out of a question, a window, or whatever was begun in the strategic view, and at last out of that view | No |
-| Move between controls, choose | Arrow keys, Enter | Left stick or D-pad, A | A frame shows the control in focus; sliders are set sideways, the right stick scrolls | No |
+| Back | Esc | B | Out of a question, a window, or whatever was begun in the strategic view, and at last out of that view. In New Game it goes back a page and keeps what you chose; asleep, it wakes you | No |
+| Move between controls, choose | Arrow keys, Enter | Left stick or D-pad, A | A frame shows the control in focus; sliders are set sideways, the right stick scrolls. In the list of recipes (and the item catalogue of the creative panel) up and down choose a row; Enter or A goes on to the Craft button (or adds the item) | No |
 | Use or equip / split a stack | Right click / Shift + click | X / RB | On a slot of the backpack | No |
 | Help and controls | F1 | LB + Start | | No |
 | Backpack and crafting | I | Y | Also shows how you feel, and lets you sleep where you are. Right-click a recipe to keep it at the top; "Recipes with this" on an item lists what it goes into | No |

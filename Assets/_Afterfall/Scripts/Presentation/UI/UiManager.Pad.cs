@@ -293,7 +293,13 @@ namespace Afterfall.Presentation.UI
             else if (!esc && !input.Back.WasPressedThisFrame()) return;
             else if (Asking) CancelQuestion();
             else if (WindowOpen) CloseWindow();
-            else if (_menuPage) ShowMainMenu();
+            else if (_menuPage)
+            {
+                // New Game goes back a page at a time and keeps what was chosen.
+                NewGameScreen setup = _mainMenu.Q<NewGameScreen>();
+                if (setup != null) setup.Back();
+                else ShowMainMenu();
+            }
         }
 
         private void Scroll(VisualElement scope, VisualElement now, float push)

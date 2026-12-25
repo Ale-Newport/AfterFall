@@ -52,7 +52,7 @@ namespace Afterfall.Presentation
             // An open list closes itself.
             if (Ui.ListOpen) return;
             if (Ui.Asking) Ui.CancelQuestion();
-            else if (Ui.CurrentWindow is UI.SettingsWindow || Ui.CurrentWindow is UI.LoadWindow) Ui.OpenPause();
+            else if (Ui.CurrentWindow is UI.SettingsWindow || Ui.CurrentWindow is UI.LoadWindow || Ui.CurrentWindow is UI.WorldRulesWindow) Ui.OpenPause();
             else if (Ui.WindowOpen) Ui.CloseWindow();
             else if (!CameraRig.TacticalActive) return;
             else if (Build.IsPlacing) Build.Cancel();

@@ -108,8 +108,8 @@ namespace Afterfall.Presentation.UI
             var views = new List<Row>
             {
                 R("Pause menu", K(i.Pause), "The key also closes windows"),
-                R("Back", new Keys(K(i.Pause).Board, GameInput.PadName(i.Back)), "Out of a question, a window or the strategic view"),
-                R("Move between controls", new Keys("Arrow keys, Enter", $"left stick or D-pad, {GameInput.PadName(i.WindowPick)}"), "In any window or menu; the right stick scrolls"),
+                R("Back", new Keys(K(i.Pause).Board, GameInput.PadName(i.Back)), "Out of a question, a window or the strategic view; in New Game, back a page; asleep, it wakes you"),
+                R("Move between controls", new Keys("Arrow keys, Enter", $"left stick or D-pad, {GameInput.PadName(i.WindowPick)}"), $"In any window or menu; in a list of recipes or items up and down choose a row and Enter or {GameInput.PadName(i.WindowPick)} goes on with it; the right stick scrolls"),
                 R("Use or equip / split a stack", new Keys("Right click / Shift + click", $"{GameInput.PadName(i.WindowUse)} / {GameInput.PadName(i.WindowSplit)}"), "On a slot of the backpack"),
                 R("Help and controls", K(i.Help), ""),
                 R("Backpack and crafting", K(i.Inventory), "Also shows how you feel, and lets you sleep where you are"),
