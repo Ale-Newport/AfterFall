@@ -501,6 +501,7 @@ namespace Afterfall.Domain.World
                 c.ZombieSpawns.RemoveAll(spawn => c.Survivors.Exists(s =>
                     (s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) || WalkEnds.ContainsKey(s.Key) || NorthbridgeJunction.Crossing(s.Key) >= 0) &&
                     Vec3.DistanceXZ(spawn, s.Position) < 24));
+            if (HasHillside) PlaceTownLamps(c);
         }
     }
 }

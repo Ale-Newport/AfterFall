@@ -56,6 +56,8 @@ namespace Afterfall.Domain.World
         // Do not add these roads again to Streets or to the routing graph.
         public enum Kerb { Lamp, Tree, Bench, Bin, Telephone, Planter, Sign, Signal, Books, Repairs, Grocer, Cloth }
         public List<(Vec3 Point, float Yaw, Kerb Detail)> StreetSides { get; } = new List<(Vec3, float, Kerb)>();
+        /// <summary>Further lamp posts, on the kerbs of streets without furniture (PlaceTownLamps).</summary>
+        public List<(Vec3 Point, float Yaw)> TownLamps { get; } = new List<(Vec3, float)>();
         public List<RoadPath> Streets { get; } = new List<RoadPath>();
         public List<PlacedPlan> Plans { get; } = new List<PlacedPlan>();
 

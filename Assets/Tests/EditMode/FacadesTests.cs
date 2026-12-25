@@ -1,0 +1,97 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Domain.World;
+using NUnit.Framework;
+
+namespace Afterfall.Tests
+{
+    /// <summary>The street view of a city building agrees with the building somebody walks into.</summary>
+    public sealed class FacadesTests
+    {
+        private const int Seed = 20261107;
+
+        private static List<PropPlacement> Blocks(bool coast)
+        {
+            WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: coast, hillside: coast);
+            var chunks = coast
+                ? new[] { (WorldLayout.ChunkOf(1360), WorldLayout.ChunkOf(6970)), (WorldLayout.ChunkOf(1360) + 1, WorldLayout.ChunkOf(6970)), (WorldLayout.ChunkOf(952), WorldLayout.ChunkOf(3657)) }
+                : new[] { (78, 59), (77, 59), (65, 66) };
+            var list = new List<PropPlacement>();
+            foreach ((int x, int z) in chunks) list.AddRange(layout.EnsureChunk(x, z).Blocks.Where(b => BuildingPlans.IsCityBlock(b.Kind)));
+            return list;
+        }
+
+        [Test]
+        public void TheStreetFront_HasTheShopTheNameAndTheDoorsOfThePlan([Values(true, false)] bool coast)
+        {
+            List<PropPlacement> blocks = Blocks(coast);
+            Assert.Greater(blocks.Count, 40);
+            var trades = new HashSet<GroundTrade>();
+            var problems = new List<string>();
+            foreach (PropPlacement b in blocks)
+            {
+                StreetFront front = BuildingPlans.FrontOf(b);
+                BuildingPlan plan = BuildingPlans.PlaceCityBlock(b).Plan;
+                trades.Add(front.Trade);
+                void Agree(bool ok, string what)
+                {
+                    if (!ok) problems.Add($"{plan.Id} ({plan.Name}): {what}");
+                }
+                bool Has(string room) => plan.Rooms.Any(r => r.Floor == 0 && r.Name == room);
+                Agree(Has("Shop") == (front.Trade == GroundTrade.Shop), "shop " + front.Trade);
+                Agree(Has("Café") == (front.Trade == GroundTrade.Cafe || front.Trade == GroundTrade.Pub), "café " + front.Trade);
+                Agree(Has("Lobby") == (front.Trade == GroundTrade.Lobby), "lobby " + front.Trade);
+                Agree(front.Trade != GroundTrade.Pub || plan.Use == Programme.Pub, "pub " + plan.Use);
+                Agree(front.Trade != GroundTrade.Market || plan.Use == Programme.MarketHall, "market " + plan.Use);
+                Agree(front.Name.Length == 0 || front.Name == plan.Name, "name " + front.Name);
+
+                StreetFront real = BuildingPlans.FrontOf(plan);
+                Agree(real.Trade == front.Trade && real.Glazed == front.Glazed, "trade " + real.Trade + " against " + front.Trade);
+                Agree(Math.Abs(real.From - front.From) < 0.01f && Math.Abs(real.To - front.To) < 0.01f, $"stretch {real.To} against {front.To}");
+                float[] doors = plan.Fixtures.Where(f => f.Key.EndsWith("door:entrance", StringComparison.Ordinal)).Select(f => f.X).OrderBy(x => x).ToArray();
+                float[] seen = front.Doors.OrderBy(x => x).ToArray();
+                Agree(doors.Length == seen.Length && doors.Zip(seen, (x, y) => Math.Abs(x - y)).All(d => d < 0.01f), $"doors {string.Join(" ", doors)} against {string.Join(" ", seen)}");
+
+                Agree(doors.Length == real.Doors.Count && doors.Zip(real.Doors, (x, y) => Math.Abs(x - y)).All(d => d < 0.01f), "doors of the finished plan");
+
+                // Every window of a shop's front is one of the bays, with its height; no bay is without its window.
+                PlanWall wall = plan.Walls.First(w => w.Exterior && w.Floor == 0 && w.AlongX && w.Z0 > 0f);
+                PlanOpening[] windows = wall.Openings.Where(o => o.Kind == PlanOpeningKind.Window).ToArray();
+                if (front.Glazed) Agree(windows.All(o => Math.Abs(o.Bottom - 0.6f) < 0.01f && Math.Abs(o.Top - 2.9f) < 0.01f), "window height");
+                if (front.Trade == GroundTrade.None || front.Trade == GroundTrade.Public || front.Trade == GroundTrade.Market) continue;
+                Agree(real.Bays.Count == front.Bays.Count && real.Bays.Zip(front.Bays, (x, y) => Math.Abs(x - y)).All(d => d < 0.01f), "bays");
+                float[] at = real.Windows.Where(x => x < front.To).OrderBy(x => x).ToArray(), bays = front.Bays.Where(x => x < front.To).ToArray();
+                Agree(at.Length == bays.Length && at.Zip(bays, (x, y) => Math.Abs(x - y)).All(d => d < 0.02f), $"windows {string.Join(" ", at)} against {string.Join(" ", bays)}");
+            }
+            Assert.IsEmpty(problems, string.Join("\n", problems.Take(12)));
+            if (!coast) return;
+            foreach (GroundTrade t in new[] { GroundTrade.None, GroundTrade.Shop, GroundTrade.Pub, GroundTrade.Market, GroundTrade.Lobby, GroundTrade.Public }) Assert.Contains(t, trades.ToList());
+        }
+
+        [Test]
+        public void TownLamps_LightTheTownsAndKeepTheirPlace()
+        {
+            WorldLayout layout = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true), again = WorldGenerator.Generate(Seed, 3, coast: true, hillside: true);
+            int x = WorldLayout.ChunkOf(952), z = WorldLayout.ChunkOf(3657);
+            ChunkContent town = layout.EnsureChunk(x, z);
+            again.EnsureChunk(x, z + 1); // the order in which chunks are made does not matter
+            Assert.Greater(town.TownLamps.Count, 10, "the town's streets are dark");
+            CollectionAssert.AreEqual(town.TownLamps, again.EnsureChunk(x, z).TownLamps);
+            var others = town.StreetSides.Where(s => s.Detail == ChunkContent.Kerb.Lamp).Select(s => s.Point).ToList();
+            for (int i = 0; i < town.TownLamps.Count; i++)
+            {
+                Afterfall.Core.Vec3 at = town.TownLamps[i].Point;
+                for (int j = 0; j < i; j++) Assert.GreaterOrEqual(Afterfall.Core.Vec3.DistanceXZ(at, town.TownLamps[j].Point), 19f);
+                foreach (Afterfall.Core.Vec3 other in others) Assert.GreaterOrEqual(Afterfall.Core.Vec3.DistanceXZ(at, other), 19f);
+                foreach (PropPlacement b in town.Blocks)
+                {
+                    Afterfall.Core.Vec3 local = WorldGenerator.Rotate(at - b.Position, -b.Yaw);
+                    Assert.IsFalse(Math.Abs(local.X) < b.Size.X * 0.5f && Math.Abs(local.Z) < b.Size.Z * 0.5f, $"a lamp stands inside {b.Kind} at {b.Position.X:0}, {b.Position.Z:0}");
+                }
+            }
+            // The older basin has none: nobody has run its supply for years.
+            Assert.IsEmpty(WorldGenerator.Generate(Seed, 3).EnsureChunk(78, 59).TownLamps);
+        }
+    }
+}
