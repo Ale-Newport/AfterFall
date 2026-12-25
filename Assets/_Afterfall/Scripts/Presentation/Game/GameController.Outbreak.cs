@@ -51,13 +51,11 @@ namespace Afterfall.Presentation
         private double _decorSince;
         private bool _redrawNow;
 
-        /// <summary>What the fall has left in a chunk's streets, for the city meshes; null without an outbreak.</summary>
-        internal System.Func<ChunkContent, List<DecorPiece>> StreetTraces()
+        /// <summary>What the fall has left in a chunk's streets by a time, for the city meshes; null without an outbreak.</summary>
+        internal System.Func<ChunkContent, double, List<DecorPiece>> StreetTraces()
         {
             if (Session.Outbreak == null) return null;
-            StreetDecor decor = Session.StreetDecor;
-            SimulationClock clock = Session.World.Clock;
-            return c => decor.For(c, clock.ElapsedSeconds);
+            return Session.StreetDecor.For;
         }
 
         partial void UpdateOutbreak()
@@ -67,7 +65,11 @@ namespace Afterfall.Presentation
             Vec3 me = Session.Player.Position;
             // Begun or moved along from the creative menu: everything standing belongs to another day.
             bool begun = Chunks.Traces == null;
-            if (begun) Chunks.Traces = StreetTraces();
+            if (begun)
+            {
+                Chunks.Traces = StreetTraces();
+                FollowMains();
+            }
             begun |= _decorSince != Session.World.Outbreak.StartedAt;
             _decorSince = Session.World.Outbreak.StartedAt;
             if (begun) _redrawNow = true;
@@ -79,19 +81,19 @@ namespace Afterfall.Presentation
                     for (int x = x0 - reach; x <= x0 + reach; x++)
                     {
                         long key = ChunkContent.ChunkKey(x, z);
-                        if (Chunks.DetailVersion(key) >= 0 && !_redraw.Contains(key) && (begun || Touches(x, z))) _redraw.Add(key);
+                        if (Chunks.Detailed(key) && !_redraw.Contains(key) && (begun || Touches(x, z))) _redraw.Add(key);
                     }
                 _restless.Clear();
             }
             // One at a time and only from a distance; a street the player stands in changes when they come back to it.
             for (int i = 0; i < _redraw.Count; i++)
             {
-                if (Chunks.DetailVersion(_redraw[i]) >= 0)
+                if (Chunks.Detailed(_redraw[i]))
                 {
                     ChunkContent.FromKey(_redraw[i], out int x, out int z);
                     float size = WorldLayout.ChunkSize, dx = Mathf.Max(0f, x * size - me.X, me.X - (x + 1) * size), dz = Mathf.Max(0f, z * size - me.Z, me.Z - (z + 1) * size);
                     if (!_redrawNow && dx * dx + dz * dz < RedrawBeyond * RedrawBeyond) continue;
-                    Chunks.Rebuild(_redraw[i]);
+                    Chunks.Rebuild(_redraw[i], true);
                 }
                 _redraw.RemoveAt(i);
                 break;

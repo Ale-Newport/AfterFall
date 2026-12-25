@@ -31,6 +31,13 @@ namespace Afterfall.Presentation
             /// <summary>The detailed mesh must be made again (a building in it now stands for real, or no longer does).</summary>
             public bool Dirty;
 
+            /// <summary>
+            /// The time whose traces of the fall its streets show, and whether the next mesh brings them up to date. A
+            /// building coming or going leaves them as they are: nothing may turn up around the player.
+            /// </summary>
+            public double TracedAt;
+            public bool Retrace;
+
             /// <summary>Counts detailed meshes put in place (the city buildings wait for theirs before going).</summary>
             public int Version, RemainingProps;
         }
@@ -38,14 +45,22 @@ namespace Afterfall.Presentation
         /// <summary>The plan ids of the buildings standing for real in a chunk (left out of its merged mesh).</summary>
         public System.Func<long, HashSet<string>> Excluded;
 
-        /// <summary>What the fall left in a chunk's streets (asked from the workers); null without an outbreak.</summary>
-        public System.Func<ChunkContent, List<Afterfall.Domain.Outbreak.DecorPiece>> Traces;
+        /// <summary>What the fall had left in a chunk's streets by a time (asked from the workers); null without an outbreak.</summary>
+        public System.Func<ChunkContent, double, List<Afterfall.Domain.Outbreak.DecorPiece>> Traces;
 
-        /// <summary>Asks for a chunk's detailed mesh to be made again (with the current exclusions).</summary>
-        public void Rebuild(long chunkKey)
+        /// <summary>
+        /// Asks for a chunk's detailed mesh to be made again (with the current exclusions). What the fall left there only
+        /// changes with <paramref name="traces"/>.
+        /// </summary>
+        public void Rebuild(long chunkKey, bool traces = false)
         {
-            if (_views.TryGetValue(chunkKey, out View v)) v.Dirty = true;
+            if (!_views.TryGetValue(chunkKey, out View v)) return;
+            v.Dirty = true;
+            v.Retrace |= traces;
         }
+
+        /// <summary>Whether a chunk's streets are drawn in detail, or about to be.</summary>
+        public bool Detailed(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && (v.Detail != null || (v.Pending != null && v.PendingDetail));
 
         /// <summary>How many detailed meshes a chunk has had (0 when it has none).</summary>
         public int DetailVersion(long chunkKey) => _views.TryGetValue(chunkKey, out View v) && v.Detail != null ? v.Version : -1;
@@ -157,7 +172,12 @@ namespace Afterfall.Presentation
                         continue;
                     }
                     // A rebuild replaces the old mesh only now that the new one is ready (no gap).
-                    if (v.Detail != null) Destroy(v.Detail);
+                    if (v.Detail != null)
+                    {
+                        // Destroying waits for the end of the frame: until then its lamps would count twice.
+                        v.Detail.SetActive(false);
+                        Destroy(v.Detail);
+                    }
                     v.Detail = CityMesher.Finish(prep, _root);
                     if (v.Obstacles == null) v.Obstacles = new CityMesher.Obstacles(prep, _root);
                     else v.Obstacles.Apply(prep);
@@ -233,6 +253,9 @@ namespace Afterfall.Presentation
                     if (v.Detail != null && !v.Dirty) continue;
                     v.PendingDetail = true;
                     v.Dirty = false;
+                    if (v.Detail == null || v.Retrace) v.TracedAt = _gc.Session.Now;
+                    v.Retrace = false;
+                    double at = v.TracedAt;
                     HashSet<string> skip = Excluded?.Invoke(key);
                     if (_cityBuffers.Count > 0) DetailedReuses++;
                     var kit = _cityBuffers.Count > 0 ? _cityBuffers.Pop() : new CityMesher.Kit();
@@ -240,7 +263,7 @@ namespace Afterfall.Presentation
                     v.Pending = _gc.PrepareScenery(() =>
                     {
                         CityMesher.Prepared prep = CityMesher.PrepareDetailed(c, skip, kit);
-                        if (traces != null) CityMesher.Aftermath(kit, traces(c), prep.Origin);
+                        if (traces != null) CityMesher.Aftermath(kit, traces(c, at), prep.Origin);
                         return prep;
                     });
                 }
