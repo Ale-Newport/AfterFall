@@ -21,6 +21,7 @@ namespace Afterfall.Presentation
             _scenes["facades_shops"] = gc => WithoutInterface(gc, ShopfrontViews(gc));
             _scenes["facades_wilds"] = gc => WithoutInterface(gc, DarkCountry(gc));
             _scenes["facades_blackout"] = gc => WithoutInterface(gc, Blackout(gc));
+            _scenes["facades_low"] = gc => WithoutInterface(gc, WithoutRealLights(gc));
             _scenes["facades_old"] = gc => WithoutInterface(gc, OldCity(gc));
         }
 
@@ -242,6 +243,29 @@ namespace Afterfall.Presentation
                 Aim(gc, centre + new Vector3(98f, 103f, -113f), centre + Vector3.up * 15f, 61f);
                 yield return Seconds(1f);
                 yield return Capture("blackout_above_" + name);
+            }
+            SkipTo(gc, 12.5);
+        }
+
+        /// <summary>The same streets on the Low profile, where every pool of light is drawn, and back on the profile before.</summary>
+        private IEnumerator WithoutRealLights(GameController gc)
+        {
+            WorldLayout layout = gc.Session.World.Layout;
+            yield return Visit(gc, layout.Ground(1366, 6950).ToUnity(), "Northbridge");
+            SkipTo(gc, 21.0);
+            Vector3 centre = layout.Ground(1360, 6970).ToUnity();
+            int level = QualitySettings.GetQualityLevel();
+            foreach (var (name, use) in new[] { ("low", 0), ("restored", level) })
+            {
+                QualitySettings.SetQualityLevel(use, true);
+                yield return Seconds(2.5f);
+                Aim(gc, centre + new Vector3(0f, 2.1f, -16f), centre + new Vector3(0f, 16f, 78f), 61f);
+                yield return Seconds(1f);
+                yield return Capture("lamps_" + name);
+                Aim(gc, centre + new Vector3(-5.2f, 4.4f, -7f), centre + new Vector3(4f, 1.2f, 4f), 61f);
+                yield return Seconds(1f);
+                yield return Capture("lamps_junction_" + name);
+                Check(use == 0 ? gc.StreetLightsShining == 0 : gc.StreetLightsShining > 0, $"{gc.StreetLightsShining} real street lights on the {QualitySettings.names[use]} profile");
             }
             SkipTo(gc, 12.5);
         }
