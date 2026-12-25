@@ -27,6 +27,13 @@ namespace Afterfall.Domain.World
 
         private static readonly string[] Trades = { "a builder", "a delivery driver", "a farmhand", "a forester", "a security guard", "a mechanic", "a nurse" };
 
+        /// <summary>A trade in words ("a nurse") by the name of the work it makes someone good at.</summary>
+        internal static string TradeOf(string job)
+        {
+            int i = System.Array.IndexOf(Jobs, job);
+            return Trades[i < 0 ? 0 : i];
+        }
+
         private static readonly (string Item, int Count, string Ask)[] Wants =
         {
             ("", 0, "I'll come if you have a bed for me."),
@@ -59,7 +66,7 @@ namespace Afterfall.Domain.World
             {
                 $"I was {Trades[best]} {where} before all this.",
                 $"I've been hiding {where} since it started. I was {Trades[best]}.",
-                $"Everyone else left. I stayed on {where}. I was {Trades[best]}, I can still be useful.",
+                $"Everyone else left. I stayed {where}. I was {Trades[best]}, I can still be useful.",
                 $"You're the first living face I've seen {where} for weeks. I was {Trades[best]}."
             };
             s.Story = openings[rng.Range(0, openings.Length)] + " " + ask;

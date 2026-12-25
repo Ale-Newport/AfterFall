@@ -1,0 +1,112 @@
+using System;
+using Afterfall.Core;
+using Afterfall.Domain.Items;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.World;
+
+namespace Afterfall.Services
+{
+    // The fall of Kessel Coast: the timeline, the living streets that react to it, and the creative tools that move it.
+    public sealed partial class GameSession
+    {
+        private OutbreakSystem _outbreak;
+        private StreetMap _streets;
+
+        /// <summary>When each district falls; null in a game without an outbreak.</summary>
+        public OutbreakTimeline Outbreak { get; private set; }
+
+        /// <summary>Doors and walls of the loaded streets.</summary>
+        internal StreetMap Streets => _streets ??= new StreetMap(World.Layout);
+
+        /// <summary>What the fall leaves in the streets; null in a game without an outbreak.</summary>
+        public StreetDecor StreetDecor { get; private set; }
+
+        /// <summary>Set by the presentation: whether the player can see a spot now (nothing appears or goes there). Unset, nothing is seen.</summary>
+        public Func<Vec3, bool> PlaceInView { get; set; }
+
+        /// <summary>The survivor carries a radio that is on and picks up the emergency broadcast, or their own television is on nearby.</summary>
+        public bool HearsBroadcast() => Player != null && !Player.Vitals.IsDead &&
+            (RadioRules.Listening(Player.Inventory, Content.Items) || (_outbreak != null && _outbreak.SetPlaysNear(Player.Position)));
+
+        partial void CreateOutbreak()
+        {
+            if (World.Settings.Outbreak != OutbreakMode.Off && OutbreakTimeline.Supports(World)) OpenOutbreak();
+        }
+
+        private void OpenOutbreak()
+        {
+            bool fresh = !World.Outbreak.Started;
+            double hour = World.Clock.SecondsPerGameHour;
+            float pace = World.Settings.OutbreakPace > 0f ? World.Settings.OutbreakPace : 1f;
+            if (fresh)
+                World.Outbreak.Begin(World.Settings.Outbreak == OutbreakMode.WeeksLater ? Now - OutbreakTimeline.WeeksLaterHours / pace * hour : Now);
+            Outbreak = new OutbreakTimeline(World);
+            _outbreak = new OutbreakSystem(this);
+            _outbreak.Settle();
+            // Where the survivor wakes up is no news to them.
+            OutbreakTimeline.Place here = fresh ? _outbreak.Here() : null;
+            if (here != null) World.Outbreak.Known[here.Id] = Outbreak.StageOf(here, Now);
+            Scheduler.Register(_outbreak, 1);
+            Traffic.BeginOutbreak(World.Outbreak, Outbreak, Streets, Zombies.Noise, _outbreak);
+            StreetDecor = new StreetDecor(World, Outbreak, Traffic.Districts);
+            Zombies.Crowd = Traffic;
+            Colony.Frightens = Traffic.Frightens;
+            Colony.Refuge = Traffic.Refuge;
+            Colony.Shelter = Traffic.Shelter;
+            Colony.Outbreak = Outbreak;
+            Scheduler.Register(new StreetPanicSystem(Traffic), 4);
+        }
+
+        /// <summary>
+        /// When the last service between two stops leaves (or left): the last round departure before the line stops. Infinite
+        /// while there is no end in sight.
+        /// </summary>
+        public double LastDeparture(TransitStop from, TransitStop to)
+        {
+            double end = Outbreak?.LineEndsAt(from.Position, to.Position) ?? double.PositiveInfinity;
+            if (double.IsInfinity(end)) return end;
+            double minute = World.Clock.SecondsPerGameHour / 60, midnight = World.Clock.StartTimeOfDay * 1440;
+            return (Math.Floor((midnight + end / minute) / from.Interval + 1e-6) * from.Interval - midnight) * minute;
+        }
+
+        private OpResult CheckService(TransitStop from, TransitStop to, double wait)
+        {
+            if (Outbreak == null) return OpResult.Success();
+            double last = LastDeparture(from, to);
+            if (Now + wait * World.Clock.SecondsPerGameHour / 60 <= last + .5) return OpResult.Success();
+            string service = from.Mode == "Rail" ? "train" : from.Mode == "Ferry" ? "ferry" : from.Mode == "Air" ? "flight" : "bus";
+            string when = Outbreak.When(last);
+            return OpResult.Fail("ended", $"The last {service} left {(when.StartsWith("day", StringComparison.Ordinal) ? "on " : "")}{when}.");
+        }
+
+        partial void OutbreakIntensity(Vec3 at, ref float intensity)
+        {
+            if (Outbreak != null) intensity = Outbreak.Intensity(Outbreak.PlaceAt(at.X, at.Z), Now);
+        }
+
+        /// <summary>
+        /// Begins the outbreak in a game that has none (an old save of Kessel Coast, or one started without it). The choice
+        /// is made once: it can be moved along afterwards, not taken back.
+        /// </summary>
+        public OpResult StartOutbreak(OutbreakMode mode, float pace = 1f)
+        {
+            if (mode == OutbreakMode.Off) return OpResult.Fail("off", "Choose First Days or Weeks Later.");
+            if (!OutbreakTimeline.Supports(World)) return OpResult.Fail("world", "Only Kessel Coast has an outbreak.");
+            if (Outbreak != null) return OpResult.Fail("running", "The outbreak has already begun.");
+            World.Settings.Outbreak = mode;
+            World.Settings.OutbreakPace = Math.Max(.25f, Math.Min(4f, pace));
+            OpenOutbreak();
+            return OpResult.Success(mode == OutbreakMode.WeeksLater ? "Three weeks of the outbreak have passed." : "The outbreak has begun.");
+        }
+
+        /// <summary>Moves the whole timeline so that <paramref name="hours"/> of the outbreak have passed.</summary>
+        internal void SetOutbreakHours(double hours)
+        {
+            float pace = World.Settings.OutbreakPace > 0f ? World.Settings.OutbreakPace : 1f;
+            World.Outbreak.Begin(Now - hours / pace * World.Clock.SecondsPerGameHour);
+            // The streets jump with it.
+            World.Outbreak.Settled = false;
+            _outbreak.Announce();
+        }
+    }
+}

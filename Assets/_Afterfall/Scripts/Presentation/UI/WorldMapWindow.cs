@@ -22,6 +22,7 @@ namespace Afterfall.Presentation.UI
         private readonly UiManager _ui;
         private readonly GameController _gc;
         private readonly VisualElement _viewport, _image, _detail, _fog, _symbols;
+        private readonly OutbreakMapLayer _outbreak;
         private readonly MapLine _route;
         private readonly Label _cursorInfo, _waypointInfo, _exploreInfo, _zoomInfo;
         private readonly TextField _markerName;
@@ -98,6 +99,8 @@ namespace Afterfall.Presentation.UI
             _reveal = side.Put(new Toggle("Developer: show the whole map (view only)") { value = _gc.Maps.RevealAll });
             _reveal.RegisterValueChangedCallback(e => _gc.Maps.RevealAll = e.newValue && _gc.Session.Creative.Enabled);
             side.Add(Legend());
+            _outbreak = OutbreakMapLayer.Create(gc, side);
+            if (_outbreak != null) _viewport.Insert(_viewport.IndexOf(_route), _outbreak);
 
             Vector3 p = _gc.Player.transform.position.ToWorld();
             _cx = p.x;
@@ -163,6 +166,7 @@ namespace Afterfall.Presentation.UI
             }
             if (_gc.Maps.Overview != null) _image.style.backgroundImage = new StyleBackground(_gc.Maps.Overview);
             if (_gc.Maps.Fog != null) _fog.style.backgroundImage = new StyleBackground(_gc.Maps.Fog);
+            _outbreak?.Place(left, top, size);
             // Zoomed in on a chunked world, the local detail map (streets, buildings) lies over the overview.
             bool detail = _gc.Maps.Detail != null && _mpp < 6f;
             UiKit.Show(_detail, detail);

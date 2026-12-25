@@ -1,0 +1,217 @@
+using System;
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Content;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.World;
+
+namespace Afterfall.Persistence
+{
+    /// <summary>The fall of the coast in a save: only what the seed and the clock cannot give back.</summary>
+    public sealed class OutbreakDto
+    {
+        public double StartedAt { get; set; }
+
+        /// <summary>Stage last announced and last known to the survivor, by place id (0 calm to 4 fallen), in order of id.</summary>
+        public SortedDictionary<string, int> Announced { get; set; }
+        public SortedDictionary<string, int> Known { get; set; }
+        public bool Incident { get; set; }
+
+        /// <summary>By crossing, one bit each: the walker the infected took, and the walker who is at home.</summary>
+        public string Taken { get; set; }
+        public string Home { get; set; }
+
+        /// <summary>By slot, one bit each: the cars that are off the road.</summary>
+        public string Off { get; set; }
+        public bool Settled { get; set; }
+        public int Round { get; set; }
+
+        public List<StreetPersonDto> People { get; set; }
+        public SortedDictionary<string, DriverDto> Drivers { get; set; }
+
+        /// <summary>Named people in hiding, by id: until when.</summary>
+        public SortedDictionary<long, double> Scared { get; set; }
+
+        /// <summary>Named people who keep to a doorway (ids), and those who left, died or turned (keys).</summary>
+        public List<long> Inside { get; set; }
+        public List<string> Gone { get; set; }
+
+        /// <summary>Those of them who turned, and where.</summary>
+        public SortedDictionary<string, Vec3> Restless { get; set; }
+
+        /// <summary>The half hour of the last bulletin heard, and the log of the last ones.</summary>
+        public long LastBulletin { get; set; } = -1;
+        public List<HeardBulletin> Radio { get; set; }
+
+        /// <summary>Who the turned infected were, by id.</summary>
+        public SortedDictionary<long, string> Looks { get; set; }
+        public double ScreamAt { get; set; } = -1000;
+    }
+
+    public sealed class StreetPersonDto
+    {
+        public int Key { get; set; }
+        public string Look { get; set; }
+        public StreetMood Mood { get; set; }
+        public Vec3 At { get; set; }
+        public float Yaw { get; set; }
+        public float Timer { get; set; }
+        public Vec3 Threat { get; set; }
+        public List<Vec3> Path { get; set; }
+        public bool ToDoor { get; set; }
+    }
+
+    public sealed class DriverDto
+    {
+        public DriverMood Mood { get; set; }
+        public double Until { get; set; }
+        public double HornAt { get; set; }
+        public float Side { get; set; }
+        public float Lean { get; set; }
+        public float Speed { get; set; }
+    }
+
+    public sealed partial class WorldDto
+    {
+        /// <summary>Null in games without an outbreak and in every save from before there was one.</summary>
+        public OutbreakDto Outbreak { get; set; }
+    }
+
+    public static partial class WorldStateMapper
+    {
+        static partial void OutbreakToDto(WorldState w, WorldDto dto)
+        {
+            OutbreakState o = w.Outbreak;
+            if (!o.Started) return;
+            dto.Outbreak = new OutbreakDto
+            {
+                StartedAt = o.StartedAt,
+                Announced = Stages(o.Announced),
+                Known = Stages(o.Known),
+                Incident = o.IncidentDone,
+                Taken = Bits(o.Taken),
+                Home = Bits(o.Home),
+                Off = Bits(o.Off),
+                Settled = o.Settled,
+                Round = o.Round,
+                Scared = o.Scared.Count == 0 ? null : o.Scared,
+                Inside = o.Inside.Count == 0 ? null : new List<long>(o.Inside),
+                Gone = o.Gone.Count == 0 ? null : new List<string>(o.Gone),
+                Restless = o.Restless.Count == 0 ? null : o.Restless,
+                LastBulletin = o.LastBulletin,
+                Radio = o.Radio.Count == 0 ? null : new List<HeardBulletin>(o.Radio),
+                ScreamAt = o.ScreamAt
+            };
+            if (o.People.Count > 0)
+            {
+                dto.Outbreak.People = new List<StreetPersonDto>();
+                foreach (StreetPerson p in o.People)
+                    dto.Outbreak.People.Add(new StreetPersonDto
+                    {
+                        Key = p.Key, Look = p.Look, Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = p.Timer, Threat = p.Threat,
+                        Path = p.Path.Count == 0 ? null : new List<Vec3>(p.Path), ToDoor = p.ToDoor
+                    });
+            }
+            if (o.Drivers.Count > 0)
+            {
+                dto.Outbreak.Drivers = new SortedDictionary<string, DriverDto>(StringComparer.Ordinal);
+                foreach (KeyValuePair<string, DriverNerve> kv in o.Drivers)
+                    dto.Outbreak.Drivers[kv.Key] = new DriverDto
+                    {
+                        Mood = kv.Value.Mood, Until = kv.Value.Until, HornAt = kv.Value.HornAt, Side = kv.Value.Side, Lean = kv.Value.Lean, Speed = kv.Value.Speed
+                    };
+            }
+            foreach (ZombieState z in w.Zombies.Values)
+                if (z.Look.Length > 0) (dto.Outbreak.Looks ??= new SortedDictionary<long, string>())[z.Id.Value] = z.Look;
+        }
+
+        private static string Bits(bool[] bits) => Array.IndexOf(bits, true) < 0 ? null : PackBits(bits);
+
+        private static bool[] Bits(string text, bool[] none)
+        {
+            if (string.IsNullOrEmpty(text)) return none;
+            // Six bits to the letter; the streets cut it to the crossings there are.
+            var bits = new bool[text.Length * 6];
+            UnpackBits(text, bits);
+            return bits;
+        }
+
+        private static bool Sound(Vec3 p) => !(float.IsNaN(p.X + p.Y + p.Z) || float.IsInfinity(p.X + p.Y + p.Z));
+
+        static partial void OutbreakFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings)
+        {
+            OutbreakDto from = dto.Outbreak;
+            if (from == null || w.Settings.Outbreak == OutbreakMode.Off) return;
+            if (double.IsNaN(from.StartedAt) || double.IsInfinity(from.StartedAt))
+            {
+                warnings?.Add("The outbreak had no beginning; it starts over from now.");
+                return;
+            }
+            OutbreakState o = w.Outbreak;
+            o.Begin(from.StartedAt);
+            Stages(from.Announced, o.Announced);
+            Stages(from.Known, o.Known);
+            o.IncidentDone = from.Incident;
+            o.Taken = Bits(from.Taken, o.Taken);
+            o.Home = Bits(from.Home, o.Home);
+            o.Off = Bits(from.Off, o.Off);
+            o.Settled = from.Settled;
+            o.Round = from.Round & 7;
+            o.ScreamAt = from.ScreamAt;
+            if (from.Scared != null)
+                foreach (KeyValuePair<long, double> kv in from.Scared) o.Scared[kv.Key] = kv.Value;
+            foreach (long id in from.Inside ?? new List<long>()) o.Inside.Add(id);
+            foreach (string key in from.Gone ?? new List<string>())
+                if (key != null) o.Gone.Add(key);
+            if (from.Restless != null)
+                foreach (KeyValuePair<string, Vec3> kv in from.Restless)
+                    if (Sound(kv.Value)) o.Restless[kv.Key] = kv.Value;
+            o.LastBulletin = from.LastBulletin;
+            foreach (HeardBulletin b in from.Radio ?? new List<HeardBulletin>())
+                if (b?.Text != null && o.Radio.Count < OutbreakState.LogSize) o.Radio.Add(b);
+            if (from.People != null)
+            {
+                var seen = new HashSet<int>();
+                foreach (StreetPersonDto p in from.People)
+                {
+                    if (p == null || p.Key < 0 || !Sound(p.At) || !Sound(p.Threat) || !seen.Add(p.Key)) continue;
+                    var person = new StreetPerson
+                    {
+                        Key = p.Key, Look = p.Look ?? "", Mood = p.Mood, At = p.At, Yaw = p.Yaw, Timer = Math.Min(p.Timer, 180f), Threat = p.Threat, ToDoor = p.ToDoor
+                    };
+                    if (p.Path != null)
+                        foreach (Vec3 step in p.Path)
+                            if (Sound(step)) person.Path.Add(step);
+                    o.People.Add(person);
+                }
+            }
+            if (from.Drivers != null)
+                foreach (KeyValuePair<string, DriverDto> kv in from.Drivers)
+                    if (kv.Value != null)
+                        o.Drivers[kv.Key] = new DriverNerve
+                        {
+                            Mood = kv.Value.Mood, Until = kv.Value.Until, HornAt = kv.Value.HornAt, Speed = kv.Value.Speed, Lean = kv.Value.Lean,
+                            Side = Math.Max(-3f, Math.Min(3f, kv.Value.Side))
+                        };
+            if (from.Looks != null)
+                foreach (KeyValuePair<long, string> kv in from.Looks)
+                    if (w.Zombies.TryGetValue(new EntityId(kv.Key), out ZombieState z)) z.Look = kv.Value ?? "";
+        }
+
+        private static SortedDictionary<string, int> Stages(SortedDictionary<string, DistrictStage> from)
+        {
+            if (from.Count == 0) return null;
+            var to = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, DistrictStage> kv in from) to[kv.Key] = (int)kv.Value;
+            return to;
+        }
+
+        private static void Stages(SortedDictionary<string, int> from, SortedDictionary<string, DistrictStage> to)
+        {
+            if (from == null) return;
+            foreach (KeyValuePair<string, int> kv in from)
+                if (kv.Key.Length > 0 && kv.Value >= 0 && kv.Value <= (int)DistrictStage.Fallen) to[kv.Key] = (DistrictStage)kv.Value;
+        }
+    }
+}

@@ -136,7 +136,7 @@ namespace Afterfall.Presentation.UI
             page.Add(UiKit.Text("Where?", "subtitle"));
             Cards(page, new[]
             {
-                (4, "Kessel Coast", "10 × 10 km. Northbridge, coastal towns, farms, rail, ferries and flights. You start at Gullhaven bus stop. Geography © OpenStreetMap contributors · openstreetmap.org/copyright", ""),
+                (4, "Kessel Coast", "10 × 10 km. Northbridge, coastal towns, farms, rail, ferries and flights. You start at a bus stop in Gullhaven, near your house. Geography © OpenStreetMap contributors · openstreetmap.org/copyright", ""),
                 (3, "Kessel Basin", "64 × 64 km, made as you travel: snowy mountains, a high moor, a lake district, red badlands, marshes and a coast, a dozen towns, and the metropolis of Kesselmouth.", ""),
                 (2, "Greater Millbrook", "2 × 2 km: the valley, a river and reservoir, the towns of Ashford and Eastgate, Pinecrest in the mountains, farms and a research station.", ""),
                 (1, "Millbrook Valley", "The original 512 m valley: a small, dense start.", "")

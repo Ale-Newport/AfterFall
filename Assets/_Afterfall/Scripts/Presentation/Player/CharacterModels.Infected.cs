@@ -13,7 +13,7 @@ namespace Afterfall.Presentation
         private static readonly Color SoakedCloth = new Color(0.82f, 0.4f, 0.34f);
 
         /// <summary>The tint of an instance's clothes: an index into the shared materials, never a material of its own.</summary>
-        public static int TintOf(HumanoidRig.Palette p) => p.Runner ? RunnerTint : ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length;
+        public static int TintOf(HumanoidRig.Palette p) => p.Runner && !p.Turned ? RunnerTint : ((p.Variant % ClothTints.Length) + ClothTints.Length) % ClothTints.Length;
 
         private static Color ClothTint(int index) => index == RunnerTint ? SoakedCloth : ClothTints[index];
 

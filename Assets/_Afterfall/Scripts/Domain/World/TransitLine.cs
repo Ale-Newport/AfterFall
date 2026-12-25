@@ -61,6 +61,20 @@ namespace Afterfall.Domain.World
             return p;
         }
 
+        /// <summary>
+        /// The moment to draw the vehicle at once the service has an end: it finishes the ride it is on, then stands at that
+        /// stop for good.
+        /// </summary>
+        public double Until(double end, double now)
+        {
+            if (double.IsInfinity(end)) return now;
+            double rest = Math.Ceiling((end + Phase) / HalfPeriod) * HalfPeriod - Phase;
+            if (now < rest) return now;
+            // The same stop in the first round, for a line that ended before the clock began.
+            double round = HalfPeriod * 2;
+            return rest >= 0 ? rest : rest + Math.Ceiling(-rest / round) * round;
+        }
+
         public VehicleState CreateVehicle() => new VehicleState
         {
             DefId = "service_" + From.Mode.ToLowerInvariant(), SeedKey = Key, Locked = true

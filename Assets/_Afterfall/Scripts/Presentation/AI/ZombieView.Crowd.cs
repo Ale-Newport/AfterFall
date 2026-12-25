@@ -46,8 +46,6 @@ namespace Afterfall.Presentation
             }
         }
 
-        public static HumanoidRig.Palette PaletteOf(ZombieState z) => PaletteFor(LookOf(z), z.Archetype == "runner");
-
         /// <summary>
         /// The one number the rig takes everything from: its remainder by 4 (2 for women) picks the model, by 5 the tint of the
         /// clothes and by 3 the gait.

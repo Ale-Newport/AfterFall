@@ -37,7 +37,7 @@ namespace Afterfall.Services
             int created = 0;
             foreach (SurvivorSeed seed in seeds)
             {
-                if (string.IsNullOrEmpty(seed.Key) || present.Contains(seed.Key)) continue;
+                if (string.IsNullOrEmpty(seed.Key) || present.Contains(seed.Key) || world.Outbreak.Gone.Contains(seed.Key)) continue;
                 Afterfall.Domain.Colony.ColonySystem.NewSurvivor(world, content, seed);
                 present.Add(seed.Key);
                 created++;

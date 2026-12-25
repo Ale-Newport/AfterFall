@@ -80,14 +80,18 @@ namespace Afterfall.Presentation
 
         partial void IntroScavenging(ref string text)
         {
+            if (Session.World.Settings.IsCoast())
+                text = "The last bus left you at this stop and is not coming back. " + WhereToGo() + " (F1 for help)";
+        }
+
+        /// <summary>Where the survivor's own house is, or what to look for when they have none.</summary>
+        private string WhereToGo()
+        {
             StartingHome home = Session.World.Home;
-            if (home != null)
-            {
-                Vec3 at = Session.Player.Position;
-                text = $"The last bus left you here and is not coming back. Your house, {home.Name}, is {Vec3.DistanceXZ(at, home.Door):0} m to the {Compass[(int)Mathf.Repeat(Mathf.Round(MapGeometry.Bearing(at, home.Door) / 45f), 8f)]}: it is marked on your map. (F1 for help)";
-            }
-            else if (Session.World.Settings.IsCoast())
-                text = "The last bus left you at this stop and is not coming back. Look for food and water in the houses around, gather what you can, and survive. (F1 for help)";
+            if (home == null) return "Look for food, water and a door that locks in the houses around you.";
+            Vec3 at = Session.Player.Position;
+            string way = Compass[(int)Mathf.Repeat(Mathf.Round(MapGeometry.Bearing(at, home.Door) / 45f), 8f)];
+            return $"Your house, {home.Name}, is {Vec3.DistanceXZ(at, home.Door):0} m to the {way}: it is marked on your map.";
         }
 
         // ------------------------------------------------------------------ held jobs

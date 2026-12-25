@@ -89,6 +89,56 @@ namespace Afterfall.Presentation
                     float run = (Saw(30f, t) * 0.3f + Mathf.Sin(2 * Mathf.PI * 60f * t) * 0.25f) * Mathf.Clamp01((t - 0.55f) * 4f);
                     return (crank * 0.5f + Lowpass(Noise(rnd), 0.2f, i) * 0.2f * Step(t, 0f, 0.6f) + run) * Env(t, 0.01f, 1.2f);
                 });
+                // Someone in terror: the pitch leaps up, holds with a tremor and breaks as the breath runs out.
+                case "scream": return Clip(name, 1.5f, (t, i) =>
+                {
+                    float rise = Mathf.Clamp01(t / 0.12f), fall = Mathf.Clamp01((t - 0.9f) / 0.6f);
+                    // The whole phase is integrated from the pitch curve, or the tremor would smear into noise.
+                    float phase = 620f * t + 330f * (t < 0.12f ? t * rise * 0.5f : t - 0.06f) - 420f * fall * fall * 0.3f + 1.6f * Mathf.Sin(2 * Mathf.PI * 7f * t);
+                    float voice = 2f * Mathf.Repeat(phase, 1f) - 1f;
+                    float breath = Noise(rnd) * (0.12f + 0.35f * fall);
+                    return (Lowpass(voice, 0.32f, i) * 0.55f + Mathf.Sin(2 * Mathf.PI * 2f * phase) * 0.16f + breath) * Mathf.Clamp01(t / 0.05f) * Mathf.Clamp01((1.5f - t) / 0.5f) * 0.8f;
+                });
+                case "radio_static": return Clip(name, 1.6f, (t, i) =>
+                    Lowpass(Noise(rnd), 0.45f, i) * (0.35f + 0.25f * Mathf.Sin(2 * Mathf.PI * 1.3f * t)) * Mathf.Clamp01(t / 0.08f) * Mathf.Clamp01((1.6f - t) / 0.4f));
+                // Someone reading the news on a small speaker: syllables, no words.
+                case "radio_voice": return Clip(name, 2.6f, (t, i) =>
+                {
+                    float syllable = Mathf.Pow(Mathf.Max(0f, Mathf.Sin(2 * Mathf.PI * 2.4f * t + 1.7f * Mathf.Sin(2 * Mathf.PI * 0.7f * t))), 0.6f);
+                    float phase = 128f * t + 2.2f * Mathf.Sin(2 * Mathf.PI * 1.1f * t);
+                    float voice = (2f * Mathf.Repeat(phase, 1f) - 1f) * 0.4f + Mathf.Sin(2 * Mathf.PI * 5f * phase) * 0.18f + Mathf.Sin(2 * Mathf.PI * 9f * phase) * 0.1f;
+                    float hiss = Lowpass(Noise(rnd), 0.5f, i) * 0.12f;
+                    return (Mathf.Clamp(voice * syllable * 1.8f, -0.5f, 0.5f) + hiss) * Mathf.Clamp01(t / 0.06f) * Mathf.Clamp01((2.6f - t) / 0.3f);
+                });
+                // A dozen voices shouting over each other, some way off.
+                case "crowd_panic":
+                {
+                    const int voices = 9;
+                    var start = new float[voices];
+                    var pitch = new float[voices];
+                    var length = new float[voices];
+                    for (int v = 0; v < voices; v++)
+                    {
+                        start[v] = (float)rnd.NextDouble() * 2.2f;
+                        pitch[v] = 190f + (float)rnd.NextDouble() * 420f;
+                        length[v] = 0.45f + (float)rnd.NextDouble() * 0.7f;
+                    }
+                    return Clip(name, 3.2f, (t, i) =>
+                    {
+                        float sum = 0f;
+                        for (int v = 0; v < voices; v++)
+                        {
+                            float u = t - start[v];
+                            if (u < 0f || u > length[v]) continue;
+                            float phase = pitch[v] * (u + 0.12f * Mathf.Sin(Mathf.PI * u / length[v])) + 1.2f * Mathf.Sin(2 * Mathf.PI * 6f * u);
+                            sum += (2f * Mathf.Repeat(phase, 1f) - 1f) * Mathf.Sin(Mathf.PI * u / length[v]);
+                        }
+                        // Feet and shoving under the voices.
+                        return Lowpass(sum * 0.3f + Noise(rnd) * 0.16f, 0.22f, i) * 0.95f * Mathf.Clamp01(t / 0.1f) * Mathf.Clamp01((3.2f - t) / 0.6f);
+                    });
+                }
+                // A car horn: two reeds a third apart.
+                case "horn": return Clip(name, 0.75f, (t, i) => Lowpass(Saw(392f, t) * 0.5f + Saw(494f, t) * 0.42f, 0.42f, i) * Mathf.Clamp01(t / 0.015f) * Mathf.Clamp01((0.75f - t) / 0.06f) * 0.55f);
                 case "loop_wind": return Loop(name, 6f, (t, i) => Lowpass(Noise(rnd), 0.03f, i) * 2.2f * (0.6f + 0.4f * Mathf.Sin(2 * Mathf.PI * t / 6f)));
                 case "loop_night": return Loop(name, 3f, (t, i) => Mathf.Sin(2 * Mathf.PI * 4200 * t) * 0.05f * (Mathf.Repeat(t * 7f, 1f) < 0.12f && Mathf.Repeat(t, 1.5f) < 0.6f ? 1f : 0f) + Lowpass(Noise(rnd), 0.03f, i) * 0.8f);
                 default: return CombatSounds.Build(name) ?? Clip(name, 0.1f, (t, i) => 0f);

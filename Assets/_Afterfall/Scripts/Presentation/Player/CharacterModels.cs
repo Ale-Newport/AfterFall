@@ -93,9 +93,10 @@ namespace Afterfall.Presentation
                 }
         }
 
-        /// <summary>The model for a palette: the player's look, a colonist or an infected (chosen by variant).</summary>
+        /// <summary>The model for a palette: the player's look, a colonist or an infected (chosen by variant); who turned keeps the model they had.</summary>
         public static string Pick(HumanoidRig.Palette p, bool infected)
         {
+            if (p.Turned) infected = false;
             string[] set = infected ? (p.Female ? InfectedFemale : InfectedMale) : (p.Female ? SurvivorsFemale : SurvivorsMale);
             int i = p.Backpack && !infected ? 0 : ((p.Variant % set.Length) + set.Length) % set.Length;
             return set[i];

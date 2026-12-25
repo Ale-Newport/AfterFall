@@ -69,6 +69,15 @@ namespace Afterfall.Domain.World
             internal bool Near(Vec3 eye, float radius) =>
                 eye.X >= _minX - radius && eye.X <= _maxX + radius && eye.Z >= _minZ - radius && eye.Z <= _maxZ + radius;
 
+            /// <summary>Metres from a point to the nearest part of the lane.</summary>
+            internal float Clearance(Vec3 p)
+            {
+                float best = float.MaxValue;
+                for (int i = 1; i < _points.Length; i++)
+                    best = Math.Min(best, WorldLayout.DistanceToSegmentXZ(p.X, p.Z, _points[i - 1], _points[i], out _));
+                return best;
+            }
+
             private readonly float _minX = float.MaxValue, _minZ = float.MaxValue, _maxX, _maxZ;
 
             internal double TimeAt(float distance)
@@ -105,7 +114,7 @@ namespace Afterfall.Domain.World
             }
         }
 
-        public sealed class Car
+        public sealed partial class Car
         {
             public VehicleState Vehicle { get; }
             public Circuit Route { get; }
@@ -184,12 +193,13 @@ namespace Afterfall.Domain.World
                 var p = Route.Sample(now + Phase - Delay, out var axis, out float distance);
                 Metres = distance;
                 Forward = axis;
+                if (Side != 0) p += new Vec3(axis.Z, 0, -axis.X) * Side;
                 Vec3 front = p + axis * 1.4f, back = p - axis * 1.4f;
                 float a = basin.CoarseHeight(front.X, front.Z), b = basin.CoarseHeight(back.X, back.Z);
                 p.Y = (a + b) * .5f + .045f;
                 Slope = (a - b) / 2.8f;
                 Vehicle.Position = p;
-                Vehicle.Yaw = (float)(Math.Atan2(axis.X, axis.Z) * 180 / Math.PI);
+                Vehicle.Yaw = (float)(Math.Atan2(axis.X, axis.Z) * 180 / Math.PI) + Lean;
             }
 
             // Approach a fixed target with a decreasing speed. A stopped car stays behind the line.
@@ -341,6 +351,7 @@ namespace Afterfall.Domain.World
                     car.Delay = (car.Delay + car.Hold * dt) % car.Route.Period;
                     _world.TrafficDelays[car.Vehicle.SeedKey] = car.Delay;
                 }
+                else if (car.Haste > 1) Hurry(car, dt);
                 float previous = car.Metres;
                 car.Place(_basin, now);
                 float travelled = car.Metres - previous;

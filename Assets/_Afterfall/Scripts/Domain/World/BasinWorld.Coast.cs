@@ -198,6 +198,19 @@ namespace Afterfall.Domain.World
             PlanFinds();
         }
 
+        // "MarketHall" as people say it: "market hall".
+        private static string InWords(Programme use)
+        {
+            string name = use.ToString();
+            var words = new System.Text.StringBuilder();
+            for (int i = 0; i < name.Length; i++)
+            {
+                if (i > 0 && char.IsUpper(name[i])) words.Append(' ');
+                words.Append(char.ToLowerInvariant(name[i]));
+            }
+            return words.ToString();
+        }
+
         private static string WalkKey(int x, int z) => $"survivor:walk:{x}:{z}";
 
         private static readonly Dictionary<string, Vec3> WalkEnds = Sidewalks();
@@ -247,7 +260,7 @@ namespace Afterfall.Domain.World
                         // A recruitable survivor by the entrance, offset from the approach.
                         Vec3 meet = frontage + WorldGenerator.Rotate(new Vec3(2.4f, 0, 2f), lot.Yaw);
                         c.Survivors.Add(SurvivorSeeds.Make(_seed, $"survivor:ward:{(int)p.X}:{(int)p.Z}",
-                            G(meet.X, meet.Z), place, "outside the " + (Programme)lot.Use + " in Northbridge"));
+                            G(meet.X, meet.Z), place, "near the " + InWords((Programme)lot.Use) + " in Northbridge"));
                     }
                 }
 
@@ -342,7 +355,7 @@ namespace Afterfall.Domain.World
                     });
                     var start = G(x - 2.4f, z + facing * 2.3f);
                     c.Survivors.Add(SurvivorSeeds.Make(_seed, "survivor:" + id, start, ward,
-                        "at the " + trade.ToString().ToLowerInvariant() + " stall in Northbridge"));
+                        "at the market in Northbridge"));
                 }
 
                 void Market(int x, int z, string ward)
@@ -363,7 +376,7 @@ namespace Afterfall.Domain.World
                     Vec3 kerb = NorthbridgeJunction.Pavement(arm, false);
                     if (Inside(kerb))
                         c.Survivors.Add(SurvivorSeeds.Make(_seed, NorthbridgeJunction.Walker(arm), G(kerb.X, kerb.Z),
-                            "northbridge", "waiting at the crossing"));
+                            "northbridge", "in Northbridge"));
                 }
 
                 foreach (var lane in NorthbridgeLanes.Pavements)
@@ -371,7 +384,7 @@ namespace Afterfall.Domain.World
                     var start = new Vec3(lane.X * .01f, 0, lane.Z * .01f);
                     if (!Inside(start)) continue;
                     c.Survivors.Add(SurvivorSeeds.Make(_seed, WalkKey(lane.X, lane.Z), G(start.X, start.Z),
-                        "northbridge", "walking the avenues in Northbridge"));
+                        "northbridge", "in Northbridge"));
                 }
             }
             int parked = 0;

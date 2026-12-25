@@ -75,6 +75,9 @@ namespace Afterfall.Presentation
 
             /// <summary>A fast infected: its own gait and clothes (see <see cref="Frantic"/>).</summary>
             public bool Runner;
+
+            /// <summary>Someone who turned: a survivor's model and clothes with the skin and eyes of the infected.</summary>
+            public bool Turned;
         }
 
         /// <summary>Joint angles (degrees) and targets of one frame, so poses can be blended.</summary>

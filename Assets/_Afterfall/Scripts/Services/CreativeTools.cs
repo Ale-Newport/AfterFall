@@ -33,7 +33,7 @@ namespace Afterfall.Services
     /// mode or developer tools were enabled, and enabling them marks the save for good
     /// (<see cref="GameSettings.DeveloperTools"/>), so survival saves stay distinguishable.
     /// </summary>
-    public sealed class CreativeTools
+    public sealed partial class CreativeTools
     {
         public const int MaxSpawnQuantity = 999;
         private const string Locked = "Developer tools are off. Enable them in the creative panel (F6) first.";

@@ -48,7 +48,7 @@ namespace Afterfall.Presentation
             foreach (var area in traffic.Nearby)
             {
                 float distance = Vec3.DistanceXZ(area.A, eye);
-                if (distance < closest && (!_streets.TryGetValue(area, out var view) || (distance < 110 && area.HasPedestrian && view.Walker == null)))
+                if (distance < closest && (!_streets.TryGetValue(area, out var view) || (distance < 110 && area.Shown && view.Walker == null)))
                 {
                     add = area;
                     closest = distance;
@@ -97,7 +97,7 @@ namespace Afterfall.Presentation
 
         // A single mesh for the poles, housings and markings. The three
         // emissive inserts can change independently without rebuilding it.
-        private sealed class Intersection
+        private sealed partial class Intersection
         {
             private readonly District _area;
             private readonly Transform _root;
@@ -221,13 +221,14 @@ namespace Afterfall.Presentation
                     _lamps[2].sharedMaterial = lenses[walk];
                 }
                 if (Walker == null) return;
-                if (!_area.HasPedestrian)
+                if (!_area.HasPedestrian || (_area.Taken && _area.Panic == null))
                 {
                     Destroy(Walker.gameObject);
                     Walker = null;
                     _rig = null;
                     return;
                 }
+                if (ShowPanic(layout, origin)) return;
                 if (_area.Progress != _progress)
                 {
                     _progress = _area.Progress;
