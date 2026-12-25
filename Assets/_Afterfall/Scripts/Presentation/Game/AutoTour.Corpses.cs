@@ -157,7 +157,7 @@ namespace Afterfall.Presentation
             yield return Seconds(1f);
             Vector3 middle = Avenue(s, 1, 20f, 0f).ToUnity() + Vector3.up * 0.3f;
             yield return Capture("bodies_01_just_killed");
-            yield return Until(() => w.Corpses.Count >= crowd.Count && gc.Sync.CorpsesWaiting == 0 && w.Zombies.Count == 0, 25f);
+            yield return Until(() => w.Corpses.Count >= crowd.Count && gc.Sync.CorpsesWaiting == 0 && w.Zombies.Count == 0 && w.Corpses.Keys.All(id => gc.Sync.CorpseViewOf(id) != null), 25f);
             int views = w.Corpses.Keys.Count(id => gc.Sync.CorpseViewOf(id) != null);
             Check(w.Corpses.Count == crowd.Count && views == crowd.Count, $"{crowd.Count} were killed; {w.Corpses.Count} bodies stay, {views} of them drawn");
             Line("How they died: " + string.Join(", ", w.Corpses.Values.GroupBy(c => c.Fall).Select(g => $"{g.Count()} {g.Key}")) + $"; {w.Corpses.Values.Count(c => c.OnFace)} on their faces");
@@ -211,6 +211,9 @@ namespace Afterfall.Presentation
             CorpseView view = c != null ? gc.Sync.CorpseViewOf(c.Id) : null;
             Check(view != null, "There is a body to search");
             if (view == null) yield break;
+            // As in a usual game: going through pockets takes its time.
+            bool timed = w.Settings.TimedLooting;
+            w.Settings.TimedLooting = true;
             yield return StepUpTo(gc, view);
             Check(gc.CurrentPrompt != null && gc.CurrentPrompt.Contains("[Hold E] Search"), "At a body: " + gc.CurrentPrompt);
             yield return Capture("bodies_10_at_a_body");
@@ -233,6 +236,7 @@ namespace Afterfall.Presentation
                 }
                 yield return null;
             }
+            w.Settings.TimedLooting = timed;
             Check(c.Searched, $"Searched in {Time.time - began:0.0} s; it had {(c.Contents == null || c.Contents.IsEmpty ? "nothing" : string.Join(", ", c.Contents.Totals().Select(kv => $"{kv.Value} {kv.Key}")))}");
             yield return Seconds(1.2f);
             Check(c.Contents.IsEmpty || gc.Ui.CurrentWindow != null, "What was found is shown");
@@ -247,7 +251,7 @@ namespace Afterfall.Presentation
         private IEnumerator StepUpTo(GameController gc, CorpseView view)
         {
             Vector3 at = view.Middle;
-            StandAndLook(gc, ClearStand(gc, Ground(gc, at + view.transform.right * 1.15f), at, 1f), at);
+            StandAndLook(gc, ClearStand(gc, Ground(gc, at + view.transform.right * 1.15f), at, 0f), at);
             yield return Seconds(0.6f);
             AimAt(gc, view.Middle);
             yield return Until(() => gc.CurrentPrompt != null && gc.CurrentPrompt.Contains("Search"), 4f);
@@ -279,10 +283,11 @@ namespace Afterfall.Presentation
             var bodies = new List<CorpseState>();
             for (int i = 0; i < 4; i++)
             {
-                Vector3 p = Ground(gc, at + new Vector3(i * 1.1f - 1.6f, 0f, i % 2 * 0.2f));
+                // Three side by side for the pyre, one apart for the grave.
+                Vector3 p = Ground(gc, at + new Vector3(i == 3 ? 2.4f : i * 0.75f - 1f, 0f, i % 2 * 0.2f));
                 var c = new CorpseState
                 {
-                    Id = w.Ids.Allocate(), Kind = "wanderer", Position = p.ToSim(), Yaw = i * 14f - 20f, Fall = i == 1 ? BodyFall.Thrown : BodyFall.Toppled, OnFace = i % 2 == 0,
+                    Id = w.Ids.Allocate(), Kind = "wanderer", Position = p.ToSim(), Yaw = i * 8f - 8f, Fall = i == 1 ? BodyFall.Thrown : BodyFall.Toppled, OnFace = false,
                     DiedAt = w.Clock.ElapsedSeconds, Place = CorpseRules.PlaceOf(w, p.ToSim())
                 };
                 w.AddCorpse(c);
@@ -389,7 +394,7 @@ namespace Afterfall.Presentation
             side.enabled = false;
             yield return MeasureFrames("a pyre of three bodies at dusk", BodiesSeconds);
             Time.timeScale = 6f;
-            yield return Until(() => lit.FireLeft < 14f, 20f);
+            yield return Until(() => lit.FireLeft < 11f, 20f);
             Time.timeScale = 1f;
             SideView(gc, side, fire + Vector3.up * 0.4f, 4f, 1.6f, 205f);
             yield return Capture("bodies_32_burning_down");
