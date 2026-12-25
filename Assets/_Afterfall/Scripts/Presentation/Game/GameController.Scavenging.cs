@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
     // The first hours: taking furniture apart, forcing and boarding up doors, silencing alarms, all by holding a key at them.
     public sealed partial class GameController
     {
-        private enum HeldJob { None, Fitting, Furniture, Unboard, Padlock, Pry, Shoulder, Board }
+        private enum HeldJob { None, Fitting, Furniture, Unboard, Padlock, Pry, Shoulder, Board, BoardWindow, UnboardWindow, ClearWindow, ShutWindow, SmashWindow }
 
         /// <summary>Seconds between two calls of a held job.</summary>
         private const float HeldTick = 0.2f;
@@ -113,6 +113,7 @@ namespace Afterfall.Presentation
             {
                 if (_job != HeldJob.None) EndJob();
                 if (!down && !up) _jobStopped = false;
+                _smash = 0f;
                 // Still holding on after a job: nothing behind it is demolished before the key is let go.
                 return _jobStopped && down;
             }
@@ -122,6 +123,7 @@ namespace Afterfall.Presentation
                 _job = job;
                 _jobTarget = _target;
                 _jobTick = HeldTick;
+                _smash = 0f;
             }
             _jobTick += Time.deltaTime;
             _workUntil = Time.time + 0.15f;
@@ -132,12 +134,14 @@ namespace Afterfall.Presentation
                 _jobTick = 0f;
                 Do(job, dt);
             }
-            if (_job != HeldJob.None) CurrentPrompt = $"{Doing(job)}… {Session.HeldWork01 * 100f:0}%";
+            if (_job == HeldJob.SmashWindow || _job == HeldJob.ShutWindow) CurrentPrompt = Doing(job) + "…";
+            else if (_job != HeldJob.None) CurrentPrompt = $"{Doing(job)}… {Session.HeldWork01 * 100f:0}%";
             return true;
         }
 
         private HeldJob JobAt(IInteractable target, bool up)
         {
+            if (target is WindowPane pane) return pane == null ? HeldJob.None : WindowJob(pane, up);
             if (target is FittingView fitting) return !up && fitting.ComesApart ? HeldJob.Fitting : HeldJob.None;
             if (!(target is StructureView view) || view == null || !Session.World.Structures.TryGetValue(view.Id, out Structure s) || !s.IsComplete) return HeldJob.None;
             if (view.Def.IsDoor)
@@ -158,7 +162,11 @@ namespace Afterfall.Presentation
                 case HeldJob.Unboard: return "Taking the planks off";
                 case HeldJob.Pry: return "Prising the door open";
                 case HeldJob.Shoulder: return "Throwing your shoulder at the door";
-                case HeldJob.Board: return "Nailing up a plank";
+                case HeldJob.Board: case HeldJob.BoardWindow: return "Nailing up a plank";
+                case HeldJob.UnboardWindow: return "Taking the planks off";
+                case HeldJob.ClearWindow: return "Picking the glass out of the frame";
+                case HeldJob.ShutWindow: return "Shutting the window";
+                case HeldJob.SmashWindow: return "Drawing back to break the glass";
                 case HeldJob.Padlock: return "Working at the padlock";
                 default: return "Taking it apart";
             }
@@ -166,6 +174,11 @@ namespace Afterfall.Presentation
 
         private void Do(HeldJob job, float dt)
         {
+            if (_jobTarget is WindowPane pane)
+            {
+                DoWindow(job, pane, dt);
+                return;
+            }
             Vector3 at = _jobTarget.FocusPoint;
             OpResult r;
             var view = _jobTarget as StructureView;

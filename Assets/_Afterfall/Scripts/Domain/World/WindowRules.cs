@@ -20,10 +20,13 @@ namespace Afterfall.Domain.World
         /// <summary>The chance of glass in the hand of whoever knocks a pane out without a tool, and in whoever climbs over the splinters.</summary>
         public const float SmashCut = 0.35f, ClimbCut = 0.25f;
 
-        public const float SmashSeconds = 0.9f, ClearSeconds = 3f;
+        public const float SmashSeconds = 0.9f, ClearSeconds = 3f, OpenSeconds = 1.5f;
 
         /// <summary>Seconds a climb takes the survivor, and one of the infected.</summary>
         public const float ClimbSeconds = 1.4f, InfectedClimbSeconds = 2.5f;
+
+        /// <summary>How far below the sill the feet of a climber are at the top: the legs are drawn up over it.</summary>
+        public const float Tuck = 0.25f;
 
         /// <summary>The share of windows whose people left them latched.</summary>
         public const float LatchedShare = 0.3f;
@@ -61,8 +64,16 @@ namespace Afterfall.Domain.World
         public static bool AsBuilt(PlanWindow w, WindowState s) =>
             !s.Broken && !s.Open && s.PlankHealth <= 0f && s.GlassHealth >= GlassHealth && !s.Latch.HasValue && s.Drawn == w.DrawnAtFirst;
 
-        /// <summary>Whether it no longer looks as the building's mesh shows it (planks are nailed on over whatever is there).</summary>
-        public static bool Redrawn(PlanWindow w, WindowState s) => s != null && (s.Broken || s.Open || (w.Dress != WindowDress.None && s.Drawn != w.DrawnAtFirst));
+        /// <summary>Whether it no longer looks as the building's mesh shows it.</summary>
+        public static bool Redrawn(PlanWindow w, WindowState s) => s != null && (s.Broken || s.Open || s.PlankHealth > 0f || (w.Dress != WindowDress.None && s.Drawn != w.DrawnAtFirst));
+
+        /// <summary>How much of its daylight a changed window still lets in, 0 to 1 (a bathroom's blind was always down).</summary>
+        public static float Light(PlanWindow w, WindowState s)
+        {
+            if (s == null) return 1f;
+            float light = Math.Max(0.04f, 1f - 0.24f * Planks(s));
+            return Drawn(w, s) && !w.DrawnAtFirst ? light * 0.16f : light;
+        }
 
         /// <summary>A blow takes the planks first, then the glass. True when that was the last of the glass.</summary>
         public static bool Hit(WindowState s, float amount, out bool plankGone)

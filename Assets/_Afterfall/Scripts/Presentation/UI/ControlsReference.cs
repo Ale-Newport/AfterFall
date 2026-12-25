@@ -89,7 +89,10 @@ namespace Afterfall.Presentation.UI
                 R("Drop held item", K(i.Drop), ""),
                 R("Demolish / smash window", K(i.Deconstruct) + " (hold)", "Your structures; at a locked vehicle, a window (loud)"),
                 R("Take apart / force a door", K(i.Deconstruct) + " (hold)", "Wooden furniture with a hammer, crowbar or axe; a locked door with a crowbar or your shoulder; planks off a boarded door"),
-                R("Board up a door", K(i.Engine) + " (hold)", "At a closed door, with a hammer, planks and nails; a plank at a time, up to four"),
+                R("Board up a door or window", K(i.Engine) + " (hold)", "At a closed door or a window, with a hammer, planks and nails; a plank at a time, up to four"),
+                R("Open or climb through a window", K(i.Interact), "Hold it to ease a window open, quietly; press it at one that is open or broken to climb through"),
+                R("Break, clear or shut a window", K(i.Deconstruct) + " (hold)", "Breaks the glass (loud; bare hands get cut), picks the splinters out of a broken one, shuts an open one, takes its planks off"),
+                R("Curtains or blind", K(i.Rotate), "At a window, from inside; behind them nobody sees you"),
                 R("Everything within reach", K(i.Search), "The containers around you and the ground in one window; again to close"),
                 R("Rotate blueprint / vehicle window / reload", K(i.Rotate), "While placing / at a vehicle / holding a firearm (also clears a jam)"),
                 R("Carried light", K(i.Lights), "Torch, lantern or candle on and off; a flame light takes a match")

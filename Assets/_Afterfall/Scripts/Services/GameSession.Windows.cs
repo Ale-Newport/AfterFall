@@ -28,10 +28,19 @@ namespace Afterfall.Services
             Zombies.Windows = Windows;
             Zombies.Noise.Leaks = Windows.LetsSoundOut;
             Func<Vec3, Vec3, bool> smoke = Zombies.Obscured;
-            Zombies.Obscured = (from, to) => (smoke != null && smoke(from, to)) || Windows.Hidden(from + new Vec3(0f, EyeHeight, 0f), to + new Vec3(0f, ChestHeight, 0f));
+            Zombies.Obscured = (from, to) => (smoke != null && smoke(from, to)) || Windows.Hidden(from + new Vec3(0f, EyeHeight, 0f), to + new Vec3(0f, SeenHeight(to), 0f));
         }
 
-        private const float EyeHeight = 1.6f, ChestHeight = 1.3f;
+        private const float EyeHeight = 1.6f, ChestHeight = 1.3f, LowHeight = 0.7f;
+
+        /// <summary>
+        /// How high above their feet somebody at a place is seen: at the chest, or lower for a survivor who crouches (under a
+        /// window's sill nobody outside sees them) or lies asleep.
+        /// </summary>
+        public float SeenHeight(Vec3 at)
+        {
+            return !Player.InVehicle && Player.Activity.Crouching && Vec3.Distance(at, Player.Position) < 0.5f ? LowHeight : ChestHeight;
+        }
 
         private float StandingHeight(Vec3 at)
         {
@@ -86,8 +95,8 @@ namespace Afterfall.Services
 
         // ------------------------------------------------------------------ opening, curtains
 
-        /// <summary>Opens a window with care. From outside only one that is not latched.</summary>
-        public OpResult OpenWindow(string key)
+        /// <summary>Eases a window open: quiet, but it takes a moment. From outside only one that is not latched.</summary>
+        public OpResult OpenWindow(string key, double dt)
         {
             OpResult r = AtWindow(key, out WindowSite site, out WindowState s);
             if (!r.Ok) return r;
@@ -100,12 +109,13 @@ namespace Afterfall.Services
                 EmitNoise(site.Middle, WindowRules.OpenNoise, "a window tried");
                 return OpResult.Fail("latched", "It is latched from inside.");
             }
+            if (!KeepAt("open:" + key, dt, WindowRules.OpenSeconds, out _)) return OpResult.Success();
             s = Touch(site);
             s.Open = true;
             s.Latch = false;
             EmitNoise(site.Middle, WindowRules.OpenNoise, "a window opened");
             Changed(site, s, WindowChange.Opened);
-            return OpResult.Success("");
+            return OpResult.Success("The window is open.");
         }
 
         /// <summary>Shuts an open window; from inside it is latched as well.</summary>

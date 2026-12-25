@@ -32,6 +32,9 @@ namespace Afterfall.Domain.World
         /// <summary>The middle of the glass.</summary>
         public Vec3 Middle => At(0f, (Window.Opening.Bottom + Window.Opening.Top) * 0.5f, 0f);
 
+        /// <summary>Where the feet of a climber are on top of the sill.</summary>
+        public Vec3 OverSill => At(0f, Window.Opening.Bottom - WindowRules.Tuck, 0f);
+
         public float SillY => At(0f, Window.Opening.Bottom, 0f).Y;
 
         /// <summary>How far out of the wall's middle a point is; below 0 on the room's side.</summary>

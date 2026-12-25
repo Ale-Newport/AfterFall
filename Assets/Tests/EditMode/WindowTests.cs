@@ -80,6 +80,8 @@ namespace Afterfall.Tests
             return r;
         }
 
+        private static OpResult Open(GameSession g, string key) => Keep(() => g.OpenWindow(key, 0.2), g);
+
         private static OpResult Smash(GameSession g, string key)
         {
             g.Player.Vitals.Stamina = g.Player.Vitals.MaxStamina;
@@ -136,6 +138,41 @@ namespace Afterfall.Tests
                 }
                 return true;
             }
+        }
+
+        [Test]
+        public void PlanksAndDrawnCurtains_KeepTheDaylightOut()
+        {
+            GameSession g = AtHome(out PlacedPlan house);
+            WindowSite site = Site(g, house, w => w.Dress == WindowDress.Curtains && !w.DrawnAtFirst);
+            float bare = WindowRules.Light(site.Window, null), drawn = WindowRules.Light(site.Window, new WindowState { Drawn = true }),
+                two = WindowRules.Light(site.Window, new WindowState { PlankHealth = 2 * PlankRules.PlankHealth }), four = WindowRules.Light(site.Window, new WindowState { PlankHealth = 4 * PlankRules.PlankHealth });
+            Assert.AreEqual(1f, bare, 1e-4f);
+            Assert.Less(drawn, 0.3f);
+            Assert.Less(two, 0.7f);
+            Assert.Less(four, two);
+            Assert.Greater(four, 0f, "slits between them");
+            var changed = new Dictionary<string, WindowState>();
+            foreach (PlanWindow w in PlanWindows.On(house.Plan, 0)) changed[w.Key] = new WindowState { PlankHealth = 4 * PlankRules.PlankHealth };
+            Assert.Less(Total(RoomLight.Daylight(house.Plan, 0, changed)), Total(RoomLight.Daylight(house.Plan, 0)) * 0.6f);
+        }
+
+        [Test]
+        public void ACrouchingSurvivor_IsLookedForLower_AndOnlyTheSurvivor()
+        {
+            GameSession g = AtHome(out PlacedPlan _);
+            float standing = g.SeenHeight(g.Player.Position);
+            g.ReportPlayerTransform(g.Player.Position, 0f, new PlayerActivity { Crouching = true });
+            Assert.Less(g.SeenHeight(g.Player.Position), 0.9f, "under a sill");
+            Assert.AreEqual(standing, g.SeenHeight(g.Player.Position + new Vec3(3f, 0f, 0f)), 1e-4f);
+        }
+
+        // All the light on a map (its first value; the others are where it comes from).
+        private static double Total(RoomLightMap map)
+        {
+            double sum = 0;
+            for (int i = 0; i < map.Data.Length; i += 4) sum += map.Data[i] * map.Data[i];
+            return sum;
         }
 
         private static ZombieState Hunter(GameSession g, PlacedPlan house, WindowSite site, float away = 2.2f)
@@ -261,7 +298,7 @@ namespace Afterfall.Tests
                 var site = new WindowSite(house, w);
                 Stand(g, site, false);
                 bool locked = WindowRules.Latched(g.World.Seed, w, null);
-                OpResult r = g.OpenWindow(w.Key);
+                OpResult r = Open(g, w.Key);
                 Assert.AreEqual(!locked, r.Ok, r.Message);
                 if (locked)
                 {
@@ -270,12 +307,12 @@ namespace Afterfall.Tests
                 }
                 all++;
                 Stand(g, site, true);
-                if (locked) Assert.IsTrue(g.OpenWindow(w.Key).Ok, "From inside a latch is no matter.");
+                if (locked) Assert.IsTrue(Open(g, w.Key).Ok, "From inside a latch is no matter.");
                 Assert.IsFalse(Heard(g, WindowRules.BreakNoise));
                 Assert.IsTrue(g.World.WindowAt(w.Key).Open);
                 Assert.IsTrue(g.CloseWindow(w.Key).Ok);
                 Stand(g, site, false);
-                Assert.AreEqual("latched", g.OpenWindow(w.Key).Code, "Shut from inside it is latched.");
+                Assert.AreEqual("latched", g.OpenWindow(w.Key, 0.2).Code, "Shut from inside it is latched.");
             }
             Assert.Greater(all, 2);
             Assert.Less(latched, all);
@@ -347,7 +384,7 @@ namespace Afterfall.Tests
             Give(g, DismantleRules.NailItem, 12);
             Assert.AreEqual("tool_required", g.BoardWindow(site.Key, 0.2).Code);
             Give(g, "hammer", 1);
-            Assert.IsTrue(g.OpenWindow(site.Key).Ok);
+            Assert.IsTrue(Open(g, site.Key).Ok);
             StringAssert.Contains("Close", g.BoardWindow(site.Key, 0.2).Message);
             Assert.IsTrue(g.CloseWindow(site.Key).Ok);
             for (int i = 1; i <= PlankRules.MaxPlanks; i++)
@@ -360,7 +397,7 @@ namespace Afterfall.Tests
             Assert.AreEqual(4, g.Player.Inventory.Available(DismantleRules.NailItem));
             Assert.IsFalse(Keep(() => g.BoardWindow(site.Key, 0.2), g).Ok, "No room for a fifth.");
             Assert.AreEqual("boarded", g.CanClimb(site.Key, out _, out _).Code);
-            Assert.AreEqual("boarded", g.OpenWindow(site.Key).Code);
+            Assert.AreEqual("boarded", g.OpenWindow(site.Key, 0.2).Code);
             Assert.AreEqual("tool_required", Smash(g, site.Key).Code);
             OpResult off = Keep(() => g.UnboardWindow(site.Key, 0.2), g);
             Assert.IsTrue(off.Ok, off.Message);
@@ -381,7 +418,7 @@ namespace Afterfall.Tests
             }
             Assert.IsTrue(site.Valid);
             Stand(g, site, true);
-            Assert.IsTrue(g.OpenWindow(site.Key).Ok);
+            Assert.IsTrue(Open(g, site.Key).Ok);
             OpResult r = g.CanClimb(site.Key, out _, out _);
             Assert.IsFalse(r.Ok);
             StringAssert.Contains("down to the ground", r.Message);

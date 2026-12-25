@@ -71,17 +71,26 @@ namespace Afterfall.Presentation
 
             /// <summary>Time spent working it out (off the main thread) and making it (on it), in ms.</summary>
             public float PrepareMs, RealizeMs;
+
+            /// <summary>The meshes that hold the panes and the rooms behind them: they stay readable, so that a pane can go at once.</summary>
+            internal Mesh Glass, Room;
+
+            /// <summary>Its windows, once their colliders are made.</summary>
+            internal IReadOnlyList<WindowPane> Windows => Boxes.Windows;
         }
 
         /// <summary>
         /// Works out a floor's meshes and colliders. Touches no Unity object, so it runs on a worker
         /// thread: materials are keys resolved when the floor is made.
         /// </summary>
-        /// <remarks><paramref name="gone"/>: places in the plan's furniture list of pieces that were taken apart (null: none); floor -1 is the whole building.</remarks>
-        public static FloorWork PrepareFloor(BuildingPlan plan, int floor, HashSet<int> gone = null)
+        /// <remarks>
+        /// <paramref name="gone"/>: places in the plan's furniture list of pieces that were taken apart (null: none);
+        /// <paramref name="windows"/>: windows that were changed (null: none); floor -1 is the whole building.
+        /// </remarks>
+        public static FloorWork PrepareFloor(BuildingPlan plan, int floor, HashSet<int> gone = null, Dictionary<string, WindowState> windows = null)
         {
             var sw = System.Diagnostics.Stopwatch.StartNew();
-            var work = new FloorWork { Name = $"{plan.Name} floor {floor}", Kit = new PlanKit() };
+            var work = new FloorWork { Name = $"{plan.Name} floor {floor}", Kit = new PlanKit { Windows = windows } };
             Visuals(work.Kit, plan, floor, gone);
             work.Boxes = ColliderSpecs(plan, floor, gone);
             work.PrepareMs = (float)sw.Elapsed.TotalMilliseconds;
@@ -99,7 +108,10 @@ namespace Afterfall.Presentation
             {
                 while (work.NextGroup < work.Kit.Count)
                 {
+                    M key = work.Kit.KeyAt(work.NextGroup);
                     PropKit.Piece piece = work.Kit.BakeGroup(work.NextGroup++, work.Name);
+                    if (key.Equals(Glass)) work.Glass = piece?.Mesh;
+                    else if (key.Equals(RoomBehind)) work.Room = piece?.Mesh;
                     if (piece != null) Shapes.Mesh(t, piece.Name, piece.Mesh, piece.Material, piece.Position, piece.Rotation, piece.Shadows);
                     if (sw.Elapsed.TotalMilliseconds > budgetMs) return false;
                 }
@@ -113,6 +125,9 @@ namespace Afterfall.Presentation
                     work.Boxes.Make(work.Colliders, work.NextBox++);
                     if ((work.NextBox & 3) == 0 && sw.Elapsed.TotalMilliseconds > budgetMs) return false;
                 }
+                if (work.Windows != null)
+                    foreach (WindowPane pane in work.Windows)
+                        if (work.Kit.Panes.TryGetValue(pane.Window.Key, out PaneRange range)) pane.Batched(work.Glass, work.Room, range);
                 return true;
             }
             finally
@@ -157,6 +172,16 @@ namespace Afterfall.Presentation
         internal sealed class PlanKit
         {
             private readonly List<(M Key, MeshBuilder Builder)> _groups = new List<(M, MeshBuilder)>();
+
+            /// <summary>The building's changed windows (null: none), left out of the batch.</summary>
+            public Dictionary<string, WindowState> Windows;
+
+            /// <summary>Where the panes that are in the batch lie, by window.</summary>
+            public readonly Dictionary<string, PaneRange> Panes = new Dictionary<string, PaneRange>();
+
+            public bool Changed(PlanWindow w) => Windows != null && Windows.TryGetValue(w.Key, out WindowState s) && WindowRules.Redrawn(w, s);
+
+            public M KeyAt(int i) => _groups[i].Key;
 
             public MeshBuilder this[M key]
             {
@@ -207,6 +232,15 @@ namespace Afterfall.Presentation
                     ? WorldState.FittingKey(plan, ordinal, kind) : null));
             }
 
+            private Dictionary<int, PlanWindow> _glazed;
+            private List<WindowPane> _windows;
+
+            /// <summary>The windows made so far (null: none).</summary>
+            public IReadOnlyList<WindowPane> Windows => _windows;
+
+            /// <summary>The box is the pane of a window in an outer wall.</summary>
+            public void Pane(int index, PlanWindow window) => (_glazed ?? (_glazed = new Dictionary<int, PlanWindow>())).Add(index, window);
+
             public int Count => _boxes.Count;
 
             public int Add(string name, Vector3 center, Vector3 size)
@@ -236,11 +270,15 @@ namespace Afterfall.Presentation
                 go.transform.localRotation = b.Rotation;
                 if (b.NotWalkable) Shapes.NotWalkable(go);
                 if (_fittings != null && _fittings.TryGetValue(i, out var fit)) FittingView.Attach(go, fit.Kind, fit.Key);
+                if (_glazed != null && _glazed.TryGetValue(i, out PlanWindow window)) (_windows ?? (_windows = new List<WindowPane>())).Add(WindowPane.Attach(go, window));
             }
         }
 
         /// <summary>True for a city building, whose outer walls are the street's (the drawn windows fall in the real openings).</summary>
         private static bool FacadeWalls(BuildingPlan p) => CitySurfaces.FacadeOf(p.Facade) != null && p.Id.StartsWith(BuildingPlans.CityBlockKind + "|", StringComparison.Ordinal);
+
+        /// <summary>As <see cref="FacadeWalls"/>, for the street's own parts.</summary>
+        internal static bool StreetFacade(BuildingPlan p) => FacadeWalls(p);
 
         public static Material FacadeMaterial(BuildingPlan p) => FacadeKey(p).Resolve();
 
@@ -737,48 +775,6 @@ namespace Afterfall.Presentation
             }
         }
 
-        // Fitted to the inside face and batched with the existing floor mesh.
-        private static void WindowDress(PlanKit kit, BuildingPlan p, PlanWall w, Piece pc)
-        {
-            float inside = -Outward(w);
-            WallBox(w, pc, inside * .46f, .01f, out var point, out _);
-            string room = p.RoomAt(w.Floor, point.x, point.z)?.Function;
-            bool blind = room == "bathroom" || room == "cloakroom" || room == "utility" || room == "kitchen" || room == "kitchen-diner";
-            if (!blind && room != "front room" && room != "living kitchen" && room != "bedroom" &&
-                room != "main bedroom" && room != "studio" && room != "hotel room") return;
-            int tone = p.Hillside ? (Frontage.Style(p) & 7) + w.Floor : (int)(p.Width + p.Depth) + w.Floor;
-            void Panel(M finish, float left, float right, float bottom, float top, float inset)
-            {
-                var part = new Piece { U0 = left, U1 = right, V0 = bottom, V1 = top };
-                WallBox(w, part, inside * (w.Thickness * .5f + inset), .035f, out var c, out var s);
-                var mesh = kit[finish];
-                mesh.Color = Color.white;
-                mesh.Box(c, s);
-            }
-            float a = pc.U0, b = pc.U1, y = pc.V1;
-            Panel(Wood, a - .08f, b + .08f, y + .01f, y + .065f, .061f);
-            if (blind)
-            {
-                float hem = room == "bathroom" || room == "cloakroom" ? pc.V0 + .03f : y - .38f;
-                Panel(FabricOf(tone), a, b, hem, y + .01f, .04f);
-                Panel(Trim, a, b, hem, hem + .04f, .063f);
-                if (p.Hillside)
-                {
-                    float height = y - hem;
-                    for (float rise = .15f; rise < height - .04f; rise += .142f)
-                        Panel(FabricOf(tone + 2), a, b, hem + rise, hem + rise + .024f, .062f);
-                    Panel(Trim, b - .07f, b - .052f, hem - .13f, y, .08f);
-                }
-                return;
-            }
-            for (int i = 0; i < 3; i++)
-            {
-                float dx = i * .075f - .06f, inset = i == 1 ? .078f : .05f;
-                Panel(FabricOf(tone), a + dx, a + dx + .08f, pc.V0 - .12f, y + .01f, inset);
-                Panel(FabricOf(tone), b - dx - .08f, b - dx, pc.V0 - .12f, y + .01f, inset);
-            }
-        }
-
         private static void OpeningTrim(PlanKit kit, BuildingPlan p, PlanWall w, PlanOpening o)
         {
             float floor = p.FloorY(w.Floor);
@@ -787,35 +783,16 @@ namespace Afterfall.Presentation
             trim.Color = new Color(0.95f, 0.95f, 0.95f, 1f);
             if (o.Kind == PlanOpeningKind.Window)
             {
-                if (w.Exterior && p.DomesticRevision) WindowDress(kit, p, w, pc);
-                // Glazing in the middle of the wall, a sill outside and a frame.
-                WallBox(w, pc, 0f, 0.03f, out Vector3 c, out Vector3 s);
-                kit[Glass].Color = new Color(1f, 1f, 1f, 1f);
-                kit[Glass].Box(c, s);
-                if (w.Exterior && FacadeWalls(p) && !(w.Floor == 0 && (o.Top > 2.6f || p.Use == Programme.MarketHall)))
+                // One that was changed is drawn by its WindowPane.
+                PlanWindow window = w.Exterior ? PlanWindows.Of(p, w, o) : null;
+                if (window == null || !kit.Changed(window))
                 {
-                    // After dark somebody may be in: the room as the facade showed it, seen from outside only.
-                    // (A shop has a real light instead: Shopfront.Spill.)
-                    MeshBuilder lit = kit[new M(Surface.Plain, Color.white, look: CityLook.Room)];
-                    int side = Facades.SideOf(w.AlongX, Outward(w)), style = Frontage.Style(p);
-                    float start = w.AlongX ? Mathf.Min(w.X0, w.X1) : Mathf.Min(w.Z0, w.Z1);
-                    lit.Color = new Color(1f, 1f, 1f, Facades.Code(style, false));
-                    Facades.Piece(lit, style, Offices(p), p.Width, p.Depth, side, start + pc.U0, start + pc.U1, pc.V0, pc.V1, -(w.Thickness * 0.5f + 0.025f));
+                    if (window != null) Hangings(kit, window, pc, window.DrawnAtFirst);
+                    Glazing(kit, p, w, o, pc, window, true);
                 }
                 var sill = new Piece { U0 = pc.U0 - 0.06f, U1 = pc.U1 + 0.06f, V0 = pc.V0 - 0.06f, V1 = pc.V0 };
-                WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out c, out s);
+                WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out Vector3 c, out Vector3 s);
                 trim.Box(c, s, null, 0.008f);
-                // A shop's wide window is divided where the posts of its front stand.
-                for (int post = o.Width > 2f ? -1 : 0; post <= (o.Width > 2f ? 1 : 0); post += 2)
-                {
-                    float at = o.Center + post * 0.8f;
-                    var mullion = new Piece { U0 = at - 0.025f, U1 = at + 0.025f, V0 = pc.V0, V1 = pc.V1 };
-                    WallBox(w, mullion, 0f, 0.06f, out c, out s);
-                    trim.Box(c, s);
-                }
-                var transom = new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1 - 0.45f, V1 = pc.V1 - 0.4f };
-                WallBox(w, transom, 0f, 0.06f, out c, out s);
-                trim.Box(c, s);
                 if (w.Exterior && w.AlongX && Outward(w) > 0 && Dressed(p))
                 {
                     int style = Frontage.Style(p);
@@ -1538,7 +1515,8 @@ namespace Afterfall.Presentation
                     if (o.Kind != PlanOpeningKind.Window) continue;
                     float floor = p.FloorY(w.Floor);
                     WallBox(w, new Piece { U0 = o.Center - o.Width * 0.5f, U1 = o.Center + o.Width * 0.5f, V0 = floor + o.Bottom, V1 = floor + o.Top }, 0f, 0.1f, out Vector3 c, out Vector3 s);
-                    boxes.Add("Glass" + n++, c, s);
+                    int pane = boxes.Add("Glass" + n++, c, s);
+                    if (w.Exterior && PlanWindows.Of(p, w, o) is PlanWindow window) boxes.Pane(pane, window);
                 }
             }
             foreach (PlanStair s in p.Stairs)

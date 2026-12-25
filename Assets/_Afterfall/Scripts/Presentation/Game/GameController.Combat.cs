@@ -355,7 +355,7 @@ namespace Afterfall.Presentation
             if (Session.Player.Vitals.IsDead) yield break;
             BodiesInReach(Session.AttackRange, Session.HeldMelee.Arc, _struck);
             // A blow meant for a door in the way goes into the door.
-            if (_struck.Count == 0 && StrikeDoorAhead()) yield break;
+            if (_struck.Count == 0 && (StrikeDoorAhead() || StrikeWindowAhead())) yield break;
             OpResult r = Session.MeleeAttack(_struck, charged);
             _comboUntil = Time.time + Mathf.Max(0f, (float)(Session.Player.NextActionTime - Session.Now)) + ComboSeconds;
             if (r.Ok && _struck.Count == 0) StrikeSurroundings();

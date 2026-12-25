@@ -155,7 +155,7 @@ namespace Afterfall.Domain.AI
             z.AtWindow = site.Key;
             z.Climb = WindowRules.InfectedClimbSeconds;
             z.ClimbFrom = z.Position;
-            z.ClimbOver = site.At(0f, site.Window.Opening.Bottom, 0f);
+            z.ClimbOver = site.OverSill;
             z.ClimbTo = to;
             z.BreachTarget = EntityId.None;
             DropBlow(z);

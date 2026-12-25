@@ -10,7 +10,8 @@ namespace Afterfall.Presentation
     {
         private Mesh[] _meshes;
 
-        public static void TakeOwnership(GameObject root)
+        /// <summary>Makes <paramref name="root"/> the owner of its meshes; <paramref name="kept"/> stay readable, all others leave main memory.</summary>
+        public static void TakeOwnership(GameObject root, params Mesh[] kept)
         {
             var filters = root.GetComponentsInChildren<MeshFilter>(true);
             if (filters.Length == 0) return;
@@ -20,7 +21,7 @@ namespace Afterfall.Presentation
             {
                 Mesh mesh = filters[i].sharedMesh;
                 owner._meshes[i] = mesh;
-                if (mesh != null && mesh.isReadable) mesh.UploadMeshData(true);
+                if (mesh != null && mesh.isReadable && System.Array.IndexOf(kept, mesh) < 0) mesh.UploadMeshData(true);
             }
         }
 

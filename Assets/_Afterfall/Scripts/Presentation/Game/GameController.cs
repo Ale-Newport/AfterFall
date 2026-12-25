@@ -530,7 +530,7 @@ namespace Afterfall.Presentation
             {
                 if (Player.Flight.Active) ToastThrottled("Land first (F7) to use the strategic view.", Severity.Warning);
                 else if (Player.Vehicle != null) ToastThrottled("Get out of the vehicle to use the strategic view.", Severity.Warning);
-                else if (Player.Climbing) ToastThrottled("Get off the ladder to use the strategic view.", Severity.Warning);
+                else if (Player.Climbing) ToastThrottled(Player.InWindow ? "Not half way through a window." : "Get off the ladder to use the strategic view.", Severity.Warning);
                 else SetTactical(!CameraRig.TacticalActive);
             }
             if (i.QuickSave.WasPressedThisFrame()) SaveInBackground(SaveService.QuickSlot);
@@ -545,7 +545,7 @@ namespace Afterfall.Presentation
             if (i.FreeFlight.WasPressedThisFrame() && !menuWindow && !Ui.WindowOpen && !CameraRig.TacticalActive)
             {
                 if (Player.Vehicle != null) ToastThrottled("Get out of the vehicle first.", Severity.Warning);
-                else if (Player.Climbing) ToastThrottled("Get off the ladder first.", Severity.Warning);
+                else if (Player.Climbing) ToastThrottled(Player.InWindow ? "Not half way through a window." : "Get off the ladder first.", Severity.Warning);
                 else ToggleFlight();
             }
             if (i.WorldMap.WasPressedThisFrame() && !menuWindow) Ui.ToggleWorldMap();
@@ -668,8 +668,11 @@ namespace Afterfall.Presentation
                 }
             }
 
+            // R at a window draws its curtains.
+            bool drew = i.Rotate.WasPressedThisFrame() && DrawCurtainAhead();
+
             // R with a firearm (not at a door, a vehicle or an animal, which R locks, opens or shears): reload or clear a jam.
-            if (i.Rotate.WasPressedThisFrame() && Session.HeldFirearm != null && !(_target is VehicleView) && !(_target is AnimalView) && !(_target is StructureView rd && rd.Def.IsDoor))
+            if (i.Rotate.WasPressedThisFrame() && !drew && Session.HeldFirearm != null && !(_target is VehicleView) && !(_target is AnimalView) && !(_target is StructureView rd && rd.Def.IsDoor))
                 Warn(Reload());
             if (i.Lights.WasPressedThisFrame()) ToggleCarriedLight();
 
@@ -741,13 +744,24 @@ namespace Afterfall.Presentation
             int count = Physics.OverlapSphereNonAlloc(center, 1.6f, _nearTargets, mask, QueryTriggerInteraction.Collide);
             Collider[] near = count == _nearTargets.Length ? Physics.OverlapSphere(center, 1.6f, mask, QueryTriggerInteraction.Collide) : _nearTargets;
             IInteractable best = null;
-            float bestD = float.MaxValue;
+            WindowPane window = null;
+            float bestD = float.MaxValue, windowD = float.MaxValue;
             for (int i = 0; i < (near == _nearTargets ? count : near.Length); i++)
             {
                 Collider c = near[i];
                 IInteractable it = c.GetComponentInParent<IInteractable>();
                 if (it == null) continue;
                 float d = Vector3.Distance(Player.transform.position, it.FocusPoint);
+                // A window behind something else is only meant when it is looked at.
+                if (it is WindowPane pane)
+                {
+                    if (d < windowD && InSight(it, c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f)))
+                    {
+                        windowD = d;
+                        window = pane;
+                    }
+                    continue;
+                }
                 if (d >= bestD || !InSight(it, c.ClosestPoint(Player.transform.position + Vector3.up * 1.2f))) continue;
                 if (d < bestD)
                 {
@@ -755,7 +769,7 @@ namespace Afterfall.Presentation
                     best = it;
                 }
             }
-            return best;
+            return best ?? window;
         }
 
         /// <summary>Interactables within 3 m of the survivor, with their distance and whether they are in sight (tour diagnostics).</summary>
@@ -987,7 +1001,9 @@ namespace Afterfall.Presentation
             Destroy(stone);
             _strikePending = false;
             OpResult r = Session.ThrowItem(slot, landing.ToSim(), target);
-            Audio.PlayAt(target.IsValid && r.Ok ? "hit_flesh" : "impact_stone", landing, 0.8f);
+            // A stone at a window goes through the pane.
+            WindowPane pane = target.IsValid || !r.Ok || thrown?.Device != null ? null : WindowPane.On(landing);
+            if (pane == null || !Session.ShatterWindow(pane.Key)) Audio.PlayAt(target.IsValid && r.Ok ? "hit_flesh" : "impact_stone", landing, 0.8f);
             if (target.IsValid && r.Ok) Sync.ZombieViewOf(target)?.Rig.Flash();
             if (!r.Ok) ToastThrottled(r.Message, Severity.Warning);
             else if (built != null) Toast(r.Message, Severity.Info);

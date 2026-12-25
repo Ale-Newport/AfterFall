@@ -72,7 +72,7 @@ namespace Afterfall.Presentation
             // From level with the survivor on: what stands between the camera and them is not aimed at.
             float past = Mathf.Max(0f, Vector3.Dot(Player.transform.position + Vector3.up * 1.4f - view.origin, view.direction));
             Vector3 from = view.origin + view.direction * past;
-            return Physics.Raycast(from, view.direction, out RaycastHit hit, reach, ShotMask, QueryTriggerInteraction.Ignore) ? hit.point : from + view.direction * reach;
+            return ShotRay(from, view.direction, reach, out RaycastHit hit, null) ? hit.point : from + view.direction * reach;
         }
 
         /// <summary>
@@ -134,6 +134,7 @@ namespace Afterfall.Presentation
             if (Session.Player.Vitals.IsDead || gun == null) yield break;
             _shotFrom = Player.Rig.Muzzle;
             _landings.Clear();
+            _shotPanes.Clear();
             OpResult r = Session.Shoot(AimingGun, _trace);
             if (r.Code == "busy") yield break;
             if (!r.Ok)
@@ -145,6 +146,7 @@ namespace Afterfall.Presentation
                 yield break;
             }
             ShotsFired++;
+            ShatterShotPanes();
             ShowShot(gun, Session.HeldShotStats);
             if (!Session.HeldFirearmLoaded) ToastThrottled($"The {gun.Name} is empty: [R] to reload.", Severity.Info);
         }
@@ -162,7 +164,7 @@ namespace Afterfall.Presentation
             {
                 Vector3 d = line * (Quaternion.Euler(-pellets[i].Up, pellets[i].Right, 0f) * Vector3.forward);
                 var landing = new Landing { Point = _shotFrom + d * reach, Direction = d };
-                if (Physics.Raycast(_shotFrom, d, out RaycastHit hit, reach, ShotMask, QueryTriggerInteraction.Ignore))
+                if (ShotRay(_shotFrom, d, reach, out RaycastHit hit, _shotPanes))
                 {
                     landing.Point = hit.point;
                     landing.Normal = hit.normal;

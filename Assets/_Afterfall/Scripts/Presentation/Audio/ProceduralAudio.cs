@@ -46,6 +46,18 @@ namespace Afterfall.Presentation
                     + Mathf.Sin(2 * Mathf.PI * 659 * t) * Step(t, 0.24f, 0.9f) * Env(t - 0.24f, 0.01f, 0.6f)) * 0.2f);
                 // A car door: the latch's click, then the thud of the panel against the seal.
                 case "door": return Clip(name, 0.38f, (t, i) => Mathf.Sin(2 * Mathf.PI * 2100 * t) * 0.2f * Env(t, 0.001f, 0.02f) + (Lowpass(Noise(rnd), 0.14f, i) * 1.1f + Mathf.Sin(2 * Mathf.PI * 85 * t) * 0.5f) * Step(t, 0.05f, 0.38f) * Env(t - 0.05f, 0.003f, 0.25f));
+                // A pane knocked out: the crack, then the pieces ringing down.
+                case "glass_break": return Clip(name, 0.95f, (t, i) => Noise(rnd) * 0.75f * Env(t, 0.0008f, 0.045f) + Shards(t, 26, 0.6f) * 0.5f
+                    + (Noise(rnd) - Lowpass(Noise(rnd), 0.4f, i)) * 0.12f * Env(t, 0.01f, 0.3f));
+                // Splinters dropping out of the frame.
+                case "glass_clear": return Clip(name, 0.6f, (t, i) => Shards(t, 9, 0.42f) * 0.45f);
+                // Knuckles on a pane that holds: a dull, short ring.
+                case "glass_tap": return Clip(name, 0.3f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 410 * t) * 0.35f + Mathf.Sin(2 * Mathf.PI * 1130 * t) * 0.12f + Lowpass(Noise(rnd), 0.2f, i) * 0.5f * Env(t, 0.001f, 0.03f)) * Env(t, 0.001f, 0.22f));
+                // A casement on its hinges: the catch, then wood on wood.
+                case "window": return Clip(name, 0.5f, (t, i) => Mathf.Sin(2 * Mathf.PI * 1700 * t) * 0.16f * Env(t, 0.001f, 0.025f) + Lowpass(Noise(rnd), 0.28f, i) * 0.45f * Step(t, 0.05f, 0.42f) * Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.05f) / 0.37f))
+                    + Mathf.Sin(2 * Mathf.PI * 130 * t) * 0.3f * Step(t, 0.36f, 0.5f) * Env(t - 0.36f, 0.002f, 0.1f));
+                // Rings running along a rail.
+                case "curtain": return Clip(name, 0.55f, (t, i) => (Noise(rnd) - Lowpass(Noise(rnd), 0.35f, i)) * 0.2f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / 0.5f)) * (0.55f + 0.45f * Mathf.Sin(2 * Mathf.PI * 21f * t)));
                 // A hand pump's crank: a ratchet of ticks over the gurgle of fuel.
                 case "pump": return Clip(name, 0.9f, (t, i) => (Mathf.Repeat(t * 9f, 1f) < 0.08f ? Noise(rnd) * 0.35f : 0f) + Lowpass(Noise(rnd), 0.05f, i) * 0.5f * Env(t, 0.05f, 0.8f));
                 case "click": return Clip(name, 0.04f, (t, i) => Mathf.Sin(2 * Mathf.PI * 1800 * t) * 0.25f * Env(t, 0.001f, 0.035f));
@@ -185,6 +197,19 @@ namespace Afterfall.Presentation
         private static float Env(float t, float attack, float decay) => t < attack ? t / attack : Mathf.Exp(-(t - attack) / Mathf.Max(0.001f, decay) * 4f);
 
         private static float Step(float t, float from, float to) => t >= from && t < to ? 1f : 0f;
+
+        // So many pieces of glass landing one after the other over some seconds, each with its own short ring.
+        private static float Shards(float t, int count, float over)
+        {
+            float sum = 0f;
+            for (int k = 0; k < count; k++)
+            {
+                float at = over * Mathf.Pow((k + 0.4f * Mathf.Repeat(k * 0.618f, 1f)) / count, 1.4f), since = t - at;
+                if (since < 0f || since > 0.16f) continue;
+                sum += Mathf.Sin(2 * Mathf.PI * (2300f + 3900f * Mathf.Repeat(k * 0.382f + 0.13f, 1f)) * since) * Env(since, 0.0006f, 0.03f + 0.05f * Mathf.Repeat(k * 0.27f, 1f)) * (0.3f + 0.4f * Mathf.Repeat(k * 0.71f, 1f));
+            }
+            return sum;
+        }
 
         private static AudioClip Clip(string name, float seconds, Func<float, int, float> sample)
         {

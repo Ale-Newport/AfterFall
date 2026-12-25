@@ -60,11 +60,11 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>One step of <paramref name="speed"/> × <paramref name="dt"/> along the way to the goal.</summary>
-        public Walk Step(EntityId id, ref Vec3 at, ref float yaw, Vec3 goal, float speed, float arrive, float dt, double now)
+        public Walk Step(EntityId id, ref Vec3 at, ref float yaw, Vec3 goal, float speed, float arrive, float dt, double now, int areas = NavMesh.AllAreas)
         {
             if (!_routes.TryGetValue(id, out Route r)) _routes[id] = r = new Route { PlanAgainAt = -1 };
             bool moved = Vec3.Distance(goal, r.Goal) > SameGoal;
-            if (r.PlanAgainAt < 0 || moved || ((r.Partial || !r.OnMesh) && now >= r.PlanAgainAt)) Plan(r, at, goal, now, moved);
+            if (r.PlanAgainAt < 0 || moved || ((r.Partial || !r.OnMesh) && now >= r.PlanAgainAt)) Plan(r, at, goal, now, moved, areas);
             if (!r.OnMesh) return Walk.NoMesh;
             float left = speed * dt;
             while (left > 0f && r.Next < r.Corners.Count)
@@ -90,7 +90,7 @@ namespace Afterfall.Presentation
             return Walk.Blocked;
         }
 
-        private void Plan(Route r, Vec3 at, Vec3 goal, double now, bool newGoal)
+        private void Plan(Route r, Vec3 at, Vec3 goal, double now, bool newGoal, int areas)
         {
             r.Goal = goal;
             r.Corners.Clear();
@@ -99,10 +99,10 @@ namespace Afterfall.Presentation
             r.Partial = false;
             if (newGoal) r.Stood = 0f;
             r.PlanAgainAt = now + 3.0;
-            if (!NavMesh.SamplePosition(at.ToUnity(), out NavMeshHit from, 2.5f, NavMesh.AllAreas)) return;
+            if (!NavMesh.SamplePosition(at.ToUnity(), out NavMeshHit from, 2.5f, areas)) return;
             Vector3 end = goal.ToUnity();
-            if (NavMesh.SamplePosition(end, out NavMeshHit to, 2.5f, NavMesh.AllAreas)) end = to.position;
-            if (!NavMesh.CalculatePath(from.position, end, NavMesh.AllAreas, _path) || _path.status == NavMeshPathStatus.PathInvalid) return;
+            if (NavMesh.SamplePosition(end, out NavMeshHit to, 2.5f, areas)) end = to.position;
+            if (!NavMesh.CalculatePath(from.position, end, areas, _path) || _path.status == NavMeshPathStatus.PathInvalid) return;
             int n = _path.GetCornersNonAlloc(_corners);
             for (int i = 0; i < n; i++) r.Corners.Add(_corners[i].ToSim());
             r.OnMesh = n > 0;
@@ -111,7 +111,7 @@ namespace Afterfall.Presentation
     }
 
     /// <summary>The infected while the survivor sleeps: sight is the same linecast, movement follows <see cref="SleepRoutes"/>.</summary>
-    internal sealed class SleepZombieAdapter : IZombieWorldAdapter
+    internal sealed class SleepZombieAdapter : IZombieWorldAdapter, IReachAdapter
     {
         private const float Arrive = 1.5f;
 
@@ -131,8 +131,11 @@ namespace Afterfall.Presentation
             if (Vec3.DistanceXZ(zombie.Position, target) > WorldSync.ZombieViewRadius) return false;
             // The sleeper lies low; everyone else is on their feet.
             float height = Vec3.Distance(target, _gc.Session.Player.Position) < 0.5f && !_gc.Session.Player.InVehicle ? 0.6f : 1.3f;
-            return !Physics.Linecast(zombie.Position.ToUnity() + Vector3.up * 1.6f, target.ToUnity() + Vector3.up * height, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+            return GlassSight.Clear(zombie.Position.ToUnity() + Vector3.up * 1.6f, target.ToUnity() + Vector3.up * height);
         }
+
+        public bool CanReach(ZombieState zombie, Vec3 target) =>
+            !Physics.Linecast(zombie.Position.ToUnity() + Vector3.up * 1.5f, target.ToUnity() + Vector3.up * 0.9f, Layers.SolidMask, QueryTriggerInteraction.Ignore);
 
         public ZombieNavStatus GetNavStatus(ZombieState zombie)
         {
@@ -186,7 +189,7 @@ namespace Afterfall.Presentation
             if (Vec3.DistanceXZ(c.Position, c.MoveTarget) <= arriveDistance) return true;
             Vec3 at = c.Position;
             float yaw = c.Yaw;
-            SleepRoutes.Walk w = _routes.Step(c.Id, ref at, ref yaw, c.MoveTarget, speed, arriveDistance, dt, _gc.Session.Now);
+            SleepRoutes.Walk w = _routes.Step(c.Id, ref at, ref yaw, c.MoveTarget, speed, arriveDistance, dt, _gc.Session.Now, GameController.OnFoot);
             if (w == SleepRoutes.Walk.NoMesh) return _straight.Step(c, speed, arriveDistance, dt);
             c.Position = at;
             c.Yaw = yaw;
@@ -219,7 +222,7 @@ namespace Afterfall.Presentation
             if (Vec3.DistanceXZ(a.Position, a.MoveTarget) <= arriveDistance) return true;
             Vec3 at = a.Position;
             float yaw = a.Yaw;
-            SleepRoutes.Walk w = _routes.Step(a.Id, ref at, ref yaw, a.MoveTarget, speed, arriveDistance, dt, _gc.Session.Now);
+            SleepRoutes.Walk w = _routes.Step(a.Id, ref at, ref yaw, a.MoveTarget, speed, arriveDistance, dt, _gc.Session.Now, GameController.OnFoot);
             if (w == SleepRoutes.Walk.NoMesh) return _straight.Step(a, speed, arriveDistance, dt);
             a.Position = at;
             a.Yaw = yaw;
