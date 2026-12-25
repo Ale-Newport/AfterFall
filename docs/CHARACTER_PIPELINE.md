@@ -29,7 +29,7 @@ Clothes are tinted per instance by the palette's variant (five shared tints), so
 
 Each has the 53-bone MPFB **game-engine** rig (pelvis, spine_01–03, neck, head, clavicles, arms, hands with fingers, thighs, calves, feet, toes), eyes, eyebrows, eyelashes, hair and shoes. Skin under the clothes is deleted. Textures are shared between models and capped at 1024 px (52 MB in all, in Git LFS).
 
-**The infected** use the same pipeline: older skins tinted grey-green and clammy, grimy clothes, and the glowing eyes the procedural infected had.
+**The infected** use the same pipeline: older skins tinted grey-green and clammy, grimy clothes, and the glowing eyes the procedural infected had. All six are used, each with one of five tints of its clothes and one of three gaits: ninety looks, picked by the infected's id (`ZombieView.LookOf`), so the same one always looks the same. **Runners** are the workman and the woman in the vest, in clothes soaked dark red that nobody else has; standing they twitch, and at speed they run upright with their arms out (`HumanoidRig.Frantic`) instead of limping. Bodies are pooled by model and dressed again (`HumanoidRig.Restyle`), so anything put on a body must be taken off there.
 
 ## Building them (tools/characters)
 `characters.json` lists each character: MakeHuman phenotype (gender, age, muscle, weight, proportions, height, ethnic mix), body proxy, skin, hair, brows, lashes and clothes. `build_characters.py` runs in Blender 4.5 with the MPFB extension (installed from extensions.blender.org, with the MakeHuman system asset pack):

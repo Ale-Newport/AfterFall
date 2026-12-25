@@ -44,7 +44,7 @@ The valley sits in the south-west corner with every landmark, building, containe
 
 **Nature.** Trees, bushes, plants, rocks and iron ore on a 10 m jittered grid, by a woodland density (`WorldGenerator.RegionForest`, shared with ground painting) that is thick in the west and the northern hills and thin on the eastern plains and the peaks, kept off roads, water, steep slopes, places and building footprints. About 13 000 nodes.
 
-**Infected.** Every town building has a chance of spawn points around it, the remote places have their own, and 40 more are scattered over the region (none in water or on steep ground).
+**Infected.** Every town building has a chance of spawn points around it, the remote places have their own, and 40 more are scattered over the region (none in water or on steep ground). They are places to step out at and weights for how many infected a square of land holds (docs/INFECTED.md); in a chunked world the numbers come from the land use.
 
 **Vehicles.** Besides the valley's three: a locked grey sedan in Eastgate whose key is in the Eastgate Apartments, a pickup on an Ashford street with its key in the ignition, and a quad bike in Pinecrest with little fuel.
 
@@ -90,7 +90,7 @@ A few buildings per block can be **entered and searched** (houses, shops, clinic
 ### Generation on demand
 - **Heights** (`TiledHeightField`): 513² tiles at 1 m, made on demand (10–50 ms) and kept in a 160-tile cache: the coarse ground on a 4 m grid, fine detail by biome (rough in the mountains and badlands, none in the city), then village pads, roads, river channels and lake bowls pressed in. Coarse heights (`CoarseHeight`, `MapHeight` on a cached 64 m grid) serve maps and distant things without making tiles. City chunks use the coarse ground directly (city ground has no fine detail), so the distant skyline never makes height tiles.
 - **Chunks** (`WorldLayout.RequestChunk`/`EnsureChunk`): generated on worker threads (at most 6 at once, nearest first) and merged on the main thread; their content is appended to the layout's lists, so the rest of the game sees one layout.
-- **Seeding** (`ChunkStreaming`, twice a second): chunks within 1.15 km are requested; within 640 m they are **seeded once** (containers with loot, fixtures, vehicles, campfires, infected; remembered in `WorldState.SeededChunks`, saved) and their trees, rocks and plants become resource nodes. Nodes nobody has touched are dropped again beyond 1 km of the survivor and every recruited colonist and are **not saved**: they are remade from the layout when someone returns (a felled tree is kept and saved with its key). Crossing the whole basin leaves a ~2.6 MB save.
+- **Seeding** (`ChunkStreaming`, twice a second): chunks within 1.15 km are requested; within 640 m they are **seeded once** (containers with loot, fixtures, vehicles, campfires; remembered in `WorldState.SeededChunks`, saved) and their trees, rocks and plants become resource nodes. Nodes nobody has touched are dropped again beyond 1 km of the survivor and every recruited colonist and are **not saved**: they are remade from the layout when someone returns (a felled tree is kept and saved with its key). Crossing the whole basin leaves a ~2.6 MB save.
 - **Indexes**: structures and nodes are kept in 32 m spatial grids, so the infected's checks for doors and walls look only nearby.
 
 ### How the game draws it (`ChunkViews`, `CityMesher`)
