@@ -22,11 +22,18 @@ namespace Afterfall.Domain.AI
             }
             if (hunting || !player.Activity.Crouching || distance <= StealthRules.SenseRadius(z, a, player.Position, true, false))
             {
-                z.Awareness = 1f;
+                MadeOut(z);
                 return true;
             }
             z.Awareness = Math.Min(1f, z.Awareness + dt / StealthRules.SecondsToNotice(a, distance) + Instant);
             return z.Awareness >= 1f;
+        }
+
+        /// <summary>It knows of the survivor. One that was after somebody else begins its hunt for the survivor now.</summary>
+        private static void MadeOut(ZombieState z)
+        {
+            if (z.Awareness < 1f && Hunts(z)) z.ModeTime = 0f;
+            z.Awareness = 1f;
         }
     }
 }

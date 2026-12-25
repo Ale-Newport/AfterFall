@@ -407,7 +407,7 @@ namespace Afterfall.Domain.AI
             }
             Feel(z, attackerPosition, impact);
             Announce(z, attackerPosition, amount, impact);
-            Notice(z, attackerPosition);
+            Notice(z, attackerPosition, impact);
             return false;
         }
     }

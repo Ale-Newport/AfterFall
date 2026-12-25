@@ -8,7 +8,7 @@ namespace Afterfall.Presentation.UI
 {
     /// <summary>
     /// What nearby infected have noticed, over their heads: a question mark that fills as one makes the survivor out (full while it
-    /// looks for the source of a noise), an exclamation mark when it starts to hunt. Only over those in plain view of the camera.
+    /// looks for the source of a noise), an exclamation mark when it starts to hunt them. Only over those in plain view of the camera.
     /// </summary>
     public sealed class AwarenessMarkers
     {
@@ -121,6 +121,8 @@ namespace Afterfall.Presentation.UI
                 case ZombieMode.Search:
                     return 1f;
                 case ZombieMode.Chase:
+                    // Somebody else is running from this one.
+                    if (StealthRules.HuntsAnother(z)) return 0f;
                     alarm = true;
                     return z.ModeTime < AlarmSeconds ? 1f : 0f;
                 case ZombieMode.Idle:

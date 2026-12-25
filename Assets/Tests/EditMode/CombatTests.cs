@@ -753,8 +753,11 @@ namespace Afterfall.Tests
             Assert.AreEqual("Get closer.", Why(Turned(s, 2f)));
             Assert.AreEqual("Get behind it.", Why(Facing(s, 1f)));
             a.Mode = ZombieMode.Chase;
+            Assert.AreEqual("It is hunting.", Why(a), "somebody else: it knows nothing of the survivor");
+            a.Awareness = 1f;
             Assert.AreEqual("It has noticed you.", Why(a));
             a.Mode = ZombieMode.Idle;
+            a.Awareness = 0f;
             a.Health = 0f;
             a.Mode = ZombieMode.Dead;
             Assert.AreEqual("Nothing there.", Why(a));
@@ -762,6 +765,33 @@ namespace Afterfall.Tests
             s.Player.Vitals.Stamina = 1f;
             s.CanTakeDown(b.Id, out string tired);
             Assert.AreEqual("Too tired.", tired);
+        }
+
+        [Test]
+        public void OneThatHuntsAWalker_KnowsNothingOfTheSurvivor_UntilTheyStrikeIt()
+        {
+            foreach (bool shove in new[] { false, true })
+            {
+                GameSession s = Session(8156);
+                var crowd = new OneWalker { At = new Vec3(s.Player.Position.X + 12f, s.Player.Position.Y, s.Player.Position.Z) };
+                s.Zombies.Crowd = crowd;
+                // It has its back to the survivor.
+                ZombieState z = Facing(s, 4f);
+                z.Yaw = 90f;
+                TestSupport.Run(s, 0.6, 0.1);
+                Assert.AreEqual(ZombieMode.Chase, z.Mode);
+                Assert.IsTrue(StealthRules.HuntsAnother(z));
+                Assert.IsFalse(StealthRules.Unaware(z), "and is no easier to take from behind for it");
+                // Something that is not the survivor's hand tells it nothing of them.
+                s.Zombies.Damage(z.Id, 1f, z.Position + new Vec3(3f, 0f, 0f), new HitImpact { Kind = HitKind.Blunt });
+                Assert.IsTrue(StealthRules.HuntsAnother(z));
+                var blow = new HitImpact { Kind = HitKind.Blunt, ByPlayer = true };
+                if (shove) s.Zombies.Push(z.Id, s.Player.Position, blow);
+                else s.Zombies.Damage(z.Id, 1f, s.Player.Position, blow);
+                Assert.AreEqual(1f, z.Awareness);
+                Assert.AreEqual(0f, z.ModeTime, "its hunt for the survivor begins now");
+                Assert.IsFalse(StealthRules.HuntsAnother(z));
+            }
         }
 
         // ------------------------------------------------------------------ guns

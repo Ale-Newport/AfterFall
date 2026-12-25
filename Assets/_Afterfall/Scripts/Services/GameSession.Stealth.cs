@@ -33,7 +33,7 @@ namespace Afterfall.Services
             reason = "";
             if (!World.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) reason = "Nothing there.";
             else if (!ArmsUp(StealthRules.TakedownStamina, "Too tired.", out string tired)) reason = tired;
-            else if (!StealthRules.Unaware(z)) reason = "It has noticed you.";
+            else if (!StealthRules.Unaware(z)) reason = StealthRules.HuntsAnother(z) ? "It is hunting." : "It has noticed you.";
             else if (!Player.Activity.Crouching) reason = "Crouch to come up on it unheard.";
             else if (Vec3.Distance(z.Position, Player.Position) > StealthRules.TakedownReach) reason = "Get closer.";
             else if (!StealthRules.Behind(z, Player.Position, StealthRules.TakedownArc)) reason = "Get behind it.";

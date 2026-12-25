@@ -186,7 +186,7 @@ namespace Afterfall.Domain.AI
             if (!_world.Zombies.TryGetValue(id, out ZombieState z) || z.IsDead) return false;
             bool moved = Feel(z, from, impact);
             Announce(z, from, 0f, impact);
-            Notice(z, from);
+            Notice(z, from, impact);
             return moved;
         }
 
@@ -232,9 +232,10 @@ namespace Afterfall.Domain.AI
             _bus?.Publish(new InfectedStruck(z.Id, z.Position, from, amount, impact, z.IsDead, z.Stagger > 0f && !z.IsDead, z.Down > 0f));
         }
 
-        /// <summary>Being struck tells it where the attacker is.</summary>
-        private static void Notice(ZombieState z, Vec3 attackerPosition)
+        /// <summary>Being struck tells it where the attacker is, and by the survivor's own hand also who it was.</summary>
+        private static void Notice(ZombieState z, Vec3 attackerPosition, HitImpact impact)
         {
+            if (impact.ByPlayer) MadeOut(z);
             z.LastKnownTarget = attackerPosition;
             z.TimeSinceSeen = 0f;
             if (z.Mode != ZombieMode.Attack) z.Mode = ZombieMode.Chase;
