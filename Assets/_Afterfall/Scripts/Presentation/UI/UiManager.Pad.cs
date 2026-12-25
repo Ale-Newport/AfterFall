@@ -268,7 +268,8 @@ namespace Afterfall.Presentation.UI
             if (Game == null) MenuKeys(input);
             if (scope == null || !input.UsingPad || input.Listening) return;
             VisualElement now = Focused(scope);
-            if (now is ItemSlot slot)
+            // LB + X closes a window of its own; the plain button does not act then.
+            if (now is ItemSlot slot && !input.PadShifted)
             {
                 if (input.WindowUse.WasPressedThisFrame()) slot.Press(1, false);
                 else if (input.WindowSplit.WasPressedThisFrame()) slot.Press(0, true);

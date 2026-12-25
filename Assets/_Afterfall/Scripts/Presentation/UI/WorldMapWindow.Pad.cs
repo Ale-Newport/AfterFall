@@ -42,7 +42,8 @@ namespace Afterfall.Presentation.UI
                 _cursorInfo.text = string.Format(CultureInfo.InvariantCulture, "Cross: X {0:0}, Z {1:0} · {2} from you", _cx, _cz,
                     MapGeometry.Distance(Vec3.DistanceXZ(_gc.Session.Player.Position, new Vec3(_cx, 0f, _cz))));
             }
-            if (onControl) return;
+            // With LB held the buttons mean something else (LB + A opens the construction menu).
+            if (onControl || input.PadShifted) return;
             if (input.WindowPick.WasPressedThisFrame()) SetWaypointAt(_cx, _cz);
             else if (input.WindowUse.WasPressedThisFrame()) PlaceMarker(_cx, _cz);
         }
