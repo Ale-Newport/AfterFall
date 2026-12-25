@@ -5,6 +5,7 @@ using Afterfall.Domain.Construction;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Crafting;
 using Afterfall.Domain.Items;
+using Afterfall.Domain.Progress;
 using Afterfall.Domain.Technology;
 using Afterfall.Domain.World;
 using Newtonsoft.Json;
@@ -23,6 +24,7 @@ namespace Afterfall.Persistence
         public string Archetypes { get; set; }
         public string Vehicles { get; set; }
         public string Fluids { get; set; }
+        public string Objectives { get; set; }
 
         /// <summary>The item catalog packs (<c>Items/&lt;pack&gt;.json</c>, listed in <c>item_packs.json</c>) by pack name.</summary>
         public List<KeyValuePair<string, string>> ItemPacks { get; set; } = new List<KeyValuePair<string, string>>();
@@ -59,6 +61,7 @@ namespace Afterfall.Persistence
             foreach (LootTable l in Parse<LootTable>(src.LootTables, "loot_tables")) db.AddLootTable(l);
             foreach (ZombieArchetype a in Parse<ZombieArchetype>(src.Archetypes, "archetypes")) db.Archetypes[a.Id] = a;
             foreach (Afterfall.Domain.Vehicles.VehicleDefinition v in Parse<Afterfall.Domain.Vehicles.VehicleDefinition>(src.Vehicles, "vehicles")) db.Vehicles[v.Id] = v;
+            foreach (ObjectiveDefinition o in Parse<ObjectiveDefinition>(src.Objectives, "objectives")) db.AddObjective(o);
             return db;
         }
 
@@ -77,7 +80,7 @@ namespace Afterfall.Persistence
 
         public static readonly string[] FileNames =
         {
-            "items", "recipes", "buildings", "technologies", "resource_nodes", "loot_tables", "archetypes", "vehicles", "fluids", "item_packs", "recipe_packs"
+            "items", "recipes", "buildings", "technologies", "resource_nodes", "loot_tables", "archetypes", "vehicles", "fluids", "item_packs", "recipe_packs", "objectives"
         };
 
         /// <summary>Folder (under Content) of the item catalog packs.</summary>
@@ -104,7 +107,8 @@ namespace Afterfall.Persistence
                 ResourceNodes = read("resource_nodes"),
                 LootTables = read("loot_tables"),
                 Archetypes = read("archetypes"),
-                Vehicles = read("vehicles")
+                Vehicles = read("vehicles"),
+                Objectives = read("objectives")
             };
         }
 

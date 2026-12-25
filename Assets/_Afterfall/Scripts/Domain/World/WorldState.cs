@@ -17,6 +17,9 @@ namespace Afterfall.Domain.World
         public string Key;
         public Vec3 Position;
         public Inventory Contents;
+
+        /// <summary>Nobody has looked through it yet.</summary>
+        public bool Unsearched;
     }
 
     /// <summary>Real item stacks in the carrier's custody until a berth has space.</summary>

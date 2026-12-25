@@ -444,6 +444,8 @@ namespace Afterfall.Domain.Construction
             if (s == null || amount <= 0f) return false;
             BuildingDefinition def = _content.Building(s.DefId);
             bool wasBroken = def != null && def.IsBroken(s.Health);
+            amount = PlankRules.Absorb(s, amount);
+            if (amount <= 0f) return false;
             s.Health -= amount;
             if (s.Health > 0f)
             {
@@ -451,6 +453,8 @@ namespace Afterfall.Domain.Construction
                 return false;
             }
             SpillContents(s);
+            // Something the world made stays broken: its floor or chunk leaves it out when it is made again.
+            if (!s.PlayerBuilt && s.SeedKey.Length > 0) _world.RemovedFittings.Add(s.SeedKey);
             _world.RemoveStructure(s.Id);
             _bus?.Publish(new BuildingRemoved(s.Id, s.DefId, "destroyed by " + source));
             _bus?.Publish(new Notification($"{def?.Name ?? s.DefId} was destroyed by {source}.", Severity.Danger));

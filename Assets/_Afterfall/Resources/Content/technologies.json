@@ -23,7 +23,9 @@
         "trigger": "AcquireItem",
         "target": "seed_potato",
         "count": 1,
-        "description": "Find seed potatoes (farms, kitchens)"
+        "description": "Find seed potatoes",
+        "where": "farms, kitchens",
+        "whereCoast": "kitchen cupboards"
       }
     ]
   },
@@ -46,7 +48,9 @@
         "trigger": "AcquireItem",
         "target": "iron_ore",
         "count": 1,
-        "description": "Find Iron Ore (Old Quarry, northern ridge)"
+        "description": "Find Iron Ore",
+        "where": "Old Quarry, northern ridge",
+        "whereCoast": "rust-brown rocks in open country outside the towns"
       }
     ]
   },
@@ -63,7 +67,9 @@
         "trigger": "AcquireItem",
         "target": "schematic_generator",
         "count": 1,
-        "description": "Recover a Generator Schematic (Ridge Substation)"
+        "description": "Recover a Generator Schematic",
+        "where": "Ridge Substation",
+        "whereCoast": "bookshelves and studies in the bigger houses"
       },
       {
         "trigger": "CraftItem",

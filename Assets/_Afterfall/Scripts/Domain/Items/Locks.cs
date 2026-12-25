@@ -180,7 +180,7 @@ namespace Afterfall.Domain.Items
             if (s == null || def == null) return OpResult.Fail("missing", "There is nothing there.");
             if (!Padlocked(s))
                 return OpResult.Fail("no_padlock", !string.IsNullOrEmpty(s.LockId) && s.DoorLocked
-                    ? "That is the door's own lock: there is no shackle to cut. Find its key."
+                    ? "That is the door's own lock: there is no shackle to cut. Find its key, or force the door."
                     : "There is no padlock on it.");
             if (!tool.Found) return OpResult.Fail("no_tool", pry ? "You need a crowbar to prise the hasp off." : "You need bolt cutters.");
             bool hardened = bag.Catalog.TryGet(s.Padlock, out ItemDefinition padlock) && padlock.Padlock != null && padlock.Padlock.Hardened;
@@ -197,7 +197,7 @@ namespace Afterfall.Domain.Items
         /// One try at slipping the spring latch of a locked door with its own lock with a card from <paramref name="slot"/>: it
         /// opens on a roll of <paramref name="rng"/> under the card's chance; each try wears the card.
         /// </summary>
-        public static OpResult Slip(Structure s, BuildingDefinition def, Inventory bag, int slot, DeterministicRandom rng)
+        public static OpResult Slip(Structure s, BuildingDefinition def, Inventory bag, int slot, DeterministicRandom rng, float bonus = 0f)
         {
             if (s == null || def == null || !def.IsDoor) return OpResult.Fail("not_door", "A card only slips a door's latch.");
             ItemStack st = slot >= 0 && slot < bag.SlotCount ? bag.GetSlot(slot) : ItemStack.Empty;
@@ -205,7 +205,7 @@ namespace Afterfall.Domain.Items
             if (Padlocked(s)) return OpResult.Fail("padlock", "A padlock has no latch to slip. Bolt cutters would do it.");
             if (!s.DoorLocked) return OpResult.Fail("unlocked", "It is not locked.");
             if (DoorRules.IsBroken(s, def)) return OpResult.Fail("broken", "The door is broken off its hinges.");
-            bool opened = rng.NextFloat() < card.Latch.Chance;
+            bool opened = rng.NextFloat() < card.Latch.Chance + bonus;
             bool bent = card.HasDurability && bag.Wear(slot, 1);
             string name = card.Name.ToLowerInvariant();
             if (!opened) return OpResult.Fail("latch_held", bent ? $"The latch held, and the {name} bent beyond use." : $"The latch held. Try the {name} again.");

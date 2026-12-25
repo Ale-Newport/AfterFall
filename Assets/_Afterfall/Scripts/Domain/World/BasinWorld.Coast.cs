@@ -195,6 +195,7 @@ namespace Afterfall.Domain.World
                 AddToIndex(_segIndex, SegCell, a, b, route.Width / 2 + 12, _segs.Count);
                 _segs.Add(new Seg { A = a, B = b, HA = a.Y, HB = b.Y, Half = route.Width / 2, Rail = route.Rail, Paved = route.Paved });
             }
+            PlanFinds();
         }
 
         private static string WalkKey(int x, int z) => $"survivor:walk:{x}:{z}";
@@ -256,7 +257,7 @@ namespace Afterfall.Domain.World
                 Vec3 d = s.Approach - s.Position;
                 float yaw = (float)(Math.Atan2(d.X, d.Z) * 180 / Math.PI);
                 AddStreet(c, s.Position, s.Approach, 3, "footway");
-                c.Fixtures.Add(new FixtureSeed { Key = s.Key, Position = s.Position, Yaw = yaw, DefId = "loot_crate", PoiId = s.Key });
+                c.Fixtures.Add(new FixtureSeed { Key = s.Key, Position = s.Position, Yaw = yaw, DefId = "loot_crate", PoiId = s.Key, LootTable = HasHillside && s == _stops[0] ? "general" : "" });
                 c.Props.Add(new PropPlacement { Position = s.Position, Kind = "interchange", Yaw = yaw, PoiId = s.Key, Variant = s.Mode == "Bus" ? 0 : s.Mode == "Rail" ? 1 : s.Mode == "Ferry" ? 2 : 3 });
                 // Both ferry desks stand on the north bank. Extend the cargo deck south into the channel.
                 if (s.Mode == "Ferry")
@@ -501,6 +502,7 @@ namespace Afterfall.Domain.World
                 c.ZombieSpawns.RemoveAll(spawn => c.Survivors.Exists(s =>
                     (s.Key.StartsWith("survivor:market:", StringComparison.Ordinal) || WalkEnds.ContainsKey(s.Key) || NorthbridgeJunction.Crossing(s.Key) >= 0) &&
                     Vec3.DistanceXZ(spawn, s.Position) < 24));
+            PopulateFinds(c);
         }
     }
 }

@@ -568,5 +568,38 @@
         "chance": 0.06
       }
     ]
+  },
+  {
+    "id": "start_home",
+    "entries": [
+      { "itemId": "water_bottle", "min": 2, "max": 2, "chance": 1.0 },
+      { "itemId": "canned_food", "min": 2, "max": 2, "chance": 1.0 },
+      { "itemId": "bandage", "min": 1, "max": 1, "chance": 1.0 },
+      { "itemId": "cloth", "min": 2, "max": 2, "chance": 1.0 },
+      { "itemId": "matchbox", "min": 1, "max": 1, "chance": 1.0 },
+      { "itemId": "seed_potato", "min": 2, "max": 2, "chance": 1.0 }
+    ]
+  },
+  {
+    "id": "living",
+    "entries": [
+      { "itemId": "newspaper", "min": 1, "max": 1, "chance": 0.3 },
+      { "itemId": "magazine", "min": 1, "max": 2, "chance": 0.3 },
+      { "itemId": "battery", "min": 1, "max": 2, "chance": 0.25 },
+      { "itemId": "matchbox", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "cloth", "min": 1, "max": 1, "chance": 0.25 },
+      { "itemId": "card_deck", "min": 1, "max": 1, "chance": 0.06 }
+    ]
+  },
+  {
+    "id": "mail",
+    "entries": [
+      { "itemId": "mail", "min": 1, "max": 3, "chance": 0.55 },
+      { "itemId": "newspaper", "min": 1, "max": 1, "chance": 0.3 },
+      { "itemId": "postcard", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "letter_handwritten", "min": 1, "max": 1, "chance": 0.15 },
+      { "itemId": "magazine", "min": 1, "max": 1, "chance": 0.12 },
+      { "itemId": "card_birthday", "min": 1, "max": 1, "chance": 0.06 }
+    ]
   }
 ]

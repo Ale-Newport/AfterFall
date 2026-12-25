@@ -61,7 +61,7 @@ namespace Afterfall.Persistence
             foreach (var load in w.Freight)
                 dto.Freight.Add(new ConsignmentDto { Destination = load.Destination, Due = load.Due, Contents = ToDto(load.Contents) });
             foreach (FittedStore store in Sorted(w.FittedStores))
-                dto.FittedStores.Add(new FittedStoreDto { Id = store.Id.Value, Key = store.Key, Position = store.Position, Contents = ToDto(store.Contents) });
+                dto.FittedStores.Add(new FittedStoreDto { Id = store.Id.Value, Key = store.Key, Position = store.Position, Contents = ToDto(store.Contents), Unsearched = store.Unsearched ? true : (bool?)null });
 
             foreach (WorldDrop d in Sorted(w.Drops))
                 dto.Drops.Add(new DropDto { Id = d.Id.Value, Position = d.Position, Contents = ToDto(d.Contents), Label = d.Label, IsBelongings = d.IsBelongings });
@@ -180,6 +180,8 @@ namespace Afterfall.Persistence
                 Padlock = s.Padlock ?? "",
                 PadlockCode = s.PadlockCode ?? "",
                 StorageLocked = s.StorageLocked,
+                LockBroken = s.LockBroken ? true : (bool?)null,
+                PlankHealth = s.PlankHealth > 0f ? s.PlankHealth : (float?)null,
                 SeedKey = s.SeedKey,
                 Touched = s.Touched,
                 SourceItem = s.SourceItem ?? "",
@@ -330,6 +332,8 @@ namespace Afterfall.Persistence
                     Padlock = sd.Padlock ?? "",
                     PadlockCode = sd.PadlockCode ?? "",
                     StorageLocked = sd.StorageLocked,
+                    LockBroken = sd.LockBroken ?? false,
+                    PlankHealth = Math.Max(0f, Math.Min(Domain.Construction.PlankRules.MaxPlanks * Domain.Construction.PlankRules.PlankHealth, sd.PlankHealth ?? 0f)),
                     SeedKey = sd.SeedKey ?? "",
                     Touched = sd.Touched,
                     SourceItem = sd.SourceItem ?? "",
@@ -453,7 +457,7 @@ namespace Afterfall.Persistence
             {
                 Inventory inv = FromDto(sd.Contents, content, null, warnings);
                 if (inv == null || string.IsNullOrEmpty(sd.Key) || w.StoreAt(sd.Key) != null) continue;
-                w.AddFittedStore(new FittedStore { Id = new EntityId(sd.Id), Key = sd.Key, Position = sd.Position, Contents = inv });
+                w.AddFittedStore(new FittedStore { Id = new EntityId(sd.Id), Key = sd.Key, Position = sd.Position, Contents = inv, Unsearched = sd.Unsearched ?? false });
             }
 
             foreach (DropDto dd in dto.Drops)

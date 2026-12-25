@@ -168,6 +168,8 @@ namespace Afterfall.Persistence
         public string Padlock { get; set; } = "";
         public string PadlockCode { get; set; } = "";
         public bool StorageLocked { get; set; }
+        public bool? LockBroken { get; set; }
+        public float? PlankHealth { get; set; }
         public string SeedKey { get; set; } = "";
         public bool Touched { get; set; }
         public string SourceItem { get; set; } = "";
@@ -314,6 +316,7 @@ namespace Afterfall.Persistence
         public string Key { get; set; } = "";
         public Vec3 Position { get; set; }
         public InventoryDto Contents { get; set; }
+        public bool? Unsearched { get; set; }
     }
 
     public sealed class DropDto

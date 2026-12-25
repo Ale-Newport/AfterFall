@@ -34,6 +34,10 @@ namespace Afterfall.Domain.Technology
         public int Count { get; set; } = 1;
         public string Description { get; set; } = "";
 
+        /// <summary>Where to look, in the valley and the basin around Millbrook, and on the coast ("" for nowhere in particular).</summary>
+        public string Where { get; set; } = "";
+        public string WhereCoast { get; set; } = "";
+
         public string Key => TechnologyState.Key(Trigger, Target);
     }
 
@@ -83,6 +87,17 @@ namespace Afterfall.Domain.Technology
         }
 
         public TechnologyState State { get; }
+
+        /// <summary>The game plays on the coast, so hints name places that are there.</summary>
+        public bool Coast { get; set; }
+
+        /// <summary>A condition as the player reads it, with where to look in this world.</summary>
+        public string Describe(UnlockCondition c)
+        {
+            string where = Coast ? c.WhereCoast : c.Where;
+            string text = string.IsNullOrEmpty(c.Description) ? c.Key : c.Description;
+            return string.IsNullOrEmpty(where) ? text : $"{text} ({where})";
+        }
 
         /// <summary>Records world activity and unlocks every technology whose conditions are now met.</summary>
         public void Record(UnlockTrigger trigger, string target, int count = 1)
@@ -166,7 +181,7 @@ namespace Afterfall.Domain.Technology
                 if (c.Trigger == UnlockTrigger.Start) continue;
                 int have = Math.Min(c.Count, State.GetProgress(c.Trigger, c.Target));
                 if (!first) sb.Append("; ");
-                sb.Append(string.IsNullOrEmpty(c.Description) ? c.Key : c.Description).Append($" ({have}/{c.Count})");
+                sb.Append(Describe(c)).Append($" ({have}/{c.Count})");
                 first = false;
             }
             return sb.ToString();

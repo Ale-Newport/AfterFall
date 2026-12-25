@@ -1,0 +1,94 @@
+[
+  {
+    "id": "go_home", "group": "The first day", "text": "Go home", "trigger": "Home", "world": "coast",
+    "teach": "Your house is marked on the map (M) and its key is in your backpack. There is food and water in the kitchen, and a bag in a wardrobe upstairs."
+  },
+  {
+    "id": "drink", "group": "The first day", "text": "Drink something", "trigger": "Deed", "target": "drink",
+    "teach": "Thirst runs down faster than hunger. Bottled water and drinks are safe; water from a river or a lake can make you ill until it is boiled or purified."
+  },
+  {
+    "id": "eat", "group": "The first day", "text": "Eat something", "trigger": "Deed", "target": "eat",
+    "teach": "Fresh food spoils and tins keep. A tin needs something to open it with. Food cooked over a fire feeds you better."
+  },
+  {
+    "id": "weapon", "group": "The first day", "text": "Take something to defend yourself in hand", "trigger": "Weapon",
+    "teach": "Put a knife, a tool or a bat in one of the eight quick slots and pick it with 1 to 8. A swing tires you, and a tired swing does little."
+  },
+  {
+    "id": "bag", "group": "The first day", "text": "Wear a bag", "trigger": "Bag",
+    "teach": "Right-click a bag in your inventory (I) and wear it. What you carry slows you down past 35 kg, and a bag gives room for more."
+  },
+  {
+    "id": "search", "group": "The first day", "text": "Search 10 containers", "trigger": "Deed", "target": "search", "count": 10,
+    "teach": "Cupboards, desks, shelves and letterboxes each hold a little, and never fill up again. G lists everything within reach. Some houses are locked."
+  },
+  {
+    "id": "take_apart", "group": "The first day", "text": "Take a piece of furniture apart", "trigger": "Deed", "target": "take_apart",
+    "teach": "With a hammer, a crowbar or an axe, hold X at wooden furniture. It gives planks and nails, and makes noise."
+  },
+  {
+    "id": "board", "group": "The first day", "text": "Board up a door", "trigger": "Deed", "target": "board", "after": [ "take_apart" ],
+    "teach": "Close a door and hold F at it with a hammer, a plank and two nails in the backpack. The infected break the planks before the door. Hold X to take them off."
+  },
+  {
+    "id": "rest", "group": "The first day", "text": "Rest behind closed doors", "trigger": "Deed", "target": "rest",
+    "teach": "Shut the doors of a room and use a bed, a sofa or a chair. The infected cannot see you behind a closed door, and a lamp off gives nothing away."
+  },
+  {
+    "id": "first_night", "group": "The first day", "text": "Live through the first night", "trigger": "Night",
+    "teach": "Night falls at eight and lasts until about half past five. There are more infected about, and they come to light and noise. Stay in, or stay quiet."
+  },
+  {
+    "id": "tool", "group": "The first week", "text": "Make a tool", "trigger": "CraftTool", "after": [ "drink", "eat" ],
+    "teach": "Pick up branches, stones and plant fiber, twist rope, and make a stone axe or a hammer in the crafting list (I)."
+  },
+  {
+    "id": "fire", "group": "The first week", "text": "Light a fire", "trigger": "Deed", "target": "fire", "after": [ "tool" ],
+    "teach": "Build a campfire (B), put wood in it and light it with matches or a lighter. It warms you, cooks food and boils water, and it is seen from afar."
+  },
+  {
+    "id": "workbench", "group": "The first week", "text": "Build a workbench", "trigger": "Build", "target": "workbench", "after": [ "tool" ],
+    "teach": "Many recipes need a workbench close by. Whatever lies in your crates within reach counts as materials."
+  },
+  {
+    "id": "bed", "group": "The first week", "text": "Set up a bed of your own", "trigger": "Build", "target": "bed", "after": [ "workbench" ],
+    "teach": "Use your bed to wake up there if the worst happens. A colonist needs one too."
+  },
+  {
+    "id": "drive", "group": "The first week", "text": "Get a vehicle running", "trigger": "Drive", "after": [ "first_night" ],
+    "teach": "Look for the key in the ignition, the glovebox or a house near it. It needs fuel, a battery with charge and working tyres. Fuel comes from pumps and other tanks."
+  },
+  {
+    "id": "crop", "group": "The first week", "text": "Dig a plot to grow food", "trigger": "Build", "target": "planter_bed|tilled_plot|clay_pot_planter", "after": [ "workbench" ],
+    "teach": "Sow seeds in a planter or a tilled plot and keep it watered. Tins run out; a field does not."
+  },
+  {
+    "id": "week", "group": "The first week", "text": "Live through a week", "trigger": "Night", "count": 7, "after": [ "first_night" ],
+    "teach": "The longer you hold out, the more of them find you. Walls, barricades and boarded doors buy time."
+  },
+  {
+    "id": "recruit", "group": "A place to stay", "text": "Bring another survivor to your settlement", "trigger": "Recruit", "after": [ "bed" ],
+    "teach": "Talk to survivors you meet. Many want something first. Give them a bed, food and work, and look after their morale (F4)."
+  },
+  {
+    "id": "metal", "group": "A place to stay", "text": "Learn to work metal", "trigger": "Technology", "target": "metalworking", "after": [ "workbench" ],
+    "teach": "Iron ore and a workbench teach you to build a furnace. The technology list in your inventory says what is missing and where to look."
+  },
+  {
+    "id": "generator", "group": "A place to stay", "text": "Build a generator", "trigger": "Build", "target": "generator", "after": [ "metal" ],
+    "teach": "Its schematic has to be found first. A generator burns fuel and is heard a long way off, so keep it away from where you sleep."
+  },
+  {
+    "id": "power", "group": "A place to stay", "text": "Power a building", "trigger": "Power", "after": [ "generator" ],
+    "teach": "Connect it to the generator with power poles and mind the load: every machine says how many watts it takes, and why it stands still."
+  },
+  {
+    "id": "pump", "group": "A place to stay", "text": "Build an electric water pump", "trigger": "Build", "target": "water_pump", "after": [ "power" ],
+    "teach": "Gears from a machine workshop and power give clean water for good: taps, showers and crops nearby run on it."
+  },
+  {
+    "id": "village", "group": "A place to stay", "text": "Lead a settlement of five", "trigger": "Recruit", "count": 5, "after": [ "recruit" ],
+    "teach": "Set who does what (F4), mark where to gather, and post a guard. A well-run place looks after itself while you are out."
+  }
+]
