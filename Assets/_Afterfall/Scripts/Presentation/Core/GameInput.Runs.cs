@@ -403,12 +403,19 @@ namespace Afterfall.Presentation
         /// <summary>A key is being chosen, or was in this frame: it must not do anything else.</summary>
         public bool Listening => _listening != null || _heardAt == Time.frameCount;
 
+        /// <summary>
+        /// Whether the horn and the car radio do something. Until then neither the key settings nor the lists of controls
+        /// (<see cref="UI.ControlsReference"/>) name them; true shows both everywhere.
+        /// </summary>
+        public static readonly bool CarExtras = false;
+
         private void CollectSlots()
         {
             foreach (InputActionMap map in Asset.actionMaps)
             {
                 foreach (InputAction a in map.actions)
                 {
+                    if (!CarExtras && (a == Horn || a == Radio)) continue;
                     // Sticks, wheels and pointers are what they are.
                     if (a.type != InputActionType.Button && a != Move && a != TacPan && a != TacRotate && a != Throttle && a != Brake) continue;
                     string with = "";

@@ -105,6 +105,11 @@ namespace Afterfall.Presentation.UI
                 R("Lights", K(i.Lights), "Automatic → on → off"),
                 R("Get out", K(i.Interact), "Below 3 m/s")
             };
+            if (GameInput.CarExtras)
+            {
+                car.Add(R("Horn", K(i.Horn), "At the wheel"));
+                car.Add(R("Car radio", K(i.Radio), "At the wheel"));
+            }
             var views = new List<Row>
             {
                 R("Pause menu", K(i.Pause), "The key also closes windows"),
