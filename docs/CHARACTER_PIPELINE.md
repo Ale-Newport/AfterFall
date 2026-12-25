@@ -47,7 +47,7 @@ For each character it:
 - **LOD**: every body, clothes, hair and eye part gets a decimated copy `<part>_lod1` (about a fifth of the triangles, no blend shapes); brows and lashes have none. The manifest marks each part's `lod` and its `expressions`;
 - with `AFTERFALL_FACE_PREVIEW=<dir>` it renders each character's face neutral and with each expression (Workbench) to check the shape keys.
 
-Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, no materials, normal maps flagged, 1024 px maximum.
+Unity imports them with `Editor/CharacterImport.cs`: generic rig, no animation, no materials, the expression blend shapes without normals of their own, readable meshes (the dead are baked copies), normal maps flagged, 1024 px maximum.
 
 ## In the game
 - `CharacterModels` picks a model for a palette (the survivor's look, a colonist's or an infected's variant), loads its manifest and builds shared materials from three URP Lit material assets in `Resources/Materials`: `AfterfallCharacter` (opaque), `AfterfallCharacterNormal` (with a normal map) and `AfterfallCharacterCutout` (alpha-cut, double-sided, for hair and lashes). Shipping these as assets keeps their shader variants in builds.
