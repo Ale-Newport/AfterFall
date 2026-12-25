@@ -25,12 +25,14 @@ namespace Afterfall.Presentation
         private static Vector3 ClearViewOf(GameController gc, Vector3 target, Vector3[] stands)
         {
             int solid = Layers.Mask(Layers.Structure, Layers.Prop, Layers.Resource) | 1;
+            FindUprights(gc, target, 40f);
             foreach (Vector3 stand in stands)
             {
                 Vector3 p = Ground(gc, stand);
                 Vector3 look = Flat(target - p).normalized;
                 Vector3 eye = p - look * 4f + Vector3.up * 2.4f;
                 if (Physics.CheckSphere(p + Vector3.up * 1.2f, 0.8f, solid, QueryTriggerInteraction.Ignore)) continue;
+                if (!ShoulderClear(p, target)) continue;
                 if (Physics.Linecast(eye, target, solid, QueryTriggerInteraction.Ignore) || Physics.Linecast(p + Vector3.up * 1.6f, eye, solid, QueryTriggerInteraction.Ignore)) continue;
                 return p;
             }

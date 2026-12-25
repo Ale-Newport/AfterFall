@@ -44,6 +44,9 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>Keys from here on are drivers who left their car (plus its slot); below, the crossing's index.</summary>
         public const int DriverKey = 1 << 16;
 
+        /// <summary>In the look of a named person: the number of their outfit follows.</summary>
+        public const string OutfitMark = "#";
+
         public const float RunSpeed = 4.6f, WalkSpeed = 1.76f;
 
         public int Key { get; set; }
@@ -125,8 +128,14 @@ namespace Afterfall.Domain.Outbreak
         public bool[] Taken { get; set; } = System.Array.Empty<bool>();
         public bool[] Home { get; set; } = System.Array.Empty<bool>();
 
-        /// <summary>Named people in hiding, by id: until when, if nothing more frightens them.</summary>
+        /// <summary>Named people who are afraid, by id: until when, if nothing more frightens them.</summary>
         public SortedDictionary<long, double> Scared { get; } = new SortedDictionary<long, double>();
+
+        /// <summary>Those of them who got behind a door, by id: nobody sees them and nothing can take them.</summary>
+        public SortedSet<long> Hidden { get; } = new SortedSet<long>();
+
+        /// <summary>Named people the infected killed, by id: when they get up again, or may be carried away.</summary>
+        public SortedDictionary<long, double> Lying { get; } = new SortedDictionary<long, double>();
 
         /// <summary>Named people who have moved to a doorway since their district fell, by id.</summary>
         public SortedSet<long> Inside { get; } = new SortedSet<long>();
@@ -138,7 +147,13 @@ namespace Afterfall.Domain.Outbreak
         public SortedDictionary<string, Vec3> Restless { get; } = new SortedDictionary<string, Vec3>(System.StringComparer.Ordinal);
 
         /// <summary>When someone last screamed (a street does not scream in chorus).</summary>
-        public double ScreamAt { get; set; } = -1000;
+        public double ScreamAt { get; set; } = Never;
+
+        public const double Never = -1000;
+
+        /// <summary>Whether the infected have left any mark on the people of the streets, with or without an outbreak.</summary>
+        public bool Marked => People.Count > 0 || Drivers.Count > 0 || Scared.Count > 0 || Hidden.Count > 0 || Lying.Count > 0 || Gone.Count > 0 ||
+            Restless.Count > 0 || ScreamAt > Never || System.Array.IndexOf(Taken, true) >= 0 || System.Array.IndexOf(Home, true) >= 0;
     }
 
     /// <summary>What the streets need from the rest of the game while people run in them.</summary>

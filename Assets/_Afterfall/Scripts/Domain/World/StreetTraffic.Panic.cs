@@ -9,19 +9,29 @@ namespace Afterfall.Domain.World
 {
     /// <summary>
     /// What the walkers of the crossings do when the infected come: freeze, run for a door, hide, come back or get caught.
-    /// Decided four times a second for the crossings around the survivor only, moved with the traffic. Without an
-    /// outbreak none of it runs and the timetable is the whole story.
+    /// Decided four times a second for the crossings around the survivor only, moved with the traffic. It needs no
+    /// outbreak: the infected, a shot or an alarm empty a living street in any game of the coast.
     /// </summary>
     public sealed partial class StreetTraffic : IPreySource
     {
         /// <summary>People notice the infected this near, and a chase from further off.</summary>
         public const float NoticeRadius = 16f, NoticeChaseRadius = 28f;
 
+        /// <summary>A crowd of them is seen from this far down an open street: so many within so many metres of each other.</summary>
+        public const float NoticeCrowdRadius = 45f, CrowdReach = 10f;
+        public const int CrowdOf = 6;
+
         /// <summary>Fear jumps this far from someone running.</summary>
         public const float ContagionRadius = 20f;
 
         /// <summary>How far people look for a door, and how far they run in the open.</summary>
         public const float DoorRadius = 45f, RunRadius = 75f;
+
+        /// <summary>The bell of an alarm carries far, but only those beside it think it is meant for them.</summary>
+        public const float AlarmFright = 30f;
+
+        /// <summary>Whoever is hiding stays there while the infected are this near in the same street, or this close even behind a wall.</summary>
+        public const float HidingRadius = 30f, HidingClose = 12f, HidingCrowdRadius = 52f;
 
         /// <summary>Turned walkers up and about at once around the survivor, at normal infected density.</summary>
         public const int MaxTurned = 6;
@@ -34,7 +44,7 @@ namespace Afterfall.Domain.World
         private struct Hazard
         {
             public Vec3 At;
-            public bool Hunting;
+            public bool Hunting, Crowd;
         }
 
         private OutbreakState _fall;
@@ -48,15 +58,17 @@ namespace Afterfall.Domain.World
         private double _crowdAt = -1000;
         private bool _held;
 
-        /// <summary>People on foot whose day the infected interrupted (empty without an outbreak).</summary>
+        /// <summary>People on foot whose day the infected interrupted.</summary>
         public IReadOnlyList<StreetPerson> People => _fall != null ? _fall.People : (IReadOnlyList<StreetPerson>)Array.Empty<StreetPerson>();
 
-        /// <summary>From now on the streets know about the infected. Takes up a saved panic where it was.</summary>
-        public void BeginOutbreak(OutbreakState fall, OutbreakTimeline timeline, StreetMap map, NoiseBoard noise, IStreetHost host)
+        /// <summary>
+        /// From now on the streets know about the infected. Takes up a saved panic where it was. Until an outbreak begins
+        /// every district counts as calm: people come back once the danger has passed.
+        /// </summary>
+        public void MindInfected(OutbreakState fall, StreetMap map, NoiseBoard noise, IStreetHost host)
         {
             if (_districts.Count == 0) return;
             _fall = fall;
-            _timeline = timeline;
             _map = map;
             _noise = noise;
             _host = host;
@@ -78,9 +90,18 @@ namespace Afterfall.Domain.World
             // Their place on the crossing is kept, but nobody is walking there: the cars must not wait for them.
             foreach (District area in _districts)
                 if (!area.OnStreet) area.Walking = false;
-            RestoreDuty();
             RestoreDrivers();
         }
+
+        /// <summary>The districts fall one after another from here on, and their streets empty with them.</summary>
+        public void BeginOutbreak(OutbreakTimeline timeline)
+        {
+            if (_fall == null) return;
+            _timeline = timeline;
+            RestoreDuty();
+        }
+
+        private DistrictStage StageAt(Vec3 at, double now) => _timeline?.StageAt(at, now) ?? DistrictStage.Calm;
 
         private static bool[] Sized(bool[] bits, int count)
         {
@@ -116,7 +137,7 @@ namespace Afterfall.Domain.World
                 Crowd(now);
             }
             NerveDrivers(eye, now);
-            Thin(eye, now);
+            if (_timeline != null) Thin(eye, now);
         }
 
         private void GatherInfected(Vec3 eye)
@@ -127,18 +148,43 @@ namespace Afterfall.Domain.World
                 if (z.IsDead || Math.Abs(z.Position.X - eye.X) > 330 || Math.Abs(z.Position.Z - eye.Z) > 330) continue;
                 _infected.Add(new Hazard { At = z.Position, Hunting = z.Mode == ZombieMode.Chase || z.Mode == ZombieMode.Attack });
             }
+            if (_infected.Count < CrowdOf) return;
+            for (int i = 0; i < _infected.Count; i++)
+            {
+                Hazard z = _infected[i];
+                int near = 0;
+                for (int j = 0; j < _infected.Count && near < CrowdOf; j++)
+                    if (Math.Abs(_infected[j].At.X - z.At.X) < CrowdReach && Vec3.DistanceXZ(_infected[j].At, z.At) < CrowdReach) near++;
+                z.Crowd = near >= CrowdOf;
+                _infected[i] = z;
+            }
         }
 
         private void GatherBangs(Vec3 eye)
         {
             _bangs.Clear();
             foreach (NoiseEvent e in _noise.Events)
-                if (Frightening(e) && Vec3.DistanceXZ(e.Position, eye) < ForgetDistance) _bangs.Add((e.Position, e.Radius * 1.5f));
+            {
+                float reach = FrightReach(e);
+                if (reach > 0f && Vec3.DistanceXZ(e.Position, eye) < ForgetDistance) _bangs.Add((e.Position, reach));
+            }
         }
 
-        /// <summary>Shots, blasts and screams clear a street. Engines, horns, alarm clocks and footsteps are what a street sounds like.</summary>
-        public static bool Frightening(NoiseEvent e) =>
-            e.Source == "gunshot" || e.Source == "scream" || (e.Source == "device" && e.Radius >= DeviceRules.BlastHeard);
+        /// <summary>Shots, blasts, screams and alarms clear a street. Engines, horns, alarm clocks and footsteps are what a street sounds like.</summary>
+        public static bool Frightening(NoiseEvent e) => FrightReach(e) > 0f;
+
+        /// <summary>How far a sound frightens people: 0 for the everyday ones.</summary>
+        public static float FrightReach(NoiseEvent e)
+        {
+            switch (e.Source)
+            {
+                case "gunshot":
+                case "scream": return e.Radius * 1.5f;
+                case "device": return e.Radius >= DeviceRules.BlastHeard ? e.Radius * 1.5f : 0f;
+                case "alarm": return Math.Min(e.Radius, AlarmFright);
+                default: return 0f;
+            }
+        }
 
         /// <summary>Whether someone standing there would be afraid, and of what. Buildings hide the infected, not a shot.</summary>
         public bool Frightens(Vec3 at, out Vec3 from)
@@ -148,7 +194,7 @@ namespace Afterfall.Domain.World
             foreach (Hazard z in _infected)
             {
                 float d = Vec3.DistanceXZ(z.At, at);
-                if (d >= best || d > (z.Hunting ? NoticeChaseRadius : NoticeRadius) || Math.Abs(z.At.Y - at.Y) > 6f) continue;
+                if (d >= best || d > (z.Crowd ? NoticeCrowdRadius : z.Hunting ? NoticeChaseRadius : NoticeRadius) || Math.Abs(z.At.Y - at.Y) > 6f) continue;
                 if (d > 5f && _map.Blocked(at, z.At)) continue;
                 best = d;
                 from = z.At;
@@ -174,17 +220,21 @@ namespace Afterfall.Domain.World
         private void Notice(District area)
         {
             Vec3 at = Ground(area.Position);
-            if (Frightens(at, out Vec3 from))
-            {
-                Alarm(area, at, from, .6f + .8f * Roll(area.Index, "notice"));
-                return;
-            }
+            if (Frightens(at, out Vec3 from)) Alarm(area, at, from, .6f + .8f * Roll(area.Index, "notice"));
+            else if (Contagion(at, out from)) Alarm(area, at, from, .5f + Roll(area.Index, "notice"));
+        }
+
+        /// <summary>Somebody is running past: whatever they run from, it is coming this way.</summary>
+        private bool Contagion(Vec3 at, out Vec3 from)
+        {
+            from = default;
             foreach (StreetPerson p in _fall.People)
             {
                 if (p.Mood != StreetMood.Flee || Vec3.DistanceXZ(p.At, at) > ContagionRadius) continue;
-                Alarm(area, at, p.Threat, .5f + Roll(area.Index, "notice"));
-                return;
+                from = p.Threat;
+                return true;
             }
+            return false;
         }
 
         private StreetPerson Alarm(District area, Vec3 at, Vec3 from, float freeze)
@@ -241,7 +291,7 @@ namespace Afterfall.Domain.World
                     if (p.Timer <= 0) GoBack(p);
                     return;
                 case StreetMood.Shelter:
-                    if (NearestInfected(p.At) < 30f || Heard(p.At))
+                    if (Unsafe(p.At))
                     {
                         p.Timer = Math.Max(p.Timer, 30f);
                         return;
@@ -346,25 +396,31 @@ namespace Afterfall.Domain.World
                 TakeDoor(p, door);
                 return true;
             }
-            Vec3 best = default;
+            if (!OpenStreet(p.At, p.Threat, away, out Vec3 open)) return false;
+            p.Path.Clear();
+            p.Path.Add(open);
+            p.ToDoor = false;
+            return true;
+        }
+
+        /// <summary>A crossing further down the street, away from the threat and in plain sight.</summary>
+        private bool OpenStreet(Vec3 at, Vec3 threat, Vec3 away, out Vec3 best)
+        {
+            best = default;
             float score = 0;
             foreach (District area in _near)
                 for (int side = 0; side < 2; side++)
                 {
                     Vec3 to = side == 0 ? area.A : area.B;
-                    float run = Vec3.DistanceXZ(p.At, to);
+                    float run = Vec3.DistanceXZ(at, to);
                     if (run < 12f || run > RunRadius) continue;
-                    if (((to.X - p.At.X) * away.X + (to.Z - p.At.Z) * away.Z) / run < .3f) continue;
-                    float gain = Vec3.DistanceXZ(p.Threat, to) - run * .4f;
-                    if (gain <= score || _map.Blocked(p.At, to)) continue;
+                    if (((to.X - at.X) * away.X + (to.Z - at.Z) * away.Z) / run < .3f) continue;
+                    float gain = Vec3.DistanceXZ(threat, to) - run * .4f;
+                    if (gain <= score || _map.Blocked(at, to)) continue;
                     score = gain;
                     best = to;
                 }
-            if (score <= 0) return false;
-            p.Path.Clear();
-            p.Path.Add(best);
-            p.ToDoor = false;
-            return true;
+            return score > 0;
         }
 
         private bool NearestDoor(Vec3 at, Vec3 away, Vec3 threat, bool afraid, out StreetMap.Door door)
@@ -392,24 +448,6 @@ namespace Afterfall.Domain.World
             return found;
         }
 
-        /// <summary>The step of the nearest door away from what frightens someone standing at a point.</summary>
-        public bool Refuge(Vec3 at, Vec3 from, out Vec3 step)
-        {
-            Vec3 away = at - from;
-            away.Y = 0;
-            bool found = NearestDoor(at, away.Normalized, from, true, out StreetMap.Door door);
-            step = found ? _world.Layout.Ground(door.Step.X, door.Step.Z) : at;
-            return found;
-        }
-
-        /// <summary>The step of the nearest door, whichever way.</summary>
-        public bool Shelter(Vec3 at, out Vec3 step)
-        {
-            bool found = NearestDoor(at, default, default, false, out StreetMap.Door door);
-            step = found ? _world.Layout.Ground(door.Step.X, door.Step.Z) : at;
-            return found;
-        }
-
         private static void TakeDoor(StreetPerson p, StreetMap.Door door)
         {
             p.Path.Clear();
@@ -422,7 +460,7 @@ namespace Afterfall.Domain.World
         private void GoBack(StreetPerson p)
         {
             bool inside = p.Mood == StreetMood.Shelter;
-            if (p.IsDriver || _timeline.StageAt(p.At, _world.Clock.ElapsedSeconds) >= DistrictStage.Falling)
+            if (p.IsDriver || StageAt(p.At, _world.Clock.ElapsedSeconds) >= DistrictStage.Falling)
             {
                 if (inside) StayHome(p);
                 else if (NearestDoor(p.At, default, default, false, out StreetMap.Door home))
@@ -567,7 +605,7 @@ namespace Afterfall.Domain.World
                 return;
             }
             District area = _districts[p.Key];
-            if (_timeline.StageAt(area.A, _world.Clock.ElapsedSeconds) >= DistrictStage.Falling) SetIndoors(area, true);
+            if (StageAt(area.A, _world.Clock.ElapsedSeconds) >= DistrictStage.Falling) SetIndoors(area, true);
             else area.Settle(_world, Vec3.DistanceXZ(p.At, area.B) < Vec3.DistanceXZ(p.At, area.A));
             Forget(p);
         }
@@ -575,13 +613,7 @@ namespace Afterfall.Domain.World
         /// <summary>The time has come: they start to get up, unless enough of them walk the street already or the base is too close.</summary>
         private void Stir(StreetPerson p, Vec3 eye)
         {
-            int about = 0;
-            foreach (ZombieState z in _world.Zombies.Values)
-                if (!z.IsDead && z.Look.Length > 0 && Vec3.DistanceXZ(z.Position, eye) < 150f) about++;
-            foreach (StreetPerson other in _fall.People)
-                if (other.Mood == StreetMood.Rising) about++;
-            int most = Math.Max(3, Math.Min(10, (int)Math.Round(MaxTurned * _world.Settings.EnemyDensity)));
-            if (about < most && _host.CanRise(p.At))
+            if (RoomForTurned(eye) && _host.CanRise(p.At))
             {
                 p.Mood = StreetMood.Rising;
                 p.Timer = RiseSeconds;
@@ -589,6 +621,17 @@ namespace Afterfall.Domain.World
             }
             p.Mood = StreetMood.Dead;
             p.Timer = ZombieSystem.CorpseSeconds;
+        }
+
+        /// <summary>Whether one more of the people the infected caught may walk the streets around the survivor.</summary>
+        public bool RoomForTurned(Vec3 eye)
+        {
+            int about = 0;
+            foreach (ZombieState z in _world.Zombies.Values)
+                if (!z.IsDead && z.Look.Length > 0 && Vec3.DistanceXZ(z.Position, eye) < 150f) about++;
+            foreach (StreetPerson other in _fall.People)
+                if (other.Mood == StreetMood.Rising) about++;
+            return about < Math.Max(3, Math.Min(10, (int)Math.Round(MaxTurned * _world.Settings.EnemyDensity)));
         }
 
         // ------------------------------------------------------------------ prey

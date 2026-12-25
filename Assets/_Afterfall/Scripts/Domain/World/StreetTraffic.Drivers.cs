@@ -12,8 +12,14 @@ namespace Afterfall.Domain.World
     /// </summary>
     public sealed partial class StreetTraffic
     {
-        /// <summary>Drivers mind the infected this near, and what happens around the survivor this far off.</summary>
-        public const float DriverNotice = 25f, DriverRange = 150f;
+        /// <summary>
+        /// Drivers mind the infected on the hunt this near, the others only when they are almost at the car, and what happens
+        /// around the survivor this far off.
+        /// </summary>
+        public const float DriverNotice = 25f, DriverNoticeIdle = 14f, DriverRange = 150f;
+
+        /// <summary>Seconds between two horns in the streets around the survivor: more would be one long note.</summary>
+        public const double HornPause = 4;
 
         /// <summary>How far a car steers aside within its road, and how far onto the kerb it pulls up.</summary>
         public const float SwerveRoom = 1.75f, KerbSide = 2.6f;
@@ -161,8 +167,9 @@ namespace Afterfall.Domain.World
             {
                 float d = Vec3.DistanceXZ(z.At, at);
                 if (d < near) near = d;
+                afraid |= d < (z.Hunting ? DriverNotice : DriverNoticeIdle);
             }
-            if (!afraid && near > DriverNotice) return;
+            if (!afraid) return;
             float roll = Roll(StreetPerson.DriverKey + car.Slot, "nerve");
             DriverNerve n = Unsettle(car);
             if (roll < .15f && CanPullUp(car))
@@ -186,6 +193,8 @@ namespace Afterfall.Domain.World
 
         private void Honk(Car car, double now)
         {
+            foreach (DriverNerve other in _fall.Drivers.Values)
+                if (now - other.HornAt < HornPause) return;
             car.Nerve.HornAt = now;
             _host.Cry(StreetSound.Horn, car.Vehicle.Position, HornNoise, "car horn");
         }

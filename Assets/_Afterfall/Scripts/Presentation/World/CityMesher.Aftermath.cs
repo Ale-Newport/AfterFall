@@ -8,18 +8,19 @@ namespace Afterfall.Presentation
     {
         /// <summary>
         /// Adds what the fall left in a chunk's streets to its trim meshes: no draw calls, materials or colliders of its
-        /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world.
+        /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world; the soot and what broke
+        /// off them are.
         /// </summary>
         internal static void Aftermath(Kit kit, List<DecorPiece> pieces, Vector3 origin)
         {
             foreach (DecorPiece p in pieces)
             {
-                if (p.Kind == DecorKind.Wreck) continue;
                 kit.Matrix = Matrix4x4.TRS(new Vector3(p.At.X, p.At.Y, p.At.Z) - origin, Quaternion.Euler(0f, p.Yaw, 0f), Vector3.one);
                 Kit.Cell cell = kit.StreetCell;
                 switch (p.Kind)
                 {
-                    case DecorKind.Papers: Papers(cell.Close, p.Seed); break;
+                    case DecorKind.Wreck: CrashSite(cell.Close, p.Seed); break;
+                    case DecorKind.Papers: Papers(cell.Close, p.Seed, p.Drift); break;
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
                     case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
                     case DecorKind.BoardedWindow: Boards(cell.Close, p.Seed); break;
@@ -33,17 +34,33 @@ namespace Afterfall.Presentation
 
         private static Vector3 Turn(float degrees, float x, float y, float z) => Quaternion.Euler(0f, degrees, 0f) * new Vector3(x, y, z);
 
-        private static void Papers(MeshBuilder m, int seed)
+        // Newspaper, letters and the yellow leaflets of the evacuation: blown about, or swept into a heap along the wall behind them
+        // (0.4 m back), where some of them stand.
+        private static void Papers(MeshBuilder m, int seed, bool drift)
         {
-            for (int i = 0; i < 9; i++)
+            int n = drift ? 17 : 13;
+            for (int i = 0; i < n; i++)
             {
-                float turn = Hash(seed, i) * 360f, x = (Hash(seed, i + 20) - 0.5f) * 1.7f, z = (Hash(seed, i + 40) - 0.5f) * 1.3f;
-                float lift = 0.03f + 0.004f * i, curl = 0.015f + 0.05f * Hash(seed, i + 60);
+                float turn = Hash(seed, i) * 360f, across = Hash(seed, i + 40), kind = Hash(seed, i + 100);
+                float x = (Hash(seed, i + 20) - 0.5f) * (drift ? 1.7f : 2.8f), z = drift ? -0.32f + 0.75f * across * across * across : (across - 0.5f) * 1.7f;
+                float lift = 0.03f + 0.004f * i, curl = 0.015f + 0.05f * Hash(seed, i + 60), w = 0.105f, l = 0.15f;
                 float shade = 0.42f + 0.3f * Hash(seed, i + 80);
-                m.Color = new Color(shade, shade * 0.97f, shade * 0.86f);
+                if (kind < 0.3f)
+                {
+                    w = 0.19f;
+                    l = 0.28f;
+                    shade *= 0.72f;
+                }
+                m.Color = kind > 0.8f ? new Color(shade, shade * 0.72f, shade * 0.16f) : new Color(shade, shade * 0.97f, shade * 0.86f);
                 var at = new Vector3(x, 0f, z);
-                m.Quad(at + Turn(turn, -0.105f, lift, -0.15f), at + Turn(turn, -0.105f, lift, 0.15f),
-                    at + Turn(turn, 0.105f, lift + curl, 0.15f), at + Turn(turn, 0.105f, lift + curl * 0.4f, -0.15f));
+                if (drift && across < 0.42f && i % 2 == 0)
+                {
+                    // Pressed against the wall, its top bent over.
+                    Vector3 side = Turn((Hash(seed, i + 120) - 0.5f) * 34f, w, 0f, 0f), foot = new Vector3(x, 0.02f, -0.26f + 0.06f * across), top = new Vector3(x, 1.7f * l, -0.37f);
+                    m.Quad(foot + side, top + side, top - side, foot - side);
+                    continue;
+                }
+                m.Quad(at + Turn(turn, -w, lift, -l), at + Turn(turn, -w, lift, l), at + Turn(turn, w, lift + curl, l), at + Turn(turn, w, lift + curl * 0.4f, -l));
             }
         }
 
@@ -79,29 +96,70 @@ namespace Afterfall.Presentation
             new Color(0.16f, 0.035f, 0.03f), new Color(0.03f, 0.05f, 0.11f), new Color(0.12f, 0.075f, 0.035f), new Color(0.035f, 0.04f, 0.035f), new Color(0.05f, 0.1f, 0.085f)
         };
 
+        private static readonly Color[] Clothes =
+        {
+            new Color(0.32f, 0.3f, 0.27f), new Color(0.05f, 0.075f, 0.16f), new Color(0.24f, 0.05f, 0.045f), new Color(0.2f, 0.17f, 0.07f), new Color(0.06f, 0.06f, 0.065f)
+        };
+
         private static void Luggage(MeshBuilder m, int seed)
         {
             int n = Hash(seed, 0) < 0.55f ? 1 : 2;
+            var black = new Color(0.02f, 0.02f, 0.02f);
             for (int i = 0; i < n; i++)
             {
                 Quaternion turn = Quaternion.Euler(0f, Hash(seed, i + 3) * 360f, 0f);
                 var at = new Vector3((i - (n - 1) * 0.5f) * 0.68f, 0f, (Hash(seed, i + 6) - 0.5f) * 0.4f);
                 bool lies = Hash(seed, i + 9) < 0.55f;
-                Vector3 size = lies ? new Vector3(0.46f, 0.22f, 0.66f) : new Vector3(0.46f, 0.66f, 0.22f);
+                float k = 0.82f + 0.26f * Hash(seed, i + 15);
+                Vector3 size = lies ? new Vector3(0.46f, 0.22f, 0.66f) * k : new Vector3(0.46f, 0.66f, 0.22f) * k;
                 m.Color = Cases[(seed + i) % Cases.Length];
-                m.Box(at + Vector3.up * (size.y * 0.5f), size, turn, 0.03f);
-                m.Color = new Color(0.02f, 0.02f, 0.02f);
-                m.Box(at + turn * (lies ? new Vector3(0f, 0.11f, 0.35f) : new Vector3(0f, 0.685f, 0f)), lies ? new Vector3(0.17f, 0.04f, 0.04f) : new Vector3(0.17f, 0.05f, 0.04f), turn);
-                if (!lies) continue;
-                // Whoever dropped it did not stop to close it.
-                m.Color = new Color(0.2f + 0.3f * Hash(seed, i + 12), 0.2f, 0.24f);
-                m.Box(at + turn * new Vector3(0.36f, 0.03f, 0.05f), new Vector3(0.3f, 0.06f, 0.4f), turn * Quaternion.Euler(0f, 24f, 0f));
+                m.Box(at + Vector3.up * (size.y * 0.5f + (lies ? 0f : 0.035f)), size, turn, 0.03f);
+                m.Color = black;
+                m.Box(at + turn * (lies ? new Vector3(0f, size.y * 0.5f, size.z * 0.53f) : new Vector3(0f, size.y + 0.06f, 0f)), lies ? new Vector3(0.17f, 0.04f, 0.04f) : new Vector3(0.17f, 0.05f, 0.04f), turn);
+                // A strap round it, or the wheels it stands on.
+                if (lies) m.Box(at + turn * new Vector3(0f, size.y * 0.5f, size.z * 0.24f), new Vector3(size.x + 0.012f, size.y + 0.012f, 0.045f), turn);
+                else
+                {
+                    for (int s = -1; s <= 1; s += 2) m.Box(at + turn * new Vector3(s * size.x * 0.36f, 0.02f, 0f), new Vector3(0.05f, 0.05f, size.z * 0.8f), turn);
+                    continue;
+                }
+                // Whoever dropped it did not stop to close it: what was in it lies about.
+                for (int c = 0; c < 3; c++) Garment(m, at + turn * new Vector3(0.38f + 0.12f * c, 0f, -0.28f + 0.3f * c), Clothes[(seed / 7 + i + c) % Clothes.Length], seed + c * 31 + i);
+            }
+        }
+
+        // Something to wear, dropped: a low crumpled patch.
+        private static void Garment(MeshBuilder m, Vector3 at, Color colour, int seed)
+        {
+            const int points = 7;
+            float turn = Hash(seed, 200) * 6.28f, stretch = 0.75f + 0.5f * Hash(seed, 201);
+            Vector3 Rim(int i)
+            {
+                float a = turn - (i % points) * 2f * Mathf.PI / points, r = 0.17f + 0.13f * Hash(seed, 210 + i % points);
+                return at + new Vector3(Mathf.Cos(a) * r * stretch, 0.022f, Mathf.Sin(a) * r / stretch);
+            }
+            var hub = at + new Vector3(0f, 0.075f + 0.05f * Hash(seed, 202), 0f);
+            for (int i = 0; i < points; i++)
+            {
+                m.Color = colour * (0.75f + 0.5f * Hash(seed, 220 + i));
+                m.Tri(hub, Rim(i), Rim(i + 1));
             }
         }
 
         // Planks across a ground-floor window (1.6 by 1.4 m, its middle 1.75 m up), proud of a shop's glazing.
         private static void Boards(MeshBuilder m, int seed)
         {
+            if (Hash(seed, 40) < 0.28f)
+            {
+                // A sheet of plywood with two battens over it.
+                float tone = 0.8f + 0.35f * Hash(seed, 41);
+                m.Color = new Color(0.3f * tone, 0.205f * tone, 0.11f * tone);
+                m.Box(new Vector3(0f, 1.76f, 0.125f), new Vector3(1.74f, 1.44f, 0.02f), Quaternion.Euler(0f, 0f, (Hash(seed, 42) - 0.5f) * 3f));
+                m.Color = new Color(0.17f * tone, 0.105f * tone, 0.055f * tone);
+                for (int s = -1; s <= 1; s += 2)
+                    m.Box(new Vector3(0f, 1.76f + s * 0.46f, 0.15f), new Vector3(1.94f, 0.11f, 0.03f), Quaternion.Euler(0f, 0f, (Hash(seed, 44 + s) - 0.5f) * 7f));
+                return;
+            }
             for (int i = 0; i < 4; i++)
             {
                 float shade = 0.7f + 0.5f * Hash(seed, i);
@@ -129,25 +187,77 @@ namespace Afterfall.Presentation
             }
         }
 
-        // A hole where the pane was, and the pane on the pavement.
+        // A ragged hole where the pane was, cracks running out from it, and the pane on the pavement.
         private static void BrokenGlass(MeshBuilder m, int seed)
         {
-            m.Color = new Color(0.006f, 0.007f, 0.008f);
-            var hub = new Vector3((Hash(seed, 0) - 0.5f) * 0.4f, 1.75f, 0.125f);
-            const int points = 9;
-            Vector3 Rim(int i)
+            var hub = new Vector3((Hash(seed, 0) - 0.5f) * 0.3f, 1.72f + (Hash(seed, 20) - 0.5f) * 0.2f, 0.125f);
+            const int points = 16;
+            Vector3 Rim(int i, float more = 0f)
             {
-                float a = -i * 2f * Mathf.PI / points, r = (i & 1) == 0 ? 1f : 0.55f + 0.25f * Hash(seed, i % points + 1);
-                return new Vector3(Mathf.Clamp(hub.x + Mathf.Cos(a) * 0.72f * r, -0.76f, 0.76f), hub.y + Mathf.Sin(a) * 0.62f * r, hub.z);
+                i %= points;
+                float a = -(i + 0.5f * (Hash(seed, i + 130) - 0.5f)) * 2f * Mathf.PI / points, r = 0.5f + 0.5f * Hash(seed, i + 1) + more;
+                return new Vector3(Mathf.Clamp(hub.x + Mathf.Cos(a) * 0.78f * r, -0.8f, 0.8f), Mathf.Clamp(hub.y + Mathf.Sin(a) * 0.68f * r, 1.02f, 2.46f), hub.z);
             }
+            m.Color = new Color(0.006f, 0.007f, 0.008f);
             for (int i = 0; i < points; i++) m.Tri(hub, Rim(i + 1), Rim(i));
-            for (int i = 0; i < 14; i++)
+            m.Color = new Color(0.3f, 0.34f, 0.34f);
+            for (int i = 0; i < points; i += 2)
             {
-                float shade = 0.22f + 0.4f * Hash(seed, i + 30), size = 0.05f + 0.12f * Hash(seed, i + 50), turn = Hash(seed, i + 70) * 360f;
+                Vector3 from = Rim(i), to = Rim(i, 0.25f + 0.4f * Hash(seed, i + 150)), aside = new Vector3(-(to - from).y, (to - from).x, 0f).normalized * 0.011f;
+                m.Tri(from + aside, to, from - aside);
+                m.Tri(from - aside, to, from + aside);
+            }
+            Shards(m, seed, 20, 1.9f, 0.25f, 1.2f);
+        }
+
+        // Splinters on the ground: a strip as wide as it says, from one line in front of the wall to another.
+        private static void Shards(MeshBuilder m, int seed, int n, float width, float from, float to)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float shade = 0.22f + 0.4f * Hash(seed, i + 30), size = 0.04f + 0.12f * Hash(seed, i + 50), turn = Hash(seed, i + 70) * 360f;
                 m.Color = new Color(shade * 0.85f, shade, shade);
-                var at = new Vector3((Hash(seed, i + 90) - 0.5f) * 1.9f, 0.03f, 0.25f + 0.95f * Hash(seed, i + 110));
+                var at = new Vector3((Hash(seed, i + 90) - 0.5f) * width, 0.03f, from + (to - from) * Hash(seed, i + 110));
                 m.Tri(at + Turn(turn, 0f, 0f, size), at + Turn(turn, size * 0.7f, 0.01f, -size * 0.5f), at + Turn(turn, -size * 0.6f, 0f, -size * 0.4f));
             }
+        }
+
+        // Round a burnt-out car, along its length: soot, glass, and what fell off it.
+        private static void CrashSite(MeshBuilder m, int seed)
+        {
+            // Soot with an uneven edge, paler towards it, and flakes of it further out.
+            const int points = 32;
+            float bend = Hash(seed, 1) * 6f, bend2 = Hash(seed, 2) * 6f;
+            Vector3 Rim(int i, float share, float up)
+            {
+                i %= points;
+                float a = -i * 2f * Mathf.PI / points, r = share * (0.84f + 0.1f * Mathf.Sin(3f * a + bend) + 0.07f * Mathf.Sin(7f * a + bend2) + 0.05f * (Hash(seed, i + 3) - 0.5f));
+                return new Vector3(Mathf.Cos(a) * 1.55f * r, up, Mathf.Sin(a) * 3.05f * r);
+            }
+            for (int i = 0; i < points; i++)
+            {
+                m.Color = new Color(0.078f, 0.073f, 0.066f);
+                m.Quad(Rim(i, 0.68f, 0.02f), Rim(i, 1f, 0.016f), Rim(i + 1, 1f, 0.016f), Rim(i + 1, 0.68f, 0.02f));
+                m.Color = new Color(0.026f, 0.025f, 0.023f);
+                m.Tri(new Vector3(0f, 0.024f, 0f), Rim(i, 0.7f, 0.022f), Rim(i + 1, 0.7f, 0.022f));
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                float a = Hash(seed, i + 200) * 2f * Mathf.PI, r = 0.85f + 0.3f * Hash(seed, i + 220), size = 0.05f + 0.1f * Hash(seed, i + 240), turn = Hash(seed, i + 260) * 360f;
+                var at = new Vector3(Mathf.Cos(a) * 1.55f * r, 0.017f, Mathf.Sin(a) * 3.05f * r);
+                m.Color = new Color(0.07f, 0.065f, 0.058f);
+                m.Quad(at + Turn(turn, -size, 0f, -size * 0.6f), at + Turn(turn, -size * 0.7f, 0f, size), at + Turn(turn, size, 0f, size * 0.7f), at + Turn(turn, size * 0.8f, 0f, -size));
+            }
+            Shards(m, seed, 26, 2.5f, -2.8f, 2.8f);
+            float end = Hash(seed, 140) < 0.5f ? -1f : 1f;
+            m.Color = new Color(0.11f, 0.05f, 0.028f);
+            m.Box(new Vector3(0.15f, 0.07f, end * 2.62f), new Vector3(1.5f, 0.1f, 0.09f), Quaternion.Euler(6f, (Hash(seed, 141) - 0.5f) * 46f, 4f));
+            // A wheel, burnt down to the rim.
+            var hub = new Vector3((Hash(seed, 142) - 0.5f) * 1.5f, 0f, -end * (2.45f + 0.2f * Hash(seed, 143)));
+            m.Color = new Color(0.016f, 0.016f, 0.016f);
+            m.Cylinder(hub, hub + new Vector3(0.03f, 0.17f, 0f), 0.31f, 0.3f, 12);
+            m.Color = new Color(0.13f, 0.07f, 0.045f);
+            m.Cylinder(hub + Vector3.up * 0.15f, hub + new Vector3(0.03f, 0.185f, 0f), 0.18f, 0.16f, 10);
         }
 
         private static void SheetedBody(MeshBuilder m, int seed)

@@ -74,6 +74,56 @@ namespace Afterfall.Domain.Outbreak
             "If you have a bed for me, I'm coming."
         };
 
+        private static readonly string[] RunningLines =
+        {
+            "Don't stand there. Run!",
+            "They bite! Get inside, anywhere, just get inside!",
+            "Not now. Did you see its face?",
+            "It got up again. I saw it get up again!"
+        };
+
+        private static readonly string[] StartledLines =
+        {
+            "Not now. Didn't you hear that?",
+            "I'm not staying to find out what that was.",
+            "Get off the street, you idiot!"
+        };
+
+        private static readonly string[] HuddledLines =
+        {
+            "Quiet. Please. They'll hear us.",
+            "I can't move. My legs won't do it.",
+            "Go away. You'll bring them here.",
+            "Is it gone? Tell me it's gone."
+        };
+
+        private static readonly string[] ShakenLines =
+        {
+            "Give me a minute. My hands won't stop shaking.",
+            "I'm not moving until it's quiet again.",
+            "Is it over?"
+        };
+
+        private static readonly string[] DoorLines =
+        {
+            "I'm not opening. Not while they're out there.",
+            "Get them away from this door first.",
+            "Quiet! They don't know I'm in here."
+        };
+
+        /// <summary>
+        /// What someone frightened says to the survivor: on the run or crouching, because of the infected or only of a noise.
+        /// </summary>
+        public static string Afraid(int seed, string key, bool crouching, bool infected)
+        {
+            string[] lines = crouching ? (infected ? HuddledLines : ShakenLines) : infected ? RunningLines : StartledLines;
+            return lines[DeterministicRandom.Derive(seed, "afraid:" + key + ":" + (crouching ? 1 : 0) + (infected ? 1 : 0)).Range(0, lines.Length)];
+        }
+
+        /// <summary>What someone hiding behind a door says to the survivor in front of it.</summary>
+        public static string BehindDoor(int seed, string key) =>
+            DoorLines[DeterministicRandom.Derive(seed, "afraid:" + key + ":door").Range(0, DoorLines.Length)];
+
         /// <summary>
         /// The terms of someone whose own story and wish are <paramref name="story"/>, <paramref name="item"/> and
         /// <paramref name="count"/>.

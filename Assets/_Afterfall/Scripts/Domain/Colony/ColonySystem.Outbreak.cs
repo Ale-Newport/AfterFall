@@ -6,31 +6,13 @@ using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.Colony
 {
-    /// <summary>Whether someone standing at a point would be afraid now, and of what.</summary>
-    public delegate bool FrightRule(Vec3 at, out Vec3 from);
-
-    /// <summary>A door to run to from a point, away from what frightens them.</summary>
-    public delegate bool RefugeRule(Vec3 at, Vec3 from, out Vec3 step);
-
-    /// <summary>The nearest door of a point.</summary>
-    public delegate bool ShelterRule(Vec3 at, out Vec3 step);
-
-    // How the named people of the coast take the infected: they run for a door and stay there until it has been quiet.
+    // How the named people of the coast take the fall: what they say, and where they keep to as their district goes.
     public sealed partial class ColonySystem
     {
-        /// <summary>Seconds of quiet before someone who hid goes back to their day.</summary>
-        public const double HideSeconds = 45.0;
-
-        /// <summary>Set while there is an outbreak; without it people only hide from the infected hunting near them.</summary>
-        public FrightRule Frightens { get; set; }
-
-        public RefugeRule Refuge { get; set; }
-
-        /// <summary>The nearest door of a point, whichever way.</summary>
-        public ShelterRule Shelter { get; set; }
-
         /// <summary>The timeline of the fall; null in a game without one, where people keep their own stories.</summary>
         public OutbreakTimeline Outbreak { get; set; }
+
+        private readonly List<Vec3> _kept = new List<Vec3>();
 
         /// <summary>Market traders shut up shop at this hour once their district is uneasy.</summary>
         public const double MarketCloses = 16;
@@ -95,7 +77,7 @@ namespace Afterfall.Domain.Colony
                 StayAt(c, c.Anchor, "Packing up the stall", "Closed early today", dt);
                 return true;
             }
-            if (_world.Outbreak.Inside.Add(c.Id.Value) && Shelter != null && Shelter(c.Position, out Vec3 step)) c.Anchor = step;
+            if (_world.Outbreak.Inside.Add(c.Id.Value) && Streets != null && Streets.Shelter(c.Position, DoorsKept(c), out Vec3 step)) c.Anchor = step;
             if (toPlayer < 5f)
             {
                 c.HasMoveTarget = false;
@@ -105,6 +87,15 @@ namespace Afterfall.Domain.Colony
             }
             StayAt(c, c.Anchor, "Getting off the street", "Keeping out of sight", dt);
             return true;
+        }
+
+        // Where the others who stayed in the fallen districts keep to: everybody has a doorway of their own.
+        private List<Vec3> DoorsKept(ColonistState but)
+        {
+            _kept.Clear();
+            foreach (ColonistState c in _world.Colonists.Values)
+                if (c != but && !c.Recruited && _world.Outbreak.Inside.Contains(c.Id.Value)) _kept.Add(c.Anchor);
+            return _kept;
         }
 
         private void StayAt(ColonistState c, Vec3 spot, string going, string there, float dt)
@@ -123,47 +114,6 @@ namespace Afterfall.Domain.Colony
             c.HasMoveTarget = false;
             c.Activity = ColonistActivity.Idle;
             c.Status = there;
-        }
-
-        /// <summary>True while fear decides what someone not yet recruited does.</summary>
-        private bool TakeFright(ColonistState c, double now, float dt)
-        {
-            if (Frightens == null) return false;
-            var scared = _world.Outbreak.Scared;
-            bool known = scared.TryGetValue(c.Id.Value, out double until);
-            if (Frightens(c.Position, out Vec3 from))
-            {
-                scared[c.Id.Value] = now + HideSeconds + c.Id.Value % 30;
-                // Choose once, and again only when it catches up with them at the door.
-                if (!known || !c.HasMoveTarget)
-                {
-                    Vec3 step = c.Anchor;
-                    bool door = Refuge != null && Refuge(c.Position, from, out step);
-                    if (!door) step = c.Anchor;
-                    if (door || Vec3.DistanceXZ(c.Anchor, from) > Vec3.DistanceXZ(c.Position, from))
-                    {
-                        c.MoveTarget = step;
-                        c.HasMoveTarget = true;
-                    }
-                }
-            }
-            else if (!known) return false;
-            else if (now >= until)
-            {
-                scared.Remove(c.Id.Value);
-                c.HasMoveTarget = false;
-                return false;
-            }
-            if (c.HasMoveTarget && !Movement.CannotReach(c) && !Movement.Step(c, WalkSpeed * 1.4f, .8f, dt))
-            {
-                c.Activity = ColonistActivity.Moving;
-                c.Status = "Running from the infected";
-                return true;
-            }
-            c.HasMoveTarget = false;
-            c.Activity = ColonistActivity.Idle;
-            c.Status = "Hiding from the infected";
-            return true;
         }
     }
 }

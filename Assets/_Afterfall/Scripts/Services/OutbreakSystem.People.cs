@@ -92,7 +92,7 @@ namespace Afterfall.Services
                 if (stage < DistrictStage.Evacuation) continue;
                 var fate = FateOf(c);
                 if (!fate.Leaves && (stage < DistrictStage.Fallen || fate.Survives)) continue;
-                if (Seen(c.Position)) continue;
+                if (_streets.Seen(c.Position)) continue;
                 _fated.Add(c);
             }
             foreach (ColonistState c in _fated)
@@ -100,10 +100,11 @@ namespace Afterfall.Services
                 World.Colonists.Remove(c.Id);
                 State.Gone.Add(c.SeedKey);
                 State.Scared.Remove(c.Id.Value);
+                State.Hidden.Remove(c.Id.Value);
                 State.Inside.Remove(c.Id.Value);
                 var fate = FateOf(c);
                 _fates.Remove(c.Id);
-                if (!fate.Leaves && fate.Turns) State.Restless[c.SeedKey] = c.Position;
+                if (!fate.Leaves && fate.Turns && World.Settings.Infection != InfectionMode.Off) State.Restless[StreetHost.LookOf(c)] = c.Position;
             }
             if (_fated.Count > 0) World.MarkChanged();
             WakeRestless(player.Position);
@@ -116,12 +117,12 @@ namespace Afterfall.Services
             foreach (KeyValuePair<string, Vec3> kv in State.Restless)
             {
                 float d = Vec3.DistanceXZ(kv.Value, eye);
-                if (d < TurnedNear || d > TurnedReach || Seen(kv.Value) || !CanRise(kv.Value)) continue;
+                if (d < TurnedNear || d > TurnedReach || _streets.Seen(kv.Value) || !_streets.CanRise(kv.Value)) continue;
                 int about = 0;
                 foreach (ZombieState z in World.Zombies.Values)
                     if (!z.IsDead && z.Look.Length > 0) about++;
                 if (about >= StreetTraffic.MaxTurned) return;
-                Rise(new StreetPerson { Look = kv.Key, At = kv.Value });
+                _streets.Rise(new StreetPerson { Look = kv.Key, At = kv.Value });
                 State.Restless.Remove(kv.Key);
                 return;
             }

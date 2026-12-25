@@ -111,9 +111,12 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void OffKeepsTheWorldAsItWasAndWritesNothing()
+        public void OffKeepsTheWorldAsItWasAndWritesNothingWhileNobodyIsAfraid()
         {
             GameSession g = Start(OutbreakMode.Off);
+            // The infected of the coast frighten people in any game; without them the streets have nothing to tell.
+            g.Threats.SpawningEnabled = false;
+            g.World.Zombies.Clear();
             Assert.IsNull(g.Outbreak);
             Assert.AreEqual(1f, g.InfectedIntensity(new Vec3(1360, 0, 6970)));
             TestSupport.Run(g, 2);

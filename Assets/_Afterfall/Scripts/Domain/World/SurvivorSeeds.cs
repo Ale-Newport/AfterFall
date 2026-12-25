@@ -34,6 +34,17 @@ namespace Afterfall.Domain.World
             return Trades[i < 0 ? 0 : i];
         }
 
+        private static readonly string[] Streets = { "survivor:walk:", "survivor:cross:", "survivor:market:", "survivor:ward:", "survivor:street:" };
+
+        /// <summary>Whether someone's day goes on in the streets of the city, at a market or at a bus stop, rather than in a hideout.</summary>
+        public static bool OfTheStreets(string key)
+        {
+            if (string.IsNullOrEmpty(key)) return false;
+            foreach (string start in Streets)
+                if (key.StartsWith(start, System.StringComparison.Ordinal)) return true;
+            return key.EndsWith(":porter", System.StringComparison.Ordinal);
+        }
+
         private static readonly (string Item, int Count, string Ask)[] Wants =
         {
             ("", 0, "I'll come if you have a bed for me."),

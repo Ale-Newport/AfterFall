@@ -85,6 +85,10 @@ namespace Afterfall.Presentation
         internal static HumanoidRig.Palette StreetLook(string look)
         {
             const string driver = "driver:";
+            // A named person: the number of the outfit they wore ends it.
+            int outfit = look.LastIndexOf(StreetPerson.OutfitMark, System.StringComparison.Ordinal);
+            if (outfit > 0)
+                return ColonistView.PaletteFor(int.TryParse(look.Substring(outfit + 1), NumberStyles.Integer, CultureInfo.InvariantCulture, out int variant) ? variant : 0);
             if (!look.StartsWith(driver, System.StringComparison.Ordinal)) return ColonistView.SurvivorPalette(look);
             int end = look.IndexOf(':', driver.Length);
             return ColonistView.PaletteFor(int.TryParse(look.Substring(driver.Length, (end < 0 ? look.Length : end) - driver.Length),

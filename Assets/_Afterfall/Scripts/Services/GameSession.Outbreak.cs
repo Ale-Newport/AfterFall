@@ -10,6 +10,7 @@ namespace Afterfall.Services
     public sealed partial class GameSession
     {
         private OutbreakSystem _outbreak;
+        private StreetHost _streetHost;
         private StreetMap _streets;
 
         /// <summary>When each district falls; null in a game without an outbreak.</summary>
@@ -30,7 +31,20 @@ namespace Afterfall.Services
 
         partial void CreateOutbreak()
         {
+            MindTheStreets();
             if (World.Settings.Outbreak != OutbreakMode.Off && OutbreakTimeline.Supports(World)) OpenOutbreak();
+        }
+
+        /// <summary>The people of a living city mind the infected whatever the story: with an outbreak, or in a game without one.</summary>
+        private void MindTheStreets()
+        {
+            if (Traffic.Districts.Count == 0) return;
+            _streetHost = new StreetHost(this);
+            Traffic.MindInfected(World.Outbreak, Streets, Zombies.Noise, _streetHost);
+            Zombies.Crowd = Traffic;
+            Zombies.Strangers = Colony.InTheOpen;
+            Colony.Streets = Traffic;
+            Scheduler.Register(new StreetPanicSystem(Traffic, _streetHost), 4);
         }
 
         private void OpenOutbreak()
@@ -41,20 +55,15 @@ namespace Afterfall.Services
             if (fresh)
                 World.Outbreak.Begin(World.Settings.Outbreak == OutbreakMode.WeeksLater ? Now - OutbreakTimeline.WeeksLaterHours / pace * hour : Now);
             Outbreak = new OutbreakTimeline(World);
-            _outbreak = new OutbreakSystem(this);
+            _outbreak = new OutbreakSystem(this, _streetHost ?? new StreetHost(this));
             _outbreak.Settle();
             // Where the survivor wakes up is no news to them.
             OutbreakTimeline.Place here = fresh ? _outbreak.Here() : null;
             if (here != null) World.Outbreak.Known[here.Id] = Outbreak.StageOf(here, Now);
             Scheduler.Register(_outbreak, 1);
-            Traffic.BeginOutbreak(World.Outbreak, Outbreak, Streets, Zombies.Noise, _outbreak);
+            Traffic.BeginOutbreak(Outbreak);
             StreetDecor = new StreetDecor(World, Outbreak, Traffic.Districts);
-            Zombies.Crowd = Traffic;
-            Colony.Frightens = Traffic.Frightens;
-            Colony.Refuge = Traffic.Refuge;
-            Colony.Shelter = Traffic.Shelter;
             Colony.Outbreak = Outbreak;
-            Scheduler.Register(new StreetPanicSystem(Traffic), 4);
         }
 
         /// <summary>

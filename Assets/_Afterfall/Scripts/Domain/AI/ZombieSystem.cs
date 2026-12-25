@@ -111,6 +111,9 @@ namespace Afterfall.Domain.AI
         /// <summary>People the infected may hunt who are not entities of the world (null when there are none).</summary>
         public IPreySource Crowd { get; set; }
 
+        /// <summary>People of the world who are not colonists and whom the infected may hunt now (null when there are none).</summary>
+        public Func<IReadOnlyList<Colony.ColonistState>> Strangers { get; set; }
+
         public NoiseBoard Noise { get; } = new NoiseBoard();
         public IZombieWorldAdapter Adapter { get; set; } = new DirectZombieAdapter();
 
@@ -147,6 +150,7 @@ namespace Afterfall.Domain.AI
             SortIds();
             CountBatterers();
             GiveTurns();
+            IReadOnlyList<Colony.ColonistState> strangers = _ids.Count > 0 ? Strangers?.Invoke() : null;
             foreach (EntityId id in _ids)
             {
                 ZombieState z = _world.Zombies[id];
@@ -177,31 +181,15 @@ namespace Afterfall.Domain.AI
                 }
                 // Colonists are prey too: the nearest visible living one wins if closer than a visible player.
                 foreach (Colony.ColonistState c in _world.Colonists.Values)
-                {
-                    if (!c.Recruited || c.Activity == Colony.ColonistActivity.Down) continue;
-                    float cd = Vec3.Distance(z.Position, c.Position);
-                    if (cd > a.SightRange * 1.2f || (p.TargetVisible && cd >= p.TargetDistance)) continue;
-                    if (!PerceptionRules.CanSee(z, a, c.Position, daylight, false, false, true, sightFactor)) continue;
-                    if (!Adapter.HasLineOfSight(z, c.Position) || (Obscured?.Invoke(z.Position, c.Position) ?? false)) continue;
-                    p.TargetVisible = true;
-                    p.TargetAlive = true;
-                    p.TargetPosition = c.Position;
-                    p.TargetDistance = cd;
-                    colonistTarget = c.Id;
-                }
+                    if (c.Recruited && c.Activity != Colony.ColonistActivity.Down && Prefers(z, a, c.Position, daylight, sightFactor, ref p)) colonistTarget = c.Id;
+                for (int i = 0; strangers != null && i < strangers.Count; i++)
+                    if (strangers[i].Activity != Colony.ColonistActivity.Down && Prefers(z, a, strangers[i].Position, daylight, sightFactor, ref p)) colonistTarget = strangers[i].Id;
                 // People of the living city (street walkers) are not entities; whoever keeps them answers for them.
                 int crowdTarget = -1;
                 if (Crowd != null && Crowd.TryNearest(z.Position, a.SightRange * 1.2f, out int walker, out Vec3 walkerAt))
                 {
-                    float wd = Vec3.Distance(z.Position, walkerAt);
-                    if (!(p.TargetVisible && wd >= p.TargetDistance)
-                        && PerceptionRules.CanSee(z, a, walkerAt, daylight, false, false, true, sightFactor)
-                        && Adapter.HasLineOfSight(z, walkerAt) && !(Obscured?.Invoke(z.Position, walkerAt) ?? false))
+                    if (Prefers(z, a, walkerAt, daylight, sightFactor, ref p))
                     {
-                        p.TargetVisible = true;
-                        p.TargetAlive = true;
-                        p.TargetPosition = walkerAt;
-                        p.TargetDistance = wd;
                         colonistTarget = EntityId.None;
                         crowdTarget = walker;
                     }
@@ -236,6 +224,20 @@ namespace Afterfall.Domain.AI
             }
             foreach (EntityId id in _gone) _world.Zombies.Remove(id);
             _gone.Clear();
+        }
+
+        /// <summary>Makes someone at a place its prey if it sees them there and nobody it sees is nearer.</summary>
+        private bool Prefers(ZombieState z, ZombieArchetype a, Vec3 at, float daylight, float sightFactor, ref ZombiePerception p)
+        {
+            float distance = Vec3.Distance(z.Position, at);
+            if (distance > a.SightRange * 1.2f || (p.TargetVisible && distance >= p.TargetDistance)) return false;
+            if (!PerceptionRules.CanSee(z, a, at, daylight, false, false, true, sightFactor)) return false;
+            if (!Adapter.HasLineOfSight(z, at) || (Obscured?.Invoke(z.Position, at) ?? false)) return false;
+            p.TargetVisible = true;
+            p.TargetAlive = true;
+            p.TargetPosition = at;
+            p.TargetDistance = distance;
+            return true;
         }
 
         /// <summary>
