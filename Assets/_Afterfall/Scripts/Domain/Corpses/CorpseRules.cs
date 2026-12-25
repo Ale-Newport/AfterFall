@@ -193,10 +193,19 @@ namespace Afterfall.Domain.Corpses
             Id = id, Look = look, Position = at, Yaw = yaw, DiedAt = w.Clock.ElapsedSeconds, Place = PlaceOf(w, at)
         };
 
+        /// <summary>Whether somebody who faces <paramref name="yaw"/> and is thrown <paramref name="along"/> comes to lie on their face.</summary>
+        public static bool FallsOnFace(float yaw, Vec3 along)
+        {
+            double a = yaw * Math.PI / 180.0;
+            return along.X * Math.Sin(a) + along.Z * Math.Cos(a) > 0.0;
+        }
+
         /// <summary>The body of somebody with a name.</summary>
         public static CorpseState Of(ColonistState c, WorldState w)
         {
             CorpseState body = Of(c.Id, LookOf(c), c.Position, c.Yaw, w);
+            body.Fall = c.Fall;
+            body.OnFace = c.FellForward;
             body.Name = c.Name;
             return body;
         }

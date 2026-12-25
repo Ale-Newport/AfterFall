@@ -1,0 +1,88 @@
+using System;
+using Afterfall.Domain.Corpses;
+
+namespace Afterfall.Domain.Vehicles
+{
+    /// <summary>What a body feels of a vehicle that runs into it.</summary>
+    public enum BodyBlow
+    {
+        /// <summary>The bumper leans on it.</summary>
+        None,
+        Shove,
+        Knock,
+        Throw
+    }
+
+    /// <summary>
+    /// A vehicle against somebody on foot, by speed and mass: how hard they are hit, how far they are thrown, what it costs the
+    /// vehicle in speed and in dents, and how a crowd on the bumper holds it back.
+    /// </summary>
+    public static class ImpactRules
+    {
+        /// <summary>Kilograms of a body, and the share of it that counts when the wheels go over one that lies there.</summary>
+        public const float BodyMass = 75f, LyingShare = 0.5f;
+
+        /// <summary>Metres a second from which a body is pushed aside, knocked down, and thrown.</summary>
+        public const float ShoveFrom = 0.8f, KnockFrom = 3f, ThrowFrom = 6f;
+
+        /// <summary>Metres a bumper that hardly moves shoves a body.</summary>
+        public const float ShoveMetres = 0.8f;
+
+        /// <summary>Seconds before the same body can be hit again: one collision is one blow.</summary>
+        public const float AgainSeconds = 0.8f;
+
+        /// <summary>Metres per second squared each body in the last second takes off the speed, and the most a crowd does.</summary>
+        public const float DragPerBody = 0.06f * 9.81f, DragMost = 0.5f * 9.81f;
+
+        /// <summary>Per cent of the tyres each body costs.</summary>
+        public const float TyreWear = 0.1f;
+
+        /// <summary>Kilograms of the car that <see cref="BodyWear"/> is measured by.</summary>
+        private const float PlainMass = 1350f;
+
+        public static BodyBlow BlowAt(float speed) =>
+            speed >= ThrowFrom ? BodyBlow.Throw : speed >= KnockFrom ? BodyBlow.Knock : speed >= ShoveFrom ? BodyBlow.Shove : BodyBlow.None;
+
+        /// <summary>How a body lies that a vehicle brought down: flung out when it was thrown.</summary>
+        public static BodyFall FallAt(float speed) => BlowAt(speed) == BodyBlow.Throw ? BodyFall.Thrown : BodyFall.Crushed;
+
+        /// <summary>Harm to a body struck at <paramref name="speed"/> m/s: deadly to most from about 25 km/h.</summary>
+        public static float Harm(float speed) => speed * speed * 1.8f;
+
+        /// <summary>Per cent of the body's condition a hit costs: a light vehicle takes it worse than a heavy one.</summary>
+        public static float BodyWear(float speed, float vehicleMass) =>
+            speed * 0.25f * Math.Max(0.7f, Math.Min(2f, (float)Math.Sqrt(PlainMass / Math.Max(1f, vehicleMass))));
+
+        /// <summary>The speed left after a body has been brought up to it: the heavier the vehicle, the less it notices.</summary>
+        public static float SpeedAfter(float speed, float vehicleMass, bool lying) =>
+            speed * vehicleMass / (vehicleMass + BodyMass * (lying ? LyingShare : 1f));
+
+        /// <summary>How a crowd holds a vehicle back (m/s²), by the bodies it met in the last second.</summary>
+        public static float Drag(int bodies) => Math.Min(DragMost, Math.Max(0, bodies) * DragPerBody);
+
+        /// <summary>How fast a body flies off a bumper: along the road, and up.</summary>
+        public static void Throw(float speed, out float along, out float up)
+        {
+            along = speed * 0.8f;
+            up = 2f + 2f * Math.Max(0f, Math.Min(1f, (speed - ThrowFrom) / 12f));
+        }
+
+        /// <summary>Metres a thrown body comes to lie away from where it was hit: through the air and then along the ground.</summary>
+        public static float ThrowMetres(float speed)
+        {
+            if (speed < ThrowFrom) return speed >= KnockFrom ? speed * 0.25f : 0f;
+            Throw(speed, out float along, out float up);
+            float slide = along * SlideShare;
+            return along * 2f * up / 9.81f + slide * slide / (2f * SlideBrake);
+        }
+
+        /// <summary>The share of its speed a body keeps when it lands, and how fast it then slides to a stop (m/s²).</summary>
+        public const float SlideShare = 0.45f, SlideBrake = 9f;
+
+        /// <summary>
+        /// How long people see a vehicle coming before they can jump aside (seconds), and how far ahead of it they look: twice as
+        /// far when it sounds its horn.
+        /// </summary>
+        public const float WarningSeconds = 0.7f, LookAhead = 1.7f, LookAheadHorn = 3.4f;
+    }
+}

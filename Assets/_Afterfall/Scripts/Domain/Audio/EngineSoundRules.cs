@@ -15,7 +15,7 @@ namespace Afterfall.Domain.Audio
         public float Load;
     }
 
-    /// <summary>The sound of an engine from its speed and load, and those from the car's speed where nothing better is known.</summary>
+    /// <summary>The sound of an engine from its speed and load, and what the car's own speed adds: tyres, air, crashes.</summary>
     public static class EngineSoundRules
     {
         public const float IdleRpm = 850f, RedlineRpm = 5600f;
@@ -45,31 +45,6 @@ namespace Afterfall.Domain.Audio
         {
             float k = Math.Max(0f, Math.Min(1f, (rpm - IdleRpm) / (RedlineRpm - IdleRpm)));
             return 0.38f + 0.34f * k + 0.28f * Math.Max(0f, Math.Min(1f, load));
-        }
-
-        // ------------------------------------------------------------------ an engine guessed from the speed
-
-        /// <summary>The speed each gear reaches at its top, as a share of the car's top speed.</summary>
-        private static readonly float[] GearTops = { 0.2f, 0.38f, 0.6f, 0.82f, 1.05f };
-
-        public static int Gears => GearTops.Length;
-
-        /// <summary>Changes up at the top of a gear and down well below it, so it does not hunt between two.</summary>
-        public static int Gear(int gear, float speedShare, float throttle)
-        {
-            gear = Math.Max(0, Math.Min(GearTops.Length - 1, gear));
-            float up = 0.62f + 0.33f * Math.Max(0f, Math.Min(1f, throttle));
-            if (gear < GearTops.Length - 1 && speedShare > GearTops[gear] * up) return gear + 1;
-            if (gear > 0 && speedShare < GearTops[gear - 1] * (up - 0.27f)) return gear - 1;
-            return gear;
-        }
-
-        /// <summary>Engine speed in a gear; standing still the clutch slips and the engine may rev.</summary>
-        public static float Rpm(int gear, float speedShare, float throttle)
-        {
-            float k = Math.Max(0f, speedShare) / GearTops[Math.Max(0, Math.Min(GearTops.Length - 1, gear))];
-            float driven = IdleRpm + (RedlineRpm - IdleRpm) * Math.Min(1.05f, k), launch = gear == 0 ? IdleRpm + 1500f * Math.Max(0f, throttle) * Math.Max(0f, 1f - k * 1.6f) : 0f;
-            return Math.Max(driven, launch);
         }
 
         // ------------------------------------------------------------------ tyres

@@ -313,11 +313,23 @@ namespace Afterfall.Domain.World
                     return;
                 case StreetMood.Down:
                     p.Timer -= dt;
-                    if (p.Timer <= 0) Stir(p, eye);
+                    if (p.Timer > 0) return;
+                    if (p.Hurt)
+                    {
+                        p.Mood = StreetMood.Rising;
+                        p.Timer = RiseSeconds;
+                    }
+                    else Stir(p, eye);
                     return;
                 case StreetMood.Rising:
                     p.Timer -= dt;
                     if (p.Timer > 0) return;
+                    if (p.Hurt)
+                    {
+                        p.Hurt = false;
+                        Bolt(p);
+                        return;
+                    }
                     _host.Rise(p);
                     Forget(p);
                     return;
@@ -635,7 +647,7 @@ namespace Afterfall.Domain.World
             foreach (ZombieState z in _world.Zombies.Values)
                 if (!z.IsDead && z.Look.Length > 0 && Vec3.DistanceXZ(z.Position, eye) < 150f) about++;
             foreach (StreetPerson other in _fall.People)
-                if (other.Mood == StreetMood.Rising) about++;
+                if (other.Mood == StreetMood.Rising && !other.Hurt) about++;
             return about < Math.Max(3, Math.Min(10, (int)Math.Round(MaxTurned * _world.Settings.EnemyDensity)));
         }
 
@@ -695,6 +707,7 @@ namespace Afterfall.Domain.World
             Vec3 from = _world.Zombies.TryGetValue(by, out ZombieState z) ? z.Position : at;
             if (caught == null) caught = Alarm(_districts[key], at, from, 0);
             caught.Mood = StreetMood.Down;
+            caught.Hurt = false;
             caught.Threat = from;
             caught.Path.Clear();
             caught.ToDoor = false;

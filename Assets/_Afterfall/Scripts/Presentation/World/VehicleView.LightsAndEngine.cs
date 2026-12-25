@@ -67,15 +67,19 @@ namespace Afterfall.Presentation
             var weather = _gc.Session.WeatherNow;
             bool dark = _gc.Session.World.Clock.Daylight01 < 0.35f || weather.Rain > 0.4f || weather.Storm > 0.2f;
             bool lit = running && (Lights == LightMode.On || (Lights == LightMode.Auto && dark));
-            foreach (Light l in _headlights)
-                if (l.enabled != lit) l.enabled = lit;
-            if (_taillights.enabled != lit) _taillights.enabled = lit;
-            if (lit && Driven) _taillights.intensity = Throttle < -0.05f || Mathf.Abs(ForwardSpeed) < 0.3f ? 2.6f : 1.2f; // brighter braking or stopped
+            for (int i = 0; i < _headlights.Length; i++)
+            {
+                bool on = lit && Works(_headlights.Length == 1 || i == 0 ? CarLamps.HeadLeft : CarLamps.HeadRight);
+                if (_headlights[i].enabled != on) _headlights[i].enabled = on;
+            }
+            bool braking = Driven && running && (Braking || Mathf.Abs(ForwardSpeed) < 0.3f), tail = lit && (Works(CarLamps.TailLeft) || Works(CarLamps.TailRight));
+            if (_taillights.enabled != tail) _taillights.enabled = tail;
+            if (tail && Driven) _taillights.intensity = braking ? 2.6f : 1.2f; // brighter braking or stopped
+            UpdateLenses(lit, braking);
 
             UpdateSound(v, running, dt);
-            // Revs: from idle to full with speed (relative to the top speed) and the throttle.
-            float target = running ? Mathf.Clamp01(Mathf.Abs(ForwardSpeed) * 3.6f / Mathf.Max(30f, Def.MaxSpeedKmh) * 0.75f + (Driven ? Mathf.Abs(Throttle) * 0.35f : 0f)) : 0f;
-            _revs = Mathf.MoveTowards(_revs, target, dt * 1.8f);
+            float target = running && Driven ? Revs : 0f;
+            _revs = Mathf.MoveTowards(_revs, target, dt * 4f);
             if (running)
             {
                 if (Time.time >= _nextExhaust && _gc.CameraRig != null && _gc.CameraRig.Camera != null)
@@ -88,6 +92,6 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>Whether the headlights are on now (the tour checks them at night).</summary>
-        public bool HeadlightsOn => _headlights != null && _headlights.Length > 0 && _headlights[0].enabled;
+        public bool HeadlightsOn => _headlights != null && _headlights.Length > 0 && (_headlights[0].enabled || _headlights[_headlights.Length - 1].enabled);
     }
 }

@@ -139,6 +139,7 @@ namespace Afterfall.Presentation
             }
 
             float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+            bool thrown = Fly(z, dt);
             if (_dead)
             {
                 // Once it lies still there is nothing left to work out.
@@ -148,9 +149,9 @@ namespace Afterfall.Presentation
                 Rig.Animate(0f, false, true, dt);
                 return;
             }
-            if (AtWindow(z, dt)) return;
-            StayOnNavMesh();
-            if (!OnNavMesh)
+            if (!thrown && AtWindow(z, dt)) return;
+            if (!thrown) StayOnNavMesh();
+            if (!OnNavMesh && !thrown)
             {
                 // Fallback locomotion: follow the domain position, glued to the terrain.
                 Vector3 target = z.Position.ToUnity();

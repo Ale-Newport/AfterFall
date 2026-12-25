@@ -46,6 +46,7 @@ namespace Afterfall.Presentation
         partial void Woken(ZombieState z)
         {
             _lying = _overSill = false;
+            _flight.End(Rig.transform);
             ShowKind(z);
             Rig.LieAs(CorpseRules.PoseSeed(z.Id), z.Fall, z.FellForward || _crawls);
             LayBody(false);

@@ -198,31 +198,6 @@ namespace Afterfall.Tests.EditMode
         }
 
         [Test]
-        public void TheGearsChangeUpAndDownWithoutHunting()
-        {
-            int gear = 0, changes = 0;
-            for (float s = 0f; s <= 1f; s += 0.002f)
-            {
-                int next = EngineSoundRules.Gear(gear, s, 1f);
-                if (next != gear) changes++;
-                gear = next;
-                Assert.That(EngineSoundRules.Rpm(gear, s, 1f), Is.InRange(EngineSoundRules.IdleRpm, EngineSoundRules.RedlineRpm * 1.06f));
-            }
-            Assert.AreEqual(EngineSoundRules.Gears - 1, gear);
-            Assert.AreEqual(EngineSoundRules.Gears - 1, changes);
-            // Holding one speed right after a change must not change back.
-            foreach (float s in new[] { 0.19f, 0.36f, 0.57f, 0.78f })
-            {
-                int g = 0;
-                // Lifting the foot may change up once; after that it stays, however the foot moves.
-                for (int i = 0; i < 10; i++) g = EngineSoundRules.Gear(g, s, 0.7f);
-                for (int i = 0; i < 10; i++) Assert.AreEqual(g, EngineSoundRules.Gear(g, s, 0.7f + 0.3f * (i % 2)));
-            }
-            Assert.Greater(EngineSoundRules.Rpm(0, 0f, 1f), 2000f, "revs at the start");
-            Assert.AreEqual(EngineSoundRules.IdleRpm, EngineSoundRules.Rpm(0, 0f, 0f), 1f);
-        }
-
-        [Test]
         public void TyresSqueelOnlyWhenTheySlideAndMove()
         {
             Assert.AreEqual(0f, EngineSoundRules.Skid(0.2f, 20f));

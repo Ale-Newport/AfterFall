@@ -4,6 +4,7 @@ using Afterfall.Core;
 using Afterfall.Domain.AI;
 using Afterfall.Domain.Colony;
 using Afterfall.Domain.Construction;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Content;
 using Afterfall.Domain.Industry;
 using Afterfall.Domain.Items;
@@ -90,7 +91,7 @@ namespace Afterfall.Persistence
                     MoveTarget = c.MoveTarget, HasMoveTarget = c.HasMoveTarget, Morale = c.Morale, NextAssignAt = c.NextAssignAt, RecentFailures = new List<string>(c.RecentFailures),
                     Striking = c.Striking, SeedKey = c.SeedKey, WantsItem = c.WantsItem, WantsCount = c.WantsCount, Story = c.Story,
                     Anchor = c.Anchor, Anchored = c.Anchored, MiserableHours = c.MiserableHours, Leaving = c.Leaving, HeardOnRadio = c.HeardOnRadio,
-                    GuardCooldown = c.GuardCooldown > 0f ? c.GuardCooldown : (float?)null, DiedAt = c.DiedAt > 0.0 ? c.DiedAt : (double?)null
+                    GuardCooldown = c.GuardCooldown > 0f ? c.GuardCooldown : (float?)null, DiedAt = c.DiedAt > 0.0 ? c.DiedAt : (double?)null, Fall = c.Fall != BodyFall.Toppled ? c.Fall : (BodyFall?)null, FellForward = c.FellForward ? true : (bool?)null
                 };
                 foreach (MoraleMemory m in c.MoraleMemories) cd.MoraleMemories.Add(new MoraleMemoryDto { Reason = m.Reason, Amount = m.Amount, Until = m.Until });
                 foreach (KeyValuePair<JobType, float> kv in c.Skills) cd.Skills[kv.Key.ToString()] = kv.Value;
@@ -126,7 +127,9 @@ namespace Afterfall.Persistence
                     DebugSpawned = v.DebugSpawned, SeedKey = v.SeedKey, Storage = ToDto(v.Storage), Glovebox = v.Glovebox != null ? ToDto(v.Glovebox) : null,
                     Fitted = v.Fitted != null && v.Fitted.Count > 0 ? new Dictionary<string, string>(v.Fitted, StringComparer.Ordinal) : null,
                     LightbarOn = v.LightbarOn, RadioStation = v.RadioStation > 0 ? v.RadioStation : (int?)null, Charger = v.Charger ?? "", ChargingFrom = v.ChargingFrom.Value,
-                    TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability
+                    TowedBy = v.TowedBy.Value, TowChain = v.TowChain ?? "", TowChainDurability = v.TowChainDurability,
+                    AlarmUntil = v.AlarmUntil > 0 ? v.AlarmUntil : (double?)null,
+                    Dents = v.Dents.Count > 0 ? new List<int>(v.Dents) : null
                 });
             }
             foreach (Afterfall.Domain.Animals.AnimalState a in Sorted(w.Animals))
@@ -503,7 +506,7 @@ namespace Afterfall.Persistence
                     HomeBed = new EntityId(cd.HomeBed), MoveTarget = cd.MoveTarget, HasMoveTarget = cd.HasMoveTarget, Morale = cd.Morale, NextAssignAt = cd.NextAssignAt,
                     Striking = cd.Striking, SeedKey = cd.SeedKey ?? "", WantsItem = cd.WantsItem ?? "", WantsCount = cd.WantsCount, Story = cd.Story ?? "",
                     Anchor = cd.Anchor, Anchored = cd.Anchored, MiserableHours = cd.MiserableHours, Leaving = cd.Leaving, HeardOnRadio = cd.HeardOnRadio,
-                    GuardCooldown = cd.GuardCooldown ?? 0f, DiedAt = cd.DiedAt ?? 0.0
+                    GuardCooldown = cd.GuardCooldown ?? 0f, DiedAt = cd.DiedAt ?? 0.0, Fall = cd.Fall ?? BodyFall.Toppled, FellForward = cd.FellForward == true
                 };
                 foreach (MoraleMemoryDto m in cd.MoraleMemories ?? new List<MoraleMemoryDto>())
                     c.MoraleMemories.Add(new MoraleMemory { Reason = m.Reason ?? "", Amount = m.Amount, Until = m.Until });
@@ -571,8 +574,10 @@ namespace Afterfall.Persistence
                     DoorsOpen = vd.DoorsOpen, TrunkOpen = vd.TrunkOpen, HoodOpen = vd.HoodOpen, GloveboxOpen = vd.GloveboxOpen, Known = vd.Known, Claimed = vd.Claimed, OdometerMetres = vd.OdometerMetres,
                     DebugSpawned = vd.DebugSpawned, SeedKey = vd.SeedKey ?? "",
                     LightbarOn = vd.LightbarOn, RadioStation = vd.RadioStation ?? 0, Charger = vd.Charger ?? "", ChargingFrom = new EntityId(vd.ChargingFrom),
-                    TowedBy = new EntityId(vd.TowedBy), TowChain = vd.TowChain ?? "", TowChainDurability = vd.TowChainDurability
+                    TowedBy = new EntityId(vd.TowedBy), TowChain = vd.TowChain ?? "", TowChainDurability = vd.TowChainDurability,
+                    AlarmUntil = vd.AlarmUntil ?? 0
                 };
+                if (vd.Dents != null) v.Dents.AddRange(vd.Dents);
                 // Parts that are no longer in the catalogue drop out (the vehicle's own part is back).
                 foreach (KeyValuePair<string, string> kv in vd.Fitted ?? new Dictionary<string, string>())
                 {

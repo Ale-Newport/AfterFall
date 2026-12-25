@@ -468,6 +468,7 @@ namespace Afterfall.Presentation
         {
             yield return new WaitForSeconds(1.1f);
             ZombieView view = Sync.ZombieViewOf(id);
+            while (view != null && view.Id.Equals(id) && view.Thrown) yield return null;
             Blood.Pool(view != null ? view.Rig.ChestPosition : fell.ToUnity() + Vector3.up * 0.2f);
         }
 

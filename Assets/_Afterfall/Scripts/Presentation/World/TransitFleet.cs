@@ -18,6 +18,7 @@ namespace Afterfall.Presentation
         private void OnDestroy()
         {
             StopSound();
+            _flung.Clear();
             ReleaseDistricts();
             _signals?.Dispose();
             if (_brakes != null) Destroy(_brakes);

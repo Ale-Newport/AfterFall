@@ -250,7 +250,8 @@ namespace Afterfall.Services
             for (int i = 0; i < events.Count; i++)
             {
                 NoiseEvent e = events[i];
-                if (e.Source != "gunshot" && e.Source != "car horn" && e.Source != "device" && e.Source != "alarm") continue;
+                if (e.Source != "gunshot" && e.Source != "car horn" && e.Source != "device" && e.Source != "alarm" &&
+                    e.Source != CarAlarmRules.AlarmNoise && e.Source != CarAlarmRules.CrashNoise) continue;
                 if (Vec3.Distance(e.Position, Player.Position) <= e.Radius * 0.6f) return true;
             }
             return false;

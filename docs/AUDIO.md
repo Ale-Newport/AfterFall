@@ -38,8 +38,8 @@ A noise the infected should hear is not a sound but `GameSession.EmitNoise`. The
 ## What is there
 | Bus | Clips |
 |---|---|
-| Effects | blows by surface, swings by weight, shots by calibre with their tail, casings, blasts, doors, breaking glass and wood, building, bells and alarms, devices, machines, fire; steps on 13 grounds with 5 versions each, a wet layer and broken glass; gear, landing |
-| Voices | five groans, breathing, snarls, growls, screams and blows of the infected, a crowd of them, screams and panic of people, the survivor's pain, breath and cough |
+| Effects | the mains going and coming back, a transformer that blows, a church bell, tapping and knocking on glass, a window and a curtain, blows by surface, swings by weight, shots by calibre with their tail, casings, blasts, doors, breaking glass and wood, building, bells and alarms, devices, machines, fire; steps on 13 grounds with 5 versions each, a wet layer and broken glass; gear, landing |
+| Voices | five groans, breathing, snarls, growls, screams and blows of the infected, a crowd of them, the breath and the scream of a screamer, a bloated one that hisses and bursts, screams and panic of people, the survivor's pain, breath and cough |
 | Vehicles | engines of four, six and one cylinder at 900, 2000, 3500 and 5200 rpm, each pulling and coasting; starter, failing starter, stalling; tyres rolling on asphalt, gravel, soft and wet ground; skids on hard and loose ground; wind, springs, crashes, horn, siren, car alarm, helicopter, train |
 | Ambience | beds of the wood by day, meadow, night, marsh, mountains, dry country, surf, the living and the empty city, a room; wind, storm, rain in the open, on a roof and on a car; thunder; crows, dogs, owls, gulls, metal, shots and sirens far away |
 | Music | four layers of tension that run together, two calm pieces |
@@ -61,7 +61,7 @@ Rpm, load and slip come through one small interface:
 ```csharp
 public interface IVehicleSound { float Rpm; float IdleRpm; float RedlineRpm; float Load; float Slip; }   // all read-only
 ```
-`VehicleView.Heard` takes it. Until somebody sets it, `SpeedSound` guesses gears, rpm and load from the speed and the pedal, and the slip from the wheel colliders.
+`VehicleView.Heard` gives the gearbox the vehicle drives with (`Drivetrain`): its rpm, idle and red line, the foot on the pedal (none while it changes gear) and the slip of the tyres. The horn and the alarm are held loops like the engine.
 
 `TyreMarks` draws rubber on dry asphalt and ruts in loose ground: one mesh of 640 pieces, the oldest used again, gone after 90 s. They darken the picture under them, so they need no light. Dust rises from loose dry ground and smoke from a full skid.
 

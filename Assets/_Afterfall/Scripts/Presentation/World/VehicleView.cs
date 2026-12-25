@@ -49,6 +49,7 @@ namespace Afterfall.Presentation
 
         public float Speed => _rb != null ? _rb.linearVelocity.magnitude : 0f;
         public float ForwardSpeed => _rb != null ? Vector3.Dot(_rb.linearVelocity, transform.forward) : 0f;
+        public float SideSpeed => _rb != null ? Vector3.Dot(_rb.linearVelocity, transform.right) : 0f;
         public bool Driven => _gc != null && _gc.Session.Player.VehicleId == Id;
 
         public static VehicleView Create(GameController gc, VehicleState v, VehicleDefinition def, Transform parent)
@@ -67,7 +68,7 @@ namespace Afterfall.Presentation
 
         // Vehicles move, so their texture is mapped in the vehicle's own space: mapped in world space (as
         // the static world is) the paint's weathering slid over the body as it drove, like the ground showing through.
-        private static Material PaintMat => MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.82f, 0.82f, 0.82f), 0.45f, 0.1f, objectSpace: true);
+        private static Material PaintMat => MaterialLibrary.Surface(Art.Surface.PaintedMetal, new Color(0.82f, 0.82f, 0.82f), 0.7f, 0.15f, objectSpace: true);
         private static Material TrimMat => MaterialLibrary.Surface(Art.Surface.Metal, new Color(0.6f, 0.6f, 0.6f), 0.4f, 0.6f, objectSpace: true);
         private static Material GlassMat => MaterialLibrary.Surface(Art.Surface.Glass, new Color(0.14f, 0.17f, 0.19f), 0.92f, objectSpace: true);
         private static Material RubberMat => MaterialLibrary.Surface(Art.Surface.Rubber, new Color(0.14f, 0.13f, 0.13f), objectSpace: true);
@@ -226,6 +227,7 @@ namespace Afterfall.Presentation
         {
             if (_rb == null || _rb.isKinematic == !on) return;
             _rb.isKinematic = !on;
+            if (!on) StandSolid();
             _rb.collisionDetectionMode = on ? CollisionDetectionMode.ContinuousDynamic : CollisionDetectionMode.Discrete;
             foreach (WheelCollider w in _wheels) w.enabled = on;
         }
@@ -262,6 +264,8 @@ namespace Afterfall.Presentation
             SetActivePhysics(active);
             UpdateLightsAndEngine(v, dt);
             UpdateFitted(v, dt);
+            UpdateAlarm(v);
+            UpdateDamage(v);
 
             // Doors: the driver's door swings open while someone gets in or out, others follow the saved state.
             _doorHold -= dt;
@@ -298,7 +302,7 @@ namespace Afterfall.Presentation
             if (driven)
             {
                 float metres = Vector3.Distance(new Vector3(_lastPos.x, 0f, _lastPos.z), new Vector3(transform.position.x, 0f, transform.position.z));
-                _gc.Session.Vehicles.ReportDriving(Id, transform.position.ToSim(), transform.eulerAngles.y, metres, Mathf.Abs(Throttle), dt, Speed);
+                _gc.Session.Vehicles.ReportDriving(Id, transform.position.ToSim(), transform.eulerAngles.y, metres, Mathf.Abs(Throttle), dt, Speed, Revs);
                 _lastPos = transform.position;
                 _obstacle.enabled = false;
             }
@@ -332,6 +336,7 @@ namespace Afterfall.Presentation
             }
             if (_rb == null || _rb.isKinematic || _gc == null || _gc.Player == null || _gc.Session == null || !_gc.Session.World.Vehicles.TryGetValue(Id, out VehicleState v)) return;
             bool driven = Driven;
+            MeetBodies();
             if (driven && _gc.TerrainTiles != null && _rb.linearVelocity.sqrMagnitude > 1f)
             {
                 Vector3 velocity = _rb.linearVelocity;
@@ -349,42 +354,7 @@ namespace Afterfall.Presentation
                 }
             }
             float fwd = ForwardSpeed;
-            float motor = 0f, brake = 0f, steer = 0f;
-            // The fitted brakes bite harder or softer than the vehicle's own.
-            float brakeTorque = VehicleFitRules.BrakeTorque(v, Def, _gc.Session.Content.Items);
-            bool hand = !driven || Handbrake;
-            if (driven)
-            {
-                float condition = Mathf.Lerp(0.45f, 1f, v.Engine / 100f);
-                if (Throttle > 0.05f)
-                {
-                    if (fwd < -0.6f) brake = brakeTorque * Throttle;
-                    else if (v.EngineOn && fwd * 3.6f < TopKmh(v)) motor = Throttle * Def.MotorTorque * condition;
-                }
-                else if (Throttle < -0.05f)
-                {
-                    if (fwd > 0.6f) brake = brakeTorque * -Throttle;
-                    else if (v.EngineOn && -fwd * 3.6f < 25f) motor = Throttle * Def.MotorTorque * 0.55f * condition;
-                }
-                else if (Mathf.Abs(fwd) < 0.4f) brake = brakeTorque * 0.2f;
-                float sens = Mathf.Lerp(1f, 0.35f, Mathf.Clamp01(Mathf.Abs(fwd) / 28f));
-                steer = Steer * Def.MaxSteerDegrees * sens;
-            }
-            float grip = Mathf.Lerp(0.6f, 1f, v.Tyres / 100f);
-            int driven4 = Def.FourWheelDrive ? 4 : 2;
-            for (int i = 0; i < 4; i++)
-            {
-                WheelCollider w = _wheels[i];
-                bool front = i < 2;
-                if (front) w.steerAngle = steer;
-                // Front-wheel drive for cars, all four for 4x4s.
-                bool powered = Def.FourWheelDrive || front;
-                w.motorTorque = powered ? motor / driven4 : 0f;
-                w.brakeTorque = brake + (hand && !front ? brakeTorque * 0.8f : 0f) + (!driven ? brakeTorque * 0.4f : 0f);
-                WheelFrictionCurve s = w.sidewaysFriction;
-                s.stiffness = 2.1f * grip;
-                w.sidewaysFriction = s;
-            }
+            Drive(v, driven, fwd);
             // Downforce and a gentle self-righting torque keep it planted.
             _rb.AddForce(-transform.up * Mathf.Abs(fwd) * Def.Mass * 0.08f);
             float tilt = Vector3.Angle(transform.up, Vector3.up);
@@ -405,13 +375,8 @@ namespace Afterfall.Presentation
         {
             if (_gc == null || _gc.Session == null) return;
             float speed = c.relativeVelocity.magnitude;
-            ZombieView z = c.collider.GetComponentInParent<ZombieView>();
-            if (z != null)
-            {
-                OpResult hit = _gc.Session.Vehicles.HitInfected(Id, z.Id, speed);
-                if (hit.Ok) _gc.Audio?.PlayAt("hit_flesh", z.transform.position + Vector3.up, 1f);
-                return;
-            }
+            // Bodies are met before they touch it (VehicleView.Impacts).
+            if (c.collider.gameObject.layer == Layers.Zombie || c.collider.gameObject.layer == Layers.Character) return;
             if (speed < 6f || _crashCooldown > 0f || c.contactCount == 0) return;
             // A fast car can brush the highway along its tangent. Only motion into the contact delivers a hit.
             float impactSpeed = 0f;
@@ -419,10 +384,15 @@ namespace Afterfall.Presentation
                 impactSpeed = Mathf.Max(impactSpeed, Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(i).normal)));
             if (impactSpeed < 6f) return;
             _crashCooldown = 0.6f;
-            _gc.Session.Vehicles.ReportCrash(Id, impactSpeed);
-            WorldEffects.Impact(c.GetContact(0).point, _gc.CameraRig.Camera.transform.position, impactSpeed / 20f);
+            Vector3 middle = Vector3.zero, eye = _gc.CameraRig.Camera.transform.position;
+            for (int i = 0; i < c.contactCount; i++) middle += c.GetContact(i).point / c.contactCount;
+            Vector3 mark = transform.InverseTransformPoint(middle);
+            _gc.Session.Vehicles.ReportCrash(Id, impactSpeed, new Vec3(mark.x, mark.y, mark.z));
+            _nextLook = 0f;
+            WorldEffects.Impact(middle, eye, impactSpeed / 20f);
+            if (impactSpeed > 8f) WorldEffects.Sparks(middle, eye);
             if (Driven) _gc.CameraRig.Shake(Mathf.Clamp01(impactSpeed / 20f));
-            _gc.Audio?.Crash(c.GetContact(0).point, impactSpeed);
+            _gc.Audio?.Crash(middle, impactSpeed);
         }
 
         private static void AnimatePanel(Transform panel, ref float angle, float target, float speed, float dt)

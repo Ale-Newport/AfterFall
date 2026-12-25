@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.World;
 
 namespace Afterfall.Domain.Outbreak
@@ -69,6 +70,14 @@ namespace Afterfall.Domain.Outbreak
 
         /// <summary>The path ends behind a door.</summary>
         public bool ToDoor { get; set; }
+
+        /// <summary>Knocked down by a car and not dead of it: they get up as themselves, and run.</summary>
+        public bool Hurt { get; set; }
+
+        /// <summary>What brought them down, and whether they lie on their face: their body lies the same way.</summary>
+        public BodyFall Fall { get; set; }
+
+        public bool OnFace { get; set; }
 
         public bool IsDriver => Key >= DriverKey;
 

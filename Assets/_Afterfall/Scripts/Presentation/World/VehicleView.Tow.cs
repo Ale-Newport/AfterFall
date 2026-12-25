@@ -100,6 +100,7 @@ namespace Afterfall.Presentation
         private void OnDestroy()
         {
             CloseSound();
+            ForgetDents();
             if (_chain != null && _chain.Length > 0 && _chain[0] != null) Destroy(_chain[0].parent.gameObject);
         }
     }

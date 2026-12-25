@@ -14,7 +14,7 @@ namespace Afterfall.Presentation
         /// <summary>Speed, load and slip for the ear.</summary>
         public IVehicleSound Heard
         {
-            get => _heard ??= new SpeedSound(this);
+            get => _heard ??= new DriveSound(this);
             set => _heard = value;
         }
 
@@ -40,7 +40,7 @@ namespace Afterfall.Presentation
                 if (!running && !Driven && !v.LightbarOn) return;
                 _voices = new CarVoices(audio, this);
             }
-            if (_heard is SpeedSound guess) guess.Update(running, dt);
+            if (Heard is DriveSound own) own.Update(running, dt);
             _voices.Update(running, Driven, v.LightbarOn && _flash != null, dt);
             if (Driven) MarkTyres(audio);
         }
@@ -79,6 +79,9 @@ namespace Afterfall.Presentation
         {
             _voices?.Close();
             _voices = null;
+            if (_gc == null || _gc.Audio == null) return;
+            _gc.Audio.Drop(ref _horn, 0.05f);
+            _gc.Audio.Drop(ref _alarm, 0.05f);
         }
 
         private void MarkTyres(AudioDirector audio)
@@ -99,45 +102,27 @@ namespace Afterfall.Presentation
             }
         }
 
-        /// <summary>An engine and gearbox guessed from the speed over the ground and the foot on the pedal.</summary>
-        private sealed class SpeedSound : IVehicleSound
+        /// <summary>The engine and gearbox it drives with (VehicleView.Drive.cs), as the ear wants them.</summary>
+        private sealed class DriveSound : IVehicleSound
         {
-            private const float ShiftSeconds = 0.2f;
-
             private readonly VehicleView _car;
-            private int _gear;
-            private float _shifting;
 
-            internal SpeedSound(VehicleView car)
+            internal DriveSound(VehicleView car)
             {
                 _car = car;
-                Rpm = IdleRpm;
             }
 
-            public float Rpm { get; private set; }
-            public float IdleRpm => EngineSoundRules.IdleRpm;
-            public float RedlineRpm => EngineSoundRules.RedlineRpm;
+            public float Rpm => _car.Rpm;
+            public float IdleRpm => DrivetrainRules.Idle(_car.Def);
+            public float RedlineRpm => DrivetrainRules.Redline(_car.Def);
             public float Load { get; private set; }
-            public float Slip { get; private set; }
+            public float Slip => _car.Slip;
 
             internal void Update(bool running, float dt)
             {
-                float forward = _car.ForwardSpeed, throttle = _car.Driven ? _car.Throttle : 0f;
-                // Backwards there is one gear, a short one.
-                bool back = forward < -0.3f;
-                float push = back ? Mathf.Max(0f, -throttle) : Mathf.Max(0f, throttle), share = Mathf.Abs(forward) * 3.6f / (back ? 60f : Mathf.Max(30f, _car.Def.MaxSpeedKmh));
-                int gear = back ? 0 : EngineSoundRules.Gear(_gear, share, push);
-                if (gear != _gear) _shifting = ShiftSeconds;
-                _gear = gear;
-                _shifting = Mathf.Max(0f, _shifting - dt);
-                float target = running ? EngineSoundRules.Rpm(gear, share, push) : 0f;
-                Rpm = Mathf.MoveTowards(Rpm, target, dt * (_shifting > 0f ? 9000f : 6000f));
-                Load = Mathf.MoveTowards(Load, _shifting > 0f ? 0f : push, dt * 7f);
-                float slip = 0f;
-                if (_car.Driven)
-                    foreach (WheelCollider w in _car._wheels)
-                        if (w.enabled && w.GetGroundHit(out WheelHit hit)) slip = Mathf.Max(slip, Mathf.Abs(hit.forwardSlip) / 0.8f, Mathf.Abs(hit.sidewaysSlip) / 0.4f);
-                Slip = Mathf.Clamp01(slip);
+                // The foot on the brake, or between two gears: the car turns the engine.
+                float push = !running || !_car.Driven || _car.Shifting || (_car.Braking && !_car.Handbrake) ? 0f : Mathf.Abs(_car.Throttle);
+                Load = Mathf.MoveTowards(Load, push, dt * 7f);
             }
         }
     }

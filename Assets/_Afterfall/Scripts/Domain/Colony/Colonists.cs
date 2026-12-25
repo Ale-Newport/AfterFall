@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Afterfall.Core;
+using Afterfall.Domain.Corpses;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.Survival;
 
@@ -150,6 +151,11 @@ namespace Afterfall.Domain.Colony
 
         /// <summary>When they died (0 while they live): a moment later their body lies there as any other.</summary>
         public double DiedAt { get; set; }
+
+        /// <summary>What brought them down, and whether they fell on their face: their body lies the same way.</summary>
+        public BodyFall Fall { get; set; }
+
+        public bool FellForward { get; set; }
         public string Status { get; set; } = "Waiting for work";
         public EntityId HomeBed { get; set; }
 

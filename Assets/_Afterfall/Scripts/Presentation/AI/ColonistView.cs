@@ -153,12 +153,13 @@ namespace Afterfall.Presentation
         {
             if (_gc?.Session == null || !_gc.Session.World.Colonists.TryGetValue(Id, out ColonistState c)) return;
             bool down = c.Activity == ColonistActivity.Down;
-            if (down && !Rig.IsDead) Rig.LieAs(CorpseRules.PoseSeed(CorpseRules.LookOf(c)), BodyFall.Toppled, false);
+            if (down && !Rig.IsDead) Rig.LieAs(CorpseRules.PoseSeed(CorpseRules.LookOf(c)), c.Fall, c.FellForward);
             Rig.SetDead(down);
             if (down)
             {
                 if (Agent.enabled) Agent.enabled = false;
                 if (_hidden) Hide(false);
+                Fly(c, Time.deltaTime);
                 Rig.Animate(0f, false, true, Time.deltaTime);
                 return;
             }

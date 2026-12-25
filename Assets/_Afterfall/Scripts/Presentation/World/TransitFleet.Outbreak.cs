@@ -100,10 +100,11 @@ namespace Afterfall.Presentation
         private static void Pose(Transform body, HumanoidRig rig, StreetPerson p, WorldLayout layout, Vector3 origin)
         {
             Vector3 to = layout.Ground(p.At.X, p.At.Z).ToUnity() - origin;
-            if (body.localPosition != to) body.localPosition = to;
             float dt = Time.deltaTime;
             bool lying = p.Mood == StreetMood.Down || p.Mood == StreetMood.Dead || p.Mood == StreetMood.Rising;
-            if (lying && !rig.IsDead) rig.LieAs(CorpseRules.PoseSeed(p.Look), BodyFall.Toppled, false);
+            if (lying && !rig.IsDead) rig.LieAs(CorpseRules.PoseSeed(p.Look), p.Fall, p.OnFace);
+            if (lying && Flung(body, rig, p, to, dt)) return;
+            if (body.localPosition != to) body.localPosition = to;
             rig.SetDead(lying);
             if (lying)
             {

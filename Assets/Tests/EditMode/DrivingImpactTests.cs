@@ -1,0 +1,242 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Colony;
+using Afterfall.Domain.Corpses;
+using Afterfall.Domain.Events;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.Vehicles;
+using Afterfall.Domain.World;
+using Afterfall.Services;
+using NUnit.Framework;
+
+namespace Afterfall.Tests.EditMode
+{
+    /// <summary>Bodies on a vehicle's bumper: the infected, colonists and the people of the streets (docs/VEHICLE_SYSTEM.md).</summary>
+    public sealed class DrivingImpactTests
+    {
+        private static VehicleState Car(GameSession g, Vec3 at, string kind = "sedan")
+        {
+            VehicleState v = VehicleService.Create(g.World, TestSupport.Content, TestSupport.Content.Vehicle(kind), at, 0f);
+            g.World.Vehicles[v.Id] = v;
+            v.Locked = false;
+            v.Body = v.Tyres = v.Engine = 90f;
+            return v;
+        }
+
+        [Test]
+        public void ABody_CostsSpeedByMass_AndDentsBySpeed()
+        {
+            float van = 1f - ImpactRules.SpeedAfter(15f, 2200f, false) / 15f, quad = 1f - ImpactRules.SpeedAfter(15f, 320f, false) / 15f;
+            Assert.Less(van, 0.04f, "a van hardly notices one");
+            Assert.Greater(quad, 0.15f, "a quad does");
+            Assert.Greater(ImpactRules.SpeedAfter(15f, 1350f, true), ImpactRules.SpeedAfter(15f, 1350f, false), "one that lies there costs less");
+            Assert.AreEqual(2.5f, ImpactRules.BodyWear(10f, 1350f), 1e-3);
+            Assert.Greater(ImpactRules.BodyWear(10f, 320f), ImpactRules.BodyWear(10f, 1350f));
+            Assert.Greater(ImpactRules.BodyWear(15f, 1350f), ImpactRules.BodyWear(5f, 1350f));
+        }
+
+        [Test]
+        public void ACrowd_HoldsTheCarBack_ButNeverMoreThanHalfAG()
+        {
+            Assert.AreEqual(0f, ImpactRules.Drag(0));
+            Assert.Greater(ImpactRules.Drag(6), ImpactRules.Drag(2));
+            Assert.AreEqual(ImpactRules.DragMost, ImpactRules.Drag(40));
+            // Ten of them in a second stand against more than a car in second gear pulls.
+            Assert.Greater(ImpactRules.Drag(10), 4.5f);
+        }
+
+        [Test]
+        public void Blows_GrowWithSpeed()
+        {
+            Assert.AreEqual(BodyBlow.None, ImpactRules.BlowAt(0.4f));
+            Assert.AreEqual(BodyBlow.Shove, ImpactRules.BlowAt(2f));
+            Assert.AreEqual(BodyBlow.Knock, ImpactRules.BlowAt(4f));
+            Assert.AreEqual(BodyBlow.Throw, ImpactRules.BlowAt(9f));
+            float last = 0f;
+            for (float v = 0f; v < 30f; v += 1f)
+            {
+                float far = ImpactRules.ThrowMetres(v);
+                Assert.GreaterOrEqual(far, last, $"at {v} m/s");
+                last = far;
+            }
+            Assert.That(ImpactRules.ThrowMetres(14f), Is.InRange(6f, 14f), "about ten metres at 50 km/h");
+        }
+
+        [Test]
+        public void TheInfected_AreShoved_KnockedDown_AndKilled_BySpeed()
+        {
+            GameSession g = TestSupport.NewSession();
+            g.Threats.SpawningEnabled = false;
+            VehicleState car = Car(g, g.Player.Position + new Vec3(12f, 0f, 0f));
+            ZombieState Stand() => g.Zombies.Spawn(car.Position + new Vec3(0f, 0f, 2.6f), "wanderer", DeterministicRandom.Derive(9, "z"));
+
+            ZombieState leaned = Stand();
+            float body = car.Body, health = leaned.Health;
+            Assert.IsTrue(g.Vehicles.ShoveInfected(car.Id, leaned.Id).Ok);
+            Assert.AreEqual(health, leaned.Health, "a shove does no harm");
+            Assert.IsFalse(leaned.IsDown);
+            Assert.AreEqual(body, car.Body);
+            Assert.IsFalse(g.Vehicles.HitInfected(car.Id, leaned.Id, 2f).Ok, "too slow for a blow");
+
+            Assert.IsTrue(g.Vehicles.HitInfected(car.Id, leaned.Id, 4f).Ok);
+            Assert.IsTrue(leaned.IsDown && !leaned.IsDead);
+
+            float before = car.Body, tyres = car.Tyres;
+            ZombieState fast = Stand();
+            Assert.AreEqual("Run down.", g.Vehicles.HitInfected(car.Id, fast.Id, 12f).Message);
+            Assert.IsTrue(fast.IsDead);
+            Assert.AreEqual(before - 3f, car.Body, 0.05f);
+            Assert.Less(car.Tyres, tyres);
+        }
+
+        [Test]
+        public void AColonist_IsHurt_AndTheDriverIsTold()
+        {
+            GameSession g = TestSupport.NewSession();
+            g.Threats.SpawningEnabled = false;
+            ColonistState c = g.World.Colonists.Values.First(x => x.Activity != ColonistActivity.Down);
+            c.Recruited = true;
+            VehicleState car = Car(g, c.Position + new Vec3(0f, 0f, -3f));
+            var said = new List<string>();
+            using (g.Events.Subscribe<Notification>(n => said.Add(n.Message)))
+            {
+                Assert.IsFalse(g.Vehicles.HitPerson(car.Id, c.Id, 1f).Ok, "a nudge hurts nobody");
+                float health = c.Vitals.Health;
+                Assert.IsTrue(g.Vehicles.HitPerson(car.Id, c.Id, 5f).Ok);
+                Assert.Less(c.Vitals.Health, health);
+                Assert.IsTrue(said.Any(s => s.Contains(c.Name)), string.Join(" | ", said));
+                Assert.AreEqual("Killed.", g.Vehicles.HitPerson(car.Id, c.Id, 14f).Message);
+                Assert.AreEqual(ColonistActivity.Down, c.Activity);
+                Assert.IsFalse(g.Vehicles.HitPerson(car.Id, c.Id, 14f).Ok, "not again");
+            }
+        }
+
+        [Test]
+        public void AWalker_RunOverSlowly_GetsUpAgainAndRuns()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            Vec3 at = area.Position, from = at + new Vec3(-4f, 0f, 0f);
+            Assert.IsFalse(g.Traffic.RunOver(area.Index, from, new Vec3(5f, 0f, 0f)), "5 m/s kills nobody");
+            StreetPerson p = g.Traffic.People.Single(x => x.Key == area.Index);
+            Assert.AreEqual(StreetMood.Down, p.Mood);
+            Assert.IsTrue(p.Hurt);
+            Assert.IsFalse(g.World.Outbreak.Taken[area.Index]);
+            int infected = g.World.Zombies.Count;
+            bool ran = false;
+            for (int i = 0; i < 24 && !ran; i++)
+            {
+                TestSupport.Run(g, .25);
+                ran = p.Mood == StreetMood.Flee;
+            }
+            Assert.IsTrue(ran, $"They ran ({p.Mood})");
+            Assert.IsFalse(p.Hurt);
+            Assert.AreEqual(infected, g.World.Zombies.Count, "and are no infected");
+        }
+
+        [Test]
+        public void AWalker_RunOverFast_IsThrownAlongTheRoad_AndStaysDead()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            Vec3 at = area.Position, way = (area.B - area.A).Normalized, cross = new Vec3(way.Z, 0f, -way.X);
+            VehicleState car = Car(g, at - cross * 4f);
+            var said = new List<string>();
+            using (g.Events.Subscribe<Notification>(n => said.Add(n.Message)))
+                Assert.AreEqual("Killed.", g.Vehicles.HitWalker(car.Id, area.Index, cross * 14f).Message);
+            StreetPerson p = g.Traffic.People.Single(x => x.Key == area.Index);
+            Assert.AreEqual(StreetMood.Dead, p.Mood);
+            Assert.IsTrue(g.World.Outbreak.Taken[area.Index], "nobody new walks there");
+            Vec3 moved = p.At - at;
+            Assert.Greater(moved.X * cross.X + moved.Z * cross.Z, 3f, "thrown the way the car went");
+            Assert.IsTrue(said.Any(s => s.StartsWith("You have run ") && s.Contains(area.Name)), string.Join(" | ", said));
+            Assert.IsFalse(g.Vehicles.HitWalker(car.Id, area.Index, cross * 14f).Ok, "a body in the road is no walker");
+            Assert.AreEqual(BodyFall.Thrown, p.Fall);
+            Assert.AreEqual(CorpseRules.FallsOnFace(p.Yaw, cross), p.OnFace);
+            string look = p.Look;
+            Vec3 lies = p.At;
+            TestSupport.Run(g, CorpseRules.SettleSeconds + 1.0);
+            // The body that stays is the one that was seen to fall: the same person, there, in the same pose.
+            CorpseState body = g.World.Corpses.Values.Single(c => c.Look == look);
+            Assert.Less(Vec3.DistanceXZ(lies, body.Position), 0.01f);
+            Assert.AreEqual((BodyFall.Thrown, CorpseRules.FallsOnFace(p.Yaw, cross)), (body.Fall, body.OnFace));
+        }
+
+        [Test]
+        public void AColonistKilledByACar_LiesTheWayTheyFell_AlsoAfterLoading()
+        {
+            GameSession g = TestSupport.NewSession();
+            ColonistState c = g.World.Colonists.Values.First();
+            VehicleState car = Car(g, c.Position + new Vec3(0f, 0f, -2f));
+            c.Yaw = 180f;
+            Assert.AreEqual("Killed.", g.Vehicles.HitPerson(car.Id, c.Id, 16f).Message);
+            Assert.AreEqual((BodyFall.Thrown, false), (c.Fall, c.FellForward), "struck from the front: on their back");
+            GameSession loaded = OutbreakTests.Reload(g);
+            foreach (GameSession s in new[] { g, loaded })
+            {
+                TestSupport.Run(s, CorpseRules.SettleSeconds + 1.5);
+                CorpseState body = s.World.Corpses[c.Id];
+                Assert.AreEqual((BodyFall.Thrown, false), (body.Fall, body.OnFace));
+            }
+            Assert.IsTrue(CorpseRules.FallsOnFace(0f, new Vec3(0f, 0f, 1f)), "struck from behind: on their face");
+            Assert.IsTrue(CorpseRules.FallsOnFace(90f, new Vec3(1f, 0f, 0f)));
+        }
+
+        [Test]
+        public void SomebodyInThePath_IsFound_AndNobodyBesideIt()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            Vec3 at = area.Position, ahead = new Vec3(0f, 0f, 1f);
+            var car = new Vec3(at.X, g.World.Outbreak == null ? at.Y : GroundAt(g, at), at.Z - 2f);
+            Assert.IsTrue(g.Traffic.TryInPath(car, ahead, 1.1f, 2.6f, 0f, out int key, out Vec3 who));
+            Assert.AreEqual(area.Index, key);
+            Assert.AreEqual(at.X, who.X, 1e-3);
+            Assert.IsFalse(g.Traffic.TryInPath(car + new Vec3(40f, 0f, 40f), ahead, 1.1f, 2.6f, 0f, out key, out _) && key == area.Index);
+        }
+
+        private static float GroundAt(GameSession g, Vec3 at) => g.Traffic.TryLocate(g.Traffic.Nearby.First(d => Vec3.DistanceXZ(d.Position, at) < .1f).Index, out Vec3 p) ? p.Y : at.Y;
+
+        [Test]
+        public void PeopleJumpAside_WhenTheySeeItInTime_AndAHornReachesFurther()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            Vec3 at = area.Position;
+            float y = GroundAt(g, at);
+            Vec3 way = (area.B - area.A).Normalized, ahead = new Vec3(way.Z, 0f, -way.X);
+            const float speed = 12f;
+            Vec3 From(float metres) { Vec3 p = at - ahead * metres; return new Vec3(p.X, y, p.Z); }
+
+            // Too close to see it in time: nobody moves.
+            g.Traffic.MakeWay(From(4f), ahead * speed, 0.9f, true);
+            Assert.IsFalse(g.Traffic.People.Any(p => p.Key == area.Index && p.Mood == StreetMood.Flee));
+            // Far beyond what people notice without a horn.
+            Assert.AreEqual(0, g.Traffic.MakeWay(From(34f), ahead * speed, 0.9f, false));
+            Assert.Greater(g.Traffic.MakeWay(From(34f), ahead * speed, 0.9f, true), 0);
+            StreetPerson jumped = g.Traffic.People.Single(p => p.Key == area.Index);
+            Assert.AreEqual(StreetMood.Flee, jumped.Mood);
+            // They really leave the lane before the car is there.
+            TestSupport.Run(g, 2.0);
+            Vec3 d = jumped.At - at;
+            Assert.Greater(Math.Abs(d.X * ahead.Z - d.Z * ahead.X), 1.2f, "out of its way");
+        }
+
+        [Test]
+        public void SomebodyKnockedDown_IsTheSameAfterLoading()
+        {
+            GameSession g = StreetPanicTests.City(out StreetTraffic.District area);
+            g.Traffic.RunOver(area.Index, area.Position + new Vec3(-4f, 0f, 0f), new Vec3(5f, 0f, 0f));
+            GameSession loaded = OutbreakTests.Reload(g);
+            StreetPerson p = loaded.Traffic.People.Single(x => x.Key == area.Index);
+            Assert.IsTrue(p.Hurt);
+            // The scream itself is a sound and not saved, so only the one who lies there is compared.
+            StreetPerson before = g.Traffic.People.Single(x => x.Key == area.Index);
+            for (int i = 0; i < 12; i++)
+            {
+                TestSupport.Run(g, .5);
+                TestSupport.Run(loaded, .5);
+                Assert.AreEqual((before.Mood, before.At, before.Hurt), (p.Mood, p.At, p.Hurt), $"apart after {(i + 1) * .5} s");
+            }
+        }
+    }
+}

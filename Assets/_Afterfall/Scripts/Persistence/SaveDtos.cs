@@ -301,6 +301,12 @@ namespace Afterfall.Persistence
         public long TowedBy { get; set; }
         public string TowChain { get; set; } = "";
         public int TowChainDurability { get; set; }
+
+        /// <summary>When its alarm stops (null: quiet, and in saves from before car alarms).</summary>
+        public double? AlarmUntil { get; set; }
+
+        /// <summary>The marks crashes have left (null: none, and in saves from before they were seen).</summary>
+        public List<int> Dents { get; set; }
     }
 
     public sealed class NodeDto
@@ -408,6 +414,9 @@ namespace Afterfall.Persistence
 
         /// <summary>When they died, for the moment until their body is laid out; left out for the living.</summary>
         public double? DiedAt { get; set; }
+
+        public Afterfall.Domain.Corpses.BodyFall? Fall { get; set; }
+        public bool? FellForward { get; set; }
     }
 
     public sealed class MoraleMemoryDto

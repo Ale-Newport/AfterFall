@@ -106,7 +106,7 @@ namespace Afterfall.Domain.Vehicles
     /// the player knows about it. The physical body only visualises this; its transform is
     /// written back while it moves.
     /// </summary>
-    public sealed class VehicleState
+    public sealed partial class VehicleState
     {
         public EntityId Id { get; set; }
         public string DefId { get; set; } = "";
@@ -135,6 +135,12 @@ namespace Afterfall.Domain.Vehicles
 
         /// <summary>A side window was smashed to get in; the doors can no longer be locked.</summary>
         public bool WindowBroken { get; set; }
+
+        /// <summary>Its alarm rings until this moment of the game (0: it is quiet; <see cref="CarAlarmRules"/>).</summary>
+        public double AlarmUntil { get; set; }
+
+        /// <summary>The marks crashes have left, one number each (<see cref="DentRules"/>).</summary>
+        public List<int> Dents { get; } = new List<int>();
 
         public bool EngineOn { get; set; }
 
@@ -523,7 +529,7 @@ namespace Afterfall.Domain.Vehicles
             switch (c)
             {
                 case VehicleComponent.Engine: v.Engine = Math.Min(100f, v.Engine + 40f * skill); break;
-                case VehicleComponent.Body: v.Body = Math.Min(100f, v.Body + 35f * skill); break;
+                case VehicleComponent.Body: v.Body = Math.Min(100f, v.Body + 35f * skill); DentRules.Hammer(v); break;
                 case VehicleComponent.Tyres: v.Tyres = Math.Min(100f, v.Tyres + 50f * skill); break;
                 default: v.Battery = 100f; break;
             }

@@ -63,7 +63,10 @@ namespace Afterfall.Services
         public void LieDead(StreetPerson person)
         {
             Vec3 at = World.Layout.Ground(person.At.X, person.At.Z);
-            World.AddCorpse(CorpseRules.Of(World.Ids.Allocate(), person.Look, at, person.Yaw, World));
+            CorpseState body = CorpseRules.Of(World.Ids.Allocate(), person.Look, at, person.Yaw, World);
+            body.Fall = person.Fall;
+            body.OnFace = person.OnFace;
+            World.AddCorpse(body);
         }
 
         private void Rise(StreetPerson person, float lying)
