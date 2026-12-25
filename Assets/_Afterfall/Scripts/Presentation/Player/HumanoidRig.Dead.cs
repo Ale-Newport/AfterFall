@@ -87,19 +87,36 @@ namespace Afterfall.Presentation
         /// <summary>How far ahead of whoever drags a body its feet lie (m), so that its ankles come to their hands.</summary>
         public const float HaulAhead = 0.25f;
 
-        private float _haul;
-        private bool _hauls, _stowed;
+        private float _haul, _stoop;
+        private bool _hauls, _stoops, _stowed;
 
         /// <summary>Drags a body along this frame: bent over it, walking backwards, with nothing else in the hands.</summary>
         public void Haul() => _hauls = true;
 
-        private Pose BendToHaul(Pose p, float dt)
+        /// <summary>Kneels this frame over somebody who lies there, with nothing in the hands.</summary>
+        public void Stoop() => _stoops = true;
+
+        private Pose BendToBody(Pose p, float dt)
         {
             _haul = Mathf.MoveTowards(_haul, _hauls && !_seated && !_climbing ? 1f : 0f, dt * 3f);
-            _hauls = false;
-            bool stow = _haul > 0.3f;
+            _stoop = Mathf.MoveTowards(_stoop, _stoops && !_seated && !_climbing ? 1f : 0f, dt * 3f);
+            _hauls = _stoops = false;
+            bool stow = _haul > 0.3f || _stoop > 0.3f;
             if ((stow || _stowed) && _held != null && _held.gameObject.activeSelf == stow) _held.gameObject.SetActive(!stow);
             _stowed = stow;
+            if (_stoop > 0f)
+            {
+                Pose low = p;
+                low.Pelvis = new Vector3(p.Pelvis.x, p.Pelvis.y - 0.44f, p.Pelvis.z - 0.1f);
+                low.PelvisRot = new Vector3(18f, 0f, 0f);
+                low.ChestRot = new Vector3(34f, 0f, 0f);
+                low.HeadRot = new Vector3(6f, 0f, 0f);
+                low.FootL = new Vector3(p.FootL.x - 0.05f, CharacterLayout.AnkleY, 0.1f);
+                low.FootR = new Vector3(p.FootR.x + 0.05f, CharacterLayout.AnkleY, -0.16f);
+                low.FootPitchL = 0f;
+                low.FootPitchR = 28f;
+                p = Blend(p, low, Ease(_stoop));
+            }
             if (_haul <= 0f) return p;
             float k = Ease(_haul);
             p.Pelvis += new Vector3(0f, -0.07f, -0.1f) * k;

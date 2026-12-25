@@ -336,6 +336,7 @@ namespace Afterfall.Presentation
             yield return Until(() => s.HeldWork01 > 0.4f || w.Graves.Count > graves, 25f);
             yield return Capture("bodies_22_digging");
             Instruments(gc, false);
+            yield return UntilContact(gc, BodyAction.Thrust);
             SideView(gc, side, lies + Vector3.up * 0.5f, 3.6f, 1.5f, Bearing(gc.Player.transform.position - lies) + 75f);
             yield return Still("bodies_23_digging_from_the_side");
             side.enabled = false;
@@ -372,7 +373,7 @@ namespace Afterfall.Presentation
             while (!lit.Burning && Time.realtimeSinceStartup < tries)
             {
                 // A match can go out: the key is let go and pressed again.
-                yield return Seconds(1.8f);
+                for (float t = 0f; t < 3.6f && !lit.Burning; t += Time.deltaTime) yield return null;
                 if (lit.Burning) break;
                 gc.ScriptedHold = Held.None;
                 yield return Seconds(0.2f);
@@ -543,8 +544,8 @@ namespace Afterfall.Presentation
             yield return Until(() => z.WindUp > 0f, 12f);
             yield return Capture("bodies_51_crawler_at_the_feet");
             float health = s.Player.Vitals.Health;
-            yield return Until(() => s.Player.Vitals.Health < health, 5f);
-            Check(s.Player.Vitals.Health < health, $"A crawler crawled {Vec3.DistanceXZ(from, z.Position):0.0} m and clawed: {s.Player.Vitals.Health:0} of {health:0} health left");
+            yield return Until(() => s.Player.Vitals.Health < health - 3f, 5f);
+            Check(s.Player.Vitals.Health < health - 3f, $"A crawler crawled {Vec3.DistanceXZ(from, z.Position):0.0} m and clawed: {s.Player.Vitals.Health:0} of {health:0} health left");
 
             // Stamped on.
             s.Player.Vitals.Stamina = s.Player.Vitals.MaxStamina;

@@ -139,7 +139,7 @@ namespace Afterfall.Presentation
             }
             if (!c.Searched)
             {
-                if (!Player.Occupied) Player.WorkOver(BodyAction.Harvest, view.FocusPoint);
+                Player.Rummage(view.FocusPoint, view.transform.right);
                 return;
             }
             if (r.Message.Length > 0) Toast(r.Message, Severity.Info);

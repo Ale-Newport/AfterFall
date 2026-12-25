@@ -6,7 +6,7 @@ namespace Afterfall.Presentation
     public sealed partial class PlayerCharacter
     {
         /// <summary>How far from what lies there the survivor crouches to work at it.</summary>
-        private const float WorkStandOff = 0.42f;
+        private const float WorkStandOff = 0.56f;
 
         /// <summary>As <see cref="Act(BodyAction, Vector3)"/>, stepping up to <paramref name="target"/> on the ground first.</summary>
         public float WorkOver(BodyAction action, Vector3 target)
@@ -24,6 +24,47 @@ namespace Afterfall.Presentation
             _actFace = target;
             _actFaceUntil = Time.time + walk + BodyActions.Duration(action) * 0.8f;
             return walk + BodyActions.Duration(action) * BodyActions.Contact(action);
+        }
+
+        private Vector3 _rummageAt;
+        private float _rummageUntil, _steppedUp;
+
+        /// <summary>Goes through the pockets of somebody who lies there, while this is called every frame: steps to the nearer side of them (<paramref name="across"/> is the way over the body), kneels, and both hands feel about.</summary>
+        public void Rummage(Vector3 at, Vector3 across)
+        {
+            if (Rig == null || Vehicle != null) return;
+            if (Time.time > _rummageUntil + 0.3f) _steppedUp = Time.time + StepTo(at + across * (Vector3.Dot(transform.position - at, across) < 0f ? -WorkStandOff : WorkStandOff));
+            _rummageAt = at;
+            _rummageUntil = Time.time + 0.12f;
+            _actFace = at;
+            _actFaceUntil = Time.time + 0.2f;
+        }
+
+        private float StepTo(Vector3 spot)
+        {
+            spot.y = transform.position.y;
+            float way = Vector3.Distance(transform.position, spot);
+            if (way < 0.2f) return 0f;
+            float walk = Mathf.Min(way / ApproachSpeed, 1.5f);
+            _approachTo = spot;
+            _approachSpeed = way / Mathf.Max(0.05f, walk);
+            _approachUntil = Time.time + walk + 0.25f;
+            return walk;
+        }
+
+        private bool FeelAbout()
+        {
+            // Whoever walks on gets up again.
+            if (Time.time > _rummageUntil || Time.time < _steppedUp || !AutoStepping && HorizontalSpeed > 0.4f) return false;
+            Rig.Stoop();
+            Vector3 way = _rummageAt - transform.position;
+            way.y = 0f;
+            Vector3 ahead = way.sqrMagnitude > 0.01f ? way.normalized : transform.forward, right = Vector3.Cross(Vector3.up, ahead), fingers = (ahead + Vector3.down * 0.7f).normalized;
+            float t = Time.time * 2.6f;
+            Vector3 at = _rummageAt + Vector3.up * 0.06f - ahead * 0.06f;
+            Rig.SetRail(true, new HandHold(at + right * (0.16f + 0.08f * Mathf.Sin(t)) + ahead * (0.05f * Mathf.Sin(t * 1.7f)), Vector3.down, fingers));
+            Rig.SetRail(false, new HandHold(at - right * (0.15f + 0.07f * Mathf.Sin(t * 0.8f + 1f)) + ahead * (0.05f * Mathf.Cos(t * 1.3f)), Vector3.down, fingers));
+            return true;
         }
 
         /// <summary>The way to the body in tow, which the survivor keeps before them while they walk backwards; zero without one.</summary>
