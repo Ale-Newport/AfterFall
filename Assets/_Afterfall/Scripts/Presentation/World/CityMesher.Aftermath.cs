@@ -225,18 +225,27 @@ namespace Afterfall.Presentation
         // Round a burnt-out car, along its length: soot, glass, and what fell off it.
         private static void CrashSite(MeshBuilder m, int seed)
         {
-            const int points = 18;
+            // Tongues of soot of any length, paler towards their tips, and flakes of it further out.
+            const int points = 30;
             Vector3 Rim(int i, float share, float up)
             {
-                float a = -(i % points) * 2f * Mathf.PI / points, r = share * (0.8f + 0.2f * Hash(seed, i % points + 1));
-                return new Vector3(Mathf.Cos(a) * 1.4f * r, up, Mathf.Sin(a) * 2.9f * r);
+                i %= points;
+                float a = -i * 2f * Mathf.PI / points, tongue = Hash(seed, i + 1), r = share < 0.7f ? share + 0.1f * tongue : 0.62f + 0.38f * tongue * (i % 2 == 0 ? 1f : 0.45f);
+                return new Vector3(Mathf.Cos(a) * 1.55f * r, up, Mathf.Sin(a) * 3.05f * r);
             }
             for (int i = 0; i < points; i++)
             {
-                m.Color = new Color(0.075f, 0.07f, 0.063f);
-                m.Quad(Rim(i, 0.78f, 0.022f), Rim(i, 1f, 0.018f), Rim(i + 1, 1f, 0.018f), Rim(i + 1, 0.78f, 0.022f));
-                m.Color = new Color(0.02f, 0.019f, 0.018f);
-                m.Tri(new Vector3(0f, 0.024f, 0f), Rim(i, 0.8f, 0.024f), Rim(i + 1, 0.8f, 0.024f));
+                m.Color = new Color(0.078f, 0.073f, 0.066f);
+                m.Quad(Rim(i, 0.5f, 0.02f), Rim(i, 1f, 0.016f), Rim(i + 1, 1f, 0.016f), Rim(i + 1, 0.5f, 0.02f));
+                m.Color = new Color(0.026f, 0.025f, 0.023f);
+                m.Tri(new Vector3(0f, 0.024f, 0f), Rim(i, 0.5f, 0.022f), Rim(i + 1, 0.5f, 0.022f));
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                float a = Hash(seed, i + 200) * 2f * Mathf.PI, r = 0.85f + 0.3f * Hash(seed, i + 220), size = 0.05f + 0.1f * Hash(seed, i + 240), turn = Hash(seed, i + 260) * 360f;
+                var at = new Vector3(Mathf.Cos(a) * 1.55f * r, 0.017f, Mathf.Sin(a) * 3.05f * r);
+                m.Color = new Color(0.07f, 0.065f, 0.058f);
+                m.Quad(at + Turn(turn, -size, 0f, -size * 0.6f), at + Turn(turn, -size * 0.7f, 0f, size), at + Turn(turn, size, 0f, size * 0.7f), at + Turn(turn, size * 0.8f, 0f, -size));
             }
             Shards(m, seed, 26, 2.5f, -2.8f, 2.8f);
             float end = Hash(seed, 140) < 0.5f ? -1f : 1f;

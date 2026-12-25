@@ -210,7 +210,7 @@ namespace Afterfall.Presentation
             Check(Walkers() == 0, "Nobody is out");
             // Cars of a district that still stands may drive past far down the road.
             int driving = traffic.NearbyCars.Count(c => c.OnDuty && game.Outbreak.StageAt(c.Vehicle.Position, game.Now) == DistrictStage.Fallen);
-            Check(driving == 0, $"No traffic ({driving} cars still running, {traffic.NearbyCars.Count(c => c.OnDuty)} in the districts beyond)");
+            Check(driving == 0, $"No traffic ({driving} cars still running, {traffic.NearbyCars.Count(c => c.OnDuty) - driving} in the districts beyond)");
             RemoveZombies(gc);
             // The last buses are home by then.
             SkipTo(gc, 15);

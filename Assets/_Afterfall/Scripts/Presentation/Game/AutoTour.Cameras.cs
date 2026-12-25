@@ -19,6 +19,9 @@ namespace Afterfall.Presentation
 
         private static readonly List<Upright> Uprights = new List<Upright>();
 
+        /// <summary>Where people stand: a camera keeps an arm's length from them.</summary>
+        private static readonly List<Vector3> Bystander = new List<Vector3>();
+
         /// <summary>What a tour camera must not stand in or look through.</summary>
         private static int ViewMask => Layers.SolidMask | (1 << Layers.Vehicle);
 
@@ -36,6 +39,21 @@ namespace Afterfall.Presentation
                     foreach ((Vec3 point, float _) in c.TownLamps) Stand(point, ChunkContent.Kerb.Lamp);
                     foreach ((Vec3 point, float _, ChunkContent.Kerb detail) in c.StreetSides) Stand(point, detail);
                 }
+            Bystander.Clear();
+            StreetTraffic traffic = gc.Session.Traffic;
+            if (traffic != null)
+                foreach (StreetTraffic.District area in traffic.Nearby)
+                {
+                    foreach (StreetTraffic.Signal head in area.Heads) Stand(head.Pole, ChunkContent.Kerb.Signal);
+                    // The lights for people on foot, on either side.
+                    Vec3 aside = (area.B - area.A).Normalized;
+                    aside = new Vec3(aside.Z, 0, -aside.X) * 1.47f;
+                    Stand(area.A + aside, ChunkContent.Kerb.Sign);
+                    Stand(area.B - aside, ChunkContent.Kerb.Sign);
+                    if (area.Shown) Bystander.Add((area.Panic?.At ?? area.Position).ToUnity());
+                }
+            foreach (Afterfall.Domain.Colony.ColonistState c in gc.Session.World.Colonists.Values)
+                if (Vec3.DistanceXZ(c.Position, at) < radius && !gc.Session.Colony.IsHidden(c)) Bystander.Add(c.Position.ToUnity());
 
             void Stand(Vec3 point, ChunkContent.Kerb kind)
             {
@@ -134,6 +152,7 @@ namespace Afterfall.Presentation
                     float off = (turn + 1) / 2 * 15f * (turn % 2 == 0 ? 1f : -1f), far = distance * (ring == 0 ? 1f : ring == 1 ? 0.8f : ring == 2 ? 1.2f : 0.62f);
                     Vector3 eye = Ground(gc, subject + Quaternion.Euler(0f, (float.IsNaN(bearing) ? 0f : bearing) + off, 0f) * Vector3.forward * far) + Vector3.up * height;
                     if (Physics.CheckSphere(eye, 0.45f, ViewMask, QueryTriggerInteraction.Ignore) || AmongUprights(eye, 0.6f)) continue;
+                    if (Bystander.Exists(b => Flat(b - eye).magnitude < 2.6f && Flat(b - subject).magnitude > 1f)) continue;
                     // Inside a house a camera touches nothing either: it must be under the open sky.
                     if (Physics.Raycast(eye, Vector3.up, 60f, ViewMask, QueryTriggerInteraction.Ignore)) continue;
                     int visible = 0;
@@ -141,6 +160,9 @@ namespace Afterfall.Presentation
                     foreach (Vector3 p in points)
                         if (Vector3.Angle(ahead, Flat(p - eye)) < half && Sees(eye, p)) visible++;
                     float worth = 4f * visible / Mathf.Max(1, points.Count) + 2f * Openness(eye, subject, fov) - ring * 0.15f - (float.IsNaN(bearing) ? 0f : Mathf.Abs(off) / 120f);
+                    // A wall at the photographer's elbow, or a post before the middle of the picture, spoils more than it shows.
+                    if (Physics.CheckSphere(eye, 2.2f, ViewMask & ~(1 << Layers.Terrain), QueryTriggerInteraction.Ignore)) worth -= 1f;
+                    if (!Sees(eye, subject)) worth -= 1.5f;
                     if (worth <= most) continue;
                     most = worth;
                     best = eye;
@@ -201,11 +223,12 @@ namespace Afterfall.Presentation
         }
 
         /// <summary>
-        /// Takes the camera off the survivor's shoulder and the instruments off the screen, for pictures of the world itself; and
-        /// puts them back.
+        /// Takes the camera off the survivor's shoulder, and the survivor and the instruments off the screen, for pictures of the
+        /// world itself; and puts them back.
         /// </summary>
         private static void Film(GameController gc, bool on)
         {
+            gc.Player.Rig.SetVisible(!on);
             gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = !on;
             gc.Ui.Hud.Root.visible = !on;
         }
