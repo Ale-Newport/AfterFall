@@ -157,7 +157,12 @@ namespace Afterfall.Presentation
                         continue;
                     }
                     // A rebuild replaces the old mesh only now that the new one is ready (no gap).
-                    if (v.Detail != null) Destroy(v.Detail);
+                    if (v.Detail != null)
+                    {
+                        // Destroying waits for the end of the frame: until then its lamps would count twice.
+                        v.Detail.SetActive(false);
+                        Destroy(v.Detail);
+                    }
                     v.Detail = CityMesher.Finish(prep, _root);
                     if (v.Obstacles == null) v.Obstacles = new CityMesher.Obstacles(prep, _root);
                     else v.Obstacles.Apply(prep);

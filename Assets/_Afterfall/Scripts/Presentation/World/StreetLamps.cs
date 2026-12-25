@@ -103,6 +103,9 @@ namespace Afterfall.Presentation
                 return;
             }
             _next -= dt;
+            // A chunk drawn again has new lamps: find them now, or its lights are out until the next choice.
+            for (int i = 0; i < _on.Length; i++)
+                if (!ReferenceEquals(_on[i].Field, null) && _on[i].Field == null) _next = 0f;
             if (_next <= 0f)
             {
                 _next = Every;
