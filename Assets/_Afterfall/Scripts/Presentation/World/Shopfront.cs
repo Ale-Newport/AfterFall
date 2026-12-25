@@ -8,12 +8,13 @@ namespace Afterfall.Presentation
     /// The ground floor of a city building towards the street: stall risers, framed display windows, pilasters and a
     /// fascia with the shop's name; a hotel's or tower's lobby; the band and pillars of a public building; and the
     /// doors of homes. The street's stand-in and the real building use the same pieces, so nothing changes when
-    /// one replaces the other: only the middle pane of each bay gives way to the real window.
+    /// one replaces the other: only the panes of each bay give way to the real window.
     /// All in the building's frame, front towards +Z. Safe on worker threads.
     /// </summary>
     internal static class Shopfront
     {
-        // A bay's glass: the real opening is 1.6 m wide in the middle, with a side light on either hand.
+        // A bay's glass: a pane of 1.6 m in the middle, with a side light on either hand. The real window behind it takes in
+        // all three, or where a door or a wall is too near the middle one only (BuildingPlans.OpenDisplays).
         private const float Half = 1.62f, Opening = 0.8f, Sill = 0.78f, Head = 3.05f, Lift = 0.07f;
 
         // The real windows of a floor that is not glazed (BuildingPlans.Windows, 0.15 m floor).
@@ -78,8 +79,8 @@ namespace Afterfall.Presentation
             Facades.Piece(glass, style, false, width, depth, 0, x0, x1, y0, y1, Lift);
 
         /// <summary>
-        /// The middle pane of each bay, while the ground floor behind it is not built. A bay without a window in the
-        /// finished plan keeps its pane in <see cref="Build"/>.
+        /// The panes of each bay, while the ground floor behind it is not built. What the finished plan has no window
+        /// behind keeps its pane in <see cref="Build"/>.
         /// </summary>
         internal static void Panes(MeshBuilder glass, StreetFront front, int style, float width, float depth)
         {
@@ -87,7 +88,24 @@ namespace Afterfall.Presentation
             glass.Color = new Color(1f, 1f, 1f, GlassCode(front, Hours(front, style)));
             foreach (float bay in front.Bays)
                 if (Within(front, bay) && front.HasWindow(bay))
+                {
+                    if (Wide(front, bay)) SideLights(glass, style, width, depth, bay);
                     Pane(glass, style, width, depth, bay - Opening + 0.03f, bay + Opening - 0.03f, front.Glazed ? Sill : LowSill, front.Glazed ? Head : LowHead);
+                }
+        }
+
+        private static void SideLights(MeshBuilder glass, int style, float width, float depth, float bay)
+        {
+            Pane(glass, style, width, depth, bay - 1.55f, bay - 0.835f, Sill, Head);
+            Pane(glass, style, width, depth, bay + 0.835f, bay + 1.55f, Sill, Head);
+        }
+
+        /// <summary>Whether the real window behind a bay takes in its side lights too.</summary>
+        private static bool Wide(StreetFront front, float bay)
+        {
+            foreach (float x in front.Wide)
+                if (Mathf.Abs(x - bay) < 0.1f) return true;
+            return false;
         }
 
         private static bool Within(StreetFront front, float x) => x > front.From && x < front.To;
@@ -133,8 +151,7 @@ namespace Afterfall.Presentation
                 Box(paint, bay - Half, bay + Half, 2.6f, 2.66f, 0f, 0.11f);
                 Box(paint, bay - Half, bay + Half, Head, 3.13f, 0f, 0.13f);
                 // The side lights.
-                Pane(glass, style, width, depth, bay - 1.55f, bay - 0.835f, Sill, Head);
-                Pane(glass, style, width, depth, bay + 0.835f, bay + 1.55f, Sill, Head);
+                if (!Wide(front, bay)) SideLights(glass, style, width, depth, bay);
                 if (!front.HasWindow(bay)) Pane(glass, style, width, depth, bay - 0.77f, bay + 0.77f, Sill, Head);
                 else if (!front.Glazed)
                 {
@@ -261,7 +278,7 @@ namespace Afterfall.Presentation
                 float x = front.Bays[i], pair = i + 1 < front.Bays.Count ? front.Bays[i + 1] : x;
                 if (!Within(front, x)) continue;
                 if (Within(front, pair) && pair - x < 3.7f) x = (x + pair) * 0.5f;
-                lamps.Add(new StreetLamp { Position = glow.Matrix.MultiplyPoint3x4(new Vector3(x, 2.95f, z - 3.4f)), Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = colour, Code = code, Kind = LampKind.Shop });
+                lamps.Add(new StreetLamp { Position = glow.Matrix.MultiplyPoint3x4(new Vector3(x, 2.95f, z - 1.3f)), Towards = glow.Matrix.MultiplyVector(Vector3.forward), Colour = colour, Code = code, Kind = LampKind.Shop });
                 glow.Color = new Color(colour.r * .8f, colour.g * .8f, colour.b * .8f, code);
                 glow.LightPool(new Vector3(x, 0.08f, z + 1.6f), Vector3.right * 4.4f, Vector3.forward * 3.2f);
             }

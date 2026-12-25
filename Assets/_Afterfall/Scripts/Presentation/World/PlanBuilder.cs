@@ -805,9 +805,14 @@ namespace Afterfall.Presentation
                 var sill = new Piece { U0 = pc.U0 - 0.06f, U1 = pc.U1 + 0.06f, V0 = pc.V0 - 0.06f, V1 = pc.V0 };
                 WallBox(w, sill, w.Exterior ? Outward(w) * (w.Thickness * 0.5f) : 0f, w.Thickness + 0.1f, out c, out s);
                 trim.Box(c, s, null, 0.008f);
-                var mullion = new Piece { U0 = o.Center - 0.025f, U1 = o.Center + 0.025f, V0 = pc.V0, V1 = pc.V1 };
-                WallBox(w, mullion, 0f, 0.06f, out c, out s);
-                trim.Box(c, s);
+                // A shop's wide window is divided where the posts of its front stand.
+                for (int post = o.Width > 2f ? -1 : 0; post <= (o.Width > 2f ? 1 : 0); post += 2)
+                {
+                    float at = o.Center + post * 0.8f;
+                    var mullion = new Piece { U0 = at - 0.025f, U1 = at + 0.025f, V0 = pc.V0, V1 = pc.V1 };
+                    WallBox(w, mullion, 0f, 0.06f, out c, out s);
+                    trim.Box(c, s);
+                }
                 var transom = new Piece { U0 = pc.U0, U1 = pc.U1, V0 = pc.V1 - 0.45f, V1 = pc.V1 - 0.4f };
                 WallBox(w, transom, 0f, 0.06f, out c, out s);
                 trim.Box(c, s);

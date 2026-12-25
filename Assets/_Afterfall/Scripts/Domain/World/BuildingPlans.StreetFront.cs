@@ -46,6 +46,9 @@ namespace Afterfall.Domain.World
         /// <summary>The windows the finished plan has in those bays (a partition can take one away); null when only the block is known.</summary>
         public List<float> Windows;
 
+        /// <summary>Those of them that fill their bay, as wide as the shopfront's glass.</summary>
+        public readonly List<float> Wide = new List<float>();
+
         /// <summary>Whether a bay's window is there to look through, as far as is known.</summary>
         public bool HasWindow(float bay)
         {
@@ -161,11 +164,42 @@ namespace Afterfall.Domain.World
             {
                 if (w.Floor != 0 || !w.Exterior || !w.AlongX || w.Z0 < 0f) continue;
                 float start = Math.Min(w.X0, w.X1);
-                foreach (PlanOpening o in w.Openings) (o.Kind == PlanOpeningKind.Window ? front.Windows : front.Doors).Add(start + o.Center);
+                foreach (PlanOpening o in w.Openings)
+                {
+                    (o.Kind == PlanOpeningKind.Window ? front.Windows : front.Doors).Add(start + o.Center);
+                    if (o.Kind == PlanOpeningKind.Window && o.Width > 2f) front.Wide.Add(start + o.Center);
+                }
             }
             front.Doors.Sort();
             ClearBays(front, p.Width);
             return front;
+        }
+
+        /// <summary>The glass of a shopfront's bay: from inside its windows are as wide as the street sees them.</summary>
+        public const float DisplayWidth = 3.1f;
+
+        // Opens the windows behind a shopfront to their full width, wherever no door, party wall or corner is in the way.
+        private static void OpenDisplays(BuildingPlan p)
+        {
+            if (!p.Hillside) return;
+            StreetFront front = FrontOf(p);
+            if (!front.Glazed) return;
+            foreach (PlanWall w in p.Walls)
+            {
+                if (w.Floor != 0 || !w.Exterior || !w.AlongX || w.Z0 < 0f) continue;
+                float start = Math.Min(w.X0, w.X1);
+                foreach (PlanOpening o in w.Openings)
+                {
+                    float at = start + o.Center, half = DisplayWidth * 0.5f;
+                    if (o.Kind != PlanOpeningKind.Window || at < front.From || at > front.To) continue;
+                    bool clear = at - half > front.From + Ext && at + half < front.To - Ext;
+                    foreach (PlanOpening other in w.Openings)
+                        if (other != o) clear &= Math.Abs(other.Center - o.Center) > half + (other.Kind == PlanOpeningKind.Door ? other.Width * 0.5f + 0.1f : half + 0.1f);
+                    foreach (PlanWall inner in p.Walls)
+                        if (inner.Floor == 0 && !inner.Exterior && !inner.AlongX && Math.Max(inner.Z0, inner.Z1) > w.Z0 - 0.6f) clear &= Math.Abs(inner.X0 - at) > half + inner.Thickness * 0.5f;
+                    if (clear) o.Width = DisplayWidth;
+                }
+            }
         }
 
         private static bool Glazes(GroundTrade t) => t == GroundTrade.Shop || t == GroundTrade.Cafe || t == GroundTrade.Pub || t == GroundTrade.Lobby;
