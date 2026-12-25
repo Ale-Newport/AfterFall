@@ -179,6 +179,37 @@ namespace Afterfall.Tests
             StringAssert.Contains("(0/1)", coast.DescribeRequirements("metalworking"));
         }
 
+        [Test]
+        public void TheBedOneWakesInIsKept()
+        {
+            GameSession g = Coast();
+            WorldState w = g.World;
+            PlacedPlan house = Around(w.Layout, w.Home.Door).SelectMany(c => c.Blocks).Where(b => b.Kind == "city_semi")
+                .Select(b => BuildingPlans.PlaceCityBlock(b)).First(p => p.Plan.Id != w.Home.Plan);
+            g.City.SeedFloors(house, 0, house.Plan.Floors - 1);
+            Structure bed = w.Structures.Values.First(s => s.SeedKey.StartsWith(house.Plan.Id + ":", StringComparison.Ordinal) && TestSupport.Content.Building(s.DefId).IsBed);
+            Structure other = w.Structures.Values.First(s => s != bed && s.SeedKey.StartsWith(house.Plan.Id + ":f0:", StringComparison.Ordinal));
+            Vec3 home = g.Player.Position;
+            g.Player.Position = bed.Position + new Vec3(0.8f, 0f, 0f);
+            OpResult r = g.RestOn(g.SpotOn(bed));
+            Assert.IsTrue(r.Ok, r.Message);
+            Assert.AreEqual(bed.Id, g.Player.SpawnStructureId);
+            // As a save from before beds were kept.
+            bed.Touched = false;
+            var resumed = new GameSession(TestSupport.Content, Reload(w));
+            foreach (GameSession s in new[] { g, resumed })
+            {
+                if (s == g) bed.Touched = true;
+                s.Player.Position = home + new Vec3(0f, 0f, 3000f);
+                s.City.Prune(s.Player.Position);
+                Assert.IsFalse(s.World.Structures.ContainsKey(other.Id), "The floor below is dropped.");
+                Assert.IsTrue(s.World.Structures.ContainsKey(bed.Id));
+                s.Player.Vitals.Health = 0f;
+                Assert.IsTrue(s.Respawn().Ok);
+                Assert.Less(Vec3.DistanceXZ(s.Player.Position, bed.Position), 2f);
+            }
+        }
+
         // ------------------------------------------------------------------ taking furniture apart
 
         [Test]

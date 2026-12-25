@@ -147,7 +147,7 @@ namespace Afterfall.Services
             };
             Player.Activity = SleepingActivity;
             // Whoever sleeps in a bed wakes up in it after a death as well.
-            if (spot.Bed.IsValid) Player.SpawnStructureId = spot.Bed;
+            if (spot.Bed.IsValid) WakeIn(spot.Bed);
             Rested();
             return OpResult.Success($"You fall asleep on the {SleepRules.Name(spot.Place)}.");
         }
@@ -159,8 +159,15 @@ namespace Afterfall.Services
             if (!Player.InVehicle && spot.Place != SleepPlace.Floor && Vec3.Distance(spot.Position, Player.Position) > InteractRange + 1f) return OpResult.Fail("too_far", "Move closer.");
             OpResult r = SitDown(spot.Place == SleepPlace.Bed || spot.Place == SleepPlace.Tent || spot.Place == SleepPlace.Bedroll ? 55f : spot.Place == SleepPlace.Floor ? 15f : 25f, 3f, 0f, "You sit down and catch your breath.");
             if (r.Ok) Rested();
-            if (r.Ok && spot.Bed.IsValid) Player.SpawnStructureId = spot.Bed;
+            if (r.Ok && spot.Bed.IsValid) WakeIn(spot.Bed);
             return r;
+        }
+
+        /// <summary>The bed the survivor wakes up in after a death. It counts as touched, so its floor is not dropped when they go far away.</summary>
+        private void WakeIn(EntityId bed)
+        {
+            Player.SpawnStructureId = bed;
+            if (World.Structures.TryGetValue(bed, out Structure s)) s.Touched = true;
         }
 
         /// <summary>Wakes the survivor; <paramref name="disturbed"/> when something other than the sleep's end did.</summary>

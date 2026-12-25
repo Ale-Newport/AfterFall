@@ -738,7 +738,7 @@ namespace Afterfall.Services
             if (!World.Structures.TryGetValue(bedId, out Structure s) || !s.IsComplete || Content.Building(s.DefId)?.IsBed != true)
                 return OpResult.Fail("not_bed", "That is not a finished bed.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + 1f) return OpResult.Fail("too_far", "Move closer.");
-            Player.SpawnStructureId = s.Id;
+            WakeIn(s.Id);
             Rested();
             return OpResult.Success("Respawn point set. You will wake up here.");
         }
