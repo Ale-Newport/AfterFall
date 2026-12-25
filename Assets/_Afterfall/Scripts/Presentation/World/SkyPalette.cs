@@ -96,6 +96,8 @@ namespace Afterfall.Presentation
             look.FogDensity *= 1f + 1.6f * rain + 1.2f * storm;
             look.Saturation -= 18f * o;
             look.Exposure -= 0.2f * o;
+            look.Contrast -= 3f * o;
+            look.Temperature -= 7f * storm;
             if (flash > 0f)
             {
                 var white = new Color(0.82f, 0.86f, 1f);
@@ -145,7 +147,7 @@ namespace Afterfall.Presentation
             {
                 Zenith = C(0.035f, 0.05f, 0.1f), Horizon = C(0.12f, 0.15f, 0.21f), HorizonGlow = C(0f, 0f, 0f), SunHalo = C(0f, 0f, 0f),
                 CloudLit = C(0.15f, 0.17f, 0.23f), CloudShade = C(0.07f, 0.08f, 0.12f),
-                SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.5f, ShadowStrength = 0.6f,
+                SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.42f, ShadowStrength = 0.6f,
                 AmbientSky = C(0.22f, 0.27f, 0.4f), AmbientEquator = C(0.15f, 0.17f, 0.24f), AmbientGround = C(0.08f, 0.08f, 0.09f),
                 FogDensity = 0.006f, Stars = 1f, Exposure = 1.1f, Temperature = -16f, Saturation = -28f, Contrast = 4f,
             } },
@@ -154,7 +156,7 @@ namespace Afterfall.Presentation
             {
                 Zenith = C(0.08f, 0.12f, 0.24f), Horizon = C(0.27f, 0.26f, 0.32f), HorizonGlow = C(0.2f, 0.1f, 0.07f), SunHalo = C(0.08f, 0.04f, 0.03f),
                 CloudLit = C(0.3f, 0.22f, 0.25f), CloudShade = C(0.11f, 0.11f, 0.16f),
-                SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.3f, ShadowStrength = 0.6f,
+                SunLight = C(1f, 0.4f, 0.2f), SunIntensity = 0f, MoonIntensity = 0.27f, ShadowStrength = 0.6f,
                 AmbientSky = C(0.28f, 0.32f, 0.46f), AmbientEquator = C(0.25f, 0.23f, 0.29f), AmbientGround = C(0.09f, 0.09f, 0.1f),
                 FogDensity = 0.005f, Stars = 0.45f, Exposure = 1f, Temperature = -9f, Saturation = -16f, Contrast = 4f,
             } },
@@ -165,7 +167,7 @@ namespace Afterfall.Presentation
                 CloudLit = C(0.86f, 0.48f, 0.36f), CloudShade = C(0.28f, 0.25f, 0.32f),
                 SunLight = C(1f, 0.42f, 0.2f), SunIntensity = 0f, MoonIntensity = 0f, ShadowStrength = 0.75f,
                 AmbientSky = C(0.46f, 0.5f, 0.66f), AmbientEquator = C(0.56f, 0.45f, 0.43f), AmbientGround = C(0.16f, 0.13f, 0.12f),
-                FogDensity = 0.0042f, Stars = 0.04f, Exposure = 0.95f, Temperature = 0f, Saturation = -6f, Contrast = 5f,
+                FogDensity = 0.0042f, Stars = 0.04f, Exposure = 0.95f, Temperature = 3f, Saturation = -6f, Contrast = 5f,
             } },
             // Golden hour, low sun.
             new Key { Elevation = 4f, Look = new SkyLook
@@ -174,7 +176,7 @@ namespace Afterfall.Presentation
                 CloudLit = C(1f, 0.74f, 0.54f), CloudShade = C(0.46f, 0.42f, 0.48f),
                 SunLight = C(1f, 0.58f, 0.32f), SunIntensity = 1.5f, MoonIntensity = 0f, ShadowStrength = 0.82f,
                 AmbientSky = C(0.66f, 0.7f, 0.84f), AmbientEquator = C(0.8f, 0.67f, 0.56f), AmbientGround = C(0.3f, 0.24f, 0.18f),
-                FogDensity = 0.0034f, Stars = 0f, Exposure = 0.85f, Temperature = 7f, Saturation = 0f, Contrast = 6f,
+                FogDensity = 0.0034f, Stars = 0f, Exposure = 0.85f, Temperature = 10f, Saturation = 0f, Contrast = 6f,
             } },
             // Morning / late afternoon.
             new Key { Elevation = 16f, Look = new SkyLook
