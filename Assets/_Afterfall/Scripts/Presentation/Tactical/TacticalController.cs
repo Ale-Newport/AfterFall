@@ -238,22 +238,28 @@ namespace Afterfall.Presentation
             return net != null && net.SuppliedWatts > 0f;
         }
 
+        private readonly List<EntityId> _staleZombies = new List<EntityId>();
+        private float _nextSight;
+
+        /// <summary>What the survivor sees of the infected, five times a second (each one in range takes a ray).</summary>
         private void TrackVisibleZombies()
         {
             float now = Time.time;
+            if (now < _nextSight) return;
+            _nextSight = now + 0.2f;
             foreach (KeyValuePair<EntityId, ZombieView> kv in _gc.Sync.Zombies)
             {
                 if (kv.Value == null) continue;
                 Vector3 eye = _gc.Player.transform.position + Vector3.up * 1.6f;
                 Vector3 target = kv.Value.transform.position + Vector3.up * 1.2f;
-                if (Vector3.Distance(eye, target) > 70f) continue;
+                if ((eye - target).sqrMagnitude > GameController.SurvivorSight * GameController.SurvivorSight) continue;
                 if (Physics.Linecast(eye, target, Layers.SolidMask, QueryTriggerInteraction.Ignore)) continue;
                 _seenZombies[kv.Key] = now;
             }
-            var stale = new List<EntityId>();
+            _staleZombies.Clear();
             foreach (KeyValuePair<EntityId, float> kv in _seenZombies)
-                if (now - kv.Value > 20f || !_gc.Session.World.Zombies.ContainsKey(kv.Key)) stale.Add(kv.Key);
-            foreach (EntityId id in stale) _seenZombies.Remove(id);
+                if (now - kv.Value > 20f || !_gc.Session.World.Zombies.ContainsKey(kv.Key)) _staleZombies.Add(kv.Key);
+            foreach (EntityId id in _staleZombies) _seenZombies.Remove(id);
         }
 
         private void BuildFog()

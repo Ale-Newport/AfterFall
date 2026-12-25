@@ -247,12 +247,13 @@ namespace Afterfall.Presentation
         private void UpdateGroans()
         {
             Vector3 p = _gc.Player.transform.position;
+            float chance = Mathf.Min(0.12f, GroansPerSecond / Mathf.Max(1, _gc.Sync.Zombies.Count));
             foreach (KeyValuePair<EntityId, ZombieView> kv in _gc.Sync.Zombies)
             {
                 ZombieView z = kv.Value;
                 if (z == null) continue;
                 float d = Vector3.Distance(z.transform.position, p);
-                if (d > 35f || Random.value > 0.12f) continue;
+                if (d > 35f || Random.value > chance) continue;
                 if (_gc.Session.World.Zombies.TryGetValue(kv.Key, out var state) && state.IsDead) continue;
                 PlayAt("groan" + Random.Range(0, 3), z.transform.position + Vector3.up * 1.6f, 0.75f, 0.12f);
                 if (d < 20f) SetCaption($"[Infected groaning {Direction(z.transform.position)}]");
