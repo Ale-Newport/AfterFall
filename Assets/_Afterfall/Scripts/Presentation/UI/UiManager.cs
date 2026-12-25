@@ -323,7 +323,7 @@ namespace Afterfall.Presentation.UI
             if (Game == null || Game.Session == null) return;
             _hud?.Refresh();
             _tactical?.Refresh();
-            if (_death != null) UiKit.Show(_death, Game.Session.Player.Vitals.IsDead);
+            if (_death != null) UiKit.Show(_death, Game.IsDead);
             _refreshTimer -= Time.unscaledDeltaTime;
             if (_window != null && _refreshTimer <= 0f)
             {

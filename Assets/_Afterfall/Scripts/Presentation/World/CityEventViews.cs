@@ -34,6 +34,11 @@ namespace Afterfall.Presentation
         private float _flashAt = -10f;
         private Vector3 _flashWorld;
 
+        // The smoke over the places that have fallen.
+        private FallenSky _sky;
+
+        internal int Columns => _sky?.Columns ?? 0;
+
         private sealed class Siren
         {
             public VehicleView.Commuter View;
@@ -49,6 +54,7 @@ namespace Afterfall.Presentation
         private void OnDestroy()
         {
             foreach (CityBlaze b in _blazes) b.Remove();
+            _sky?.Remove();
             if (_brakes != null) Destroy(_brakes);
             if (_red != null) Destroy(_red);
             if (_blue != null) Destroy(_blue);
@@ -64,6 +70,7 @@ namespace Afterfall.Presentation
             Emergency(eye);
             Flash();
             Fires(now, eye);
+            (_sky ??= new FallenSky(_gc, transform)).Update(now, eye);
         }
 
         // ------------------------------------------------------------------ the helicopter

@@ -61,7 +61,7 @@ namespace Afterfall.Services
                 RunId = w.RunId, RunName = w.RunName, Cause = cause ?? "", Day = w.Clock.Day, TimeOfDay = w.Clock.FormatTime(),
                 Place = w.PlaceName(), World = w.Settings.WorldLabel(), Difficulty = w.Settings.Preset.ToString(), Mode = w.Settings.ModeLabel(),
                 PlaytimeSeconds = playtimeSeconds, InfectedKilled = w.Metrics.ZombiesKilled, StructuresBuilt = w.Metrics.StructuresBuilt,
-                ItemsCrafted = w.Metrics.ItemsCrafted, Seed = w.Seed, EndedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)
+                ItemsCrafted = w.Metrics.ItemsCrafted, Seed = w.Seed, Escaped = session.LeftFrom != null, EndedAtUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture)
             };
             _store.WriteEpitaph(epitaph);
             try

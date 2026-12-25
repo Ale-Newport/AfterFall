@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.Outbreak;
+using Afterfall.Domain.World;
+using Afterfall.Presentation.Art;
+using UnityEngine;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// What stands at an evacuation post besides its fixtures: the sign over the table, a floodlight, and while it is open the
+    /// bus, the two at the table and the people who wait. The sign and the lamp stay when they have gone. Only the post the
+    /// survivor is near is built.
+    /// </summary>
+    internal sealed class EvacuationViews : MonoBehaviour
+    {
+        private const float Shown = 240f, Dropped = 280f, PeopleShown = 75f, LampReach = 90f;
+
+        private GameController _gc;
+        private EvacuationPost _post;
+        private Transform _root, _bus;
+        private Mesh _board;
+        private Light _lamp;
+        private GameObject _glow;
+        private readonly List<HumanoidRig> _people = new List<HumanoidRig>();
+        private float _look, _step;
+
+        /// <summary>Where they stand (from the middle of the post) and which way they face.</summary>
+        private static readonly (float X, float Z, float Yaw)[] Places =
+        {
+            (-.35f, 3.1f, 0f), (1.5f, 3.2f, -14f), (-1.2f, 5.2f, 160f), (-2.1f, 5.8f, 120f), (-3f, 6.7f, 100f)
+        };
+
+        public void Initialize(GameController gc) => _gc = gc;
+
+        internal Transform Root => _root;
+
+        private void OnDestroy() => Drop();
+
+        private void LateUpdate()
+        {
+            if (_gc == null || !_gc.Running || _gc.Player == null) return;
+            if (Time.time >= _look || Time.time < _look - 1f)
+            {
+                _look = Time.time + .4f;
+                Choose();
+            }
+            if (_root == null) return;
+            _root.position = _post.At.ToUnity();
+            float far = Vector3.Distance(_root.position, _gc.CameraRig.Camera.transform.position);
+            bool open = _gc.Session.StageOf(_post) == PostStage.Open;
+            if (_bus.gameObject.activeSelf != open) _bus.gameObject.SetActive(open);
+            bool lit = open && CityLights.Night > .05f;
+            if (_glow.activeSelf != lit) _glow.SetActive(lit);
+            bool near = lit && far < LampReach;
+            if (_lamp.enabled != near) _lamp.enabled = near;
+            People(open && far < PeopleShown);
+        }
+
+        private void Choose()
+        {
+            Vec3 me = _gc.Session.Player.Position;
+            if (_post != null && (Vec3.DistanceXZ(_post.At, me) > Dropped || !Stands(_post))) Drop();
+            if (_post != null) return;
+            foreach (EvacuationPost post in _gc.Session.EvacuationPosts)
+                if (Vec3.DistanceXZ(post.At, me) < Shown && Stands(post))
+                {
+                    Make(post);
+                    return;
+                }
+        }
+
+        private bool Stands(EvacuationPost post) => _gc.Session.World.Evacuation.Built.ContainsKey(post.Name);
+
+        private void Drop()
+        {
+            _people.Clear();
+            if (_root != null) Destroy(_root.gameObject);
+            if (_board != null) Destroy(_board);
+            _root = null;
+            _post = null;
+        }
+
+        private void Make(EvacuationPost post)
+        {
+            _post = post;
+            _root = new GameObject("Evacuation post").transform;
+            _root.SetParent(transform, false);
+            _root.SetPositionAndRotation(post.At.ToUnity(), Quaternion.Euler(0f, post.Yaw, 0f));
+
+            // A painted board on two posts over the table.
+            float ground = Ground(0f, 3.4f);
+            var b = new MeshBuilder { Color = new Color(.05f, .11f, .06f) };
+            b.Box(new Vector3(0f, ground + 2.55f, 3.4f), new Vector3(4.2f, .72f, .05f), null, .01f);
+            b.Color = new Color(.16f, .16f, .15f);
+            for (int side = -1; side <= 1; side += 2) b.Box(new Vector3(side * 2.02f, ground + 1.4f, 3.36f), new Vector3(.07f, 3f, .07f), null, .008f);
+            // The mast of the floodlight.
+            float mast = Ground(3.3f, 2.2f);
+            b.Cylinder(new Vector3(3.3f, mast - .1f, 2.2f), new Vector3(3.3f, mast + 3.7f, 2.2f), .045f, .035f, 8);
+            b.Box(new Vector3(3.3f, mast + 3.75f, 2.3f), new Vector3(.6f, .3f, .16f), Quaternion.Euler(24f, 0f, 0f), .02f);
+            const string title = "EVACUATION POST";
+            PlanBuilder.Lettering(b, title, new Vector3(0f, ground + 2.55f, 3.43f), Vector3.forward, SignLetters.Fit(title, 3.7f, .38f), new Color(.82f, .8f, .68f));
+            _board = b.Build("Evacuation board");
+            Shapes.Mesh(_root, "Board", _board, MaterialLibrary.Surface(Surface.PaintedMetal, Color.white, .3f, .1f), Vector3.zero);
+            _glow = Shapes.Mesh(_root, "Lamp glass", MeshFactory.Box(new Vector3(.52f, .22f, .02f), .004f), CityLights.CarLamp, new Vector3(3.3f, mast + 3.72f, 2.395f), Quaternion.Euler(24f, 0f, 0f), false);
+            _glow.SetActive(false);
+            _lamp = new GameObject("Floodlight").AddComponent<Light>();
+            _lamp.transform.SetParent(_root, false);
+            _lamp.transform.localPosition = new Vector3(3.3f, mast + 3.7f, 2.5f);
+            _lamp.transform.localRotation = Quaternion.LookRotation(new Vector3(-2.6f, -3.1f, 2.4f));
+            _lamp.type = LightType.Spot;
+            _lamp.spotAngle = 118f;
+            _lamp.innerSpotAngle = 70f;
+            _lamp.range = 17f;
+            _lamp.intensity = 34f;
+            _lamp.color = new Color(1f, .95f, .84f);
+            _lamp.shadows = LightShadows.None;
+            _lamp.enabled = false;
+
+            _bus = new GameObject("Evacuation bus").transform;
+            _bus.SetParent(_root, false);
+            _bus.localPosition = new Vector3(0f, Ground(0f, -5.4f), -5.4f);
+            _bus.localRotation = Quaternion.Euler(0f, 90f, 0f);
+            PropBuilder.ServiceVehicle(_bus, "Bus");
+        }
+
+        /// <summary>The height of the ground at a point of the post, above its middle.</summary>
+        private float Ground(float x, float z)
+        {
+            Vec3 p = _post.At + WorldGenerator.Rotate(new Vec3(x, 0f, z), _post.Yaw);
+            return _gc.Session.World.Layout.Ground(p.X, p.Z).Y - _post.At.Y;
+        }
+
+        /// <summary>One body per frame at the most, and a lazy idle fifteen times a second.</summary>
+        private void People(bool shown)
+        {
+            if (!shown)
+            {
+                if (_people.Count == 0) return;
+                foreach (HumanoidRig rig in _people)
+                    if (rig != null) Destroy(rig.transform.parent.gameObject);
+                _people.Clear();
+                return;
+            }
+            if (_people.Count < Places.Length)
+            {
+                int i = _people.Count;
+                (float x, float z, float yaw) = Places[i];
+                var body = new GameObject(i < 2 ? "Soldier" : "Evacuee") { layer = Layers.Character };
+                body.transform.SetParent(_root, false);
+                body.transform.localPosition = new Vector3(x, Ground(x, z), z);
+                body.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+                HumanoidRig rig = HumanoidRig.Create(body.transform, i < 2 ? Uniform(i) : ColonistView.PaletteFor(i + _post.Name.Length), false);
+                Shapes.SetLayerRecursive(body, Layers.Character);
+                var hull = body.AddComponent<CapsuleCollider>();
+                hull.radius = .28f;
+                hull.height = 1.75f;
+                hull.center = Vector3.up * .9f;
+                _people.Add(rig);
+            }
+            _step += Time.deltaTime;
+            if (_step < 1f / 15f) return;
+            foreach (HumanoidRig rig in _people) rig.Animate(0f, false, true, _step);
+            _step = 0f;
+        }
+
+        private static HumanoidRig.Palette Uniform(int i)
+        {
+            HumanoidRig.Palette p = ColonistView.PaletteFor(i + 1);
+            p.Shirt = new Color(.24f, .28f, .17f);
+            p.Pants = new Color(.22f, .25f, .16f);
+            p.Shoes = new Color(.07f, .06f, .05f);
+            p.Accent = new Color(.16f, .18f, .11f);
+            p.Outfit = HumanoidRig.Outfit.FieldJacket;
+            p.Legwear = HumanoidRig.Legwear.Cargo;
+            p.Headwear = HumanoidRig.Headwear.Cap;
+            p.Satchel = p.Backpack = p.Bandana = false;
+            return p;
+        }
+    }
+}

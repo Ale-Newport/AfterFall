@@ -39,6 +39,9 @@ namespace Afterfall.Domain.Outbreak
 
         public bool WaterRuns(Vec3 at, double now) => WaterRuns(PlaceAt(at.X, at.Z), now);
 
+        /// <summary>The hour of the last and longest power cut of a place, before the one that never ends; infinite where nothing falls.</summary>
+        public double LastCut(Place place) => place.Cuts.Length > 0 ? place.Cuts[place.Cuts.Length - 1].From : double.PositiveInfinity;
+
         /// <summary>The game hours for which a place had power between two simulation times.</summary>
         public double PoweredHours(Place place, double from, double to)
         {

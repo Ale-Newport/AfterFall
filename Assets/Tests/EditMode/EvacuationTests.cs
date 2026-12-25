@@ -39,7 +39,7 @@ namespace Afterfall.Tests.EditMode
             Until(g, hour);
             Stand(g, post.At + way * 40f);
             Structure table = null;
-            for (int i = 0; i < 12 && table == null; i++)
+            for (int i = 0; i < 45 && table == null; i++)
             {
                 TestSupport.Run(g, 1);
                 table = g.World.StructureAtKey(post.Key + EvacuationRules.Table);
@@ -205,15 +205,15 @@ namespace Afterfall.Tests.EditMode
             TestSupport.Run(g, 2);
             Assert.IsFalse(heard.Any(t => t.Contains("Gullhaven")));
             OutbreakTests.At(g, post.OpensAt - 3);
-            TestSupport.Run(g, 2);
+            TestSupport.Run(g, 60);
             Assert.AreEqual(1, heard.Count(t => t.Contains("The post at Gullhaven opens")), string.Join("\n", heard));
             Assert.IsTrue(g.World.Navigation.Markers.Any(m => m.Name == "Evacuation: Gullhaven" && Vec3.DistanceXZ(m.Position, post.At) < 1f));
             Assert.Greater(g.World.Navigation.Markers.Count, marks);
-            OutbreakTests.At(g, post.LeavesAt - 1);
-            TestSupport.Run(g, 2);
+            OutbreakTests.At(g, post.LeavesAt - 1.5);
+            TestSupport.Run(g, 60);
             Assert.AreEqual(1, heard.Count(t => t.StartsWith("Last call") && t.Contains("Gullhaven")), string.Join("\n", heard));
             OutbreakTests.At(g, post.LeavesAt + .2);
-            TestSupport.Run(g, 3);
+            TestSupport.Run(g, 60);
             Assert.AreEqual(1, heard.Count(t => t.StartsWith("The last bus from Gullhaven has left.")), string.Join("\n", heard));
 
             GameSession deaf = Start();
@@ -275,6 +275,34 @@ namespace Afterfall.Tests.EditMode
             Assert.IsFalse(old.World.Evacuation.Marked);
             Assert.IsFalse(old.Journal.All.Any(o => o.Id == "evacuate"), "No buses, no such goal");
             Assert.IsTrue(g.Journal.All.Any(o => o.Id == "evacuate"));
+        }
+
+        [Test]
+        public void TheCreativeToolsBringTheEndOfTheMainsAndTheBuses()
+        {
+            GameSession g = Start();
+            Assert.IsFalse(g.Creative.FailPowerHere().Ok, "Locked until the tools are on");
+            Assert.IsTrue(g.Creative.EnableDeveloperTools().Ok);
+            Vec3 here = g.Player.Position;
+            Assert.IsTrue(g.Creative.CutPowerHere().Ok);
+            Assert.AreEqual(1f, g.MainsAt(here));
+            TestSupport.Run(g, 12);
+            Assert.AreEqual(0f, g.MainsAt(here));
+            Assert.IsTrue(g.Creative.FailPowerHere().Ok);
+            TestSupport.Run(g, 12);
+            Assert.AreEqual(0f, g.MainsAt(here));
+            Assert.IsFalse(g.TapsDry(here));
+            Assert.IsTrue(g.Creative.DrainTapsHere().Ok);
+            TestSupport.Run(g, 12);
+            Assert.IsTrue(g.TapsDry(here));
+            Assert.IsTrue(g.Creative.EvacuationHere(false).Ok);
+            TestSupport.Run(g, 6);
+            EvacuationPost post = Post(g, "Gullhaven");
+            Assert.AreEqual(PostStage.Open, g.StageOf(post));
+            Assert.IsTrue(g.Creative.EvacuationHere(true).Ok);
+            Assert.AreEqual(PostStage.Open, g.StageOf(post));
+            TestSupport.Run(g, 6);
+            Assert.AreEqual(PostStage.Closed, g.StageOf(post));
         }
     }
 }

@@ -347,5 +347,27 @@ namespace Afterfall.Tests.EditMode
             Assert.IsNull(plain["CityEvents"]);
             Assert.IsFalse(off.World.TickPhases.ContainsKey("City events"));
         }
+
+        [Test]
+        public void SmokeStandsOverAPlaceFromItsFallOn_AndThinsOutInWeeks()
+        {
+            GameSession g = OutbreakTests.Start(OutbreakMode.FirstDays);
+            foreach (OutbreakTimeline.Place place in g.Outbreak.Places)
+            {
+                float At(double hour) => g.Outbreak.SmokeOver(place, g.Outbreak.TimeOf(hour));
+                if (place.HoldsOut)
+                {
+                    Assert.AreEqual(0f, At(2000));
+                    continue;
+                }
+                Assert.AreEqual(0f, At(place.FallsAt - .1));
+                Assert.AreEqual(.5f, At(place.FallsAt + OutbreakTimeline.FallingHours / 2), .01f);
+                Assert.AreEqual(1f, At(place.FallsAt + OutbreakTimeline.FallingHours + 10), .01f);
+                float week = At(place.FallsAt + 200), month = At(place.FallsAt + 720);
+                Assert.Less(week, 1f);
+                Assert.Less(month, week);
+                Assert.Greater(month, .2f);
+            }
+        }
     }
 }

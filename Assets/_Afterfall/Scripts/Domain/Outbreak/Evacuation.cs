@@ -167,21 +167,21 @@ namespace Afterfall.Domain.Outbreak
         /// <summary>What the army puts up: a table to queue at, two tents, and sandbags at the corners.</summary>
         public static readonly Piece[] Camp =
         {
-            new Piece(Table, "loot_desk", 0f, 2.2f, 0f),
-            new Piece("tent1", "pitched_tent", -4.6f, -2.6f, 90f),
-            new Piece("tent2", "pitched_tent", 4.6f, -2.6f, -90f),
-            new Piece("bags1", "sandbag_wall", -4.9f, 4.2f, 0f),
-            new Piece("bags2", "sandbag_wall", 4.9f, 4.2f, 0f),
-            new Piece("bags3", "sandbag_wall", -6.6f, 1.2f, 90f),
-            new Piece("bags4", "sandbag_wall", 6.6f, 1.2f, 90f)
+            new Piece(Table, "loot_desk", 0f, 4f, 0f),
+            new Piece("tent1", "pitched_tent", -4.6f, -.6f, 90f),
+            new Piece("tent2", "pitched_tent", 4.6f, -.6f, -90f),
+            new Piece("bags1", "sandbag_wall", -4.9f, 6f, 0f),
+            new Piece("bags2", "sandbag_wall", 4.9f, 6f, 0f),
+            new Piece("bags3", "sandbag_wall", -6.6f, 3f, 90f),
+            new Piece("bags4", "sandbag_wall", 6.6f, 3f, 90f)
         };
 
         /// <summary>What it leaves behind.</summary>
         public static readonly Piece[] Stores =
         {
-            new Piece("rations", "loot_crate", -1.6f, -2.8f, 8f, "store", "canned_food", "canned_food", "canned_food", "canned_food", "water_bottle", "water_bottle", "water_bottle"),
-            new Piece("medicine", "loot_crate", 0f, -3.2f, -4f, "medical", "medkit", "medkit", "bandage", "bandage", "antibiotics", "antibiotics", "painkillers"),
-            new Piece("equipment", "loot_crate", 1.7f, -2.7f, 12f, "electrical", "battery", "battery", "hat_gas_mask")
+            new Piece("rations", "loot_crate", -1.6f, -.8f, 8f, "store", "canned_food", "canned_food", "canned_food", "canned_food", "water_bottle", "water_bottle", "water_bottle"),
+            new Piece("medicine", "loot_crate", 0f, -1.2f, -4f, "medical", "medkit", "medkit", "bandage", "bandage", "antibiotics", "antibiotics", "painkillers"),
+            new Piece("equipment", "loot_crate", 1.7f, -.7f, 12f, "electrical", "battery", "battery", "hat_gas_mask")
         };
 
         /// <summary>Handed over the table once, to everyone who puts their name down.</summary>

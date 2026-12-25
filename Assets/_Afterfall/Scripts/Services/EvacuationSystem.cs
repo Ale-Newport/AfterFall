@@ -22,6 +22,9 @@ namespace Afterfall.Services
         /// <summary>The infected about an abandoned post are there before the survivor is this near.</summary>
         private const float StrayNear = 45f, StrayFar = 130f;
 
+        /// <summary>One thing at a time: a bulletin is read out for this long.</summary>
+        private const double BulletinSeconds = 25;
+
         private readonly GameSession _s;
 
         public EvacuationSystem(GameSession session, List<EvacuationPost> posts)
@@ -61,7 +64,7 @@ namespace Afterfall.Services
             bool there = far < EvacuationRules.Noticed && State.Built.ContainsKey(post.Name);
             if (stage == PostStage.Closed)
             {
-                if (told == PostNews.None || (!there && !_s.HearsBroadcast())) return;
+                if (told == PostNews.None || (!there && !Hears())) return;
                 bool last = post == Posts[Posts.Count - 1];
                 Say(post, PostNews.Gone, $"The last bus from {post.Name} has left." + (last ? " Nobody else is taken out of the region. Whoever is still here must look after themselves." : ""), Severity.Warning, there);
                 return;
@@ -69,14 +72,21 @@ namespace Afterfall.Services
             string leaves = On(_s.Outbreak.When(_s.Outbreak.TimeOf(post.LeavesAt)));
             if (hours >= post.LeavesAt - EvacuationRules.LastCall)
             {
-                if (told >= PostNews.LastCall || (!there && !_s.HearsBroadcast())) return;
+                if (told >= PostNews.LastCall || (!there && !Hears())) return;
                 Say(post, PostNews.LastCall, $"Last call: the last bus out of {post.Name} leaves {leaves}. It will not wait.", Severity.Warning, there);
             }
-            else if (told == PostNews.None && (there || _s.HearsBroadcast()))
+            else if (told == PostNews.None && (there || Hears()))
             {
                 string opens = stage == PostStage.Open ? "is open" : "opens " + On(_s.Outbreak.When(_s.Outbreak.TimeOf(post.OpensAt)));
                 Say(post, PostNews.Opening, $"The army takes people out of the region by bus. The post at {post.Name} {opens}; its last bus leaves {leaves}. Put your name down at the table.", Severity.Info, there);
             }
+        }
+
+        /// <summary>On the air, and not in the middle of another bulletin.</summary>
+        private bool Hears()
+        {
+            List<HeardBulletin> log = World.Outbreak.Radio;
+            return (log.Count == 0 || _s.Now - log[log.Count - 1].At > BulletinSeconds) && _s.HearsBroadcast();
         }
 
         private static string On(string when) => when.StartsWith("day", StringComparison.Ordinal) ? "on " + when : when;

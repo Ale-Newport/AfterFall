@@ -6,7 +6,7 @@ namespace Afterfall.Domain.World
     public sealed partial class BasinWorld
     {
         /// <summary>Half the ground an evacuation post takes up (m), its table towards +Z.</summary>
-        public const float PostHalfWidth = 7f, PostHalfDepth = 5f;
+        public const float PostHalfWidth = 7f, PostHalfDepth = 7.5f;
 
         /// <summary>
         /// The nearest open ground to a stop with room for an evacuation post, its front towards the stop. It reads the survey
@@ -39,9 +39,9 @@ namespace Afterfall.Domain.World
             var middle = new Vec3(x, 0f, z);
             float low = float.MaxValue, high = float.MinValue;
             for (int i = -2; i <= 2; i++)
-                for (int j = -2; j <= 2; j++)
+                for (int j = -3; j <= 3; j++)
                 {
-                    Vec3 p = middle + WorldGenerator.Rotate(new Vec3(i * PostHalfWidth / 2f, 0f, j * PostHalfDepth / 2f), yaw);
+                    Vec3 p = middle + WorldGenerator.Rotate(new Vec3(i * PostHalfWidth / 2f, 0f, j * PostHalfDepth / 3f), yaw);
                     if (!OpenGround(p.X, p.Z, 1.4f)) return false;
                     float h = CoarseHeight(p.X, p.Z);
                     low = Math.Min(low, h);

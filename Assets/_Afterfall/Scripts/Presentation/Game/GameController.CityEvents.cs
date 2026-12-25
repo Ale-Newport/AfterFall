@@ -15,6 +15,7 @@ namespace Afterfall.Presentation
             CityEvents = gameObject.AddComponent<CityEventViews>();
             CityEvents.Initialize(this);
             _subscriptions.Add(Session.Events.Subscribe<CityEventHeard>(OnCityEvent));
+            InitializeEvacuation();
         }
 
         private void OnCityEvent(CityEventHeard e)

@@ -22,6 +22,9 @@ namespace Afterfall.Presentation
         public Vector3 World;
         public float Yaw, Scale = 1f;
 
+        /// <summary>How fast it thins out with distance: this much of the haze around everything else.</summary>
+        public float Haze = .3f;
+
         /// <summary>Null when the shader is missing on this machine: then there is no smoke rather than pink squares.</summary>
         public static CitySmoke Create(Transform parent, Mesh mesh, bool owned)
         {
@@ -57,7 +60,7 @@ namespace Afterfall.Presentation
             Vector3 way = at - eye;
             float flat = new Vector2(way.x, way.z).magnitude;
             // The haze thins it out more slowly than the houses in it: a column stands out against the sky.
-            float clear = Mathf.Exp(-flat * RenderSettings.fogDensity * 0.3f);
+            float clear = Mathf.Exp(-flat * RenderSettings.fogDensity * Haze);
             bool on = strength > 0.01f && clear > 0.03f;
             if (_renderer.enabled != on) _renderer.enabled = on;
             if (!on) return;

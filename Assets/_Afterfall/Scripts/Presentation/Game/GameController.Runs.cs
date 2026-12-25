@@ -77,6 +77,9 @@ namespace Afterfall.Presentation
             public int Day;
             public string TimeOfDay;
             public bool EndsRun;
+
+            /// <summary>The town whose last buses took the survivor out of the region: the run is over, and not by death.</summary>
+            public string EvacuatedFrom;
             public Epitaph Epitaph;
         }
 
@@ -85,6 +88,7 @@ namespace Afterfall.Presentation
         partial void InitializeRuns()
         {
             _subscriptions.Add(Session.Events.Subscribe<PlayerDied>(OnDied));
+            _subscriptions.Add(Session.Events.Subscribe<Afterfall.Domain.Outbreak.SurvivorEvacuated>(OnEvacuated));
         }
 
         private void OnDied(PlayerDied e)
