@@ -21,22 +21,26 @@ namespace Afterfall.Presentation
         private float _fallen;
 
         /// <summary>
-        /// Look of an infected (see <see cref="LookOf"/>): one of the six models in one of five tints, with one of three
-        /// gaits. The procedural bodies come in three kinds (office worker, hoodie, labourer).
+        /// Look of an infected (see <see cref="InfectedLook"/>): one of twelve bodies in one of four dyes, with one of three
+        /// gaits; a runner's clothes are soaked. The procedural bodies come in three kinds (office worker, hoodie, labourer).
         /// </summary>
         public static HumanoidRig.Palette PaletteFor(int look, bool runner = false)
         {
-            int model = runner ? RunnerModels[look % RunnerModels.Length] : look % Models;
+            int model = InfectedLook.Body(look), dye = InfectedLook.Dye(look);
+            string body = runner ? RunnerBodies[model % RunnerBodies.Length] : Bodies[model];
             var p = new HumanoidRig.Palette
             {
                 Skin = new Color(0.55f, 0.6f, 0.49f),
                 Accent = new Color(0.22f, 0.17f, 0.13f),
-                Variant = VariantFor(model, look / Models % 5, look / (Models * 5) % 3),
+                // Its remainder by 3 is the gait; the rest only sets the figures' clocks apart.
+                Variant = 3 * (model + InfectedLook.Bodies * dye) + InfectedLook.Gait(look),
+                Model = body,
+                Dye = dye,
                 Runner = runner
             };
             // The procedural bodies are sculpted once per look, so without the skinned models there are fewer.
             if (!CharacterModels.Enabled || !CharacterModels.Available) p.Variant %= 3;
-            switch (model >= MaleModels ? 1 : model % 2 * 2)
+            switch (body.Contains("_f") ? 1 : model % 4 < 2 ? 0 : 2)
             {
                 case 0:
                     p.Shirt = new Color(0.62f, 0.6f, 0.52f);

@@ -9,7 +9,7 @@ namespace Afterfall.Presentation
         public static HumanoidRig.Palette PaletteOf(ZombieState z)
         {
             bool runner = z.Archetype == "runner";
-            HumanoidRig.Palette usual = PaletteFor(LookOf(z), runner);
+            HumanoidRig.Palette usual = PaletteFor(InfectedLook.Of((ulong)z.Id.Value, runner), runner);
             if (string.IsNullOrEmpty(z.Look)) return usual;
             HumanoidRig.Palette p = TransitFleet.StreetLook(z.Look);
             p.Skin = Color.Lerp(p.Skin, usual.Skin, .7f);

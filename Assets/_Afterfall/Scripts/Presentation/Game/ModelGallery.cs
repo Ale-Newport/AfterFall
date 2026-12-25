@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using Afterfall.Domain.AI;
 using Afterfall.Domain.Construction;
 using Afterfall.Domain.Items;
 using Afterfall.Domain.World;
@@ -356,6 +357,19 @@ namespace Afterfall.Presentation
             for (int v = 0; v < 6; v++) Add("colonist_" + v, ColonistView.PaletteFor(v), false, 1.2f + v * 1.2f);
             for (int v = 0; v < 6; v++) Add("infected_" + v, ZombieView.PaletteFor(v), true, 8.4f + v * 1.2f);
             for (int v = 0; v < 2; v++) Add("runner_" + v, ZombieView.PaletteFor(v, true), true, 15.6f + v * 1.2f);
+            // Every body in every dye, and the runners.
+            GameObject crowd = Subject("crowd");
+            for (int i = 0; i < InfectedLook.Bodies * InfectedLook.Dyes + InfectedLook.RunnerBodies; i++)
+            {
+                int body = i % InfectedLook.Bodies, row = i / InfectedLook.Bodies;
+                bool runner = row == InfectedLook.Dyes;
+                Transform holder = new GameObject("look" + i).transform;
+                holder.SetParent(crowd.transform, false);
+                holder.localPosition = new Vector3(body * 0.85f, 0f, -row * 1.4f);
+                HumanoidRig.Create(holder, runner ? ZombieView.PaletteFor(body, true) : ZombieView.PaletteFor(i), true).Animate(0f, false, true, 0.02f);
+            }
+            yield return Shoot("characters/_crowd", crowd, 0f, 24f);
+            Destroy(crowd);
             foreach (var (_, rig) in rigs) rig.Animate(0f, false, true, 0.02f);
             yield return Shoot("characters/_lineup", lineup, 20f, 8f);
             foreach ((string name, HumanoidRig rig) in rigs)
@@ -405,8 +419,8 @@ namespace Afterfall.Presentation
                     holder.SetParent(strip.transform, false);
                     holder.localPosition = new Vector3(0f, 0f, i * 1.1f);
                     bool shambling = kind == 1 || kind == 2;
-                    // The second gait (looks 30 to 59) is the mirrored limp; the first the limp as captured.
-                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? 30 : 0) : ColonistView.PaletteFor(3), shambling);
+                    // The second gait is the mirrored limp; the first the limp as captured.
+                    HumanoidRig rig = HumanoidRig.Create(holder, shambling ? ZombieView.PaletteFor(kind == 2 ? InfectedLook.Bodies * InfectedLook.Dyes : 0) : ColonistView.PaletteFor(3), shambling);
                     GaitClips.Clip clip = kind == 0 ? GaitClips.Crouch : shambling ? GaitClips.Limp : kind == 3 ? GaitClips.TurnLeft : GaitClips.Idle;
                     float speed = kind == 0 ? 0.7f : shambling ? 1f : 0f, dt = 0.02f;
                     // One full cycle to settle, then i sixths of the next.

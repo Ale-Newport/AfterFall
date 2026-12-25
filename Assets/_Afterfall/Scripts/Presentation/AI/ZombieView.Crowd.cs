@@ -10,10 +10,18 @@ namespace Afterfall.Presentation
     /// </summary>
     public sealed partial class ZombieView
     {
-        private const int MaleModels = 4, Models = 6;
+        /// <summary>
+        /// The bodies the infected come in: the six made for them, and those of the survivors, greyed. In this order men and
+        /// women, suits, overalls and shirts alternate.
+        /// </summary>
+        private static readonly string[] Bodies =
+        {
+            "infected_m1", "infected_f1", "infected_m3", "colonist_m2", "infected_f2", "infected_m4",
+            "colonist_f3", "infected_m2", "colonist_f", "colonist_m3", "colonist_f2", "colonist_m"
+        };
 
-        /// <summary>The lean, young ones in light clothes: the workman and the woman in a vest and jeans.</summary>
-        private static readonly int[] RunnerModels = { 2, 4 };
+        /// <summary>The runners' bodies: the lean ones, in clothes that can be soaked.</summary>
+        private static readonly string[] RunnerBodies = { "infected_m3", "infected_f1", "colonist_m2", "colonist_f3", "colonist_m", "infected_m2" };
 
         /// <summary>Seconds after which a body has finished falling and closed its eyes.</summary>
         private const float SettleSeconds = 1.6f;
@@ -32,29 +40,6 @@ namespace Afterfall.Presentation
 
         /// <summary>A new goal is waiting for its turn at the pathfinder.</summary>
         public bool WantsPath { get; private set; }
-
-        /// <summary>Which of the ninety looks an infected has: always the same one, from its id.</summary>
-        public static int LookOf(ZombieState z)
-        {
-            unchecked
-            {
-                uint h = (uint)(z.Id.Value ^ (z.Id.Value >> 32)) * 0x9E3779B1u;
-                h ^= h >> 15;
-                h *= 0x85EBCA77u;
-                h ^= h >> 13;
-                return (int)(h % (Models * 5 * 3));
-            }
-        }
-
-        /// <summary>
-        /// The one number the rig takes everything from: its remainder by 4 (2 for women) picks the model, by 5 the tint of the
-        /// clothes and by 3 the gait.
-        /// </summary>
-        private static int VariantFor(int model, int tint, int gait)
-        {
-            int number = model < MaleModels ? model : model - MaleModels;
-            return (45 * number + 36 * tint + 40 * gait) % 60;
-        }
 
         /// <summary>The name of the model an infected needs, so a body of that model can be used again for it ("" when it is a procedural one).</summary>
         public static string ModelOf(ZombieState z) => CharacterModels.Enabled && CharacterModels.Available ? CharacterModels.Pick(PaletteOf(z), true) : "";
