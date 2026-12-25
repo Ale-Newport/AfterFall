@@ -278,13 +278,17 @@ namespace Afterfall.Tests
             Assert.AreEqual(2, bag.Count("empty_bottle"));
             v.Stamina = 25;
             Assert.IsTrue(g.UseFitting("sofa", null, at, out _).Ok);
-            Assert.AreEqual(50, v.Stamina);
+            Assert.AreEqual(25, v.Stamina, "resting takes a moment");
+            TestSupport.Run(g, GameSession.RestDuration + 1, .25);
+            Assert.GreaterOrEqual(v.Stamina, 50);
             Assert.IsTrue(g.UseFitting("workbench", null, at, out _).Ok);
             Assert.IsTrue(g.StationsInRange().Contains("workbench"));
             g.Player.Position = at + new Vec3(100, 0, 0);
             Assert.IsFalse(g.StationsInRange().Contains("workbench"));
+            float rested = v.Stamina;
             Assert.IsFalse(g.UseFitting("bed", null, at, out _).Ok);
-            Assert.AreEqual(50, v.Stamina);
+            Assert.AreEqual(rested, v.Stamina);
+            Assert.IsFalse(g.Resting);
         }
 
         [Test]

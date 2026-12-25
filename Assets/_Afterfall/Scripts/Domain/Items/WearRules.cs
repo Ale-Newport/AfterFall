@@ -81,12 +81,35 @@ namespace Afterfall.Domain.Items
             return OpResult.Success($"Took off {catalog.NameOf(off.ItemId)}.");
         }
 
-        /// <summary>Degrees Celsius everything worn adds when dry (capped at <see cref="MaxInsulationC"/>).</summary>
+        /// <summary>The share of its warmth a garment loses soaked through.</summary>
+        public const float WetChill = 0.65f;
+
+        /// <summary>Degrees Celsius everything worn adds, less of it when wet (capped at <see cref="MaxInsulationC"/>).</summary>
         public static float Insulation(Inventory worn, ItemCatalog catalog)
         {
             float sum = 0f;
-            ForEach(worn, catalog, w => sum += w.Insulation);
+            for (int i = 0; worn != null && i < worn.SlotCount; i++)
+            {
+                ItemStack st = worn.GetSlot(i);
+                if (st.IsEmpty || !catalog.TryGet(st.ItemId, out ItemDefinition d) || d.Wear == null) continue;
+                sum += d.Wear.Insulation * (1f - WetChill * (st.State?.Wet ?? 0f));
+            }
             return Math.Max(0f, Math.Min(MaxInsulationC, sum));
+        }
+
+        /// <summary>How wet what is worn is on the whole, 0..1.</summary>
+        public static float Wetness(Inventory worn)
+        {
+            float sum = 0f;
+            int n = 0;
+            for (int i = 0; worn != null && i < worn.SlotCount; i++)
+            {
+                ItemStack st = worn.GetSlot(i);
+                if (st.IsEmpty) continue;
+                sum += st.State?.Wet ?? 0f;
+                n++;
+            }
+            return n == 0 ? 0f : sum / n;
         }
 
         /// <summary>
@@ -125,12 +148,37 @@ namespace Afterfall.Domain.Items
             return Math.Min(MaxProtection, 1f - through);
         }
 
+        /// <summary>
+        /// The share of a scratch and of a bite (0..0.95) that what is worn over one part of the body stops, layers combining
+        /// with diminishing returns. "arms" covers the upper arms too.
+        /// </summary>
+        public static void Cover(Inventory worn, ItemCatalog catalog, string part, out float scratch, out float bite)
+        {
+            float s = 1f, b = 1f;
+            ForEach(worn, catalog, w =>
+            {
+                if (w.Covers == null) return;
+                foreach (string c in w.Covers)
+                {
+                    if (c != part && !(c == "arms" && part == "upper_arms")) continue;
+                    s *= 1f - Math.Max(0f, Math.Min(0.95f, w.Scratch / 100f));
+                    b *= 1f - Math.Max(0f, Math.Min(0.95f, w.Bite / 100f));
+                    return;
+                }
+            });
+            scratch = Math.Min(0.95f, 1f - s);
+            bite = Math.Min(0.95f, 1f - b);
+        }
+
+        /// <summary>A full suit of armour slows this much and no more.</summary>
+        public const float MinMobility = 0.72f;
+
         /// <summary>Movement multiplier of everything worn (heavy armour slows).</summary>
         public static float Mobility(Inventory worn, ItemCatalog catalog)
         {
             float m = 1f;
             ForEach(worn, catalog, w => m *= Math.Max(0.3f, Math.Min(1.2f, w.Mobility)));
-            return m;
+            return Math.Max(MinMobility, m);
         }
 
         private static void ForEach(Inventory worn, ItemCatalog catalog, Action<WearableStats> f)

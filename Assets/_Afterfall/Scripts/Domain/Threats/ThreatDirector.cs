@@ -175,6 +175,7 @@ namespace Afterfall.Domain.Threats
             {
                 if (z.IsDead) continue;
                 if (z.Mode != ZombieMode.Idle && z.Mode != ZombieMode.Wander) continue;
+                if (_world.CarriesBelongings(z.Id)) continue;
                 if (Vec3.Distance(z.Position, _world.Player.Position) > DespawnDistance) remove.Add(z.Id);
             }
             foreach (EntityId id in remove) _world.Zombies.Remove(id);

@@ -112,7 +112,7 @@ namespace Afterfall.Domain.Items
         /// scaled by the volume. <paramref name="rng"/> decides a stomach upset from untreated water.
         /// </summary>
         public static OpResult Drink(Inventory inv, int slot, SurvivalState vitals, Dictionary<string, FluidDefinition> fluids,
-            DeterministicRandom rng, out int drunk)
+            DeterministicRandom rng, out int drunk, float sicknessFactor = 1f)
         {
             drunk = 0;
             if (!TryVessel(inv, slot, out ItemStack st, out ItemDefinition def, out OpResult fail)) return fail;
@@ -132,7 +132,7 @@ namespace Afterfall.Domain.Items
             });
             inv.SetSlotRaw(slot, st.WithState(st.State.WithFluid(fluidId, Contents(st) - drunk)));
             string msg = $"Drank {drunk} ml of {Lower(fluid.Name)}.";
-            if (fluid.Sickness > 0f && rng != null && rng.Chance(fluid.Sickness))
+            if (fluid.Sickness > 0f && rng != null && rng.Chance(Math.Min(1f, fluid.Sickness * sicknessFactor)))
             {
                 FoodRules.Upset(vitals);
                 msg += " Your stomach turns: it was not safe to drink.";

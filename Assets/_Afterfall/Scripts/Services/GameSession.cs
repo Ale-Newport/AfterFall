@@ -211,7 +211,7 @@ namespace Afterfall.Services
             if (Player == null) return;
             Player.Position = position;
             Player.Yaw = yaw;
-            Player.Activity = activity;
+            Player.Activity = Asleep ? SleepingActivity : activity;
             if (Player.Vitals.IsDead || !activity.Moving || Now - _lastMoveNoiseAt < 0.3) return;
             _lastMoveNoiseAt = Now;
             float radius = activity.Crouching ? 0f : activity.Sprinting ? 13f : activity.Walking ? WalkNoiseRadius : RunNoiseRadius;
@@ -224,9 +224,9 @@ namespace Afterfall.Services
         public void EmitNoise(Vec3 position, float radius, string source) => Zombies.Noise.Emit(position, radius, Now, source);
 
         public float CarriedWeight => Player.Inventory.TotalWeight;
-        /// <summary>Walking speed: slower with too much carried, and with a broken leg (less once it is splinted).</summary>
-        public float SpeedMultiplier => Modifier(Mod.MoveSpeed) *
-            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, PlayerState.CarryComfortKg, PlayerState.CarryMaxKg) * WoundRules.SpeedFactor(Player.Vitals);
+        /// <summary>Walking speed: slower with too much carried, in heavy armour, with a wounded leg (less once it is dressed or splinted), tired, ill or in pain.</summary>
+        public float SpeedMultiplier => Math.Max(SlowestWalk, Modifier(Mod.MoveSpeed) *
+            SurvivalRules.EncumbranceSpeedFactor(CarriedWeight, PlayerState.CarryComfortKg, PlayerState.CarryMaxKg) * WoundRules.SpeedFactor(Player.Vitals) * WearRules.Mobility(Player.Worn, Content.Items));
 
         public bool CanSprint => !Player.Vitals.IsDead && Player.Vitals.Stamina > 1f;
 
@@ -272,6 +272,7 @@ namespace Afterfall.Services
                 if (def.Consumable == null)
                     return OpResult.Fail("first_aid", Wounds.Count == 0 ? "You have no wounds to treat." : $"Nothing the {def.Name.ToLowerInvariant()} can do for your wounds now.");
             }
+            if (IsPastime(def) && def.Consumable == null) return UsePastime(slot, def);
             if (def.Consumable == null)
             {
                 if (def.Tool != null && slot >= PlayerState.HotbarSize)
@@ -289,12 +290,16 @@ namespace Afterfall.Services
                 }
                 return OpResult.Fail("not_usable", $"{def.Name} cannot be used directly.");
             }
+            string waste = MedicineProblem(def);
+            if (waste.Length > 0) return OpResult.Fail("still_working", waste);
             if (Player.Inventory.TakeFromSlot(slot, 1).IsEmpty) return OpResult.Fail("reserved", "Item is reserved.");
             SurvivalRules.Apply(Player.Vitals, def.Consumable);
+            string felt = Medicate(def);
             if (!string.IsNullOrEmpty(def.Consumable.Returns))
                 GiveToPlayerOrDrop(new ItemAmount(def.Consumable.Returns, 1), "Dropped items");
-            Events.Publish(new Notification($"Used {def.Name}.", Severity.Info));
-            return OpResult.Success($"Used {def.Name}.");
+            string used = $"Used {def.Name}." + (felt.Length > 0 ? " " + felt : "");
+            Events.Publish(new Notification(used, Severity.Info));
+            return OpResult.Success(used);
         }
 
         /// <summary>What the survivor wears; made on first use in saves from before clothing could be worn.</summary>
@@ -392,17 +397,7 @@ namespace Afterfall.Services
 
         public OpResult DrinkFromWater()
         {
-            if (World.Layout == null) return OpResult.Fail("no_water", "No water here.");
-            Vec3 p = Player.Position;
-            bool near = false;
-            for (int i = 0; i < 8 && !near; i++)
-            {
-                double a = i * Math.PI / 4;
-                near = World.Layout.IsWater(p.X + (float)Math.Cos(a) * 2.5f, p.Z + (float)Math.Sin(a) * 2.5f);
-            }
-            if (!near) return OpResult.Fail("no_water", "Move closer to the water's edge.");
-            Player.Vitals.Thirst = Math.Min(100f, Player.Vitals.Thirst + 20f);
-            return OpResult.Success("You drink from the lake.");
+            return DrinkOpenWater();
         }
 
         // ================================================================== gathering & combat
@@ -565,11 +560,12 @@ namespace Afterfall.Services
             p.Reading = null;
             p.Inventory.ClearAll();
             EntityId dropId = EntityId.None;
-            if (stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;
+            bool turned = Turn(stacks, p.Position);
+            if (!turned && stacks.Count > 0) dropId = Construction.CreateDrop(stacks, p.Position, "Your belongings", true).Id;
             p.Deaths++;
             World.Metrics.Deaths++;
             Events.Publish(new PlayerDied(p.Position, cause, dropId));
-            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This was a hardcore run." : "You died. Your belongings remain where you fell.", Severity.Danger));
+            Events.Publish(new Notification(World.Settings.Permadeath ? "You died. This was a hardcore run." : turned ? "You died, and you will not lie still. What you became has your belongings." : "You died. Your belongings remain where you fell.", Severity.Danger));
             if (World.Settings.Permadeath) GameOver = true;
         }
 
@@ -582,8 +578,10 @@ namespace Afterfall.Services
                 spawn = bed.Position + new Vec3(1.2f, 0.2f, 0f);
             Player.Position = spawn;
             Player.Vitals.ResetForRespawn();
+            Player.Condition?.ResetForRespawn();
             _deathHandled = false;
             Events.Publish(new PlayerRespawned(spawn));
+            MoveTurnedFrom(spawn);
             return OpResult.Success("You wake up, sore but alive.");
         }
 
@@ -777,7 +775,6 @@ namespace Afterfall.Services
                 return OpResult.Fail("not_bed", "That is not a finished bed.");
             if (Vec3.Distance(s.Position, Player.Position) > InteractRange + 1f) return OpResult.Fail("too_far", "Move closer.");
             Player.SpawnStructureId = s.Id;
-            Player.Vitals.Stamina = Player.Vitals.MaxStamina;
             return OpResult.Success("Respawn point set. You will wake up here.");
         }
 

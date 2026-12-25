@@ -87,7 +87,7 @@ namespace Afterfall.Services
                 case FurnitureRules.Ventilation: return "dryer";
                 case FurnitureRules.Instrument: return "instrument";
                 case FurnitureRules.Amusement: return "arcade";
-                case FurnitureRules.Seat: return "bench";
+                case FurnitureRules.Seat: return s.SourceItem == "futon" ? "sofa" : "bench";
                 case FurnitureRules.Table:
                 case FurnitureRules.Counter: return "craft";
                 case FurnitureRules.Memorial:
@@ -121,8 +121,7 @@ namespace Afterfall.Services
                 case FittingAction.Play:
                     if (kind != "instrument" && !SettlementPowered()) return NoMains();
                     EmitNoise(position, kind == "stage" ? 42 : kind == "instrument" ? 24 : 9, kind);
-                    v.Stamina = Math.Min(v.MaxStamina, v.Stamina + 15f);
-                    return OpResult.Success("Took a break. The noise may attract infected.");
+                    return SitDown(15f, 10f, 30f, "You take a break. The noise may attract infected.");
                 case FittingAction.Appliance:
                     if (!SettlementPowered()) return NoMains();
                     return PrepareRefreshment(kind, position);
@@ -174,8 +173,9 @@ namespace Afterfall.Services
                 case FittingAction.Craft:
                     return OpResult.Success();
                 case FittingAction.Rest:
-                    v.Stamina = Math.Min(v.MaxStamina, v.Stamina + (kind == "bed" ? 55f : 25f));
-                    return OpResult.Success($"Rested. Stamina {v.Stamina:0}/{v.MaxStamina:0}.");
+                    return kind == "reading" || kind == "altar" || kind == "plant"
+                        ? SitDown(15f, 5f, 12f, "You take a moment to yourself.")
+                        : SitDown(kind == "bed" ? 55f : 25f, 3f, 0f, "You sit down and catch your breath.");
                 case FittingAction.Toilet:
                     if (v.Bladder <= 0f) return OpResult.Fail("empty", "No need right now.");
                     v.Bladder = 0f;
@@ -221,6 +221,7 @@ namespace Afterfall.Services
                 {
                     bag.TryRemove("coffee", 1);
                     Player.Vitals.Stamina = Math.Min(Player.Vitals.MaxStamina, Player.Vitals.Stamina + 30f);
+                    FeelDrink("coffee", 250);
                 }
                 Player.Vitals.Thirst = Math.Min(100, Player.Vitals.Thirst + 25f);
                 return OpResult.Success((coffee ? "Brewed a coffee. " : "Had a glass of water. ") + water.Message);
@@ -261,19 +262,9 @@ namespace Afterfall.Services
             float hours = (float)(dt / World.Clock.SecondsPerGameHour);
             var v = Player.Vitals;
             float drain = hours * World.Settings.SurvivalDrain;
-            v.Bladder = Math.Min(100f, v.Bladder + 12f * drain);
+            v.Bladder = Math.Min(100f, v.Bladder + 12f * drain * (Asleep ? 0.45f : 1f));
+            if (v.Bladder >= 100f && !v.IsDead) HaveAccident();
             v.Hygiene = Math.Max(0f, v.Hygiene - (Player.Activity.Sprinting ? 3f : 1.5f) * drain);
-            // Update wear once per game hour, never per tick or in the clothing catalogue.
-            if (Player.Worn == null || Math.Floor(Now / World.Clock.SecondsPerGameHour) == Math.Floor((Now - dt) / World.Clock.SecondsPerGameHour)) return;
-            for (int i = 0; i < Player.Worn.SlotCount; i++)
-            {
-                ItemStack st = Player.Worn.GetSlot(i);
-                if (st.IsEmpty) continue;
-                var state = st.State ?? new ItemState();
-                float dirt = Math.Min(1f, state.Dirt + .025f * World.Settings.SurvivalDrain);
-                float wet = Math.Max(0f, state.Wet - .25f);
-                if (dirt != state.Dirt || wet != state.Wet) Player.Worn.SetSlotRaw(i, st.WithState(state.WithDirt(dirt).WithWet(wet)));
-            }
         }
     }
 }

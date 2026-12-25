@@ -72,7 +72,9 @@ namespace Afterfall.Tests.EditMode
             Assert.AreEqual(20f, v.Stamina);
             Assert.AreEqual(53f, v.Warmth);
             Assert.IsTrue(game.UseFitting("instrument", null, at, out _).Ok);
-            Assert.AreEqual(35f, v.Stamina);
+            Assert.AreEqual(20f, v.Stamina, "playing takes a moment");
+            TestSupport.Run(game, GameSession.RestDuration + 1, .25);
+            Assert.GreaterOrEqual(v.Stamina, 35f);
             Assert.IsTrue(game.UseFitting("examine", null, at, out _).Ok);
         }
 
