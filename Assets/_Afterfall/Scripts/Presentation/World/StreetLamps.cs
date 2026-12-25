@@ -97,7 +97,8 @@ namespace Afterfall.Presentation
             {
                 if (Shining > 0) foreach (Light l in _lights) l.enabled = false;
                 Shining = 0;
-                Shader.SetGlobalVector(ReachId, new Vector4(-1f, 0f, 0f, 0f));
+                // Without real lights every pool is drawn, fainter up close, where it lies over the ground like a veil.
+                Shader.SetGlobalVector(ReachId, new Vector4(8f, 45f, 0.5f, 0f));
                 _next = 0f;
                 return;
             }

@@ -6,7 +6,7 @@ Shader "Afterfall/CityGlow"
     Properties
     {
         _Mains("Share that needs the mains", Float) = 1
-        _Near("Pools fade in between (cars; 0: with the street lights)", Vector) = (0, 0, 0, 0)
+        _Near("Pools fade in between, from this strength (cars; 0: with the street lights)", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -29,7 +29,7 @@ Shader "Afterfall/CityGlow"
                 half _Mains;
             CBUFFER_END
 
-            // Where the pool of real street lights ends (StreetLightPool).
+            // Where the pool of real street lights ends, and how strong a drawn pool stays inside it (StreetLightPool).
             float4 _AfterfallLampReach;
 
             struct Attributes
@@ -62,9 +62,9 @@ Shader "Afterfall/CityGlow"
                 UNITY_BRANCH
                 if (output.pool > 0.5h)
                 {
-                    float2 fade = _Near.y > 0.0 ? _Near.xy : _AfterfallLampReach.xy;
+                    float3 fade = _Near.y > 0.0 ? _Near.xyz : _AfterfallLampReach.xyz;
                     bool failing = input.color.a > 0.28h && input.color.a < 0.38h;
-                    if (!failing) light *= (half)smoothstep(fade.x, fade.y, away);
+                    if (!failing) light *= (half)lerp(fade.z, 1.0, smoothstep(fade.x, fade.y, away));
                     // Streets slope: nearer along the ray, so the ground does not swallow half of it.
                     at += toEye * min(away * 0.4, 0.5 + away * 0.02);
                 }

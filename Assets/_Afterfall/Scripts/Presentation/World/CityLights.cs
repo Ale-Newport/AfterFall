@@ -94,9 +94,9 @@ namespace Afterfall.Presentation
         /// <summary>The same for a passing car; its light on the road gives way to a real one near the camera (Headlamps).</summary>
         public static Material CarGlow => _carGlow != null ? _carGlow : _carGlow = Glow("car glow", 0f, new Vector4(TransitFleet.HeadlampStart, TransitFleet.HeadlampReach, 0f, 0f));
 
-        /// <summary>Whether cars near the camera have real headlights; without them (the Low profile) the drawn ones stay up close.</summary>
+        /// <summary>Whether cars near the camera have real headlights; without them (the Low profile) the drawn ones stay up close, fainter: they lie over the road like a veil.</summary>
         internal static void RealHeadlights(bool real) =>
-            CarGlow.SetVector("_Near", real ? new Vector4(TransitFleet.HeadlampStart, TransitFleet.HeadlampReach, 0f, 0f) : Vector4.zero);
+            CarGlow.SetVector("_Near", new Vector4(TransitFleet.HeadlampStart, TransitFleet.HeadlampReach, real ? 0f : 0.35f, 0f));
 
         private static Material Glow(string name, float mains, Vector4 near)
         {
