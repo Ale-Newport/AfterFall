@@ -4,15 +4,14 @@ using System.Threading.Tasks;
 using Afterfall.Core;
 using Afterfall.Domain.World;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace Afterfall.Presentation
 {
     /// <summary>
     /// The light in the rooms around the survivor. Daylight and lamplight of the storeys that stand are worked out from
-    /// the building's plan (<see cref="RoomLight"/>, on a worker), kept in one texture array and read by the surface shader
-    /// (AfterfallRooms.hlsl) in place of the open sky's ambient light. Lamps burn in the rooms whose windows are lit
-    /// from the street. Figures and the eye (<see cref="SkyRig.Adaptation"/>) ask here how light it is.
+    /// the building's plan (<see cref="RoomLight"/>, on a worker), kept in one texture array and read by the shaders of surfaces,
+    /// blood and people (AfterfallRooms.hlsl) in place of the open sky's ambient light. Lamps burn in the rooms whose windows are lit
+    /// from the street. The eye (<see cref="SkyRig.Adaptation"/>) asks here how light it is.
     /// </summary>
     internal static class RoomLighting
     {
@@ -253,89 +252,42 @@ namespace Afterfall.Presentation
 
         private static float Shown(House h, int n) => h.Storeys[n].Shown ? h.Storeys[n].Floor : -9f;
 
-        // ------------------------------------------------------------------ for figures and the eye
+        // ------------------------------------------------------------------ for the eye
 
-        /// <summary>The light at a place in a room (AfterfallRoomAmbient): even light, and what comes from the side.</summary>
-        private static bool At(Vector3 at, out Color even, out Vector3 towards, out Color sided)
+        /// <summary>The even light at a place in a room (AfterfallRoomAmbient), without what comes from the side.</summary>
+        private static bool At(Vector3 at, out Color even)
         {
-            even = sided = Color.black;
-            towards = Vector3.up;
+            even = Color.black;
             Vec3 place = at.ToSim();
             foreach (House h in Held)
             {
                 if (h.Placed == null || !h.Placed.ToStorey(place, out float x, out float z, out int floor)) continue;
                 Storey s = h.Storeys[floor % Storeys];
                 if (!s.Shown || s.Floor != floor) return false;
-                float day = s.Day.At(x, z, out float dx, out float dz), lamps = 0f, lx = 0f, lz = 0f, warmth = 0f;
-                if (h.Burning > 0.004f) lamps = s.Lamps.At(x, z, out lx, out lz, out warmth) * h.Burning;
+                float day = s.Day.At(x, z, out _, out _), lamps = 0f, warmth = 0f;
+                if (h.Burning > 0.004f) lamps = s.Lamps.At(x, z, out _, out _, out warmth) * h.Burning;
                 Color sky = Color.Lerp(RenderSettings.ambientEquatorColor.linear, RenderSettings.ambientSkyColor.linear, 0.45f) * 1.2f;
                 Light main = DayNightCycle.Shining;
                 if (main != null) sky += main.color.linear * (main.intensity * 0.07f);
                 Color lamp = Color.Lerp(new Color(1f, 0.77f, 0.45f), new Color(1f, 0.43f, 0.11f), warmth) * 0.78f;
                 even = sky * (day * 0.82f) + lamp * (lamps * 0.8f);
-                sided = sky * (day * 0.8f) + lamp * (lamps * 0.6f);
-                Vec3 from = WorldGenerator.Rotate(new Vec3(dx * day + lx * lamps, 0f, dz * day + lz * lamps), h.Placed.Yaw);
-                float all = Mathf.Max(day + lamps, 0.001f);
-                towards = new Vector3(from.X / all, 0f, from.Z / all);
                 return true;
             }
             return false;
         }
 
+        /// <summary>Whether the light of a storey is worked out, on show or waiting for a survivor on the way there.</summary>
+        internal static bool Ready(PlacedPlan placed, int floor)
+        {
+            House h = Array.Find(Held, x => x.Placed == placed);
+            if (h == null) return false;
+            Storey shown = h.Storeys[floor % Storeys], next = h.Next[floor % Storeys];
+            Storey s = shown.Floor == floor ? shown : next;
+            return s.Floor == floor && (s.Shown || s.Work != null && s.Work.IsCompleted);
+        }
+
         /// <summary>Whether the light of the room at a place is on show (the tour asks on every frame of a ride).</summary>
-        internal static bool Shows(Vector3 at) => At(at, out _, out _, out _);
-
-        private static MaterialPropertyBlock _block;
-        private static readonly SphericalHarmonicsL2[] Probe = new SphericalHarmonicsL2[1];
-
-        /// <summary>
-        /// Lights a figure as the room it is in; back in the open it takes the sky's light again.
-        /// Returns whether it stands in a room, to be passed in again the next time.
-        /// </summary>
-        internal static bool Light(List<Renderer> body, List<Renderer> held, Vector3 at, bool indoors)
-        {
-            bool inside = At(at + Vector3.up, out Color even, out Vector3 towards, out Color sided);
-            if (!inside)
-            {
-                if (!indoors) return false;
-                Dress(body, null, LightProbeUsage.BlendProbes);
-                Dress(held, null, LightProbeUsage.BlendProbes);
-                return false;
-            }
-            Probe[0].Clear();
-            Probe[0].AddAmbientLight(even);
-            float side = towards.magnitude;
-            Probe[0].AddDirectionalLight(Vector3.up, even, 0.12f);
-            // What the shadows of the sun or the moon let through belongs outside (AfterfallRoomAmbient).
-            Light main = DayNightCycle.Shining;
-            if (main != null)
-            {
-                float leak = main.intensity * (1f - main.shadowStrength);
-                Probe[0].AddDirectionalLight(-main.transform.forward, main.color.linear, -leak);
-                // A probe is too coarse for the edge of the lit side and takes up to 0.09 there that never came: without
-                // this a white shirt turned blue on the shoulder in a storm, whose shadows let most of the sun through.
-                Probe[0].AddAmbientLight(main.color.linear * (leak * 0.09f));
-            }
-            if (side > 0.02f) Probe[0].AddDirectionalLight(towards / side, sided, side);
-            if (_block == null) _block = new MaterialPropertyBlock();
-            _block.CopySHCoefficientArraysFrom(Probe);
-            Dress(body, _block, LightProbeUsage.CustomProvided);
-            Dress(held, _block, LightProbeUsage.CustomProvided);
-            return true;
-        }
-
-        // Only what URP's own shader draws: the skinned bodies and glowing eyes. Packs, straps and things in the hand have the surface
-        // shader, which reads the maps itself and would take this probe for the open sky.
-        private static void Dress(List<Renderer> renderers, MaterialPropertyBlock block, LightProbeUsage usage)
-        {
-            Shader surface = MaterialLibrary.SurfaceShader;
-            foreach (Renderer r in renderers)
-            {
-                if (r == null || r.sharedMaterial == null || r.sharedMaterial.shader == surface) continue;
-                r.lightProbeUsage = usage;
-                r.SetPropertyBlock(block);
-            }
-        }
+        internal static bool Shows(Vector3 at) => At(at, out _);
 
         private static float Luminance(Color c) => c.r * 0.3f + c.g * 0.5f + c.b * 0.2f;
 
@@ -356,7 +308,7 @@ namespace Afterfall.Presentation
         /// </summary>
         internal static float Wanted(Vector3 eye, float night)
         {
-            if (!At(eye, out Color even, out _, out _)) return 0f;
+            if (!At(eye, out Color even)) return 0f;
             float open = Mathf.Max(Luminance(RenderSettings.ambientSkyColor.linear), Noon * (1f - night)), inside = Luminance(even);
             return Mathf.Clamp(Mathf.Log(Mathf.Max(open, 1e-4f) / Mathf.Max(inside, 1e-5f), 2f) * Mathf.Lerp(0.58f, 0.45f, night), -0.3f, Mathf.Lerp(WideByDay, WideByNight, night));
         }

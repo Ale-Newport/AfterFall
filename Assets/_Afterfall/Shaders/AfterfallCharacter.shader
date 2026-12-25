@@ -1,0 +1,108 @@
+// People and the infected: URP's own lit shading with the light of the room they stand in (AfterfallRooms.hlsl), worked out for
+// every pixel as on the walls around them. The properties are those of Universal Render Pipeline/Lit that the character materials use.
+Shader "Afterfall/Character"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap("Albedo", 2D) = "white" {}
+        [MainColor] _BaseColor("Tint", Color) = (1, 1, 1, 1)
+        _Cutoff("Alpha cutoff", Range(0, 1)) = 0.45
+        _Smoothness("Smoothness", Range(0, 1)) = 0.2
+        _SmoothnessTextureChannel("Smoothness texture channel", Float) = 0
+        _Metallic("Metallic", Range(0, 1)) = 0
+        _MetallicGlossMap("Metallic", 2D) = "white" {}
+        _SpecColor("Specular", Color) = (0.2, 0.2, 0.2)
+        _SpecGlossMap("Specular", 2D) = "white" {}
+        _BumpScale("Normal strength", Float) = 1
+        [Normal] _BumpMap("Normal", 2D) = "bump" {}
+        _Parallax("Unused", Range(0.005, 0.08)) = 0.005
+        _ParallaxMap("Unused", 2D) = "black" {}
+        _OcclusionStrength("Occlusion strength", Range(0, 1)) = 1
+        _OcclusionMap("Occlusion", 2D) = "white" {}
+        [HDR] _EmissionColor("Emission", Color) = (0, 0, 0)
+        _EmissionMap("Emission", 2D) = "white" {}
+        _DetailMask("Unused", 2D) = "white" {}
+        _DetailAlbedoMapScale("Unused", Range(0, 2)) = 1
+        _DetailAlbedoMap("Unused", 2D) = "linearGrey" {}
+        _DetailNormalMapScale("Unused", Range(0, 2)) = 1
+        [Normal] _DetailNormalMap("Unused", 2D) = "bump" {}
+        [HideInInspector] _ClearCoatMask("Unused", Float) = 0
+        [HideInInspector] _ClearCoatSmoothness("Unused", Float) = 0
+        _Surface("Unused", Float) = 0
+        [Enum(UnityEngine.Rendering.CullMode)] _Cull("Cull", Float) = 2
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "UniversalMaterialType" = "Lit" "Queue" = "Geometry" }
+        LOD 300
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode" = "UniversalForward" }
+            Cull [_Cull]
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex LitPassVertex
+            #pragma fragment CharacterFragment
+
+            #pragma shader_feature_local _NORMALMAP
+            #pragma shader_feature_local_fragment _ALPHATEST_ON
+
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
+            #pragma multi_compile_fragment _ _REFLECTION_PROBE_ATLAS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
+            #pragma multi_compile _ _LIGHT_LAYERS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
+            #pragma multi_compile_instancing
+
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
+            #include "AfterfallRooms.hlsl"
+
+            void CharacterFragment(Varyings input, out half4 outColor : SV_Target0
+            #ifdef _WRITE_RENDERING_LAYERS
+                , out uint outRenderingLayers : SV_Target1
+            #endif
+            )
+            {
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
+                SurfaceData surfaceData;
+                InitializeStandardLitSurfaceData(input.uv, surfaceData);
+                InputData inputData;
+                InitializeInputData(input, surfaceData.normalTS, inputData);
+                InitializeBakedGIData(input, inputData);
+                // From a little above: soles and whoever lies on the floor belong to the storey they are on.
+                AfterfallRoomAmbientAt(input.positionWS + float3(0.0, 0.12, 0.0), input.positionWS, inputData.normalWS, inputData.bakedGI, surfaceData.occlusion);
+
+                half4 color = UniversalFragmentPBR(inputData, surfaceData);
+                color.rgb = MixFog(color.rgb, inputData.fogCoord);
+                color.a = 1.0h;
+                outColor = color;
+            #ifdef _WRITE_RENDERING_LAYERS
+                outRenderingLayers = EncodeMeshRenderingLayer();
+            #endif
+            }
+            ENDHLSL
+        }
+
+        UsePass "Universal Render Pipeline/Lit/SHADOWCASTER"
+        UsePass "Universal Render Pipeline/Lit/DEPTHONLY"
+        UsePass "Universal Render Pipeline/Lit/DEPTHNORMALS"
+    }
+
+    FallBack "Hidden/Universal Render Pipeline/FallbackError"
+}

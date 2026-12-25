@@ -43,9 +43,6 @@ namespace Afterfall.Presentation
             return slot;
         }
 
-        /// <summary>The shader of every <c>Surface</c>, which reads the light of rooms by itself (AfterfallRooms.hlsl).</summary>
-        internal static Shader SurfaceShader => Base(ref _surface, "AfterfallSurface", false).shader;
-
         /// <summary>A nearly flat surface in one colour (subtle plain detail texture).</summary>
         public static Material Lit(Color color, float smoothness = 0.12f, float metallic = 0f) =>
             Surface(Art.Surface.Plain, color, smoothness, metallic);

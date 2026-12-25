@@ -559,6 +559,10 @@ namespace Afterfall.Presentation
                 _gc.Toast("The lift doors will not open. Try again.", Afterfall.Domain.Events.Severity.Warning);
                 yield break;
             }
+            // The doors stay shut until the storey has its light too: worked out on another thread, it can take longer than the walls.
+            until = Time.realtimeSinceStartup + 2f;
+            while (!RoomLighting.Ready(e.Placed, floor) && Time.realtimeSinceStartup < until && e.Root != null) yield return null;
+            if (e.Root == null) yield break;
             // A step out of the doors, facing away from them.
             Vec3 at = e.Placed.ToWorld(lift.X + 0.9f, lift.Z, floor);
             Vector3 target = new Vector3(at.X, at.Y + 0.05f, at.Z).FromWorld();
