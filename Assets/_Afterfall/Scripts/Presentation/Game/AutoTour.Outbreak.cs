@@ -9,6 +9,7 @@ using Afterfall.Domain.Outbreak;
 using Afterfall.Domain.Vehicles;
 using Afterfall.Domain.World;
 using Afterfall.Presentation.UI;
+using Afterfall.Services;
 using UnityEngine;
 using EntityId = Afterfall.Core.EntityId;
 
@@ -25,7 +26,7 @@ namespace Afterfall.Presentation
             var game = gc.Session;
             var w = game.World;
             var traffic = game.Traffic;
-            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
+            Unhurt(gc);
             SkipTo(gc, 12);
             OpResult begun = game.StartOutbreak(OutbreakMode.FirstDays);
             Check(begun.Ok && game.Outbreak != null, $"The outbreak began ({begun.Message})");
@@ -48,7 +49,8 @@ namespace Afterfall.Presentation
             int Walkers() => traffic.Nearby.Count(d => d.OnStreet && Vec3.DistanceXZ(d.Position, heart) < 60);
             List<ColonistState> Named() => w.Colonists.Values.Where(c => !c.Recruited && Vec3.DistanceXZ(c.Position, heart) < 60).ToList();
             bool Afraid(ColonistState c) => w.Outbreak.Scared.ContainsKey(c.Id.Value) || w.Outbreak.Hidden.Contains(c.Id.Value) || w.Outbreak.Lying.ContainsKey(c.Id.Value);
-            yield return Watch(gc, () => Walkers() > 0 && Named().Count > 4 && Named().All(c => !Afraid(c)), 30);
+            // After another scene with infected some may still be hiding.
+            yield return Watch(gc, () => Walkers() > 0 && Named().Count > 4 && traffic.People.Count == 0 && Named().All(c => !Afraid(c)), 130);
             StandAndLook(gc, here.ToUnity(), down);
             yield return Seconds(1.5f);
             yield return MeasureFrames("the Northbridge avenue, calm", 10, () => game.Player.Vitals.Health = 100);
@@ -56,15 +58,20 @@ namespace Afterfall.Presentation
             Line($"Calm: {before} walkers and {named} people with names within 60 m, {traffic.NearbyCars.Count} local cars about, {traffic.People.Count} afraid");
             Check(before > 0 && named > 4 && traffic.People.Count == 0 && Named().All(c => !Afraid(c)), "People are out and nobody is afraid");
 
-            brain.enabled = false;
+            Film(gc, true);
             List<Vector3> Heads() => traffic.Nearby.Where(d => d.Shown && Vec3.DistanceXZ(d.Position, heart) < 45).Select(d => (d.Panic?.At ?? d.Position).ToUnity() + Vector3.up * 1.3f)
                 .Concat(Named().Where(c => !w.Outbreak.Hidden.Contains(c.Id.Value) && Vec3.DistanceXZ(c.Position, heart) < 45).Select(c => c.Position.ToUnity() + Vector3.up * 1.3f)).ToList();
             Vector3 mid = heart.ToUnity() + Vector3.up;
-            Vector3 wide = EyeFor(gc, mid, Heads(), 21, 2.6f, NorthbridgeJunction.Heading(3), 55, out int shown);
-            PlaceCamera(gc, wide, mid, 55);
+            GroupIn(Heads(), 16, out Vector3 among);
+            Vec3 wide = EyeFor(gc, Vector3.Lerp(mid, among, .6f), Heads(), 17, 2.4f, NorthbridgeJunction.Heading(3), 55, out int shown).ToSim(), look0 = Vector3.Lerp(mid, among, .6f).ToSim();
+            PlaceCamera(gc, wide, look0, 55);
             yield return Seconds(1f);
             Check(shown >= 3, $"{shown} of {Heads().Count} people are in the picture");
             yield return Capture("outbreak_crossing_calm");
+            List<Vector3> group = GroupIn(Heads(), 9, out among);
+            PlaceCamera(gc, EyeFor(gc, among, group, 7.5f, 1.7f, NorthbridgeJunction.Heading(3), 50, out _), among, 50);
+            yield return Seconds(.6f);
+            yield return Capture("outbreak_people_calm");
 
             // ---- the infected among them. The survivor is only here to watch.
             var rng = DeterministicRandom.Derive(w.Seed, "tour:outbreak");
@@ -80,8 +87,14 @@ namespace Afterfall.Presentation
             int Running() => traffic.People.Count(p => p.Mood == StreetMood.Flee && Vec3.DistanceXZ(p.At, heart) < 60) + Named().Count(c => c.HasMoveTarget && w.Outbreak.Scared.ContainsKey(c.Id.Value));
             yield return Watch(gc, () => Running() >= 3, 10);
             Check(Running() >= 3, $"{Running()} people run {game.Now - released:0.0} s after the infected came");
-            PlaceCamera(gc, wide, mid, 55);
+            List<Vector3> Fleeing() => traffic.People.Where(p => p.Mood == StreetMood.Flee && Vec3.DistanceXZ(p.At, heart) < 45).Select(p => p.At)
+                .Concat(Named().Where(c => c.HasMoveTarget && w.Outbreak.Scared.ContainsKey(c.Id.Value)).Select(c => c.Position)).Select(p => p.ToUnity() + Vector3.up * 1.2f).ToList();
+            group = GroupIn(Fleeing(), 12, out among);
+            if (group.Count > 0) PlaceCamera(gc, EyeFor(gc, among, group, 8.5f, 1.7f, NorthbridgeJunction.Heading(3), 55, out _), among, 55);
             yield return Capture("outbreak_running");
+            PlaceCamera(gc, wide, look0, 55);
+            yield return null;
+            yield return Capture("outbreak_running_wide");
 
             // ---- someone caught: by the infected, or else struck for the picture where there is somebody to see
             StreetPerson caught = null;
@@ -102,6 +115,7 @@ namespace Afterfall.Presentation
                 string look = caught.Look;
                 double fell = game.Now;
                 Vector3 body = caught.At.ToUnity() + Vector3.up * 0.4f, low = EyeFor(gc, body, 4.2f, 1.5f, float.NaN);
+                Line($"Caught: {look}, {(gc.Fleet.WalkerAt(traffic.Districts[caught.Key % StreetPerson.DriverKey]) != null ? "drawn" : "not drawn")}. " + Around(gc, caught.At));
                 PlaceCamera(gc, low, body, 48);
                 yield return Seconds(.4f);
                 yield return Capture("outbreak_caught");
@@ -114,6 +128,7 @@ namespace Afterfall.Presentation
                 Check(caught.Mood == StreetMood.Rising, $"They get up again ({caught.Mood})");
                 yield return Seconds(.6f);
                 yield return Capture("outbreak_rising");
+                Line("Rising: " + Around(gc, caught.At));
                 ZombieState Turned() => w.Zombies.Values.FirstOrDefault(z => z.Look == look);
                 yield return Watch(gc, () => Turned() is ZombieState z && gc.Sync.ZombieViewOf(z.Id) != null, 10);
                 ZombieState turned = Turned();
@@ -121,6 +136,7 @@ namespace Afterfall.Presentation
                 if (turned != null)
                 {
                     yield return Watch(gc, () => false, 1.5f);
+                    Line("Turned: " + Around(gc, turned.Position));
                     Vector3 stands = turned.Position.ToUnity() + Vector3.up;
                     PlaceCamera(gc, EyeFor(gc, stands, 3.6f, 1.6f, turned.Yaw), stands, 48);
                     yield return null;
@@ -132,7 +148,7 @@ namespace Afterfall.Presentation
             Check(left == 0 && running == 0, $"The crossing emptied within {game.Now - shot:0} s of a shot ({left} still there, {running} still running)");
             Check(calm == 0, $"and of {Named().Count} people with names {calm} go on as if nothing had happened ({Named().Count(c => w.Outbreak.Hidden.Contains(c.Id.Value))} behind a door, {Named().Count(c => w.Outbreak.Lying.ContainsKey(c.Id.Value))} caught)");
             Line("Afraid now: " + string.Join(", ", traffic.People.GroupBy(p => p.Mood).Select(g => $"{g.Count()} {g.Key}")));
-            PlaceCamera(gc, wide, mid, 55);
+            PlaceCamera(gc, wide, look0, 55);
             yield return Seconds(.5f);
             yield return Capture("outbreak_crossing_empty");
 
@@ -161,7 +177,9 @@ namespace Afterfall.Presentation
             }
 
             // ---- the news
-            brain.enabled = true;
+            Film(gc, false);
+            Unhurt(gc);
+            down = Avenue(game, 1, 40f, 0f).ToUnity();
             StandAndLook(gc, here.ToUnity(), down, 4);
             game.Player.Inventory.TryAdd("radio", 1, -1, NewItems.StateOf(game.Content.Items.Get("radio")));
             int slot = Enumerable.Range(0, game.Player.Inventory.SlotCount).FirstOrDefault(i => game.Player.Inventory.GetSlot(i).ItemId == "radio");
@@ -190,21 +208,26 @@ namespace Afterfall.Presentation
             Check(gc.Chunks.DetailVersion(chunk) > version, "The street was drawn again with what was left behind");
             yield return Watch(gc, () => false, 6);
             Check(Walkers() == 0, "Nobody is out");
-            Check(!traffic.NearbyCars.Any(c => c.OnDuty), $"No traffic ({traffic.NearbyCars.Count(c => c.OnDuty)} cars still running)");
+            // Cars of a district that still stands may drive past far down the road.
+            int driving = traffic.NearbyCars.Count(c => c.OnDuty && game.Outbreak.StageAt(c.Vehicle.Position, game.Now) == DistrictStage.Fallen);
+            Check(driving == 0, $"No traffic ({driving} cars still running, {traffic.NearbyCars.Count(c => c.OnDuty)} in the districts beyond)");
             RemoveZombies(gc);
+            // The last buses are home by then.
+            SkipTo(gc, 15);
+            Unhurt(gc);
             StandAndLook(gc, here.ToUnity(), down);
             yield return Seconds(1.5f);
             yield return Capture("outbreak_fallen_avenue");
             yield return MeasureFrames("the Northbridge avenue, fallen", 10, () => game.Player.Vitals.Health = 100);
-            brain.enabled = false;
-            PlaceCamera(gc, wide, mid, 55);
+            Film(gc, true);
+            PlaceCamera(gc, wide, look0, 55);
             yield return Seconds(1f);
             yield return Capture("outbreak_fallen_crossing");
             yield return FallenStreets(gc, here);
             Check(w.ResourceNodes.Values.Any(n => n.SeedKey.Contains(":fall")), "Burnt-out cars stand in the fallen streets as salvage");
 
             // ---- and on the map, as far as the survivor knows
-            brain.enabled = true;
+            Film(gc, false);
             float ready = Time.realtimeSinceStartup + P(60);
             while (!gc.Maps.Ready && Time.realtimeSinceStartup < ready) yield return null;
             gc.Ui.ToggleWorldMap();
@@ -230,23 +253,30 @@ namespace Afterfall.Presentation
             Line("Left in the streets around: " + string.Join(", ", traces.GroupBy(p => p.Kind).OrderBy(g => g.Key).Select(g => $"{g.Count()} {g.Key}")));
             traces.RemoveAll(p => Vec3.DistanceXZ(p.At, here) > 150);
             bool OnHouse(DecorPiece p) => p.Kind == DecorKind.BoardedWindow || p.Kind == DecorKind.Warning || p.Kind == DecorKind.BrokenGlass;
-            Vector3 Spot(DecorPiece p) => p.At.ToUnity() + Vector3.up * (OnHouse(p) ? 1.4f : 0.3f);
+            Vector3 Spot(DecorPiece p) => p.At.ToUnity() + Vector3.up * (OnHouse(p) ? 1.4f : p.Kind == DecorKind.Wreck ? 1.9f : 0.3f);
 
-            // Along the street: from beside one thing left behind towards the others.
+            // Along the street: from beside one thing left behind towards the others, near ones above all.
             var stood = new List<Vector3>();
             var views = new List<(float Worth, Vector3 Eye, Vector3 At)>();
-            foreach (DecorPiece from in traces.Where(p => p.Kind == DecorKind.Papers))
+            float Weight(DecorPiece p, Vector3 eye) => Mathf.Clamp(12f / Mathf.Max(1f, Vector3.Distance(p.At.ToUnity(), eye)), 0.3f, 2f) *
+                (p.Kind == DecorKind.Wreck ? 3f : p.Kind == DecorKind.Body || p.Kind == DecorKind.PoliceTape || p.Kind == DecorKind.Warning ? 2f : p.Kind == DecorKind.Luggage ? 1.5f : p.Kind == DecorKind.BoardedWindow ? 0.8f : 0.6f);
+            foreach (DecorPiece from in traces.Where(p => !OnHouse(p) && p.Kind != DecorKind.Wreck))
             {
-                FindUprights(gc, from.At.ToUnity(), 45);
+                FindUprights(gc, from.At.ToUnity(), 40);
                 Vector3 eye = Ground(gc, from.At.ToUnity()) + Vector3.up * 1.7f;
                 if (Physics.CheckSphere(eye, 0.5f, ViewMask, QueryTriggerInteraction.Ignore) || AmongUprights(eye, 0.8f)) continue;
-                List<DecorPiece> about = traces.Where(p => Vec3.DistanceXZ(p.At, from.At) > 5 && Vec3.DistanceXZ(p.At, from.At) < 40 && Sees(eye, Spot(p))).ToList();
+                List<DecorPiece> about = traces.Where(p => Vec3.DistanceXZ(p.At, from.At) > 4 && Vec3.DistanceXZ(p.At, from.At) < 34 && Sees(eye, Spot(p))).ToList();
+                float best = 0;
+                Vector3 way = Vector3.forward;
                 foreach (DecorPiece to in about)
                 {
                     Vector3 ahead = Flat(Spot(to) - eye);
-                    float worth = about.Where(p => Vector3.Angle(ahead, Flat(Spot(p) - eye)) < 38).GroupBy(p => p.Kind).Sum(g => 1f + 0.35f * g.Count()) + 5f * Openness(eye, eye + ahead, 55);
-                    views.Add((worth, eye, eye + ahead.normalized * 14f - Vector3.up * 1.1f));
+                    float worth = about.Where(p => Vector3.Angle(ahead, Flat(Spot(p) - eye)) < 36).GroupBy(p => p.Kind).Sum(g => g.Select(p => Weight(p, eye)).OrderByDescending(x => x).Take(4).Sum());
+                    if (worth <= best) continue;
+                    best = worth;
+                    way = ahead.normalized;
                 }
+                if (best > 0) views.Add((best * (0.3f + Openness(eye, eye + way * 10f, 55)), eye, eye + way * 12f - Vector3.up * 1.2f));
             }
             foreach (var view in views.OrderByDescending(v => v.Worth))
             {
@@ -262,7 +292,7 @@ namespace Afterfall.Presentation
             foreach ((string name, DecorKind kind) in new[] { ("crash", DecorKind.Wreck), ("boarded_row", DecorKind.BoardedWindow), ("flight", DecorKind.Luggage), ("looting", DecorKind.BrokenGlass), ("cordon", DecorKind.Body) })
             {
                 List<DecorPiece> About(DecorPiece p) => traces.Where(o => Vec3.DistanceXZ(o.At, p.At) < 9).ToList();
-                var ranked = traces.Where(p => p.Kind == kind).OrderByDescending(p => About(p).Count(o => o.Kind == kind) * 2 + About(p).Count).Take(6).ToList();
+                var ranked = traces.Where(p => p.Kind == kind).OrderByDescending(p => About(p).Count(o => o.Kind == kind) * 2 + About(p).Count(o => kind == DecorKind.BoardedWindow || o.Kind != DecorKind.BoardedWindow)).Take(8).ToList();
                 float most = -1;
                 Vector3 best = Vector3.zero, at = Vector3.zero;
                 foreach (DecorPiece p in ranked)
@@ -307,6 +337,30 @@ namespace Afterfall.Presentation
                 yield return Seconds(1.2f);
                 yield return Capture("outbreak_weeks_later" + (view.Eye == stood[0] ? "" : "_2"));
             }
+        }
+
+        // Whole again and with steady nerves, but still able to catch what the infected carry, as the people around are.
+        private static void Unhurt(GameController gc)
+        {
+            PlayerState p = gc.Session.Player;
+            gc.Session.World.Settings.Nerves = false;
+            p.Condition = null;
+            p.Vitals.ResetForRespawn();
+            p.Vitals.Wounds.Clear();
+        }
+
+        // Everybody within a few metres, for the report: who they are and what they do.
+        private static string Around(GameController gc, Vec3 at)
+        {
+            GameSession s = gc.Session;
+            var found = new List<string>();
+            foreach (StreetPerson p in s.Traffic.People)
+                if (Vec3.DistanceXZ(p.At, at) < 6) found.Add($"{(p.IsDriver ? "driver" : "walker")} {p.Look} {p.Mood}");
+            foreach (ColonistState c in s.World.Colonists.Values)
+                if (Vec3.DistanceXZ(c.Position, at) < 6) found.Add($"{c.Name} ({c.SeedKey}) {c.Activity} {c.Status}");
+            foreach (ZombieState z in s.World.Zombies.Values)
+                if (Vec3.DistanceXZ(z.Position, at) < 6) found.Add($"infected {z.Look} {z.Mode} {gc.Sync.ZombieViewOf(z.Id)?.Rig.ModelName}");
+            return "within 6 m: " + string.Join("; ", found);
         }
 
         // Waits for something in the street, keeping the survivor who watches it alive.

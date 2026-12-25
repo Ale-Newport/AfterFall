@@ -8,17 +8,18 @@ namespace Afterfall.Presentation
     {
         /// <summary>
         /// Adds what the fall left in a chunk's streets to its trim meshes: no draw calls, materials or colliders of its
-        /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world.
+        /// own (worker thread). Burnt-out cars are not among it, they are salvage nodes of the world; the soot and what broke
+        /// off them are.
         /// </summary>
         internal static void Aftermath(Kit kit, List<DecorPiece> pieces, Vector3 origin)
         {
             foreach (DecorPiece p in pieces)
             {
-                if (p.Kind == DecorKind.Wreck) continue;
                 kit.Matrix = Matrix4x4.TRS(new Vector3(p.At.X, p.At.Y, p.At.Z) - origin, Quaternion.Euler(0f, p.Yaw, 0f), Vector3.one);
                 Kit.Cell cell = kit.StreetCell;
                 switch (p.Kind)
                 {
+                    case DecorKind.Wreck: CrashSite(cell.Close, p.Seed); break;
                     case DecorKind.Papers: Papers(cell.Close, p.Seed, p.Drift); break;
                     case DecorKind.PoliceTape: PoliceTape(cell, p.Seed); break;
                     case DecorKind.Luggage: Luggage(cell.Close, p.Seed); break;
@@ -37,11 +38,11 @@ namespace Afterfall.Presentation
         // (0.4 m back), where some of them stand.
         private static void Papers(MeshBuilder m, int seed, bool drift)
         {
-            int n = drift ? 17 : 9;
+            int n = drift ? 17 : 13;
             for (int i = 0; i < n; i++)
             {
                 float turn = Hash(seed, i) * 360f, across = Hash(seed, i + 40), kind = Hash(seed, i + 100);
-                float x = (Hash(seed, i + 20) - 0.5f) * (drift ? 1.7f : 1.9f), z = drift ? -0.32f + 0.75f * across * across * across : (across - 0.5f) * 1.5f;
+                float x = (Hash(seed, i + 20) - 0.5f) * (drift ? 1.7f : 2.8f), z = drift ? -0.32f + 0.75f * across * across * across : (across - 0.5f) * 1.7f;
                 float lift = 0.03f + 0.004f * i, curl = 0.015f + 0.05f * Hash(seed, i + 60), w = 0.105f, l = 0.15f;
                 float shade = 0.42f + 0.3f * Hash(seed, i + 80);
                 if (kind < 0.3f)
@@ -186,25 +187,67 @@ namespace Afterfall.Presentation
             }
         }
 
-        // A hole where the pane was, and the pane on the pavement.
+        // A ragged hole where the pane was, cracks running out from it, and the pane on the pavement.
         private static void BrokenGlass(MeshBuilder m, int seed)
         {
-            m.Color = new Color(0.006f, 0.007f, 0.008f);
-            var hub = new Vector3((Hash(seed, 0) - 0.5f) * 0.4f, 1.75f, 0.125f);
-            const int points = 9;
-            Vector3 Rim(int i)
+            var hub = new Vector3((Hash(seed, 0) - 0.5f) * 0.3f, 1.72f + (Hash(seed, 20) - 0.5f) * 0.2f, 0.125f);
+            const int points = 16;
+            Vector3 Rim(int i, float more = 0f)
             {
-                float a = -i * 2f * Mathf.PI / points, r = (i & 1) == 0 ? 1f : 0.55f + 0.25f * Hash(seed, i % points + 1);
-                return new Vector3(Mathf.Clamp(hub.x + Mathf.Cos(a) * 0.72f * r, -0.76f, 0.76f), hub.y + Mathf.Sin(a) * 0.62f * r, hub.z);
+                i %= points;
+                float a = -(i + 0.5f * (Hash(seed, i + 130) - 0.5f)) * 2f * Mathf.PI / points, r = 0.5f + 0.5f * Hash(seed, i + 1) + more;
+                return new Vector3(Mathf.Clamp(hub.x + Mathf.Cos(a) * 0.78f * r, -0.8f, 0.8f), Mathf.Clamp(hub.y + Mathf.Sin(a) * 0.68f * r, 1.02f, 2.46f), hub.z);
             }
+            m.Color = new Color(0.006f, 0.007f, 0.008f);
             for (int i = 0; i < points; i++) m.Tri(hub, Rim(i + 1), Rim(i));
-            for (int i = 0; i < 14; i++)
+            m.Color = new Color(0.3f, 0.34f, 0.34f);
+            for (int i = 0; i < points; i += 2)
             {
-                float shade = 0.22f + 0.4f * Hash(seed, i + 30), size = 0.05f + 0.12f * Hash(seed, i + 50), turn = Hash(seed, i + 70) * 360f;
+                Vector3 from = Rim(i), to = Rim(i, 0.25f + 0.4f * Hash(seed, i + 150)), aside = new Vector3(-(to - from).y, (to - from).x, 0f).normalized * 0.011f;
+                m.Tri(from + aside, to, from - aside);
+                m.Tri(from - aside, to, from + aside);
+            }
+            Shards(m, seed, 20, 1.9f, 0.25f, 1.2f);
+        }
+
+        // Splinters on the ground: a strip as wide as it says, from one line in front of the wall to another.
+        private static void Shards(MeshBuilder m, int seed, int n, float width, float from, float to)
+        {
+            for (int i = 0; i < n; i++)
+            {
+                float shade = 0.22f + 0.4f * Hash(seed, i + 30), size = 0.04f + 0.12f * Hash(seed, i + 50), turn = Hash(seed, i + 70) * 360f;
                 m.Color = new Color(shade * 0.85f, shade, shade);
-                var at = new Vector3((Hash(seed, i + 90) - 0.5f) * 1.9f, 0.03f, 0.25f + 0.95f * Hash(seed, i + 110));
+                var at = new Vector3((Hash(seed, i + 90) - 0.5f) * width, 0.03f, from + (to - from) * Hash(seed, i + 110));
                 m.Tri(at + Turn(turn, 0f, 0f, size), at + Turn(turn, size * 0.7f, 0.01f, -size * 0.5f), at + Turn(turn, -size * 0.6f, 0f, -size * 0.4f));
             }
+        }
+
+        // Round a burnt-out car, along its length: soot, glass, and what fell off it.
+        private static void CrashSite(MeshBuilder m, int seed)
+        {
+            const int points = 18;
+            Vector3 Rim(int i, float share, float up)
+            {
+                float a = -(i % points) * 2f * Mathf.PI / points, r = share * (0.8f + 0.2f * Hash(seed, i % points + 1));
+                return new Vector3(Mathf.Cos(a) * 1.4f * r, up, Mathf.Sin(a) * 2.9f * r);
+            }
+            for (int i = 0; i < points; i++)
+            {
+                m.Color = new Color(0.075f, 0.07f, 0.063f);
+                m.Quad(Rim(i, 0.78f, 0.022f), Rim(i, 1f, 0.018f), Rim(i + 1, 1f, 0.018f), Rim(i + 1, 0.78f, 0.022f));
+                m.Color = new Color(0.02f, 0.019f, 0.018f);
+                m.Tri(new Vector3(0f, 0.024f, 0f), Rim(i, 0.8f, 0.024f), Rim(i + 1, 0.8f, 0.024f));
+            }
+            Shards(m, seed, 26, 2.5f, -2.8f, 2.8f);
+            float end = Hash(seed, 140) < 0.5f ? -1f : 1f;
+            m.Color = new Color(0.11f, 0.05f, 0.028f);
+            m.Box(new Vector3(0.15f, 0.07f, end * 2.62f), new Vector3(1.5f, 0.1f, 0.09f), Quaternion.Euler(6f, (Hash(seed, 141) - 0.5f) * 46f, 4f));
+            // A wheel, burnt down to the rim.
+            var hub = new Vector3((Hash(seed, 142) - 0.5f) * 1.5f, 0f, -end * (2.45f + 0.2f * Hash(seed, 143)));
+            m.Color = new Color(0.016f, 0.016f, 0.016f);
+            m.Cylinder(hub, hub + new Vector3(0.03f, 0.17f, 0f), 0.31f, 0.3f, 12);
+            m.Color = new Color(0.13f, 0.07f, 0.045f);
+            m.Cylinder(hub + Vector3.up * 0.15f, hub + new Vector3(0.03f, 0.185f, 0f), 0.18f, 0.16f, 10);
         }
 
         private static void SheetedBody(MeshBuilder m, int seed)

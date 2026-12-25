@@ -33,19 +33,22 @@ namespace Afterfall.Presentation
 
             SkipTo(gc, 12.5);
             RemoveZombies(gc);
+            Unhurt(gc);
             StandAndLook(gc, here.ToUnity(), down);
+            // They come with the streets around, a moment after the survivor.
+            yield return Until(() => Named().Count > 6, 40);
             int everyone = Named().Count + traffic.Nearby.Count(d => d.HasPedestrian && Vec3.DistanceXZ(d.A, heart) < 60);
             yield return Until(() => Out() >= everyone - 1, 60);
             int before = Out(), cars = traffic.NearbyCars.Count(c => c.OnDuty);
             Check(before > 4, $"{before} of {everyone} people are out on the avenue, {cars} cars about, no outbreak ({s.World.Settings.Outbreak})");
 
-            var brain = gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>();
-            brain.enabled = false;
+            Film(gc, true);
             Vector3 mid = heart.ToUnity() + Vector3.up;
             List<Vector3> heads = traffic.Nearby.Where(d => d.OnStreet && Vec3.DistanceXZ(d.Position, heart) < 45).Select(d => d.Position).Concat(Named().Select(c => c.Position))
                 .Select(p => p.ToUnity() + Vector3.up * 1.3f).ToList();
-            Vector3 eye = EyeFor(gc, mid, heads, 21, 2.6f, NorthbridgeJunction.Heading(3), 55, out _);
-            PlaceCamera(gc, eye, mid, 55);
+            GroupIn(heads, 14, out Vector3 among);
+            Vec3 at = Vector3.Lerp(mid, among, 0.6f).ToSim(), eye = EyeFor(gc, at.ToUnity(), heads, 15, 2.2f, NorthbridgeJunction.Heading(3), 55, out _).ToSim();
+            PlaceCamera(gc, eye, at, 55);
             yield return Seconds(1f);
             yield return Capture("horde_people_before");
 
@@ -69,7 +72,11 @@ namespace Afterfall.Presentation
                 yield return null;
             }
             Check(Running() >= 3, $"{Running()} people run {s.Now - came:0.0} s after {crowd.Count} infected came round the bend");
+            List<Vector3> group = GroupIn(traffic.People.Where(p => p.Mood == StreetMood.Flee).Select(p => p.At).Concat(Named().Where(c => c.HasMoveTarget && Afraid(c)).Select(c => c.Position))
+                .Where(p => Vec3.DistanceXZ(p, heart) < 50).Select(p => p.ToUnity() + Vector3.up * 1.2f).ToList(), 12, out among);
+            if (group.Count > 0) PlaceCamera(gc, EyeFor(gc, among, group, 9, 1.8f, NorthbridgeJunction.Heading(3), 55, out _), among, 55);
             yield return Capture("horde_people_running");
+            PlaceCamera(gc, eye, at, 55);
             yield return MeasureFrames("the avenue, people running from thirty infected", 6, () => Chase(gc, crowd));
             yield return Capture("horde_people_gone");
             end = Time.realtimeSinceStartup + P(20f);
@@ -78,7 +85,7 @@ namespace Afterfall.Presentation
                 Chase(gc, crowd);
                 yield return null;
             }
-            bool Beside(Vec3 at) => crowd.Any(z => !z.IsDead && Vec3.DistanceXZ(z.Position, at) < StreetTraffic.NoticeRadius);
+            bool Beside(Vec3 p) => crowd.Any(z => !z.IsDead && Vec3.DistanceXZ(z.Position, p) < StreetTraffic.NoticeRadius);
             int standing = traffic.Nearby.Count(d => d.OnStreet && Beside(d.Position)) + Named().Count(c => !Afraid(c) && Beside(c.Position));
             Check(standing == 0, $"Nobody stands calmly beside the infected ({standing}); {Named().Count(c => streets.Hidden.Contains(c.Id.Value))} of {Named().Count} with names are behind a door, " +
                 $"{streets.Lying.Count} caught, {traffic.People.Count(p => p.Mood == StreetMood.Shelter)} walkers inside, {traffic.People.Count(p => p.Mood == StreetMood.Down)} down");
@@ -86,7 +93,7 @@ namespace Afterfall.Presentation
             foreach (string line in told.Where(t => t.Contains("infected have caught"))) Line("The survivor is told: " + line);
 
             // Somebody behind a door, with the infected in the street.
-            brain.enabled = true;
+            Film(gc, false);
             ColonistState hidden = Named().Where(c => streets.Hidden.Contains(c.Id.Value)).OrderBy(c => Vec3.DistanceXZ(c.Position, heart)).FirstOrDefault();
             if (hidden != null)
             {
@@ -106,11 +113,11 @@ namespace Afterfall.Presentation
             float quiet = Time.realtimeSinceStartup;
             yield return Until(() => Out() >= Mathf.Max(3, before * 2 / 3), 100);
             Check(Out() >= Mathf.Max(3, before * 2 / 3), $"{Out()} of {before} are back {Time.realtimeSinceStartup - quiet:0} s after the last infected went");
-            brain.enabled = false;
-            PlaceCamera(gc, eye, mid, 55);
+            Film(gc, true);
+            PlaceCamera(gc, eye, at, 55);
             yield return Seconds(0.5f);
             yield return Capture("horde_people_back");
-            brain.enabled = true;
+            Film(gc, false);
         }
     }
 }

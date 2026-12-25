@@ -183,7 +183,39 @@ namespace Afterfall.Presentation
             return position;
         }
 
-        /// <summary>Hangs the camera itself somewhere, for pictures the survivor is not in; the camera's own brain must be off.</summary>
+        /// <summary>
+        /// The largest group among some points: those within <paramref name="reach"/> of the one with the most neighbours, and
+        /// their middle.
+        /// </summary>
+        private static List<Vector3> GroupIn(List<Vector3> points, float reach, out Vector3 middle)
+        {
+            var best = new List<Vector3>();
+            foreach (Vector3 p in points)
+            {
+                List<Vector3> near = points.FindAll(o => Vector3.Distance(o, p) < reach);
+                if (near.Count > best.Count) best = near;
+            }
+            middle = Vector3.zero;
+            foreach (Vector3 p in best) middle += p / best.Count;
+            return best;
+        }
+
+        /// <summary>
+        /// Takes the camera off the survivor's shoulder and the instruments off the screen, for pictures of the world itself; and
+        /// puts them back.
+        /// </summary>
+        private static void Film(GameController gc, bool on)
+        {
+            gc.CameraRig.Camera.GetComponent<Unity.Cinemachine.CinemachineBrain>().enabled = !on;
+            gc.Ui.Hud.Root.visible = !on;
+        }
+
+        /// <summary>
+        /// Hangs the camera somewhere in the world while <see cref="Film"/> is on. The places are the world's own: the scene's
+        /// origin moves with the survivor.
+        /// </summary>
+        private static void PlaceCamera(GameController gc, Vec3 eye, Vec3 at, float fov) => PlaceCamera(gc, eye.ToUnity(), at.ToUnity(), fov);
+
         private static void PlaceCamera(GameController gc, Vector3 eye, Vector3 at, float fov)
         {
             Camera camera = gc.CameraRig.Camera;

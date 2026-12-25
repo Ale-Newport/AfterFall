@@ -236,8 +236,8 @@ namespace Afterfall.Domain.Outbreak
                 float turn = rng.Range(-14f, 14f);
                 if (!street.Free(_basin, at, lie)) continue;
                 piece.At = new Vec3(at.X, _basin.CoarseHeight(at.X, at.Z), at.Z);
-                // Along the street, more or less; tape faces it, and a drift lies along its wall.
-                piece.Yaw = tape || piece.Drift ? front.Yaw + (lie.Across ? 90 : 0) : front.Yaw + 90 + (wreck ? turn : turn * 6);
+                // Along the street, more or less; tape faces it, a drift lies along its wall, and loose papers down the pavement.
+                piece.Yaw = tape || piece.Drift ? front.Yaw + (lie.Across ? 90 : 0) : piece.Kind == DecorKind.Papers ? front.Yaw + turn : front.Yaw + 90 + (wreck ? turn : turn * 6);
                 return true;
             }
             return false;
