@@ -135,7 +135,7 @@ namespace Afterfall.Presentation.UI
     }
 
     /// <summary>Backpack, item details and crafting.</summary>
-    public sealed class InventoryWindow : WindowBase
+    public sealed partial class InventoryWindow : WindowBase
     {
         private readonly ItemSlot[] _slots;
         private readonly Label _weight, _detailTitle, _detailText;
@@ -174,6 +174,7 @@ namespace Afterfall.Presentation.UI
             // What is worn: click one to take it off (right-click clothing in the backpack to put it on).
             _wornInfo = left.Put(UiKit.Text("", "muted"));
             _wornList = left.Put(UiKit.Div("row", "wrap-row"));
+            BuildCondition(left);
             _woundsInfo = left.Put(UiKit.Text("", "wrap"));
             _lockInfo = left.Put(UiKit.Text("", "wrap"));
             _lockRow = left.Put(UiKit.Div("row", "wrap-row"));
@@ -315,6 +316,7 @@ namespace Afterfall.Presentation.UI
             bool needs = Gc.Session.World.Settings.HasDistrictLinks();
             if (needs) _woundsInfo.text += (wounds.Count > 0 ? "\n" : "") + $"Hygiene {vitals.Hygiene:0}% · Bladder {vitals.Bladder:0}%";
             UiKit.Show(_woundsInfo, wounds.Count > 0 || needs);
+            RefreshCondition();
             RefreshLock(items);
         }
 
@@ -730,6 +732,8 @@ namespace Afterfall.Presentation.UI
             if (outdoors.Length > 0) lines.Add(outdoors);
             string firstAid = WoundRules.Explain(d);
             if (firstAid.Length > 0) lines.Add(firstAid);
+            string remedy = RemedyLine(d);
+            if (remedy.Length > 0) lines.Add(remedy);
             _detailText.text = string.Join("\n", lines);
             string bagKey = BagKey(inv, st, items) + GearKey(inv, st, d, items) + FarmKey(d) + SharpenKey(inv, _selected, d) + WoundKey(d) + LockKey(d, _selected);
             if (_detailActions.childCount == 0 || (string)_detailActions.userData != st.ItemId + _selected + bagKey)
@@ -738,6 +742,7 @@ namespace Afterfall.Presentation.UI
                 _detailActions.userData = st.ItemId + _selected + bagKey;
                 int slot = _selected;
                 if ((d.Consumable != null || d.Tool != null) && d.Wear == null) _detailActions.Add(UiKit.Btn(d.Consumable != null ? "Use" : "Equip", () => Report(Gc.UseItem(slot)), "btn--small"));
+                if (d.Consumable == null && Gc.Session.IsPastime(d)) _detailActions.Add(UiKit.Btn(Remedies.IsSmoke(d.Id) ? "Smoke" : "Play", () => Report(Gc.UseItem(slot)), "btn--small"));
                 if (d.Food != null) _detailActions.Add(UiKit.Btn("Eat", () => Report(Gc.UseItem(slot)), "btn--small"));
                 if (d.Fluid != null && d.Food == null) _detailActions.Add(UiKit.Btn("Drink", () => Report(Gc.UseItem(slot)), "btn--small"));
                 if (d.Readable != null) _detailActions.Add(UiKit.Btn("Read", () => Report(Gc.Session.Read(slot)), "btn--small"));

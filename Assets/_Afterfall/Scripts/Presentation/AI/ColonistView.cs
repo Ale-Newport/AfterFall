@@ -8,7 +8,7 @@ using EntityId = Afterfall.Core.EntityId;
 namespace Afterfall.Presentation
 {
     /// <summary>Physical body of a survivor/colonist: NavMesh movement, rig animation, talk interaction.</summary>
-    public sealed class ColonistView : EntityView, IInteractable
+    public sealed partial class ColonistView : EntityView, IInteractable
     {
         public NavMeshAgent Agent;
         public HumanoidRig Rig;

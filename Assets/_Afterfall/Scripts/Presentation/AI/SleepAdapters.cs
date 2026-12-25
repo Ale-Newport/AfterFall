@@ -1,0 +1,269 @@
+using System.Collections.Generic;
+using Afterfall.Core;
+using Afterfall.Domain.AI;
+using Afterfall.Domain.Animals;
+using Afterfall.Domain.Colony;
+using UnityEngine;
+using UnityEngine.AI;
+using EntityId = Afterfall.Core.EntityId;
+
+namespace Afterfall.Presentation
+{
+    /// <summary>
+    /// Routes over the NavMesh walked in simulated time. While the survivor sleeps the clock runs far faster than any
+    /// NavMeshAgent could follow, so bodies are put away and everyone walks the same paths by arithmetic instead: walls,
+    /// closed doors and stairs count as ever. Positions are kept in world coordinates, clear of the floating origin.
+    /// </summary>
+    internal sealed class SleepRoutes
+    {
+        public enum Walk
+        {
+            /// <summary>No NavMesh there: the caller moves in a straight line, as bodiless ones always do.</summary>
+            NoMesh,
+            Underway,
+            Arrived,
+
+            /// <summary>At the end of a route that stops short of the goal: a wall or a closed door is in the way.</summary>
+            Blocked
+        }
+
+        private sealed class Route
+        {
+            public readonly List<Vec3> Corners = new List<Vec3>();
+            public Vec3 Goal;
+            public int Next;
+            public bool OnMesh, Partial;
+            public double PlanAgainAt;
+            public float Stood;
+        }
+
+        /// <summary>Goals that moved less than this keep their route (m).</summary>
+        private const float SameGoal = 0.8f;
+
+        private readonly Dictionary<EntityId, Route> _routes = new Dictionary<EntityId, Route>();
+        private readonly NavMeshPath _path = new NavMeshPath();
+        private readonly Vector3[] _corners = new Vector3[96];
+
+        public void Clear() => _routes.Clear();
+
+        public void Forget(EntityId id) => _routes.Remove(id);
+
+        /// <summary>Simulated seconds someone has stood at the end of a route that does not reach.</summary>
+        public float Stood(EntityId id) => _routes.TryGetValue(id, out Route r) && r.Partial ? r.Stood : 0f;
+
+        public Walk Last(EntityId id, Vec3 at, float arrive)
+        {
+            if (!_routes.TryGetValue(id, out Route r)) return Walk.Arrived;
+            if (!r.OnMesh) return Walk.NoMesh;
+            if (r.Next < r.Corners.Count) return Walk.Underway;
+            return r.Partial && Vec3.DistanceXZ(at, r.Goal) > arrive ? Walk.Blocked : Walk.Arrived;
+        }
+
+        /// <summary>One step of <paramref name="speed"/> × <paramref name="dt"/> along the way to the goal.</summary>
+        public Walk Step(EntityId id, ref Vec3 at, ref float yaw, Vec3 goal, float speed, float arrive, float dt, double now)
+        {
+            if (!_routes.TryGetValue(id, out Route r)) _routes[id] = r = new Route { PlanAgainAt = -1 };
+            bool moved = Vec3.Distance(goal, r.Goal) > SameGoal;
+            if (r.PlanAgainAt < 0 || moved || ((r.Partial || !r.OnMesh) && now >= r.PlanAgainAt)) Plan(r, at, goal, now, moved);
+            if (!r.OnMesh) return Walk.NoMesh;
+            float left = speed * dt;
+            while (left > 0f && r.Next < r.Corners.Count)
+            {
+                Vec3 to = r.Corners[r.Next] - at;
+                float d = to.Magnitude;
+                if (d > 0.01f) yaw = (float)(System.Math.Atan2(to.X, to.Z) * 180.0 / System.Math.PI);
+                if (d > left)
+                {
+                    at = at + to * (left / d);
+                    left = 0f;
+                }
+                else
+                {
+                    at = r.Corners[r.Next++];
+                    left -= d;
+                }
+                if (!r.Partial && Vec3.Distance(at, r.Goal) <= arrive) return Walk.Arrived;
+            }
+            if (r.Next < r.Corners.Count) return Walk.Underway;
+            if (!r.Partial || Vec3.DistanceXZ(at, goal) <= arrive) return Walk.Arrived;
+            r.Stood += dt;
+            return Walk.Blocked;
+        }
+
+        private void Plan(Route r, Vec3 at, Vec3 goal, double now, bool newGoal)
+        {
+            r.Goal = goal;
+            r.Corners.Clear();
+            r.Next = 0;
+            r.OnMesh = false;
+            r.Partial = false;
+            if (newGoal) r.Stood = 0f;
+            r.PlanAgainAt = now + 3.0;
+            if (!NavMesh.SamplePosition(at.ToUnity(), out NavMeshHit from, 2.5f, NavMesh.AllAreas)) return;
+            Vector3 end = goal.ToUnity();
+            if (NavMesh.SamplePosition(end, out NavMeshHit to, 2.5f, NavMesh.AllAreas)) end = to.position;
+            if (!NavMesh.CalculatePath(from.position, end, NavMesh.AllAreas, _path) || _path.status == NavMeshPathStatus.PathInvalid) return;
+            int n = _path.GetCornersNonAlloc(_corners);
+            for (int i = 0; i < n; i++) r.Corners.Add(_corners[i].ToSim());
+            r.OnMesh = n > 0;
+            r.Partial = _path.status == NavMeshPathStatus.PathPartial || n == _corners.Length;
+        }
+    }
+
+    /// <summary>The infected while the survivor sleeps: sight is the same linecast, movement follows <see cref="SleepRoutes"/>.</summary>
+    internal sealed class SleepZombieAdapter : IZombieWorldAdapter
+    {
+        private const float Arrive = 1.5f;
+
+        private readonly GameController _gc;
+        private readonly SleepRoutes _routes;
+        private readonly DirectZombieAdapter _straight = new DirectZombieAdapter();
+
+        public SleepZombieAdapter(GameController gc, SleepRoutes routes)
+        {
+            _gc = gc;
+            _routes = routes;
+            _straight.IsBlocked = p => gc.Session.Zombies.IsInsideBlocker(p, 0.35f);
+        }
+
+        public bool HasLineOfSight(ZombieState zombie, Vec3 target)
+        {
+            if (Vec3.DistanceXZ(zombie.Position, target) > WorldSync.ZombieViewRadius) return false;
+            // The sleeper lies low; everyone else is on their feet.
+            float height = Vec3.Distance(target, _gc.Session.Player.Position) < 0.5f && !_gc.Session.Player.InVehicle ? 0.6f : 1.3f;
+            return !Physics.Linecast(zombie.Position.ToUnity() + Vector3.up * 1.6f, target.ToUnity() + Vector3.up * height, Layers.SolidMask, QueryTriggerInteraction.Ignore);
+        }
+
+        public ZombieNavStatus GetNavStatus(ZombieState zombie)
+        {
+            SleepRoutes.Walk w = _routes.Last(zombie.Id, zombie.Position, Arrive);
+            // A route that stops short is not the goal: the stall turns into a breach, as with a body.
+            return w == SleepRoutes.Walk.NoMesh ? _straight.GetNavStatus(zombie) : new ZombieNavStatus { ReachedDestination = w == SleepRoutes.Walk.Arrived };
+        }
+
+        public void Apply(ZombieState zombie, ZombieArchetype archetype, ZombieDecision decision, float dt)
+        {
+            if (decision.Move)
+            {
+                Vec3 at = zombie.Position;
+                float yaw = zombie.Yaw;
+                if (_routes.Step(zombie.Id, ref at, ref yaw, decision.Destination, decision.Speed, Arrive, dt, _gc.Session.Now) == SleepRoutes.Walk.NoMesh)
+                {
+                    _straight.Apply(zombie, archetype, decision, dt);
+                    Vec3 p = zombie.Position;
+                    p.Y = _gc.Session.World.Layout.HeightAt(p.X, p.Z);
+                    zombie.Position = p;
+                    return;
+                }
+                zombie.Position = at;
+                zombie.Yaw = yaw;
+            }
+            if (!decision.FaceTarget) return;
+            Vec3 to = decision.FacePosition - zombie.Position;
+            zombie.Yaw = (float)(System.Math.Atan2(to.X, to.Z) * 180.0 / System.Math.PI);
+        }
+    }
+
+    /// <summary>Colonists while the survivor sleeps: they work through the night, open doors on their way, and report what they cannot reach.</summary>
+    internal sealed class SleepColonistMovement : IColonistMovement
+    {
+        /// <summary>Doors take a few frames to open the way, and a frame is seconds here: patience in simulated seconds.</summary>
+        private const float Patience = 25f;
+
+        private readonly GameController _gc;
+        private readonly SleepRoutes _routes;
+        private readonly DirectColonistMovement _straight = new DirectColonistMovement();
+
+        public SleepColonistMovement(GameController gc, SleepRoutes routes)
+        {
+            _gc = gc;
+            _routes = routes;
+            _straight.GroundHeight = p => gc.Session.World.Layout.HeightAt(p.X, p.Z);
+        }
+
+        public bool Step(ColonistState c, float speed, float arriveDistance, float dt)
+        {
+            if (Vec3.DistanceXZ(c.Position, c.MoveTarget) <= arriveDistance) return true;
+            Vec3 at = c.Position;
+            float yaw = c.Yaw;
+            SleepRoutes.Walk w = _routes.Step(c.Id, ref at, ref yaw, c.MoveTarget, speed, arriveDistance, dt, _gc.Session.Now);
+            if (w == SleepRoutes.Walk.NoMesh) return _straight.Step(c, speed, arriveDistance, dt);
+            c.Position = at;
+            c.Yaw = yaw;
+            if (w == SleepRoutes.Walk.Blocked) _gc.Doors?.TryOpenNear(c);
+            // A target inside a crate or machine can only be approached to its edge.
+            return w != SleepRoutes.Walk.Underway && Vec3.DistanceXZ(at, c.MoveTarget) <= arriveDistance + 1.5f;
+        }
+
+        public bool CannotReach(ColonistState c) => _routes.Stood(c.Id) > Patience;
+
+        public bool CanWalk(ColonistState c) => NavMesh.SamplePosition(c.Position.ToUnity(), out _, 1f, NavMesh.AllAreas);
+    }
+
+    /// <summary>Livestock while the survivor sleeps.</summary>
+    internal sealed class SleepAnimalMovement : IAnimalMovement
+    {
+        private readonly GameController _gc;
+        private readonly SleepRoutes _routes;
+        private readonly DirectAnimalMovement _straight = new DirectAnimalMovement();
+
+        public SleepAnimalMovement(GameController gc, SleepRoutes routes)
+        {
+            _gc = gc;
+            _routes = routes;
+            _straight.GroundHeight = p => gc.Session.World.Layout.HeightAt(p.X, p.Z);
+        }
+
+        public bool Step(AnimalState a, float speed, float arriveDistance, float dt)
+        {
+            if (Vec3.DistanceXZ(a.Position, a.MoveTarget) <= arriveDistance) return true;
+            Vec3 at = a.Position;
+            float yaw = a.Yaw;
+            SleepRoutes.Walk w = _routes.Step(a.Id, ref at, ref yaw, a.MoveTarget, speed, arriveDistance, dt, _gc.Session.Now);
+            if (w == SleepRoutes.Walk.NoMesh) return _straight.Step(a, speed, arriveDistance, dt);
+            a.Position = at;
+            a.Yaw = yaw;
+            // A spot it cannot reach counts as reached at the end of its way.
+            return w != SleepRoutes.Walk.Underway;
+        }
+    }
+
+    public sealed partial class ZombieView
+    {
+        /// <summary>Puts the body where the simulation has it, after a sleep; the agent finds the NavMesh again by itself.</summary>
+        internal void PlaceAt(ZombieState s)
+        {
+            if (Agent != null) Agent.enabled = false;
+            LastDestination = new Vector3(float.NaN, 0f, 0f);
+            transform.SetPositionAndRotation(s.Position.ToUnity(), Quaternion.Euler(0f, s.Yaw, 0f));
+            _lastPos = transform.position;
+            _speed = 0f;
+        }
+    }
+
+    public sealed partial class ColonistView
+    {
+        /// <summary>Puts the body where the simulation has it, after a sleep; the agent finds the NavMesh again by itself.</summary>
+        internal void PlaceAt(ColonistState s)
+        {
+            if (Agent != null) Agent.enabled = false;
+            LastDestination = new Vector3(float.NaN, 0f, 0f);
+            transform.SetPositionAndRotation(s.Position.ToUnity(), Quaternion.Euler(0f, s.Yaw, 0f));
+            _lastPos = transform.position;
+            _speed = 0f;
+        }
+    }
+
+    public sealed partial class AnimalView
+    {
+        /// <summary>Puts the body where the simulation has it, after a sleep; the agent finds the NavMesh again by itself.</summary>
+        internal void PlaceAt(AnimalState s)
+        {
+            if (Agent != null) Agent.enabled = false;
+            LastDestination = new Vector3(float.NaN, 0f, 0f);
+            transform.SetPositionAndRotation(s.Position.ToUnity(), Quaternion.Euler(0f, s.Yaw, 0f));
+            _lastPos = transform.position;
+            _speed = 0f;
+        }
+    }
+}

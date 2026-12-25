@@ -181,6 +181,14 @@
 .hud-craft { position: absolute; right: 18px; bottom: 300px; width: 280px; }
 .hud-placement { position: absolute; left: 50%; bottom: 100px; width: 520px; margin-left: -260px; }
 .hud-warning { position: absolute; left: 18px; top: 14px; width: 420px; }
+.hud-conditions { position: absolute; left: 338px; bottom: 18px; height: 252px; flex-direction: column-reverse; flex-wrap: wrap; align-items: flex-start; }
+.hud-condition-row { height: 42px; align-items: center; margin-right: 6px; }
+.hud-condition { width: 38px; height: 38px; border-radius: 7px; border-width: 1px; border-color: rgba(0, 0, 0, 0.6); align-items: center; justify-content: center; }
+.hud-condition-name { margin-left: 6px; font-size: 15px; -unity-font-style: bold; color: rgb(246, 238, 218); text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.95); }
+/* A state of the survivor by name, in the inventory. */
+.feeling { font-size: 14px; border-radius: 4px; padding: 2px 7px; margin: 2px 5px 2px 0; }
+.sleep { background-color: rgb(5, 6, 9); align-items: center; justify-content: center; }
+.sleep-clock { font-size: 74px; -unity-font-style: bold; color: rgb(196, 204, 224); }
 
 .toasts { position: absolute; right: 18px; top: 52px; width: 440px; align-items: flex-end; }
 .toasts--beside-panel { right: 410px; }

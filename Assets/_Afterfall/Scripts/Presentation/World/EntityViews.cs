@@ -842,7 +842,7 @@ namespace Afterfall.Presentation
             if (s.Generator != null) return $"[E] Generator — {s.Generator.Status}{own}";
             if (Def.Cooker != null) return $"[E] Use {named}{CookerText(s, Def.Cooker.Use)}{own}";
             if (!string.IsNullOrEmpty(Def.CraftingStation)) return $"[E] Use {Def.Name}{own}";
-            if (Def.IsBed) return (gc.Session.Player.SpawnStructureId == s.Id ? $"{named} (your respawn point)" : $"[E] {named}: rest — set respawn point") + own;
+            if (Def.IsBed) return $"[E] {named}: rest or sleep{(gc.Session.Player.SpawnStructureId == s.Id ? " (your respawn point)" : "")}{own}";
             if (Def.Light != null) return $"[E] Switch {(s.Enabled ? "off" : "on")} {named} — {s.Power?.Reason}{own}";
             if (s.Battery != null) return $"[E] {Def.Name} — {s.Battery.StoredJoules / 1000:0}/{Def.Battery.CapacityKJ:0} kJ{own}";
             if (Def.PowerNode != null) return $"{Def.Name} — grid {s.Power?.NetworkId}{own}";
@@ -951,11 +951,7 @@ namespace Afterfall.Presentation
             }
             else if (s.Machine != null || s.Generator != null || s.Battery != null || s.Heater != null) gc.Ui.OpenMachine(s.Id);
             else if (!string.IsNullOrEmpty(Def.CraftingStation)) gc.Ui.OpenInventory(true);
-            else if (Def.IsBed)
-            {
-                OpResult r = gc.Session.SetSpawnPoint(s.Id);
-                gc.Toast(r.Message, r.Ok ? Severity.Success : Severity.Warning);
-            }
+            else if (Def.IsBed) gc.OpenSleep(gc.Session.SpotOn(s));
             else if (Def.Light != null)
             {
                 OpResult r = gc.Session.ToggleEnabled(s.Id);

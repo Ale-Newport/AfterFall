@@ -13,7 +13,7 @@ namespace Afterfall.Presentation
     /// is led (trailing on the ground when the lead slipped), and a bow tie on a prize one. Decoration only: no solid collider,
     /// just a trigger to aim at.
     /// </summary>
-    public sealed class AnimalView : EntityView, IInteractable
+    public sealed partial class AnimalView : EntityView, IInteractable
     {
         public NavMeshAgent Agent;
         public Vector3 LastDestination = new Vector3(float.NaN, 0, 0);

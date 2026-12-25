@@ -80,6 +80,11 @@ namespace Afterfall.Presentation
         private void LateUpdate()
         {
             if (_gc == null || _gc.Session == null) return;
+            if (BodiesAway)
+            {
+                LateUpdateAsleep();
+                return;
+            }
             if (_gc.Session.World.Version != _version) Reconcile();
 
             float dt = Time.deltaTime;
@@ -305,6 +310,7 @@ namespace Afterfall.Presentation
 
         private void SyncAnimalViews()
         {
+            if (BodiesAway) return;
             WorldState w = _gc.Session.World;
             Vector3 player = w.Player.Position.ToUnity();
             List<EntityId> remove = null;
@@ -389,6 +395,7 @@ namespace Afterfall.Presentation
 
         private void SyncZombieViews()
         {
+            if (BodiesAway) return;
             WorldState w = _gc.Session.World;
             Vector3 player = w.Player.Position.ToUnity();
             var remove = new List<EntityId>();

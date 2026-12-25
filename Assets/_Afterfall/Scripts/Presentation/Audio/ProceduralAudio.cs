@@ -54,6 +54,8 @@ namespace Afterfall.Presentation
                 // A match struck: the scrape, then the flare.
                 case "match_strike": return Clip(name, 0.6f, (t, i) => Bandpass(Noise(rnd), i) * 0.8f * Env(t, 0.01f, 0.1f)
                     + Lowpass(Noise(rnd), 0.3f, i) * 0.45f * Step(t, 0.09f, 0.6f) * Env(t - 0.09f, 0.02f, 0.35f));
+                // Two soft thumps, the second lower.
+                case "heartbeat": return Clip(name, 0.42f, (t, i) => Mathf.Sin(2 * Mathf.PI * 58f * t) * 0.9f * Env(t, 0.006f, 0.12f) + Mathf.Sin(2 * Mathf.PI * 46f * t) * 0.75f * Step(t, 0.2f, 0.42f) * Env(t - 0.2f, 0.006f, 0.14f));
                 case "alert": return Clip(name, 0.5f, (t, i) => Mathf.Sin(2 * Mathf.PI * (t < 0.25f ? 660 : 440) * t) * 0.3f * Env(t, 0.01f, 0.48f));
                 case "warning": return Clip(name, 1.6f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 55 * t) + Mathf.Sin(2 * Mathf.PI * 82 * t) * 0.6f) * 0.3f * Mathf.Sin(Mathf.PI * t / 1.6f));
                 case "loop_generator": return Loop(name, 1f, (t, i) => (Mathf.Sin(2 * Mathf.PI * 50 * t) * 0.4f + Saw(100, t) * 0.15f + Lowpass(Noise(rnd), 0.1f, i) * 0.2f) * (0.75f + 0.25f * Mathf.Sin(2 * Mathf.PI * 12 * t)));

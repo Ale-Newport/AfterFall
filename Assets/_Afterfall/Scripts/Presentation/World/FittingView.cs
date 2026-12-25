@@ -47,7 +47,7 @@ namespace Afterfall.Presentation
                 case FittingAction.Laundry: return "Wash clothes";
                 case FittingAction.Wash: return kind == "sink" ? "Wash hands" : "Wash";
                 case FittingAction.Workbench: case FittingAction.Craft: return "Craft";
-                default: return kind == "altar" || kind == "plant" ? "Pause and reflect" : "Rest";
+                default: return kind == "altar" || kind == "plant" ? "Pause and reflect" : kind == "bed" || kind == "sofa" ? "Rest or sleep" : "Rest";
             }
         }
 
@@ -65,6 +65,12 @@ namespace Afterfall.Presentation
 
         internal static void Use(GameController gc, string kind, string key, Vector3 point)
         {
+            // A bed or a sofa: a moment's rest or a night's sleep, as the player chooses.
+            if (GameSession.TrySpotOn(kind, point.ToSim(), out SleepSpot spot))
+            {
+                gc.OpenSleep(spot);
+                return;
+            }
             OpResult result = gc.Session.UseFitting(kind, key, point.ToSim(), out var store);
             if (result.Message.Length > 0) gc.Toast(result.Message, result.Ok ? Severity.Success : Severity.Warning);
             if (!result.Ok) return;
