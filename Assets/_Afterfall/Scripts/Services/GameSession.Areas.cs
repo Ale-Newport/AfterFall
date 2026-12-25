@@ -43,6 +43,7 @@ namespace Afterfall.Services
         partial void TickSkills(double dt);
         partial void TickCondition(double dt);
         partial void TickScavenging(double dt);
+        partial void TickWindows(double dt);
 
         internal void TickAreas(double dt)
         {
@@ -50,6 +51,7 @@ namespace Afterfall.Services
             TickSkills(dt);
             TickCondition(dt);
             TickScavenging(dt);
+            TickWindows(dt);
         }
 
         // ------------------------------------------------------------------ what skills, traits and condition change

@@ -54,17 +54,4 @@ namespace Afterfall.Domain.World
             return found;
         }
     }
-
-    /// <summary>A building the survivor has marked as home.</summary>
-    public sealed class Safehouse
-    {
-        /// <summary>Its building plan's id.</summary>
-        public string Plan { get; set; } = "";
-
-        /// <summary>Its address.</summary>
-        public string Name { get; set; } = "";
-
-        /// <summary>Where on the map it is marked: its middle.</summary>
-        public Core.Vec3 Position { get; set; }
-    }
 }

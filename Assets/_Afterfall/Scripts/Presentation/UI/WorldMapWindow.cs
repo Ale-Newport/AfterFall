@@ -27,6 +27,7 @@ namespace Afterfall.Presentation.UI
         private readonly Label _cursorInfo, _waypointInfo, _exploreInfo, _zoomInfo;
         private readonly TextField _markerName;
         private readonly VisualElement _markerList;
+        private readonly HomeNote _home;
         private readonly Toggle _reveal, _rotate;
         private readonly List<MapSymbol> _found = new List<MapSymbol>();
         private readonly List<(Rect Place, string Text)> _taken = new List<(Rect Place, string Text)>();
@@ -92,6 +93,7 @@ namespace Afterfall.Presentation.UI
                 : "Left-click the map to set the waypoint. Right-click to place a marker with the name below.", "muted"));
             _markerName = side.Put(new TextField { value = "" });
 
+            _home = side.Put(new HomeNote(gc, true));
             side.Add(UiKit.Text("Your markers", "subtitle"));
             _markerList = side.Put(UiKit.Div("col"));
 
@@ -151,6 +153,7 @@ namespace Afterfall.Presentation.UI
                 if (w.Exploration.DiscoveredPois.Contains(poi.Id)) known++;
             _exploreInfo.text = $"{w.Exploration.RevealedFraction * 100f:0}% of the land explored · {known} of {w.Layout.Pois.Count} places discovered";
             if (_markersVersion != nav.Version) RebuildMarkerList();
+            _home.Refresh();
             Layout();
         }
 
@@ -206,7 +209,7 @@ namespace Afterfall.Presentation.UI
                 view.WorldToScreen(s.X, s.Z, out float px, out float py);
                 if (!view.Contains(px, py, -40f)) continue;
                 float iconSize = s.Kind == MapSymbolKind.Player ? 30f : s.Kind == MapSymbolKind.Poi ? 18f : s.Kind == MapSymbolKind.Survivor ? 12f : 24f;
-                bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Waypoint);
+                bool showLabel = s.Kind != MapSymbolKind.Player && (labels || s.Kind == MapSymbolKind.Poi || s.Kind == MapSymbolKind.Waypoint || s.Kind == MapSymbolKind.Home);
                 VisualElement e = MapSymbols.Make(s, iconSize, showLabel);
                 if (showLabel && e.childCount > 1) MapSymbols.PlaceLabel((Label)e[1], px, py, iconSize, _taken);
                 e.style.left = px;

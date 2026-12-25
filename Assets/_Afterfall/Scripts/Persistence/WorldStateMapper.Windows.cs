@@ -24,6 +24,14 @@ namespace Afterfall.Persistence
         public string Plan { get; set; } = "";
         public string Name { get; set; } = "";
         public Vec3 Position { get; set; }
+
+        /// <summary>One household of a pair or a row; null for a whole building.</summary>
+        public string Household { get; set; }
+
+        public double? SeenAt { get; set; }
+
+        /// <summary>Street doors: how many, boarded up, locked, open; ground floor windows: how many, boarded up, broken, open, drawn.</summary>
+        public int[] Seen { get; set; }
     }
 
     /// <summary>The window an infected breaks down or climbs through.</summary>
@@ -69,7 +77,13 @@ namespace Afterfall.Persistence
                 }
             }
             if (w.WindowRolls != 0) dto.WindowRolls = w.WindowRolls;
-            if (w.Safehouse != null) dto.Safehouse = new SafehouseDto { Plan = w.Safehouse.Plan, Name = w.Safehouse.Name, Position = w.Safehouse.Position };
+            if (w.Safehouse == null) return;
+            HomeReading r = w.Safehouse.Reading;
+            dto.Safehouse = new SafehouseDto
+            {
+                Plan = w.Safehouse.Plan, Name = w.Safehouse.Name, Position = w.Safehouse.Position, Household = w.Safehouse.Household.Length > 0 ? w.Safehouse.Household : null,
+                SeenAt = w.Safehouse.SeenAt, Seen = new[] { r.Doors, r.DoorsBoarded, r.DoorsLocked, r.DoorsOpen, r.Windows, r.Boarded, r.Broken, r.Open, r.Drawn }
+            };
         }
 
         static partial void WindowsFromDto(WorldDto dto, WorldState w, ContentDatabase content, List<string> warnings)
@@ -86,7 +100,14 @@ namespace Afterfall.Persistence
                     };
                 }
             w.WindowRolls = dto.WindowRolls ?? 0;
-            if (dto.Safehouse != null) w.Safehouse = new Safehouse { Plan = dto.Safehouse.Plan ?? "", Name = dto.Safehouse.Name ?? "", Position = dto.Safehouse.Position };
+            if (dto.Safehouse == null) return;
+            w.Safehouse = new Safehouse
+            {
+                Plan = dto.Safehouse.Plan ?? "", Name = dto.Safehouse.Name ?? "", Position = dto.Safehouse.Position, Household = dto.Safehouse.Household ?? "", SeenAt = dto.Safehouse.SeenAt ?? 0.0
+            };
+            int[] n = dto.Safehouse.Seen;
+            if (n != null && n.Length == 9)
+                w.Safehouse.Reading = new HomeReading { Doors = n[0], DoorsBoarded = n[1], DoorsLocked = n[2], DoorsOpen = n[3], Windows = n[4], Boarded = n[5], Broken = n[6], Open = n[7], Drawn = n[8] };
         }
 
         private static AtWindowDto AtWindowToDto(ZombieState z)
